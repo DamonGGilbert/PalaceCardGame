@@ -128,6 +128,11 @@ namespace Palace
                 turnShotTaken = true;
                 StartCoroutine(YourTurnShots());
             }
+            if (!speedShotsTaken && game.State.TurnNumber >= 8 && !controller.IsBusy)
+            {
+                speedShotsTaken = true;
+                StartCoroutine(SpeedShots());
+            }
             if (!midShotTaken && game.State.TurnNumber >= 12 && !controller.IsBusy)
             {
                 midShotTaken = true;
@@ -138,6 +143,25 @@ namespace Palace
                 lateShotTaken = true;
                 Shot("game_late");
             }
+        }
+
+        // ------------------------------------------------------------------ speed button
+
+        private bool speedShotsTaken;
+
+        /// <summary>Presses the top-left Speed button through x1, x2, x4 and back to x1, screenshotting each.</summary>
+        private IEnumerator SpeedShots()
+        {
+            var cycle = typeof(GameController).GetMethod("CycleSpeed", BindingFlags.NonPublic | BindingFlags.Instance);
+            foreach (string label in new[] { "x1", "x2", "x4" })
+            {
+                yield return new WaitForSecondsRealtime(0.3f);
+                Shot("speed_" + label);
+                yield return null; // the screenshot is taken at the end of this frame: press the button after it
+                Debug.Log("[AutoPlay] speed button at " + label + ": animations x" + Tween.SpeedMultiplier);
+                cycle.Invoke(controller, null);
+            }
+            Debug.Log("[AutoPlay] speed button back to x" + Tween.SpeedMultiplier + " (saved choice " + GameSettings.GameSpeed + ")");
         }
 
         // ------------------------------------------------------------------ dropped connection

@@ -505,6 +505,7 @@ namespace Palace
                 botLevel = IsNetworked ? BotLevel.Normal : (BotLevel)Mathf.Clamp(GameLaunch.BotLevel, 0, 2);
             }
             isTutorial = tutorial;
+            SetSpeed(IsNetworked || isTutorial ? 0 : GameSettings.GameSpeed); // your last choice, single player only
             botRng = new System.Random(seed * 31 + 7);
 
             BuildTable();
@@ -1012,21 +1013,23 @@ namespace Palace
         private Button speedButton;
         private int speedIndex;
 
-        /// <summary>Only offered once you have finished (or are watching), so you never wait ages for the bots.</summary>
-        private bool CanFastForward =>
-            !IsNetworked && Game != null && Game.State.Phase != GamePhase.GameOver &&
-            (localPlayer < 0 || Game.State.Players[localPlayer].IsFinished);
+        /// <summary>
+        /// Single player only (top left): x1, x2 or x4 for everything (animations, computer turns, pauses).
+        /// Not online, where everyone shares one pace, and not in the guided game, so its tips stay readable.
+        /// </summary>
+        private bool CanFastForward => !IsNetworked && !isTutorial && Game != null && Game.State.Phase != GamePhase.GameOver;
 
         private void CycleSpeed()
         {
             SetSpeed((speedIndex + 1) % Speeds.Length);
+            GameSettings.GameSpeed = speedIndex; // remembered for the next game
         }
 
         private void SetSpeed(int index)
         {
             speedIndex = index;
             Tween.SpeedMultiplier = Speeds[index];
-            if (speedButton != null) UIKit.SetButtonLabel(speedButton, Loc.F("Speed {0}x", Speeds[index]));
+            if (speedButton != null) UIKit.SetButtonLabel(speedButton, Loc.F("Speed x{0}", Speeds[index]));
         }
 
         // ------------------------------------------------------------------ keyboard (PC)
@@ -2081,10 +2084,11 @@ namespace Palace
             mrt.anchorMin = mrt.anchorMax = new Vector2(1f, 1f);
             mrt.anchoredPosition = new Vector2(-95f, -48f);
 
-            speedButton = UIKit.Button(hudRoot, "Speed 1x", new Vector2(170f, 64f), Vector2.zero, CycleSpeed, true, 26f);
+            // Speed x1 / x2 / x4, top left (single player only).
+            speedButton = UIKit.Button(hudRoot, "Speed x1", new Vector2(190f, 64f), Vector2.zero, CycleSpeed, true, 26f);
             var srt = (RectTransform)speedButton.transform;
-            srt.anchorMin = srt.anchorMax = new Vector2(1f, 1f);
-            srt.anchoredPosition = new Vector2(-280f, -48f);
+            srt.anchorMin = srt.anchorMax = new Vector2(0f, 1f);
+            srt.anchoredPosition = new Vector2(110f, -48f);
             speedButton.gameObject.SetActive(false);
 
             // Quick reactions, just under the Menu button.

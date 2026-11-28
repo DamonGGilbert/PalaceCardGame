@@ -392,7 +392,7 @@ namespace Palace
             Add("PLAY {0} CARDS", "ZAGRAJ KARTY: {0}", "JUGAR {0} CARTAS");
             Add("PICK UP PILE", "WEŹ STOS", "RECOGER MONTÓN");
             Add("Speed 1x", "Tempo 1x", "Velocidad 1x");
-            Add("Speed {0}x", "Tempo {0}x", "Velocidad {0}x");
+            Add("Speed x{0}", "Tempo x{0}", "Velocidad x{0}");
             Add("HIGHER", "WYŻEJ", "MAYOR");
             Add("LOWER", "NIŻEJ", "MENOR");
             Add("You played a 7. The next player must play...", "Zagrałeś 7. Następny gracz musi zagrać...", "Has jugado un 7. El siguiente jugador debe jugar...");
@@ -912,7 +912,7 @@ namespace Palace
                 "2. Potem zagraj odkryte karty. Jeśli żadnej nie możesz zagrać, bierzesz stos i jedną wybraną odkrytą kartę do ręki.\n3. Na końcu zakryte karty, odkrywane po jednej bez patrzenia. Jeśli karty nie można zagrać, bierzesz z nią stos i musisz znowu opróżnić rękę.\n\n" +
                 "<b><color=#F2C24D>Opcjonalnie: Zamiana przed grą</color></b>\nWłącz ją w trybie Jeden gracz (lub jako gospodarz pokoju). Po rozdaniu możesz zamieniać karty z ręki z odkrytymi kartami: dotknij karty w ręce, a potem odkrytej karty. Naciśnij GOTOWE, gdy skończysz; gra zaczyna się, gdy wszyscy są gotowi.\n\n" +
                 "<b><color=#F2C24D>Sterowanie</color></b>\nPrzeciągnij kartę na stos, aby ją zagrać. Albo dotknij kart, aby je wybrać (dotknij ponownie, aby odznaczyć) i naciśnij ZAGRAJ. Aby zagrać kilka kart tej samej wartości, dotknij wszystkich i przeciągnij jedną. Karty, których nie możesz zagrać, są przyciemnione; dotknij jednej, aby zobaczyć dlaczego. Strzałki wokół stołu pokazują kierunek gry. Dotknij stosu, aby zobaczyć wszystkie jego karty.\n\n" +
-                "<b><color=#F2C24D>Klawiatura (PC)</color></b>\n1-9 wybiera kartę, Enter lub Spacja zagrywa, P bierze stos, H lub L wybiera wyżej lub niżej, J Q K A lub 2-9 ustala wartość Asa (B spala), S sortuje rękę, V pokazuje stos, F przyspiesza grę po Twoim końcu, Esc otwiera menu.",
+                "<b><color=#F2C24D>Klawiatura (PC)</color></b>\n1-9 wybiera kartę, Enter lub Spacja zagrywa, P bierze stos, H lub L wybiera wyżej lub niżej, J Q K A lub 2-9 ustala wartość Asa (B spala), S sortuje rękę, V pokazuje stos, F zmienia tempo gry (gra pojedyncza), Esc otwiera menu.",
                 "<b><color=#F2C24D>Objetivo</color></b>\nQuédate sin cartas. La partida sigue hasta que todos terminan, así que cada puesto, del 1.º al último, cuenta.\n\n" +
                 "<b><color=#F2C24D>Preparación</color></b>\nCada jugador recibe 3 cartas boca abajo, 3 boca arriba encima y 3 en la mano. El resto forma el mazo. Con 6 o más jugadores se usan dos barajas.\n\n" +
                 "<b><color=#F2C24D>Tu turno</color></b>\nJuega una carta igual o mayor que la de arriba del montón (el 2 es la más baja, el As la más alta). Puedes jugar varias cartas del mismo valor a la vez, pero no es obligatorio. Mientras quede mazo, roba hasta tener 3 cartas. Si no puedes jugar, recoges todo el montón.\n\n" +
@@ -928,7 +928,7 @@ namespace Palace
                 "2. Luego juega tus cartas boca arriba. Si no puedes jugar ninguna, recoges el montón y te llevas a la mano una carta boca arriba a tu elección.\n3. Por último tus cartas boca abajo, girándolas de una en una sin mirar. Si la carta no se puede jugar, recoges el montón con ella y debes vaciar la mano otra vez.\n\n" +
                 "<b><color=#F2C24D>Opcional: Intercambio antes de jugar</color></b>\nActívalo en Un jugador (o como anfitrión en una sala). Tras el reparto, cambia las cartas de tu mano por tus cartas boca arriba: toca una carta de la mano y luego una boca arriba. Pulsa LISTO cuando quieras; la partida empieza cuando todos están listos.\n\n" +
                 "<b><color=#F2C24D>Controles</color></b>\nArrastra una carta al montón para jugarla. O toca cartas para elegirlas (toca otra vez para quitarlas) y pulsa JUGAR. Para jugar varias del mismo valor, tócalas todas y arrastra una. Las cartas que no puedes jugar se ven oscuras; toca una para ver por qué. Las flechas alrededor de la mesa muestran el sentido del juego. Toca el montón para ver todas sus cartas.\n\n" +
-                "<b><color=#F2C24D>Teclado (PC)</color></b>\n1-9 elige una carta, Enter o Espacio juega, P recoge el montón, H o L canta mayor o menor, J Q K A o 2-9 eligen el valor del As (B quema), S ordena tu mano, V muestra el montón, F acelera cuando ya has terminado, Esc abre el menú.");
+                "<b><color=#F2C24D>Teclado (PC)</color></b>\n1-9 elige una carta, Enter o Espacio juega, P recoge el montón, H o L canta mayor o menor, J Q K A o 2-9 eligen el valor del As (B quema), S ordena tu mano, V muestra el montón, F cambia la velocidad del juego (un jugador), Esc abre el menú.");
 
             // Most specific patterns first, so "Needs J or higher" matches "Needs {0} or higher", not "{0} or higher".
             patterns.Sort((a, b) => (b.prefix.Length + b.suffix.Length).CompareTo(a.prefix.Length + a.suffix.Length));

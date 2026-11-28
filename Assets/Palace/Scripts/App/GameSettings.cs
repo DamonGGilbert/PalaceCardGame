@@ -16,6 +16,13 @@ namespace Palace
         public static readonly string[] CardBackNames = { "Pub", "Burgundy", "Navy" };
         public static readonly string[] BotSpeedNames = { "Relaxed", "Normal", "Quick" };
 
+        /// <summary>Single player game speed: 0 = x1, 1 = x2, 2 = x4 (the Speed button at the top left).</summary>
+        public static int GameSpeed
+        {
+            get => PlayerPrefs.GetInt("palace.gamespeed", 0);
+            set => PlayerPrefs.SetInt("palace.gamespeed", Mathf.Clamp(value, 0, 2));
+        }
+
         /// <summary>How long computer players "think": 0 Relaxed, 1 Normal, 2 Quick.</summary>
         public static int BotSpeed
         {
