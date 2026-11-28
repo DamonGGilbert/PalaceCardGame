@@ -21,7 +21,7 @@ namespace Palace
     {
         private const string DoneKey = "palace.prefsmigrated";
         private static readonly string[] OldProductNames = { "PalaceCardGame", "Shedhead" };
-        private static readonly HashSet<string> FloatKeys = new HashSet<string> { "palace.music", "palace.sfx" };
+        private static readonly HashSet<string> FloatKeys = new HashSet<string> { "palace.sfx" };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Run()

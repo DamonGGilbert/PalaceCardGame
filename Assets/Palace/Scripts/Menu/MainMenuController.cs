@@ -45,7 +45,8 @@ namespace Palace
             badgeLevel.text = Loc.F("Level {0}", level);
             badgeStreak.text = Loc.F("Day streak: {0}", Progress.DayStreak);
             var rt = badgeFill.rectTransform;
-            rt.sizeDelta = new Vector2(Mathf.Max(12f, 254f * into / needed), rt.sizeDelta.y);
+            rt.sizeDelta = new Vector2(Mathf.Max(12f, 254f * into / needed), rt.sizeDelta.y); // (12 = the smallest the rounded bar can draw)
+            badgeFill.enabled = into > 0; // 0 XP into a level shows an empty bar, not a stub
             int left = Progress.DailiesLeft;
             dailiesBadge.SetActive(left > 0);
             dailiesBadgeText.text = left.ToString();
@@ -128,7 +129,6 @@ namespace Palace
             else Show(mainPanel);
             GameLaunch.ReopenSettingsTab = -1;
             GameLaunch.MenuMessage = null;
-            AudioManager.StartMusic();
 
             // Testing only: automated runs skip straight past the menu.
             string[] args = Environment.GetCommandLineArgs();
@@ -353,22 +353,22 @@ namespace Palace
             BuildFan(p, new Vector2(-600f, -60f), new[] { new Card(0, Rank.Queen, Suit.Hearts), new Card(1, Rank.King, Suit.Clubs) }, -1f);
             BuildFan(p, new Vector2(600f, -60f), new[] { new Card(2, Rank.Seven, Suit.Spades), new Card(3, Rank.Eight, Suit.Diamonds) }, 1f);
 
-            var size = new Vector2(440f, 68f);
-            const float top = 160f, step = 77f;
-            UIKit.Button(p, "Single Player", size, new Vector2(0f, top), OpenSinglePlayer, true, 32f);
-            UIKit.Button(p, "Multiplayer", size, new Vector2(0f, top - step), () => OpenMultiplayer());
-            var progressButton = UIKit.Button(p, "Progress", size, new Vector2(0f, top - step * 2), OpenProgress);
-            UIKit.Button(p, "Customise", size, new Vector2(0f, top - step * 3), OpenCustomise);
-            UIKit.Button(p, "How to Play", size, new Vector2(0f, top - step * 4), () => Show(howPanel));
-            UIKit.Button(p, "Settings", size, new Vector2(0f, top - step * 5), () => Show(settingsPanel));
-            UIKit.Button(p, "Credits", size, new Vector2(0f, top - step * 6), () => Show(creditsPanel));
+            // Big, easy-to-tap buttons (Credits lives in Settings, which leaves room for them).
+            var size = new Vector2(580f, 88f);
+            const float top = 138f, step = 96f, font = 36f;
+            UIKit.Button(p, "Single Player", size, new Vector2(0f, top), OpenSinglePlayer, true, 40f);
+            UIKit.Button(p, "Multiplayer", size, new Vector2(0f, top - step), () => OpenMultiplayer(), false, font);
+            var progressButton = UIKit.Button(p, "Progress", size, new Vector2(0f, top - step * 2), OpenProgress, false, font);
+            UIKit.Button(p, "Customise", size, new Vector2(0f, top - step * 3), OpenCustomise, false, font);
+            UIKit.Button(p, "How to Play", size, new Vector2(0f, top - step * 4), () => Show(howPanel), false, font);
+            UIKit.Button(p, "Settings", size, new Vector2(0f, top - step * 5), () => Show(settingsPanel), false, font);
 
             // Red dot with the number of daily challenges still to do.
             var dot = UIBuild.Image("DailiesLeft", progressButton.transform, UIKit.CircleSprite, new Color(0.80f, 0.16f, 0.12f, 1f),
-                new Vector2(46f, 46f), new Vector2(200f, 22f));
+                new Vector2(52f, 52f), new Vector2(size.x * 0.5f - 34f, 28f));
             dailiesBadge = dot.gameObject;
             dot.gameObject.AddComponent<Pulse>();
-            dailiesBadgeText = UIBuild.Text("Count", dot.transform, "", 26f, Color.white, new Vector2(46f, 46f), Vector2.zero,
+            dailiesBadgeText = UIBuild.Text("Count", dot.transform, "", 28f, Color.white, new Vector2(52f, 52f), Vector2.zero,
                 TextAlignmentOptions.Center, UIKit.Font, true, false);
 
             // Level badge, top left: tap it to open Progress.
@@ -398,7 +398,7 @@ namespace Palace
             coinsLabel.text = Loc.F("{0} coins", Cosmetics.Coins);
 
             bool canQuit = Application.platform != RuntimePlatform.IPhonePlayer && Application.platform != RuntimePlatform.WebGLPlayer;
-            if (canQuit) UIKit.Button(p, "Exit", size, new Vector2(0f, top - step * 7), Quit);
+            if (canQuit) UIKit.Button(p, "Exit", size, new Vector2(0f, top - step * 6), Quit, false, font);
 
             // The menu buttons pop in one after another each time the main menu appears.
             mainButtons.Clear();
@@ -584,13 +584,7 @@ namespace Palace
 
             // ---- Sound & speed
             Transform a = tabs[0];
-            float y = 230f;
-            Row(a, "Music", y);
-            UIKit.Slider(a, sliderSize, new Vector2(controlX, y), 0f, 1f, GameSettings.MusicVolume, false, v => GameSettings.MusicVolume = v);
-            y -= step;
-            Row(a, "Music track", y);
-            UIKit.Segmented(a, GameSettings.MusicTrackNames, GameSettings.MusicTrack, controlSize, new Vector2(controlX, y), i => GameSettings.MusicTrack = i);
-            y -= step;
+            float y = 210f;
             Row(a, "Sound effects", y);
             UIKit.Slider(a, sliderSize, new Vector2(controlX, y), 0f, 1f, GameSettings.SfxVolume, false, v => GameSettings.SfxVolume = v);
             y -= step;
@@ -677,6 +671,9 @@ namespace Palace
             RefreshCloud();
 
             UIKit.Label(p, "Changes are saved automatically.", 22f, new Vector2(900f, 40f), new Vector2(0f, -345f), TextAlignmentOptions.Center, UIKit.Muted);
+            // Credits live here rather than on the main menu: Back on the right, Credits on the left.
+            ((RectTransform)lastBackButton.transform).anchoredPosition = new Vector2(140f, -420f);
+            UIKit.Button(p, "Credits", new Vector2(240f, 70f), new Vector2(-140f, -420f), () => Show(creditsPanel));
             ShowSettingsTab(firstTab);
 
             void Row(Transform parent, string label, float rowY)
@@ -733,6 +730,10 @@ namespace Palace
                 28f, new Vector2(900f, 440f), new Vector2(0f, 20f), TextAlignmentOptions.Center, UIKit.Text);
             text.textWrappingMode = TextWrappingModes.Normal;
             text.richText = true;
+
+            // Opened from Settings, so Back returns there.
+            lastBackButton.onClick.RemoveAllListeners();
+            lastBackButton.onClick.AddListener(() => { AudioManager.Play(Sfx.Button, 0.7f); Show(settingsPanel); });
 
             // Replay the story from the first launch.
             ((RectTransform)lastBackButton.transform).anchoredPosition = new Vector2(140f, -280f);

@@ -98,7 +98,6 @@ namespace Palace
         {
             UIKit.Init(tableTheme);
             GameSettings.ApplyFrameRate();
-            AudioManager.StartMusic();
             AutoPlayHarness.AttachIfRequested(this);
 
             hand = new HandView(table);

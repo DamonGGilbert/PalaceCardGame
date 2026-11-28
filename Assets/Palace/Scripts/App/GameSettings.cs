@@ -29,16 +29,10 @@ namespace Palace
         /// <summary>Extra pause after someone picks up the pile, so everyone can take it in.</summary>
         public static float PickUpPauseSeconds => BotSpeed == 0 ? 2.4f : BotSpeed == 2 ? 1.0f : 1.7f;
 
-        public static float MusicVolume
-        {
-            get => PlayerPrefs.GetFloat("palace.music", 0.5f);
-            set { PlayerPrefs.SetFloat("palace.music", Mathf.Clamp01(value)); AudioManager.ApplyVolumes(); }
-        }
-
         public static float SfxVolume
         {
             get => PlayerPrefs.GetFloat("palace.sfx", 0.8f);
-            set { PlayerPrefs.SetFloat("palace.sfx", Mathf.Clamp01(value)); AudioManager.ApplyVolumes(); }
+            set => PlayerPrefs.SetFloat("palace.sfx", Mathf.Clamp01(value)); // read on every sound, so nothing else to update
         }
 
         public static AnimationSpeed Animation
@@ -152,7 +146,6 @@ namespace Palace
         public static readonly string[] CardColourNames = { "2 colours", "4 colours" };
         public static readonly string[] TextSizeNames = { "Normal", "Large" };
         public static readonly string[] HandOrderNames = { "By rank", "By suit" };
-        public static readonly string[] MusicTrackNames = { "Fireside", "Lounge", "Off" };
         public static readonly string[] LanguageNames = { "English", "Polski", "Español" };
 
         /// <summary>Phone buzzes on burns, pick-ups and your turn (phones and tablets only).</summary>
@@ -197,13 +190,6 @@ namespace Palace
         {
             get => PlayerPrefs.GetInt("palace.handorder", 0);
             set => PlayerPrefs.SetInt("palace.handorder", Mathf.Clamp(value, 0, 1));
-        }
-
-        /// <summary>0 Fireside (guitar), 1 Lounge (soft chords), 2 Off.</summary>
-        public static int MusicTrack
-        {
-            get => PlayerPrefs.GetInt("palace.musictrack", 0);
-            set { PlayerPrefs.SetInt("palace.musictrack", Mathf.Clamp(value, 0, 2)); AudioManager.ApplyTrack(); }
         }
 
         /// <summary>0 English, 1 Polish, 2 Spanish.</summary>

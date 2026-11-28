@@ -61,7 +61,7 @@
 - [x] Languages: English, Polish, Spanish (Settings → Display → Language; first launch follows the phone's language).
       Menus, game messages, rules, shop and How to Play are translated. **Worth a check by a native speaker.**
 - [x] Settings split into tabs: Sound & speed / Display / Cloud save
-- [x] Music track: Fireside (synthesised fingerpicked guitar), Lounge (soft chords) or Off
+- [x] ~~Music track~~: background music removed (not suited to the game); sound effects only
 - [x] Vibration on burns, skips, pick-ups and your turn (phones; Settings toggle)
 - [x] Accessibility: 4-colour deck (diamonds blue, clubs green) and Large text
 - [x] Curved hand fan; hand order by rank or by suit (S key toggles in game)

@@ -136,8 +136,6 @@ namespace Palace
             Add("Sound & speed", "Dźwięk i tempo", "Sonido y velocidad");
             Add("Display", "Wygląd", "Pantalla");
             Add("Cloud save", "Zapis w chmurze", "Guardado en la nube");
-            Add("Music", "Muzyka", "Música");
-            Add("Music track", "Utwór", "Pista musical");
             Add("Sound effects", "Efekty dźwiękowe", "Efectos de sonido");
             Add("Vibration", "Wibracje", "Vibración");
             Add("Animations", "Animacje", "Animaciones");
@@ -158,8 +156,6 @@ namespace Palace
             Add("4 colours", "4 kolory", "4 colores");
             Add("By rank", "Wg wartości", "Por valor");
             Add("By suit", "Wg koloru", "Por palo");
-            Add("Fireside", "Przy kominku", "Junto al fuego");
-            Add("Lounge", "Salon", "Salón");
             Add("Changes are saved automatically.", "Zmiany zapisują się automatycznie.", "Los cambios se guardan solos.");
             Add("Table, cards and card backs are on the Customise screen.", "Stół, karty i rewersy zmienisz w Personalizacji.", "La mesa, las cartas y los reversos están en Personalizar.");
             Add("4 colours: diamonds are blue and clubs are green, so every suit stands out.",
