@@ -312,6 +312,7 @@ namespace Palace.Core
 
             // Finishing the face-up row starts a face-down run: the player may turn over face-down cards to
             // keep the run going (same rank or a 3). One that doesn't match goes into the hand.
+            runAfterChoice = false;
             if (source == PlaySource.FaceUp && TryStartRun(p, player, counts, cards.Count, copyOnly, aceValues, aceBurn))
                 return result;
             Resolve(result, player, counts, cards.Count, aceValues, aceBurn, copyOnly);
@@ -357,6 +358,7 @@ namespace Palace.Core
                 if (!(copyOnly && counts == Rank.Ace)) State.AceValue = null;
 
                 // Face-down run: the player may turn over another card of the same rank before anything happens.
+                runAfterChoice = false;
                 if (TryStartRun(p, player, counts, 1, copyOnly, aceValues, aceBurn)) return result;
                 Resolve(result, player, counts, 1, aceValues, aceBurn, copyOnly);
             }
@@ -385,6 +387,14 @@ namespace Palace.Core
         {
             bool burnsNow = (counts == Rank.Ten && Rules.TenBurns) || (Rules.FourOfAKindBurns && TopRunLength() >= 4);
             if (!Rules.FaceDownRuns || burnsNow || p.ActiveSource != PlaySource.FaceDown || p.FaceDownCount == 0) return false;
+            if (NeedsChoice(counts, aceValues, copyOnly))
+            {
+                // A 7 or an Ace: the player decides first (higher / lower, or the Ace's value), then the run
+                // starts (see DeclareSeven / ChooseAce), so the question never comes after the run.
+                runAfterChoice = true;
+                return false;
+            }
+            runChoiceMade = false;
             State.Phase = GamePhase.FaceDownRun;
             State.PendingPlayer = player;
             State.PendingCount = played;
@@ -397,6 +407,28 @@ namespace Palace.Core
         }
 
         private bool runCopyOnly; // host only: the run so far is only 3s copying the card below (e.g. an Ace's value)
+        private bool runAfterChoice; // host only: a 7 / Ace was played onto face-down cards; once it's decided, a run may start
+        private bool runChoiceMade;  // host only: this run's 7 call / Ace value was already decided, so ending it asks nothing
+
+        /// <summary>Would this play stop to ask the player something (a 7's higher / lower, an Ace's value)?</summary>
+        private bool NeedsChoice(Rank counts, List<Rank> aceValues, bool copyOnly) =>
+            (counts == Rank.Seven && Rules.SevenHigherLower)
+            || (counts == Rank.Ace && Rules.AceChoice && !copyOnly && aceValues.Count > 0);
+
+        /// <summary>After a 7 call / Ace choice on face-down cards: start the run (the decision already stands).</summary>
+        private bool StartRunAfterChoice(int player, Rank rank, int count)
+        {
+            PlayerState p = State.Players[player];
+            if (!Rules.FaceDownRuns || p.ActiveSource != PlaySource.FaceDown || p.FaceDownCount == 0) return false;
+            State.Phase = GamePhase.FaceDownRun;
+            State.PendingPlayer = player;
+            State.PendingCount = count;
+            State.RunRank = rank;
+            runCopyOnly = false;
+            runChoiceMade = true;
+            State.PendingAceValues.Clear();
+            return true;
+        }
 
         private CommandResult ContinueRun(CommandResult result, int player, Card card, int slot)
         {
@@ -431,6 +463,18 @@ namespace Palace.Core
         {
             State.Phase = GamePhase.Playing;
             State.PendingPlayer = -1;
+            if (runChoiceMade)
+            {
+                // The 7's call / the Ace's value was chosen before the run, so it stands: just check for four of
+                // a kind, then play passes on.
+                runChoiceMade = false;
+                Replenish(result, player);
+                CheckFinished(result, player);
+                if (CheckGameOver(result)) return result;
+                if (Rules.FourOfAKindBurns && TopRunLength() >= 4) ApplyEffects(result, player, State.RunRank, State.PendingCount, true);
+                else SetTurn(result, NextActiveFrom(player));
+                return result;
+            }
             var aceValues = new List<Rank>(State.PendingAceValues);
             bool aceBurn = State.PendingAceBurnAllowed;
             State.PendingAceValues.Clear();
@@ -545,10 +589,13 @@ namespace Palace.Core
             if (call != SevenCall.Higher && call != SevenCall.Lower) return CommandResult.Fail("Choose HIGHER or LOWER"); // also refuses made-up values from a modified client
 
             var result = new CommandResult { Ok = true };
+            bool run = runAfterChoice;
+            runAfterChoice = false;
             State.ActiveSeven = call;
             State.Phase = GamePhase.Playing;
             State.PendingPlayer = -1;
             result.Events.Add(new GameEvent { Type = GameEventType.SevenDeclared, Player = player, Call = call });
+            if (run && StartRunAfterChoice(player, Rank.Seven, State.PendingCount)) return result; // now they may turn over more 7s
             SetTurn(result, NextActiveFrom(player));
             return result;
         }
@@ -566,9 +613,20 @@ namespace Palace.Core
                 return CommandResult.Fail("The Ace can be: " + string.Join(", ", State.PendingAceValues.ConvertAll(Card.RankToLabel)));
 
             var result = new CommandResult { Ok = true };
+            bool run = runAfterChoice;
+            runAfterChoice = false;
             State.Phase = GamePhase.Playing;
             State.PendingPlayer = -1;
             result.Events.Add(new GameEvent { Type = GameEventType.AceChosen, Player = player, Burn = burn, AceValue = value });
+            if (run && !burn)
+            {
+                // Played onto face-down cards: the value stands, and now they may turn over more Aces (or 3s).
+                State.ActiveSeven = SevenCall.None;
+                State.AceValue = value;
+                int count = State.PendingCount;
+                State.PendingAceValues.Clear();
+                if (StartRunAfterChoice(player, Rank.Ace, count)) return result;
+            }
             ApplyEffects(result, player, Rank.Ace, State.PendingCount, burn);
             if (!burn) State.AceValue = value;
             State.PendingAceValues.Clear();

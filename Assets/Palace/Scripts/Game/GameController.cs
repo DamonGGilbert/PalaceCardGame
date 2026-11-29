@@ -2170,34 +2170,40 @@ namespace Palace
             mrt.anchorMin = mrt.anchorMax = new Vector2(1f, 1f);
             mrt.anchoredPosition = new Vector2(-95f, -48f);
 
-            // Speed-up stopwatch, top left (single player only): tap for x1 / x2 / x4. Its hand ticks faster too.
-            var watch = UIBuild.Image("Speed", hudRoot, UIKit.CircleSprite, UIKit.Gold, new Vector2(92f, 92f), Vector2.zero);
+            // Speed-up stopwatch, top left (single player only): a plain black stopwatch. Tap for x1 / x2 / x4;
+            // its hand ticks round faster at each speed.
+            Color ink = new Color(0.07f, 0.07f, 0.08f), paper = new Color(0.96f, 0.96f, 0.94f);
+            var watch = UIBuild.Image("Speed", hudRoot, UIKit.CircleSprite, ink, new Vector2(84f, 84f), Vector2.zero);
             watch.raycastTarget = true;
             var srt = watch.rectTransform;
             srt.anchorMin = srt.anchorMax = new Vector2(0f, 1f);
-            srt.anchoredPosition = new Vector2(70f, -62f);
+            srt.anchoredPosition = new Vector2(76f, -86f);
             speedButton = watch.gameObject.AddComponent<Button>();
             speedButton.targetGraphic = watch;
             watch.gameObject.AddComponent<ButtonBounce>();
             speedButton.onClick.AddListener(() => { AudioManager.Play(Sfx.Button, 0.7f); CycleSpeed(); });
-            var crown = UIBuild.Image("Crown", srt, UIKit.CircleSprite, UIKit.Gold, new Vector2(24f, 24f), new Vector2(0f, 48f));
-            crown.transform.SetAsFirstSibling(); // the winder button peeks out above the rim
-            UIBuild.Image("Face", srt, UIKit.CircleSprite, new Color(0.97f, 0.93f, 0.84f), new Vector2(76f, 76f), Vector2.zero);
-            for (int t = 0; t < 12; t++)
+            // The winder on top (stem and cap) and the little button at the side, behind the case.
+            var stem = UIBuild.Image("Stem", srt, null, ink, new Vector2(10f, 14f), new Vector2(0f, 46f));
+            var cap = UIBuild.Image("Cap", srt, null, ink, new Vector2(26f, 9f), new Vector2(0f, 55f));
+            var side = UIBuild.Image("Side", srt, null, ink, new Vector2(12f, 10f), new Vector2(32f, 32f));
+            side.rectTransform.localEulerAngles = new Vector3(0f, 0f, -45f);
+            foreach (var part in new[] { side, cap, stem }) { part.raycastTarget = false; part.transform.SetAsFirstSibling(); }
+            UIBuild.Image("Face", srt, UIKit.CircleSprite, paper, new Vector2(68f, 68f), Vector2.zero).raycastTarget = false;
+            for (int t = 0; t < 4; t++)
             {
-                float ang = t * 30f * Mathf.Deg2Rad;
-                bool major = t % 3 == 0;
-                var tick = UIBuild.Image("Tick", srt, UIKit.CircleSprite, new Color(0.25f, 0.16f, 0.08f),
-                    Vector2.one * (major ? 7f : 4f), new Vector2(Mathf.Sin(ang), Mathf.Cos(ang)) * 30f);
+                var tick = UIBuild.Image("Tick", srt, null, ink, new Vector2(3f, 9f), Vector2.zero);
                 tick.raycastTarget = false;
+                tick.rectTransform.localEulerAngles = new Vector3(0f, 0f, -90f * t);
+                float ang = t * 90f * Mathf.Deg2Rad;
+                tick.rectTransform.anchoredPosition = new Vector2(Mathf.Sin(ang), Mathf.Cos(ang)) * 27f;
             }
-            var handPivot = UIBuild.Rect("Hand", srt, new Vector2(76f, 76f), Vector2.zero);
-            UIBuild.Image("Needle", handPivot, null, new Color(0.80f, 0.16f, 0.12f), new Vector2(5f, 30f), new Vector2(0f, 13f));
+            var handPivot = UIBuild.Rect("Hand", srt, new Vector2(68f, 68f), Vector2.zero);
+            UIBuild.Image("Needle", handPivot, null, ink, new Vector2(4f, 26f), new Vector2(0f, 11f)).raycastTarget = false;
             speedHand = handPivot.gameObject.AddComponent<SpinAround>();
-            UIBuild.Image("Pin", srt, UIKit.CircleSprite, new Color(0.25f, 0.16f, 0.08f), new Vector2(12f, 12f), Vector2.zero);
-            speedLabel = UIBuild.Text("SpeedText", srt, "x1", 34f, UIKit.Gold, new Vector2(90f, 50f), new Vector2(86f, 0f),
+            UIBuild.Image("Pin", srt, UIKit.CircleSprite, ink, new Vector2(10f, 10f), Vector2.zero).raycastTarget = false;
+            speedLabel = UIBuild.Text("SpeedText", srt, "x1", 32f, Color.white, new Vector2(90f, 50f), new Vector2(82f, 0f),
                 TextAlignmentOptions.Left, UIKit.Font, true, false);
-            speedLabel.outlineWidth = 0.25f;
+            speedLabel.outlineWidth = 0.3f;
             speedLabel.outlineColor = new Color32(0, 0, 0, 220);
             speedButton.gameObject.SetActive(false);
 

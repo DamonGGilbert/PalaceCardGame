@@ -480,6 +480,49 @@ internal static class Program
             nm.FaceUp[0] = nUp; nm.FaceUp[1] = C(Rank.King);
             notLast.PlayCards(0, PlaySource.FaceUp, new List<int> { nUp.Id });
             Check(notLast.State.Phase == GamePhase.Playing && notLast.State.Current == 1, "with face-up cards left, play passes on as normal");
+
+            // An Ace (here with a 3 copying it) as the last face-up cards: choose its value first, then the run.
+            var ace = Table(3);
+            Pile(ace, Rank.Five);
+            var am = ace.State.Players[0];
+            var upAce = C(Rank.Ace); var upThree = C(Rank.Three);
+            am.FaceUp[0] = upAce; am.FaceUp[1] = upThree;
+            am.FaceDown[0] = C(Rank.Six); am.FaceDown[1] = C(Rank.Nine);
+            ace.PlayCards(0, PlaySource.FaceUp, new List<int> { upAce.Id, upThree.Id });
+            Check(ace.State.Phase == GamePhase.AwaitingAceChoice && ace.State.PendingPlayer == 0,
+                "an Ace on the last face-up play asks for its value straight away");
+            var ac = ace.ChooseAce(0, false, Rank.King);
+            Check(ac.Ok && ace.State.Phase == GamePhase.FaceDownRun && ace.State.AceValue == Rank.King && ace.State.RunRank == Rank.Ace,
+                "after choosing, the player may turn over face-down cards");
+            var miss6 = ace.PlayFaceDown(0, 0);
+            Check(miss6.Ok && am.Hand.Any(c => c.Rank == Rank.Six) && ace.State.Phase == GamePhase.Playing && ace.State.Current == 1
+                  && ace.State.AceValue == Rank.King && !miss6.Events.Any(ev => ev.Type == GameEventType.AceChoiceNeeded),
+                "a 6 that doesn't match goes into the hand, the Ace keeps its value and nothing is asked again");
+
+            var aceBurn = Table(3);
+            Pile(aceBurn, Rank.Five);
+            var abm = aceBurn.State.Players[0];
+            var abUp = C(Rank.Ace);
+            abm.FaceUp[0] = abUp;
+            abm.FaceDown[0] = C(Rank.Six); abm.FaceDown[1] = C(Rank.Nine);
+            aceBurn.PlayCards(0, PlaySource.FaceUp, new List<int> { abUp.Id });
+            var ab = aceBurn.ChooseAce(0, true);
+            Check(ab.Ok && ab.Events.Any(ev => ev.Type == GameEventType.PileBurned) && aceBurn.State.Phase == GamePhase.Playing && aceBurn.State.Current == 0,
+                "burning with the Ace burns at once (no run), and the player goes again");
+
+            // A face-down 7: call higher / lower first, then turn over more 7s.
+            var seven = Table(3);
+            var s7 = seven.State.Players[0];
+            s7.FaceDown[0] = C(Rank.Seven); s7.FaceDown[1] = C(Rank.Seven); s7.FaceDown[2] = C(Rank.King);
+            seven.PlayFaceDown(0, 0);
+            Check(seven.State.Phase == GamePhase.AwaitingSevenCall, "a face-down 7 asks higher or lower straight away");
+            seven.DeclareSeven(0, SevenCall.Lower);
+            Check(seven.State.Phase == GamePhase.FaceDownRun, "then the player may turn over more");
+            seven.PlayFaceDown(0, 1);
+            var s7end = seven.EndFaceDownRun(0);
+            Check(s7end.Ok && seven.State.Phase == GamePhase.Playing && seven.State.Current == 1 && seven.ActiveSeven == SevenCall.Lower
+                  && seven.State.Discard.Count(c => c.Rank == Rank.Seven) == 2 && !s7end.Events.Any(ev => ev.Type == GameEventType.SevenCallNeeded),
+                "ending the run keeps the call (LOWER) without asking again");
         }
 
         Section("Card powers can be switched off (House rules)");
