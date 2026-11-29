@@ -10,7 +10,7 @@ namespace Palace
     ///   2. on iPhone, if they said yes, shows Apple's "Allow tracking?" prompt (IosTracking),
     ///   3. applies their privacy choice, then initialises LevelPlay with the app key from AdsConfig.
     /// If it can't start (no signal, no key), the game carries on with no ads. The game's own ad code
-    /// (InterstitialAds, RewardedAds) checks Initialized before using it.
+    /// (InterstitialAds, RewardedAds) is plugged into LevelPlay by InterstitialAdManager / RewardedAdManager once it starts.
     /// Its own file, named after the class, so Unity can find the script in built games.
     /// </summary>
     public sealed class LevelPlayAds : MonoBehaviour
@@ -64,6 +64,9 @@ namespace Palace
         {
             Initialized = true;
             Debug.Log("LevelPlay SDK initialized successfully");
+            // The ad units: each keeps an ad loaded and plugs itself into the game's ad code.
+            if (GetComponent<InterstitialAdManager>() == null) gameObject.AddComponent<InterstitialAdManager>();
+            if (GetComponent<RewardedAdManager>() == null) gameObject.AddComponent<RewardedAdManager>();
         }
 
         private void OnInitFailed(LevelPlayInitError error)
