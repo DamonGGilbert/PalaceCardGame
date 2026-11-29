@@ -116,7 +116,7 @@ internal static class Program
             Check(g.State.Current == 1, "after the call it is the next player's turn");
             Check(g.CheckRank(Rank.Eight).Legal && g.CheckRank(Rank.Ace).Legal, "8 and Ace are higher than 7");
             Check(!g.CheckRank(Rank.Six).Legal && !g.CheckRank(Rank.Seven).Legal, "6 and 7 are not higher than 7");
-            Check(g.CheckRank(Rank.Two).Legal, "2 can still be played on a 7");
+            Check(!g.CheckRank(Rank.Two).Legal, "a 2 can't go on a HIGHER 7 (changed after play-testing)");
             Check(g.CheckRank(Rank.Ten).Legal, "10 can burn on a HIGHER 7");
         }
 
@@ -618,6 +618,15 @@ internal static class Program
                 "a 2 as the last hand card (no face-up cards): the player may turn over their face-down card");
             lastTwo.PlayFaceDown(0, 0);
             Check(lt.IsFinished, "the face-down Ace joins the 2s and the player is out");
+
+            // The bug report: a card, then an Ace drawn (which would make four of a kind): the Ace is kept for later,
+            // no run prompt.
+            var qa = Table(3);
+            Pile(qa, Rank.Jack, Rank.Jack);
+            qa.State.DrawPile.Add(C(Rank.Ace));
+            qa.PlayCards(0, PlaySource.Hand, Ids(Give(qa, 0, Rank.Jack, Rank.Six, Rank.King).Take(1)));
+            Check(qa.State.Phase == GamePhase.Playing && qa.State.Current == 1 && qa.State.Players[0].Hand.Any(c => c.Rank == Rank.Ace),
+                "a drawn Ace doesn't start a run: it stays in the hand (to burn with later)");
 
             // A face-down 7: call higher / lower first, then turn over more 7s.
             var seven = Table(3);

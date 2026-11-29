@@ -14,7 +14,7 @@ namespace Palace
     {
         public const string PowersInfoTitle = "Card powers";
         public const string PowersInfoText =
-            "2: goes on anything and resets the pile.\n" +
+            "2: goes on anything (except a HIGHER 7) and resets the pile.\n" +
             "3: copies the card under it, power and all (a 3 on an 8 skips). It can't go on a HIGHER 7.\n" +
             "7: the player calls HIGHER or LOWER for the next player.\n" +
             "8: skips the next player. In a 1v1 that means you go again.\n" +

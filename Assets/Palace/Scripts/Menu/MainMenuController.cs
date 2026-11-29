@@ -641,7 +641,7 @@ namespace Palace
             "<b><color=#F2C24D>Setup</color></b>\nEveryone gets 3 face-down cards, 3 face-up cards on top of them, and 3 cards in hand. The rest form the deck. With 6 or more players two decks are used.\n\n" +
             "<b><color=#F2C24D>Your turn</color></b>\nPlay a card equal to or higher than the top card of the pile (2 low, Ace high). You may play several cards of the same rank together, but you don't have to. While the deck lasts, draw back up to 3 cards. If you can't play, you pick up the whole pile.\n\n" +
             "<b><color=#F2C24D>Special cards</color></b>\n" +
-            "<b>2</b>  Reset. Can go on anything; the next player can play any card.\n" +
+            "<b>2</b>  Reset. Can go on anything except a HIGHER 7; the next player can play any card.\n" +
             "<b>3</b>  Copy. Goes on anything except a HIGHER 7 and copies the card under it, power included (a 3 on an 8 skips, on a Queen reverses). Played with other cards it counts as their rank (9 9 3 is three 9s). On an empty pile it's just a 3.\n" +
             "<b>7</b>  Call HIGHER or LOWER. The next player must play higher or lower than 7.\n" +
             "<b>8</b>  Skip. Each 8 skips one player (two 8s skip two players). In a 1v1 an 8 skips the other player, so you go again.\n" +

@@ -126,7 +126,8 @@ namespace Palace.Core
         /// <summary>Is a card of this rank playable on the current pile? Includes a reason if not.</summary>
         public PlayCheck CheckRank(Rank rank)
         {
-            if (rank == Rank.Two && Rules.TwoResets) return PlayCheck.Ok;    // 2 goes on anything
+            if (rank == Rank.Two && Rules.TwoResets)                       // 2 goes on anything but a HIGHER 7 (it isn't higher)
+                return ActiveSeven == SevenCall.Higher ? PlayCheck.No("Must be HIGHER than 7") : PlayCheck.Ok;
             if (rank == Rank.Three && Rules.ThreeCopies)                    // 3 copies: anything but a HIGHER 7
                 return ActiveSeven == SevenCall.Higher ? PlayCheck.No("Must be HIGHER than 7") : PlayCheck.Ok;
             if (rank == Rank.Ten && Rules.TenBurns) return CheckBurn();
@@ -389,7 +390,7 @@ namespace Palace.Core
         public bool CanContinueRun(PlayerState p, Rank rank)
         {
             if (!Rules.FaceDownRuns) return false;
-            if (p.Hand.Count > 0) return HasRunCard(p.Hand, rank);   // e.g. the card just drawn from the deck matches
+            if (p.Hand.Count > 0) return p.Hand.Exists(c => c.Rank == rank); // the card just drawn matches (3s and Aces are kept for later)
             if (State.DrawPile.Count > 0) return false;
             if (p.FaceUpCount > 0)
             {
@@ -488,7 +489,8 @@ namespace Palace.Core
             List<Card> drawn = source == PlaySource.Hand && State.DrawPile.Count > 0 ? Replenish(result, player) : null;
             if (source == PlaySource.Hand && p.Hand.Count > 0)
             {
-                if (drawn == null || !HasRunCard(drawn, counts)) return false;
+                // Only a drawn card of the same value: a drawn 3 or Ace stays in the hand for later (an Ace is a burn).
+                if (drawn == null || !drawn.Exists(c => c.Rank == counts)) return false;
             }
             else if (!CanContinueRun(p, counts)) return false;
             if (source == PlaySource.FaceUp && p.FaceUpCount > 0) return false;                      // matching face-up cards could have gone down together
