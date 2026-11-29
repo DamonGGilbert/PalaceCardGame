@@ -23,7 +23,8 @@ namespace Palace.Core
         CardsSwapped,       // Player, Cards[0] = hand card now face-up, Cards[1] = face-up card now in hand, Slots[0]
         PlayerReady,        // Player has finished swapping
         FaceUpTaken,        // Player, Cards[0] = face-up card taken into the hand with the pile, Slots[0]
-        TurnTimedOut        // Player ran out of time (multiplayer turn timer); a pick-up or a move made for them follows
+        TurnTimedOut,       // Player ran out of time (multiplayer turn timer); a pick-up or a move made for them follows
+        FaceDownTaken       // Player, Cards[0] = a face-down card turned over in a run that didn't match: it goes into the hand, Slots[0]
     }
 
     /// <summary>

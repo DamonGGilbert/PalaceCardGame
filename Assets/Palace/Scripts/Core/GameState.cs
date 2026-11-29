@@ -12,7 +12,8 @@ namespace Palace.Core
         AwaitingSevenCall,   // a 7 was just played; that player must call HIGHER or LOWER
         AwaitingAceChoice,   // an Ace was just played; that player chooses "high" or "burn"
         GameOver,
-        Swapping             // optional "swap before play": everyone swaps hand / face-up cards, then presses Ready
+        Swapping,            // optional "swap before play": everyone swaps hand / face-up cards, then presses Ready
+        FaceDownRun          // a face-down card was just played: that player may turn over another of the same rank
     }
 
     public sealed class PlayerState
@@ -90,10 +91,27 @@ namespace Palace.Core
         public readonly List<Rank> PendingAceValues = new List<Rank>();
         public bool PendingAceBurnAllowed;
 
+        /// <summary>Face-down run: the rank being run (a 3 matches it too). Only meaningful in FaceDownRun.</summary>
+        public Rank RunRank;
+
+        /// <summary>The 3s-copy rule is on (set from the rules when the game is made).</summary>
+        public bool ThreesCopy;
+
+        /// <summary>The card actually on top of the pile.</summary>
         public Rank? TopRank => Discard.Count > 0 ? Discard[Discard.Count - 1].Rank : (Rank?)null;
 
-        /// <summary>The value the next card must match or beat (an Ace counts as its chosen value).</summary>
-        public Rank? EffectiveTopRank => TopRank == Rank.Ace && AceValue.HasValue ? AceValue : TopRank;
+        /// <summary>The rank the card at this pile position counts as: a 3 copies the card below it.</summary>
+        public Rank CountsAs(int index)
+        {
+            while (ThreesCopy && index > 0 && Discard[index].Rank == Rank.Three) index--;
+            return Discard[index].Rank;
+        }
+
+        /// <summary>The rank the top of the pile counts as (3s copy what's under them; a 3 on its own is a 3).</summary>
+        public Rank? CopiedTopRank => Discard.Count > 0 ? CountsAs(Discard.Count - 1) : (Rank?)null;
+
+        /// <summary>The value the next card must match or beat (3s copy; an Ace counts as its chosen value).</summary>
+        public Rank? EffectiveTopRank => CopiedTopRank == Rank.Ace && AceValue.HasValue ? AceValue : CopiedTopRank;
 
         public int ActivePlayerCount
         {
@@ -106,7 +124,7 @@ namespace Palace.Core
         }
 
         /// <summary>The player who must act now (the chooser during a pending choice).</summary>
-        public int ActingPlayer => Phase == GamePhase.AwaitingSevenCall || Phase == GamePhase.AwaitingAceChoice
+        public int ActingPlayer => Phase == GamePhase.AwaitingSevenCall || Phase == GamePhase.AwaitingAceChoice || Phase == GamePhase.FaceDownRun
             ? PendingPlayer
             : Current;
     }

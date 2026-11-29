@@ -473,8 +473,8 @@ namespace Palace
             skillNote = UIKit.Label(p, "", 22f, new Vector2(780f, 36f), new Vector2(0f, -68f), TextAlignmentOptions.Center, UIKit.Muted);
             RefreshSkillNote();
 
-            // Game mode: Classic (the school rules), Big Battle, Strategy, Chaos or a custom mix.
-            UIKit.Label(p, "Game mode", 28f, new Vector2(240f, 50f), new Vector2(-290f, -130f), TextAlignmentOptions.Left, UIKit.Muted, true);
+            // House rules: which card powers are on, decks, cards in hand (Classic = everything on).
+            UIKit.Label(p, "House rules", 28f, new Vector2(240f, 50f), new Vector2(-290f, -130f), TextAlignmentOptions.Left, UIKit.Muted, true);
             modeLabel = UIKit.Label(p, "", 30f, new Vector2(330f, 50f), new Vector2(0f, -130f), TextAlignmentOptions.Center, UIKit.Gold, true);
             UIKit.Button(p, "Change", new Vector2(210f, 64f), new Vector2(300f, -130f),
                 () => GameModePanel.Open(p, () => GameSettings.BotCount + 1, RefreshOpponents), false, 26f);
@@ -553,14 +553,16 @@ namespace Palace
             "<b><color=#F2C24D>Your turn</color></b>\nPlay a card equal to or higher than the top card of the pile (2 low, Ace high). You may play several cards of the same rank together, but you don't have to. While the deck lasts, draw back up to 3 cards. If you can't play, you pick up the whole pile.\n\n" +
             "<b><color=#F2C24D>Special cards</color></b>\n" +
             "<b>2</b>  Reset. Can go on anything; the next player can play any card.\n" +
+            "<b>3</b>  Copy. Goes on anything except a HIGHER 7 and copies the card under it, power included (a 3 on an 8 skips, on a Queen reverses). Played with other cards it counts as their rank (9 9 3 is three 9s). On an empty pile it's just a 3.\n" +
             "<b>7</b>  Call HIGHER or LOWER. The next player must play higher or lower than 7.\n" +
-            "<b>8</b>  Skip. Each 8 skips one player (two 8s skip two players). With only 2 players left, an 8 is a normal card.\n" +
+            "<b>8</b>  Skip. Each 8 skips one player (two 8s skip two players). In a 1v1 an 8 skips the other player, so you go again.\n" +
             "<b>10</b>  Burn. Removes the pile from the game and you go again.\n" +
             "<b>Queen</b>  Reverses the direction of play.\n" +
             "<b>Ace</b>  Choose what it counts as: any value that matches or beats the pile (on a Jack it can be J, Q, K or A, never 9). On a LOWER 7 it can be a 2-6. Or use it as a 10 to burn the pile.\n" +
             "<b>Four of a kind</b>  Four cards of the same value in a row on the pile (played together, or one after another by different players) burn it, and whoever completes the four goes again.\n\n" +
             "<b><color=#F2C24D>The three stages</color></b>\n1. Play from your hand until the deck runs out and your hand is empty.\n" +
-            "2. Then play your face-up cards. If none of them can be played, pick up the pile and take one face-up card of your choice into your hand with it.\n3. Finally your face-down cards, turned over one at a time without looking. If the card can't be played, you pick up the pile with it and must clear your hand again.\n\n" +
+            "2. Then play your face-up cards. If none of them can be played, pick up the pile and take one face-up card of your choice into your hand with it.\n3. Finally your face-down cards, turned over one at a time without looking. If the card can't be played, you pick up the pile with it and must clear your hand again. If it can, you may turn over another: the same rank (or a 3) is played too and you can keep going; anything else goes into your hand. Or press END TURN.\n\n" +
+            "<b><color=#F2C24D>House rules</color></b>\nEvery card power can be switched off in House rules (Single Player, or the host's game room). A switched-off card plays as a normal card of its value.\n\n" +
             "<b><color=#F2C24D>Optional: Swap before play</color></b>\nTurn it on in Single Player (or as the host in a game room). After the deal, swap any of your hand cards with your face-up cards: tap a hand card, then a face-up card. Press READY when you're happy; play starts when everyone is ready.\n\n" +
             "<b><color=#F2C24D>Controls</color></b>\nDrag a card onto the pile to play it. Or tap cards to select them (tap again to deselect) and press PLAY. To play several of the same rank, tap them all, then drag one. Cards you can't play are darkened; tap one to see why. The arrows around the table show the direction of play. Tap the pile to see every card in it.\n\n" +
             "<b><color=#F2C24D>Keyboard (PC)</color></b>\n1-9 pick a card, Enter or Space plays, P picks up the pile, H or L calls higher or lower, J Q K A or 2-9 choose an Ace's value (B burns), S sorts your hand, V shows the pile, F changes the game speed (single player), Esc opens the menu.";
@@ -923,6 +925,27 @@ namespace Palace
             customise.OpenShop();
             yield return new WaitForSecondsRealtime(0.5f);
             ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_shop.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+
+            // House rules: everything on, then with a few powers off (put back afterwards).
+            Show(singlePanel);
+            GameModePanel.Open(singlePanel.transform, () => 4, RefreshOpponents);
+            yield return new WaitForSecondsRealtime(0.5f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_house_rules.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            { var open = GameObject.Find("HouseRulesPanel"); if (open != null) Destroy(open); }
+            bool eight = GameModes.Eight.On, queen = GameModes.Queen.On;
+            GameModes.Eight.On = false; GameModes.Queen.On = false;
+            GameModePanel.Open(singlePanel.transform, () => 4, RefreshOpponents);
+            yield return new WaitForSecondsRealtime(0.5f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_house_rules_off.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            { var open = GameObject.Find("HouseRulesPanel"); if (open != null) Destroy(open); }
+            RefreshOpponents();
+            yield return new WaitForSecondsRealtime(0.3f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_single_rules_off.png"));
+            GameModes.Eight.On = eight; GameModes.Queen.On = queen;
+            RefreshOpponents();
             yield return new WaitForSecondsRealtime(0.3f);
 
             // The new screens: the other Settings tabs, and the scrolling flag items.

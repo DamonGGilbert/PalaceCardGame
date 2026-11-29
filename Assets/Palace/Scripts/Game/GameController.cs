@@ -69,7 +69,7 @@ namespace Palace
         // HUD
         private RectTransform tableHud;
         private Button playButton;
-        private Button pickUpButton;
+        private Button pickUpButton, endRunButton;
         private TextMeshProUGUI statusText;
         private string toastMessage;
         private float toastUntil;
@@ -157,6 +157,8 @@ namespace Palace
             if (net.IsHost)
             {
                 net.ClientRejoined += OnClientRejoined;
+                net.ReconnectStarted += OnReconnectStarted; // the host's own connection dropping (the game is reopened)
+                net.Reconnected += OnReconnected;
                 net.CommandReceived += OnRemoteCommand;
                 net.ClientInGame += OnClientInGame;
                 net.ClientLeft += OnClientLeft;
@@ -227,6 +229,7 @@ namespace Palace
             if (!clientStarted || events.Any(e => e.Type == GameEventType.GameStarted))
             {
                 clientStarted = true;
+                net.MatchOver = false; // a new game: dropped connections mean "reconnect" again
                 ResetTable();
                 BuildTable();
                 shownPile.Clear();
@@ -273,7 +276,8 @@ namespace Palace
             var layer = UIKit.Layer(hudRoot, "Reconnecting", UIKit.Scrim);
             var panel = UIKit.Panel(layer, new Vector2(720f, 260f), Vector2.zero);
             UIKit.Label(panel.transform, "Connection lost", 40f, new Vector2(660f, 60f), new Vector2(0f, 60f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            UIKit.Label(panel.transform, "Reconnecting... A computer player is playing for you until you're back.", 26f,
+            UIKit.Label(panel.transform, net.IsHost ? "Reconnecting... Everyone can get back in once you're connected again."
+                : "Reconnecting... A computer player is playing for you until you're back.", 26f,
                 new Vector2(640f, 90f), new Vector2(0f, -30f), TextAlignmentOptions.Center, UIKit.Text).textWrappingMode = TextWrappingModes.Normal;
             reconnectPanel = layer.gameObject;
         }
@@ -283,7 +287,7 @@ namespace Palace
             if (reconnectPanel != null) Destroy(reconnectPanel);
             reconnectPanel = null;
             awaitingHost = false;
-            Toast("You're back in the game");
+            Toast(net.IsHost ? "Back online: other players can rejoin" : "You're back in the game");
         }
 
         private void OnNetDisconnected(string reason)
@@ -453,6 +457,7 @@ namespace Palace
         {
             if (IsNetClient) return; // only the host deals
             ResetTable();
+            if (net != null) net.MatchOver = false;
 
             var names = new List<string>();
             var isBot = new List<bool>();
@@ -552,7 +557,7 @@ namespace Palace
 
                 CardView down = seats[0].FaceDownCards[k];
                 down.Clicked += _ => OnFaceDownTapped(slot);
-                down.CanDrag = _ => LocalCanAct && Game.State.Players[localPlayer].ActiveSource == PlaySource.FaceDown;
+                down.CanDrag = _ => (LocalCanAct && Game.State.Players[localPlayer].ActiveSource == PlaySource.FaceDown) || LocalCanFlip;
                 down.DragMoved += (v, e) => OnDragging(e);
                 down.DragEnded += (v, e) => OnDropped(v, e, PlaySource.FaceDown, slot);
             }
@@ -617,7 +622,7 @@ namespace Palace
             pendingCards.Clear();
             foreach (var e in events)
             {
-                if (e.Type != GameEventType.CardsDrawn && e.Type != GameEventType.PileCollected && e.Type != GameEventType.FaceUpTaken) continue;
+                if (e.Type != GameEventType.CardsDrawn && e.Type != GameEventType.PileCollected && e.Type != GameEventType.FaceUpTaken && e.Type != GameEventType.FaceDownTaken) continue;
                 pendingCards[e.Player] = (pendingCards.TryGetValue(e.Player, out int n) ? n : 0) + e.Cards.Count;
                 if (e.Player == localPlayer) foreach (var c in e.Cards) arriving.Add(c.Id);
             }
@@ -1147,7 +1152,7 @@ namespace Palace
             // The dragged card joins the selection (cards of the same rank already selected go with it).
             if (!selected.Contains(card.Id))
             {
-                if (selected.Count > 0 && (selectedSource != source || FindSelectedRank() != card.Rank)) selected.Clear();
+                if (selected.Count > 0 && !CanJoinSelection(card, source)) selected.Clear();
                 selected.Add(card.Id);
                 selectedSource = source;
                 AudioManager.Play(Sfx.Select, 0.6f);
@@ -1185,7 +1190,7 @@ namespace Palace
         {
             table.SetDropHighlight(false);
             bool played = false;
-            if (IsOverPile(e) && LocalCanAct)
+            if (IsOverPile(e) && (LocalCanAct || (source == PlaySource.FaceDown && LocalCanFlip)))
             {
                 played = source == PlaySource.FaceDown
                     ? Submit(new NetCommand { Type = NetCommandType.PlayFaceDown, Slot = slot })
@@ -1244,7 +1249,7 @@ namespace Palace
             if (IsNetworked && Game != null && !busy && !net.Reconnecting)
             {
                 GameState s = Game.State;
-                bool turnPhase = s.Phase == GamePhase.Playing || s.Phase == GamePhase.AwaitingSevenCall || s.Phase == GamePhase.AwaitingAceChoice;
+                bool turnPhase = s.Phase == GamePhase.Playing || s.Phase == GamePhase.AwaitingSevenCall || s.Phase == GamePhase.AwaitingAceChoice || s.Phase == GamePhase.FaceDownRun;
                 int who = turnPhase ? s.ActingPlayer : -1;
                 if (who >= 0 && !s.Players[who].IsBot && !takenOver.Contains(who) && !s.Players[who].IsFinished) actor = who;
             }
@@ -1280,7 +1285,14 @@ namespace Palace
         /// <summary>Host: someone's clock ran out. They pick up the pile; with an empty pile (or a 7 / Ace call waiting) a move is made for them.</summary>
         private void TimeOutTurn(int player)
         {
-            CommandResult result = Game.PickUpOnTimeout(player);
+            // In a face-down run, running out of time just ends the run (the cards already played stay played).
+            CommandResult result;
+            if (Game.State.Phase == GamePhase.FaceDownRun)
+            {
+                result = Game.EndFaceDownRun(player);
+                if (result.Ok) result.Events.Insert(0, new GameEvent { Type = GameEventType.TurnTimedOut, Player = player });
+            }
+            else result = Game.PickUpOnTimeout(player);
             if (!result.Ok)
             {
                 result = BotBrain.Execute(Game, player, BotBrain.Decide(Game, player, botRng, BotLevel.Normal));
@@ -1301,7 +1313,7 @@ namespace Palace
                 if (Game == null || localPlayer < 0 || busy || awaitingHost) return false;
                 GameState s = Game.State;
                 if (s.Phase == GamePhase.Playing) return s.Current == localPlayer;
-                return (s.Phase == GamePhase.AwaitingSevenCall || s.Phase == GamePhase.AwaitingAceChoice) && s.PendingPlayer == localPlayer;
+                return (s.Phase == GamePhase.AwaitingSevenCall || s.Phase == GamePhase.AwaitingAceChoice || s.Phase == GamePhase.FaceDownRun) && s.PendingPlayer == localPlayer;
             }
         }
 
@@ -1377,8 +1389,23 @@ namespace Palace
             if (me.FaceUp[slot].HasValue) ToggleSelection(me.FaceUp[slot].Value, PlaySource.FaceUp);
         }
 
+        /// <summary>A face-down run is going and it's yours: tap another face-down card, or End turn.</summary>
+        private bool LocalCanFlip =>
+            localPlayer >= 0 && !busy && !awaitingHost && Game != null && (!paused || IsNetworked) &&
+            Game.State.Phase == GamePhase.FaceDownRun && Game.State.PendingPlayer == localPlayer;
+
+        private void OnEndRunPressed()
+        {
+            if (LocalCanFlip) Submit(new NetCommand { Type = NetCommandType.EndRun });
+        }
+
         private void OnFaceDownTapped(int slot)
         {
+            if (LocalCanFlip)
+            {
+                Submit(new NetCommand { Type = NetCommandType.PlayFaceDown, Slot = slot });
+                return;
+            }
             if (!LocalCanAct) return;
             PlayerState me = Game.State.Players[localPlayer];
             if (me.ActiveSource != PlaySource.FaceDown)
@@ -1398,19 +1425,30 @@ namespace Palace
                 return;
             }
 
-            // Only cards of one rank can be selected together.
-            if (selected.Count > 0 && (selectedSource != source || FindSelectedRank() != card.Rank)) selected.Clear();
+            // Only cards of one rank can be selected together (3s, which copy, can join any rank).
+            if (selected.Count > 0 && !CanJoinSelection(card, source)) selected.Clear();
             selectedSource = source;
             if (!selected.Remove(card.Id)) selected.Add(card.Id);
             AudioManager.Play(Sfx.Select, 0.6f);
             RefreshAll();
         }
 
-        private Rank? FindSelectedRank()
+        /// <summary>Can this card be played together with the cards already selected?</summary>
+        private bool CanJoinSelection(Card card, PlaySource source)
+        {
+            if (selectedSource != source) return false;
+            bool copies = Game.Rules.ThreeCopies;
+            if (copies && card.Rank == Rank.Three) return true;      // a 3 joins anything
+            Rank? main = FindSelectedRank(copies);
+            return main == null || main == card.Rank;               // only 3s chosen so far, or the same rank
+        }
+
+        /// <summary>The rank of the selected cards (ignoring 3s when they copy; null if only 3s are selected).</summary>
+        private Rank? FindSelectedRank(bool ignoreThrees = false)
         {
             PlayerState me = Game.State.Players[localPlayer];
-            foreach (var c in me.Hand) if (selected.Contains(c.Id)) return c.Rank;
-            foreach (var c in me.FaceUp) if (c.HasValue && selected.Contains(c.Value.Id)) return c.Value.Rank;
+            foreach (var c in me.Hand) if (selected.Contains(c.Id) && !(ignoreThrees && c.Rank == Rank.Three)) return c.Rank;
+            foreach (var c in me.FaceUp) if (c.HasValue && selected.Contains(c.Value.Id) && !(ignoreThrees && c.Value.Rank == Rank.Three)) return c.Value.Rank;
             return null;
         }
 
@@ -1488,7 +1526,7 @@ namespace Palace
                     up.SetDimmed(upActive && !takeChoice && !Game.CheckRank(p.FaceUp[k].Value.Rank).Legal);
 
                     CardView down = seat.FaceDownCards[k];
-                    down.SetInteractable(mine && myTurn && mySource == PlaySource.FaceDown);
+                    down.SetInteractable(mine && ((myTurn && mySource == PlaySource.FaceDown) || LocalCanFlip));
                 }
 
                 seat.SetHandCount(Mathf.Max(0, p.Hand.Count - (pendingCards.TryGetValue(i, out int flying) ? flying : 0)));
@@ -1510,6 +1548,9 @@ namespace Palace
             string effect = seven == SevenCall.Higher ? Loc.T("Next: HIGHER than 7") : seven == SevenCall.Lower ? Loc.T("Next: LOWER than 7") : null;
             if (effect == null && s.TopRank == Rank.Ace && s.AceValue.HasValue && !busy)
                 effect = Loc.F("Ace counts as {0}", Card.RankToLabel(s.AceValue.Value));
+            // A 3 on top copies the card under it: say what it counts as.
+            if (effect == null && !busy && s.ThreesCopy && s.TopRank == Rank.Three && s.EffectiveTopRank.HasValue && s.CopiedTopRank != Rank.Three)
+                effect = Loc.F("3 counts as {0}", Card.RankToLabel(s.EffectiveTopRank.Value));
             table.SetEffect(effect);
 
             if (localPlayer >= 0)
@@ -1530,6 +1571,7 @@ namespace Palace
             playButton.gameObject.SetActive(myTurn && selected.Count > 0);
             if (selected.Count > 0) UIKit.SetButtonLabel(playButton, selected.Count == 1 ? "PLAY CARD" : Loc.F("PLAY {0} CARDS", selected.Count));
             pickUpButton.gameObject.SetActive(myTurn && Game.MustPickUp(localPlayer));
+            endRunButton.gameObject.SetActive(LocalCanFlip); // face-down run: stop turning cards over
 
             bool myChoice = !busy && localPlayer >= 0 && s.PendingPlayer == localPlayer;
             sevenPanel.SetActive(myChoice && s.Phase == GamePhase.AwaitingSevenCall);
@@ -1546,6 +1588,7 @@ namespace Palace
             acePanel.SetActive(false);
             playButton.gameObject.SetActive(false);
             pickUpButton.gameObject.SetActive(false);
+            endRunButton.gameObject.SetActive(false);
             readyButton.gameObject.SetActive(false);
         }
 
@@ -1588,6 +1631,7 @@ namespace Palace
             {
                 if (s.Phase == GamePhase.AwaitingSevenCall) statusText.text = Loc.F("{0} is calling higher or lower...", name);
                 else if (s.Phase == GamePhase.AwaitingAceChoice) statusText.text = Loc.F("{0} is choosing how to use the Ace...", name);
+                else if (s.Phase == GamePhase.FaceDownRun) statusText.text = Loc.F("{0} is turning over face-down cards...", name);
                 else statusText.text = Loc.F("{0}'s turn", name);
                 return;
             }
@@ -1595,6 +1639,11 @@ namespace Palace
             if (s.Phase == GamePhase.AwaitingSevenCall) { statusText.text = Loc.T("Call HIGHER or LOWER for the next player"); return; }
             if (s.Phase == GamePhase.AwaitingAceChoice) { statusText.text = Loc.T("Choose what your Ace counts as"); return; }
             if (busy) { statusText.text = ""; return; }
+            if (s.Phase == GamePhase.FaceDownRun)
+            {
+                statusText.text = Loc.F("Keep going? Turn over another face-down card (a {0} or a 3 plays too), or END TURN", Card.RankToLabel(s.RunRank));
+                return;
+            }
 
             PlayerState me = s.Players[localPlayer];
             string need = Loc.T(Game.Requirement());
@@ -1946,6 +1995,21 @@ namespace Palace
                     break;
                 }
 
+                case GameEventType.FaceDownTaken:
+                {
+                    // Face-down run: the card just turned over doesn't match, so it goes from the pile into the hand.
+                    Card card = e.Cards[0];
+                    shownPile.Remove(card);
+                    onPile.Remove(card.Id);
+                    table.SetDiscardPile(shownPile);
+                    Vector2 to = e.Player == localPlayer ? table.HandCenter : SeatPointFor(e.Player);
+                    float toScale = e.Player == localPlayer ? table.HandScale : 0.5f;
+                    AudioManager.Play(Sfx.CardDraw, 0.7f);
+                    yield return FlyCard(card, table.DiscardPoint, to, table.PileCardScale, toScale, 0.3f, () => Landed(e.Player, card));
+                    AllLanded(e);
+                    break;
+                }
+
                 case GameEventType.CardsSwapped:
                     // The table already shows the swapped cards; a little sound and pause sells it.
                     AudioManager.Play(Sfx.CardDraw, 0.6f);
@@ -1979,6 +2043,7 @@ namespace Palace
                     break;
 
                 case GameEventType.GameOver:
+                    if (net != null) net.MatchOver = true; // a dropped connection now just ends things
                     RefreshAll();
                     yield return Tween.Wait(Mathf.Max(0.5f, Tween.Scaled(1.2f)));
                     ShowResults();
@@ -2057,6 +2122,8 @@ namespace Palace
             pickUpButton = UIKit.Button(tableHud, "PICK UP PILE", new Vector2(300f, 84f), new Vector2(735f, -462f), OnPickUpPressed, false, 30f);
             UIKit.SetButtonStyle(pickUpButton, false);
             ((Image)pickUpButton.targetGraphic).color = new Color(0.55f, 0.16f, 0.14f, 0.97f);
+            endRunButton = UIKit.Button(tableHud, "END TURN", new Vector2(300f, 84f), new Vector2(735f, -462f), OnEndRunPressed, true, 30f);
+            endRunButton.gameObject.SetActive(false);
             readyButton = UIKit.Button(tableHud, "READY", new Vector2(300f, 84f), new Vector2(735f, -462f), OnReadyPressed, true, 32f);
 
             sevenPanel = BuildChoice("You played a 7. The next player must play...", "HIGHER", () => OnSevenCall(SevenCall.Higher),

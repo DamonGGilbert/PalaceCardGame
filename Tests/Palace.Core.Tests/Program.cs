@@ -29,7 +29,7 @@ internal static class Program
     private static Card C(Rank r, Suit s = Suit.Spades) => new Card(nextId++, r, s);
 
     /// <summary>A table where every player still has one face-down card (so nobody counts as finished).</summary>
-    private static PalaceGame Table(int players, int current = 0)
+    private static PalaceGame Table(int players, int current = 0, HouseRules rules = null)
     {
         var st = new GameState();
         for (int i = 0; i < players; i++)
@@ -39,7 +39,7 @@ internal static class Program
             st.Players.Add(p);
         }
         st.Current = current;
-        return new PalaceGame(st, new HouseRules(), 1);
+        return new PalaceGame(st, rules ?? new HouseRules(), 1);
     }
 
     private static void Pile(PalaceGame g, params Rank[] ranks)
@@ -167,14 +167,29 @@ internal static class Program
             Check(g.CheckRank(Rank.Seven).Legal == false && g.CheckRank(Rank.Eight).Legal, "next player must beat the 8");
         }
 
-        Section("8 with only 2 players left is a normal card (Q24)");
+        Section("8 in a 1v1 skips the other player (Q24, changed after play-testing)");
         {
             var g = Table(2);
             var hand = Give(g, 0, Rank.Eight, Rank.Four);
             var r = g.PlayCards(0, PlaySource.Hand, Ids(hand.Take(1)));
-            Check(r.Ok && !r.Events.Any(e => e.Type == GameEventType.PlayersSkipped), "2 players: an 8 skips nobody");
-            Check(g.State.Current == 1, "2 players: the other player is next");
+            Check(r.Ok && r.Events.Any(e => e.Type == GameEventType.PlayersSkipped), "2 players: the 8 skips the other player");
+            Check(g.State.Current == 0, "2 players: the same player goes again");
             Check(!g.CheckRank(Rank.Seven).Legal && g.CheckRank(Rank.Eight).Legal, "2 players: the 8 still has to be beaten");
+
+            var old = Table(2, 0, new HouseRules { EightSkipsWithTwoLeft = false });
+            var oh = Give(old, 0, Rank.Eight, Rank.Four);
+            var or = old.PlayCards(0, PlaySource.Hand, Ids(oh.Take(1)));
+            Check(or.Ok && !or.Events.Any(e => e.Type == GameEventType.PlayersSkipped) && old.State.Current == 1,
+                "with '8 skips in a 1v1' switched off, the other player is next");
+
+            // The bug report: a face-down 8 in a 1v1 must skip too.
+            var fd = Table(2);
+            fd.State.Players[0].FaceDown[0] = C(Rank.Four);
+            fd.State.Players[0].FaceDown[1] = C(Rank.Eight);
+            fd.PlayFaceDown(0, 1);                   // the 8 (then the player may try for another 8)
+            var fr = fd.EndFaceDownRun(0);           // ...but stops
+            Check(fr.Ok && fr.Events.Any(e => e.Type == GameEventType.PlayersSkipped) && fd.State.Current == 0,
+                "a face-down 8 in a 1v1 skips the other player");
 
             var g3 = Table(3);
             g3.State.Players[2].FaceDown[0] = null; // player 3 has finished
@@ -246,8 +261,8 @@ internal static class Program
             var hand = Give(g, 0, Rank.Ace);
             g.PlayCards(0, PlaySource.Hand, Ids(hand));
             Check(g.State.PendingAceValues.Count == 12 && !g.State.PendingAceValues.Contains(Rank.Ten), "2-9, J, Q, K, A");
-            g.ChooseAce(0, false, Rank.Four);
-            Check(g.CheckRank(Rank.Four).Legal && !g.CheckRank(Rank.Three).Legal, "next player must beat a 4");
+            g.ChooseAce(0, false, Rank.Five);
+            Check(g.CheckRank(Rank.Five).Legal && !g.CheckRank(Rank.Four).Legal, "next player must beat a 5");
         }
 
         Section("Ace on a HIGHER 7 must stand for 8 or more");
@@ -272,8 +287,8 @@ internal static class Program
             Check(g.State.PendingAceValues.SequenceEqual(new[] { Rank.Two, Rank.Three, Rank.Four, Rank.Five, Rank.Six }), "options are 2-6");
             Check(!g.State.PendingAceBurnAllowed, "burning isn't offered on a LOWER 7");
             Check(!g.ChooseAce(1, false, Rank.Eight).Ok, "choosing 8 is rejected");
-            g.ChooseAce(1, false, Rank.Four);
-            Check(g.CheckRank(Rank.Four).Legal && !g.CheckRank(Rank.Three).Legal, "next player must beat the Ace-as-4");
+            g.ChooseAce(1, false, Rank.Five);
+            Check(g.CheckRank(Rank.Five).Legal && !g.CheckRank(Rank.Four).Legal, "next player must beat the Ace-as-5");
         }
 
         Section("Queen reverses");
@@ -307,7 +322,7 @@ internal static class Program
         {
             var g = Table(3);
             Pile(g, Rank.Five, Rank.Ace);
-            Give(g, 0, Rank.Three, Rank.Four);
+            Give(g, 0, Rank.Four, Rank.Four);
             Check(g.MustPickUp(0), "no legal card means the player must pick up");
             var r = g.PickUp(0);
             Check(r.Ok && g.State.Players[0].Hand.Count == 4 && g.State.Discard.Count == 0, "whole pile goes into the hand");
@@ -316,6 +331,171 @@ internal static class Program
             Pile(g2, Rank.Five);
             Give(g2, 0, Rank.Nine);
             Check(!g2.PickUp(0).Ok, "can't pick up when a card is playable");
+        }
+
+        Section("3 copies the card below it, value and power");
+        {
+            var g = Table(3);
+            Pile(g, Rank.Eight);
+            var h = Give(g, 0, Rank.Three, Rank.Four);
+            var r = g.PlayCards(0, PlaySource.Hand, Ids(h.Take(1)));
+            Check(r.Ok && r.Events.Any(e => e.Type == GameEventType.PlayersSkipped) && g.State.Current == 2, "a 3 on an 8 skips like an 8");
+            Check(!g.CheckRank(Rank.Seven).Legal && g.CheckRank(Rank.Eight).Legal, "...and the next player must beat an 8");
+
+            var q = Table(3);
+            Pile(q, Rank.Queen);
+            var qh = Give(q, 0, Rank.Three);
+            var qr = q.PlayCards(0, PlaySource.Hand, Ids(qh));
+            Check(qr.Ok && qr.Events.Any(e => e.Type == GameEventType.DirectionReversed) && q.State.Direction == -1 && q.State.Current == 2,
+                "a 3 on a Queen reverses play");
+
+            var hi = Table(3);
+            Pile(hi, Rank.Seven);
+            hi.State.ActiveSeven = SevenCall.Higher;
+            Check(!hi.CheckRank(Rank.Three).Legal, "a 3 can't go on a HIGHER 7");
+            var lo = Table(3);
+            Pile(lo, Rank.Seven);
+            lo.State.ActiveSeven = SevenCall.Lower;
+            var lh = Give(lo, 0, Rank.Three);
+            Check(lo.CheckRank(Rank.Three).Legal && lo.PlayCards(0, PlaySource.Hand, Ids(lh)).Ok && lo.State.Phase == GamePhase.AwaitingSevenCall,
+                "a 3 on a LOWER 7 copies the 7: its player calls again");
+
+            var em = Table(3);
+            var eh = Give(em, 0, Rank.Three);
+            em.PlayCards(0, PlaySource.Hand, Ids(eh));
+            Check(em.State.Current == 1 && em.Requirement() == "3 or higher", "on an empty pile a 3 is just a 3");
+
+            var four = Table(3);
+            Pile(four, Rank.Nine);
+            var fh = Give(four, 0, Rank.Nine, Rank.Nine, Rank.Three, Rank.King);
+            var fr = four.PlayCards(0, PlaySource.Hand, Ids(fh.Take(3)));
+            Check(fr.Ok && fr.Events.Any(ev => ev.Type == GameEventType.PileBurned) && four.State.Current == 0,
+                "9 + 9 9 3: the 3 counts as a 9, four of a kind burns, same player again");
+
+            var two = Table(3);
+            Pile(two, Rank.Two);
+            var th = Give(two, 0, Rank.Three);
+            var tr = two.PlayCards(0, PlaySource.Hand, Ids(th));
+            Check(tr.Ok && tr.Events.Any(ev => ev.Type == GameEventType.Reset) && two.CheckRank(Rank.Four).Legal, "a 3 on a 2 resets like a 2");
+
+            var mix = Table(3);
+            var mh = Give(mix, 0, Rank.Nine, Rank.Eight, Rank.Three);
+            Check(!mix.PlayCards(0, PlaySource.Hand, Ids(mh)).Ok, "9 + 8 + 3 together is still rejected");
+
+            var ace = Table(3);
+            Pile(ace, Rank.Ace);
+            ace.State.AceValue = Rank.Queen;
+            var ah = Give(ace, 0, Rank.Three);
+            var ar = ace.PlayCards(0, PlaySource.Hand, Ids(ah));
+            Check(ar.Ok && ace.State.Phase == GamePhase.Playing && !ace.CheckRank(Rank.Jack).Legal && ace.CheckRank(Rank.Queen).Legal,
+                "a 3 on an Ace-as-Queen is a Queen too (no new Ace choice)");
+
+            var off = Table(3, 0, new HouseRules { ThreeCopies = false });
+            Pile(off, Rank.Eight);
+            Check(!off.CheckRank(Rank.Three).Legal, "with 3 copies switched off, a 3 is a plain low card");
+        }
+
+        Section("Face-down runs: keep turning over cards of the same rank");
+        {
+            var g = Table(3);
+            Pile(g, Rank.Five);
+            var me = g.State.Players[0];
+            me.FaceDown[0] = C(Rank.Nine); me.FaceDown[1] = C(Rank.Nine); me.FaceDown[2] = C(Rank.Four);
+            g.PlayFaceDown(0, 0);
+            Check(g.State.Phase == GamePhase.FaceDownRun && g.State.ActingPlayer == 0, "after a face-down 9 the player may keep going");
+            g.PlayFaceDown(0, 1);
+            Check(g.State.Phase == GamePhase.FaceDownRun && g.State.PendingCount == 2, "a second 9 is played too");
+            var end = g.EndFaceDownRun(0);
+            Check(end.Ok && g.State.Phase == GamePhase.Playing && g.State.Current == 1 && g.State.Discard.Count(c => c.Rank == Rank.Nine) == 2,
+                "stopping passes play on, with both 9s on the pile");
+
+            var miss = Table(3);
+            Pile(miss, Rank.Five);
+            var mm = miss.State.Players[0];
+            mm.FaceDown[0] = C(Rank.Nine); mm.FaceDown[1] = C(Rank.Four); mm.FaceDown[2] = C(Rank.Six);
+            miss.PlayFaceDown(0, 0);
+            var mr = miss.PlayFaceDown(0, 1);
+            Check(mr.Ok && mr.Events.Any(ev => ev.Type == GameEventType.FaceDownTaken) && mm.Hand.Any(c => c.Rank == Rank.Four)
+                  && miss.State.Phase == GamePhase.Playing && miss.State.Current == 1, "a card that doesn't match goes into the hand and play passes on");
+
+            var three = Table(4);
+            var tm = three.State.Players[0];
+            tm.FaceDown[0] = C(Rank.Eight); tm.FaceDown[1] = C(Rank.Three); tm.FaceDown[2] = C(Rank.King);
+            three.PlayFaceDown(0, 0);
+            three.PlayFaceDown(0, 1);
+            var tr = three.EndFaceDownRun(0);
+            Check(tr.Events.Any(ev => ev.Type == GameEventType.PlayersSkipped && ev.Count == 2) && three.State.Current == 3,
+                "8 then a 3 (copying it) is two 8s: two players skipped");
+
+            var burn = Table(3);
+            Pile(burn, Rank.Nine, Rank.Nine);
+            var bm = burn.State.Players[0];
+            bm.FaceDown[0] = C(Rank.Nine); bm.FaceDown[1] = C(Rank.Nine); bm.FaceDown[2] = C(Rank.Four);
+            burn.PlayFaceDown(0, 0);
+            var br = burn.PlayFaceDown(0, 1);
+            Check(br.Events.Any(ev => ev.Type == GameEventType.PileBurned) && burn.State.Phase == GamePhase.Playing && burn.State.Current == 0,
+                "a run that makes four of a kind burns the pile: same player again");
+
+            var last = Table(3);
+            var lm = last.State.Players[0];
+            lm.FaceDown[0] = C(Rank.Nine); lm.FaceDown[1] = C(Rank.Nine); lm.FaceDown[2] = null;
+            last.PlayFaceDown(0, 0);
+            last.PlayFaceDown(0, 1);
+            Check(last.State.Phase == GamePhase.Playing && lm.IsFinished, "turning over the last card ends the run (and the player is out)");
+
+            var off = Table(3, 0, new HouseRules { FaceDownRuns = false });
+            var om = off.State.Players[0];
+            om.FaceDown[0] = C(Rank.Nine); om.FaceDown[1] = C(Rank.Nine);
+            off.PlayFaceDown(0, 0);
+            Check(off.State.Phase == GamePhase.Playing && off.State.Current == 1, "with runs switched off, one face-down card per go");
+        }
+
+        Section("Card powers can be switched off (House rules)");
+        {
+            var two = Table(3, 0, new HouseRules { TwoResets = false });
+            Pile(two, Rank.Five);
+            Check(!two.CheckRank(Rank.Two).Legal, "2 off: a 2 is the lowest card");
+
+            var ten = Table(3, 0, new HouseRules { TenBurns = false });
+            Pile(ten, Rank.Jack);
+            Check(!ten.CheckRank(Rank.Ten).Legal, "10 off: a 10 can't go on a Jack");
+            var ten2 = Table(3, 0, new HouseRules { TenBurns = false });
+            Pile(ten2, Rank.Five);
+            var t2 = Give(ten2, 0, Rank.Ten);
+            var t2r = ten2.PlayCards(0, PlaySource.Hand, Ids(t2));
+            Check(t2r.Ok && !t2r.Events.Any(ev => ev.Type == GameEventType.PileBurned) && ten2.State.Current == 1, "10 off: a 10 doesn't burn");
+
+            var qn = Table(3, 0, new HouseRules { QueenReverses = false });
+            var qnh = Give(qn, 0, Rank.Queen);
+            var qnr = qn.PlayCards(0, PlaySource.Hand, Ids(qnh));
+            Check(!qnr.Events.Any(ev => ev.Type == GameEventType.DirectionReversed) && qn.State.Direction == 1 && qn.State.Current == 1, "Queen off: no reverse");
+
+            var s7 = Table(3, 0, new HouseRules { SevenHigherLower = false });
+            var s7h = Give(s7, 0, Rank.Seven);
+            s7.PlayCards(0, PlaySource.Hand, Ids(s7h));
+            Check(s7.State.Phase == GamePhase.Playing && s7.State.Current == 1 && !s7.CheckRank(Rank.Six).Legal, "7 off: a plain 7, no call");
+
+            var e8 = Table(3, 0, new HouseRules { EightSkips = false });
+            var e8h = Give(e8, 0, Rank.Eight);
+            var e8r = e8.PlayCards(0, PlaySource.Hand, Ids(e8h));
+            Check(!e8r.Events.Any(ev => ev.Type == GameEventType.PlayersSkipped) && e8.State.Current == 1, "8 off: no skip");
+
+            var an = Table(3, 0, new HouseRules { AceChoice = false });
+            Pile(an, Rank.King);
+            var anh = Give(an, 0, Rank.Ace);
+            an.PlayCards(0, PlaySource.Hand, Ids(anh));
+            Check(an.State.Phase == GamePhase.Playing && an.State.Current == 1 && !an.CheckRank(Rank.King).Legal, "Ace off: a plain high card, no choice");
+
+            // The host's switches reach every phone.
+            var rules = new HouseRules { TwoResets = false, ThreeCopies = true, SevenHigherLower = false, EightSkips = true,
+                EightSkipsWithTwoLeft = false, TenBurns = false, QueenReverses = true, AceChoice = false, FaceDownRuns = false };
+            var seats = new List<Palace.Net.LobbySeat> { new Palace.Net.LobbySeat { Name = "Host", Ready = true } };
+            byte[] lobby = Palace.Net.NetProtocol.Lobby(seats, rules);
+            var rd = new BinaryReader(new MemoryStream(lobby, 1, lobby.Length - 1));
+            Palace.Net.NetProtocol.ReadLobby(rd);
+            var m = Palace.Net.NetProtocol.ReadMode(rd);
+            Check(m != null && !m.TwoResets && m.ThreeCopies && !m.SevenHigherLower && m.EightSkips && !m.EightSkipsWithTwoLeft
+                  && !m.TenBurns && m.QueenReverses && !m.AceChoice && !m.FaceDownRuns, "the host's card powers reach every phone");
         }
 
         Section("Running out of time picks up the pile (multiplayer turn timer)");
@@ -683,6 +863,44 @@ internal static class Program
         Check(finishedOk, "every game ends");
         Check(conservationOk, "no card is ever created or lost (checked after every action)");
         Check(positionsOk, "finishing positions are always 1..N with no gaps or repeats");
+
+        // House rules: random mixes of card powers on and off, at every bot level.
+        bool mixLegal = true, mixEnded = true, mixConserved = true;
+        int mixGames = 0;
+        for (int k = 0; k < 600; k++)
+        {
+            int players = 2 + rng.Next(5);
+            var mixRules = new HouseRules
+            {
+                TwoResets = rng.Next(2) == 0, ThreeCopies = rng.Next(4) != 0, SevenHigherLower = rng.Next(2) == 0,
+                EightSkips = rng.Next(2) == 0, EightSkipsWithTwoLeft = rng.Next(2) == 0, TenBurns = rng.Next(2) == 0,
+                QueenReverses = rng.Next(2) == 0, AceChoice = rng.Next(2) == 0, FaceDownRuns = rng.Next(4) != 0,
+                FourOfAKindBurns = rng.Next(2) == 0
+            };
+            var level = (BotLevel)rng.Next(3);
+            var mg = PalaceGame.Create(Enumerable.Range(0, players).Select(i => "Bot" + i).ToList(),
+                Enumerable.Repeat(true, players).ToList(), mixRules, rng.Next());
+            int acts = 0;
+            while (mg.State.Phase != GamePhase.GameOver && acts < 20000)
+            {
+                int actor = mg.State.ActingPlayer;
+                var mv = BotBrain.Decide(mg, actor, rng, level);
+                var res = BotBrain.Execute(mg, actor, mv);
+                if (!res.Ok)
+                {
+                    if (mixLegal) Console.WriteLine($"  first error (house rules, {players}p): {res.Error} for {mv.Type}");
+                    mixLegal = false;
+                    break;
+                }
+                if (CountCards(mg.State) != mg.State.TotalCards) mixConserved = false;
+                acts++;
+            }
+            if (mg.State.Phase != GamePhase.GameOver) mixEnded = false;
+            mixGames++;
+        }
+        Check(mixLegal, "house rules: bots only make legal moves with any mix of card powers");
+        Check(mixConserved, "house rules: no card is created or lost");
+        Check(mixEnded, $"house rules: {mixGames} games with random card powers all end");
 
         foreach (var kv in turnsByCount)
             Console.WriteLine($"  {kv.Key,2} players: 400 games, average {kv.Value.Average():F0} actions, max {kv.Value.Max()}");

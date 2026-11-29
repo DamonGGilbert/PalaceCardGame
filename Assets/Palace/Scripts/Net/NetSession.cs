@@ -93,6 +93,12 @@ namespace Palace.Net
             net.OnClientStarted += RegisterHandler;
             net.OnClientConnectedCallback += OnClientConnected;
             net.OnClientDisconnectCallback += OnClientDisconnected;
+            net.OnTransportFailure += () =>
+            {
+                Debug.LogWarning("[Palace] net: transport failure (host=" + IsHost + ", in game=" + InGame + ")");
+                OnHostNetworkLost();
+            };
+            net.OnServerStopped += _ => OnHostNetworkLost();
         }
 
         private string pendingClose;   // shut down outside network callbacks
@@ -100,6 +106,11 @@ namespace Palace.Net
         private void Update()
         {
             Discovery.Tick();
+            if (hostLost)
+            {
+                hostLost = false;
+                StartCoroutine(RehostLoop());
+            }
             if (pendingClose != null)
             {
                 string reason = pendingClose;
@@ -162,6 +173,7 @@ namespace Palace.Net
                 var options = new SessionOptions { MaxPlayers = MaxPlayers, IsPrivate = true }.WithRelayNetwork();
                 session = await MultiplayerService.Instance.CreateSessionAsync(options);
                 JoinCode = session.Code;
+                resumeKey = session.Id; // lets everyone find the game again if the host has to reopen it
                 BecomeHost(name);
                 return true;
             }
@@ -185,6 +197,7 @@ namespace Palace.Net
                 await SignIn();
                 session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code.Trim().ToUpperInvariant());
                 JoinCode = session.Code;
+                resumeKey = session.Id;
                 return true;
             }
             catch (Exception e)
@@ -252,6 +265,8 @@ namespace Palace.Net
         private void Reset()
         {
             leavingOnPurpose = false;
+            hostLost = rehosting = false;
+            MatchOver = false;
             Reconnecting = false;
             Connected = false;
             InGame = false;
@@ -429,7 +444,8 @@ namespace Palace.Net
             {
                 writer.WriteValueSafe(data.Length);
                 writer.WriteBytesSafe(data);
-                net.CustomMessagingManager.SendNamedMessage(Channel, clientId, writer, NetworkDelivery.ReliableFragmentedSequenced);
+                try { net.CustomMessagingManager.SendNamedMessage(Channel, clientId, writer, NetworkDelivery.ReliableFragmentedSequenced); }
+                catch (Exception e) { Debug.LogWarning("[Palace] net: couldn't send " + data.Length + " bytes to " + clientId + ": " + e.Message); }
             }
         }
 
@@ -578,6 +594,7 @@ namespace Palace.Net
                     break;
                 case MsgType.Rejoined:
                     LocalPlayerIndex = r.ReadInt32();
+                    Debug.Log("[Palace] net: back in the game (seat " + LocalPlayerIndex + ")");
                     Connected = true;
                     if (Reconnecting)
                     {
@@ -600,6 +617,8 @@ namespace Palace.Net
 
         private void OnClientDisconnected(ulong clientId)
         {
+            Debug.Log("[Palace] net: " + (clientId == net.LocalClientId ? "this device" : "client " + clientId) + " disconnected (host=" + IsHost + ", in game=" + InGame
+                      + (string.IsNullOrEmpty(net.DisconnectReason) ? "" : ", reason: " + net.DisconnectReason) + ")");
             if (IsHost)
             {
                 int i = PlayerIndexOf(clientId);
@@ -619,13 +638,13 @@ namespace Palace.Net
             }
 
             if (clientId != net.LocalClientId && clientId != NetworkManager.ServerClientId) return;
-            if (InGame && !leavingOnPurpose && pendingClose == null)
+            if (InGame && !MatchOver && !leavingOnPurpose && pendingClose == null)
             {
                 StartReconnecting(); // mid-game: try to get back in before giving up
                 return;
             }
             if (pendingClose == null)
-                pendingClose = Connected || InGame ? "Lost connection to the host." : "Couldn't reach that game.";
+                pendingClose = MatchOver ? "The host left the game." : Connected || InGame ? "Lost connection to the host." : "Couldn't reach that game.";
         }
 
         // ==================================================================
@@ -633,13 +652,16 @@ namespace Palace.Net
         // ==================================================================
 
         /// <summary>How long a player who dropped out keeps trying to get back into the game.</summary>
-        public const float RejoinSeconds = 60f;
+        public const float RejoinSeconds = 180f;
 
         private readonly string rejoinToken = Guid.NewGuid().ToString("N");
         private bool leavingOnPurpose;
 
         /// <summary>Client: the connection dropped mid-game and we're trying to get back in.</summary>
         public bool Reconnecting { get; private set; }
+
+        /// <summary>The game on the table has finished (results showing): a dropped connection now just means the game is over.</summary>
+        public bool MatchOver { get; set; }
         public event Action ReconnectStarted;
         public event Action Reconnected;
         /// <summary>Host: a player who dropped out is back in their seat (player index, device).</summary>
@@ -656,6 +678,7 @@ namespace Palace.Net
                 seat.ClientId = sender;
                 seat.IsBot = false;
                 seat.Dropped = false;
+                Debug.Log("[Palace] net: " + seat.Name + " is back in seat " + i);
                 SendTo(sender, NetProtocol.Rejoined(i));
                 BroadcastLobby();
                 ClientRejoined?.Invoke(i, sender);
@@ -677,6 +700,7 @@ namespace Palace.Net
             if (Reconnecting) return;
             Reconnecting = true;
             Connected = false;
+            Debug.Log("[Palace] net: connection lost mid-game, trying to get back in");
             ReconnectStarted?.Invoke();
             StartCoroutine(ReconnectLoop());
         }
@@ -712,7 +736,10 @@ namespace Palace.Net
             pendingClose = "Lost connection to the host.";
         }
 
-        /// <summary>Back into the online session by joining with the code again.</summary>
+        /// <summary>
+        /// Back into the online game: join with the code again, or, if the host had to reopen the game (their
+        /// own connection dropped), find the reopened game by its key and join that.
+        /// </summary>
         private async Task RejoinOnline()
         {
             // (ReconnectToSessionAsync was tried first, but after a dropped Relay connection Unity has already
@@ -720,12 +747,135 @@ namespace Palace.Net
             try
             {
                 await SignIn();
-                if (session != null) { try { await session.LeaveAsync(); } catch (Exception) { } }
-                session = await MultiplayerService.Instance.JoinSessionByCodeAsync(JoinCode);
+                if (session != null) { try { await session.LeaveAsync(); } catch (Exception) { } session = null; }
+                try
+                {
+                    session = await MultiplayerService.Instance.JoinSessionByCodeAsync(JoinCode);
+                    return;
+                }
+                catch (Exception e) { Debug.Log("[Palace] net: rejoining by code failed (" + e.Message + "), looking for a reopened game"); }
+
+                if (string.IsNullOrEmpty(resumeKey)) return;
+                var query = new QuerySessionsOptions { Count = 5 };
+                query.FilterOptions.Add(new FilterOption(FilterField.StringIndex1, resumeKey, FilterOperation.Equal));
+                var found = await MultiplayerService.Instance.QuerySessionsAsync(query);
+                if (found.Sessions == null || found.Sessions.Count == 0) return; // not reopened yet: the loop tries again
+                session = await MultiplayerService.Instance.JoinSessionByIdAsync(found.Sessions[0].Id);
+                JoinCode = session.Code;
+                Debug.Log("[Palace] net: found the reopened game, new code " + JoinCode);
             }
             catch (Exception e)
             {
                 Debug.Log("[Palace] rejoin attempt failed: " + e.Message);
+            }
+        }
+
+        // ==================================================================
+        // The host's own connection dropping (e.g. the phone switched apps)
+        // ==================================================================
+
+        private string resumeKey;      // the original online session id: a reopened game is tagged with it
+        private bool hostLost, rehosting;
+
+        /// <summary>Host: the network stopped mid-game. Reopen the game so everyone can get back in.</summary>
+        private void OnHostNetworkLost()
+        {
+            if (!IsHost || !InGame || MatchOver || leavingOnPurpose || rehosting) return;
+            hostLost = true; // handled in Update, outside the network callback
+        }
+
+        private System.Collections.IEnumerator RehostLoop()
+        {
+            rehosting = true;
+            Reconnecting = true;
+            Debug.Log("[Palace] net: the host's connection dropped, reopening the game");
+            ReconnectStarted?.Invoke();
+
+            // Everyone else is disconnected now: computers play for them until they come back (TryRejoin).
+            foreach (var seat in Seats)
+                if (!seat.IsBot && seat.ClientId != net.LocalClientId)
+                {
+                    seat.IsBot = true;
+                    seat.Dropped = true;
+                    ClientLeft?.Invoke(seat.ClientId);
+                }
+
+            float giveUp = Time.unscaledTime + RejoinSeconds;
+            bool reopened = false;
+            while (!reopened && Time.unscaledTime < giveUp)
+            {
+                while (net.ShutdownInProgress) yield return null;
+                if (net.IsListening) net.Shutdown();
+                while (net.ShutdownInProgress) yield return null;
+
+                if (CurrentMode == Mode.Lan)
+                {
+                    string listen = LanDiscovery.LoopbackOnly ? "127.0.0.1" : "0.0.0.0";
+                    transport.SetConnectionData(listen, LanPort, listen);
+                    reopened = net.StartHost();
+                }
+                else
+                {
+                    var attempt = RehostOnline();
+                    while (!attempt.IsCompleted) yield return null;
+                    reopened = attempt.Result;
+                }
+                if (!reopened) yield return new WaitForSecondsRealtime(3f);
+            }
+
+            rehosting = false;
+            Reconnecting = false;
+            if (!reopened)
+            {
+                pendingClose = "Lost connection to the internet.";
+                yield break;
+            }
+            if (Seats.Count > 0) Seats[0].ClientId = net.LocalClientId;
+            Connected = true;
+            Debug.Log("[Palace] net: game reopened" + (CurrentMode == Mode.Online ? " (code " + JoinCode + ")" : "") + "; waiting for players to come back");
+            Reconnected?.Invoke();
+        }
+
+        /// <summary>A new online session for the same game, tagged with the original session id so players can find it.</summary>
+        private async Task<bool> RehostOnline()
+        {
+            try
+            {
+                await SignIn();
+                if (session != null) { try { await session.LeaveAsync(); } catch (Exception) { } session = null; }
+                var options = new SessionOptions { MaxPlayers = MaxPlayers, IsPrivate = false }.WithRelayNetwork();
+                options.SessionProperties["palace"] = new SessionProperty(resumeKey ?? "", VisibilityPropertyOptions.Public, PropertyIndex.String1);
+                session = await MultiplayerService.Instance.CreateSessionAsync(options);
+                JoinCode = session.Code;
+                return true;
+            }
+            catch (Exception e)
+            {
+                Debug.Log("[Palace] net: reopening the game failed: " + e.Message);
+                return false;
+            }
+        }
+
+        // ------------------------------------------------------------------ the app being paused
+
+        private float pausedAt = -1f;
+
+        /// <summary>
+        /// Phones pause the game when you switch apps or lock the screen, and the connection usually drops
+        /// within seconds. Coming back after more than a few seconds, a player gets straight back in rather
+        /// than waiting for the old connection to time out.
+        /// </summary>
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) { pausedAt = Time.realtimeSinceStartup; return; }
+            float away = pausedAt < 0f ? 0f : Time.realtimeSinceStartup - pausedAt;
+            pausedAt = -1f;
+            if (away < 8f || !InGame || MatchOver || leavingOnPurpose) return;
+            Debug.Log("[Palace] net: back after " + (int)away + "s away");
+            if (!IsHost && !Reconnecting)
+            {
+                if (net.IsListening) net.Shutdown();
+                StartReconnecting();
             }
         }
     }

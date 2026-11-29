@@ -52,6 +52,10 @@ namespace Palace
             harness.gamesWanted = games;
             harness.shotsDir = StringArg(args, "-palace-shots");
             harness.clean = Array.IndexOf(args, "-palace-clean") >= 0; // table-only shots for the app icon
+            GameSettings.GameSpeed = 0; // tests start at x1 whatever an earlier run left saved
+            harness.idleAll = Array.IndexOf(args, "-palace-idle-all") >= 0;          // network games: this seat never plays by itself (the turn clock does)
+            harness.freezeSeconds = IntArg(args, "-palace-freeze", 0);             // freeze this copy once, like a phone switching apps
+            harness.freezeAtTurn = IntArg(args, "-palace-freeze-at", 20);
             harness.dropTest = Array.IndexOf(args, "-palace-drop") >= 0;          // network games: lose the connection once and rejoin
             harness.idleTurnTest = Array.IndexOf(args, "-palace-idle-turn") >= 0; // network games: let the turn clock run out once
             if (!string.IsNullOrEmpty(harness.shotsDir)) Directory.CreateDirectory(harness.shotsDir);
@@ -95,6 +99,22 @@ namespace Palace
                 return;
             }
 
+            // Long-running network tests.
+            if (idleAll && Palace.Net.NetSession.Instance != null && Palace.Net.NetSession.Instance.InGame) controller.HoldAutoPlay = true;
+            if (freezeSeconds > 0 && !frozen && game.State.TurnNumber >= freezeAtTurn)
+            {
+                frozen = true;
+                Debug.Log("[AutoPlay] freezing for " + freezeSeconds + "s at turn " + game.State.TurnNumber + " (like switching apps)");
+                System.Threading.Thread.Sleep(freezeSeconds * 1000);
+                Debug.Log("[AutoPlay] unfrozen");
+            }
+            if (Time.unscaledTime >= nextHeartbeatLog)
+            {
+                nextHeartbeatLog = Time.unscaledTime + 60f;
+                var ns = Palace.Net.NetSession.Instance;
+                if (ns != null) Debug.Log("[AutoPlay] minute check: turn " + game.State.TurnNumber + ", connected=" + ns.Connected + ", reconnecting=" + ns.Reconnecting + ", t=" + (int)Time.unscaledTime + "s");
+            }
+
             if (dropTest && !dropTested && Palace.Net.NetSession.Active && !Palace.Net.NetSession.Instance.IsHost
                 && game.State.TurnNumber >= 10 && !controller.IsBusy)
                 StartCoroutine(DropTest());
@@ -128,6 +148,19 @@ namespace Palace
                 turnShotTaken = true;
                 StartCoroutine(YourTurnShots());
             }
+            // New rules: a face-down run waiting on this seat (END TURN showing), and a 3 copying the card below.
+            if (!runShotTaken && game.State.Phase == GamePhase.FaceDownRun && game.State.PendingPlayer == controller.LocalPlayerIndex && !controller.IsBusy)
+            {
+                runShotTaken = true;
+                StartCoroutine(HoldAndShot("facedown_run", 0.6f));
+            }
+            if (!threeShotTaken && game.State.TopRank == Rank.Three && game.State.CopiedTopRank.HasValue && game.State.CopiedTopRank != Rank.Three
+                && game.State.Phase == GamePhase.Playing && !controller.IsBusy)
+            {
+                threeShotTaken = true;
+                Shot("three_copy"); // this very frame: the next player is about to move
+                Debug.Log("[AutoPlay] new rules screenshot: three_copy (top 3 counts as " + game.State.EffectiveTopRank + ")");
+            }
             if (!speedShotsTaken && game.State.TurnNumber >= 8 && !controller.IsBusy)
             {
                 speedShotsTaken = true;
@@ -143,6 +176,20 @@ namespace Palace
                 lateShotTaken = true;
                 Shot("game_late");
             }
+        }
+
+        // ------------------------------------------------------------------ new rules
+
+        private bool runShotTaken, threeShotTaken;
+
+        private IEnumerator HoldAndShot(string name, float wait)
+        {
+            controller.HoldAutoPlay = true;
+            yield return new WaitForSecondsRealtime(wait);
+            Shot(name);
+            Debug.Log("[AutoPlay] new rules screenshot: " + name);
+            yield return new WaitForSecondsRealtime(0.2f);
+            controller.HoldAutoPlay = false;
         }
 
         // ------------------------------------------------------------------ speed button
@@ -167,6 +214,9 @@ namespace Palace
         // ------------------------------------------------------------------ dropped connection
 
         private bool dropTest, dropTested;
+        private bool idleAll, frozen;
+        private int freezeSeconds, freezeAtTurn;
+        private float nextHeartbeatLog = 60f;
 
         /// <summary>Cuts this device's connection mid-game (like losing signal) and checks it gets its seat back.</summary>
         private IEnumerator DropTest()

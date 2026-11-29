@@ -4,9 +4,9 @@ using UnityEngine;
 namespace Palace
 {
     /// <summary>
-    /// Game mode options (saved on the device): how many decks, how many cards in hand, whether four of
-    /// a kind burns, and Swap before play. Used for single player games and by the host of an online
-    /// game. Classic is the school rules and the default.
+    /// House rules (saved on the device): which card powers are on, how many decks, how many cards in
+    /// hand, and Swap before play. Used for single player games and by the host of an online game, who
+    /// sends them to everyone in the room. Everything on (the default) is the classic school rules.
     /// </summary>
     public static class GameModes
     {
@@ -14,24 +14,31 @@ namespace Palace
         public static readonly string[] HandNames = { "3", "4", "5" };
         public const int MinHand = 3, MaxHand = 5, MaxDecks = 3;
 
-        public static readonly string[] PresetNames = { "Classic", "Big Battle", "Strategy", "Chaos" };
-
-        public static readonly string[] PresetNotes =
+        /// <summary>One card power in the checklist: its button label, the short name used in summaries, and where it's saved.</summary>
+        public sealed class Power
         {
-            "The school rules: one deck (two for big tables), 3 cards in hand.",
-            "Two decks shuffled together: a longer game with twice the 10s and 2s, and more four of a kinds.",
-            "Swap before play, and 4 cards in hand for more choice every turn.",
-            "Three decks, 5 cards in hand and Swap before play. Anything can happen!"
-        };
+            public string Label, Short, Key;
+            public Power(string label, string shortName, string key) { Label = label; Short = shortName; Key = key; }
+            public bool On
+            {
+                get => PlayerPrefs.GetInt(Key, 1) == 1;
+                set => PlayerPrefs.SetInt(Key, value ? 1 : 0);
+            }
+        }
 
-        // decks (0 = auto), cards in hand, four of a kind burns, swap before play
-        private static readonly (int decks, int hand, bool four, bool swap)[] Presets =
-        {
-            (0, 3, true, false),
-            (2, 3, true, false),
-            (0, 4, true, true),
-            (3, 5, true, true)
-        };
+        public static readonly Power Two = new Power("2 resets the pile", "2 reset", "palace.rule.two");
+        public static readonly Power Three = new Power("3 copies the card below", "3 copy", "palace.rule.three");
+        public static readonly Power Seven = new Power("7: higher or lower", "7 higher/lower", "palace.rule.seven");
+        public static readonly Power Eight = new Power("8 skips a player", "8 skip", "palace.rule.eight");
+        public static readonly Power EightOneVsOne = new Power("8 skips in a 1v1 too", "8 skip in a 1v1", "palace.rule.eight1v1");
+        public static readonly Power Ten = new Power("10 burns the pile", "10 burn", "palace.rule.ten");
+        public static readonly Power Queen = new Power("Queen reverses play", "Queen reverse", "palace.rule.queen");
+        public static readonly Power Ace = new Power("Ace: pick its value", "Ace choice", "palace.rule.ace");
+        public static readonly Power Four = new Power("Four of a kind burns", "four of a kind", "palace.mode.four");
+        public static readonly Power Runs = new Power("Face-down runs", "face-down runs", "palace.rule.runs");
+
+        /// <summary>The checklist, in the order it's shown.</summary>
+        public static readonly Power[] Powers = { Two, Three, Seven, Eight, EightOneVsOne, Ten, Queen, Ace, Four, Runs };
 
         /// <summary>0 = automatic, otherwise 1-3 decks.</summary>
         public static int Decks
@@ -46,12 +53,6 @@ namespace Palace
             set => PlayerPrefs.SetInt("palace.mode.hand", Mathf.Clamp(value, MinHand, MaxHand));
         }
 
-        public static bool FourOfAKindBurns
-        {
-            get => PlayerPrefs.GetInt("palace.mode.four", 1) == 1;
-            set => PlayerPrefs.SetInt("palace.mode.four", value ? 1 : 0);
-        }
-
         public static bool Swap
         {
             get => GameSettings.SwapMode;
@@ -63,46 +64,63 @@ namespace Palace
         {
             DeckCount = Decks,
             HandCards = HandCards,
-            FourOfAKindBurns = FourOfAKindBurns,
-            SwapBeforePlay = Swap
+            SwapBeforePlay = Swap,
+            TwoResets = Two.On,
+            ThreeCopies = Three.On,
+            SevenHigherLower = Seven.On,
+            EightSkips = Eight.On,
+            EightSkipsWithTwoLeft = EightOneVsOne.On,
+            TenBurns = Ten.On,
+            QueenReverses = Queen.On,
+            AceChoice = Ace.On,
+            FourOfAKindBurns = Four.On,
+            FaceDownRuns = Runs.On
         };
 
-        public static void ApplyPreset(int index)
+        /// <summary>Every card power back on, and the classic deck and hand (the school rules).</summary>
+        public static void ResetToClassic()
         {
-            if (index < 0 || index >= Presets.Length) return;
-            var p = Presets[index];
-            Decks = p.decks;
-            HandCards = p.hand;
-            FourOfAKindBurns = p.four;
-            Swap = p.swap;
+            foreach (var p in Powers) p.On = true;
+            Decks = 0;
+            HandCards = HouseRules.HandSize;
+            Swap = false;
             PlayerPrefs.Save();
         }
 
-        /// <summary>Which preset these rules match, or -1 for a custom mix.</summary>
-        public static int PresetOf(HouseRules r)
+        /// <summary>The card powers these rules switch off, by their short names (translated).</summary>
+        public static System.Collections.Generic.List<string> PowersOff(HouseRules r)
         {
-            for (int i = 0; i < Presets.Length; i++)
-            {
-                var p = Presets[i];
-                if (r.DeckCount == p.decks && r.HandCards == p.hand && r.FourOfAKindBurns == p.four && r.SwapBeforePlay == p.swap) return i;
-            }
-            return -1;
+            var off = new System.Collections.Generic.List<string>();
+            if (!r.TwoResets) off.Add(Loc.T(Two.Short));
+            if (!r.ThreeCopies) off.Add(Loc.T(Three.Short));
+            if (!r.SevenHigherLower) off.Add(Loc.T(Seven.Short));
+            if (!r.EightSkips) off.Add(Loc.T(Eight.Short));
+            else if (!r.EightSkipsWithTwoLeft) off.Add(Loc.T(EightOneVsOne.Short));
+            if (!r.TenBurns) off.Add(Loc.T(Ten.Short));
+            if (!r.QueenReverses) off.Add(Loc.T(Queen.Short));
+            if (!r.AceChoice) off.Add(Loc.T(Ace.Short));
+            if (!r.FourOfAKindBurns) off.Add(Loc.T(Four.Short));
+            if (!r.FaceDownRuns) off.Add(Loc.T(Runs.Short));
+            return off;
         }
 
-        /// <summary>"Classic", "Big Battle"... or "Custom" (translated).</summary>
+        /// <summary>A short name for the Single Player screen: "Classic", "Classic + swap" or "3 powers off" (translated).</summary>
         public static string Name(HouseRules r)
         {
-            int i = PresetOf(r);
-            return Loc.T(i >= 0 ? PresetNames[i] : "Custom");
+            int off = PowersOff(r).Count;
+            bool classicTable = r.DeckCount == 0 && r.HandCards == HouseRules.HandSize && !r.SwapBeforePlay;
+            if (off == 0) return Loc.T(classicTable ? "Classic" : "Custom");
+            return off == 1 ? Loc.T("1 power off") : Loc.F("{0} powers off", off);
         }
 
-        /// <summary>A one-line summary for this many players, e.g. "Big Battle: 2 decks, 3 cards in hand".</summary>
+        /// <summary>A one-line summary for this many players, e.g. "1 deck, 3 cards in hand. Off: 8 skip, Queen reverse".</summary>
         public static string Summary(HouseRules r, int players)
         {
             int decks = r.DecksFor(players);
-            string text = Name(r) + ": " + (decks == 1 ? Loc.T("1 deck") : Loc.F("{0} decks", decks)) + ", " + Loc.F("{0} cards in hand", r.HandCards);
+            string text = (decks == 1 ? Loc.T("1 deck") : Loc.F("{0} decks", decks)) + ", " + Loc.F("{0} cards in hand", r.HandCards);
             if (r.SwapBeforePlay) text += ", " + Loc.T("swap first");
-            if (!r.FourOfAKindBurns) text += ", " + Loc.T("no four of a kind burns");
+            var off = PowersOff(r);
+            text += off.Count == 0 ? ". " + Loc.T("All card powers on") : ". " + Loc.T("Off:") + " " + string.Join(", ", off);
             return text;
         }
     }

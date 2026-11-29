@@ -48,7 +48,9 @@ namespace Palace
                 case "draw": return "While there are cards in the deck, you draw back up to 3 cards after your turn.";
                 case "two": return "2 is a reset card. It can go on anything, and the next player can then play any card.";
                 case "seven": return "7: whoever plays it calls HIGHER or LOWER. The next player must then play higher than 7, or lower than 7.";
-                case "eight": return "8 skips the next player. Two 8s together skip two players. With only 2 players left, an 8 is a normal card.";
+                case "eight": return "8 skips the next player. Two 8s together skip two players. In a 1v1, an 8 skips the other player, so you go again.";
+                case "three": return "3 copies the card under it, power and all: a 3 on an 8 skips, on a Queen reverses. It can go on anything except a HIGHER 7, and you can add 3s to other cards (9 9 3 is three 9s).";
+                case "facedownrun": return "That card was played! You can turn over another face-down card: if it's the same rank (or a 3) it's played too. Anything else goes into your hand. Or press END TURN.";
                 case "ten": return "10 burns the pile: it's removed from the game and the same player goes again. A 10 can go on anything (except after LOWER on a 7).";
                 case "queen": return "A Queen reverses the direction of play. The arrows around the table show which way it's going.";
                 case "ace": return "An Ace is the highest card. When you play one you choose what it counts as (any value that matches or beats the pile), or use it as a 10 to burn the pile.";
@@ -74,6 +76,7 @@ namespace Palace
             switch (r)
             {
                 case Rank.Two: return "two";
+                case Rank.Three: return "three";
                 case Rank.Seven: return "seven";
                 case Rank.Eight: return "eight";
                 case Rank.Ten: return "ten";
@@ -119,6 +122,7 @@ namespace Palace
             if (skipped || game.Game == null || game.IsBusy) return;
             GameState s = game.Game.State;
 
+            if (panel == null && s.Phase == GamePhase.FaceDownRun && s.PendingPlayer == local) Want("facedownrun");
             if (panel == null && s.Phase == GamePhase.Playing && s.Current == local && !s.Players[local].IsFinished)
             {
                 PlayerState me = s.Players[local];

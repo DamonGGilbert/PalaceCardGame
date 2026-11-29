@@ -48,7 +48,7 @@ namespace Palace.Net
         private static string Clip(string id) => id != null && id.Length <= 48 ? id : "";
     }
 
-    public enum NetCommandType : byte { PlayCards, PlayFaceDown, PickUp, DeclareSeven, ChooseAce, Swap, SwapDone }
+    public enum NetCommandType : byte { PlayCards, PlayFaceDown, PickUp, DeclareSeven, ChooseAce, Swap, SwapDone, EndRun }
 
     public sealed class NetCommand
     {
@@ -70,6 +70,7 @@ namespace Palace.Net
                 case NetCommandType.DeclareSeven: return game.DeclareSeven(player, Call);
                 case NetCommandType.Swap: return game.SwapCards(player, CardIds.Count > 0 ? CardIds[0] : -1, Slot);
                 case NetCommandType.SwapDone: return game.FinishSwap(player);
+                case NetCommandType.EndRun: return game.EndFaceDownRun(player);
                 default: return game.ChooseAce(player, Burn, AceValue);
             }
         }
@@ -89,7 +90,7 @@ namespace Palace.Net
         /// (message layout, rules, anything both sides must agree on). The host turns away a mismatch
         /// with a message saying who needs to update.
         /// </summary>
-        public const int ProtocolVersion = 2;
+        public const int ProtocolVersion = 3; // 3: card-power switches, the 3 copy card and face-down runs
         /// <summary>Testing only (-palace-fake-version): pretend to be another version.</summary>
         public static int VersionOverride = -1;
 
@@ -133,18 +134,24 @@ namespace Palace.Net
         /// <summary>The host's game mode, sent after the seats (older versions simply stop reading before it).</summary>
         private static void WriteMode(BinaryWriter w, HouseRules r)
         {
-            w.Write((byte)1); // mode format version
+            w.Write((byte)2); // mode format version (2 adds the card-power switches)
             w.Write((byte)r.DeckCount);
             w.Write((byte)r.HandCards);
             w.Write(r.FourOfAKindBurns);
             w.Write(r.SwapBeforePlay);
+            // Card powers, one bit each.
+            int powers = (r.TwoResets ? 1 : 0) | (r.ThreeCopies ? 2 : 0) | (r.SevenHigherLower ? 4 : 0) | (r.EightSkips ? 8 : 0)
+                       | (r.EightSkipsWithTwoLeft ? 16 : 0) | (r.TenBurns ? 32 : 0) | (r.QueenReverses ? 64 : 0) | (r.AceChoice ? 128 : 0)
+                       | (r.FaceDownRuns ? 256 : 0);
+            w.Write(powers);
         }
 
         /// <summary>Reads the mode after the lobby seats, or null if the host's version doesn't send one.</summary>
         public static HouseRules ReadMode(BinaryReader r)
         {
             if (r.BaseStream.Position + 5 > r.BaseStream.Length) return null;
-            if (r.ReadByte() < 1) return null;
+            int version = r.ReadByte();
+            if (version < 1) return null;
             var rules = new HouseRules
             {
                 DeckCount = r.ReadByte(),
@@ -152,6 +159,19 @@ namespace Palace.Net
                 FourOfAKindBurns = r.ReadBoolean(),
                 SwapBeforePlay = r.ReadBoolean()
             };
+            if (version >= 2 && r.BaseStream.Position + 4 <= r.BaseStream.Length)
+            {
+                int p = r.ReadInt32();
+                rules.TwoResets = (p & 1) != 0;
+                rules.ThreeCopies = (p & 2) != 0;
+                rules.SevenHigherLower = (p & 4) != 0;
+                rules.EightSkips = (p & 8) != 0;
+                rules.EightSkipsWithTwoLeft = (p & 16) != 0;
+                rules.TenBurns = (p & 32) != 0;
+                rules.QueenReverses = (p & 64) != 0;
+                rules.AceChoice = (p & 128) != 0;
+                rules.FaceDownRuns = (p & 256) != 0;
+            }
             if (rules.HandCards < 1 || rules.HandCards > 9) rules.HandCards = HouseRules.HandSize;
             if (rules.DeckCount > 4) rules.DeckCount = 0;
             return rules;
@@ -295,6 +315,7 @@ namespace Palace.Net
             w.Write(s.PendingAceValues.Count);
             foreach (var v in s.PendingAceValues) w.Write((byte)v);
             w.Write(s.PendingAceBurnAllowed);
+            w.Write((byte)s.RunRank);
         }
 
         private static GameState ReadState(BinaryReader r)
@@ -330,6 +351,7 @@ namespace Palace.Net
             int pv = ReadCount(r, 16);
             for (int i = 0; i < pv; i++) s.PendingAceValues.Add((Rank)r.ReadByte());
             s.PendingAceBurnAllowed = r.ReadBoolean();
+            s.RunRank = (Rank)r.ReadByte();
             return s;
         }
 

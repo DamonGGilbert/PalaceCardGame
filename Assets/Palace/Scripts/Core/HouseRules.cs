@@ -38,11 +38,46 @@ namespace Palace.Core
         public bool AceValueMayEqualTop = true;
 
         /// <summary>
-        /// Q24: with only 2 players still in, does an 8 skip? Skipping the only other player means you go
-        /// again and must beat your own 8, which can leave both players stuck forever. Default: no,
-        /// with 2 players left an 8 is just a normal card (it still has to be beaten as an 8).
+        /// Q24: with only 2 players still in (a 1v1), does an 8 skip? Skipping the only other player means
+        /// you go again (and must play on your own 8). Changed after play-testing: yes, by default.
         /// </summary>
-        public bool EightSkipsWithTwoLeft = false;
+        public bool EightSkipsWithTwoLeft = true;
+
+        // ------------------------------------------------------------------ card powers
+        // Each can be switched off in the House rules checklist; the card then plays as a plain card
+        // of its value (a 2 is the lowest card, a 10 is just a 10, an Ace is just the highest card...).
+
+        /// <summary>A 2 can go on anything and resets the pile (anything can follow it).</summary>
+        public bool TwoResets = true;
+
+        /// <summary>
+        /// A 3 copies the card below it, value and power: a 3 on an 8 skips, on a Queen reverses, on a 7
+        /// calls again. It goes on anything except a HIGHER 7. Played with other cards ("9 9 3") it counts
+        /// as their rank, so it can complete four of a kind. On an empty pile it's just a 3.
+        /// </summary>
+        public bool ThreeCopies = true;
+
+        /// <summary>A 7 makes the next player play HIGHER or LOWER than 7 (the player who played it chooses).</summary>
+        public bool SevenHigherLower = true;
+
+        /// <summary>Each 8 skips the next player.</summary>
+        public bool EightSkips = true;
+
+        /// <summary>A 10 can go on anything and burns the pile; whoever burns goes again.</summary>
+        public bool TenBurns = true;
+
+        /// <summary>A Queen reverses the direction of play.</summary>
+        public bool QueenReverses = true;
+
+        /// <summary>An Ace stands for any value the player picks (equal or higher), or burns like a 10.</summary>
+        public bool AceChoice = true;
+
+        /// <summary>
+        /// Face-down runs: after playing a face-down card, the player may turn over another. If it's the same
+        /// rank (or a 3, which copies it) it's played too and they may keep going; if not, it goes into their
+        /// hand and play passes on. The cards count as one play (two 8s skip two players).
+        /// </summary>
+        public bool FaceDownRuns = true;
 
         /// <summary>
         /// Q11 (your school rule): when you're on your face-up cards and can't play, you pick up the pile

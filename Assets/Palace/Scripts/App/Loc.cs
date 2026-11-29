@@ -365,6 +365,9 @@ namespace Palace
             Add("Connection lost", "Utracono połączenie", "Conexión perdida");
             Add("Reconnecting... A computer player is playing for you until you're back.", "Łączenie ponownie... Do twojego powrotu komputer gra za ciebie.", "Reconectando... Un jugador de la computadora juega por ti hasta que vuelvas.");
             Add("You're back in the game", "Wróciłeś do gry", "Has vuelto a la partida");
+            Add("Reconnecting... Everyone can get back in once you're connected again.", "Łączenie ponownie... Wszyscy mogą wrócić, gdy znów będziesz połączony.", "Reconectando... Todos podrán volver cuando te conectes de nuevo.");
+            Add("Back online: other players can rejoin", "Znów online: pozostali gracze mogą wrócić", "De nuevo en línea: los demás pueden volver");
+            Add("Lost connection to the internet.", "Utracono połączenie z internetem.", "Se perdió la conexión a internet.");
             Add("{0}'s game   (1 player)", "Gra: {0}   (1 gracz)", "Partida de {0}   (1 jugador)");
             Add("{0}'s game   ({1} players)", "Gra: {0}   (graczy: {1})", "Partida de {0}   ({1} jugadores)");
             Add("Waiting for players to join (or add computer players)", "Czekanie na graczy (lub dodaj graczy komputerowych)", "Esperando jugadores (o añade jugadores CPU)");
@@ -529,9 +532,15 @@ namespace Palace
             Add("7: whoever plays it calls HIGHER or LOWER. The next player must then play higher than 7, or lower than 7.",
                 "7: kto ją zagra, wybiera WYŻEJ lub NIŻEJ. Następny gracz musi zagrać kartę wyższą lub niższą niż 7.",
                 "7: quien lo juega elige MAYOR o MENOR. El siguiente jugador debe jugar más alto que 7, o más bajo que 7.");
-            Add("8 skips the next player. Two 8s together skip two players. With only 2 players left, an 8 is a normal card.",
-                "8 pomija następnego gracza. Dwie 8 naraz pomijają dwóch graczy. Gdy zostało tylko 2 graczy, 8 jest zwykłą kartą.",
-                "El 8 salta al siguiente jugador. Dos 8 juntos saltan a dos jugadores. Si solo quedan 2 jugadores, el 8 es una carta normal.");
+            Add("3 copies the card under it, power and all: a 3 on an 8 skips, on a Queen reverses. It can go on anything except a HIGHER 7, and you can add 3s to other cards (9 9 3 is three 9s).",
+                "3 kopiuje kartę pod sobą razem z mocą: 3 na 8 pomija, na Damie zmienia kierunek. Można ją położyć na wszystko oprócz WYŻEJ niż 7, a do innych kart możesz dołożyć 3 (9 9 3 to trzy 9).",
+                "El 3 copia la carta de debajo, con su poder: un 3 sobre un 8 salta, sobre una Reina invierte el sentido. Va sobre cualquier carta salvo un 7 MAYOR, y puedes añadir 3 a otras cartas (9 9 3 son tres 9).");
+            Add("That card was played! You can turn over another face-down card: if it's the same rank (or a 3) it's played too. Anything else goes into your hand. Or press END TURN.",
+                "Ta karta została zagrana! Możesz odkryć kolejną zakrytą kartę: jeśli ma tę samą wartość (lub to 3), też się zagrywa. Każda inna trafia do ręki. Albo naciśnij KONIEC TURY.",
+                "¡Esa carta se ha jugado! Puedes girar otra carta boca abajo: si es del mismo valor (o un 3) también se juega. Cualquier otra va a tu mano. O pulsa TERMINAR TURNO.");
+            Add("8 skips the next player. Two 8s together skip two players. In a 1v1, an 8 skips the other player, so you go again.",
+                "8 pomija następnego gracza. Dwie 8 naraz pomijają dwóch graczy. W grze 1 na 1 8 pomija przeciwnika, więc grasz jeszcze raz.",
+                "El 8 salta al siguiente jugador. Dos 8 juntos saltan a dos jugadores. En un 1 contra 1 el 8 salta al rival, así que vuelves a jugar.");
             Add("10 burns the pile: it's removed from the game and the same player goes again. A 10 can go on anything (except after LOWER on a 7).",
                 "10 spala stos: znika z gry, a ten sam gracz gra jeszcze raz. 10 można położyć na wszystko (oprócz NIŻEJ na 7).",
                 "El 10 quema el montón: sale del juego y el mismo jugador vuelve a jugar. El 10 va sobre cualquier carta (salvo tras MENOR en un 7).");
@@ -757,6 +766,42 @@ namespace Palace
             Add("Decks", "Talie", "Barajas");
             Add("Cards in hand", "Karty w ręce", "Cartas en la mano");
             Add("Four of a kind burns", "Czwórka pali stos", "Cuatro iguales queman");
+            Add("House rules", "Zasady domowe", "Reglas de la casa");
+            Add("Tap a card power to switch it off or on (gold = on).", "Dotknij mocy karty, aby ją wyłączyć lub włączyć (złoty = wł.).", "Toca un poder de carta para desactivarlo o activarlo (dorado = activado).");
+            Add("Card powers", "Moce kart", "Poderes de las cartas");
+            Add(GameModePanel.PowersInfoText,
+                "2: można ją położyć na wszystko i resetuje stos.\n3: kopiuje kartę pod sobą razem z mocą (3 na 8 pomija). Nie można jej położyć na WYŻEJ niż 7.\n7: gracz wybiera WYŻEJ lub NIŻEJ dla następnego gracza.\n8: pomija następnego gracza. W grze 1 na 1 oznacza to, że grasz jeszcze raz.\n10: można ją położyć na wszystko i pali stos; grasz jeszcze raz.\nDama: zmienia kierunek gry.\nAs: liczy się jako dowolna wybrana wartość (równa lub wyższa) albo pali jak 10.\nKareta: cztery karty tej samej wartości z rzędu palą stos.\nSerie zakrytych kart: po zakrytej karcie możesz odkryć kolejną. Ta sama wartość (lub 3) też się zagrywa; każda inna trafia do ręki.\n\nWyłączona moc sprawia, że karta gra jak zwykła karta o swojej wartości.",
+                "2: va sobre cualquier carta y reinicia el montón.\n3: copia la carta de debajo, con su poder (un 3 sobre un 8 salta). No puede ir sobre un 7 MAYOR.\n7: el jugador canta MAYOR o MENOR para el siguiente.\n8: salta al siguiente jugador. En un 1 contra 1 eso significa que vuelves a jugar.\n10: va sobre cualquier carta y quema el montón; vuelves a jugar.\nReina: invierte el sentido del juego.\nAs: cuenta como el valor que elijas (igual o mayor) o quema como un 10.\nPóker: cuatro del mismo valor seguidas queman el montón.\nRachas boca abajo: tras una carta boca abajo puedes girar otra. El mismo valor (o un 3) también se juega; cualquier otra va a tu mano.\n\nSi desactivas un poder, esa carta se juega como una carta normal de su valor.");
+            Add("2 resets the pile", "2 resetuje stos", "El 2 reinicia el montón");
+            Add("3 copies the card below", "3 kopiuje kartę pod spodem", "El 3 copia la carta de abajo");
+            Add("7: higher or lower", "7: wyżej lub niżej", "7: mayor o menor");
+            Add("8 skips a player", "8 pomija gracza", "El 8 salta a un jugador");
+            Add("8 skips in a 1v1 too", "8 pomija też w 1 na 1", "El 8 salta también en 1 contra 1");
+            Add("10 burns the pile", "10 pali stos", "El 10 quema el montón");
+            Add("Queen reverses play", "Dama zmienia kierunek", "La Reina invierte el sentido");
+            Add("Ace: pick its value", "As: wybierz wartość", "As: elige su valor");
+            Add("Face-down runs", "Serie zakrytych kart", "Rachas boca abajo");
+            Add("2 reset", "reset 2", "reinicio del 2");
+            Add("3 copy", "kopia 3", "copia del 3");
+            Add("7 higher/lower", "7 wyżej/niżej", "7 mayor/menor");
+            Add("8 skip", "pominięcie 8", "salto del 8");
+            Add("8 skip in a 1v1", "pominięcie 8 w 1 na 1", "salto del 8 en 1 contra 1");
+            Add("10 burn", "spalenie 10", "quema del 10");
+            Add("Queen reverse", "zmiana kierunku Damą", "inversión de la Reina");
+            Add("Ace choice", "wybór Asa", "elección del As");
+            Add("four of a kind", "kareta", "póker");
+            Add("face-down runs", "serie zakrytych", "rachas boca abajo");
+            Add("1 power off", "1 moc wyłączona", "1 poder desactivado");
+            Add("{0} powers off", "Wyłączone moce: {0}", "{0} poderes desactivados");
+            Add("All card powers on", "Wszystkie moce kart włączone", "Todos los poderes activados");
+            Add("Off:", "Wyłączone:", "Desactivados:");
+            Add("Classic rules", "Zasady klasyczne", "Reglas clásicas");
+            Add("3 counts as {0}", "3 liczy się jako {0}", "El 3 cuenta como {0}");
+            Add("END TURN", "KONIEC TURY", "TERMINAR TURNO");
+            Add("{0} is turning over face-down cards...", "{0} odkrywa zakryte karty...", "{0} está girando cartas boca abajo...");
+            Add("Keep going? Turn over another face-down card (a {0} or a 3 plays too), or END TURN", "Grasz dalej? Odkryj kolejną zakrytą kartę ({0} lub 3 też się zagrywa) albo KONIEC TURY", "¿Sigues? Gira otra carta boca abajo (un {0} o un 3 también se juega) o TERMINAR TURNO");
+            Add("Cards played together must be the same rank (3s can join any)", "Karty zagrywane razem muszą mieć tę samą wartość (3 pasuje do każdej)", "Las cartas jugadas juntas deben ser del mismo valor (los 3 valen con cualquiera)");
+            Add("There's nothing to finish", "Nie ma czego kończyć", "No hay nada que terminar");
             Add("1 deck", "1 talia", "1 baraja");
             Add("{0} decks", "talie: {0}", "{0} barajas");
             Add("{0} cards in hand", "karty w ręce: {0}", "{0} cartas en la mano");
@@ -902,14 +947,16 @@ namespace Palace
                 "<b><color=#F2C24D>Twoja tura</color></b>\nZagraj kartę równą lub wyższą od karty na wierzchu stosu (2 najniższa, As najwyższy). Możesz zagrać kilka kart tej samej wartości naraz, ale nie musisz. Dopóki jest talia, dobieraj do 3 kart. Jeśli nie możesz zagrać, bierzesz cały stos.\n\n" +
                 "<b><color=#F2C24D>Karty specjalne</color></b>\n" +
                 "<b>2</b>  Reset. Można ją położyć na wszystko; następny gracz może zagrać dowolną kartę.\n" +
+                "<b>3</b>  Kopia. Można ją położyć na wszystko oprócz WYŻEJ niż 7 i kopiuje kartę pod sobą, razem z jej mocą (3 na 8 pomija, na Damie zmienia kierunek). Zagrana z innymi kartami liczy się jak one (9 9 3 to trzy 9). Na pustym stosie to zwykła 3.\n" +
                 "<b>7</b>  Wybierz WYŻEJ lub NIŻEJ. Następny gracz musi zagrać wyżej lub niżej niż 7.\n" +
-                "<b>8</b>  Pominięcie. Każda 8 pomija jednego gracza (dwie 8 pomijają dwóch). Gdy zostało tylko 2 graczy, 8 jest zwykłą kartą.\n" +
+                "<b>8</b>  Pominięcie. Każda 8 pomija jednego gracza (dwie 8 pomijają dwóch). W grze 1 na 1 8 pomija przeciwnika, więc grasz jeszcze raz.\n" +
                 "<b>10</b>  Spalenie. Usuwa stos z gry, a Ty grasz jeszcze raz.\n" +
                 "<b>Dama</b>  Zmienia kierunek gry.\n" +
                 "<b>As</b>  Wybierz, jako co się liczy: dowolna wartość równa lub wyższa od stosu (na Walecie może być W, D, K lub A, nigdy 9). Na NIŻEJ niż 7 może być 2-6. Albo użyj go jako 10, by spalić stos.\n" +
                 "<b>Kareta</b>  Cztery karty tej samej wartości z rzędu na stosie (zagrane razem albo po kolei przez różnych graczy) spalają go, a kto dołożył czwartą, gra jeszcze raz.\n\n" +
                 "<b><color=#F2C24D>Trzy etapy</color></b>\n1. Graj z ręki, aż skończy się talia i opróżnisz rękę.\n" +
-                "2. Potem zagraj odkryte karty. Jeśli żadnej nie możesz zagrać, bierzesz stos i jedną wybraną odkrytą kartę do ręki.\n3. Na końcu zakryte karty, odkrywane po jednej bez patrzenia. Jeśli karty nie można zagrać, bierzesz z nią stos i musisz znowu opróżnić rękę.\n\n" +
+                "2. Potem zagraj odkryte karty. Jeśli żadnej nie możesz zagrać, bierzesz stos i jedną wybraną odkrytą kartę do ręki.\n3. Na końcu zakryte karty, odkrywane po jednej bez patrzenia. Jeśli karty nie można zagrać, bierzesz z nią stos i musisz znowu opróżnić rękę. Jeśli można, możesz odkryć kolejną: ta sama wartość (lub 3) też się zagrywa i możesz grać dalej; każda inna trafia do ręki. Albo naciśnij KONIEC TURY.\n\n" +
+                "<b><color=#F2C24D>Zasady domowe</color></b>\nKażdą moc karty można wyłączyć w Zasadach domowych (Jeden gracz albo pokój gospodarza). Wyłączona karta gra jak zwykła karta o swojej wartości.\n\n" +
                 "<b><color=#F2C24D>Opcjonalnie: Zamiana przed grą</color></b>\nWłącz ją w trybie Jeden gracz (lub jako gospodarz pokoju). Po rozdaniu możesz zamieniać karty z ręki z odkrytymi kartami: dotknij karty w ręce, a potem odkrytej karty. Naciśnij GOTOWE, gdy skończysz; gra zaczyna się, gdy wszyscy są gotowi.\n\n" +
                 "<b><color=#F2C24D>Sterowanie</color></b>\nPrzeciągnij kartę na stos, aby ją zagrać. Albo dotknij kart, aby je wybrać (dotknij ponownie, aby odznaczyć) i naciśnij ZAGRAJ. Aby zagrać kilka kart tej samej wartości, dotknij wszystkich i przeciągnij jedną. Karty, których nie możesz zagrać, są przyciemnione; dotknij jednej, aby zobaczyć dlaczego. Strzałki wokół stołu pokazują kierunek gry. Dotknij stosu, aby zobaczyć wszystkie jego karty.\n\n" +
                 "<b><color=#F2C24D>Klawiatura (PC)</color></b>\n1-9 wybiera kartę, Enter lub Spacja zagrywa, P bierze stos, H lub L wybiera wyżej lub niżej, J Q K A lub 2-9 ustala wartość Asa (B spala), S sortuje rękę, V pokazuje stos, F zmienia tempo gry (gra pojedyncza), Esc otwiera menu.",
@@ -918,14 +965,16 @@ namespace Palace
                 "<b><color=#F2C24D>Tu turno</color></b>\nJuega una carta igual o mayor que la de arriba del montón (el 2 es la más baja, el As la más alta). Puedes jugar varias cartas del mismo valor a la vez, pero no es obligatorio. Mientras quede mazo, roba hasta tener 3 cartas. Si no puedes jugar, recoges todo el montón.\n\n" +
                 "<b><color=#F2C24D>Cartas especiales</color></b>\n" +
                 "<b>2</b>  Reinicio. Va sobre cualquier carta; el siguiente jugador puede jugar lo que quiera.\n" +
+                "<b>3</b>  Copia. Va sobre cualquier carta salvo un 7 MAYOR y copia la carta de debajo, con su poder (un 3 sobre un 8 salta, sobre una Reina invierte el sentido). Jugado con otras cartas cuenta como ellas (9 9 3 son tres 9). Sobre un montón vacío es solo un 3.\n" +
                 "<b>7</b>  Canta MAYOR o MENOR. El siguiente jugador debe jugar más alto o más bajo que 7.\n" +
-                "<b>8</b>  Salto. Cada 8 salta a un jugador (dos 8 saltan a dos). Si solo quedan 2 jugadores, el 8 es una carta normal.\n" +
+                "<b>8</b>  Salto. Cada 8 salta a un jugador (dos 8 saltan a dos). En un 1 contra 1 el 8 salta al rival, así que vuelves a jugar.\n" +
                 "<b>10</b>  Quemar. Retira el montón del juego y vuelves a jugar.\n" +
                 "<b>Reina</b>  Cambia el sentido del juego.\n" +
                 "<b>As</b>  Elige cuánto vale: cualquier valor que iguale o supere el montón (sobre una Jota puede ser J, Q, K o A, nunca 9). Sobre un 7 MENOR puede ser 2-6. O úsalo como un 10 para quemar el montón.\n" +
                 "<b>Póker</b>  Cuatro cartas del mismo valor seguidas en el montón (jugadas juntas o una tras otra por distintos jugadores) lo queman, y quien completa las cuatro vuelve a jugar.\n\n" +
                 "<b><color=#F2C24D>Las tres fases</color></b>\n1. Juega de tu mano hasta que se acabe el mazo y vacíes la mano.\n" +
-                "2. Luego juega tus cartas boca arriba. Si no puedes jugar ninguna, recoges el montón y te llevas a la mano una carta boca arriba a tu elección.\n3. Por último tus cartas boca abajo, girándolas de una en una sin mirar. Si la carta no se puede jugar, recoges el montón con ella y debes vaciar la mano otra vez.\n\n" +
+                "2. Luego juega tus cartas boca arriba. Si no puedes jugar ninguna, recoges el montón y te llevas a la mano una carta boca arriba a tu elección.\n3. Por último tus cartas boca abajo, girándolas de una en una sin mirar. Si la carta no se puede jugar, recoges el montón con ella y debes vaciar la mano otra vez. Si se puede, puedes girar otra: el mismo valor (o un 3) también se juega y puedes seguir; cualquier otra va a tu mano. O pulsa TERMINAR TURNO.\n\n" +
+                "<b><color=#F2C24D>Reglas de la casa</color></b>\nCada poder de carta se puede desactivar en Reglas de la casa (Un jugador o la sala del anfitrión). Una carta desactivada se juega como una carta normal de su valor.\n\n" +
                 "<b><color=#F2C24D>Opcional: Intercambio antes de jugar</color></b>\nActívalo en Un jugador (o como anfitrión en una sala). Tras el reparto, cambia las cartas de tu mano por tus cartas boca arriba: toca una carta de la mano y luego una boca arriba. Pulsa LISTO cuando quieras; la partida empieza cuando todos están listos.\n\n" +
                 "<b><color=#F2C24D>Controles</color></b>\nArrastra una carta al montón para jugarla. O toca cartas para elegirlas (toca otra vez para quitarlas) y pulsa JUGAR. Para jugar varias del mismo valor, tócalas todas y arrastra una. Las cartas que no puedes jugar se ven oscuras; toca una para ver por qué. Las flechas alrededor de la mesa muestran el sentido del juego. Toca el montón para ver todas sus cartas.\n\n" +
                 "<b><color=#F2C24D>Teclado (PC)</color></b>\n1-9 elige una carta, Enter o Espacio juega, P recoge el montón, H o L canta mayor o menor, J Q K A o 2-9 eligen el valor del As (B quema), S ordena tu mano, V muestra el montón, F cambia la velocidad del juego (un jugador), Esc abre el menú.");

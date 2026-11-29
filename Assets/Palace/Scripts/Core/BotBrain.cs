@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Palace.Core
 {
-    public enum BotMoveType { PlayCards, PlayFaceDown, PickUp, DeclareSeven, ChooseAce }
+    public enum BotMoveType { PlayCards, PlayFaceDown, PickUp, DeclareSeven, ChooseAce, EndRun }
 
     /// <summary>How well a computer player plays. The rules are the same at every level.</summary>
     public enum BotLevel { Easy = 0, Normal = 1, Hard = 2 }
@@ -48,6 +48,19 @@ namespace Palace.Core
             PlayerState me = s.Players[player];
             PlaySource source = me.ActiveSource;
 
+            if (s.Phase == GamePhase.FaceDownRun)
+            {
+                // Turn over another face-down card? Only a match (or a 3) is played; anything else goes into
+                // the hand. That's usually a bad gamble, so careful bots stop. Easy bots chance it more.
+                double chance = level == BotLevel.Easy ? 0.5 : level == BotLevel.Normal ? 0.2 : 0.05;
+                if (rng.NextDouble() < chance)
+                {
+                    var down = Enumerable.Range(0, me.FaceDown.Length).Where(i => me.FaceDown[i].HasValue).ToList();
+                    if (down.Count > 0) return new BotMove { Type = BotMoveType.PlayFaceDown, Slot = down[rng.Next(down.Count)] };
+                }
+                return new BotMove { Type = BotMoveType.EndRun };
+            }
+
             if (source == PlaySource.FaceDown)
             {
                 var slots = Enumerable.Range(0, me.FaceDown.Length).Where(i => me.FaceDown[i].HasValue).ToList();
@@ -61,17 +74,19 @@ namespace Palace.Core
             var legal = available.Where(c => game.CheckRank(c.Rank).Legal).ToList();
             if (legal.Count == 0) return new BotMove { Type = BotMoveType.PickUp, Slot = FaceUpToTake(game, me, level, rng) };
 
-            var ranks = legal.Select(c => c.Rank).Distinct().OrderBy(Cost).ToList();
+            var ranks = legal.Select(c => c.Rank).Distinct().OrderBy(r => Cost(game, r)).ToList();
 
-            // Four of a kind: if our cards complete four in a row on the pile, burn it and go again.
-            // (Easy bots don't think about it; they only manage it by luck.)
+            // Four of a kind: if our cards (plus any 3s, which copy them) complete four in a row on the pile,
+            // burn it and go again. (Easy bots don't think about it; they only manage it by luck.)
             if (level != BotLevel.Easy && game.Rules.FourOfAKindBurns)
             {
+                var threes = game.Rules.ThreeCopies ? available.Where(c => c.Rank == Rank.Three).ToList() : new List<Card>();
                 foreach (Rank r in ranks)
                 {
-                    int have = available.Count(c => c.Rank == r);
-                    if (RunAfter(game, r, have) >= 4)
-                        return new BotMove { Type = BotMoveType.PlayCards, Source = source, CardIds = available.Where(c => c.Rank == r).Select(c => c.Id).ToList() };
+                    bool copying = game.Rules.ThreeCopies && r == Rank.Three;
+                    var set = copying ? threes : available.Where(c => c.Rank == r).Concat(threes).ToList();
+                    if (copying ? RunAfterCopies(game, set.Count) >= 4 : RunAfter(game, r, set.Count) >= 4)
+                        return new BotMove { Type = BotMoveType.PlayCards, Source = source, CardIds = set.Select(c => c.Id).ToList() };
                 }
             }
 
@@ -89,8 +104,8 @@ namespace Palace.Core
                 case BotLevel.Hard:
                     best = HardPick(game, player, ranks, rng);
                     ids = available.Where(c => c.Rank == best).Select(c => c.Id).ToList();
-                    // Keep spare 2s, 10s and Aces for later; play every copy of anything else.
-                    if (IsSpecial(best) && ids.Count > 1) ids = ids.Take(1).ToList();
+                    // Keep spare 2s, 3s, 10s and Aces for later; play every copy of anything else.
+                    if (IsSpecial(game, best) && ids.Count > 1) ids = ids.Take(1).ToList();
                     break;
 
                 default:
@@ -111,6 +126,7 @@ namespace Palace.Core
                 case BotMoveType.PlayCards: return game.PlayCards(player, move.Source, move.CardIds);
                 case BotMoveType.PlayFaceDown: return game.PlayFaceDown(player, move.Slot);
                 case BotMoveType.PickUp: return game.PickUp(player, move.Slot);
+                case BotMoveType.EndRun: return game.EndFaceDownRun(player);
                 case BotMoveType.DeclareSeven: return game.DeclareSeven(player, move.Call);
                 default: return game.ChooseAce(player, move.Burn, move.AceValue);
             }
@@ -164,19 +180,23 @@ namespace Palace.Core
 
         /// <summary>How long the run of same-rank cards on top of the pile would be after playing 'count' cards of rank r.</summary>
         private static int RunAfter(PalaceGame game, Rank r, int count) =>
-            count + (game.State.TopRank == r ? game.TopRunLength() : 0);
+            count + (game.State.CopiedTopRank == r ? game.TopRunLength() : 0);
 
-        private static bool IsSpecial(Rank r) => r == Rank.Two || r == Rank.Ten || r == Rank.Ace;
+        /// <summary>The same, when playing only 3s: they copy the top card, so they extend whatever run is there.</summary>
+        private static int RunAfterCopies(PalaceGame game, int count) => count + game.TopRunLength();
 
-        private static int Cost(Rank rank)
+        /// <summary>Cards worth keeping for later: 2s, 3s, 10s and Aces, whichever still have their power.</summary>
+        private static bool IsSpecial(PalaceGame game, Rank r) =>
+            (r == Rank.Two && game.Rules.TwoResets) || (r == Rank.Three && game.Rules.ThreeCopies)
+            || (r == Rank.Ten && game.Rules.TenBurns) || r == Rank.Ace;
+
+        private static int Cost(PalaceGame game, Rank rank)
         {
-            switch (rank)
-            {
-                case Rank.Two: return 20;
-                case Rank.Ten: return 21;
-                case Rank.Ace: return 22;
-                default: return (int)rank;
-            }
+            if (rank == Rank.Three && game.Rules.ThreeCopies) return 19;
+            if (rank == Rank.Two && game.Rules.TwoResets) return 20;
+            if (rank == Rank.Ten && game.Rules.TenBurns) return 21;
+            if (rank == Rank.Ace) return 22;
+            return (int)rank;
         }
 
         /// <summary>A player with this few cards left is close to finishing.</summary>
@@ -187,7 +207,7 @@ namespace Palace.Core
         private static Rank HardPick(PalaceGame game, int player, List<Rank> ranks, Random rng)
         {
             GameState s = game.State;
-            var normal = ranks.Where(r => !IsSpecial(r)).ToList();
+            var normal = ranks.Where(r => !IsSpecial(game, r)).ToList();
 
             // Very long games are usually two players passing the same cards back and forth:
             // play less predictably until the loop breaks.
@@ -202,18 +222,18 @@ namespace Palace.Core
                 // (only useful if the player on the other side isn't also about to finish).
                 if (AboutToFinish(next) && others >= 2)
                 {
-                    if (normal.Contains(Rank.Eight)) return Rank.Eight;
-                    if (normal.Contains(Rank.Queen) && !AboutToFinish(s.Players[PreviousActive(game, player)])) return Rank.Queen;
+                    if (normal.Contains(Rank.Eight) && game.Rules.EightSkips) return Rank.Eight;
+                    if (normal.Contains(Rank.Queen) && game.Rules.QueenReverses && !AboutToFinish(s.Players[PreviousActive(game, player)])) return Rank.Queen;
                 }
 
                 // The next player is down to face-up cards we can all see: play something none of
                 // them can beat, so they have to pick up.
                 if (next.Hand.Count == 0 && next.FaceUpCount > 0
-                    && next.FaceUp.All(c => !c.HasValue || !IsSpecial(c.Value.Rank)))
+                    && next.FaceUp.All(c => !c.HasValue || !IsSpecial(game, c.Value.Rank)))
                 {
                     int theirBest = next.FaceUp.Where(c => c.HasValue).Max(c => (int)c.Value.Rank);
                     foreach (Rank r in normal)
-                        if ((int)r > theirBest && r != Rank.Seven) return r;
+                        if ((int)r > theirBest && (r != Rank.Seven || !game.Rules.SevenHigherLower)) return r;
                 }
 
                 // Otherwise the cheapest normal card, but don't leave three of a kind on top for the next
