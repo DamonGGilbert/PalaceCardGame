@@ -38,6 +38,28 @@ namespace Palace
         }
 
         /// <summary>Top-left badge (level, XP bar, day streak) and the "challenges left" dot on the Progress button.</summary>
+        private Button wheelButton;
+        private GameObject wheelBadge;
+        private TextMeshProUGUI wheelBadgeText, wheelWait;
+
+        private void RefreshWheel()
+        {
+            if (this == null || wheelBadge == null) return;
+            int spins = PrizeWheel.SpinsAvailable;
+            wheelBadge.SetActive(spins > 0);
+            wheelBadgeText.text = spins.ToString();
+            wheelWait.text = spins > 0 ? Loc.T("Spin now!") : Loc.F("Free spin in {0}", PrizeWheel.Describe(PrizeWheel.UntilFreeSpin));
+        }
+
+        private IEnumerator WheelClock()
+        {
+            while (true)
+            {
+                yield return new WaitForSecondsRealtime(20f);
+                RefreshWheel();
+            }
+        }
+
         private void RefreshBadges()
         {
             if (this == null || badgeLevel == null) return;
@@ -73,6 +95,7 @@ namespace Palace
         private void OnDestroy()
         {
             Cosmetics.Changed -= OnCosmeticsChanged;
+            PrizeWheel.Changed -= RefreshWheel;
             CloudProgress.Changed -= RefreshCloud;
             Progress.Changed -= RefreshBadges;
         }
@@ -396,6 +419,23 @@ namespace Palace
             crt.anchorMin = crt.anchorMax = new Vector2(1f, 1f);
             crt.anchoredPosition = new Vector2(-230f, -50f);
             coinsLabel.text = Loc.F("{0} coins", Cosmetics.Coins);
+
+            // The prize wheel, under the coins: a red dot counts spins waiting; otherwise the time to the next free one.
+            wheelButton = UIKit.Button(p, "Prize wheel", new Vector2(260f, 70f), Vector2.zero, () => PrizeWheelPanel.Open(root), true, 28f);
+            var wrt = (RectTransform)wheelButton.transform;
+            wrt.anchorMin = wrt.anchorMax = new Vector2(1f, 1f);
+            wrt.anchoredPosition = new Vector2(-160f, -122f);
+            var wdot = UIBuild.Image("SpinsLeft", wheelButton.transform, UIKit.CircleSprite, new Color(0.80f, 0.16f, 0.12f, 1f), new Vector2(44f, 44f), new Vector2(118f, 26f));
+            wheelBadge = wdot.gameObject;
+            wdot.gameObject.AddComponent<Pulse>();
+            wheelBadgeText = UIBuild.Text("Count", wdot.transform, "", 24f, Color.white, new Vector2(44f, 44f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Font, true, false);
+            wheelWait = UIKit.Label(p, "", 20f, new Vector2(320f, 30f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Muted);
+            var wwt = wheelWait.rectTransform;
+            wwt.anchorMin = wwt.anchorMax = new Vector2(1f, 1f);
+            wwt.anchoredPosition = new Vector2(-160f, -176f);
+            PrizeWheel.Changed += RefreshWheel;
+            RefreshWheel();
+            StartCoroutine(WheelClock());
 
             bool canQuit = Application.platform != RuntimePlatform.IPhonePlayer && Application.platform != RuntimePlatform.WebGLPlayer;
             if (canQuit) UIKit.Button(p, "Exit", size, new Vector2(0f, top - step * 6), Quit, false, font);
@@ -946,6 +986,23 @@ namespace Palace
             ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_single_rules_off.png"));
             GameModes.Eight.On = eight; GameModes.Queen.On = queen;
             RefreshOpponents();
+            yield return new WaitForSecondsRealtime(0.3f);
+
+            // The prize wheel: before, during and after a spin.
+            Show(mainPanel);
+            var wheelPanel = PrizeWheelPanel.Open(root);
+            yield return new WaitForSecondsRealtime(0.7f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_wheel.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            wheelPanel.TestSpin();
+            yield return new WaitForSecondsRealtime(1.2f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_wheel_spinning.png"));
+            yield return new WaitForSecondsRealtime(4.5f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_wheel_won.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            Destroy(wheelPanel.gameObject);
+            yield return new WaitForSecondsRealtime(0.4f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_main_after_spin.png"));
             yield return new WaitForSecondsRealtime(0.3f);
 
             // The new screens: the other Settings tabs, and the scrolling flag items.

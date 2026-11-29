@@ -24,6 +24,9 @@ and the game shows each store's local price automatically.
   Remove Ads turns that into an instant "Claim" with no ad.
 
 ## How it stays safe
+- **Prize wheel:** spins are always free (one every 6 hours, plus bonus spins for every 5 finished games and for all 3 daily
+  challenges, up to 3 kept). Spins are never sold: paid random rewards are loot boxes, which children's games must avoid
+  (and Apple and Google require published odds for). The odds are shown on the wheel's info button anyway.
 - Purchases use Unity IAP 5's two-step flow. Content is granted and saved **before** the purchase is confirmed,
   so a crash can't lose something a player paid for. Unconfirmed purchases are re-delivered on next launch.
 - Each order's transaction ID is recorded, so nothing is ever granted twice.

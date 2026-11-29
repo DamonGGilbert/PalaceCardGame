@@ -153,6 +153,14 @@ namespace Palace
             }
         }
 
+        /// <summary>XP from outside a game (the prize wheel). Level-ups pay their coins as usual.</summary>
+        public static void AwardXp(int amount)
+        {
+            AddXp(amount);
+            if (!inGame) gameXp = 0; // not part of any game's results
+            Save();
+        }
+
         private static void AddXp(int amount)
         {
             if (amount <= 0) return;
@@ -258,6 +266,7 @@ namespace Palace
 
             bool won = position == 1;
             Add(Stat.GamesPlayed);
+            if (PrizeWheel.GameFinished()) Earned(Loc.T("Bonus spin earned!"), Loc.T("Spin the prize wheel on the main menu"));
             Bump(Track.Games);
             if (multiplayer) Add(Stat.MultiplayerGames);
             if (position == players) Add(Stat.Shedheads);
@@ -404,6 +413,7 @@ namespace Palace
                 Cosmetics.AddCoins(DailyBonusCoins);
                 Earned(Loc.T("All 3 daily challenges done!"), Loc.F("+{0} coins", DailyBonusCoins) + "  " + Loc.F("+{0} XP", DailyBonusXp));
                 AddXp(DailyBonusXp);
+                if (PrizeWheel.AddBonusSpin()) Earned(Loc.T("Bonus spin earned!"), Loc.T("Spin the prize wheel on the main menu"));
             }
         }
 
