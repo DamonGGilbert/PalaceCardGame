@@ -30,7 +30,7 @@ namespace Palace
                 Type = ShopProductType.Consumable, FallbackPrice = "£2.99", Coins = 8000 },
             new ShopProduct { Id = "palace.coins.big", Title = "Big Bag of Coins", Description = "20,000 coins: best value",
                 Type = ShopProductType.Consumable, FallbackPrice = "£5.99", Coins = 20000 },
-            new ShopProduct { Id = "palace.removeads", Title = "Remove Ads", Description = "Collect bonus coins without watching ads",
+            new ShopProduct { Id = "palace.removeads", Title = "Remove Ads", Description = "No ads after matches, and bonus coins without watching an ad",
                 Type = ShopProductType.NonConsumable, FallbackPrice = "£2.99", AdFree = true }
         };
 
@@ -43,7 +43,7 @@ namespace Palace
         {
             var list = new System.Collections.Generic.List<ShopProduct>();
             foreach (var p in Products)
-                if (!p.AdFree || RewardedAds.Available || Shop.IsOwned(p.Id)) list.Add(p);
+                if (!p.AdFree || RewardedAds.Available || InterstitialAds.Available || Shop.IsOwned(p.Id)) list.Add(p);
             return list;
         }
 

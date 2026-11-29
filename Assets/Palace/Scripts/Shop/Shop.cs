@@ -46,7 +46,7 @@ namespace Palace
             return PlayerPrefs.GetInt("palace.iap.owned." + productId, 0) == 1;
         }
 
-        /// <summary>Remove Ads bought: bonus coins without watching ads.</summary>
+        /// <summary>Remove Ads bought: no ads after matches, and bonus coins without watching an ad.</summary>
         public static bool HasAdFree => ShopCatalog.Products.Any(p => p.AdFree && IsOwned(p.Id));
 
         public static string PriceLabel(ShopProduct product) => Backend?.LocalizedPrice(product.Id) ?? product.FallbackPrice;

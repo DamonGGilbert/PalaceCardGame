@@ -2404,6 +2404,16 @@ namespace Palace
             SceneManager.LoadScene(GameLaunch.MainMenuScene);
         }
 
+        /// <summary>
+        /// Leaving the results screen of a single-player match: the after-match ad first, if one is due (every 2nd
+        /// match, not in the first 3, never with Remove Ads), then the next step. Never online or after the guided game.
+        /// </summary>
+        private Action AfterMatchAd(Action next)
+        {
+            if (IsNetworked || isTutorial) return next;
+            return () => InterstitialAds.ShowIfDue(next);
+        }
+
         private void ShowResults()
         {
             GameState s = Game.State;
@@ -2418,6 +2428,7 @@ namespace Palace
             {
                 int position = s.Players[localPlayer].FinishPosition;
                 Progress.Report report = Progress.FinishGame(position, n, IsNetworked ? -1 : (int)botLevel, IsNetworked, isTutorial);
+                if (!IsNetworked && !isTutorial) InterstitialAds.SinglePlayerGameFinished(); // counts towards the after-match ad
                 if (isTutorial)
                 {
                     GameSettings.TutorialDone = true;
@@ -2461,13 +2472,13 @@ namespace Palace
                 ask.interactable = !rematchAsked;
             }
             else
-                UIKit.Button(panel.transform, isTutorial ? "Play a game" : "Rematch", new Vector2(300f, 80f), new Vector2(-165f, -top + 65f), StartNewGame, true);
+                UIKit.Button(panel.transform, isTutorial ? "Play a game" : "Rematch", new Vector2(300f, 80f), new Vector2(-165f, -top + 65f), AfterMatchAd(StartNewGame), true);
             if (IsNetworked)
             {
                 rematchLabel = UIKit.Label(panel.transform, rematchNames.Count > 0 ? Loc.T("Rematch:") + " " + string.Join(", ", rematchNames) : "",
                     22f, new Vector2(700f, 36f), new Vector2(0f, -top + 130f), TextAlignmentOptions.Center, UIKit.Gold);
             }
-            UIKit.Button(panel.transform, IsNetworked ? "Leave game" : "Main Menu", new Vector2(300f, 80f), new Vector2(165f, -top + 65f), GoToMainMenu);
+            UIKit.Button(panel.transform, IsNetworked ? "Leave game" : "Main Menu", new Vector2(300f, 80f), new Vector2(165f, -top + 65f), AfterMatchAd(GoToMainMenu));
             AudioManager.Play(Sfx.Win);
         }
 

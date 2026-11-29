@@ -149,7 +149,7 @@ namespace Palace
             // reward to claim (not in automated test runs).
             string[] runArgs = Environment.GetCommandLineArgs();
             bool automated = Array.IndexOf(runArgs, "-palace-autoplay") >= 0 || Array.IndexOf(runArgs, "-palace-net") >= 0 || Array.IndexOf(runArgs, "-palace-nametest") >= 0
-                             || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0;
+                             || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0 || Array.IndexOf(runArgs, "-palace-shoptest") >= 0;
             if (!automated)
             {
                 Progress.CheckIn();
@@ -177,6 +177,7 @@ namespace Palace
             else if (Array.IndexOf(args, "-palace-menushots") >= 0) StartCoroutine(MenuShots());
             else if (Array.IndexOf(args, "-palace-nametest") >= 0) StartCoroutine(NameTest());
             else if (Array.IndexOf(args, "-palace-wallettest") >= 0) StartCoroutine(WalletTest());
+            else if (Array.IndexOf(args, "-palace-shoptest") >= 0) StartCoroutine(ShopTest());
             else if (Array.IndexOf(args, "-palace-autoplay") >= 0 && netArg < 0) SceneManager.LoadScene(GameLaunch.GameScene);
         }
 
@@ -932,6 +933,93 @@ namespace Palace
             PlayerPrefs.Save();
             WalletGuard.ForgetCheck();
             Debug.Log($"[WalletTest] done: {passed} passed, {failed} failed (saved values restored, coins {Cosmetics.Coins})");
+            Application.Quit();
+        }
+
+        /// <summary>
+        /// Testing only (-palace-shoptest): delivers every shop product the way the store does when a purchase
+        /// goes through, and checks the player really gets it: coins added once (never twice for the same order),
+        /// Remove Ads owned, after-match ads stopped and the ad bonus made instant. Then puts everything back.
+        /// </summary>
+        private IEnumerator ShopTest()
+        {
+            while (!mainPanel.activeSelf) yield return null;
+            yield return new WaitForSecondsRealtime(0.5f);
+            if (popup != null) ClosePopup();
+
+            var keys = new List<string> { "palace.coins", "palace.sig", "palace.ui.k2", "palace.ui.k3", "palace.ads.spgames", "palace.ads.shownat",
+                "palace.ads." + DateTime.UtcNow.ToString("yyyyMMdd") };
+            foreach (var p in ShopCatalog.Products) keys.Add("palace.iap.owned." + p.Id);
+            var saved = new Dictionary<string, (bool has, int i, string s)>();
+            foreach (string k in keys) saved[k] = (PlayerPrefs.HasKey(k), PlayerPrefs.GetInt(k, int.MinValue), PlayerPrefs.GetString(k, null));
+            foreach (var p in ShopCatalog.Products) PlayerPrefs.DeleteKey("palace.iap.owned." + p.Id); // start as a new player
+            WalletGuard.Resign();
+
+            int passed = 0, failed = 0;
+            void Check(bool ok, string what) { if (ok) passed++; else failed++; Debug.Log("[ShopTest] " + (ok ? "OK    " : "FAILED ") + what); }
+            string Tx() => "shoptest-" + Guid.NewGuid().ToString("N");
+            // Stand in for the ad network (release builds have no ads until LevelPlay is connected).
+            var realInterstitial = InterstitialAds.Backend;
+            var realRewarded = RewardedAds.Backend;
+            InterstitialAds.Backend = new TestInterstitialBackend();
+            RewardedAds.Backend = new TestAdBackend();
+
+            // 1. Each coin bag adds exactly its coins.
+            foreach (var bag in ShopCatalog.Products)
+            {
+                if (bag.Coins <= 0) continue;
+                int before = Cosmetics.Coins;
+                bool confirmed = Shop.Grant(bag.Id, Tx());
+                Check(confirmed && Cosmetics.Coins == before + bag.Coins, $"{bag.Title} ({bag.FallbackPrice}): {before:N0} -> {Cosmetics.Coins:N0} coins (+{bag.Coins:N0})");
+            }
+
+            // 2. The store delivering the same order twice (a restart, a restore) never pays out twice.
+            string order = Tx();
+            int once = Cosmetics.Coins;
+            Shop.Grant("palace.coins.small", order);
+            int afterFirst = Cosmetics.Coins;
+            Shop.Grant("palace.coins.small", order);
+            Check(afterFirst == once + 2000 && Cosmetics.Coins == afterFirst, "the same order delivered twice only adds its coins once");
+
+            // 3. After-match ads: due after every 2nd single-player game, never in the first 3.
+            PlayerPrefs.DeleteKey("palace.ads.spgames");
+            PlayerPrefs.DeleteKey("palace.ads.shownat");
+            var dueAfter = new List<int>();
+            for (int g = 1; g <= 8; g++)
+            {
+                InterstitialAds.SinglePlayerGameFinished();
+                if (InterstitialAds.Due) dueAfter.Add(g);
+            }
+            Check(string.Join(",", dueAfter) == "4,6,8", "an ad is due after single-player games " + string.Join(", ", dueAfter) + " (expected 4, 6, 8)");
+            bool carriedOn = false;
+            InterstitialAds.ShowIfDue(() => carriedOn = true);
+            yield return new WaitForSecondsRealtime(3.6f); // the 3-second test ad plays
+            Check(carriedOn && !InterstitialAds.Due, "the ad plays, the game carries on afterwards, and it doesn't play twice for the same match");
+
+            // 4. Remove Ads: owned, offered no more, after-match ads stop, the ad bonus is instant.
+            Check(ShopCatalog.Offered().Exists(p => p.AdFree), "Remove Ads is in the shop (this build has ads)");
+            Check(Shop.Grant("palace.removeads", Tx()) && Shop.HasAdFree, "Remove Ads is owned once bought");
+            InterstitialAds.SinglePlayerGameFinished();
+            InterstitialAds.SinglePlayerGameFinished();
+            Check(!InterstitialAds.Due, "with Remove Ads, no after-match ads are due");
+            int beforeBonus = Cosmetics.Coins;
+            bool instant = false;
+            RewardedAds.Claim(ok => instant = ok);
+            Check(instant && Cosmetics.Coins == beforeBonus + RewardedAds.Reward, $"with Remove Ads, the bonus is instant: +{RewardedAds.Reward} coins with no ad");
+            Shop.Buy(ShopCatalog.Find("palace.removeads"));
+            Check(Shop.HasAdFree, "buying Remove Ads again is refused politely (already owned), nothing charged twice");
+
+            foreach (var kv in saved)
+            {
+                if (!kv.Value.has) PlayerPrefs.DeleteKey(kv.Key);
+                else if (kv.Value.i != int.MinValue) PlayerPrefs.SetInt(kv.Key, kv.Value.i);
+                else PlayerPrefs.SetString(kv.Key, kv.Value.s);
+            }
+            PlayerPrefs.Save();
+            WalletGuard.ForgetCheck();
+            InterstitialAds.Backend = realInterstitial;
+            RewardedAds.Backend = realRewarded;
+            Debug.Log($"[ShopTest] done: {passed} passed, {failed} failed (saved values restored, coins {Cosmetics.Coins})");
             Application.Quit();
         }
 

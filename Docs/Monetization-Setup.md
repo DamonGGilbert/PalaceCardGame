@@ -9,10 +9,10 @@
 | `palace.coins.small` | Consumable | 2,000 coins | £0.99 |
 | `palace.coins.medium` | Consumable | 8,000 coins | £2.99 |
 | `palace.coins.big` | Consumable | 20,000 coins (best value) | £5.99 |
-| `palace.removeads` | Non-consumable | Bonus coins with no ad to watch (same daily limit) | £2.99 |
+| `palace.removeads` | Non-consumable | No ads after matches, and bonus coins with no ad to watch (same daily limit) | £2.99 |
 
-> **Launch is ad-free:** Remove Ads is hidden in the game until an ad network is set up (`ShopCatalog.Offered()`), so
-> only create the three coin bags in the stores for now.
+> Remove Ads only shows in the shop once the game actually has ads (LevelPlay connected; `ShopCatalog.Offered()`).
+> Create all four products in the stores; anyone who already owns Remove Ads always keeps it.
 
 Bigger bags are better value per pound (about 2,000 / 2,700 / 3,300 coins per £), which nudges players towards
 the bigger bag without making the small one feel like a rip-off.
@@ -20,8 +20,16 @@ the bigger bag without making the small one feel like a rip-off.
 All product IDs live in one file: `Assets/Palace/Scripts/Shop/ShopCatalog.cs`. Prices are set in the store consoles,
 and the game shows each store's local price automatically.
 
-- **Ads: rewarded only.** No forced ads. Players can choose to watch an ad for 500 coins, up to 5 times a day.
-  Remove Ads turns that into an instant "Claim" with no ad.
+- **Ads:**
+  - **After single-player matches:** an ad after every 2nd finished single-player match, never in a player's first 3
+    games, never online or after the guided game, and only once per match. It plays as the player leaves the results
+    screen (Rematch or Main Menu), so it never interrupts a game. No ad ready (no signal)? The game just carries on.
+    (`Shop/InterstitialAds.cs`)
+  - **Optional bonus:** players can choose to watch an ad for 500 coins, up to 5 times a day. (`Shop/RewardedAds.cs`)
+  - **Remove Ads** stops the after-match ads and turns the bonus into an instant "Claim" with no ad.
+- **Checking it all works:** run a Windows build with `-palace-shoptest`. It delivers every product the way the store
+  does and checks the coins arrive once (never twice for a repeated order), the ad timing (after games 4, 6, 8), and
+  that Remove Ads stops the ads and makes the bonus instant. Your real coins are put back afterwards.
 
 ## How it stays safe
 - **Prize wheel:** spins are always free (one every 6 hours, plus bonus spins for every 5 finished games and for all 3 daily
@@ -73,9 +81,14 @@ In the editor, Unity IAP shows its own fake purchase dialog, so you can test wit
 3. **In-App Purchases**: create the coin products (Remove Ads only once ads are added). *Consumable* for the coin packs, *Non-Consumable* for the rest.
 4. Test with a **Sandbox** account on a real iPhone (iOS builds need a Mac with Xcode).
 
-### 4. Rewarded ads (next step)
-Ads use Unity LevelPlay. It needs a free LevelPlay account, the app added for Android and iOS, and a rewarded ad unit for each.
-Send me the app keys and ad unit IDs (they aren't secret), and I'll connect it. Until then, development builds show a 3-second test ad.
+### 4. Ads (Unity LevelPlay, next step)
+1. **Install the package:** Unity → **Window → Package Manager → Unity Registry**, search **Ads Mediation**, Install.
+   (Not "Ads IAP Mediation Adaptor" and not "Advertisement Legacy".) If it offers the **Mobile Dependency Resolver**,
+   click **Import**.
+2. **Account:** create a free LevelPlay account at https://platform.ironsrc.com/ and add the Android and iOS apps.
+3. **Ad units:** for each app, create one **Interstitial** (after matches) and one **Rewarded** (bonus coins) ad unit.
+4. Send me the **app keys** and **ad unit IDs** (they aren't secret), and I'll connect them, add the consent prompt
+   and update the privacy policy. Until then, release builds show no ads, and development builds show a 3-second test ad.
 
 ## Audience (teens and young adults)
 - Choose **13+** as the target age in Google Play's *Target audience and content*. Don't tick under-13 groups,

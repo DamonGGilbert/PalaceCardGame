@@ -237,7 +237,7 @@ namespace Palace
             Add("cards", "karty", "cartas");
             Add("FOUR OF A KIND!", "KARETA!", "¡PÓKER!");
             Add("Remove Ads", "Usuń reklamy", "Quitar anuncios");
-            Add("Collect bonus coins without watching ads", "Odbieraj bonusowe monety bez reklam", "Consigue monedas extra sin ver anuncios");
+            Add("No ads after matches, and bonus coins without watching an ad", "Bez reklam po meczach i bonusowe monety bez oglądania reklam", "Sin anuncios después de las partidas y monedas extra sin ver anuncios");
             Add("Connecting to the store...", "Łączenie ze sklepem...", "Conectando con la tienda...");
             Add("The store is unavailable right now.", "Sklep jest teraz niedostępny.", "La tienda no está disponible ahora.");
             Add("Couldn't load the shop.", "Nie udało się wczytać sklepu.", "No se pudo cargar la tienda.");
