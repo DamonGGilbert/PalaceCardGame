@@ -492,7 +492,6 @@ namespace Palace.Core
             }
             else if (!CanContinueRun(p, counts)) return false;
             if (source == PlaySource.FaceUp && p.FaceUpCount > 0) return false;                      // matching face-up cards could have gone down together
-            if (source == PlaySource.Hand && p.Hand.Count == 0 && p.FaceUpCount == 0) return false;  // from the hand, a run carries on into the face-up row
             if (NeedsChoice(counts, aceValues, copyOnly))
             {
                 // A 7 or an Ace: the player decides first (higher / lower, or the Ace's value), then the run

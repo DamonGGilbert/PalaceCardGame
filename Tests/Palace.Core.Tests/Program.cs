@@ -29,6 +29,9 @@ internal static class Program
     private static Card C(Rank r, Suit s = Suit.Spades) => new Card(nextId++, r, s);
 
     /// <summary>A table where every player still has one face-down card (so nobody counts as finished).</summary>
+    /// <summary>Runs are off on test tables unless a test is about them (a hand emptied onto the face-down card would start one).</summary>
+    private static bool runsByDefault;
+
     private static PalaceGame Table(int players, int current = 0, HouseRules rules = null)
     {
         var st = new GameState();
@@ -39,7 +42,7 @@ internal static class Program
             st.Players.Add(p);
         }
         st.Current = current;
-        return new PalaceGame(st, rules ?? new HouseRules(), 1);
+        return new PalaceGame(st, rules ?? new HouseRules { FaceDownRuns = runsByDefault }, 1);
     }
 
     private static void Pile(PalaceGame g, params Rank[] ranks)
@@ -67,6 +70,9 @@ internal static class Program
     }
 
     private static void Section(string title) => Console.WriteLine("- " + title);
+
+    /// <summary>For tests about something else that empty a hand onto the face-down card (where a run would start).</summary>
+    private static HouseRules NoRuns => new HouseRules { FaceDownRuns = false };
 
     // ------------------------------------------------------------------ part 1
 
@@ -130,7 +136,7 @@ internal static class Program
 
         Section("7 call ends after the next player picks up");
         {
-            var g = Table(3);
+            var g = Table(3, 0, NoRuns);
             var hand = Give(g, 0, Rank.Seven);
             Give(g, 1, Rank.King);
             g.PlayCards(0, PlaySource.Hand, Ids(hand));
@@ -142,7 +148,7 @@ internal static class Program
 
         Section("8 skips: 3 players, two 8s");
         {
-            var g = Table(3);
+            var g = Table(3, 0, NoRuns);
             var hand = Give(g, 0, Rank.Eight, Rank.Eight, Rank.Four);
             var r = g.PlayCards(0, PlaySource.Hand, Ids(hand.Take(2)));
             var skip = r.Events.First(e => e.Type == GameEventType.PlayersSkipped);
@@ -152,7 +158,7 @@ internal static class Program
 
         Section("8 skips: 5 players, two 8s");
         {
-            var g = Table(5);
+            var g = Table(5, 0, NoRuns);
             var hand = Give(g, 0, Rank.Eight, Rank.Eight);
             g.PlayCards(0, PlaySource.Hand, Ids(hand));
             Check(g.State.Current == 3, "players 2 and 3 skipped, player 4 is next");
@@ -160,7 +166,7 @@ internal static class Program
 
         Section("8 skips: three 8s skip three players");
         {
-            var g = Table(6);
+            var g = Table(6, 0, NoRuns);
             var hand = Give(g, 0, Rank.Eight, Rank.Eight, Rank.Eight);
             g.PlayCards(0, PlaySource.Hand, Ids(hand));
             Check(g.State.Current == 4, "players 2, 3 and 4 skipped, player 5 is next");
@@ -169,7 +175,7 @@ internal static class Program
 
         Section("8 in a 1v1 skips the other player (Q24, changed after play-testing)");
         {
-            var g = Table(2);
+            var g = Table(2, 0, NoRuns);
             var hand = Give(g, 0, Rank.Eight, Rank.Four);
             var r = g.PlayCards(0, PlaySource.Hand, Ids(hand.Take(1)));
             Check(r.Ok && r.Events.Any(e => e.Type == GameEventType.PlayersSkipped), "2 players: the 8 skips the other player");
@@ -183,6 +189,7 @@ internal static class Program
                 "with '8 skips in a 1v1' switched off, the other player is next");
 
             // The bug report: a face-down 8 in a 1v1 must skip too.
+            runsByDefault = true;
             var fd = Table(2);
             fd.State.Players[0].FaceDown[0] = C(Rank.Four);
             fd.State.Players[0].FaceDown[1] = C(Rank.Eight);
@@ -190,6 +197,7 @@ internal static class Program
             var fr = fd.EndFaceDownRun(0);           // ...but stops
             Check(fr.Ok && fr.Events.Any(e => e.Type == GameEventType.PlayersSkipped) && fd.State.Current == 0,
                 "a face-down 8 in a 1v1 skips the other player");
+            runsByDefault = false;
 
             var g3 = Table(3);
             g3.State.Players[2].FaceDown[0] = null; // player 3 has finished
@@ -220,7 +228,7 @@ internal static class Program
 
         Section("Ace: high card or burn");
         {
-            var g = Table(3);
+            var g = Table(3, 0, NoRuns);
             Pile(g, Rank.King);
             var hand = Give(g, 0, Rank.Ace, Rank.Five);
             g.PlayCards(0, PlaySource.Hand, Ids(hand.Take(1)));
@@ -228,7 +236,7 @@ internal static class Program
             g.ChooseAce(0, true);
             Check(g.State.Discard.Count == 0 && g.State.Current == 0, "burn: pile gone, same player again");
 
-            var g2 = Table(3);
+            var g2 = Table(3, 0, NoRuns);
             Pile(g2, Rank.King);
             var hand2 = Give(g2, 0, Rank.Ace);
             g2.PlayCards(0, PlaySource.Hand, Ids(hand2));
@@ -240,7 +248,7 @@ internal static class Program
 
         Section("Ace as a chosen value: on a Jack it can be J/Q/K/A but never 9");
         {
-            var g = Table(3);
+            var g = Table(3, 0, NoRuns);
             Pile(g, Rank.Jack);
             var hand = Give(g, 0, Rank.Ace);
             g.PlayCards(0, PlaySource.Hand, Ids(hand));
@@ -257,7 +265,7 @@ internal static class Program
 
         Section("Ace on an empty pile can stand for any value except 10");
         {
-            var g = Table(3);
+            var g = Table(3, 0, NoRuns);
             var hand = Give(g, 0, Rank.Ace);
             g.PlayCards(0, PlaySource.Hand, Ids(hand));
             Check(g.State.PendingAceValues.Count == 12 && !g.State.PendingAceValues.Contains(Rank.Ten), "2-9, J, Q, K, A");
@@ -267,7 +275,7 @@ internal static class Program
 
         Section("Ace on a HIGHER 7 must stand for 8 or more");
         {
-            var g = Table(3);
+            var g = Table(3, 0, NoRuns);
             var seven = Give(g, 0, Rank.Seven);
             g.PlayCards(0, PlaySource.Hand, Ids(seven));
             g.DeclareSeven(0, SevenCall.Higher);
@@ -278,7 +286,7 @@ internal static class Program
 
         Section("Ace on a LOWER 7 can be a low card, 2-6 (no burn)");
         {
-            var g = Table(3);
+            var g = Table(3, 0, NoRuns);
             var seven = Give(g, 0, Rank.Seven);
             g.PlayCards(0, PlaySource.Hand, Ids(seven));
             g.DeclareSeven(0, SevenCall.Lower);
@@ -293,7 +301,7 @@ internal static class Program
 
         Section("Queen reverses");
         {
-            var g = Table(4);
+            var g = Table(4, 0, NoRuns);
             var hand = Give(g, 0, Rank.Queen, Rank.Queen);
             g.PlayCards(0, PlaySource.Hand, Ids(hand.Take(1)));
             Check(g.State.Direction == -1 && g.State.Current == 3, "one Queen: direction flips, player 4 is next");
@@ -396,6 +404,7 @@ internal static class Program
         }
 
         Section("Face-down runs: keep turning over cards of the same rank");
+        runsByDefault = true;
         {
             var g = Table(3);
             Pile(g, Rank.Five);
@@ -598,6 +607,18 @@ internal static class Program
             Check(ds.Ok && drawStop.State.Current == 1 && drawStop.State.Players[0].Hand.Count(c => c.Rank == Rank.Jack) == 1,
                 "END TURN keeps the drawn Jack in the hand");
 
+            // The bug report: the last hand card (cards picked up earlier) with no face-up cards left carries the run
+            // on face down: a 2, then turn over the last card; a 2, 3 or Ace would play and win.
+            var lastTwo = Table(3);
+            Pile(lastTwo, Rank.Six);
+            var lt = lastTwo.State.Players[0];
+            lt.FaceDown[0] = C(Rank.Ace);
+            lastTwo.PlayCards(0, PlaySource.Hand, Ids(Give(lastTwo, 0, Rank.Two)));
+            Check(lastTwo.State.Phase == GamePhase.FaceDownRun && lastTwo.State.ActingPlayer == 0,
+                "a 2 as the last hand card (no face-up cards): the player may turn over their face-down card");
+            lastTwo.PlayFaceDown(0, 0);
+            Check(lt.IsFinished, "the face-down Ace joins the 2s and the player is out");
+
             // A face-down 7: call higher / lower first, then turn over more 7s.
             var seven = Table(3);
             var s7 = seven.State.Players[0];
@@ -613,37 +634,38 @@ internal static class Program
                 "ending the run keeps the call (LOWER) without asking again");
         }
 
+        runsByDefault = false;
         Section("Card powers can be switched off (House rules)");
         {
-            var two = Table(3, 0, new HouseRules { TwoResets = false });
+            var two = Table(3, 0, new HouseRules { TwoResets = false, FaceDownRuns = false });
             Pile(two, Rank.Five);
             Check(!two.CheckRank(Rank.Two).Legal, "2 off: a 2 is the lowest card");
 
-            var ten = Table(3, 0, new HouseRules { TenBurns = false });
+            var ten = Table(3, 0, new HouseRules { TenBurns = false, FaceDownRuns = false });
             Pile(ten, Rank.Jack);
             Check(!ten.CheckRank(Rank.Ten).Legal, "10 off: a 10 can't go on a Jack");
-            var ten2 = Table(3, 0, new HouseRules { TenBurns = false });
+            var ten2 = Table(3, 0, new HouseRules { TenBurns = false, FaceDownRuns = false });
             Pile(ten2, Rank.Five);
             var t2 = Give(ten2, 0, Rank.Ten);
             var t2r = ten2.PlayCards(0, PlaySource.Hand, Ids(t2));
             Check(t2r.Ok && !t2r.Events.Any(ev => ev.Type == GameEventType.PileBurned) && ten2.State.Current == 1, "10 off: a 10 doesn't burn");
 
-            var qn = Table(3, 0, new HouseRules { QueenReverses = false });
+            var qn = Table(3, 0, new HouseRules { QueenReverses = false, FaceDownRuns = false });
             var qnh = Give(qn, 0, Rank.Queen);
             var qnr = qn.PlayCards(0, PlaySource.Hand, Ids(qnh));
             Check(!qnr.Events.Any(ev => ev.Type == GameEventType.DirectionReversed) && qn.State.Direction == 1 && qn.State.Current == 1, "Queen off: no reverse");
 
-            var s7 = Table(3, 0, new HouseRules { SevenHigherLower = false });
+            var s7 = Table(3, 0, new HouseRules { SevenHigherLower = false, FaceDownRuns = false });
             var s7h = Give(s7, 0, Rank.Seven);
             s7.PlayCards(0, PlaySource.Hand, Ids(s7h));
             Check(s7.State.Phase == GamePhase.Playing && s7.State.Current == 1 && !s7.CheckRank(Rank.Six).Legal, "7 off: a plain 7, no call");
 
-            var e8 = Table(3, 0, new HouseRules { EightSkips = false });
+            var e8 = Table(3, 0, new HouseRules { EightSkips = false, FaceDownRuns = false });
             var e8h = Give(e8, 0, Rank.Eight);
             var e8r = e8.PlayCards(0, PlaySource.Hand, Ids(e8h));
             Check(!e8r.Events.Any(ev => ev.Type == GameEventType.PlayersSkipped) && e8.State.Current == 1, "8 off: no skip");
 
-            var an = Table(3, 0, new HouseRules { AceChoice = false });
+            var an = Table(3, 0, new HouseRules { AceChoice = false, FaceDownRuns = false });
             Pile(an, Rank.King);
             var anh = Give(an, 0, Rank.Ace);
             an.PlayCards(0, PlaySource.Hand, Ids(anh));
