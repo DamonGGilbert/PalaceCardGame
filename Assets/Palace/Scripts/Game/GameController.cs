@@ -1032,6 +1032,8 @@ namespace Palace
 
         private static readonly float[] Speeds = { 1f, 2f, 4f };
         private Button speedButton;
+        private TextMeshProUGUI speedLabel;
+        private SpinAround speedHand;
         private int speedIndex;
 
         /// <summary>
@@ -1050,7 +1052,8 @@ namespace Palace
         {
             speedIndex = index;
             Tween.SpeedMultiplier = Speeds[index];
-            if (speedButton != null) UIKit.SetButtonLabel(speedButton, Loc.F("Speed x{0}", Speeds[index]));
+            if (speedLabel != null) speedLabel.text = "x" + Speeds[index];
+            if (speedHand != null) speedHand.Speed = 60f * Speeds[index] * Speeds[index]; // 60, 240, 960 degrees a second
         }
 
         // ------------------------------------------------------------------ keyboard (PC)
@@ -2167,11 +2170,35 @@ namespace Palace
             mrt.anchorMin = mrt.anchorMax = new Vector2(1f, 1f);
             mrt.anchoredPosition = new Vector2(-95f, -48f);
 
-            // Speed x1 / x2 / x4, top left (single player only).
-            speedButton = UIKit.Button(hudRoot, "Speed x1", new Vector2(190f, 64f), Vector2.zero, CycleSpeed, true, 26f);
-            var srt = (RectTransform)speedButton.transform;
+            // Speed-up stopwatch, top left (single player only): tap for x1 / x2 / x4. Its hand ticks faster too.
+            var watch = UIBuild.Image("Speed", hudRoot, UIKit.CircleSprite, UIKit.Gold, new Vector2(92f, 92f), Vector2.zero);
+            watch.raycastTarget = true;
+            var srt = watch.rectTransform;
             srt.anchorMin = srt.anchorMax = new Vector2(0f, 1f);
-            srt.anchoredPosition = new Vector2(110f, -48f);
+            srt.anchoredPosition = new Vector2(70f, -62f);
+            speedButton = watch.gameObject.AddComponent<Button>();
+            speedButton.targetGraphic = watch;
+            watch.gameObject.AddComponent<ButtonBounce>();
+            speedButton.onClick.AddListener(() => { AudioManager.Play(Sfx.Button, 0.7f); CycleSpeed(); });
+            var crown = UIBuild.Image("Crown", srt, UIKit.CircleSprite, UIKit.Gold, new Vector2(24f, 24f), new Vector2(0f, 48f));
+            crown.transform.SetAsFirstSibling(); // the winder button peeks out above the rim
+            UIBuild.Image("Face", srt, UIKit.CircleSprite, new Color(0.97f, 0.93f, 0.84f), new Vector2(76f, 76f), Vector2.zero);
+            for (int t = 0; t < 12; t++)
+            {
+                float ang = t * 30f * Mathf.Deg2Rad;
+                bool major = t % 3 == 0;
+                var tick = UIBuild.Image("Tick", srt, UIKit.CircleSprite, new Color(0.25f, 0.16f, 0.08f),
+                    Vector2.one * (major ? 7f : 4f), new Vector2(Mathf.Sin(ang), Mathf.Cos(ang)) * 30f);
+                tick.raycastTarget = false;
+            }
+            var handPivot = UIBuild.Rect("Hand", srt, new Vector2(76f, 76f), Vector2.zero);
+            UIBuild.Image("Needle", handPivot, null, new Color(0.80f, 0.16f, 0.12f), new Vector2(5f, 30f), new Vector2(0f, 13f));
+            speedHand = handPivot.gameObject.AddComponent<SpinAround>();
+            UIBuild.Image("Pin", srt, UIKit.CircleSprite, new Color(0.25f, 0.16f, 0.08f), new Vector2(12f, 12f), Vector2.zero);
+            speedLabel = UIBuild.Text("SpeedText", srt, "x1", 34f, UIKit.Gold, new Vector2(90f, 50f), new Vector2(86f, 0f),
+                TextAlignmentOptions.Left, UIKit.Font, true, false);
+            speedLabel.outlineWidth = 0.25f;
+            speedLabel.outlineColor = new Color32(0, 0, 0, 220);
             speedButton.gameObject.SetActive(false);
 
             // Quick reactions, just under the Menu button.

@@ -163,15 +163,15 @@ namespace Palace
                 if (!show) return;
                 Transform parent = avatar.transform.parent;
                 Vector2 at = avatar.rectTransform.anchoredPosition;
-                timerTrack = UIBuild.Image("TimerTrack", parent, FxSprites.Ring, new Color(0f, 0f, 0f, 0.55f), new Vector2(96f, 96f), Vector2.zero);
-                timerRing = UIBuild.Image("TimerRing", parent, FxSprites.Ring, Color.green, new Vector2(96f, 96f), Vector2.zero);
+                timerTrack = UIBuild.Image("TimerTrack", parent, FxSprites.Ring, new Color(0f, 0f, 0f, 0.6f), new Vector2(TimerSize, TimerSize), Vector2.zero);
+                timerRing = UIBuild.Image("TimerRing", parent, FxSprites.Ring, Color.green, new Vector2(TimerSize, TimerSize), Vector2.zero);
                 timerRing.type = Image.Type.Filled;
                 timerRing.fillMethod = Image.FillMethod.Radial360;
                 timerRing.fillOrigin = (int)Image.Origin360.Top;
                 timerRing.fillClockwise = false;
                 timerShade = UIBuild.Image("TimerShade", avatar.transform, tableTheme != null ? tableTheme.circle : FxSprites.Dot,
-                    new Color(0f, 0f, 0f, 0.6f), new Vector2(56f, 56f), Vector2.zero);
-                timerText = UIBuild.Text("TimerText", timerShade.transform, "", 32f, Color.white, new Vector2(56f, 56f), Vector2.zero,
+                    new Color(0f, 0f, 0f, 0.62f), new Vector2(68f, 68f), Vector2.zero);
+                timerText = UIBuild.Text("TimerText", timerShade.transform, "", 42f, Color.white, new Vector2(68f, 68f), Vector2.zero,
                     TextAlignmentOptions.Center, tableTheme != null ? tableTheme.font : null, true, false);
                 timerText.outlineWidth = 0.2f;
                 timerText.outlineColor = new Color32(0, 0, 0, 220);
@@ -189,11 +189,21 @@ namespace Palace
 
             fraction = Mathf.Clamp01(fraction);
             timerRing.fillAmount = fraction;
-            Color green = new Color(0.35f, 0.85f, 0.4f), amber = new Color(1f, 0.75f, 0.2f), red = new Color(0.95f, 0.25f, 0.2f);
-            timerRing.color = fraction > 0.5f ? Color.Lerp(amber, green, (fraction - 0.5f) * 2f) : Color.Lerp(red, amber, fraction * 2f);
+            // Green, easing to amber; red for the last 10 seconds, with the clock throbbing so it can't be missed.
+            Color green = new Color(0.35f, 0.85f, 0.4f), amber = new Color(1f, 0.75f, 0.2f), red = new Color(0.95f, 0.22f, 0.18f);
+            bool hurry = seconds <= RedSeconds;
+            timerRing.color = hurry ? red : Color.Lerp(amber, green, fraction);
             if (seconds != timerSeconds) { timerSeconds = seconds; timerText.text = seconds.ToString(); } // once a second, not every frame
-            timerText.color = seconds <= 5 ? new Color(1f, 0.55f, 0.5f) : Color.white;
+            timerText.color = hurry ? new Color(1f, 0.42f, 0.36f) : Color.white;
+            timerShade.color = hurry ? new Color(0.35f, 0.02f, 0.02f, 0.75f) : new Color(0f, 0f, 0f, 0.62f);
+            float beat = hurry && UIMotion.Enabled ? Mathf.Pow(Mathf.Abs(Mathf.Sin(Time.unscaledTime * Mathf.PI)), 6f) : 0f; // once a second
+            Vector3 scale = Vector3.one * (1f + 0.09f * beat);
+            timerRing.rectTransform.localScale = timerTrack.rectTransform.localScale = scale;
+            timerShade.rectTransform.localScale = Vector3.one * (1f + 0.12f * beat);
         }
+
+        private const float TimerSize = 128f;   // round the picture and its frame
+        private const int RedSeconds = 10;
 
         public void SetTurn(bool value)
         {

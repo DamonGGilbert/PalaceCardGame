@@ -9,82 +9,178 @@ namespace Palace
     /// The prize wheel: free spins for random rewards, never sold for money or coins (paying for a random
     /// prize would make it a loot box, which a game for children must avoid). A free spin comes back every
     /// few hours, and bonus spins are earned by playing: every few finished games and for finishing all 3
-    /// daily challenges. Prizes range from 10 coins to a 1-in-1000 jackpot of 5,000, XP, cosmetics the
-    /// player doesn't own yet, and "Spin again". The exact chances are shown on the wheel screen.
+    /// daily challenges.
+    ///
+    /// Every wheel is different: its 10 segments are drawn at random from a master list (<see cref="Pool"/>),
+    /// and a new wheel is drawn after every spin. The wheel is saved, so closing and reopening never changes
+    /// it. Rare prizes (the 5,000 coin jackpot, a whole table) only turn up on some wheels, which gives players
+    /// a reason to come back. The chances on the info button are exact for the wheel on screen.
     /// </summary>
     public static class PrizeWheel
     {
         public const int FreeSpinHours = 6;
         public const int GamesPerBonusSpin = 5;
         public const int MaxBonusSpins = 3;
+        public const int Segments = 10;
+        private const int MinCoinSegments = 4;   // every wheel has a good handful of coin prizes
 
-        public enum Kind { Coins, Xp, Cosmetic, SpinAgain }
+        public enum Kind { Coins, Xp, Cosmetic, SpinAgain, Lottery }
 
         public sealed class Prize
         {
+            public readonly string Id;                   // saved in the wheel layout: keep it the same once released
             public readonly Kind Type;
-            public readonly int Amount, Weight;          // weight out of 1000 (so weight / 10 = % chance)
+            public readonly int Amount;                  // coins / XP / spins (Lottery: the most it can pay)
+            public readonly int Weight;                  // how likely it is to be won, against the others on the wheel
+            public readonly int Appear;                  // how likely it is to be on a wheel at all (relative)
             public readonly CosmeticCategory[] From;     // cosmetic prizes: the categories it can come from
-            public readonly string Name;                 // cosmetic / spin-again label
+            public readonly string Name;                 // label for prizes that aren't just a number
             public readonly int FallbackCoins;           // paid instead if every item it could give is already owned
-            public readonly Color Colour;
 
-            public Prize(Kind type, int amount, int weight, Color colour, string name = null, int fallbackCoins = 0, params CosmeticCategory[] from)
+            public Prize(string id, Kind type, int amount, int weight, int appear, string name = null, int fallbackCoins = 0, params CosmeticCategory[] from)
             {
-                Type = type; Amount = amount; Weight = weight; Colour = colour; Name = name; FallbackCoins = fallbackCoins; From = from;
+                Id = id; Type = type; Amount = amount; Weight = weight; Appear = appear; Name = name; FallbackCoins = fallbackCoins; From = from;
             }
 
             public bool Jackpot => Type == Kind.Coins && Amount >= 5000;
+            public bool PaysCoins => Type == Kind.Coins || Type == Kind.Lottery;
 
             /// <summary>What's written on the wheel (translated).</summary>
-            public string Label => Type == Kind.Coins ? Amount.ToString("N0") : Type == Kind.Xp ? Amount + " XP" : Loc.T(Name);
-
-            /// <summary>The chance as a percentage, e.g. "8.5" or "0.1".</summary>
-            public string Chance => (Weight / 10f).ToString("0.#", CultureInfo.InvariantCulture);
+            public string Label => Name != null ? Loc.T(Name) : Type == Kind.Coins ? Amount.ToString("N0") : Amount + " XP";
         }
 
-        private static readonly Color Red = new Color(0.78f, 0.20f, 0.18f), Green = new Color(0.13f, 0.45f, 0.30f),
-            Blue = new Color(0.17f, 0.32f, 0.62f), Purple = new Color(0.52f, 0.24f, 0.62f), Teal = new Color(0.10f, 0.52f, 0.55f),
-            Orange = new Color(0.85f, 0.42f, 0.12f), Gold = new Color(0.88f, 0.66f, 0.14f), Pink = new Color(0.80f, 0.28f, 0.52f);
-
         /// <summary>
-        /// The wheel, clockwise from the top. Every segment is the same size, but the chances differ (shown on
-        /// the info button), and the big prizes are spread round so they never sit together.
+        /// Every prize a wheel can draw from. Add new ones at the end with a new id. Weight = the chance of winning
+        /// it when it's on the wheel (against the others there); Appear = how often it's on a wheel at all.
         /// </summary>
-        public static readonly Prize[] Prizes =
+        public static readonly Prize[] Pool =
         {
-            new Prize(Kind.Coins, 10, 135, Red),
-            new Prize(Kind.Cosmetic, 0, 45, Purple, "Banner", 300, CosmeticCategory.Banner),
-            new Prize(Kind.Coins, 50, 140, Blue),
-            new Prize(Kind.Xp, 50, 65, Green),
-            new Prize(Kind.Coins, 25, 140, Orange),
-            new Prize(Kind.Cosmetic, 0, 40, Pink, "Font", 300, CosmeticCategory.Font),
-            new Prize(Kind.Coins, 100, 95, Red),
-            new Prize(Kind.Cosmetic, 0, 50, Teal, "Frame", 300, CosmeticCategory.Frame),
-            new Prize(Kind.Coins, 250, 45, Blue),
-            new Prize(Kind.Cosmetic, 0, 40, Purple, "Card back", 300, CosmeticCategory.CardBack),
-            new Prize(Kind.Coins, 5000, 1, Gold),                                        // the jackpot: 1 in 1000
-            new Prize(Kind.Xp, 100, 45, Green),
-            new Prize(Kind.Coins, 500, 15, Orange),
-            new Prize(Kind.Cosmetic, 0, 35, Pink, "Mystery", 300,
-                CosmeticCategory.NameStyle, CosmeticCategory.Effects, CosmeticCategory.Celebration, CosmeticCategory.Deck),
-            new Prize(Kind.Coins, 1000, 5, Red),
-            new Prize(Kind.Xp, 250, 15, Teal),
-            new Prize(Kind.Cosmetic, 0, 4, Gold, "Table", 1500, CosmeticCategory.Table),  // a whole new table: very rare
-            new Prize(Kind.SpinAgain, 0, 85, Blue, "Spin again")
+            new Prize("c1", Kind.Coins, 1, 60, 35, "1 coin"),                                // the booby prize
+            new Prize("c10", Kind.Coins, 10, 135, 80),
+            new Prize("c25", Kind.Coins, 25, 140, 80),
+            new Prize("c50", Kind.Coins, 50, 140, 80),
+            new Prize("c100", Kind.Coins, 100, 95, 70),
+            new Prize("c250", Kind.Coins, 250, 45, 55),
+            new Prize("c500", Kind.Coins, 500, 15, 45),
+            new Prize("c777", Kind.Coins, 777, 6, 30, "Lucky 777"),
+            new Prize("c1000", Kind.Coins, 1000, 5, 35),
+            new Prize("c5000", Kind.Coins, 5000, 1, 25),                                     // the jackpot
+            new Prize("lottery", Kind.Lottery, 500, 50, 45, "Coin lottery"),                 // 1 to 500 coins
+            new Prize("xp50", Kind.Xp, 50, 65, 55),
+            new Prize("xp100", Kind.Xp, 100, 45, 50),
+            new Prize("xp250", Kind.Xp, 250, 15, 40),
+            new Prize("xp500", Kind.Xp, 500, 5, 25),
+            new Prize("banner", Kind.Cosmetic, 0, 45, 45, "Banner", 300, CosmeticCategory.Banner),
+            new Prize("font", Kind.Cosmetic, 0, 40, 40, "Font", 300, CosmeticCategory.Font),
+            new Prize("frame", Kind.Cosmetic, 0, 50, 45, "Frame", 300, CosmeticCategory.Frame),
+            new Prize("back", Kind.Cosmetic, 0, 40, 45, "Card back", 300, CosmeticCategory.CardBack),
+            new Prize("mystery", Kind.Cosmetic, 0, 35, 40, "Mystery", 300,
+                CosmeticCategory.NameStyle, CosmeticCategory.Effects, CosmeticCategory.Deck),
+            new Prize("celebration", Kind.Cosmetic, 0, 25, 30, "Win dance", 400, CosmeticCategory.Celebration),
+            new Prize("table", Kind.Cosmetic, 0, 4, 20, "Table", 1500, CosmeticCategory.Table), // a whole new table: very rare
+            new Prize("spin1", Kind.SpinAgain, 1, 85, 50, "Spin again"),
+            new Prize("spin2", Kind.SpinAgain, 2, 20, 25, "2 spins")
         };
 
-        /// <summary>What a spin gave: the segment, and a line to show ("New banner: Royal Blue!").</summary>
+        /// <summary>The segment colours, by position round the wheel (the jackpot is always gold).</summary>
+        private static readonly Color[] Palette =
+        {
+            new Color(0.78f, 0.20f, 0.18f), new Color(0.17f, 0.32f, 0.62f), new Color(0.85f, 0.42f, 0.12f),
+            new Color(0.13f, 0.45f, 0.30f), new Color(0.52f, 0.24f, 0.62f), new Color(0.10f, 0.52f, 0.55f),
+            new Color(0.80f, 0.28f, 0.52f)
+        };
+        private static readonly Color JackpotGold = new Color(0.88f, 0.66f, 0.14f);
+
+        public static Color SegmentColour(Prize[] wheel, int i) => wheel[i].Jackpot ? JackpotGold : Palette[i % Palette.Length];
+
+        /// <summary>What a spin gave: the segment of the wheel that was spun, and a line to show.</summary>
         public struct Result
         {
             public int Index;
+            public Prize[] Wheel;    // the wheel that was spun (a new one is drawn straight after)
             public string Message;
         }
 
         public static event Action Changed;
 
-        private const string LastKey = "palace.wheel.last", BonusKey = "palace.wheel.bonus", GamesKey = "palace.wheel.games";
+        private const string LastKey = "palace.wheel.last", BonusKey = "palace.wheel.bonus", GamesKey = "palace.wheel.games",
+            LayoutKey = "palace.wheel.layout";
         private static readonly System.Random Rng = new System.Random(Guid.NewGuid().GetHashCode());
+
+        private static Prize[] current;
+
+        /// <summary>The wheel on show now: 10 prizes, clockwise from the top. Drawn once and saved.</summary>
+        public static Prize[] Prizes => current ?? (current = LoadLayout() ?? NewLayout());
+
+        /// <summary>A key for the wheel on show (changes whenever a new wheel is drawn).</summary>
+        public static string LayoutId
+        {
+            get
+            {
+                var wheel = Prizes;
+                var ids = new string[wheel.Length];
+                for (int i = 0; i < wheel.Length; i++) ids[i] = wheel[i].Id;
+                return string.Join(",", ids);
+            }
+        }
+
+        private static Prize[] LoadLayout()
+        {
+            string saved = PlayerPrefs.GetString(LayoutKey, "");
+            if (string.IsNullOrEmpty(saved)) return null;
+            string[] ids = saved.Split(',');
+            if (ids.Length != Segments) return null;
+            var wheel = new Prize[Segments];
+            for (int i = 0; i < ids.Length; i++)
+            {
+                string id = ids[i];
+                wheel[i] = Array.Find(Pool, p => p.Id == id);
+                if (wheel[i] == null) return null;   // an old or edited layout: draw a new wheel
+            }
+            return wheel;
+        }
+
+        /// <summary>Draws a new random wheel from the pool and saves it.</summary>
+        private static Prize[] NewLayout()
+        {
+            // A weighted draw without repeats: each prize gets a random key, scaled by how often it appears.
+            var keyed = new List<KeyValuePair<double, Prize>>();
+            foreach (var p in Pool) keyed.Add(new KeyValuePair<double, Prize>(Math.Pow(Rng.NextDouble(), 1.0 / Math.Max(1, p.Appear)), p));
+            keyed.Sort((a, b) => b.Key.CompareTo(a.Key));
+            var picked = new List<Prize>();
+            for (int i = 0; i < Segments && i < keyed.Count; i++) picked.Add(keyed[i].Value);
+
+            // Enough coin prizes: swap out other prizes for the next coin ones in the draw.
+            int coins = picked.FindAll(p => p.PaysCoins).Count;
+            for (int i = Segments; i < keyed.Count && coins < MinCoinSegments; i++)
+            {
+                if (!keyed[i].Value.PaysCoins) continue;
+                int swap = picked.FindLastIndex(p => !p.PaysCoins);
+                if (swap < 0) break;
+                picked[swap] = keyed[i].Value;
+                coins++;
+            }
+
+            // A random order round the wheel.
+            for (int i = picked.Count - 1; i > 0; i--)
+            {
+                int j = Rng.Next(i + 1);
+                var t = picked[i]; picked[i] = picked[j]; picked[j] = t;
+            }
+            var ids = new string[picked.Count];
+            for (int i = 0; i < picked.Count; i++) ids[i] = picked[i].Id;
+            PlayerPrefs.SetString(LayoutKey, string.Join(",", ids));
+            return picked.ToArray();
+        }
+
+        /// <summary>The chance of winning this prize on this wheel, as a percentage ("12.5", "0.17").</summary>
+        public static string Chance(Prize[] wheel, Prize prize)
+        {
+            int total = 0;
+            foreach (var p in wheel) total += p.Weight;
+            float pct = total > 0 ? prize.Weight * 100f / total : 0f;
+            return pct.ToString(pct < 1f ? "0.##" : "0.#", CultureInfo.InvariantCulture);
+        }
 
         /// <summary>When the free spin was last used (UTC), or MinValue if never.</summary>
         private static DateTime LastFreeSpin
@@ -112,7 +208,7 @@ namespace Palace
             }
         }
 
-        public static int BonusSpins => Mathf.Clamp(PlayerPrefs.GetInt(BonusKey, 0), 0, MaxBonusSpins + 1);
+        public static int BonusSpins => Mathf.Clamp(PlayerPrefs.GetInt(BonusKey, 0), 0, MaxBonusSpins + 2);
 
         public static int SpinsAvailable => (FreeSpinReady ? 1 : 0) + BonusSpins;
 
@@ -145,8 +241,8 @@ namespace Palace
         }
 
         /// <summary>
-        /// Uses a spin (the free one first, then a bonus one), picks a prize and gives it.
-        /// Returns Index -1 with no spin available.
+        /// Uses a spin (the free one first, then a bonus one), picks a prize from the wheel on show, gives it,
+        /// then draws the next wheel. Returns Index -1 with no spin available.
         /// </summary>
         public static Result Spin()
         {
@@ -154,19 +250,21 @@ namespace Palace
             else if (BonusSpins > 0) PlayerPrefs.SetInt(BonusKey, BonusSpins - 1);
             else return new Result { Index = -1 };
 
+            Prize[] wheel = Prizes;
             int total = 0;
-            foreach (var p in Prizes) total += p.Weight;
+            foreach (var p in wheel) total += p.Weight;
             int roll = Rng.Next(total), index = 0;
-            for (; index < Prizes.Length - 1; index++)
+            for (; index < wheel.Length - 1; index++)
             {
-                roll -= Prizes[index].Weight;
+                roll -= wheel[index].Weight;
                 if (roll < 0) break;
             }
 
-            string message = Give(Prizes[index]);
+            string message = Give(wheel[index]);
+            current = NewLayout();   // the next spin gets a fresh wheel
             PlayerPrefs.Save();
             Changed?.Invoke();
-            return new Result { Index = index, Message = message };
+            return new Result { Index = index, Wheel = wheel, Message = message };
         }
 
         private static string Give(Prize prize)
@@ -175,16 +273,25 @@ namespace Palace
             {
                 case Kind.Coins:
                     Cosmetics.AddCoins(prize.Amount); // saved and fingerprinted (WalletGuard)
-                    return prize.Jackpot ? Loc.F("JACKPOT! +{0} coins!", prize.Amount.ToString("N0")) : Loc.F("You won {0} coins!", prize.Amount.ToString("N0"));
+                    if (prize.Jackpot) return Loc.F("JACKPOT! +{0} coins!", prize.Amount.ToString("N0"));
+                    if (prize.Amount == 1) return Loc.T("1 coin. Better luck next time!");
+                    return Loc.F("You won {0} coins!", prize.Amount.ToString("N0"));
+
+                case Kind.Lottery:
+                {
+                    int won = 1 + Rng.Next(prize.Amount);
+                    Cosmetics.AddCoins(won);
+                    return Loc.F("Coin lottery: you won {0} coins!", won.ToString("N0"));
+                }
 
                 case Kind.Xp:
                     Progress.AwardXp(prize.Amount);
                     return Loc.F("You won {0} XP!", prize.Amount);
 
                 case Kind.SpinAgain:
-                    // Always given, even with the bonus bank full (one over the limit at most).
-                    PlayerPrefs.SetInt(BonusKey, Mathf.Min(BonusSpins + 1, MaxBonusSpins + 1));
-                    return Loc.T("Spin again!");
+                    // Always given, even with the bonus bank full (a little over the limit at most).
+                    PlayerPrefs.SetInt(BonusKey, Mathf.Min(BonusSpins + prize.Amount, MaxBonusSpins + 2));
+                    return prize.Amount > 1 ? Loc.F("{0} more spins!", prize.Amount) : Loc.T("Spin again!");
 
                 default:
                 {
@@ -206,14 +313,14 @@ namespace Palace
             category = from.Length > 0 ? from[0] : CosmeticCategory.Banner;
             var lib = CosmeticLibrary.Instance;
             if (lib == null) return null;
-            var choices = new List<(CosmeticItem item, CosmeticCategory cat)>();
+            var choices = new List<KeyValuePair<CosmeticItem, CosmeticCategory>>();
             foreach (var cat in from)
                 foreach (var item in lib.Items(cat))
-                    if (item != null && item.price > 0 && !item.storeOnly && !Cosmetics.Owns(item)) choices.Add((item, cat));
+                    if (item != null && item.price > 0 && !item.storeOnly && !Cosmetics.Owns(item)) choices.Add(new KeyValuePair<CosmeticItem, CosmeticCategory>(item, cat));
             if (choices.Count == 0) return null;
             var pick = choices[Rng.Next(choices.Count)];
-            category = pick.cat;
-            return pick.item;
+            category = pick.Value;
+            return pick.Key;
         }
 
         private static string CategoryName(CosmeticCategory c)
@@ -239,32 +346,24 @@ namespace Palace
             return t.TotalHours >= 1 ? Loc.F("{0}h {1}m", (int)t.TotalHours, t.Minutes) : Loc.F("{0} min", Math.Max(1, t.Minutes));
         }
 
-        /// <summary>The chances, grouped, for the info button.</summary>
-        public static string OddsText()
+        /// <summary>The chances on this wheel, for the info button.</summary>
+        public static string OddsText(Prize[] wheel)
         {
-            var coins = new List<string>();
-            var xp = new List<string>();
-            var items = new List<string>();
-            string spinAgain = "";
-            var sorted = new List<Prize>(Prizes);
-            sorted.Sort((a, b) => a.Amount.CompareTo(b.Amount));
+            var sorted = new List<Prize>(wheel);
+            sorted.Sort((a, b) => b.Weight.CompareTo(a.Weight));
+            var lines = new List<string>();
             foreach (var p in sorted)
             {
-                if (p.Type == Kind.Coins) coins.Add(p.Amount.ToString("N0") + " = " + p.Chance + "%");
-                else if (p.Type == Kind.Xp) xp.Add(p.Amount + " = " + p.Chance + "%");
-            }
-            foreach (var p in Prizes)
-            {
-                if (p.Type == Kind.Cosmetic) items.Add(Loc.T(p.Name) + " " + p.Chance + "%");
-                else if (p.Type == Kind.SpinAgain) spinAgain = Loc.T(p.Name) + " " + p.Chance + "%";
+                string what = p.Type == Kind.Lottery ? Loc.T("Coin lottery (1-500 coins)")
+                    : p.Type == Kind.Cosmetic ? Loc.F("{0} you don't own yet", p.Label)
+                    : p.Type == Kind.Coins ? Loc.F("{0} coins", p.Amount.ToString("N0"))
+                    : p.Label;
+                lines.Add(what + ":  " + Chance(wheel, p) + "%");
             }
             return Loc.F("A free spin every {0} hours, plus a bonus spin for every {1} games you finish and for finishing all 3 daily challenges (keep up to {2}). Spins are always free.",
                        FreeSpinHours, GamesPerBonusSpin, MaxBonusSpins)
-                   + "\n\n" + Loc.T("Chances:")
-                   + "\n" + Loc.T("Coins") + ":  " + string.Join(",  ", coins)
-                   + "\n" + Loc.T("XP") + ":  " + string.Join(",  ", xp)
-                   + "\n" + Loc.T("Something new you don't own yet") + ":  " + string.Join(",  ", items)
-                   + "\n" + spinAgain;
+                   + "\n\n" + Loc.T("Every spin gets a new wheel, picked at random. Chances on this wheel:")
+                   + "\n" + string.Join("\n", lines);
         }
     }
 }

@@ -40,7 +40,8 @@ namespace Palace
         /// <summary>Top-left badge (level, XP bar, day streak) and the "challenges left" dot on the Progress button.</summary>
         private Button wheelButton;
         private GameObject wheelBadge;
-        private WheelIconSpin wheelSpin;
+        private SpinAround wheelSpin;
+        private RawImage wheelFace;
         private TextMeshProUGUI wheelBadgeText, wheelWait;
 
         private void RefreshWheel()
@@ -48,7 +49,8 @@ namespace Palace
             if (this == null || wheelBadge == null) return;
             int spins = PrizeWheel.SpinsAvailable;
             wheelBadge.SetActive(spins > 0);
-            if (wheelSpin != null) wheelSpin.Ready = spins > 0;
+            if (wheelSpin != null) wheelSpin.Speed = spins > 0 ? 90f : 14f;
+            if (wheelFace != null) wheelFace.texture = PrizeWheelPanel.IconTexture(); // a new wheel after every spin
             wheelBadgeText.text = spins.ToString();
             wheelWait.text = spins > 0 ? Loc.T("Spin now!") : Loc.F("Free spin in {0}", PrizeWheel.Describe(PrizeWheel.UntilFreeSpin));
         }
@@ -436,9 +438,10 @@ namespace Palace
             wheelButton.onClick.AddListener(() => { AudioManager.Play(Sfx.Button, 0.7f); PrizeWheelPanel.Open(root); });
             var wface = UIBuild.Rect("Face", wrt, new Vector2(wheelSize, wheelSize), Vector2.zero);
             var wfaceImg = wface.gameObject.AddComponent<RawImage>();
-            wfaceImg.texture = PrizeWheelPanel.WheelTexture();
+            wfaceImg.texture = PrizeWheelPanel.IconTexture();
+            wheelFace = wfaceImg;
             wfaceImg.raycastTarget = false;
-            wheelSpin = wface.gameObject.AddComponent<WheelIconSpin>();
+            wheelSpin = wface.gameObject.AddComponent<SpinAround>();
             var whub = UIBuild.Image("Hub", wrt, UIKit.CircleSprite, new Color(0.16f, 0.09f, 0.04f), new Vector2(40f, 40f), Vector2.zero);
             whub.raycastTarget = false;
             UIBuild.Image("HubGold", whub.transform, UIKit.CircleSprite, UIKit.Gold, new Vector2(28f, 28f), Vector2.zero).raycastTarget = false;

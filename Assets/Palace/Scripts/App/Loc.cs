@@ -772,7 +772,19 @@ namespace Palace
             Add("Spin again!", "Kręć jeszcze raz!", "¡Gira otra vez!");
             Add("Coins", "Monety", "Monedas");
             Add("XP", "XP", "XP");
-            Add("Something new you don't own yet", "Coś nowego, czego jeszcze nie masz", "Algo nuevo que aún no tienes");
+            Add("1 coin", "1 moneta", "1 moneda");
+            Add("Lucky 777", "Szczęśliwe 777", "777 de la suerte");
+            Add("Coin lottery", "Loteria monet", "Lotería de monedas");
+            Add("Win dance", "Taniec zwycięstwa", "Baile de victoria");
+            Add("2 spins", "2 obroty", "2 giros");
+            Add("1 coin. Better luck next time!", "1 moneta. Następnym razem będzie lepiej!", "1 moneda. ¡Más suerte la próxima vez!");
+            Add("Coin lottery: you won {0} coins!", "Loteria monet: wygrywasz {0} monet!", "Lotería de monedas: ¡ganas {0} monedas!");
+            Add("{0} more spins!", "{0} dodatkowe obroty!", "¡{0} giros más!");
+            Add("Coin lottery (1-500 coins)", "Loteria monet (1-500 monet)", "Lotería de monedas (1-500 monedas)");
+            Add("{0} you don't own yet", "{0}, którego jeszcze nie masz", "{0} que aún no tienes");
+            Add("Every spin gets a new wheel, picked at random. Chances on this wheel:",
+                "Po każdym obrocie losowane jest nowe koło. Szanse na tym kole:",
+                "Cada giro trae una rueda nueva, elegida al azar. Probabilidades en esta rueda:");
             Add("You own them all already, so +{0} coins!", "Masz już wszystkie, więc +{0} monet!", "Ya los tienes todos, así que ¡+{0} monedas!");
             Add("New {0}: {1}!", "Nowa rzecz ({0}): {1}!", "Nuevo ({0}): {1}!");
             Add("banner", "baner", "estandarte");
