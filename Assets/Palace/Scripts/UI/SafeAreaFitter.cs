@@ -34,6 +34,16 @@ namespace Palace
             max.x /= Screen.width;
             max.y /= Screen.height;
 
+            // Phones with curved screen edges don't report the curve as unsafe, so keep the buttons a little
+            // way in from the sides and top on phones anyway (only where the safe area doesn't already).
+            if (Application.isMobilePlatform)
+            {
+                const float side = 0.025f, top = 0.015f;
+                min.x = Mathf.Max(min.x, side);
+                max.x = Mathf.Min(max.x, 1f - side);
+                max.y = Mathf.Min(max.y, 1f - top);
+            }
+
             var rt = (RectTransform)transform;
             rt.anchorMin = min;
             rt.anchorMax = max;

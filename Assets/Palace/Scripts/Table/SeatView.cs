@@ -251,7 +251,9 @@ namespace Palace
             }
             if (frameImage == null)
             {
-                frameImage = UIBuild.Image("AvatarFrame", avatar.transform.parent, sprite, Color.white, new Vector2(100f, 100f), Vector2.zero);
+                // Sized so the ring hugs the picture (its inner edge just round it), keeping it off the cards nearby.
+                float size = avatar.rectTransform.sizeDelta.x / AvatarFrames.Inner * 1.04f;
+                frameImage = UIBuild.Image("AvatarFrame", avatar.transform.parent, sprite, Color.white, new Vector2(size, size), Vector2.zero);
                 var r = frameImage.rectTransform;
                 r.anchorMin = r.anchorMax = avatar.rectTransform.anchorMin;
                 r.anchoredPosition = avatar.rectTransform.anchoredPosition;
