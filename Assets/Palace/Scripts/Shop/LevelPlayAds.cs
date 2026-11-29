@@ -46,6 +46,7 @@ namespace Palace
         private IEnumerator Start()
         {
             // The main menu asks on first launch; nothing starts (or is collected) before the player answers.
+            if (!AdConsent.Answered) Debug.Log("LevelPlay: waiting for the personalised-ads answer (the \"Ads in Shedhead\" question)");
             while (!AdConsent.Answered) yield return null;
 
 #if UNITY_IOS && !UNITY_EDITOR
@@ -53,6 +54,7 @@ namespace Palace
             if (AdConsent.Personalised) yield return IosTracking.Request();
 #endif
             ApplyPrivacy();
+            Debug.Log("LevelPlay: starting (personalised ads: " + (AdConsent.Personalised ? "yes" : "no") + ")");
             LevelPlay.OnInitSuccess += OnInitSuccess;
             LevelPlay.OnInitFailed += OnInitFailed;
             LevelPlay.Init(AdsConfig.AppKey);

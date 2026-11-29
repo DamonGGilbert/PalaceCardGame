@@ -19,19 +19,12 @@ namespace Palace
         private const BindingFlags Static = BindingFlags.Public | BindingFlags.Static;
         private const BindingFlags Inst = BindingFlags.Public | BindingFlags.Instance;
 
-        private static Type Find(string fullName)
-        {
-            foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
-            {
-                var t = asm.GetType(fullName, false);
-                if (t != null) return t;
-            }
-            return null;
-        }
+        /// <summary>A plugin type by its name and assembly ("Type, Assembly"), or null when that plugin isn't installed.</summary>
+        private static Type Find(string typeAndAssembly) => Type.GetType(typeAndAssembly, false);
 
-        private static readonly Lazy<Type> GooglePlatform = new Lazy<Type>(() => Find("GooglePlayGames.PlayGamesPlatform"));
-        private static readonly Lazy<Type> GoogleStatus = new Lazy<Type>(() => Find("GooglePlayGames.BasicApi.SignInStatus"));
-        private static readonly Lazy<Type> ApplePlayer = new Lazy<Type>(() => Find("Apple.GameKit.GKLocalPlayer"));
+        private static readonly Lazy<Type> GooglePlatform = new Lazy<Type>(() => Find("GooglePlayGames.PlayGamesPlatform, Google.Play.Games"));
+        private static readonly Lazy<Type> GoogleStatus = new Lazy<Type>(() => Find("GooglePlayGames.BasicApi.SignInStatus, Google.Play.Games"));
+        private static readonly Lazy<Type> ApplePlayer = new Lazy<Type>(() => Find("Apple.GameKit.GKLocalPlayer, Apple.GameKit"));
 
         public static bool GoogleAvailable =>
             Application.platform == RuntimePlatform.Android && GooglePlatform.Value != null && GoogleStatus.Value != null;
