@@ -12,7 +12,7 @@ namespace Palace
     ///
     /// Flow: PurchaseProduct -> OnPurchasePending -> Shop.Grant (saves) -> ConfirmPurchase.
     /// Compiled only when the In App Purchasing package is installed (PALACE_IAP is added
-    /// automatically by Palace/Editor/PalaceStoreDefines.cs).
+    /// automatically by Palace/EditorDefines/PalaceStoreDefines.cs).
     /// </summary>
     public sealed class UnityIapBackend : IStoreBackend
     {

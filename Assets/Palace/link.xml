@@ -1,0 +1,7 @@
+<linker>
+  <!-- Optional sign-in plugins for cloud save (Google Play Games, Apple GameKit) are called by name at run time
+       (Scripts/App/PlatformSignIn.cs), so keep their code in release builds. Ignored when a plugin isn't installed. -->
+  <assembly fullname="Google.Play.Games" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="Apple.GameKit" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="Apple.Core" preserve="all" ignoreIfMissing="1" />
+</linker>

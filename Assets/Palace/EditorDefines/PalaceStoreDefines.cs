@@ -11,7 +11,8 @@ namespace Palace.EditorTools
     ///   Mobile Notifications -> PALACE_NOTIFICATIONS (optional daily streak reminders)
     /// and, once Unity has made the Google Play licence key file (Receipt Validation Obfuscator):
     ///   GooglePlayTangle.cs  -> PALACE_RECEIPT_CHECK (fake purchases are refused)
-    /// The game always compiles either way; nothing to do by hand.
+    /// The game always compiles either way; nothing to do by hand. This lives in its own small editor assembly
+    /// so it still runs (and fixes the switches) if a plugin is removed and the game code stops compiling.
     /// </summary>
     [InitializeOnLoad]
     public static class PalaceStoreDefines

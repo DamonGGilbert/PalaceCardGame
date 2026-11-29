@@ -161,12 +161,19 @@ namespace Palace
             Add("4 colours: diamonds are blue and clubs are green, so every suit stands out.",
                 "4 kolory: karo jest niebieskie, a trefl zielony, więc każdy kolor łatwo odróżnić.",
                 "4 colores: los diamantes son azules y los tréboles verdes, para distinguir cada palo.");
-            Add("Back up your coins, unlocks and purchases. Sign in with a free Unity account to take them to another phone or PC.",
-                "Zachowaj kopię monet, odblokowań i zakupów. Zaloguj się darmowym kontem Unity, aby przenieść je na inny telefon lub PC.",
-                "Guarda una copia de tus monedas, desbloqueos y compras. Inicia sesión con una cuenta gratuita de Unity para llevarlas a otro móvil o PC.");
-            Add("Sign in (Unity account)", "Zaloguj (konto Unity)", "Iniciar sesión (Unity)");
+            Add("Back up your coins, unlocks and purchases. Sign in with Google Play Games (Android) or Game Center (iPhone) to take them to another phone.",
+                "Zachowaj kopię monet, odblokowań i zakupów. Zaloguj się przez Google Play Games (Android) lub Game Center (iPhone), aby przenieść je na inny telefon.",
+                "Guarda una copia de tus monedas, desbloqueos y compras. Inicia sesión con Google Play Games (Android) o Game Center (iPhone) para llevarlas a otro móvil.");
+            Add("Sign in with {0}", "Zaloguj przez {0}", "Iniciar sesión con {0}");
             Add("Sync now", "Synchronizuj", "Sincronizar");
-            Add("Signed in with your Unity account.", "Zalogowano kontem Unity.", "Sesión iniciada con tu cuenta de Unity.");
+            Add("Signed in with {0}.", "Zalogowano przez {0}.", "Sesión iniciada con {0}.");
+            Add("Signing in...", "Logowanie...", "Iniciando sesión...");
+            Add("Sign-in was cancelled.", "Logowanie anulowane.", "Inicio de sesión cancelado.");
+            Add("Signing in works on Android and iPhone.", "Logowanie działa na Androidzie i iPhonie.", "El inicio de sesión funciona en Android y iPhone.");
+            Add("Finish your online game first.", "Najpierw dokończ grę online.", "Termina primero tu partida en línea.");
+            Add("On this device, progress is backed up, but only this device can restore it.",
+                "Na tym urządzeniu postęp jest zapisany, ale przywróci go tylko to urządzenie.",
+                "En este dispositivo tu progreso tiene copia, pero solo este dispositivo puede recuperarlo.");
             Add("Not signed in: progress is backed up, but only this device can restore it.",
                 "Nie zalogowano: postęp jest zapisany, ale przywróci go tylko to urządzenie.",
                 "Sin sesión: tu progreso tiene copia, pero solo este dispositivo puede recuperarlo.");

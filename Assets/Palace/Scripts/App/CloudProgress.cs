@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 using UnityEngine;
 #if PALACE_CLOUDSAVE
 using Unity.Services.Authentication;
-using Unity.Services.Authentication.PlayerAccounts;
 using Unity.Services.CloudSave;
 using Unity.Services.Core;
 #endif
@@ -14,13 +13,17 @@ using Unity.Services.Core;
 namespace Palace
 {
     /// <summary>
-    /// Backs up coins, unlocked cosmetics, equipped items and purchases to Unity Cloud Save,
-    /// and restores them on another device after signing in with a (free) Unity account.
+    /// Backs up coins, unlocked cosmetics, equipped items and purchases to Unity Cloud Save, and restores them
+    /// on another phone. Players sign in with the account their phone already has: Google Play Games on
+    /// Android, Game Center on iPhone (no separate account to make). Sign-in is tried quietly at start-up;
+    /// Settings > Cloud save has a button for when it didn't happen. Without it, progress is still backed up,
+    /// but only this device can get it back.
     ///
     /// Merging never loses anything paid for or unlocked: ownership is combined from both copies.
     /// Coins and equipped items come from whichever copy was changed most recently.
-    /// Active only when the Cloud Save package is installed (PALACE_CLOUDSAVE is set automatically)
-    /// and the project is linked to Unity Cloud.
+    /// Active only when the Cloud Save package is installed (PALACE_CLOUDSAVE is set automatically) and the
+    /// project is linked to Unity Cloud. Google sign-in needs the Play Games plugin, Apple's needs the GameKit
+    /// plugin; both are optional and found at run time (<see cref="PlatformSignIn"/>). See Docs/Cloud-Save-Setup.md.
     /// </summary>
     public static class CloudProgress
     {
@@ -45,11 +48,15 @@ namespace Palace
 
 #if PALACE_CLOUDSAVE
         public static bool Supported => true;
-        public static bool AccountSignedIn => SafeAccountSignedIn();
 #else
         public static bool Supported => false;
-        public static bool AccountSignedIn => false;
 #endif
+
+        /// <summary>"Google Play Games" / "Game Center" on a phone that can sign in, otherwise null.</summary>
+        public static string PlatformName => Supported ? PlatformSignIn.Name : null;
+
+        /// <summary>True once this session is signed in with Google Play Games / Game Center.</summary>
+        public static bool AccountSignedIn { get; private set; }
 
         // ------------------------------------------------------------------ local snapshot
 
@@ -105,6 +112,7 @@ namespace Palace
         // ------------------------------------------------------------------ syncing
 
         private static float uploadAt = -1f;
+        private static bool triedQuietSignIn;
 
         /// <summary>Called every frame by CloudProgressRunner: uploads once the short batching delay has passed.</summary>
         internal static void TickUpload()
@@ -123,7 +131,7 @@ namespace Palace
             CloudProgressRunner.Ensure();
         }
 
-        /// <summary>Download, merge and upload. Safe to call any time.</summary>
+        /// <summary>Download, merge and upload. Safe to call any time. The first call also tries a quiet sign-in.</summary>
         public static async void SyncNow()
         {
             if (!Supported || Busy) return;
@@ -131,6 +139,12 @@ namespace Palace
             SetStatus("Syncing...");
             try
             {
+                if (!triedQuietSignIn && PlatformName != null && !Net.NetSession.Active)
+                {
+                    triedQuietSignIn = true;
+                    try { AccountSignedIn = await PlatformSignInAsync(false); }
+                    catch (Exception e) { Debug.LogWarning("[Palace] Quiet sign-in: " + e.Message); }
+                }
                 await SyncAsync();
                 SetStatus(AccountSignedIn ? "Progress saved to your account." : "Progress backed up on this device's cloud save.");
             }
@@ -146,10 +160,44 @@ namespace Palace
             }
         }
 
+        /// <summary>
+        /// Settings > Cloud save: sign in with Google Play Games / Game Center so progress follows you to a new
+        /// phone. This device's progress is kept; an account that already has progress is merged in.
+        /// </summary>
+        public static async void SignInWithAccount()
+        {
+            if (!Supported || Busy) return;
+            if (PlatformName == null) { SetStatus("Signing in works on Android and iPhone."); return; }
+            if (Net.NetSession.Active) { SetStatus("Finish your online game first."); return; }
+            Busy = true;
+            SetStatus("Signing in...");
+            try
+            {
+                AccountSignedIn = await PlatformSignInAsync(true);
+                if (!AccountSignedIn) SetStatus("Sign-in was cancelled.");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[Palace] Account sign-in: " + e.Message);
+                SetStatus(Friendly(e));
+            }
+            finally
+            {
+                Busy = false;
+                Changed?.Invoke();
+            }
+            if (AccountSignedIn) SyncNow();
+        }
+
 #if PALACE_CLOUDSAVE
-        private static async Task EnsureSignedInAsync()
+        private static async Task EnsureServicesAsync()
         {
             if (UnityServices.State != ServicesInitializationState.Initialized) await UnityServices.InitializeAsync();
+        }
+
+        private static async Task EnsureSignedInAsync()
+        {
+            await EnsureServicesAsync();
             if (!AuthenticationService.Instance.IsSignedIn) await AuthenticationService.Instance.SignInAnonymouslyAsync();
         }
 
@@ -168,66 +216,58 @@ namespace Palace
             await CloudSaveService.Instance.Data.Player.SaveAsync(new Dictionary<string, object> { { CloudKey, json } });
         }
 
-        private static bool SafeAccountSignedIn()
-        {
-            try { return UnityServices.State == ServicesInitializationState.Initialized && PlayerAccountService.Instance.IsSignedIn; }
-            catch { return false; }
-        }
-
         /// <summary>
-        /// Sign in with a free Unity account (opens a browser page) so progress follows you to any device.
-        /// The current progress is linked to that account; on a new device the account's progress is merged in.
+        /// Gets the phone's own sign-in (Google Play Games / Game Center) and uses it for Unity's sign-in:
+        /// linked to the player already playing on this device, or, if that Google / Apple account already has
+        /// its own player (from another phone), switched to it (progress is merged by the next sync).
+        /// Returns false if the player cancelled or the phone isn't signed in.
         /// </summary>
-        public static async void SignInWithAccount()
+        private static async Task<bool> PlatformSignInAsync(bool manual)
         {
-            if (Busy) return;
-            Busy = true;
-            SetStatus("Opening sign-in...");
-            try
+            await EnsureServicesAsync();
+            var auth = AuthenticationService.Instance;
+            if (PlatformSignIn.GoogleAvailable)
             {
-                await EnsureSignedInAsync();
-                PlayerAccountService.Instance.SignedIn -= OnAccountSignedIn;
-                PlayerAccountService.Instance.SignedIn += OnAccountSignedIn;
-                await PlayerAccountService.Instance.StartSignInAsync();
+                string code = await PlatformSignIn.GoogleCodeAsync(manual);
+                if (code == null) return false;
+                if (!auth.IsSignedIn) { await auth.SignInWithGooglePlayGamesAsync(code); return true; }
+                try { await auth.LinkWithGooglePlayGamesAsync(code); }
+                catch (AuthenticationException e) when (e.ErrorCode == AuthenticationErrorCodes.AccountAlreadyLinked
+                                                        || e.ErrorCode == AuthenticationErrorCodes.AccountLinkLimitExceeded)
+                {
+                    // That Google account already has a player (or this one is linked already): sign in as it.
+                    // Codes are single use, so get a fresh one.
+                    string again = await PlatformSignIn.GoogleCodeAsync(false);
+                    if (again == null) return false;
+                    auth.SignOut();
+                    await auth.SignInWithGooglePlayGamesAsync(again);
+                }
+                return true;
             }
-            catch (Exception e)
+            if (PlatformSignIn.AppleAvailable)
             {
-                Debug.LogWarning("[Palace] Account sign-in: " + e.Message);
-                SetStatus(Friendly(e));
-                Busy = false;
-                Changed?.Invoke();
+                var gc = await PlatformSignIn.GameCenterAsync();
+                if (gc == null) return false;
+                var p = gc.Value;
+                if (!auth.IsSignedIn) { await auth.SignInWithAppleGameCenterAsync(p.Signature, p.TeamPlayerId, p.PublicKeyUrl, p.Salt, p.Timestamp); return true; }
+                try { await auth.LinkWithAppleGameCenterAsync(p.Signature, p.TeamPlayerId, p.PublicKeyUrl, p.Salt, p.Timestamp); }
+                catch (AuthenticationException e) when (e.ErrorCode == AuthenticationErrorCodes.AccountAlreadyLinked
+                                                        || e.ErrorCode == AuthenticationErrorCodes.AccountLinkLimitExceeded)
+                {
+                    var again = await PlatformSignIn.GameCenterAsync();
+                    if (again == null) return false;
+                    var q = again.Value;
+                    auth.SignOut();
+                    await auth.SignInWithAppleGameCenterAsync(q.Signature, q.TeamPlayerId, q.PublicKeyUrl, q.Salt, q.Timestamp);
+                }
+                return true;
             }
+            return false;
         }
 
-        private static async void OnAccountSignedIn()
-        {
-            string token = PlayerAccountService.Instance.AccessToken;
-            try
-            {
-                try
-                {
-                    await AuthenticationService.Instance.LinkWithUnityAsync(token); // keep this device's progress
-                }
-                catch (AuthenticationException e) when (e.ErrorCode == AuthenticationErrorCodes.AccountAlreadyLinked)
-                {
-                    // This account already has progress (e.g. from another phone): switch to it, then merge.
-                    AuthenticationService.Instance.SignOut();
-                    await AuthenticationService.Instance.SignInWithUnityAsync(token);
-                }
-                Busy = false;
-                SyncNow();
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning("[Palace] Account link: " + e.Message);
-                SetStatus(Friendly(e));
-                Busy = false;
-                Changed?.Invoke();
-            }
-        }
 #else
         private static Task SyncAsync() => Task.CompletedTask;
-        public static void SignInWithAccount() => SetStatus("Install the Cloud Save package to enable this (see Docs/Cloud-Save-Setup.md).");
+        private static Task<bool> PlatformSignInAsync(bool manual) => Task.FromResult(false);
 #endif
 
         private static string Friendly(Exception e)

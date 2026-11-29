@@ -724,15 +724,16 @@ namespace Palace
 
             // ---- Cloud save
             Transform c = tabs[2];
-            var intro = UIKit.Label(c, "Back up your coins, unlocks and purchases. Sign in with a free Unity account to take them to another phone or PC.",
+            var intro = UIKit.Label(c, "Back up your coins, unlocks and purchases. Sign in with Google Play Games (Android) or Game Center (iPhone) to take them to another phone.",
                 26f, new Vector2(900f, 110f), new Vector2(0f, 210f), TextAlignmentOptions.Center, UIKit.Text);
             intro.textWrappingMode = TextWrappingModes.Normal;
             cloudAccount = UIKit.Label(c, "", 26f, new Vector2(900f, 80f), new Vector2(0f, 90f), TextAlignmentOptions.Center, UIKit.Gold, true);
             cloudAccount.textWrappingMode = TextWrappingModes.Normal;
             cloudStatus = UIKit.Label(c, "", 24f, new Vector2(900f, 80f), new Vector2(0f, 10f), TextAlignmentOptions.Center, UIKit.Muted);
             cloudStatus.textWrappingMode = TextWrappingModes.Normal;
-            cloudSignIn = UIKit.Button(c, "Sign in (Unity account)", new Vector2(420f, 76f), new Vector2(-225f, -110f), CloudProgress.SignInWithAccount, true, 28f);
-            cloudSync = UIKit.Button(c, "Sync now", new Vector2(360f, 76f), new Vector2(225f, -110f), CloudProgress.SyncNow, false, 28f);
+            cloudSignIn = UIKit.Button(c, "Sync now", new Vector2(500f, 76f), new Vector2(-200f, -110f), CloudProgress.SignInWithAccount, true, 26f);
+            UIKit.SetButtonLabel(cloudSignIn, Loc.F("Sign in with {0}", CloudProgress.PlatformName ?? "Google Play Games"));
+            cloudSync = UIKit.Button(c, "Sync now", new Vector2(300f, 76f), new Vector2(260f, -110f), CloudProgress.SyncNow, false, 28f);
             CloudProgress.Changed += RefreshCloud;
             RefreshCloud();
 
@@ -762,11 +763,13 @@ namespace Palace
         {
             if (this == null || cloudStatus == null) return;
             bool supported = CloudProgress.Supported;
-            cloudAccount.text = Loc.T(!supported ? "Cloud save isn't included in this version yet."
-                : CloudProgress.AccountSignedIn ? "Signed in with your Unity account."
-                : "Not signed in: progress is backed up, but only this device can restore it.");
+            string platform = CloudProgress.PlatformName;
+            cloudAccount.text = !supported ? Loc.T("Cloud save isn't included in this version yet.")
+                : CloudProgress.AccountSignedIn ? Loc.F("Signed in with {0}.", platform)
+                : platform == null ? Loc.T("On this device, progress is backed up, but only this device can restore it.")
+                : Loc.T("Not signed in: progress is backed up, but only this device can restore it.");
             cloudStatus.text = Loc.T(CloudProgress.Status);
-            cloudSignIn.gameObject.SetActive(supported && !CloudProgress.AccountSignedIn);
+            cloudSignIn.gameObject.SetActive(supported && platform != null && !CloudProgress.AccountSignedIn);
             cloudSync.gameObject.SetActive(supported);
             cloudSignIn.interactable = cloudSync.interactable = !CloudProgress.Busy;
         }
