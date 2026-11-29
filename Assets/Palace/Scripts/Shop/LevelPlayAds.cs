@@ -55,6 +55,10 @@ namespace Palace
 #endif
             ApplyPrivacy();
             Debug.Log("LevelPlay: starting (personalised ads: " + (AdConsent.Personalised ? "yes" : "no") + ")");
+#if PALACE_ADS_TESTSUITE
+            // Test builds only (never release): LevelPlay's Test Suite, to check real ads on a phone network by network.
+            LevelPlay.SetMetaData("is_test_suite", "enable");
+#endif
             LevelPlay.OnInitSuccess += OnInitSuccess;
             LevelPlay.OnInitFailed += OnInitFailed;
             LevelPlay.Init(AdsConfig.AppKey);
@@ -67,6 +71,9 @@ namespace Palace
             // The ad units: each keeps an ad loaded and plugs itself into the game's ad code.
             if (GetComponent<InterstitialAdManager>() == null) gameObject.AddComponent<InterstitialAdManager>();
             if (GetComponent<RewardedAdManager>() == null) gameObject.AddComponent<RewardedAdManager>();
+#if PALACE_ADS_TESTSUITE
+            LevelPlay.LaunchTestSuite(); // test builds only
+#endif
         }
 
         private void OnInitFailed(LevelPlayInitError error)

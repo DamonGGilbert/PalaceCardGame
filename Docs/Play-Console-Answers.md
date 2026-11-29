@@ -31,7 +31,11 @@ Category: **Games → Card**. Tags: Card, Casual, Multiplayer, Offline.
 
 **Privacy policy:** the link above.
 
-**Ads:** No, my app does not contain ads.
+**Ads:** **Yes, my app contains ads** (Unity LevelPlay: an ad after some single-player matches, and an optional
+ad for bonus coins).
+
+**Advertising ID** (Policy → App content → Advertising ID): **Yes**, the app uses the advertising ID, for
+**Advertising or marketing** (the ad network uses it, only for players who chose personalised ads).
 
 **App access:** All functionality is available without special access (no login).
 
@@ -53,26 +57,29 @@ unintentionally appeal to children, answer **No**.
 **News app:** No. **Government app:** No. **Financial features:** None. **Health:** None.
 
 **Data safety**
-- Does the app collect or share user data? **Yes**: online play uses an anonymous ID, and Unity can collect
-  crash and diagnostic data.
+- Does the app collect or share user data? **Yes**: ads (Unity LevelPlay), online play and cloud save use IDs,
+  and Unity can collect crash and diagnostic data.
 - Is all data encrypted in transit? **Yes**.
-- Can users ask for their data to be deleted? **Yes**, by email (see the privacy policy). The game has no
-  accounts, so there's no account deletion link to give.
+- Can users ask for their data to be deleted? **Yes**, by email (see the privacy policy). Sign-in uses Google
+  Play Games / Game Center, not an account of ours, so there's no account deletion link to give.
 - Data types to declare:
 
 | Data type | Collected | Shared | Optional | Purpose |
 |---|---|---|---|---|
 | Personal info → **Name** (the nickname players choose, shown to others online) | Yes | No | Yes (only when playing online) | App functionality |
-| Device or other IDs (anonymous Unity player ID for online play) | Yes | No | Yes (online only) | App functionality |
-| App info and performance → **Crash logs**, **Diagnostics** (Unity engine) | Yes | No | No | Analytics, App functionality |
+| Device or other IDs → **Device or other IDs** (anonymous Unity player ID; the **advertising ID** used by the ad network) | Yes | **Yes** (ad network) | No | App functionality, **Advertising or marketing**, Fraud prevention |
+| Location → **Approximate location** (from the IP address, by the ad network) | Yes | **Yes** (ad network) | No | **Advertising or marketing**, Fraud prevention |
+| App activity → **App interactions** (how players interact with ads) | Yes | **Yes** (ad network) | No | **Advertising or marketing**, Analytics |
+| App activity → **Other user-generated content / in-app progress** (cloud save: coins, unlocks, level) | Yes | No | Yes | App functionality |
+| App info and performance → **Crash logs**, **Diagnostics** (Unity engine, ad network) | Yes | No | No | Analytics, App functionality |
 
-- **Don't** declare: location, contacts, photos, messages, financial info, purchase history (Google Play
-  handles payments and the game keeps receipts only on the phone), or the advertising ID.
-- Check Unity's own guidance on what its engine and services collect, in case it has changed (search
-  "Unity Google Play data safety", or start from https://unity.com/legal).
+- **Don't** declare: precise location, contacts, photos, messages, financial info, or purchase history (Google
+  Play handles payments and the game keeps receipts only on the phone).
+- Unity publishes its own Data safety guidance for LevelPlay / Unity Ads; compare against it before submitting in
+  case it has changed (search "LevelPlay Google Play data safety", or start from https://unity.com/legal).
 
 ## In-app products (Monetize → Products → In-app products)
-Create the three coin bags, using exactly these IDs, all **consumable** in Unity's terms (in Play they're plain
+Create these four products with exactly these IDs. The coin bags are **consumable** in Unity's terms (in Play they're plain
 "in-app products"):
 
 | Product ID | Name | Price |
@@ -80,9 +87,10 @@ Create the three coin bags, using exactly these IDs, all **consumable** in Unity
 | `palace.coins.small` | Small Bag of Coins (2,000 coins) | £0.99 |
 | `palace.coins.medium` | Medium Bag of Coins (8,000 coins) | £2.99 |
 | `palace.coins.big` | Big Bag of Coins (20,000 coins) | £5.99 |
+| `palace.removeads` | Remove Ads (no ads after matches; bonus coins without an ad) | £2.99 |
 
-Don't create `palace.removeads` until the game has ads. You'll also need a payments profile (Setup → Payments
-profile) with bank and tax details before you can sell anything.
+`palace.removeads` is a one-time purchase (non-consumable in Unity's terms). You'll also need a payments profile
+(Setup → Payments profile) with bank and tax details before you can sell anything.
 
 ## Testing tracks
 1. New personal accounts must run a **closed test with at least 12 testers for 14 days in a row** before

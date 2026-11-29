@@ -140,7 +140,10 @@ namespace Palace
         public string LocalizedPrice(string productId)
         {
             if (!ready || store == null) return null;
-            return store.GetProductById(productId)?.metadata.localizedPriceString;
+            // In the editor Unity's pretend store reports $0.01 for everything: show our own price instead.
+            if (Application.isEditor) return null;
+            string price = store.GetProductById(productId)?.metadata.localizedPriceString;
+            return string.IsNullOrEmpty(price) ? null : price; // no price from the store yet: our own price is shown
         }
 
         public void Purchase(string productId)

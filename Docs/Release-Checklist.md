@@ -52,10 +52,9 @@ check the current prices on each site.
 - [ ] Optional: Mobile Notifications package for streak reminders (`Docs/Notifications-Setup.md`)
 
 ## 5. Privacy and ratings
-- [x] Privacy policy live at **https://damonggilbert.github.io/PalaceCardGame/privacy.html** (gh-pages branch; written for the
-      ad-free launch, contact shedheadgame@gmail.com)
-- [ ] **(blocker)** Update the privacy policy (and the gh-pages copy) for **ads (LevelPlay, advertising ID)** and
-      **cloud save** before those go live – ask me to rewrite it once LevelPlay is connected
+- [x] Privacy policy live at **https://damonggilbert.github.io/PalaceCardGame/privacy.html** (gh-pages branch), updated 29 Nov 2026
+      for ads (Unity LevelPlay, the personalised-ads choice, Apple's tracking prompt), cloud save and Remove Ads.
+      Contact shedheadgame@gmail.com. Working copy: `Docs/privacy-policy.html`
 - [ ] Google Play **Data safety** form – answer from the updated policy: purchase history (handled by Google Play);
       the name and picture shown to other online players; advertising ID and ad interactions collected by the ad
       network for ads; game progress backed up by cloud save. Tick **Contains ads** on the store listing
