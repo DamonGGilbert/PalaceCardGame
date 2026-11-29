@@ -40,6 +40,7 @@ namespace Palace
         /// <summary>Top-left badge (level, XP bar, day streak) and the "challenges left" dot on the Progress button.</summary>
         private Button wheelButton;
         private GameObject wheelBadge;
+        private WheelIconSpin wheelSpin;
         private TextMeshProUGUI wheelBadgeText, wheelWait;
 
         private void RefreshWheel()
@@ -47,6 +48,7 @@ namespace Palace
             if (this == null || wheelBadge == null) return;
             int spins = PrizeWheel.SpinsAvailable;
             wheelBadge.SetActive(spins > 0);
+            if (wheelSpin != null) wheelSpin.Ready = spins > 0;
             wheelBadgeText.text = spins.ToString();
             wheelWait.text = spins > 0 ? Loc.T("Spin now!") : Loc.F("Free spin in {0}", PrizeWheel.Describe(PrizeWheel.UntilFreeSpin));
         }
@@ -420,19 +422,38 @@ namespace Palace
             crt.anchoredPosition = new Vector2(-230f, -50f);
             coinsLabel.text = Loc.F("{0} coins", Cosmetics.Coins);
 
-            // The prize wheel, under the coins: a red dot counts spins waiting; otherwise the time to the next free one.
-            wheelButton = UIKit.Button(p, "Prize wheel", new Vector2(260f, 70f), Vector2.zero, () => PrizeWheelPanel.Open(root), true, 28f);
-            var wrt = (RectTransform)wheelButton.transform;
+            // The prize wheel, under the coins: a little wheel that turns (faster when a spin is waiting), with a
+            // red dot counting spins waiting; otherwise the time to the next free one underneath.
+            const float wheelSize = 150f;
+            var wheelHit = UIBuild.Image("Prize wheel", p, UIKit.CircleSprite, new Color(0f, 0f, 0f, 0.35f), new Vector2(wheelSize + 12f, wheelSize + 12f), Vector2.zero);
+            wheelHit.raycastTarget = true;
+            var wrt = wheelHit.rectTransform;
             wrt.anchorMin = wrt.anchorMax = new Vector2(1f, 1f);
-            wrt.anchoredPosition = new Vector2(-160f, -122f);
-            var wdot = UIBuild.Image("SpinsLeft", wheelButton.transform, UIKit.CircleSprite, new Color(0.80f, 0.16f, 0.12f, 1f), new Vector2(44f, 44f), new Vector2(118f, 26f));
+            wrt.anchoredPosition = new Vector2(-160f, -175f);
+            wheelButton = wheelHit.gameObject.AddComponent<Button>();
+            wheelButton.targetGraphic = wheelHit;
+            wheelHit.gameObject.AddComponent<ButtonBounce>();
+            wheelButton.onClick.AddListener(() => { AudioManager.Play(Sfx.Button, 0.7f); PrizeWheelPanel.Open(root); });
+            var wface = UIBuild.Rect("Face", wrt, new Vector2(wheelSize, wheelSize), Vector2.zero);
+            var wfaceImg = wface.gameObject.AddComponent<RawImage>();
+            wfaceImg.texture = PrizeWheelPanel.WheelTexture();
+            wfaceImg.raycastTarget = false;
+            wheelSpin = wface.gameObject.AddComponent<WheelIconSpin>();
+            var whub = UIBuild.Image("Hub", wrt, UIKit.CircleSprite, new Color(0.16f, 0.09f, 0.04f), new Vector2(40f, 40f), Vector2.zero);
+            whub.raycastTarget = false;
+            UIBuild.Image("HubGold", whub.transform, UIKit.CircleSprite, UIKit.Gold, new Vector2(28f, 28f), Vector2.zero).raycastTarget = false;
+            var wpointer = UIBuild.Image("Pointer", wrt, FxSprites.Chevron, UIKit.Gold, new Vector2(40f, 40f), new Vector2(0f, wheelSize * 0.5f + 6f));
+            wpointer.rectTransform.localEulerAngles = new Vector3(0f, 0f, -90f);
+            wpointer.raycastTarget = false;
+            var wdot = UIBuild.Image("SpinsLeft", wrt, UIKit.CircleSprite, new Color(0.80f, 0.16f, 0.12f, 1f), new Vector2(44f, 44f), new Vector2(wheelSize * 0.38f, wheelSize * 0.38f));
+            wdot.raycastTarget = false;
             wheelBadge = wdot.gameObject;
             wdot.gameObject.AddComponent<Pulse>();
             wheelBadgeText = UIBuild.Text("Count", wdot.transform, "", 24f, Color.white, new Vector2(44f, 44f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Font, true, false);
             wheelWait = UIKit.Label(p, "", 20f, new Vector2(320f, 30f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Muted);
             var wwt = wheelWait.rectTransform;
             wwt.anchorMin = wwt.anchorMax = new Vector2(1f, 1f);
-            wwt.anchoredPosition = new Vector2(-160f, -176f);
+            wwt.anchoredPosition = new Vector2(-160f, -278f);
             PrizeWheel.Changed += RefreshWheel;
             RefreshWheel();
             StartCoroutine(WheelClock());
@@ -520,8 +541,8 @@ namespace Palace
                 () => GameModePanel.Open(p, () => GameSettings.BotCount + 1, RefreshOpponents), false, 26f);
             RefreshOpponents();
 
-            UIKit.Button(p, "Start Game", new Vector2(340f, 80f), new Vector2(-185f, -225f), StartSinglePlayer, true, 34f);
-            UIKit.Button(p, "Guided game", new Vector2(300f, 80f), new Vector2(180f, -225f), StartTutorial, false, 28f);
+            // (The guided game lives in How to play.)
+            UIKit.Button(p, "Start Game", new Vector2(380f, 84f), new Vector2(0f, -225f), StartSinglePlayer, true, 36f);
         }
 
         private TextMeshProUGUI skillNote, modeLabel;

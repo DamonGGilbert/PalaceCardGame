@@ -178,7 +178,7 @@ namespace Palace
         private static Texture2D wheelTexture;
 
         /// <summary>Coloured segments with white dividers, a gold rim and a dark outer ring (drawn once).</summary>
-        private static Texture2D WheelTexture()
+        public static Texture2D WheelTexture()
         {
             if (wheelTexture != null) return wheelTexture;
             const int size = 512;
