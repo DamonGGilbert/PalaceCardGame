@@ -844,7 +844,7 @@ PlayerSettings:
   webEnableSubmoduleStrippingCompatibility: 0
   webProgressiveAssetLoading: 0
   scriptingDefineSymbols:
-    Android: PALACE_IAP;PALACE_CLOUDSAVE
+    Android: PALACE_IAP;PALACE_CLOUDSAVE;LEVELPLAY_DEPENDENCIES_INSTALLED
     Standalone: PALACE_IAP;PALACE_CLOUDSAVE
     iPhone: PALACE_IAP;PALACE_CLOUDSAVE
   additionalCompilerArguments: {}
