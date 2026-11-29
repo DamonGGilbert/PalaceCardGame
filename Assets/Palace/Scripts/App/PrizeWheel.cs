@@ -262,6 +262,7 @@ namespace Palace
 
             string message = Give(wheel[index]);
             current = NewLayout();   // the next spin gets a fresh wheel
+            Progress.WheelSpun();    // the "Spin the prize wheel" daily
             PlayerPrefs.Save();
             Changed?.Invoke();
             return new Result { Index = index, Wheel = wheel, Message = message };

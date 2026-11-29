@@ -78,7 +78,9 @@ namespace Palace
         public enum Track
         {
             Games, Wins, Burns, Skips, Reverses, MultiPlays, TopHalf, NoPickUpGame, Sevens, AceBurns, BigTableGame,
-            HardWin, SpecialCards
+            HardWin, SpecialCards,
+            // added later (keep the order: saves don't store these, but keep it tidy)
+            CardsPlayed, Twos, Tens, FourOfAKind, Threes, FaceDownPlays, DoubleSkip, WheelSpins, NormalWin
         }
 
         public sealed class Daily
@@ -95,19 +97,30 @@ namespace Palace
         public static readonly Daily[] DailyPool =
         {
             new Daily("games3", "Play 3 games", Track.Games, 3, 40),
+            new Daily("games5", "Play 5 games", Track.Games, 5, 70),
             new Daily("win1", "Win a game", Track.Wins, 1, 50),
             new Daily("win2", "Win 2 games", Track.Wins, 2, 80),
             new Daily("burn3", "Burn the pile 3 times", Track.Burns, 3, 50),
+            new Daily("burn5", "Burn the pile 5 times", Track.Burns, 5, 80),
             new Daily("skip3", "Skip 3 players with 8s", Track.Skips, 3, 40),
             new Daily("rev2", "Reverse play twice with a Queen", Track.Reverses, 2, 40),
-            new Daily("multi4", "Play 2 or more cards at once 4 times", Track.MultiPlays, 4, 40),
-            new Daily("top2", "Finish in the top half twice", Track.TopHalf, 2, 60),
+            new Daily("multi4", "Play 2 or more cards together, 4 times", Track.MultiPlays, 4, 40),
+            new Daily("top2", "Be one of the first half of players to finish, twice (like 1st or 2nd of 4)", Track.TopHalf, 2, 60),
             new Daily("clean1", "Finish a game without picking up the pile", Track.NoPickUpGame, 1, 70),
-            new Daily("seven3", "Play a 7 and make the call 3 times", Track.Sevens, 3, 40),
+            new Daily("seven3", "Call HIGHER or LOWER with a 7, 3 times", Track.Sevens, 3, 40),
             new Daily("ace1", "Burn the pile with an Ace", Track.AceBurns, 1, 50),
-            new Daily("big1", "Finish a game with 5 or more players", Track.BigTableGame, 1, 50),
-            new Daily("hard1", "Beat the Hard computers", Track.HardWin, 1, 90),
-            new Daily("special5", "Play 5 special cards (2, 7, 8, 10, Q or A)", Track.SpecialCards, 5, 40)
+            new Daily("big1", "Play a game with 5 or more players to the end", Track.BigTableGame, 1, 50),
+            new Daily("hard1", "Win a game against Hard computers", Track.HardWin, 1, 90),
+            new Daily("special5", "Play 5 special cards (2, 7, 8, 10, Q or A)", Track.SpecialCards, 5, 40),
+            new Daily("cards30", "Play 30 cards", Track.CardsPlayed, 30, 40),
+            new Daily("two3", "Reset the pile with a 2, 3 times", Track.Twos, 3, 40),
+            new Daily("ten2", "Burn the pile with a 10, twice", Track.Tens, 2, 50),
+            new Daily("quad1", "Burn the pile with four of a kind", Track.FourOfAKind, 1, 80),
+            new Daily("three3", "Copy the card below with a 3, 3 times", Track.Threes, 3, 40),
+            new Daily("down3", "Play 3 of your face-down cards", Track.FaceDownPlays, 3, 50),
+            new Daily("dskip1", "Skip 2 players at once with two 8s", Track.DoubleSkip, 1, 60),
+            new Daily("spin1", "Spin the prize wheel", Track.WheelSpins, 1, 30),
+            new Daily("normal1", "Win a game against Normal or Hard computers (or friends)", Track.NormalWin, 1, 70)
         };
 
         // ------------------------------------------------------------------ events
@@ -183,6 +196,7 @@ namespace Palace
         // ------------------------------------------------------------------ one game
 
         private static bool inGame, pickedUp, bigPickUp;
+        private static bool lastPlayHadTen, aceBurnPending; // what caused the next burn (a 10, an Ace, or four of a kind)
         private static int gameXp;
         private static readonly List<string> gameLines = new List<string>();
 
@@ -191,6 +205,7 @@ namespace Palace
         {
             inGame = true;
             pickedUp = bigPickUp = false;
+            lastPlayHadTen = aceBurnPending = false;
             gameXp = 0;
             gameLines.Clear();
             RollDailiesIfNeeded();
@@ -211,19 +226,29 @@ namespace Palace
                     Rank r = e.Cards[0].Rank;
                     if (r == Rank.Two || r == Rank.Seven || r == Rank.Eight || r == Rank.Ten || r == Rank.Queen || r == Rank.Ace)
                         Bump(Track.SpecialCards, n);
+                    Bump(Track.CardsPlayed, n);
+                    if (e.Source == PlaySource.FaceDown) Bump(Track.FaceDownPlays, n);
+                    lastPlayHadTen = e.Cards.Exists(c => c.Rank == Rank.Ten);
+                    if (e.Cards.Exists(c => c.Rank == Rank.Two)) Bump(Track.Twos);
+                    if (e.Cards.Exists(c => c.Rank == Rank.Three)) Bump(Track.Threes);
                     break;
                 }
                 case GameEventType.PileBurned:
                     Add(Stat.Burns);
                     Bump(Track.Burns);
+                    if (aceBurnPending) { }                       // an Ace burn (counted when the Ace was chosen)
+                    else if (lastPlayHadTen) Bump(Track.Tens);    // a 10 burned it
+                    else Bump(Track.FourOfAKind);                 // otherwise it was four of a kind
+                    aceBurnPending = lastPlayHadTen = false;
                     break;
                 case GameEventType.AceChosen:
-                    if (e.Burn) { Add(Stat.AceBurns); Bump(Track.AceBurns); }
+                    if (e.Burn) { Add(Stat.AceBurns); Bump(Track.AceBurns); aceBurnPending = true; }
                     break;
                 case GameEventType.PlayersSkipped:
                     Add(Stat.PlayersSkipped, e.Players.Count);
                     Max(Stat.BiggestSkip, e.Players.Count);
                     Bump(Track.Skips, e.Players.Count);
+                    if (e.Players.Count >= 2) Bump(Track.DoubleSkip);
                     break;
                 case GameEventType.DirectionReversed:
                     Add(Stat.Reverses);
@@ -285,6 +310,7 @@ namespace Palace
                 Add(Stat.WinStreak);
                 Max(Stat.BestWinStreak, Get(Stat.WinStreak));
                 if (botLevel == (int)BotLevel.Hard && !multiplayer) { Add(Stat.HardWins); Bump(Track.HardWin); }
+                if (multiplayer || botLevel >= (int)BotLevel.Normal) Bump(Track.NormalWin);
                 if (!pickedUp) Add(Stat.CleanWins);
                 if (bigPickUp) Add(Stat.ComebackWins);
                 if (players >= 6) Add(Stat.BigTableWins);
@@ -391,6 +417,14 @@ namespace Palace
                 PlayerPrefs.SetInt("palace.daily.done" + i, 0);
             }
             PlayerPrefs.SetInt("palace.daily.bonus", 0);
+        }
+
+        /// <summary>The prize wheel was spun (for the "Spin the prize wheel" daily).</summary>
+        public static void WheelSpun()
+        {
+            RollDailiesIfNeeded();
+            Bump(Track.WheelSpins);
+            Save();
         }
 
         private static void Bump(Track track, int amount = 1)

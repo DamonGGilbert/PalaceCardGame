@@ -567,6 +567,37 @@ internal static class Program
             chain.EndFaceDownRun(0);
             Check(chain.State.Current == 1 && chain.State.EffectiveTopRank == Rank.Six, "the next player must beat a 6");
 
+            // Drawing a match from the deck carries the run on: play a Jack, draw a Jack, play that too.
+            var draw = Table(3);
+            Pile(draw, Rank.Five);
+            draw.State.DrawPile.Add(C(Rank.Four));
+            draw.State.DrawPile.Add(C(Rank.Jack));            // drawn first (the top of the deck)
+            var dh = Give(draw, 0, Rank.Jack, Rank.Six, Rank.King);
+            draw.PlayCards(0, PlaySource.Hand, Ids(dh.Take(1)));
+            var dm = draw.State.Players[0];
+            Card drawnJack = dm.Hand.FirstOrDefault(c => c.Rank == Rank.Jack);
+            Check(draw.State.Phase == GamePhase.FaceDownRun && draw.State.ActingPlayer == 0 && draw.State.RunRank == Rank.Jack && drawnJack.Rank == Rank.Jack,
+                "a Jack drawn straight after playing a Jack: the player may play it too");
+            var dr = draw.PlayCards(0, PlaySource.Hand, new List<int> { drawnJack.Id });
+            Check(dr.Ok && draw.State.Discard.Count(c => c.Rank == Rank.Jack) == 2 && dm.Hand.Count == 3
+                  && draw.State.Phase == GamePhase.Playing && draw.State.Current == 1,
+                "it's played, the hand is drawn back up (a 4, no match), and play passes on");
+
+            var keep = Table(3);
+            Pile(keep, Rank.Five);
+            keep.State.DrawPile.Add(C(Rank.Four));
+            var kh = Give(keep, 0, Rank.Jack, Rank.Jack, Rank.King);
+            keep.PlayCards(0, PlaySource.Hand, Ids(kh.Take(1)));
+            Check(keep.State.Phase == GamePhase.Playing && keep.State.Current == 1, "a Jack you kept back doesn't start a run (only a card just drawn)");
+
+            var drawStop = Table(3);
+            Pile(drawStop, Rank.Five);
+            drawStop.State.DrawPile.Add(C(Rank.Jack));
+            drawStop.PlayCards(0, PlaySource.Hand, Ids(Give(drawStop, 0, Rank.Jack, Rank.Six, Rank.King).Take(1)));
+            var ds = drawStop.EndFaceDownRun(0);
+            Check(ds.Ok && drawStop.State.Current == 1 && drawStop.State.Players[0].Hand.Count(c => c.Rank == Rank.Jack) == 1,
+                "END TURN keeps the drawn Jack in the hand");
+
             // A face-down 7: call higher / lower first, then turn over more 7s.
             var seven = Table(3);
             var s7 = seven.State.Players[0];

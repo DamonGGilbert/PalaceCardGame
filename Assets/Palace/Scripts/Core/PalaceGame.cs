@@ -297,7 +297,7 @@ namespace Palace.Core
                 foreach (var c in main)
                     if (c.Rank != State.RunRank)
                         return CommandResult.Fail("Only cards that carry the run on: " + Card.RankToLabel(State.RunRank) + ", a 3 or an Ace");
-                return ContinueRunFromFaceUp(player, p, main, copies, mainSlots, copySlots);
+                return ContinueRunWith(player, p, source, main, copies, mainSlots, copySlots);
             }
 
             Rank rank = main.Count > 0 ? main[0].Rank : Rank.Three;
@@ -334,7 +334,7 @@ namespace Palace.Core
             // Runs: emptying the hand (deck gone) or the face-up row lets the player carry on with the next
             // cards in the same go: matching face-up cards, or face-down cards turned over (see TryStartRun).
             runAfterChoice = false;
-            if (TryStartRun(p, player, source, counts, cards.Count, copyOnly, aceValues, aceBurn))
+            if (TryStartRun(result, p, player, source, counts, cards.Count, copyOnly, aceValues, aceBurn))
                 return result;
             Resolve(result, player, counts, cards.Count, aceValues, aceBurn, copyOnly);
             return result;
@@ -343,11 +343,22 @@ namespace Palace.Core
         /// <summary>An Ace that would join a set as a copy (the Ace's power is on).</summary>
         private bool IsWildAceCandidate(Card c) => Rules.AceChoice && c.Rank == Rank.Ace;
 
-        /// <summary>A run carried on with face-up cards (after the hand ran out).</summary>
-        private CommandResult ContinueRunFromFaceUp(int player, PlayerState p, List<Card> main, List<Card> copies, List<int> mainSlots, List<int> copySlots)
+        /// <summary>
+        /// A run carried on with hand cards (a match just drawn from the deck) or face-up cards (after the hand
+        /// ran out). Hand cards are drawn back up straight away, so another match can keep it going.
+        /// </summary>
+        private CommandResult ContinueRunWith(int player, PlayerState p, PlaySource source, List<Card> main, List<Card> copies, List<int> mainSlots, List<int> copySlots)
         {
-            foreach (int s in mainSlots) p.FaceUp[s] = null;
-            foreach (int s in copySlots) p.FaceUp[s] = null;
+            if (source == PlaySource.Hand)
+            {
+                foreach (var c in main) p.Hand.Remove(c);
+                foreach (var c in copies) p.Hand.Remove(c);
+            }
+            else
+            {
+                foreach (int s in mainSlots) p.FaceUp[s] = null;
+                foreach (int s in copySlots) p.FaceUp[s] = null;
+            }
             var ordered = new List<Card>(main);
             ordered.AddRange(copies);
             State.Discard.AddRange(ordered);
@@ -360,10 +371,11 @@ namespace Palace.Core
             orderedSlots.AddRange(copySlots);
             result.Events.Add(new GameEvent
             {
-                Type = GameEventType.CardsPlayed, Player = player, Source = PlaySource.FaceUp,
+                Type = GameEventType.CardsPlayed, Player = player, Source = source,
                 Cards = ordered, Slots = orderedSlots
             });
             bool four = Rules.FourOfAKindBurns && TopRunLength() >= 4;
+            if (!four && source == PlaySource.Hand) Replenish(result, player); // draw back up: another match carries on
             if (four || !CanContinueRun(p, State.RunRank)) return FinishRun(result, player);
             return result; // still their go: more cards, or stop
         }
@@ -376,19 +388,28 @@ namespace Palace.Core
         /// </summary>
         public bool CanContinueRun(PlayerState p, Rank rank)
         {
-            if (!Rules.FaceDownRuns || p.Hand.Count > 0 || State.DrawPile.Count > 0) return false;
+            if (!Rules.FaceDownRuns) return false;
+            if (p.Hand.Count > 0) return HasRunCard(p.Hand, rank);   // e.g. the card just drawn from the deck matches
+            if (State.DrawPile.Count > 0) return false;
             if (p.FaceUpCount > 0)
             {
-                int copies = 0;
-                foreach (var c in p.FaceUp)
-                {
-                    if (!c.HasValue) continue;
-                    if (c.Value.Rank == rank) return true;
-                    if (CarriesRun(c.Value, rank)) copies++;
-                }
-                return copies > 0 && Rules.FourOfAKindBurns && TopRunLength() + copies >= 4;
+                var up = new List<Card>();
+                foreach (var c in p.FaceUp) if (c.HasValue) up.Add(c.Value);
+                return HasRunCard(up, rank);
             }
             return p.FaceDownCount > 0;
+        }
+
+        /// <summary>A card of the same rank, or 3s / Aces only if they'd make four of a kind.</summary>
+        private bool HasRunCard(List<Card> cards, Rank rank)
+        {
+            int copies = 0;
+            foreach (var c in cards)
+            {
+                if (c.Rank == rank) return true;
+                if (CarriesRun(c, rank)) copies++;
+            }
+            return copies > 0 && Rules.FourOfAKindBurns && TopRunLength() + copies >= 4;
         }
 
         /// <summary>Would this card carry a run of this rank on (same rank, a 3, or an Ace)?</summary>
@@ -434,7 +455,7 @@ namespace Palace.Core
 
                 // Face-down run: the player may turn over another card of the same rank before anything happens.
                 runAfterChoice = false;
-                if (TryStartRun(p, player, PlaySource.FaceDown, counts, 1, copyOnly, aceValues, aceBurn)) return result;
+                if (TryStartRun(result, p, player, PlaySource.FaceDown, counts, 1, copyOnly, aceValues, aceBurn)) return result;
                 Resolve(result, player, counts, 1, aceValues, aceBurn, copyOnly);
             }
             else
@@ -458,12 +479,20 @@ namespace Palace.Core
         /// Start a face-down run if the player is now on their face-down cards (and the play doesn't burn the
         /// pile straight away). What's been played waits until the run ends, then counts as one play.
         /// </summary>
-        private bool TryStartRun(PlayerState p, int player, PlaySource source, Rank counts, int played, bool copyOnly, List<Rank> aceValues, bool aceBurn)
+        private bool TryStartRun(CommandResult result, PlayerState p, int player, PlaySource source, Rank counts, int played, bool copyOnly, List<Rank> aceValues, bool aceBurn)
         {
             bool burnsNow = (counts == Rank.Ten && Rules.TenBurns) || (Rules.FourOfAKindBurns && TopRunLength() >= 4);
-            if (burnsNow || !CanContinueRun(p, counts)) return false;
-            if (source == PlaySource.FaceUp && p.FaceUpCount > 0) return false; // matching face-up cards could have gone down together
-            if (source == PlaySource.Hand && p.FaceUpCount == 0) return false;  // from the hand, a run carries on into the face-up row
+            if (burnsNow || !Rules.FaceDownRuns) return false;
+            // From the hand: draw back up first, so a matching card straight off the deck can carry the run on.
+            // (Only a card just drawn starts a run from the hand: one you chose to keep back doesn't.)
+            List<Card> drawn = source == PlaySource.Hand && State.DrawPile.Count > 0 ? Replenish(result, player) : null;
+            if (source == PlaySource.Hand && p.Hand.Count > 0)
+            {
+                if (drawn == null || !HasRunCard(drawn, counts)) return false;
+            }
+            else if (!CanContinueRun(p, counts)) return false;
+            if (source == PlaySource.FaceUp && p.FaceUpCount > 0) return false;                      // matching face-up cards could have gone down together
+            if (source == PlaySource.Hand && p.Hand.Count == 0 && p.FaceUpCount == 0) return false;  // from the hand, a run carries on into the face-up row
             if (NeedsChoice(counts, aceValues, copyOnly))
             {
                 // A 7 or an Ace: the player decides first (higher / lower, or the Ace's value), then the run
@@ -824,7 +853,7 @@ namespace Palace.Core
             SetTurn(result, next);
         }
 
-        private void Replenish(CommandResult result, int player)
+        private List<Card> Replenish(CommandResult result, int player)
         {
             PlayerState p = State.Players[player];
             var drawn = new List<Card>();
@@ -836,6 +865,7 @@ namespace Palace.Core
             }
             if (drawn.Count > 0)
                 result.Events.Add(new GameEvent { Type = GameEventType.CardsDrawn, Player = player, Cards = drawn });
+            return drawn;
         }
 
         private void Collect(CommandResult result, int player)

@@ -48,17 +48,18 @@ namespace Palace.Core
             PlayerState me = s.Players[player];
             PlaySource source = me.ActiveSource;
 
-            if (s.Phase == GamePhase.FaceDownRun && source == PlaySource.FaceUp)
+            if (s.Phase == GamePhase.FaceDownRun && source != PlaySource.FaceDown)
             {
-                // Carrying a run on from the face-up row: play every card of the same rank (free cards gone), plus
-                // 3s / Aces when they'd make four of a kind (a burn and another go). Otherwise stop.
-                var up = me.FaceUp.Where(c => c.HasValue).Select(c => c.Value).ToList();
+                // Carrying a run on (a matching card just drawn, or the face-up row): play every card of the same rank,
+                // plus 3s / Aces when they'd make four of a kind (a burn and another go). Otherwise stop.
+                var up = source == PlaySource.Hand ? new List<Card>(me.Hand) : me.FaceUp.Where(c => c.HasValue).Select(c => c.Value).ToList();
+
                 var same = up.Where(c => c.Rank == s.RunRank).ToList();
                 var extra = up.Where(c => c.Rank != s.RunRank && game.CarriesRun(c, s.RunRank)).ToList();
                 if (level != BotLevel.Easy && game.Rules.FourOfAKindBurns && extra.Count > 0
                     && game.TopRunLength() + same.Count + extra.Count >= 4)
                     same.AddRange(extra);
-                if (same.Count > 0) return new BotMove { Type = BotMoveType.PlayCards, Source = PlaySource.FaceUp, CardIds = same.Select(c => c.Id).ToList() };
+                if (same.Count > 0) return new BotMove { Type = BotMoveType.PlayCards, Source = source, CardIds = same.Select(c => c.Id).ToList() };
                 return new BotMove { Type = BotMoveType.EndRun };
             }
 

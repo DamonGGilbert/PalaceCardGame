@@ -1383,7 +1383,7 @@ namespace Palace
                 SwapTapHand(card);
                 return;
             }
-            if (!LocalCanAct || Game.State.Players[localPlayer].ActiveSource != PlaySource.Hand) return;
+            if (!LocalCanPlay || Game.State.Players[localPlayer].ActiveSource != PlaySource.Hand) return;
             ToggleSelection(card, PlaySource.Hand);
         }
 
@@ -1416,8 +1416,10 @@ namespace Palace
             localPlayer >= 0 && !busy && !awaitingHost && Game != null && (!paused || IsNetworked) &&
             Game.State.Phase == GamePhase.FaceDownRun && Game.State.PendingPlayer == localPlayer;
 
-        /// <summary>Your run carries on from the face-up row (your hand just ran out).</summary>
-        private bool LocalRunUp => LocalCanFlip && Game.State.Players[localPlayer].ActiveSource == PlaySource.FaceUp;
+        /// <summary>Your run carries on with cards you can see: one just drawn into your hand, or the face-up row.</summary>
+        private bool LocalRunUp => LocalCanFlip && Game.State.Players[localPlayer].ActiveSource != PlaySource.FaceDown;
+
+        private int runAlertTurn = -1; // the turn a "you drew a match" pop-up was last shown
 
         /// <summary>Your run carries on by turning over face-down cards.</summary>
         private bool LocalRunDown => LocalCanFlip && Game.State.Players[localPlayer].ActiveSource == PlaySource.FaceDown;
@@ -1604,9 +1606,9 @@ namespace Palace
                     : hold.OrderBy(c => c.Rank).ThenBy(c => c.Suit).ToList();    // low to high
                 shownHand.Clear();
                 shownHand.AddRange(cards);
-                bool handActive = myTurn && mySource == PlaySource.Hand;
+                bool handActive = (myTurn || LocalRunUp) && mySource == PlaySource.Hand;
                 if (swapping) hand.Show(cards, selected, canSwap ? (Func<Card, bool>)(c => true) : null, canSwap);
-                else hand.Show(cards, selected, handActive ? (Func<Card, bool>)(c => Game.CheckRank(c.Rank).Legal) : null, handActive);
+                else hand.Show(cards, selected, handActive ? (Func<Card, bool>)(c => CardCheck(c).Legal) : null, handActive);
             }
             readyButton.gameObject.SetActive(canSwap);
             if (reactButton != null) reactButton.gameObject.SetActive(localPlayer >= 0 && GameSettings.ShowReactions && s.Phase != GamePhase.GameOver);
@@ -1684,9 +1686,18 @@ namespace Palace
             if (busy) { statusText.text = ""; return; }
             if (s.Phase == GamePhase.FaceDownRun)
             {
-                statusText.text = s.Players[localPlayer].ActiveSource == PlaySource.FaceUp
-                    ? Loc.F("Keep going? Play a face-up {0} (a 3 or an Ace joins too), or END TURN", Card.RankToLabel(s.RunRank))
-                    : Loc.F("Keep going? Turn over another face-down card (a {0}, a 3 or an Ace plays too), or END TURN", Card.RankToLabel(s.RunRank));
+                PlaySource runFrom = s.Players[localPlayer].ActiveSource;
+                string rank = Card.RankToLabel(s.RunRank);
+                statusText.text = runFrom == PlaySource.Hand ? Loc.F("You drew a {0}! Play it to keep the run going, or END TURN", rank)
+                    : runFrom == PlaySource.FaceUp ? Loc.F("Keep going? Play a face-up {0} (a 3 or an Ace joins too), or END TURN", rank)
+                    : Loc.F("Keep going? Turn over another face-down card (a {0}, a 3 or an Ace plays too), or END TURN", rank);
+                // A pop-up the first moment it happens, so a matching card straight off the deck is never missed.
+                if (runFrom == PlaySource.Hand && runAlertTurn != s.TurnNumber)
+                {
+                    runAlertTurn = s.TurnNumber;
+                    Toast(Loc.F("You drew a {0}! Play it too to keep the run going.", rank));
+                    AudioManager.Play(Sfx.Select, 0.8f);
+                }
                 return;
             }
 
