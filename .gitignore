@@ -53,3 +53,7 @@ desktop.ini
 *.jks
 *.keystore.meta
 *.jks.meta
+
+# Build output of the small icon tool
+Art-Source/Logo/tool/obj/
+Art-Source/Logo/tool/bin/
