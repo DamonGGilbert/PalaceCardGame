@@ -13,7 +13,7 @@ namespace Palace.Core
         AwaitingAceChoice,   // an Ace was just played; that player chooses "high" or "burn"
         GameOver,
         Swapping,            // optional "swap before play": everyone swaps hand / face-up cards, then presses Ready
-        FaceDownRun          // a face-down card was just played: that player may turn over another of the same rank
+        FaceDownRun          // a run: the player may carry on with matching face-up cards or turn over face-down ones
     }
 
     public sealed class PlayerState
@@ -91,7 +91,7 @@ namespace Palace.Core
         public readonly List<Rank> PendingAceValues = new List<Rank>();
         public bool PendingAceBurnAllowed;
 
-        /// <summary>Face-down run: the rank being run (a 3 matches it too). Only meaningful in FaceDownRun.</summary>
+        /// <summary>Runs: the rank being run (a 3 or an Ace matches it too). Only meaningful in FaceDownRun.</summary>
         public Rank RunRank;
 
         /// <summary>The 3s-copy rule is on (set from the rules when the game is made).</summary>
@@ -100,10 +100,16 @@ namespace Palace.Core
         /// <summary>The card actually on top of the pile.</summary>
         public Rank? TopRank => Discard.Count > 0 ? Discard[Discard.Count - 1].Rank : (Rank?)null;
 
-        /// <summary>The rank the card at this pile position counts as: a 3 copies the card below it.</summary>
+        /// <summary>
+        /// Aces on the pile that were played in a set with other cards (J J A): like a 3, each counts as the card
+        /// below it. Card ids. Cleared with the pile.
+        /// </summary>
+        public readonly HashSet<int> WildAces = new HashSet<int>();
+
+        /// <summary>The rank the card at this pile position counts as: a 3 (or an Ace played in a set) copies the card below it.</summary>
         public Rank CountsAs(int index)
         {
-            while (ThreesCopy && index > 0 && Discard[index].Rank == Rank.Three) index--;
+            while (index > 0 && ((ThreesCopy && Discard[index].Rank == Rank.Three) || WildAces.Contains(Discard[index].Id))) index--;
             return Discard[index].Rank;
         }
 

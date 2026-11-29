@@ -90,7 +90,7 @@ namespace Palace.Net
         /// (message layout, rules, anything both sides must agree on). The host turns away a mismatch
         /// with a message saying who needs to update.
         /// </summary>
-        public const int ProtocolVersion = 4; // 3: card powers, 3 copy, face-down runs; 4: avatar frames in the look
+        public const int ProtocolVersion = 5; // 3: card powers, 3 copy, face-down runs; 4: avatar frames in the look; 5: Aces in sets, face-up runs
         /// <summary>Testing only (-palace-fake-version): pretend to be another version.</summary>
         public static int VersionOverride = -1;
 
@@ -316,6 +316,7 @@ namespace Palace.Net
             foreach (var v in s.PendingAceValues) w.Write((byte)v);
             w.Write(s.PendingAceBurnAllowed);
             w.Write((byte)s.RunRank);
+            WriteInts(w, new List<int>(s.WildAces));   // Aces played in a set, which copy the card below
         }
 
         private static GameState ReadState(BinaryReader r)
@@ -352,6 +353,7 @@ namespace Palace.Net
             for (int i = 0; i < pv; i++) s.PendingAceValues.Add((Rank)r.ReadByte());
             s.PendingAceBurnAllowed = r.ReadBoolean();
             s.RunRank = (Rank)r.ReadByte();
+            foreach (int id in ReadInts(r)) s.WildAces.Add(id);
             return s;
         }
 

@@ -35,7 +35,7 @@ namespace Palace
         public static readonly Power Queen = new Power("Queen reverses play", "Queen reverse", "palace.rule.queen");
         public static readonly Power Ace = new Power("Ace: pick its value", "Ace choice", "palace.rule.ace");
         public static readonly Power Four = new Power("Four of a kind burns", "four of a kind", "palace.mode.four");
-        public static readonly Power Runs = new Power("Face-down runs", "face-down runs", "palace.rule.runs");
+        public static readonly Power Runs = new Power("Runs", "runs", "palace.rule.runs");
 
         /// <summary>The checklist, in the order it's shown.</summary>
         public static readonly Power[] Powers = { Two, Three, Seven, Eight, EightOneVsOne, Ten, Queen, Ace, Four, Runs };

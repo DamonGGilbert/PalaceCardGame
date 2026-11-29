@@ -573,7 +573,7 @@ namespace Palace
 
                 CardView down = seats[0].FaceDownCards[k];
                 down.Clicked += _ => OnFaceDownTapped(slot);
-                down.CanDrag = _ => (LocalCanAct && Game.State.Players[localPlayer].ActiveSource == PlaySource.FaceDown) || LocalCanFlip;
+                down.CanDrag = _ => (LocalCanAct && Game.State.Players[localPlayer].ActiveSource == PlaySource.FaceDown) || LocalRunDown;
                 down.DragMoved += (v, e) => OnDragging(e);
                 down.DragEnded += (v, e) => OnDropped(v, e, PlaySource.FaceDown, slot);
             }
@@ -1160,8 +1160,8 @@ namespace Palace
         /// <summary>A drag is starting on one of the player's cards. Allowed only for a playable card.</summary>
         private bool BeginDrag(Card card, PlaySource source)
         {
-            if (!LocalCanAct || Game.State.Players[localPlayer].ActiveSource != source) return false;
-            PlayCheck check = Game.CheckRank(card.Rank);
+            if (!LocalCanPlay || Game.State.Players[localPlayer].ActiveSource != source) return false;
+            PlayCheck check = CardCheck(card);
             if (!check.Legal)
             {
                 Toast(check.Reason);
@@ -1209,7 +1209,7 @@ namespace Palace
         {
             table.SetDropHighlight(false);
             bool played = false;
-            if (IsOverPile(e) && (LocalCanAct || (source == PlaySource.FaceDown && LocalCanFlip)))
+            if (IsOverPile(e) && (LocalCanPlay || (source == PlaySource.FaceDown && LocalRunDown)))
             {
                 played = source == PlaySource.FaceDown
                     ? Submit(new NetCommand { Type = NetCommandType.PlayFaceDown, Slot = slot })
@@ -1391,7 +1391,7 @@ namespace Palace
                 SwapTapFaceUp(slot);
                 return;
             }
-            if (!LocalCanAct) return;
+            if (!LocalCanPlay) return;
             if (MustTakeFaceUp)
             {
                 // Stuck on face-up cards: the tapped card goes into your hand with the pile.
@@ -1408,10 +1408,28 @@ namespace Palace
             if (me.FaceUp[slot].HasValue) ToggleSelection(me.FaceUp[slot].Value, PlaySource.FaceUp);
         }
 
-        /// <summary>A face-down run is going and it's yours: tap another face-down card, or End turn.</summary>
+        /// <summary>A run is going and it's yours: carry it on (face-up cards or face-down ones), or End turn.</summary>
         private bool LocalCanFlip =>
             localPlayer >= 0 && !busy && !awaitingHost && Game != null && (!paused || IsNetworked) &&
             Game.State.Phase == GamePhase.FaceDownRun && Game.State.PendingPlayer == localPlayer;
+
+        /// <summary>Your run carries on from the face-up row (your hand just ran out).</summary>
+        private bool LocalRunUp => LocalCanFlip && Game.State.Players[localPlayer].ActiveSource == PlaySource.FaceUp;
+
+        /// <summary>Your run carries on by turning over face-down cards.</summary>
+        private bool LocalRunDown => LocalCanFlip && Game.State.Players[localPlayer].ActiveSource == PlaySource.FaceDown;
+
+        /// <summary>You can play cards now: your normal go, or carrying a run on with face-up cards.</summary>
+        private bool LocalCanPlay => LocalCanAct || LocalRunUp;
+
+        /// <summary>Can this card be played now? In a run, only cards that carry it on (same rank, a 3 or an Ace).</summary>
+        private PlayCheck CardCheck(Card card)
+        {
+            if (Game.State.Phase == GamePhase.FaceDownRun)
+                return Game.CarriesRun(card, Game.State.RunRank) ? PlayCheck.Ok
+                    : PlayCheck.No(Loc.F("Only a {0}, a 3 or an Ace carries the run on", Card.RankToLabel(Game.State.RunRank)));
+            return Game.CheckRank(card.Rank);
+        }
 
         private void OnEndRunPressed()
         {
@@ -1420,7 +1438,7 @@ namespace Palace
 
         private void OnFaceDownTapped(int slot)
         {
-            if (LocalCanFlip)
+            if (LocalRunDown)
             {
                 Submit(new NetCommand { Type = NetCommandType.PlayFaceDown, Slot = slot });
                 return;
@@ -1437,7 +1455,7 @@ namespace Palace
 
         private void ToggleSelection(Card card, PlaySource source)
         {
-            PlayCheck check = Game.CheckRank(card.Rank);
+            PlayCheck check = CardCheck(card);
             if (!check.Legal)
             {
                 Toast(check.Reason);
@@ -1456,24 +1474,27 @@ namespace Palace
         private bool CanJoinSelection(Card card, PlaySource source)
         {
             if (selectedSource != source) return false;
-            bool copies = Game.Rules.ThreeCopies;
-            if (copies && card.Rank == Rank.Three) return true;      // a 3 joins anything
-            Rank? main = FindSelectedRank(copies);
-            return main == null || main == card.Rank;               // only 3s chosen so far, or the same rank
+            if (IsWildInSet(card)) return true;                     // 3s and Aces join anything
+            Rank? main = FindSelectedRank(true);
+            return main == null || main == card.Rank;               // only 3s / Aces chosen so far, or the same rank
         }
 
-        /// <summary>The rank of the selected cards (ignoring 3s when they copy; null if only 3s are selected).</summary>
-        private Rank? FindSelectedRank(bool ignoreThrees = false)
+        /// <summary>A card that joins any set and copies it: a 3 (3 copies on), or an Ace (Ace power on).</summary>
+        private bool IsWildInSet(Card c) =>
+            (Game.Rules.ThreeCopies && c.Rank == Rank.Three) || (Game.Rules.AceChoice && c.Rank == Rank.Ace);
+
+        /// <summary>The rank of the selected cards (ignoring 3s and Aces, which join any set; null if only those are selected).</summary>
+        private Rank? FindSelectedRank(bool ignoreWild = false)
         {
             PlayerState me = Game.State.Players[localPlayer];
-            foreach (var c in me.Hand) if (selected.Contains(c.Id) && !(ignoreThrees && c.Rank == Rank.Three)) return c.Rank;
-            foreach (var c in me.FaceUp) if (c.HasValue && selected.Contains(c.Value.Id) && !(ignoreThrees && c.Value.Rank == Rank.Three)) return c.Value.Rank;
+            foreach (var c in me.Hand) if (selected.Contains(c.Id) && !(ignoreWild && IsWildInSet(c))) return c.Rank;
+            foreach (var c in me.FaceUp) if (c.HasValue && selected.Contains(c.Value.Id) && !(ignoreWild && IsWildInSet(c.Value))) return c.Value.Rank;
             return null;
         }
 
         private void OnPlayPressed()
         {
-            if (!LocalCanAct || selected.Count == 0) return;
+            if (!LocalCanPlay || selected.Count == 0) return;
             Submit(PlayCommand());
         }
 
@@ -1539,13 +1560,13 @@ namespace Palace
                         seat.FaceDownCards[k].SetInteractable(false);
                         continue;
                     }
-                    bool upActive = mine && myTurn && mySource == PlaySource.FaceUp && p.FaceUp[k].HasValue;
+                    bool upActive = mine && (myTurn || LocalRunUp) && mySource == PlaySource.FaceUp && p.FaceUp[k].HasValue;
                     up.SetInteractable(upActive);
                     up.SetSelected(upActive && selected.Contains(p.FaceUp[k].Value.Id));
-                    up.SetDimmed(upActive && !takeChoice && !Game.CheckRank(p.FaceUp[k].Value.Rank).Legal);
+                    up.SetDimmed(upActive && !takeChoice && !CardCheck(p.FaceUp[k].Value).Legal);
 
                     CardView down = seat.FaceDownCards[k];
-                    down.SetInteractable(mine && ((myTurn && mySource == PlaySource.FaceDown) || LocalCanFlip));
+                    down.SetInteractable(mine && ((myTurn && mySource == PlaySource.FaceDown) || LocalRunDown));
                 }
 
                 seat.SetHandCount(Mathf.Max(0, p.Hand.Count - (pendingCards.TryGetValue(i, out int flying) ? flying : 0)));
@@ -1587,7 +1608,7 @@ namespace Palace
             readyButton.gameObject.SetActive(canSwap);
             if (reactButton != null) reactButton.gameObject.SetActive(localPlayer >= 0 && GameSettings.ShowReactions && s.Phase != GamePhase.GameOver);
 
-            playButton.gameObject.SetActive(myTurn && selected.Count > 0);
+            playButton.gameObject.SetActive(LocalCanPlay && selected.Count > 0);
             if (selected.Count > 0) UIKit.SetButtonLabel(playButton, selected.Count == 1 ? "PLAY CARD" : Loc.F("PLAY {0} CARDS", selected.Count));
             pickUpButton.gameObject.SetActive(myTurn && Game.MustPickUp(localPlayer));
             endRunButton.gameObject.SetActive(LocalCanFlip); // face-down run: stop turning cards over
@@ -1650,7 +1671,7 @@ namespace Palace
             {
                 if (s.Phase == GamePhase.AwaitingSevenCall) statusText.text = Loc.F("{0} is calling higher or lower...", name);
                 else if (s.Phase == GamePhase.AwaitingAceChoice) statusText.text = Loc.F("{0} is choosing how to use the Ace...", name);
-                else if (s.Phase == GamePhase.FaceDownRun) statusText.text = Loc.F("{0} is turning over face-down cards...", name);
+                else if (s.Phase == GamePhase.FaceDownRun) statusText.text = Loc.F("{0} is keeping the run going...", name);
                 else statusText.text = Loc.F("{0}'s turn", name);
                 return;
             }
@@ -1660,7 +1681,9 @@ namespace Palace
             if (busy) { statusText.text = ""; return; }
             if (s.Phase == GamePhase.FaceDownRun)
             {
-                statusText.text = Loc.F("Keep going? Turn over another face-down card (a {0} or a 3 plays too), or END TURN", Card.RankToLabel(s.RunRank));
+                statusText.text = s.Players[localPlayer].ActiveSource == PlaySource.FaceUp
+                    ? Loc.F("Keep going? Play a face-up {0} (a 3 or an Ace joins too), or END TURN", Card.RankToLabel(s.RunRank))
+                    : Loc.F("Keep going? Turn over another face-down card (a {0}, a 3 or an Ace plays too), or END TURN", Card.RankToLabel(s.RunRank));
                 return;
             }
 

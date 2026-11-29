@@ -510,6 +510,63 @@ internal static class Program
             Check(ab.Ok && ab.Events.Any(ev => ev.Type == GameEventType.PileBurned) && aceBurn.State.Phase == GamePhase.Playing && aceBurn.State.Current == 0,
                 "burning with the Ace burns at once (no run), and the player goes again");
 
+            // Aces join sets like 3s: J J A is three Jacks.
+            var wild = Table(3);
+            Pile(wild, Rank.Five);
+            wild.State.DrawPile.Add(C(Rank.Four)); // a deck left, so no run
+            var wj = Give(wild, 0, Rank.Jack, Rank.Jack, Rank.Ace);
+            var wr = wild.PlayCards(0, PlaySource.Hand, Ids(wj));
+            Check(wr.Ok && wild.State.Phase == GamePhase.Playing && wild.State.Current == 1 && wild.State.EffectiveTopRank == Rank.Jack
+                  && wild.TopRunLength() == 3 && !wr.Events.Any(ev => ev.Type == GameEventType.AceChoiceNeeded),
+                "J J A is three Jacks: no Ace question, the next player must beat a Jack");
+
+            // The hand runs out (deck gone): carry the run on from the face-up row. J J A + a face-up J burns.
+            var jj = Table(3);
+            Pile(jj, Rank.Two);
+            var jm = jj.State.Players[0];
+            var upJack = C(Rank.Jack);
+            jm.FaceUp[0] = upJack; jm.FaceUp[1] = C(Rank.Queen); jm.FaceUp[2] = C(Rank.Eight);
+            var jh = Give(jj, 0, Rank.Jack, Rank.Jack, Rank.Ace);
+            jj.PlayCards(0, PlaySource.Hand, Ids(jh));
+            Check(jj.State.Phase == GamePhase.FaceDownRun && jj.State.ActingPlayer == 0 && jj.State.RunRank == Rank.Jack,
+                "emptying the hand with a Jack in the face-up row lets the player carry the run on");
+            var jb = jj.PlayCards(0, PlaySource.FaceUp, new List<int> { upJack.Id });
+            Check(jb.Ok && jb.Events.Any(ev => ev.Type == GameEventType.PileBurned) && jj.State.Phase == GamePhase.Playing && jj.State.Current == 0,
+                "the face-up Jack makes four Jacks: the pile burns and the player goes again");
+
+            var wrong = Table(3);
+            Pile(wrong, Rank.Two);
+            var wm = wrong.State.Players[0];
+            var wUp = C(Rank.Jack); var wQ = C(Rank.Queen);
+            wm.FaceUp[0] = wUp; wm.FaceUp[1] = wQ;
+            wrong.PlayCards(0, PlaySource.Hand, Ids(Give(wrong, 0, Rank.Jack)));
+            Check(!wrong.PlayCards(0, PlaySource.FaceUp, new List<int> { wQ.Id }).Ok, "a face-up card that doesn't match can't carry the run on");
+            var wEnd = wrong.EndFaceDownRun(0);
+            Check(wEnd.Ok && wrong.State.Current == 1 && wm.FaceUpCount == 2, "END TURN keeps the face-up cards");
+
+            var noMatch = Table(3);
+            var nmm = noMatch.State.Players[0];
+            nmm.FaceUp[0] = C(Rank.Three); nmm.FaceUp[1] = C(Rank.King);
+            noMatch.PlayCards(0, PlaySource.Hand, Ids(Give(noMatch, 0, Rank.Nine)));
+            Check(noMatch.State.Phase == GamePhase.Playing && noMatch.State.Current == 1,
+                "no matching face-up card (a lone 3 wouldn't make four): play passes as normal");
+
+            // Hand, then face-up, then face-down: one long run.
+            var chain = Table(3);
+            Pile(chain, Rank.Four);
+            var cm = chain.State.Players[0];
+            var cUp = C(Rank.Six);
+            cm.FaceUp[0] = cUp;
+            cm.FaceDown[0] = C(Rank.Ace); cm.FaceDown[1] = C(Rank.King);
+            chain.PlayCards(0, PlaySource.Hand, Ids(Give(chain, 0, Rank.Six)));
+            chain.PlayCards(0, PlaySource.FaceUp, new List<int> { cUp.Id });
+            Check(chain.State.Phase == GamePhase.FaceDownRun && cm.FaceUpCount == 0, "with the face-up row empty, the run carries on face down");
+            chain.PlayFaceDown(0, 0); // an Ace: joins the 6s as a copy
+            Check(chain.State.Phase == GamePhase.FaceDownRun && chain.TopRunLength() == 3 && chain.State.PendingCount == 3,
+                "a face-down Ace joins the run, counting as a 6");
+            chain.EndFaceDownRun(0);
+            Check(chain.State.Current == 1 && chain.State.EffectiveTopRank == Rank.Six, "the next player must beat a 6");
+
             // A face-down 7: call higher / lower first, then turn over more 7s.
             var seven = Table(3);
             var s7 = seven.State.Players[0];
