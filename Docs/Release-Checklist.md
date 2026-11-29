@@ -11,6 +11,8 @@ check the current prices on each site.
       12 friends with Android phones. (Organisation accounts skip this but need a D-U-N-S number.)
 - [ ] **(blocker for iPhone)** Apple Developer Program – **$99 a year**. iPhone builds need a Mac with Xcode
       (a borrowed Mac or a cloud Mac service works)
+      On the Mac, after opening the project: **Assets → Mobile Dependency Resolver → iOS Resolver → Install Cocoapods**
+      (LevelPlay's iPhone libraries; Android's are already set up)
 - [ ] Optional: a domain such as shedhead.com (a few pounds a year) for a homepage and the privacy policy
 
 ## 2. Unity setup (on your PC)
