@@ -1051,6 +1051,23 @@ namespace Palace
             ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_customise_frames_end.png"));
             yield return new WaitForSecondsRealtime(0.3f);
 
+            // The card backs, banners and pictures drawn in code (at the end of their lists).
+            foreach (var (cat, label) in new[] { (CosmeticCategory.CardBack, "backs"), (CosmeticCategory.Banner, "banners") })
+                foreach (float at in new[] { 0f, 0.12f, 0.24f, 0.36f })
+                {
+                    customise.TestShow(cat, at);
+                    yield return new WaitForSecondsRealtime(1.2f);
+                    ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_new_" + label + "_" + Mathf.RoundToInt(at * 100f) + ".png"));
+                    yield return new WaitForSecondsRealtime(0.3f);
+                }
+            foreach (float at in new[] { 0f, 0.35f })
+            {
+                customise.TestShowPictures(at);
+                yield return new WaitForSecondsRealtime(0.8f);
+                ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_new_pictures_" + Mathf.RoundToInt(at * 100f) + ".png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
+
             // The prize wheel: before, during and after a spin.
             Show(mainPanel);
             var wheelPanel = PrizeWheelPanel.Open(root);

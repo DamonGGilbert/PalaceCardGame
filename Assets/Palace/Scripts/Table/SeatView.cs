@@ -231,6 +231,14 @@ namespace Palace
         /// <summary>Your name banner from the Customise screen.</summary>
         private Image frameImage;
 
+        /// <summary>This player's card back on their face-down table cards, so everyone sees it (null = the viewer's own).</summary>
+        public void ApplyBack(BackSkin skin)
+        {
+            EnsureBuilt();
+            if (faceDownCards == null) return;
+            foreach (var card in faceDownCards) if (card != null) card.SetBackSkin(skin);
+        }
+
         /// <summary>The avatar frame round this player's picture (null or "No frame" hides it). Animated ones move.</summary>
         public void ApplyFrame(FrameSkin skin)
         {
@@ -259,8 +267,9 @@ namespace Palace
         {
             EnsureBuilt();
             banner = skin;
-            if (skin == null || skin.plate == null) return;
-            plate.sprite = skin.plate;
+            if (skin == null || skin.Plate == null) return;
+            plate.sprite = skin.Plate;
+            CosmeticAnimator.Apply(plate, skin); // animated banners shimmer, twinkle or pulse
             plate.type = Image.Type.Sliced;
             nameText.color = skin.text;
             if (skin.textOutline > 0f)

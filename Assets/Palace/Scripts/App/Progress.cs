@@ -171,7 +171,11 @@ namespace Palace
             {
                 int coins = LevelUpCoins(l);
                 Cosmetics.AddCoins(coins);
-                Earned(Loc.F("Level {0}!", l), Loc.F("+{0} coins", coins));
+                string reward = Loc.F("+{0} coins", coins);
+                // Profile pictures that unlock at this level (Customise > Picture).
+                for (int i = 0; i < AvatarArt.Count; i++)
+                    if (AvatarArt.Pictures[i].level == l) reward += "  " + Loc.F("New picture: {0}!", Loc.T(AvatarArt.Pictures[i].name));
+                Earned(Loc.F("Level {0}!", l), reward);
             }
             Set(Stat.Level, after);
         }

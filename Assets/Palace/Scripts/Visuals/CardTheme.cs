@@ -73,7 +73,7 @@ namespace Palace
         {
             get
             {
-                if (backSkin != null && backSkin.back != null) return backSkin.back;
+                if (backSkin != null && backSkin.Back != null) return backSkin.Back;
                 if (backVariants == null || backVariants.Length == 0) return back;
                 Sprite s = backVariants[Mathf.Clamp(GameSettings.CardBack, 0, backVariants.Length - 1)];
                 return s != null ? s : back;

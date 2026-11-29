@@ -1,0 +1,582 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Palace
+{
+    /// <summary>The repeating pictures card backs and banners can be painted with.</summary>
+    public enum Motif
+    {
+        Plain, Stripes, Pinstripes, Racing, Checks, Dots, Hearts, Stars, Flowers, Paws, Chevrons, Waves, Argyle,
+        Tartan, Honeycomb, Camo, Starfield, Glitter, Leopard, Tiger, Clouds, Sprinkles, Bolts, Flames, Rainbow,
+        Bubbles, Butterflies
+    }
+
+    /// <summary>How an animated design moves (the animated ones are the expensive ones).</summary>
+    public enum ArtMotion { None, Shimmer, Rainbow, Twinkle, Pulse, Flicker, Drift }
+
+    /// <summary>A picture that loops through frames (see CosmeticAnimator).</summary>
+    public interface IAnimatedArt
+    {
+        int FrameCount { get; }
+        float FramesPerSecond { get; }
+        Sprite Frame(int index);
+    }
+
+    /// <summary>A design: the motif, its three colours, the size of one repeat (pixels) and how it moves.</summary>
+    public struct ArtStyle
+    {
+        public Motif motif;
+        public Color a, b, c;
+        public float cell;
+        public ArtMotion motion;
+    }
+
+    /// <summary>A card back painted in code, drawn the first time it's needed. Animated ones loop through frames.</summary>
+    public sealed class CodeBack : BackSkin, IAnimatedArt
+    {
+        public ArtStyle style;
+        private Sprite[] frames;
+
+        public override Sprite Back => Frame(0);
+        public int FrameCount => CodeCosmetics.FrameCount(style.motion);
+        public float FramesPerSecond => CodeCosmetics.Fps(style.motion);
+
+        public Sprite Frame(int index)
+        {
+            if (frames == null) frames = new Sprite[FrameCount];
+            index = Mathf.Clamp(index, 0, frames.Length - 1);
+            return frames[index] != null ? frames[index] : frames[index] = CodeCosmetics.DrawBack(style, index / (float)frames.Length, id);
+        }
+    }
+
+    /// <summary>A name banner painted in code, drawn the first time it's needed. Animated ones loop through frames.</summary>
+    public sealed class CodeBanner : BannerSkin, IAnimatedArt
+    {
+        public ArtStyle style;
+        private Sprite[] frames;
+
+        public override Sprite Plate => Frame(0);
+        public int FrameCount => CodeCosmetics.FrameCount(style.motion);
+        public float FramesPerSecond => CodeCosmetics.Fps(style.motion);
+
+        public Sprite Frame(int index)
+        {
+            if (frames == null) frames = new Sprite[FrameCount];
+            index = Mathf.Clamp(index, 0, frames.Length - 1);
+            return frames[index] != null ? frames[index] : frames[index] = CodeCosmetics.DrawBanner(style, index / (float)frames.Length, id);
+        }
+    }
+
+    /// <summary>
+    /// Card backs and banners drawn entirely in code (no image files): cute, girly, cool and classic designs at
+    /// low prices, and a few animated ones that cost a lot. Everyone at the table sees them, online too, and the
+    /// prize wheel can give them. Prices are before Cosmetics.PriceMultiplier (x10). Keep ids the same once released.
+    /// </summary>
+    public static class CodeCosmetics
+    {
+        private static List<BackSkin> backs;
+        private static List<BannerSkin> banners;
+
+        public static List<BackSkin> Backs => backs ?? (backs = BuildBacks());
+        public static List<BannerSkin> Banners => banners ?? (banners = BuildBanners());
+
+        private static Color C(int hex) => new Color(((hex >> 16) & 255) / 255f, ((hex >> 8) & 255) / 255f, (hex & 255) / 255f);
+
+        private static ArtStyle S(Motif m, int a, int b, int c, float cell, ArtMotion motion = ArtMotion.None) =>
+            new ArtStyle { motif = m, a = C(a), b = C(b), c = C(c), cell = cell, motion = motion };
+
+        // ------------------------------------------------------------------ the designs
+
+        private static List<BackSkin> BuildBacks()
+        {
+            CodeBack B(string id, string name, int price, ArtStyle s) =>
+                new CodeBack { id = id, displayName = name, price = price, style = s, premium = s.motion != ArtMotion.None };
+            return new List<BackSkin>
+            {
+                // Classic and cool (150-300 coins)
+                B("cb_navy_stripes", "Navy Stripes", 15, S(Motif.Stripes, 0x1E2F5C, 0x2F4C8F, 0xFFFFFF, 26)),
+                B("cb_red_checks", "Red Checks", 15, S(Motif.Checks, 0xB32630, 0xE8E2D4, 0xFFFFFF, 22)),
+                B("cb_chevron", "Chevron", 15, S(Motif.Chevrons, 0x2A6F6B, 0xE9DFC8, 0xFFFFFF, 30)),
+                B("cb_argyle", "Argyle", 20, S(Motif.Argyle, 0x245A3A, 0x3E8A5A, 0xE9DFC8, 36)),
+                B("cb_waves", "Ocean Waves", 20, S(Motif.Waves, 0x1569A8, 0x5EC4E8, 0xFFFFFF, 28)),
+                B("cb_camo", "Camo", 20, S(Motif.Camo, 0x5B6B3A, 0x3B4526, 0x8C8A5A, 30)),
+                B("cb_bubbles", "Bubbles", 20, S(Motif.Bubbles, 0x1B4F8C, 0x2F86C9, 0xCFF3FF, 34)),
+                B("cb_tartan", "Tartan", 25, S(Motif.Tartan, 0xA3202B, 0x1F3B2B, 0xF2D46A, 40)),
+                B("cb_honeycomb", "Honeycomb", 25, S(Motif.Honeycomb, 0x2A2118, 0x3A2E20, 0xE8B33A, 24)),
+                B("cb_thunder", "Thunder", 25, S(Motif.Bolts, 0x262A4A, 0xFFD23A, 0xFFFFFF, 44)),
+                B("cb_starry", "Starry Night", 30, S(Motif.Starfield, 0x0B1030, 0x2B1D5C, 0xFFF4C8, 22)),
+                B("cb_tiger", "Tiger", 30, S(Motif.Tiger, 0xE8892A, 0xF6C26B, 0x1A1410, 40)),
+                B("cb_flames", "Hot Flames", 30, S(Motif.Flames, 0x2A0E08, 0xFF6A1A, 0xFFD24A, 46)),
+                // Cute and girly (150-300 coins)
+                B("cb_pink_hearts", "Pink Hearts", 15, S(Motif.Hearts, 0xF7C6D9, 0xE8467A, 0xFFFFFF, 36)),
+                B("cb_pastel_dots", "Pastel Dots", 15, S(Motif.Dots, 0xFFF1E6, 0xF4A8C4, 0xFFFFFF, 30)),
+                B("cb_mint_dots", "Mint Dots", 15, S(Motif.Dots, 0xD8F5EA, 0x3FBF96, 0xFFFFFF, 30)),
+                B("cb_lilac_stars", "Lilac Stars", 15, S(Motif.Stars, 0xD9C8F2, 0x8E5CD9, 0xFFFFFF, 38)),
+                B("cb_clouds", "Cloudy Sky", 15, S(Motif.Clouds, 0x7EC8F2, 0xBDE6FF, 0xFFFFFF, 60)),
+                B("cb_flowers", "Flower Garden", 20, S(Motif.Flowers, 0xBFE6B8, 0xF28AB2, 0xFFD54A, 40)),
+                B("cb_paws", "Paw Prints", 20, S(Motif.Paws, 0xF6E3C8, 0x8A5A3A, 0xFFFFFF, 44)),
+                B("cb_sprinkles", "Sprinkles", 20, S(Motif.Sprinkles, 0xFBD3E3, 0xFFFFFF, 0xFFFFFF, 34)),
+                B("cb_rainbow", "Rainbow", 25, S(Motif.Rainbow, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 40)),
+                B("cb_butterflies", "Butterflies", 25, S(Motif.Butterflies, 0xE6F4FF, 0xA77BEB, 0x3A2A5A, 44)),
+                B("cb_pink_leopard", "Pink Leopard", 30, S(Motif.Leopard, 0xF9C8DA, 0xF29BBE, 0x6A2448, 34)),
+                B("cb_rose_glitter", "Rose Glitter", 30, S(Motif.Glitter, 0xE89AB4, 0xB85A80, 0xFFFFFF, 18)),
+                // Animated (4,500-6,000 coins)
+                B("cb_anim_gold", "Golden Shimmer", 450, S(Motif.Honeycomb, 0x3A2A10, 0x4A3614, 0xF2C24D, 24, ArtMotion.Shimmer)),
+                B("cb_anim_hearts", "Floating Hearts", 450, S(Motif.Hearts, 0xF9D2E2, 0xE8467A, 0xFFFFFF, 36, ArtMotion.Drift)),
+                B("cb_anim_rainbow", "Rainbow Flow", 500, S(Motif.Rainbow, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 40, ArtMotion.Rainbow)),
+                B("cb_anim_glitter", "Disco Glitter", 500, S(Motif.Glitter, 0x7A3FD1, 0x2B1D6A, 0xFFFFFF, 18, ArtMotion.Twinkle)),
+                B("cb_anim_galaxy", "Twinkling Galaxy", 550, S(Motif.Starfield, 0x0A0E2A, 0x3A1D6A, 0xFFF4C8, 22, ArtMotion.Twinkle)),
+                B("cb_anim_flames", "Blazing", 600, S(Motif.Flames, 0x1E0A06, 0xFF5A14, 0xFFD24A, 46, ArtMotion.Flicker))
+            };
+        }
+
+        private static List<BannerSkin> BuildBanners()
+        {
+            CodeBanner N(string id, string name, int price, ArtStyle s) =>
+                new CodeBanner { id = id, displayName = name, price = price, style = s, text = Color.white, textOutline = 0.28f, premium = s.motion != ArtMotion.None };
+            return new List<BannerSkin>
+            {
+                // Classic and cool (150-300 coins)
+                N("cbn_sunset", "Sunset", 15, S(Motif.Plain, 0xFF8A3A, 0xC2306A, 0xFFFFFF, 30)),
+                N("cbn_ocean", "Ocean", 15, S(Motif.Plain, 0x2FC4D6, 0x1F4FA8, 0xFFFFFF, 30)),
+                N("cbn_forest", "Forest", 15, S(Motif.Plain, 0x5FB04A, 0x1B5A34, 0xFFFFFF, 30)),
+                N("cbn_pinstripe", "Pinstripe", 15, S(Motif.Pinstripes, 0x1C2A4A, 0x1C2A4A, 0x8FA6D9, 16)),
+                N("cbn_chevron", "Chevron", 15, S(Motif.Chevrons, 0x2A6F6B, 0x3E9A93, 0xFFFFFF, 26)),
+                N("cbn_racing", "Racing Stripes", 20, S(Motif.Racing, 0xC2202A, 0xFFFFFF, 0x1A1A1A, 30)),
+                N("cbn_waves", "Waves", 20, S(Motif.Waves, 0x1569A8, 0x4FB6E0, 0xFFFFFF, 26)),
+                N("cbn_camo", "Camo", 20, S(Motif.Camo, 0x5B6B3A, 0x3B4526, 0x8C8A5A, 26)),
+                N("cbn_checkered", "Checkered Flag", 25, S(Motif.Checks, 0x1A1A1A, 0xF2F2F2, 0xFFFFFF, 16)),
+                N("cbn_tartan", "Tartan", 25, S(Motif.Tartan, 0xA3202B, 0x1F3B2B, 0xF2D46A, 34)),
+                N("cbn_carbon", "Carbon", 25, S(Motif.Honeycomb, 0x1A1C20, 0x23262C, 0x3A3F48, 16)),
+                N("cbn_thunder", "Thunder", 25, S(Motif.Bolts, 0x262A4A, 0xFFD23A, 0xFFFFFF, 48)),
+                N("cbn_starry", "Starry Night", 30, S(Motif.Starfield, 0x0B1030, 0x2B1D5C, 0xFFF4C8, 20)),
+                N("cbn_tiger", "Tiger", 30, S(Motif.Tiger, 0xE8892A, 0xF6C26B, 0x1A1410, 34)),
+                N("cbn_flames", "Hot Flames", 30, S(Motif.Flames, 0x2A0E08, 0xFF6A1A, 0xFFD24A, 48)),
+                // Cute and girly (150-300 coins)
+                N("cbn_pink_hearts", "Pink Hearts", 15, S(Motif.Hearts, 0xF29BBE, 0xFFFFFF, 0xFFFFFF, 48)),
+                N("cbn_polka", "Polka Dots", 15, S(Motif.Dots, 0xE8467A, 0xFFFFFF, 0xFFFFFF, 40)),
+                N("cbn_mint", "Mint Dots", 15, S(Motif.Dots, 0x3FBF96, 0xD8F5EA, 0xFFFFFF, 40)),
+                N("cbn_lilac_stars", "Lilac Stars", 15, S(Motif.Stars, 0x9A6AD9, 0xE9DDFB, 0xFFFFFF, 48)),
+                N("cbn_bubblegum", "Bubblegum", 15, S(Motif.Stripes, 0xF7A8C8, 0x9AD6F2, 0xFFFFFF, 22)),
+                N("cbn_clouds", "Cotton Clouds", 15, S(Motif.Clouds, 0x7EC8F2, 0xBDE6FF, 0xFFFFFF, 48)),
+                N("cbn_paws", "Paw Prints", 20, S(Motif.Paws, 0xC98A5A, 0xFFF1E0, 0xFFFFFF, 48)),
+                N("cbn_sprinkles", "Sprinkles", 20, S(Motif.Sprinkles, 0xF3A6C6, 0xFFFFFF, 0xFFFFFF, 28)),
+                N("cbn_flowers", "Lavender Flowers", 20, S(Motif.Flowers, 0xB89BE0, 0xFFFFFF, 0xFFD54A, 48)),
+                N("cbn_rainbow", "Pastel Rainbow", 25, S(Motif.Rainbow, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 34)),
+                N("cbn_butterflies", "Butterflies", 25, S(Motif.Butterflies, 0x8FD0F2, 0xFFFFFF, 0x2A3A5A, 48)),
+                N("cbn_pink_leopard", "Pink Leopard", 30, S(Motif.Leopard, 0xF9C8DA, 0xF29BBE, 0x6A2448, 40)),
+                N("cbn_rose_glitter", "Rose Glitter", 30, S(Motif.Glitter, 0xE89AB4, 0xB85A80, 0xFFFFFF, 14)),
+                // Animated (4,500-6,000 coins)
+                N("cbn_anim_gold", "Golden Shimmer", 450, S(Motif.Plain, 0xF7D36A, 0xB07D18, 0xFFFFFF, 30, ArtMotion.Shimmer)),
+                N("cbn_anim_hearts", "Floating Hearts", 450, S(Motif.Hearts, 0xF29BBE, 0xFFFFFF, 0xFFFFFF, 48, ArtMotion.Drift)),
+                N("cbn_anim_rainbow", "Rainbow Flow", 500, S(Motif.Rainbow, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 34, ArtMotion.Rainbow)),
+                N("cbn_anim_glitter", "Disco Glitter", 500, S(Motif.Glitter, 0x7A3FD1, 0x2B1D6A, 0xFFFFFF, 14, ArtMotion.Twinkle)),
+                N("cbn_anim_neon", "Neon Pulse", 550, S(Motif.Racing, 0x120A24, 0xFF4FD8, 0x4FE3FF, 30, ArtMotion.Pulse)),
+                N("cbn_anim_galaxy", "Twinkling Galaxy", 550, S(Motif.Starfield, 0x0A0E2A, 0x3A1D6A, 0xFFF4C8, 20, ArtMotion.Twinkle)),
+                N("cbn_anim_flames", "Blazing", 600, S(Motif.Flames, 0x1E0A06, 0xFF5A14, 0xFFD24A, 48, ArtMotion.Flicker))
+            };
+        }
+
+        // ------------------------------------------------------------------ animation timing
+
+        public static int FrameCount(ArtMotion m)
+        {
+            switch (m)
+            {
+                case ArtMotion.None: return 1;
+                case ArtMotion.Twinkle: case ArtMotion.Flicker: return 8;
+                case ArtMotion.Pulse: return 10;
+                default: return 12;
+            }
+        }
+
+        public static float Fps(ArtMotion m)
+        {
+            switch (m)
+            {
+                case ArtMotion.Rainbow: case ArtMotion.Twinkle: return 6f;
+                case ArtMotion.Flicker: return 12f;
+                case ArtMotion.Shimmer: return 10f;
+                default: return 8f;
+            }
+        }
+
+        // ------------------------------------------------------------------ drawing
+
+        private const int BackW = 196, BackH = 274, BannerW = 384, BannerH = 96;
+        private static readonly Color Cream = new Color(0.95f, 0.91f, 0.82f);
+        private static readonly Color GoldLine = new Color(0.84f, 0.67f, 0.30f);
+
+        /// <summary>A card back: a cream border with rounded corners, a thin gold frame and the design inside.</summary>
+        public static Sprite DrawBack(ArtStyle s, float t, string name)
+        {
+            var px = new Color32[BackW * BackH];
+            float hw = BackW * 0.5f, hh = BackH * 0.5f;
+            for (int y = 0; y < BackH; y++)
+                for (int x = 0; x < BackW; x++)
+                {
+                    var p = new Vector2(x + 0.5f - hw, y + 0.5f - hh);
+                    float outer = Box(p, new Vector2(hw - 1f, hh - 1f), 17f);
+                    if (outer > 1f) { px[y * BackW + x] = new Color32(0, 0, 0, 0); continue; }
+                    float v = (y + 0.5f) / BackH, u = (x + 0.5f) / BackW;
+                    Color col = Cream * (0.96f + 0.06f * v);
+                    float inner = Box(p, new Vector2(hw - 8f, hh - 8f), 10f);
+                    if (inner < 1f) col = Color.Lerp(col, Design(s, p, u, v, t), Cover(inner));
+                    float frame = Mathf.Abs(Box(p, new Vector2(hw - 14f, hh - 14f), 6f)) - 0.8f;
+                    col = Color.Lerp(col, GoldLine, Cover(frame) * 0.85f);
+                    col = Color.Lerp(col, new Color(0.62f, 0.55f, 0.44f), Cover(Mathf.Abs(outer + 0.6f) - 0.6f) * 0.8f); // the card edge
+                    col.a = Mathf.Clamp01(0.5f - outer);
+                    px[y * BackW + x] = col;
+                }
+            return Make(px, BackW, BackH, 100f, Vector4.zero, name);
+        }
+
+        /// <summary>A name banner: rounded, a gold rim, the design inside with a little light on top.</summary>
+        public static Sprite DrawBanner(ArtStyle s, float t, string name)
+        {
+            var px = new Color32[BannerW * BannerH];
+            float hw = BannerW * 0.5f, hh = BannerH * 0.5f;
+            for (int y = 0; y < BannerH; y++)
+                for (int x = 0; x < BannerW; x++)
+                {
+                    var p = new Vector2(x + 0.5f - hw, y + 0.5f - hh);
+                    float outer = Box(p, new Vector2(hw - 1f, hh - 1f), 24f);
+                    if (outer > 1f) { px[y * BannerW + x] = new Color32(0, 0, 0, 0); continue; }
+                    float v = (y + 0.5f) / BannerH, u = (x + 0.5f) / BannerW;
+                    Color col = Color.Lerp(new Color(0.62f, 0.44f, 0.16f), new Color(0.98f, 0.84f, 0.45f), v); // the gold rim
+                    float inner = Box(p, new Vector2(hw - 6f, hh - 6f), 19f);
+                    if (inner < 1f)
+                    {
+                        Color d = Design(s, p, u, v, t);
+                        d = Color.Lerp(d, Color.white, Mathf.Clamp01((v - 0.62f) * 0.45f));  // light along the top
+                        d *= 0.82f + 0.18f * Mathf.Clamp01(v * 2.2f);                          // shade along the bottom
+                        d.a = 1f;
+                        col = Color.Lerp(col, d, Cover(inner));
+                    }
+                    col = Color.Lerp(col, new Color(0.35f, 0.24f, 0.08f), Cover(Mathf.Abs(outer + 0.6f) - 0.6f) * 0.7f);
+                    col.a = Mathf.Clamp01(0.5f - outer);
+                    px[y * BannerW + x] = col;
+                }
+            return Make(px, BannerW, BannerH, 150f, new Vector4(32f, 32f, 32f, 32f), name);
+        }
+
+        private static Sprite Make(Color32[] px, int w, int h, float ppu, Vector4 border, string name)
+        {
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { name = name, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), ppu, 0, SpriteMeshType.FullRect, border);
+        }
+
+        /// <summary>The design at a point (p in pixels from the centre; u, v 0-1 across the picture; t 0-1 through the loop).</summary>
+        private static Color Design(ArtStyle s, Vector2 p, float u, float v, float t)
+        {
+            float cell = Mathf.Max(4f, s.cell);
+            Vector2 q = p / cell;
+            if (s.motion == ArtMotion.Drift) q.y -= t * 2f;                 // floats upwards (2 rows = one seamless loop)
+            if (s.motion == ArtMotion.Flicker) q.y -= t;                    // flames rise
+            float tw = s.motion == ArtMotion.Twinkle ? t : 0f;
+            Color col = Paint(s, q, cell, u, v, tw);
+
+            switch (s.motion)
+            {
+                case ArtMotion.Shimmer:
+                {
+                    float phase = t * 1.6f - 0.3f;
+                    float d = ((u + v) * 0.5f - phase) / 0.07f;
+                    col = Color.Lerp(col, Color.white, Mathf.Exp(-d * d) * 0.6f);
+                    break;
+                }
+                case ArtMotion.Rainbow:
+                {
+                    Color.RGBToHSV(col, out float h, out float sat, out float val);
+                    col = Color.HSVToRGB(Mathf.Repeat(h + t, 1f), sat, val);
+                    break;
+                }
+                case ArtMotion.Pulse:
+                    col *= 0.8f + 0.35f * (0.5f + 0.5f * Mathf.Sin(t * Mathf.PI * 2f));
+                    break;
+            }
+            col.a = 1f;
+            return col;
+        }
+
+        private static Color Paint(ArtStyle s, Vector2 q, float cell, float u, float v, float tw)
+        {
+            Color a = s.a, b = s.b, c = s.c;
+            switch (s.motif)
+            {
+                case Motif.Plain:
+                    return Color.Lerp(b, a, v);
+
+                case Motif.Stripes:
+                {
+                    float f = Frac((q.x + q.y) * 0.7071f);
+                    return Color.Lerp(a, b, Cover((Mathf.Abs(f - 0.5f) - 0.25f) * cell));
+                }
+                case Motif.Pinstripes:
+                {
+                    Color bg = Color.Lerp(a * 0.8f, a * 1.15f, v);
+                    float line = (0.5f - Mathf.Abs(Frac(q.x) - 0.5f)) * cell - 0.9f;
+                    return Color.Lerp(bg, c, Cover(line) * 0.8f);
+                }
+                case Motif.Racing:
+                {
+                    float band = (Mathf.Abs(v - 0.5f) - 0.13f) * 96f;
+                    Color col = Color.Lerp(a, b, Cover(band));
+                    float edge = Mathf.Abs(Mathf.Abs(v - 0.5f) - 0.17f) * 96f - 1.2f;
+                    return Color.Lerp(col, c, Cover(edge));
+                }
+                case Motif.Checks:
+                {
+                    int ix = Mathf.FloorToInt(q.x), iy = Mathf.FloorToInt(q.y);
+                    Color col = ((ix + iy) & 1) == 0 ? a : b;
+                    float edge = Mathf.Min(0.5f - Mathf.Abs(Frac(q.x) - 0.5f), 0.5f - Mathf.Abs(Frac(q.y) - 0.5f)) * cell;
+                    return Color.Lerp((a + b) * 0.5f, col, Mathf.Clamp01(edge * 2f));
+                }
+                case Motif.Dots:
+                {
+                    Vector2 l = Local(q, true);
+                    return Color.Lerp(a, b, Cover((l.magnitude - 0.27f) * cell));
+                }
+                case Motif.Hearts:
+                {
+                    Vector2 l = Local(q, true);
+                    float d = EmojiArt.Heart(new Vector2(l.x, l.y + 0.2f) / 0.36f) * 0.36f;
+                    return Color.Lerp(a, b, Cover(d * cell));
+                }
+                case Motif.Stars:
+                {
+                    Vector2 l = Local(q, true);
+                    float d = EmojiArt.Polygon(l / 0.32f, EmojiArt.Star) * 0.32f;
+                    return Color.Lerp(a, b, Cover(d * cell));
+                }
+                case Motif.Flowers:
+                {
+                    Vector2 l = Local(q, true);
+                    float petals = float.MaxValue;
+                    for (int i = 0; i < 5; i++)
+                    {
+                        float ang = i * Mathf.PI * 0.4f + Mathf.PI * 0.5f;
+                        petals = Mathf.Min(petals, (l - new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * 0.16f).magnitude - 0.12f);
+                    }
+                    Color col = Color.Lerp(a, b, Cover(petals * cell));
+                    return Color.Lerp(col, c, Cover((l.magnitude - 0.08f) * cell));
+                }
+                case Motif.Paws:
+                {
+                    Vector2 l = EmojiArt.Rotate(Local(q, true), (Mathf.FloorToInt(q.y) & 1) == 0 ? -18f : 18f);
+                    float d = (l - new Vector2(0f, -0.1f)).magnitude - 0.15f;
+                    d = Mathf.Min(d, (l - new Vector2(-0.18f, 0.08f)).magnitude - 0.065f);
+                    d = Mathf.Min(d, (l - new Vector2(-0.065f, 0.19f)).magnitude - 0.07f);
+                    d = Mathf.Min(d, (l - new Vector2(0.065f, 0.19f)).magnitude - 0.07f);
+                    d = Mathf.Min(d, (l - new Vector2(0.18f, 0.08f)).magnitude - 0.065f);
+                    return Color.Lerp(a, b, Cover(d * cell));
+                }
+                case Motif.Chevrons:
+                {
+                    float f = Frac(q.y + Mathf.Abs(Frac(q.x) - 0.5f));
+                    return Color.Lerp(a, b, Cover((Mathf.Abs(f - 0.5f) - 0.25f) * cell * 0.9f));
+                }
+                case Motif.Waves:
+                {
+                    float f = Frac(q.y + 0.16f * Mathf.Sin(q.x * Mathf.PI * 2f));
+                    Color col = Color.Lerp(a, b, Cover((Mathf.Abs(f - 0.5f) - 0.22f) * cell));
+                    return Color.Lerp(col, c, Cover((Mathf.Abs(f - 0.28f) - 0.025f) * cell) * 0.7f);
+                }
+                case Motif.Argyle:
+                {
+                    Vector2 r = EmojiArt.Rotate(q, 45f) * 1.4142f;
+                    int ix = Mathf.FloorToInt(r.x), iy = Mathf.FloorToInt(r.y);
+                    Color col = ((ix + iy) & 1) == 0 ? a : b;
+                    float line = Mathf.Min(0.5f - Mathf.Abs(Frac(r.x) - 0.5f), 0.5f - Mathf.Abs(Frac(r.y) - 0.5f)) * cell * 0.7f;
+                    bool dash = Frac((r.x + r.y) * 2f) < 0.6f;
+                    return Color.Lerp(col, c, dash ? Cover(line - 0.8f) * 0.8f : 0f);
+                }
+                case Motif.Tartan:
+                {
+                    float fx = Frac(q.x), fy = Frac(q.y);
+                    Color col = a;
+                    if (fx < 0.34f) col = Color.Lerp(col, b, 0.55f);
+                    if (fy < 0.34f) col = Color.Lerp(col, b, 0.55f);
+                    if (Mathf.Abs(fx - 0.67f) * cell < 1.2f || Mathf.Abs(fy - 0.67f) * cell < 1.2f) col = Color.Lerp(col, c, 0.75f);
+                    return col;
+                }
+                case Motif.Honeycomb:
+                {
+                    var r = new Vector2(1f, 1.732f);
+                    Vector2 h = r * 0.5f;
+                    Vector2 g1 = Mod(q, r) - h, g2 = Mod(q - h, r) - h;
+                    Vector2 g = g1.sqrMagnitude < g2.sqrMagnitude ? g1 : g2;
+                    float hex = Mathf.Max(Mathf.Abs(g.x) * 0.5f + Mathf.Abs(g.y) * 0.866f, Mathf.Abs(g.x));
+                    Color fill = Color.Lerp(a, b, Hash(Mathf.FloorToInt(q.x * 2f), Mathf.FloorToInt(q.y)) * 0.6f);
+                    return Color.Lerp(fill, c, Cover((0.5f - hex) * cell - 1.3f));
+                }
+                case Motif.Camo:
+                {
+                    float n1 = Fbm(q * 0.7f), n2 = Fbm(q * 0.7f + new Vector2(17.3f, 4.1f));
+                    Color col = Color.Lerp(a, b, Smooth(0.52f, 0.56f, n1));
+                    return Color.Lerp(col, c, Smooth(0.58f, 0.62f, n2));
+                }
+                case Motif.Starfield:
+                {
+                    Color col = Color.Lerp(b, a, v);
+                    col = Color.Lerp(col, c, Mathf.Clamp01(Fbm(q * 0.35f) - 0.45f) * 0.35f);   // a faint nebula
+                    return col + Sparkles(q, c, 0.38f, 0.09f, tw);
+                }
+                case Motif.Glitter:
+                {
+                    Color col = Color.Lerp(b, a, Mathf.Clamp01(v * 0.7f + Fbm(q * 0.25f) * 0.5f));
+                    return col + Sparkles(q, c, 0.5f, 0.14f, tw) * 0.9f;
+                }
+                case Motif.Leopard:
+                {
+                    Vector2 l = Local(q, true);
+                    float wob = (Hash(Mathf.FloorToInt(q.x * 3f), Mathf.FloorToInt(q.y * 3f)) - 0.5f) * 0.04f;
+                    float d = l.magnitude + wob;
+                    Color col = Color.Lerp(a, b, Cover((d - 0.2f) * cell));
+                    bool gap = Frac(Mathf.Atan2(l.y, l.x) / (Mathf.PI * 2f) * 3f + Hash(Mathf.FloorToInt(q.x), Mathf.FloorToInt(q.y))) < 0.18f;
+                    return gap ? col : Color.Lerp(col, c, Cover((Mathf.Abs(d - 0.26f) - 0.055f) * cell));
+                }
+                case Motif.Tiger:
+                {
+                    float f = Frac(q.y * 0.8f + Fbm(q * 0.45f) * 1.3f);
+                    Color bg = Color.Lerp(a, b, Mathf.Abs(u - 0.5f) * 1.2f);
+                    return Color.Lerp(bg, c, Cover((Mathf.Abs(f - 0.5f) - 0.1f - 0.06f * Fbm(q * 1.3f)) * cell));
+                }
+                case Motif.Clouds:
+                {
+                    Color col = Color.Lerp(a, b, v);
+                    Vector2 l = Local(q, true);
+                    float d = Mathf.Min((l - new Vector2(-0.14f, -0.05f)).magnitude - 0.13f, (l - new Vector2(0.02f, 0.04f)).magnitude - 0.17f);
+                    d = Mathf.Min(d, (l - new Vector2(0.17f, -0.04f)).magnitude - 0.12f);
+                    d = Mathf.Min(d, EmojiArt.Box(l - new Vector2(0.01f, -0.09f), new Vector2(0.28f, 0.06f), 0.06f));
+                    return Color.Lerp(col, c, Cover(d * cell) * 0.95f);
+                }
+                case Motif.Sprinkles:
+                {
+                    Color col = a;
+                    for (int k = 0; k < 2; k++)
+                    {
+                        Vector2 qq = q + new Vector2(k * 0.5f, k * 0.37f);
+                        int ix = Mathf.FloorToInt(qq.x), iy = Mathf.FloorToInt(qq.y);
+                        Vector2 l = new Vector2(Frac(qq.x), Frac(qq.y)) - new Vector2(0.3f + Hash(ix, iy) * 0.4f, 0.3f + Hash(iy, ix + 7) * 0.4f);
+                        l = EmojiArt.Rotate(l, Hash(ix + 3, iy) * 180f);
+                        float d = EmojiArt.Box(l, new Vector2(0.16f, 0.045f), 0.045f);
+                        col = Color.Lerp(col, SprinkleColours[(int)(Hash(ix, iy + 11) * SprinkleColours.Length) % SprinkleColours.Length], Cover(d * cell));
+                    }
+                    return col;
+                }
+                case Motif.Bolts:
+                {
+                    Vector2 l = Local(q, true) / 0.42f;
+                    float d = EmojiArt.Polygon(l, Bolt) * 0.42f;
+                    Color col = Color.Lerp(a, Color.Lerp(a, b, 0.35f), Cover((d - 0.05f) * cell));  // a soft glow round it
+                    return Color.Lerp(col, b, Cover(d * cell));
+                }
+                case Motif.Flames:
+                {
+                    Color col = Color.Lerp(a * 1.4f, a, v);
+                    Vector2 l = new Vector2(Frac(q.x) - 0.5f, Frac(q.y) - 0.5f);
+                    float d = EmojiArt.Polygon(l / 0.4f, EmojiArt.Flame) * 0.4f;
+                    col = Color.Lerp(col, b, Cover(d * cell));
+                    float inner = EmojiArt.Polygon(new Vector2(l.x, l.y + 0.12f) / 0.22f, EmojiArt.Flame) * 0.22f;
+                    return Color.Lerp(col, c, Cover(inner * cell));
+                }
+                case Motif.Rainbow:
+                {
+                    float hue = Frac((q.x + q.y) * 0.12f);
+                    return Color.HSVToRGB(hue, 0.45f, 1f);
+                }
+                case Motif.Bubbles:
+                {
+                    Color col = Color.Lerp(b, a, v);
+                    int ix = Mathf.FloorToInt(q.x), iy = Mathf.FloorToInt(q.y);
+                    Vector2 l = new Vector2(Frac(q.x), Frac(q.y)) - new Vector2(0.5f, 0.5f);
+                    float r = 0.16f + Hash(ix, iy) * 0.2f;
+                    float ring = Mathf.Abs(l.magnitude - r) - 0.025f;
+                    col = Color.Lerp(col, c, Cover(ring * cell) * 0.75f);
+                    return Color.Lerp(col, Color.white, Cover(((l - new Vector2(-r * 0.4f, r * 0.4f)).magnitude - r * 0.18f) * cell) * 0.8f);
+                }
+                default: // butterflies
+                {
+                    Vector2 l = EmojiArt.Rotate(Local(q, true), (Mathf.FloorToInt(q.y) & 1) == 0 ? 15f : -15f);
+                    Vector2 m = new Vector2(Mathf.Abs(l.x), l.y);
+                    float wings = Mathf.Min((m - new Vector2(0.13f, 0.08f)).magnitude - 0.13f, (m - new Vector2(0.1f, -0.11f)).magnitude - 0.09f);
+                    Color col = Color.Lerp(a, b, Cover(wings * cell));
+                    return Color.Lerp(col, c, Cover((EmojiArt.Segment(l, new Vector2(0f, -0.16f), new Vector2(0f, 0.16f)) - 0.025f) * cell));
+                }
+            }
+        }
+
+
+        private static readonly Color[] SprinkleColours =
+        {
+            new Color(0.96f, 0.36f, 0.55f), new Color(1f, 0.82f, 0.25f), new Color(0.35f, 0.7f, 0.98f),
+            new Color(0.45f, 0.85f, 0.5f), new Color(0.72f, 0.5f, 0.95f), new Color(1f, 1f, 1f)
+        };
+
+        private static readonly Vector2[] Bolt =
+        {
+            new Vector2(0.12f, 0.66f), new Vector2(-0.34f, -0.04f), new Vector2(-0.02f, -0.04f),
+            new Vector2(-0.14f, -0.66f), new Vector2(0.34f, 0.08f), new Vector2(0.02f, 0.08f)
+        };
+
+        // ------------------------------------------------------------------ helpers
+
+        /// <summary>Position within the current repeat, centred on (0, 0); every other row is shifted half a repeat.</summary>
+        private static Vector2 Local(Vector2 q, bool offsetRows)
+        {
+            float x = q.x + (offsetRows && (Mathf.FloorToInt(q.y) & 1) == 1 ? 0.5f : 0f);
+            return new Vector2(Frac(x) - 0.5f, Frac(q.y) - 0.5f);
+        }
+
+        /// <summary>Little sparkles scattered over the design; tw (0-1) makes them twinkle round a loop.</summary>
+        private static Color Sparkles(Vector2 q, Color c, float density, float size, float tw)
+        {
+            Vector2 g = q * 2f;
+            int ix = Mathf.FloorToInt(g.x), iy = Mathf.FloorToInt(g.y);
+            float h = Hash(ix, iy);
+            if (h > density) return Color.clear;
+            Vector2 centre = new Vector2(ix + 0.2f + Hash(iy, ix) * 0.6f, iy + 0.2f + Hash(ix + 5, iy + 9) * 0.6f);
+            Vector2 d = g - centre;
+            float bright = 0.4f + 0.6f * h / Mathf.Max(0.001f, density);
+            if (tw > 0f) bright *= Mathf.Pow(0.5f + 0.5f * Mathf.Sin((tw + h * 7f) * Mathf.PI * 2f), 2f);
+            float core = Mathf.Clamp01(1f - d.magnitude / size);
+            float cross = Mathf.Clamp01(1f - Mathf.Abs(d.x) / (size * 2.2f)) * Mathf.Clamp01(1f - Mathf.Abs(d.y) / (size * 0.25f))
+                        + Mathf.Clamp01(1f - Mathf.Abs(d.y) / (size * 2.2f)) * Mathf.Clamp01(1f - Mathf.Abs(d.x) / (size * 0.25f));
+            float a = Mathf.Clamp01(core * core * 1.5f + cross * 0.6f) * bright;
+            return new Color(c.r * a, c.g * a, c.b * a, 0f);
+        }
+
+        private static float Cover(float distancePx) => Mathf.Clamp01(0.5f - distancePx);
+        private static float Frac(float x) => x - Mathf.Floor(x);
+        private static float Smooth(float e0, float e1, float x) { float k = Mathf.Clamp01((x - e0) / (e1 - e0)); return k * k * (3f - 2f * k); }
+        private static Vector2 Mod(Vector2 p, Vector2 m) => new Vector2(p.x - m.x * Mathf.Floor(p.x / m.x), p.y - m.y * Mathf.Floor(p.y / m.y));
+
+        private static float Box(Vector2 p, Vector2 half, float radius) => EmojiArt.Box(p, half, radius);
+
+        private static float Hash(int x, int y)
+        {
+            unchecked
+            {
+                uint h = (uint)(x * 374761393 + y * 668265263);
+                h = (h ^ (h >> 13)) * 1274126177u;
+                h ^= h >> 16;
+                return (h & 0xFFFFFF) / 16777216f;
+            }
+        }
+
+        private static float Noise(Vector2 p)
+        {
+            int ix = Mathf.FloorToInt(p.x), iy = Mathf.FloorToInt(p.y);
+            float fx = p.x - ix, fy = p.y - iy;
+            fx = fx * fx * (3f - 2f * fx);
+            fy = fy * fy * (3f - 2f * fy);
+            float a = Hash(ix, iy), b = Hash(ix + 1, iy), c = Hash(ix, iy + 1), d = Hash(ix + 1, iy + 1);
+            return Mathf.Lerp(Mathf.Lerp(a, b, fx), Mathf.Lerp(c, d, fx), fy);
+        }
+
+        private static float Fbm(Vector2 p) => Noise(p) * 0.55f + Noise(p * 2.1f + new Vector2(3.1f, 7.7f)) * 0.3f + Noise(p * 4.3f + new Vector2(11.2f, 2.3f)) * 0.15f;
+    }
+}

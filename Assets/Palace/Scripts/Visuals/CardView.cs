@@ -77,6 +77,16 @@ namespace Palace
             Refresh();
         }
 
+        private BackSkin backOverride;
+
+        /// <summary>Show this card back instead of your own (a seat's face-down cards show that player's back). Null = yours.</summary>
+        public void SetBackSkin(BackSkin skin)
+        {
+            if (backOverride == skin) return;
+            backOverride = skin;
+            ApplyTheme();
+        }
+
         /// <summary>Show a card back with no known value (an opponent's hand card, the deck...).</summary>
         public void ShowBack()
         {
@@ -256,7 +266,10 @@ namespace Palace
             glow.sprite = theme.glow;
             glow.color = theme.selectedGlow;
             face.sprite = theme.Face;
-            back.sprite = theme.CurrentBack;
+            // A seat can show its own player's card back (friends see yours on your table cards); otherwise yours.
+            BackSkin skin = backOverride ?? theme.backSkin;
+            back.sprite = backOverride != null && backOverride.Back != null ? backOverride.Back : theme.CurrentBack;
+            CosmeticAnimator.Apply(back, skin);
             courtFrame.sprite = theme.outline;
             dim.sprite = theme.Face;
 

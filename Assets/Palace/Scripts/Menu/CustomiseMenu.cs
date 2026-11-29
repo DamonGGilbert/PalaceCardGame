@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Palace.Core;
 using TMPro;
 using UnityEngine;
@@ -107,6 +108,17 @@ namespace Palace
         }
 
         /// <summary>TESTING ONLY (menu screenshots): show a category scrolled to a point (1 = top, 0 = bottom).</summary>
+        /// <summary>Testing only: the Picture tab, scrolled (1 = top, 0 = bottom).</summary>
+        public void TestShowPictures(float scrollTo)
+        {
+            screen.SetActive(true);
+            shopTab = false;
+            pictureTab = true;
+            Refresh();
+            Canvas.ForceUpdateCanvases();
+            scroll.verticalNormalizedPosition = scrollTo;
+        }
+
         public void TestShow(CosmeticCategory c, float scrollTo)
         {
             screen.SetActive(true);
@@ -162,12 +174,15 @@ namespace Palace
             LayoutGrid(count);
             int chosen = GameSettings.AvatarIfUnlocked;
             int level = Progress.Level;
-            for (int i = -1; i < AvatarArt.Count; i++)
+            // In the order they unlock (pictures added later fill in between the earlier levels).
+            var order = new List<int> { -1 };
+            order.AddRange(Enumerable.Range(0, AvatarArt.Count).OrderBy(n => AvatarArt.Pictures[n].level).ThenBy(n => n));
+            foreach (int i in order)
             {
                 int index = i;
                 bool unlocked = i < 0 || AvatarArt.Unlocked(i);
                 bool using_ = chosen == i;
-                var tile = UIKit.Panel(grid, new Vector2(350f, 300f), SlotPosition(i + 1),
+                var tile = UIKit.Panel(grid, new Vector2(350f, 300f), SlotPosition(order.IndexOf(i)),
                     using_ ? new Color(1f, 0.92f, 0.7f, 1f) : new Color(0.75f, 0.72f, 0.68f, 1f));
                 Transform t = tile.transform;
 
@@ -269,8 +284,9 @@ namespace Palace
                 }
                 case BannerSkin banner:
                 {
-                    var plate = UIBuild.Image("Banner", tile, banner.plate, banner.tint, new Vector2(300f, 60f), centre);
+                    var plate = UIBuild.Image("Banner", tile, banner.Plate, banner.tint, new Vector2(300f, 60f), centre);
                     plate.type = Image.Type.Sliced;
+                    CosmeticAnimator.Apply(plate, banner); // animated banners move here too
                     var name = UIBuild.Text("Name", plate.transform, GameSettings.PlayerName, 28f, banner.text, new Vector2(280f, 56f), Vector2.zero,
                         TextAlignmentOptions.Center, UIKit.Font, true, false);
                     if (banner.textOutline > 0f)
@@ -322,6 +338,14 @@ namespace Palace
                 case CelebrationSkin win:
                     CelebrationPreview(tile, win.style, area, centre);
                     break;
+                case BackSkin backSkin when backSkin.preview == null:
+                {
+                    // Card backs drawn in code: the back itself (animated ones move here too).
+                    var img = UIBuild.Image("Back", tile, backSkin.Back, Color.white, new Vector2(107f, 150f), centre);
+                    img.preserveAspect = true;
+                    CosmeticAnimator.Apply(img, backSkin);
+                    break;
+                }
                 default:
                 {
                     var img = UIBuild.Image("Preview", tile, item.preview, Color.white, area, centre);

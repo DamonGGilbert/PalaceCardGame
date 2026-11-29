@@ -53,6 +53,9 @@ namespace Palace
     [Serializable] public class BackSkin : CosmeticItem
     {
         public Sprite back;
+
+        /// <summary>The card back picture (designs made in code draw it the first time it's needed).</summary>
+        public virtual Sprite Back => back;
     }
 
     [Serializable] public class BannerSkin : CosmeticItem
@@ -61,6 +64,9 @@ namespace Palace
         public Color tint = Color.white;
         public Color text = Color.white;
         [Range(0f, 0.5f)] public float textOutline;   // dark outline so a name reads on a busy banner (flags)
+
+        /// <summary>The banner picture (designs made in code draw it the first time it's needed).</summary>
+        public virtual Sprite Plate => plate;
     }
 
     [Serializable] public class NameStyle : CosmeticItem
@@ -167,6 +173,12 @@ namespace Palace
             foreach (var (id, name, price, style) in CodeCelebrations)
                 if (!celebrations.Exists(c => c.id == id))
                     celebrations.Add(new CelebrationSkin { id = id, displayName = name, price = price, style = style });
+
+            // Card backs and banners drawn in code (cute, girly, cool and classic designs; the animated ones are dear).
+            foreach (var b in CodeCosmetics.Backs)
+                if (!backs.Exists(x => x.id == b.id)) backs.Add(b);
+            foreach (var b in CodeCosmetics.Banners)
+                if (!banners.Exists(x => x.id == b.id)) banners.Add(b);
         }
 
         public CosmeticItem Find(CosmeticCategory category, string id)

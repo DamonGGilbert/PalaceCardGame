@@ -386,7 +386,8 @@ namespace Palace.Net
             Font = Cosmetics.WornId(CosmeticCategory.Font),
             Effect = Cosmetics.WornId(CosmeticCategory.Effects),
             Celebration = Cosmetics.WornId(CosmeticCategory.Celebration),
-            Frame = Cosmetics.WornId(CosmeticCategory.Frame)
+            Frame = Cosmetics.WornId(CosmeticCategory.Frame),
+            Back = Cosmetics.WornId(CosmeticCategory.CardBack)
         };
 
         /// <summary>Host: a computer player's reaction, shown on every device.</summary>

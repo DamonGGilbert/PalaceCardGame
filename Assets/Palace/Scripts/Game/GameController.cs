@@ -346,6 +346,7 @@ namespace Palace
             public FxStyle Effect = FxStyle.Classic;
             public CelebrationStyle Celebration = CelebrationStyle.Confetti;
             public FrameSkin Frame;
+            public BackSkin Back;     // shown on their face-down table cards (null = the default back)
         }
 
         private readonly List<PlayerLook> looks = new List<PlayerLook>();
@@ -367,7 +368,7 @@ namespace Palace
                 {
                     Banner = Cosmetics.Banner, NameStyle = Cosmetics.NameStyle, Font = Cosmetics.Font, Effect = Cosmetics.EffectStyle,
                     Celebration = Cosmetics.Celebration != null ? Cosmetics.Celebration.style : CelebrationStyle.Confetti
-                    , Frame = Cosmetics.Frame
+                    , Frame = Cosmetics.Frame, Back = Cosmetics.Back
                 } : new PlayerLook();
             }
 
@@ -384,6 +385,7 @@ namespace Palace
                     Effect = fx != null ? fx.style : FxStyle.Classic,
                     Celebration = win != null ? win.style : CelebrationStyle.Confetti
                     , Frame = lib.Find(CosmeticCategory.Frame, seat.Frame) as FrameSkin
+                    , Back = lib.Find(CosmeticCategory.CardBack, seat.Back) as BackSkin
                 };
             }
 
@@ -406,7 +408,7 @@ namespace Palace
                 Banner = Pick(lib.banners), NameStyle = Pick(lib.nameStyles), Font = Pick(lib.fonts),
                 Effect = botFx != null ? botFx.style : FxStyle.Classic,
                 Celebration = botWin != null ? botWin.style : CelebrationStyle.Confetti
-                , Frame = BotFrame(rng)
+                , Frame = BotFrame(rng), Back = Pick(lib.backs)
             };
         }
 
@@ -422,7 +424,7 @@ namespace Palace
         }
 
         // Computer players each have their own profile picture: cat, ghost, flame, moon, sun, clover...
-        private static readonly int[] BotPictures = { 10, 11, 6, 8, 9, 12, 7, 13, 2 };
+        private static readonly int[] BotPictures = { 10, 11, 6, 8, 9, 12, 7, 13, 2, 17, 18, 19, 21, 27, 16, 20 };
 
         /// <summary>A player's profile picture (AvatarArt index), or -1 for their initial.</summary>
         private int PictureOf(int player)
@@ -561,6 +563,7 @@ namespace Palace
                 if (look.Banner != null) seats[k].ApplyBanner(look.Banner);
                 if (look.NameStyle != null) seats[k].ApplyNameStyle(look.NameStyle);
                 seats[k].ApplyFrame(look.Frame);
+                seats[k].ApplyBack(look.Back);
             }
             for (int k = 0; k < HouseRules.TableCards; k++)
             {
