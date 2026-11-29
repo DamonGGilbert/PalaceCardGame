@@ -136,6 +136,13 @@ namespace Palace
             Add("Sound & speed", "Dźwięk i tempo", "Sonido y velocidad");
             Add("Display", "Wygląd", "Pantalla");
             Add("Cloud save", "Zapis w chmurze", "Guardado en la nube");
+            Add("Save & ads", "Zapis i reklamy", "Guardado y anuncios");
+            Add("Personalised ads", "Spersonalizowane reklamy", "Anuncios personalizados");
+            Add("Ads in Shedhead", "Reklamy w Shedhead", "Anuncios en Shedhead");
+            Add("Yes, personalise", "Tak, personalizuj", "Sí, personalizar");
+            Add("Shedhead is free, with a few ads. Can we pick ads that suit you (personalised)? You'll see the same number of ads either way, and you can change this in Settings.",
+                "Shedhead jest darmowy i ma kilka reklam. Czy możemy dobierać reklamy do ciebie (spersonalizowane)? Reklam będzie tyle samo, a zmienisz to w Ustawieniach.",
+                "Shedhead es gratis, con algunos anuncios. ¿Podemos elegir anuncios para ti (personalizados)? Verás el mismo número de anuncios igualmente y puedes cambiarlo en Ajustes.");
             Add("Sound effects", "Efekty dźwiękowe", "Efectos de sonido");
             Add("Vibration", "Wibracje", "Vibración");
             Add("Animations", "Animacje", "Animaciones");

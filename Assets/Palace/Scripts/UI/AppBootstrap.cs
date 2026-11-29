@@ -19,6 +19,8 @@ namespace Palace
             if (keepScreenAwake) Screen.sleepTimeout = SleepTimeout.NeverSleep;
             // Connect to the store early so unfinished purchases are delivered and prices are ready.
             Shop.Initialize();
+            // Ads (Android / iPhone): LevelPlay starts once the player has answered the personalised-ads question.
+            LevelPlayAds.Begin();
             // Once per launch: merge in progress saved in the cloud (no-op without the Cloud Save package).
             if (!cloudSynced)
             {

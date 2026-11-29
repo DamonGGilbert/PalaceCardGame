@@ -152,6 +152,8 @@ namespace Palace
                              || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0 || Array.IndexOf(runArgs, "-palace-shoptest") >= 0;
             if (!automated)
             {
+                // First launch on a phone: the personalised-ads question comes first (ads don't start until it's answered).
+                if (AdConsent.NeedsAsking) StartCoroutine(AskAdConsentWhenReady());
                 Progress.CheckIn();
                 if (DailyRewards.CanClaim) StartCoroutine(DailyRewardWhenReady());
             }
@@ -224,8 +226,19 @@ namespace Palace
         private IEnumerator DailyRewardWhenReady()
         {
             while (!mainPanel.activeSelf) yield return null; // after the splash
+            while (AdConsent.NeedsAsking) yield return null;  // and after the ads question, on first launch
             yield return new WaitForSecondsRealtime(0.3f);
             OpenDailyRewards();
+        }
+
+        /// <summary>First launch: personalised ads, yes or no (changeable in Settings). Ads show either way.</summary>
+        private IEnumerator AskAdConsentWhenReady()
+        {
+            while (!mainPanel.activeSelf) yield return null; // after the splash
+            yield return new WaitForSecondsRealtime(0.3f);
+            Popup(Loc.T("Ads in Shedhead"),
+                Loc.T("Shedhead is free, with a few ads. Can we pick ads that suit you (personalised)? You'll see the same number of ads either way, and you can change this in Settings."),
+                "Yes, personalise", () => AdConsent.Set(true), "No thanks", () => AdConsent.Set(false));
         }
 
         /// <summary>The daily rewards calendar. After it closes, from day 2, offer (once) a reminder so the streak isn't lost.</summary>
@@ -672,7 +685,7 @@ namespace Palace
             for (int t = 0; t < tabs.Length; t++) tabs[t] = UIBuild.Stretch("Tab" + t, p);
             settingsTabs = tabs;
             int firstTab = Mathf.Max(0, GameLaunch.ReopenSettingsTab);
-            UIKit.Segmented(p, new[] { "Sound & speed", "Display", "Cloud save" }, firstTab, new Vector2(900f, 62f), new Vector2(0f, 330f), ShowSettingsTab);
+            UIKit.Segmented(p, new[] { "Sound & speed", "Display", "Save & ads" }, firstTab, new Vector2(900f, 62f), new Vector2(0f, 330f), ShowSettingsTab);
 
             // ---- Sound & speed
             Transform a = tabs[0];
@@ -762,6 +775,14 @@ namespace Palace
             cloudSync = UIKit.Button(c, "Sync now", new Vector2(300f, 76f), new Vector2(260f, -110f), CloudProgress.SyncNow, false, 28f);
             CloudProgress.Changed += RefreshCloud;
             RefreshCloud();
+
+            // Personalised ads (phones only): the first-launch choice, changeable here. Ads show either way.
+            if (LevelPlayAds.Supported)
+            {
+                Row(c, "Personalised ads", -215f);
+                UIKit.Segmented(c, GameSettings.OnOffNames, AdConsent.Personalised ? 1 : 0, controlSize, new Vector2(controlX, -215f),
+                    i => AdConsent.Set(i == 1));
+            }
 
             UIKit.Label(p, "Changes are saved automatically.", 22f, new Vector2(900f, 40f), new Vector2(0f, -345f), TextAlignmentOptions.Center, UIKit.Muted);
             // Credits live here rather than on the main menu: Back on the right, Credits on the left.
