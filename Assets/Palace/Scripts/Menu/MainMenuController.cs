@@ -41,6 +41,7 @@ namespace Palace
         private Button wheelButton;
         private GameObject wheelBadge;
         private SpinAround wheelSpin;
+        private GameObject dailyRewardsDot;
         private RawImage wheelFace;
         private TextMeshProUGUI wheelBadgeText, wheelWait;
 
@@ -100,6 +101,7 @@ namespace Palace
         {
             Cosmetics.Changed -= OnCosmeticsChanged;
             PrizeWheel.Changed -= RefreshWheel;
+            DailyRewards.Changed -= RefreshDaily;
             CloudProgress.Changed -= RefreshCloud;
             Progress.Changed -= RefreshBadges;
         }
@@ -143,11 +145,17 @@ namespace Palace
             Progress.Changed += RefreshBadges;
             RefreshBadges();
 
-            // The first visit each day pays the streak reward (not in automated test runs).
+            // The first visit each day moves the day streak on; the daily rewards calendar then opens with today's
+            // reward to claim (not in automated test runs).
             string[] runArgs = Environment.GetCommandLineArgs();
-            bool automated = Array.IndexOf(runArgs, "-palace-autoplay") >= 0 || Array.IndexOf(runArgs, "-palace-net") >= 0 || Array.IndexOf(runArgs, "-palace-nametest") >= 0 || Array.IndexOf(runArgs, "-palace-wallettest") >= 0;
-            int streakCoins = automated ? 0 : Progress.CheckIn();
-            if (streakCoins > 0) StartCoroutine(DailyRewardWhenReady(streakCoins));
+            bool automated = Array.IndexOf(runArgs, "-palace-autoplay") >= 0 || Array.IndexOf(runArgs, "-palace-net") >= 0 || Array.IndexOf(runArgs, "-palace-nametest") >= 0
+                             || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0;
+            if (!automated)
+            {
+                Progress.CheckIn();
+                if (DailyRewards.CanClaim) StartCoroutine(DailyRewardWhenReady());
+            }
+            DailyRewards.Changed += RefreshDaily;
             StreakReminder.Refresh(GameSettings.StreakReminders); // moves tomorrow's reminder along, so it never nags after you've played
 
             if (!GameLaunch.SplashShown) StartCoroutine(Splash());
@@ -212,23 +220,29 @@ namespace Palace
             popup = null;
         }
 
-        private IEnumerator DailyRewardWhenReady(int coins)
+        private IEnumerator DailyRewardWhenReady()
         {
             while (!mainPanel.activeSelf) yield return null; // after the splash
             yield return new WaitForSecondsRealtime(0.3f);
-            int day = Progress.DayStreak;
-            string body = (day <= 1 ? Loc.T("Welcome back!") : Loc.F("Day {0} in a row!", day)) + "\n" + Loc.F("+{0} coins", coins) + "\n\n"
-                          + Loc.F("Come back tomorrow for {0} coins.", Progress.StreakCoins(day + 1));
-            // From day 2, offer (once) to remind them tomorrow so the streak isn't lost.
-            if (day >= 2 && !GameSettings.ReminderOffered && !GameSettings.StreakReminders)
+            OpenDailyRewards();
+        }
+
+        /// <summary>The daily rewards calendar. After it closes, from day 2, offer (once) a reminder so the streak isn't lost.</summary>
+        private void OpenDailyRewards()
+        {
+            DailyRewardsPanel.Open(root, () =>
             {
+                if (this == null || Progress.DayStreak < 2 || GameSettings.ReminderOffered || GameSettings.StreakReminders) return;
                 GameSettings.ReminderOffered = true;
                 GameSettings.Save();
-                Popup(Loc.T("Daily reward"), body + "\n" + Loc.T("Want a reminder tomorrow so you keep your streak?"),
-                    "Remind me", TurnOnReminders, "No thanks", null);
-            }
-            else Popup(Loc.T("Daily reward"), body, "Collect", null);
-            AudioManager.Play(Sfx.Win, 0.6f);
+                Popup(Loc.T("Daily reward"), Loc.T("Want a reminder tomorrow so you keep your streak?"), "Remind me", TurnOnReminders, "No thanks", null);
+            });
+        }
+
+        private void RefreshDaily()
+        {
+            if (this == null || dailyRewardsDot == null) return;
+            dailyRewardsDot.SetActive(DailyRewards.CanClaim);
         }
 
         /// <summary>Daily reminder on: ask the phone for permission first (Android 13+ and iOS).</summary>
@@ -417,6 +431,17 @@ namespace Palace
             frt.pivot = new Vector2(0f, 0.5f);
             frt.anchoredPosition = new Vector2(3f, 0f);
             badgeStreak = UIKit.Label(badge.transform, "", 22f, new Vector2(300f, 32f), new Vector2(0f, -36f), TextAlignmentOptions.Left, UIKit.Muted);
+
+            // Daily rewards, under the level badge: a red dot while today's reward is waiting.
+            var daily = UIKit.Button(p, "Daily rewards", new Vector2(300f, 64f), Vector2.zero, OpenDailyRewards, false, 26f);
+            var drt = (RectTransform)daily.transform;
+            drt.anchorMin = drt.anchorMax = new Vector2(0f, 1f);
+            drt.anchoredPosition = new Vector2(180f, -158f);
+            var ddot = UIBuild.Image("Ready", daily.transform, UIKit.CircleSprite, new Color(0.80f, 0.16f, 0.12f, 1f), new Vector2(30f, 30f), new Vector2(138f, 22f));
+            ddot.raycastTarget = false;
+            ddot.gameObject.AddComponent<Pulse>();
+            dailyRewardsDot = ddot.gameObject;
+            RefreshDaily();
 
             coinsLabel = UIKit.Label(p, "", 32f, new Vector2(400f, 50f), new Vector2(0f, 0f), TextAlignmentOptions.Right, UIKit.Gold, true);
             var crt = coinsLabel.rectTransform;
@@ -1041,6 +1066,20 @@ namespace Palace
             Destroy(wheelPanel.gameObject);
             yield return new WaitForSecondsRealtime(0.4f);
             ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_main_after_spin.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+
+            // Daily rewards: the calendar with today's reward waiting, then claimed.
+            Progress.CheckIn();
+            RefreshDaily();
+            var daily = DailyRewardsPanel.Open(root);
+            yield return new WaitForSecondsRealtime(0.7f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_daily.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            daily.TestClaim();
+            yield return new WaitForSecondsRealtime(0.8f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_daily_claimed.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            Destroy(daily.gameObject);
             yield return new WaitForSecondsRealtime(0.3f);
 
             // The new screens: the other Settings tabs, and the scrolling flag items.

@@ -589,7 +589,6 @@ namespace Palace
             Add("1 daily challenge left today", "Zostało 1 wyzwanie na dziś", "Te queda 1 reto diario hoy");
             Add("{0} daily challenges left today", "Wyzwania na dziś do zrobienia: {0}", "Retos diarios pendientes hoy: {0}");
             Add("Day streak: {0}", "Seria dni: {0}", "Racha de días: {0}");
-            Add("Play every day for a bigger daily reward: {0} coins tomorrow.", "Graj codziennie, a dzienna nagroda rośnie: jutro {0} monet.", "Juega cada día para ganar más: mañana {0} monedas.");
             Add("Done!", "Zrobione!", "¡Hecho!");
             Add("Unlocked", "Odblokowane", "Desbloqueado");
             Add("{0} of {1} unlocked", "Odblokowano {0} z {1}", "{0} de {1} desbloqueados");
@@ -597,9 +596,23 @@ namespace Palace
             Add("Finish all 3 for a bonus: +{0} coins and +{1} XP", "Ukończ wszystkie 3, a dostaniesz bonus: +{0} monet i +{1} PD", "Completa los 3 para un bonus: +{0} monedas y +{1} XP");
             Add("New challenges in {0}h {1}m", "Nowe wyzwania za {0} godz. {1} min", "Nuevos retos en {0} h {1} min");
             Add("Daily reward", "Dzienna nagroda", "Recompensa diaria");
-            Add("Welcome back!", "Witaj ponownie!", "¡Bienvenido de nuevo!");
-            Add("Day {0} in a row!", "Dzień {0} z rzędu!", "¡{0} días seguidos!");
-            Add("Come back tomorrow for {0} coins.", "Wróć jutro po {0} monet.", "Vuelve mañana para conseguir {0} monedas.");
+            Add("Daily rewards", "Dzienne nagrody", "Recompensas diarias");
+            Add("CLAIM", "ODBIERZ", "RECOGER");
+            Add("Day {0}", "Dzień {0}", "Día {0}");
+            Add("Spin", "Obrót", "Giro");
+            Add("{0} + spin", "{0} + obrót", "{0} + giro");
+            Add("Free spin", "Darmowy obrót", "Giro gratis");
+            Add("+1 free spin!", "+1 darmowy obrót!", "¡+1 giro gratis!");
+            Add("{0} coins + a free spin", "{0} monet + darmowy obrót", "{0} monedas + un giro gratis");
+            Add("Welcome back! Here's today's reward.", "Witaj ponownie! Oto dzisiejsza nagroda.", "¡Bienvenido de nuevo! Aquí tienes la recompensa de hoy.");
+            Add("Day {0} in a row! Here's today's reward.", "Dzień {0} z rzędu! Oto dzisiejsza nagroda.", "¡{0} días seguidos! Aquí tienes la recompensa de hoy.");
+            Add("Today's reward is collected.", "Dzisiejsza nagroda odebrana.", "La recompensa de hoy ya está recogida.");
+            Add("Come back tomorrow for: {0}", "Wróć jutro po: {0}", "Vuelve mañana para conseguir: {0}");
+            Add("Play every day to reach Day 7. Miss a day and it starts again from Day 1.",
+                "Graj codziennie, aby dojść do dnia 7. Opuść dzień, a zaczniesz od dnia 1.",
+                "Juega cada día para llegar al día 7. Si te saltas un día, vuelves al día 1.");
+            Add("Keep your streak going! Day {0} reward: {1}.", "Nie przerywaj serii! Nagroda za dzień {0}: {1}.", "¡Sigue la racha! Recompensa del día {0}: {1}.");
+            Add("Play every day for bigger daily rewards. Tomorrow: {0}.", "Graj codziennie po większe nagrody. Jutro: {0}.", "Juega cada día para mejores recompensas. Mañana: {0}.");
             Add("Collect", "Odbierz", "Recoger");
 
             // ---------------------------------------------------------- daily challenges
@@ -955,7 +968,6 @@ namespace Palace
                 "Shedhead no tiene permiso para enviar notificaciones. Puedes permitirlas en los ajustes del móvil.");
             Add("OK", "OK", "Vale");
             Add("Your daily reward is waiting. Fancy a quick game?", "Czeka na Ciebie dzienna nagroda. Szybka partyjka?", "Tu recompensa diaria te espera. ¿Una partida rápida?");
-            Add("Keep your streak going! Day {0} pays {1} coins.", "Nie przerywaj serii! Dzień {0} to {1} monet.", "¡Sigue la racha! El día {0} da {1} monedas.");
 
             // ---------------------------------------------------------- face-up pick-up (Q11)
             Add("No card can be played. Tap a face-up card to take it with the pile.", "Nie możesz nic zagrać. Dotknij odkrytej karty, aby wziąć ją razem ze stosem.", "No puedes jugar ninguna. Toca una carta boca arriba para llevártela con el montón.");

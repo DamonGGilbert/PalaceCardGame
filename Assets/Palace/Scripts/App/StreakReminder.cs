@@ -65,7 +65,7 @@ namespace Palace
             int next = Progress.DayStreak + 1;
             return next <= 1
                 ? Loc.T("Your daily reward is waiting. Fancy a quick game?")
-                : Loc.F("Keep your streak going! Day {0} pays {1} coins.", next, Progress.StreakCoins(next));
+                : Loc.F("Keep your streak going! Day {0} reward: {1}.", DailyRewards.DayFor(next), DailyRewards.Describe(DailyRewards.Tomorrow));
         }
 
         private static DateTime FireTime => DateTime.Now.Date.AddDays(1).AddHours(ReminderHour);

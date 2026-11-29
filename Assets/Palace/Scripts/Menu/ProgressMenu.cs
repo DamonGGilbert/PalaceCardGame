@@ -90,7 +90,7 @@ namespace Palace
             float y = -20f;
             int streak = Progress.DayStreak;
             Text(Loc.F("Day streak: {0}", streak), 34f, UIKit.Gold, new Vector2(0f, y - 25f), true);
-            Text(Loc.F("Play every day for a bigger daily reward: {0} coins tomorrow.", Progress.StreakCoins(streak + 1)), 24f, UIKit.Muted, new Vector2(0f, y - 70f));
+            Text(Loc.F("Play every day for bigger daily rewards. Tomorrow: {0}.", DailyRewards.Describe(DailyRewards.Tomorrow)), 24f, UIKit.Muted, new Vector2(0f, y - 70f));
             y -= 120f;
 
             var dailies = Progress.Dailies;

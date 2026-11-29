@@ -1,0 +1,184 @@
+using System;
+using System.Collections;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Palace
+{
+    /// <summary>
+    /// The daily rewards calendar: Day 1 to Day 7 in a row, today's tile glowing, days already collected ticked,
+    /// and a CLAIM button when today's reward is waiting. Opens by itself on the first visit of the day, and from
+    /// the Daily rewards button on the main menu. Its own file, named after the class, so Unity finds it.
+    /// </summary>
+    public sealed class DailyRewardsPanel : MonoBehaviour
+    {
+        private const float TileW = 150f, BigTileW = 190f, TileH = 200f, Gap = 14f;
+
+        private Action onClosed;
+        private RectTransform tiles;
+        private TextMeshProUGUI subtitle, result, foot;
+        private Button claimButton, closeButton;
+
+        public static DailyRewardsPanel Open(Transform parent, Action onClosed = null)
+        {
+            var canvas = parent.GetComponentInParent<Canvas>();
+            var root = canvas != null ? canvas.rootCanvas.transform : parent;
+            var layer = UIKit.Layer(root, "DailyRewards", UIKit.Scrim);
+            layer.SetAsLastSibling();
+            var panel = layer.gameObject.AddComponent<DailyRewardsPanel>();
+            panel.onClosed = onClosed;
+            panel.Build(layer);
+            return panel;
+        }
+
+        private void Build(RectTransform layer)
+        {
+            var box = UIKit.Panel(layer, new Vector2(1260f, 680f), Vector2.zero).transform;
+            UIKit.Label(box, "Daily rewards", 50f, new Vector2(1100f, 70f), new Vector2(0f, 285f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            subtitle = UIKit.Label(box, "", 28f, new Vector2(1100f, 44f), new Vector2(0f, 225f), TextAlignmentOptions.Center, UIKit.Text);
+
+            tiles = UIBuild.Rect("Tiles", box, new Vector2(1200f, TileH), new Vector2(0f, 50f));
+            result = UIKit.Label(box, "", 38f, new Vector2(1100f, 56f), new Vector2(0f, -110f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            foot = UIKit.Label(box, "", 24f, new Vector2(1100f, 70f), new Vector2(0f, -175f), TextAlignmentOptions.Center, UIKit.Muted);
+            foot.textWrappingMode = TextWrappingModes.Normal;
+
+            claimButton = UIKit.Button(box, "CLAIM", new Vector2(320f, 84f), new Vector2(-180f, -270f), OnClaim, true, 36f);
+            closeButton = UIKit.Button(box, "Close", new Vector2(260f, 84f), new Vector2(180f, -270f), Close, false, 30f);
+
+            Refresh();
+            StartCoroutine(UIMotion.Appear(box));
+        }
+
+        private void Refresh()
+        {
+            int streak = Progress.DayStreak;
+            bool canClaim = DailyRewards.CanClaim;
+            subtitle.text = canClaim
+                ? (streak <= 1 ? Loc.T("Welcome back! Here's today's reward.") : Loc.F("Day {0} in a row! Here's today's reward.", streak))
+                : Loc.T("Today's reward is collected.");
+            foot.text = Loc.F("Come back tomorrow for: {0}", DailyRewards.Describe(DailyRewards.Tomorrow))
+                        + "\n" + Loc.T("Play every day to reach Day 7. Miss a day and it starts again from Day 1.");
+
+            claimButton.gameObject.SetActive(canClaim);
+            ((RectTransform)closeButton.transform).anchoredPosition = new Vector2(canClaim ? 180f : 0f, -270f);
+            BuildTiles(canClaim);
+        }
+
+        private void BuildTiles(bool canClaim)
+        {
+            for (int i = tiles.childCount - 1; i >= 0; i--) Destroy(tiles.GetChild(i).gameObject);
+            int today = DailyRewards.Today;
+            float total = 6f * TileW + BigTileW + 6f * Gap;
+            float x = -total * 0.5f;
+            for (int day = 1; day <= 7; day++)
+            {
+                float w = day == 7 ? BigTileW : TileW;
+                bool isToday = day == today;
+                bool claimed = DailyRewards.Claimed(day);
+                BuildTile(day, w, new Vector2(x + w * 0.5f, 0f), isToday && canClaim, claimed);
+                x += w + Gap;
+            }
+        }
+
+        private void BuildTile(int day, float w, Vector2 pos, bool ready, bool claimed)
+        {
+            Color bg = ready ? new Color(1f, 0.88f, 0.5f) : claimed ? new Color(0.45f, 0.42f, 0.38f) : day == 7 ? new Color(0.95f, 0.8f, 0.55f) : Color.white;
+            var tile = UIBuild.Image("Day" + day, tiles, UIKit.PanelSprite, bg, new Vector2(w, TileH), pos);
+            tile.type = Image.Type.Sliced;
+            var t = tile.transform;
+            if (ready)
+            {
+                var pulse = tile.gameObject.AddComponent<Pulse>();
+                pulse.Amount = 0.06f;
+                var glow = UIBuild.Image("Glow", t, FxSprites.Sparkle, new Color(1f, 0.95f, 0.7f, 0.9f), new Vector2(46f, 46f), new Vector2(w * 0.5f - 18f, TileH * 0.5f - 18f));
+                glow.raycastTarget = false;
+            }
+
+            Color ink = claimed ? new Color(0.85f, 0.85f, 0.85f) : UIKit.Text;
+            UIKit.Label(t, Loc.F("Day {0}", day), 26f, new Vector2(w - 10f, 34f), new Vector2(0f, 72f), TextAlignmentOptions.Center, ink, true);
+
+            DailyRewards.Reward r = DailyRewards.For(day);
+            BuildIcon(t, r, claimed);
+            string amount = r.Type == DailyRewards.Kind.Xp ? r.Amount + " XP"
+                : r.Type == DailyRewards.Kind.Spin ? Loc.T("Spin")
+                : r.Type == DailyRewards.Kind.CoinsAndSpin ? Loc.F("{0} + spin", r.Amount)
+                : r.Amount.ToString("N0");
+            UIKit.Label(t, amount, 26f, new Vector2(w - 10f, 34f), new Vector2(0f, -70f), TextAlignmentOptions.Center, ink, true);
+
+            if (claimed)
+            {
+                // A green tick over the tile.
+                var badge = UIBuild.Image("Claimed", t, UIKit.CircleSprite, new Color(0.18f, 0.62f, 0.3f, 0.95f), new Vector2(64f, 64f), new Vector2(0f, 6f));
+                badge.raycastTarget = false;
+                var shortArm = UIBuild.Image("Tick1", badge.transform, null, Color.white, new Vector2(8f, 20f), new Vector2(-9f, -4f));
+                shortArm.rectTransform.localEulerAngles = new Vector3(0f, 0f, 45f);
+                var longArm = UIBuild.Image("Tick2", badge.transform, null, Color.white, new Vector2(8f, 36f), new Vector2(7f, 3f));
+                longArm.rectTransform.localEulerAngles = new Vector3(0f, 0f, -40f);
+                shortArm.raycastTarget = longArm.raycastTarget = false;
+            }
+        }
+
+        private static void BuildIcon(Transform t, DailyRewards.Reward r, bool claimed)
+        {
+            Color tint = claimed ? new Color(0.7f, 0.7f, 0.7f) : Color.white;
+            Color gold = claimed ? new Color(0.6f, 0.6f, 0.6f) : new Color(1f, 0.8f, 0.28f); // the coin sprite is white: tint it
+            switch (r.Type)
+            {
+                case DailyRewards.Kind.Xp:
+                    UIBuild.Image("Xp", t, FxSprites.Sparkle, claimed ? tint : new Color(0.45f, 0.85f, 1f), new Vector2(84f, 84f), new Vector2(0f, 4f)).raycastTarget = false;
+                    break;
+                case DailyRewards.Kind.Spin:
+                    Wheel(t, new Vector2(0f, 4f), 76f, tint);
+                    break;
+                case DailyRewards.Kind.CoinsAndSpin:
+                    Coins(t, new Vector2(-28f, 0f), 3, gold);
+                    Wheel(t, new Vector2(34f, 8f), 62f, tint);
+                    break;
+                default:
+                    Coins(t, new Vector2(0f, 0f), r.Amount >= 150 ? 3 : r.Amount >= 75 ? 2 : 1, gold);
+                    break;
+            }
+        }
+
+        /// <summary>A little stack of coins (more coins for bigger rewards).</summary>
+        private static void Coins(Transform t, Vector2 at, int count, Color tint)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                var c = UIBuild.Image("Coin", t, FxSprites.Coin, tint, new Vector2(56f, 56f), at + new Vector2((i - (count - 1) * 0.5f) * 18f, i * 9f - 6f));
+                c.raycastTarget = false;
+            }
+        }
+
+        /// <summary>A mini prize wheel (the wheel on show now).</summary>
+        private static void Wheel(Transform t, Vector2 at, float size, Color tint)
+        {
+            var rect = UIBuild.Rect("Wheel", t, new Vector2(size, size), at);
+            var img = rect.gameObject.AddComponent<RawImage>();
+            img.texture = PrizeWheelPanel.IconTexture();
+            img.color = tint;
+            img.raycastTarget = false;
+        }
+
+        /// <summary>Testing only: press CLAIM.</summary>
+        public void TestClaim() => OnClaim();
+
+        private void OnClaim()
+        {
+            string line = DailyRewards.Claim();
+            if (line == null) { Refresh(); return; }
+            AudioManager.Play(Sfx.Win, 0.8f);
+            Haptics.Buzz();
+            Refresh();
+            result.text = line;
+            StartCoroutine(UIMotion.PopIn(new[] { result.transform }));
+        }
+
+        private void Close()
+        {
+            Destroy(gameObject);
+            onClosed?.Invoke();
+        }
+    }
+}

@@ -42,7 +42,6 @@ namespace Palace
         public const int DailyBonusCoins = 75, DailyBonusXp = 50, TutorialXp = 60;
         public static int XpToNextLevel(int level) => 100 + 25 * (level - 1);
         public static int LevelUpCoins(int newLevel) => 40 + 10 * newLevel;
-        public static int StreakCoins(int day) => 10 * Mathf.Clamp(day, 1, 7);
 
         public static readonly Goal[] Achievements =
         {
@@ -422,25 +421,28 @@ namespace Palace
         public static int DayStreak => Get(Stat.DayStreak);
 
         /// <summary>
-        /// Call when the menu opens. The first visit of each day pays a streak reward (more for each
-        /// day in a row, up to day 7). Returns the coins paid, or 0 if already collected today.
+        /// Call when the menu opens. The first visit of each day moves the day streak on (or back to 1 after a
+        /// missed day), and today's daily reward is then waiting to be claimed (DailyRewards). Returns true on
+        /// the first visit of the day. A clock that's gone backwards counts as already checked in, so changing
+        /// the date about never hands out extra rewards.
         /// </summary>
-        public static int CheckIn()
+        public static bool CheckIn()
         {
             int today = Today;
             int last = PlayerPrefs.GetInt("palace.streak.last", -10);
-            if (last == today) return 0;
+            if (last >= today) return false;
 
             int streak = last == today - 1 ? DayStreak + 1 : 1;
             Set(Stat.DayStreak, streak);
             Max(Stat.BestDayStreak, streak);
             PlayerPrefs.SetInt("palace.streak.last", today);
-            int coins = StreakCoins(streak);
-            Cosmetics.AddCoins(coins);
             CheckAchievements();
             Save();
-            return coins;
+            return true;
         }
+
+        /// <summary>Today's visit has been counted (the daily reward can be claimed once).</summary>
+        public static bool CheckedInToday => PlayerPrefs.GetInt("palace.streak.last", -10) == Today;
 
         // ------------------------------------------------------------------ saving and cloud
 
