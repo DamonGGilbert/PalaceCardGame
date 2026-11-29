@@ -1,0 +1,199 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Palace
+{
+    /// <summary>How a frame is drawn.</summary>
+    public enum FramePattern { Solid, Double, Dotted, Dashed, Gradient, Rainbow, Studs, Laurel }
+
+    /// <summary>How a frame moves (most don't).</summary>
+    public enum FrameAnimation { None, Pulse, Spin, Sparkle, Flicker, Shimmer }
+
+    /// <summary>An avatar frame: a ring round your picture at the table, seen by everyone (sent online too).</summary>
+    [System.Serializable]
+    public class FrameSkin : CosmeticItem
+    {
+        public FramePattern pattern;
+        public FrameAnimation animation;
+        public Color colour = Color.white, colour2 = Color.white;
+        public bool glow;                 // a soft halo outside the ring (the animated ones)
+
+        private Sprite sprite;
+        /// <summary>The ring itself (drawn the first time it's needed). Null for "No frame".</summary>
+        public Sprite Sprite => pattern == FramePattern.Solid && colour.a <= 0f ? null : sprite != null ? sprite : sprite = AvatarFrames.Draw(this);
+    }
+
+    /// <summary>
+    /// The avatar frames, made in code (no image files): mostly simple coloured rings, plus a few animated
+    /// premium ones. The first is "No frame", which everyone owns. Add new frames at the end and keep ids
+    /// the same once released (saves and online play use the id).
+    /// </summary>
+    public static class AvatarFrames
+    {
+        private static List<CosmeticItem> items;
+
+        public static List<CosmeticItem> Items => items ?? (items = Build());
+
+        private static FrameSkin F(string id, string name, int price, FramePattern pattern, Color a, Color b,
+            FrameAnimation anim = FrameAnimation.None, bool glow = false)
+            => new FrameSkin
+            {
+                id = id, displayName = name, price = price, pattern = pattern, colour = a, colour2 = b, animation = anim, glow = glow,
+                premium = anim != FrameAnimation.None
+            };
+
+        private static Color C(int hex) => new Color(((hex >> 16) & 255) / 255f, ((hex >> 8) & 255) / 255f, (hex & 255) / 255f);
+
+        private static List<CosmeticItem> Build()
+        {
+            var list = new List<CosmeticItem>
+            {
+                F("frame_none", "No frame", 0, FramePattern.Solid, Color.clear, Color.clear),
+                // Plain rings (300-500 coins)
+                F("frame_silver", "Silver", 30, FramePattern.Solid, C(0xC9CED6), C(0x8A929E)),
+                F("frame_gold", "Gold", 50, FramePattern.Solid, C(0xF3C64B), C(0xB07D18)),
+                F("frame_bronze", "Bronze", 30, FramePattern.Solid, C(0xD08A4E), C(0x8A5126)),
+                F("frame_ruby", "Ruby", 30, FramePattern.Solid, C(0xE0314B), C(0x8E1428)),
+                F("frame_emerald", "Emerald", 30, FramePattern.Solid, C(0x2FBF71), C(0x167044)),
+                F("frame_sapphire", "Sapphire", 30, FramePattern.Solid, C(0x3A78E0), C(0x1A3F8E)),
+                F("frame_amethyst", "Amethyst", 30, FramePattern.Solid, C(0xA55BE0), C(0x5E2A8E)),
+                F("frame_onyx", "Onyx", 30, FramePattern.Solid, C(0x3A3A40), C(0x101012)),
+                F("frame_pearl", "Pearl", 40, FramePattern.Solid, C(0xFFF8EE), C(0xD8CFC2)),
+                F("frame_rose", "Rose", 30, FramePattern.Solid, C(0xF59AC0), C(0xC2547F)),
+                F("frame_teal", "Teal", 30, FramePattern.Solid, C(0x2FC7C0), C(0x137B77)),
+                F("frame_amber", "Amber", 30, FramePattern.Solid, C(0xFFAE34), C(0xB86A0A)),
+                // Patterns (500-1,000 coins)
+                F("frame_double_silver", "Double Silver", 60, FramePattern.Double, C(0xDDE2EA), C(0x8A929E)),
+                F("frame_double_gold", "Double Gold", 70, FramePattern.Double, C(0xF7D36A), C(0xB07D18)),
+                F("frame_gold_dots", "Gold Dots", 50, FramePattern.Dotted, C(0xF3C64B), C(0xB07D18)),
+                F("frame_silver_dashes", "Silver Dashes", 50, FramePattern.Dashed, C(0xDDE2EA), C(0x8A929E)),
+                F("frame_sunset", "Sunset", 80, FramePattern.Gradient, C(0xFF8A2A), C(0xE8357C)),
+                F("frame_ocean", "Ocean", 80, FramePattern.Gradient, C(0x2FD6D0), C(0x2A4FD6)),
+                F("frame_forest", "Forest", 80, FramePattern.Gradient, C(0x9BE04A), C(0x157A45)),
+                F("frame_royal_studs", "Royal Studs", 100, FramePattern.Studs, C(0xF3C64B), C(0xD8243C)),
+                F("frame_laurel", "Laurel", 100, FramePattern.Laurel, C(0xE8C35A), C(0x7FA33A)),
+                // Animated (premium, 3,000-6,000 coins)
+                F("frame_neon_pulse", "Neon Pulse", 300, FramePattern.Gradient, C(0xFF4FD8), C(0x4FC3FF), FrameAnimation.Pulse, true),
+                F("frame_rainbow_spin", "Rainbow Spin", 450, FramePattern.Rainbow, Color.white, Color.white, FrameAnimation.Spin, true),
+                F("frame_golden_sparkle", "Golden Sparkle", 500, FramePattern.Double, C(0xFFE07A), C(0xC8911E), FrameAnimation.Sparkle, true),
+                F("frame_fire_ring", "Fire Ring", 400, FramePattern.Gradient, C(0xFFD23A), C(0xE8301A), FrameAnimation.Flicker, true),
+                F("frame_frost_shimmer", "Frost Shimmer", 600, FramePattern.Dashed, C(0xE6FBFF), C(0x6FC8FF), FrameAnimation.Shimmer, true)
+            };
+            return list;
+        }
+
+        // ------------------------------------------------------------------ drawing
+
+        private const int Size = 160;
+        public const float Inner = 0.80f, Outer = 0.96f;   // the ring, as fractions of the half-size
+
+        /// <summary>The ring drawn into a white-on-transparent texture with its own colours.</summary>
+        public static Sprite Draw(FrameSkin f)
+        {
+            var tex = new Texture2D(Size, Size, TextureFormat.RGBA32, false) { name = f.id, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color32[Size * Size];
+            float half = Size * 0.5f;
+            float r0 = half * Inner, r1 = half * Outer;
+            for (int y = 0; y < Size; y++)
+                for (int x = 0; x < Size; x++)
+                {
+                    float dx = x + 0.5f - half, dy = y + 0.5f - half;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float ang = Mathf.Repeat(Mathf.Atan2(dx, dy) / (Mathf.PI * 2f), 1f); // 0..1 clockwise from the top
+                    Color col = Shade(f, r, ang, r0, r1, half, out float alpha);
+                    col.a = Mathf.Clamp01(alpha);
+                    px[y * Size + x] = col;
+                }
+            tex.SetPixels32(px);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, Size, Size), new Vector2(0.5f, 0.5f), 100f);
+        }
+
+        private static Color Shade(FrameSkin f, float r, float ang, float r0, float r1, float half, out float alpha)
+        {
+            float mid = (r0 + r1) * 0.5f, width = (r1 - r0) * 0.5f;
+            float band = Mathf.Clamp01(width + 0.7f - Mathf.Abs(r - mid));            // soft-edged ring
+            float t = Mathf.Clamp01((r - r0) / (r1 - r0));                            // 0 inside edge .. 1 outside edge
+            Color baseCol = Color.Lerp(f.colour, f.colour2, Mathf.Abs(t - 0.35f) * 1.2f); // a little bevel
+            alpha = band;
+
+            switch (f.pattern)
+            {
+                case FramePattern.Double:
+                {
+                    float w = width * 0.42f;
+                    float a1 = Mathf.Clamp01(w + 0.7f - Mathf.Abs(r - (r0 + w)));
+                    float a2 = Mathf.Clamp01(w + 0.7f - Mathf.Abs(r - (r1 - w)));
+                    alpha = Mathf.Max(a1, a2);
+                    baseCol = a2 > a1 ? f.colour : f.colour2;
+                    break;
+                }
+                case FramePattern.Dotted:
+                {
+                    const int dots = 18;
+                    float seg = ang * dots, frac = seg - Mathf.Floor(seg);
+                    float along = (frac - 0.5f) * (2f * Mathf.PI * mid / dots);
+                    float d = Mathf.Sqrt(along * along + (r - mid) * (r - mid));
+                    alpha = Mathf.Clamp01(width * 1.05f + 0.7f - d);
+                    baseCol = Color.Lerp(f.colour, f.colour2, d / (width * 1.3f));
+                    break;
+                }
+                case FramePattern.Dashed:
+                {
+                    const int dashes = 14;
+                    float frac = ang * dashes - Mathf.Floor(ang * dashes);
+                    float edge = Mathf.Min(frac, 0.62f - frac) * 2f * Mathf.PI * mid / dashes;
+                    alpha = band * Mathf.Clamp01(edge + 0.6f) * (frac < 0.62f ? 1f : 0f);
+                    break;
+                }
+                case FramePattern.Gradient:
+                    baseCol = Color.Lerp(f.colour, f.colour2, 0.5f + 0.5f * Mathf.Sin(ang * Mathf.PI * 2f));
+                    break;
+                case FramePattern.Rainbow:
+                    baseCol = Color.HSVToRGB(ang, 0.75f, 1f);
+                    break;
+                case FramePattern.Studs:
+                {
+                    const int studs = 8;
+                    float seg = ang * studs, frac = seg - Mathf.Floor(seg);
+                    float along = (frac - 0.5f) * (2f * Mathf.PI * mid / studs);
+                    float d = Mathf.Sqrt(along * along + (r - mid) * (r - mid));
+                    float gem = Mathf.Clamp01(width * 1.25f + 0.7f - d);
+                    alpha = Mathf.Max(band, gem);
+                    if (gem > 0.01f) baseCol = Color.Lerp(baseCol, Color.Lerp(f.colour2, Color.white, 0.25f * (1f - d / (width * 1.25f))), gem);
+                    break;
+                }
+                case FramePattern.Laurel:
+                {
+                    // Leaves along a thin stem, both sides, leaving a gap at the top.
+                    float stem = Mathf.Clamp01(width * 0.25f + 0.6f - Mathf.Abs(r - mid));
+                    const int leaves = 22;
+                    float seg = ang * leaves, frac = seg - Mathf.Floor(seg);
+                    float side = (Mathf.Floor(seg) % 2 == 0) ? 1f : -1f;
+                    float lr = mid + side * width * 0.75f;
+                    float along = (frac - 0.5f) * (2f * Mathf.PI * mid / leaves);
+                    float leaf = Mathf.Clamp01(1.4f - Mathf.Sqrt(along * along / 9f + (r - lr) * (r - lr) / (width * width * 0.45f)) * 1.4f);
+                    bool gap = ang < 0.05f || ang > 0.95f;
+                    alpha = gap ? 0f : Mathf.Max(stem, leaf);
+                    baseCol = leaf > stem ? f.colour2 : f.colour;
+                    break;
+                }
+            }
+
+            if (f.glow)
+            {
+                // A soft halo just outside the ring (and a little inside).
+                float halo = Mathf.Clamp01(1f - Mathf.Abs(r - mid) / (half * 0.26f));
+                halo = halo * halo * 0.55f;
+                if (halo > alpha)
+                {
+                    Color hc = f.pattern == FramePattern.Rainbow ? Color.HSVToRGB(ang, 0.6f, 1f) : Color.Lerp(f.colour, f.colour2, 0.5f);
+                    float blend = alpha / Mathf.Max(0.0001f, halo);
+                    baseCol = Color.Lerp(hc, baseCol, blend);
+                    alpha = halo;
+                }
+            }
+            return baseCol;
+        }
+    }
+}

@@ -219,6 +219,32 @@ namespace Palace
         private NameStyle nameStyle;
 
         /// <summary>Your name banner from the Customise screen.</summary>
+        private Image frameImage;
+
+        /// <summary>The avatar frame round this player's picture (null or "No frame" hides it). Animated ones move.</summary>
+        public void ApplyFrame(FrameSkin skin)
+        {
+            EnsureBuilt();
+            Sprite sprite = skin != null ? skin.Sprite : null;
+            if (sprite == null)
+            {
+                if (frameImage != null) frameImage.gameObject.SetActive(false);
+                return;
+            }
+            if (frameImage == null)
+            {
+                frameImage = UIBuild.Image("AvatarFrame", avatar.transform.parent, sprite, Color.white, new Vector2(100f, 100f), Vector2.zero);
+                var r = frameImage.rectTransform;
+                r.anchorMin = r.anchorMax = avatar.rectTransform.anchorMin;
+                r.anchoredPosition = avatar.rectTransform.anchoredPosition;
+                frameImage.raycastTarget = false;
+                frameImage.transform.SetSiblingIndex(avatar.transform.GetSiblingIndex() + 1); // over the picture, under the name
+            }
+            frameImage.sprite = sprite;
+            frameImage.gameObject.SetActive(true);
+            FrameAnimator.Apply(frameImage, skin);
+        }
+
         public void ApplyBanner(BannerSkin skin)
         {
             EnsureBuilt();

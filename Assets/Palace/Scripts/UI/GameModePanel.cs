@@ -22,7 +22,7 @@ namespace Palace
             "Queen: reverses the direction of play.\n" +
             "Ace: counts as any value you pick (equal or higher), or burns like a 10.\n" +
             "Four of a kind: four of the same rank in a row burn the pile.\n" +
-            "Face-down runs: after a face-down card, you may turn over another. The same rank (or a 3) is played too; anything else goes into your hand.\n\n" +
+            "Face-down runs: after a face-down card (or your last face-up card), you may turn over another. The same rank (or a 3) is played too; anything else goes into your hand.\n\n" +
             "Switch a power off and that card plays as a normal card of its value.";
 
         public const string DecksInfoTitle = "Decks";

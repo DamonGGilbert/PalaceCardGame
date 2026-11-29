@@ -13,8 +13,8 @@ namespace Palace
     /// </summary>
     public class CustomiseMenu : MonoBehaviour
     {
-        private static readonly string[] TabNames = { "Table", "Cards", "Card back", "Banner", "Name style", "Effects", "Font", "Win", "Picture", "Shop" };
-        private const int PictureTab = 8, ShopTab = 9; // tabs 0-7 match CosmeticCategory
+        private static readonly string[] TabNames = { "Table", "Cards", "Card back", "Banner", "Name style", "Effects", "Font", "Win", "Frame", "Picture", "Shop" };
+        private const int PictureTab = 9, ShopTab = 10; // tabs 0-8 match CosmeticCategory
         private bool pictureTab, shownPicture;
         private bool shopTab;
 
@@ -303,6 +303,22 @@ namespace Palace
                 case EffectSkin effect when effect.preview == null:
                     EffectPreview(tile, effect.style, area, centre);
                     break;
+                case FrameSkin frame:
+                {
+                    // Your picture (or initial) with the frame round it; animated frames move here too.
+                    float size = Mathf.Min(area.x, area.y) * 0.9f;
+                    var face = UIBuild.Image("Face", tile, UIKit.CircleSprite, new Color(0.30f, 0.24f, 0.20f), Vector2.one * size * 0.62f, centre);
+                    Sprite pic = AvatarArt.Get(GameSettings.AvatarIfUnlocked);
+                    if (pic != null) UIBuild.Image("Picture", face.transform, pic, Color.white, Vector2.one * size * 0.56f, Vector2.zero).preserveAspect = true;
+                    else UIBuild.Text("Initial", face.transform, GameSettings.PlayerName.Substring(0, 1).ToUpperInvariant(), size * 0.3f, Color.white,
+                        Vector2.one * size * 0.62f, Vector2.zero, TextAlignmentOptions.Center, UIKit.Font, true, false);
+                    if (frame.Sprite != null)
+                    {
+                        var ring = UIBuild.Image("Frame", tile, frame.Sprite, Color.white, Vector2.one * size * 0.62f / AvatarFrames.Inner * 1.02f, centre);
+                        FrameAnimator.Apply(ring, frame);
+                    }
+                    break;
+                }
                 case CelebrationSkin win:
                     CelebrationPreview(tile, win.style, area, centre);
                     break;

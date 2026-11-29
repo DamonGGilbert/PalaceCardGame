@@ -448,6 +448,38 @@ internal static class Program
             om.FaceDown[0] = C(Rank.Nine); om.FaceDown[1] = C(Rank.Nine);
             off.PlayFaceDown(0, 0);
             Check(off.State.Phase == GamePhase.Playing && off.State.Current == 1, "with runs switched off, one face-down card per go");
+
+            // Finishing the face-up row: the player may turn over face-down cards to carry the run on.
+            var up = Table(3);
+            Pile(up, Rank.Five);
+            var um = up.State.Players[0];
+            var lastUp = C(Rank.Nine);
+            um.FaceUp[0] = lastUp;
+            um.FaceDown[0] = C(Rank.Nine); um.FaceDown[1] = C(Rank.Four);
+            var ur = up.PlayCards(0, PlaySource.FaceUp, new List<int> { lastUp.Id });
+            Check(ur.Ok && up.State.Phase == GamePhase.FaceDownRun && up.State.ActingPlayer == 0 && up.State.RunRank == Rank.Nine,
+                "playing the last face-up card lets the player try a face-down card");
+            up.PlayFaceDown(0, 0);
+            Check(up.State.Phase == GamePhase.FaceDownRun && up.State.PendingCount == 2, "a matching face-down card joins the run");
+            var um2 = up.PlayFaceDown(0, 1);
+            Check(um2.Events.Any(ev => ev.Type == GameEventType.FaceDownTaken) && um.Hand.Any(c => c.Rank == Rank.Four)
+                  && up.State.Phase == GamePhase.Playing && up.State.Current == 1, "a face-down card that doesn't match goes into the hand");
+
+            var stop = Table(3);
+            var sm = stop.State.Players[0];
+            var sUp = C(Rank.Six);
+            sm.FaceUp[0] = sUp;
+            stop.PlayCards(0, PlaySource.FaceUp, new List<int> { sUp.Id });
+            var se = stop.EndFaceDownRun(0);
+            Check(se.Ok && stop.State.Phase == GamePhase.Playing && stop.State.Current == 1 && sm.FaceDownCount == 1,
+                "or they can end their turn and keep the face-down cards");
+
+            var notLast = Table(3);
+            var nm = notLast.State.Players[0];
+            var nUp = C(Rank.Six);
+            nm.FaceUp[0] = nUp; nm.FaceUp[1] = C(Rank.King);
+            notLast.PlayCards(0, PlaySource.FaceUp, new List<int> { nUp.Id });
+            Check(notLast.State.Phase == GamePhase.Playing && notLast.State.Current == 1, "with face-up cards left, play passes on as normal");
         }
 
         Section("Card powers can be switched off (House rules)");

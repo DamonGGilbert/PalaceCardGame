@@ -345,6 +345,7 @@ namespace Palace
             public FontSkin Font;
             public FxStyle Effect = FxStyle.Classic;
             public CelebrationStyle Celebration = CelebrationStyle.Confetti;
+            public FrameSkin Frame;
         }
 
         private readonly List<PlayerLook> looks = new List<PlayerLook>();
@@ -366,6 +367,7 @@ namespace Palace
                 {
                     Banner = Cosmetics.Banner, NameStyle = Cosmetics.NameStyle, Font = Cosmetics.Font, Effect = Cosmetics.EffectStyle,
                     Celebration = Cosmetics.Celebration != null ? Cosmetics.Celebration.style : CelebrationStyle.Confetti
+                    , Frame = Cosmetics.Frame
                 } : new PlayerLook();
             }
 
@@ -381,6 +383,7 @@ namespace Palace
                     Font = lib.Find(CosmeticCategory.Font, seat.Font) as FontSkin,
                     Effect = fx != null ? fx.style : FxStyle.Classic,
                     Celebration = win != null ? win.style : CelebrationStyle.Confetti
+                    , Frame = lib.Find(CosmeticCategory.Frame, seat.Frame) as FrameSkin
                 };
             }
 
@@ -403,7 +406,19 @@ namespace Palace
                 Banner = Pick(lib.banners), NameStyle = Pick(lib.nameStyles), Font = Pick(lib.fonts),
                 Effect = botFx != null ? botFx.style : FxStyle.Classic,
                 Celebration = botWin != null ? botWin.style : CelebrationStyle.Confetti
+                , Frame = BotFrame(rng)
             };
+        }
+
+        /// <summary>A computer player's frame: often none, usually a plain one, now and then an animated one.</summary>
+        private static FrameSkin BotFrame(System.Random rng)
+        {
+            var frames = AvatarFrames.Items;
+            double roll = rng.NextDouble();
+            if (roll < 0.45) return (FrameSkin)frames[0];
+            var plain = frames.Where(f => f.price > 0 && !f.premium).ToList();
+            var fancy = frames.Where(f => f.premium).ToList();
+            return (FrameSkin)(roll > 0.9 && fancy.Count > 0 ? fancy[rng.Next(fancy.Count)] : plain[rng.Next(plain.Count)]);
         }
 
         // Computer players each have their own profile picture: cat, ghost, flame, moon, sun, clover...
@@ -545,6 +560,7 @@ namespace Palace
                 seats[k].ApplyFont(look.Font); // font first: outlines are built on the font that is showing
                 if (look.Banner != null) seats[k].ApplyBanner(look.Banner);
                 if (look.NameStyle != null) seats[k].ApplyNameStyle(look.NameStyle);
+                seats[k].ApplyFrame(look.Frame);
             }
             for (int k = 0; k < HouseRules.TableCards; k++)
             {

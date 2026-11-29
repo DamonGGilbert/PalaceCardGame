@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    public enum CosmeticCategory { Table, Deck, CardBack, Banner, NameStyle, Effects, Font, Celebration }
+    public enum CosmeticCategory { Table, Deck, CardBack, Banner, NameStyle, Effects, Font, Celebration, Frame }
 
     /// <summary>Burn effects. Add new ones at the end (online play sends the item id, saves keep ids).</summary>
     public enum FxStyle { Classic, Water, Neon, Frost, GoldRush, Galaxy, Toxic, Confetti, Lightning, Shadow }
@@ -187,6 +187,7 @@ namespace Palace
                 case CosmeticCategory.NameStyle: return nameStyles;
                 case CosmeticCategory.Font: return fonts;
                 case CosmeticCategory.Celebration: return celebrations;
+                case CosmeticCategory.Frame: return AvatarFrames.Items; // made in code (Cosmetics/AvatarFrames.cs)
                 default: return effects;
             }
         }

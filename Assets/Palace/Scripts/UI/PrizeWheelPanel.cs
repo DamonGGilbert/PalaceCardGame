@@ -12,7 +12,7 @@ namespace Palace
     /// </summary>
     public sealed class PrizeWheelPanel : MonoBehaviour
     {
-        private const float Radius = 270f;
+        private const float Radius = 290f, WheelY = 95f;
 
         private RectTransform wheel;
         private TextMeshProUGUI status, result;
@@ -33,12 +33,12 @@ namespace Palace
 
         private void Build(RectTransform layer)
         {
-            var box = UIKit.Panel(layer, new Vector2(900f, 1000f), Vector2.zero).transform;
-            UIKit.Label(box, "Prize wheel", 50f, new Vector2(800f, 70f), new Vector2(0f, 440f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            UIKit.InfoButton(box, new Vector2(390f, 440f), "Prize wheel", OddsText());
+            var box = UIKit.Panel(layer, new Vector2(900f, 1040f), Vector2.zero).transform;
+            UIKit.Label(box, "Prize wheel", 50f, new Vector2(800f, 70f), new Vector2(0f, 470f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            UIKit.InfoButton(box, new Vector2(390f, 470f), "Prize wheel", PrizeWheel.OddsText());
 
             // The wheel and its labels turn together.
-            wheel = UIBuild.Rect("Wheel", box, new Vector2(Radius * 2f, Radius * 2f), new Vector2(0f, 90f));
+            wheel = UIBuild.Rect("Wheel", box, new Vector2(Radius * 2f, Radius * 2f), new Vector2(0f, WheelY));
             var face = wheel.gameObject.AddComponent<RawImage>();
             face.texture = WheelTexture();
             face.raycastTarget = false;
@@ -46,26 +46,30 @@ namespace Palace
             float step = 360f / prizes.Length;
             for (int i = 0; i < prizes.Length; i++)
             {
-                float a = (i + 0.5f) * step * Mathf.Deg2Rad;
-                var label = UIBuild.Text("Prize", wheel, prizes[i].Label, prizes[i].Coins >= 500 ? 40f : 34f, Color.white, new Vector2(170f, 50f),
-                    new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * Radius * 0.66f, TextAlignmentOptions.Center, UIKit.Font, true, false);
+                // Labels run along the spokes (outwards), turned so none is ever upside down.
+                float deg = (i + 0.5f) * step, a = deg * Mathf.Deg2Rad;
+                var label = UIBuild.Text("Prize", wheel, prizes[i].Label, prizes[i].Jackpot ? 34f : 28f, prizes[i].Jackpot ? new Color(1f, 0.97f, 0.8f) : Color.white,
+                    new Vector2(Radius * 0.62f, 40f), new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * Radius * 0.6f, TextAlignmentOptions.Center, UIKit.Font, true, false);
+                label.enableAutoSizing = true;
+                label.fontSizeMin = 14f;
+                label.fontSizeMax = label.fontSize;
                 label.outlineWidth = 0.25f;
-                label.outlineColor = new Color32(0, 0, 0, 200);
-                label.rectTransform.localEulerAngles = new Vector3(0f, 0f, -(i + 0.5f) * step);
+                label.outlineColor = new Color32(0, 0, 0, 210);
+                label.rectTransform.localEulerAngles = new Vector3(0f, 0f, deg <= 180f ? 90f - deg : 270f - deg);
             }
 
             // The pointer: a gold arrow at the top pointing down at the winning segment.
-            var pointer = UIBuild.Image("Pointer", box, FxSprites.Chevron, UIKit.Gold, new Vector2(84f, 84f), new Vector2(0f, 90f + Radius + 18f));
+            var pointer = UIBuild.Image("Pointer", box, FxSprites.Chevron, UIKit.Gold, new Vector2(70f, 70f), new Vector2(0f, WheelY + Radius + 14f));
             pointer.rectTransform.localEulerAngles = new Vector3(0f, 0f, -90f);
-            var hub = UIBuild.Image("Hub", box, UIKit.CircleSprite, new Color(0.16f, 0.09f, 0.04f), new Vector2(86f, 86f), new Vector2(0f, 90f));
+            var hub = UIBuild.Image("Hub", box, UIKit.CircleSprite, new Color(0.16f, 0.09f, 0.04f), new Vector2(86f, 86f), new Vector2(0f, WheelY));
             UIBuild.Image("HubGold", hub.transform, UIKit.CircleSprite, UIKit.Gold, new Vector2(60f, 60f), Vector2.zero);
 
-            result = UIKit.Label(box, "", 40f, new Vector2(820f, 56f), new Vector2(0f, -232f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            status = UIKit.Label(box, "", 24f, new Vector2(820f, 70f), new Vector2(0f, -296f), TextAlignmentOptions.Center, UIKit.Muted);
+            result = UIKit.Label(box, "", 38f, new Vector2(840f, 56f), new Vector2(0f, -242f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            status = UIKit.Label(box, "", 24f, new Vector2(820f, 70f), new Vector2(0f, -308f), TextAlignmentOptions.Center, UIKit.Muted);
             status.textWrappingMode = TextWrappingModes.Normal;
 
-            spinButton = UIKit.Button(box, "SPIN", new Vector2(300f, 84f), new Vector2(-170f, -405f), OnSpin, true, 36f);
-            closeButton = UIKit.Button(box, "Close", new Vector2(240f, 84f), new Vector2(170f, -405f), () => Destroy(gameObject), false, 30f);
+            spinButton = UIKit.Button(box, "SPIN", new Vector2(300f, 84f), new Vector2(-170f, -430f), OnSpin, true, 36f);
+            closeButton = UIKit.Button(box, "Close", new Vector2(240f, 84f), new Vector2(170f, -430f), () => Destroy(gameObject), false, 30f);
 
             PrizeWheel.Changed += Refresh;
             Refresh();
@@ -104,13 +108,14 @@ namespace Palace
         private void OnSpin()
         {
             if (spinning) return;
-            int index = PrizeWheel.Spin(); // the prize is decided (and paid) now; the wheel just shows it
-            if (index < 0) { Refresh(); return; }
-            StartCoroutine(SpinTo(index));
+            var won = PrizeWheel.Spin(); // the prize is decided (and given) now; the wheel just shows it
+            if (won.Index < 0) { Refresh(); return; }
+            StartCoroutine(SpinTo(won));
         }
 
-        private IEnumerator SpinTo(int index)
+        private IEnumerator SpinTo(PrizeWheel.Result won)
         {
+            int index = won.Index;
             spinning = true;
             result.text = "";
             Refresh();
@@ -141,33 +146,31 @@ namespace Palace
             spun = target;
             wheel.localEulerAngles = new Vector3(0f, 0f, -spun);
 
-            Prize(prizes[index]);
+            Prize(prizes[index], won.Message);
             spinning = false;
             Refresh();
         }
 
-        private void Prize(PrizeWheel.Prize prize)
+        private void Prize(PrizeWheel.Prize prize, string message)
         {
-            AudioManager.Play(Sfx.Win, 0.8f);
+            AudioManager.Play(Sfx.Win, prize.Jackpot ? 1f : 0.8f);
             Haptics.Buzz();
-            result.text = prize.Coins >= 500 ? Loc.F("JACKPOT! +{0} coins!", prize.Coins)
-                : prize.Coins > 0 ? Loc.F("You won {0} coins!", prize.Coins)
-                : Loc.F("You won {0} XP!", prize.Xp);
+            result.text = message;
+            result.color = prize.Jackpot ? new Color(1f, 0.85f, 0.3f) : UIKit.Gold;
             StartCoroutine(UIMotion.PopIn(new[] { result.transform }));
+            if (prize.Jackpot) StartCoroutine(JackpotFlash());
         }
 
-        /// <summary>How to earn spins and the exact chance of each prize.</summary>
-        private static string OddsText()
+        /// <summary>The jackpot: the wheel flashes gold a few times.</summary>
+        private IEnumerator JackpotFlash()
         {
-            var sb = new System.Text.StringBuilder();
-            sb.Append(Loc.F("A free spin every {0} hours, plus a bonus spin for every {1} games you finish and for finishing all 3 daily challenges (keep up to {2}). Spins are always free.",
-                PrizeWheel.FreeSpinHours, PrizeWheel.GamesPerBonusSpin, PrizeWheel.MaxBonusSpins));
-            sb.Append("\n\n").Append(Loc.T("Chances:")).Append('\n');
-            var sorted = (PrizeWheel.Prize[])PrizeWheel.Prizes.Clone();
-            Array.Sort(sorted, (a, b) => b.Weight.CompareTo(a.Weight));
-            foreach (var p in sorted)
-                sb.Append(p.Coins > 0 ? Loc.F("{0} coins", p.Coins) : Loc.F("{0} XP", p.Xp)).Append(":  ").Append(p.Weight).Append("%\n");
-            return sb.ToString().TrimEnd();
+            var face = wheel.GetComponent<RawImage>();
+            for (int i = 0; i < 6; i++)
+            {
+                face.color = i % 2 == 0 ? new Color(1f, 0.9f, 0.5f) : Color.white;
+                yield return new WaitForSecondsRealtime(0.18f);
+            }
+            face.color = Color.white;
         }
 
         // ------------------------------------------------------------------ drawing the wheel

@@ -309,6 +309,11 @@ namespace Palace.Core
                 Type = GameEventType.CardsPlayed, Player = player, Source = source,
                 Cards = ordered, Slots = orderedSlots
             });
+
+            // Finishing the face-up row starts a face-down run: the player may turn over face-down cards to
+            // keep the run going (same rank or a 3). One that doesn't match goes into the hand.
+            if (source == PlaySource.FaceUp && TryStartRun(p, player, counts, cards.Count, copyOnly, aceValues, aceBurn))
+                return result;
             Resolve(result, player, counts, cards.Count, aceValues, aceBurn, copyOnly);
             return result;
         }
@@ -352,19 +357,7 @@ namespace Palace.Core
                 if (!(copyOnly && counts == Rank.Ace)) State.AceValue = null;
 
                 // Face-down run: the player may turn over another card of the same rank before anything happens.
-                bool burnsNow = (counts == Rank.Ten && Rules.TenBurns) || (Rules.FourOfAKindBurns && TopRunLength() >= 4);
-                if (Rules.FaceDownRuns && p.FaceDownCount > 0 && !burnsNow)
-                {
-                    State.Phase = GamePhase.FaceDownRun;
-                    State.PendingPlayer = player;
-                    State.PendingCount = 1;
-                    State.RunRank = counts;
-                    runCopyOnly = copyOnly;
-                    State.PendingAceValues.Clear();
-                    State.PendingAceValues.AddRange(aceValues);
-                    State.PendingAceBurnAllowed = aceBurn;
-                    return result;
-                }
+                if (TryStartRun(p, player, counts, 1, copyOnly, aceValues, aceBurn)) return result;
                 Resolve(result, player, counts, 1, aceValues, aceBurn, copyOnly);
             }
             else
@@ -382,6 +375,25 @@ namespace Palace.Core
             if (State.Phase != GamePhase.FaceDownRun || player != State.PendingPlayer)
                 return CommandResult.Fail("There's nothing to finish");
             return FinishRun(new CommandResult { Ok = true }, player);
+        }
+
+        /// <summary>
+        /// Start a face-down run if the player is now on their face-down cards (and the play doesn't burn the
+        /// pile straight away). What's been played waits until the run ends, then counts as one play.
+        /// </summary>
+        private bool TryStartRun(PlayerState p, int player, Rank counts, int played, bool copyOnly, List<Rank> aceValues, bool aceBurn)
+        {
+            bool burnsNow = (counts == Rank.Ten && Rules.TenBurns) || (Rules.FourOfAKindBurns && TopRunLength() >= 4);
+            if (!Rules.FaceDownRuns || burnsNow || p.ActiveSource != PlaySource.FaceDown || p.FaceDownCount == 0) return false;
+            State.Phase = GamePhase.FaceDownRun;
+            State.PendingPlayer = player;
+            State.PendingCount = played;
+            State.RunRank = counts;
+            runCopyOnly = copyOnly;
+            State.PendingAceValues.Clear();
+            State.PendingAceValues.AddRange(aceValues);
+            State.PendingAceBurnAllowed = aceBurn;
+            return true;
         }
 
         private bool runCopyOnly; // host only: the run so far is only 3s copying the card below (e.g. an Ace's value)

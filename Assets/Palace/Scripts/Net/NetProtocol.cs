@@ -29,20 +29,20 @@ namespace Palace.Net
         public bool Ready;
         public int Avatar = -1;  // profile picture (AvatarArt), -1 = initial letter
         // What this player wears (cosmetic ids), so everyone at the table sees it. Empty = the default.
-        public string Banner = "", NameStyle = "", Font = "", Effect = "", Celebration = "";
+        public string Banner = "", NameStyle = "", Font = "", Effect = "", Celebration = "", Frame = "";
         // Host only (never sent): the device's rejoin token, and whether it dropped out mid-game.
         public string Token = "";
         public bool Dropped;
 
         public void WriteLook(BinaryWriter w)
         {
-            w.Write(Banner ?? ""); w.Write(NameStyle ?? ""); w.Write(Font ?? ""); w.Write(Effect ?? ""); w.Write(Celebration ?? "");
+            w.Write(Banner ?? ""); w.Write(NameStyle ?? ""); w.Write(Font ?? ""); w.Write(Effect ?? ""); w.Write(Celebration ?? ""); w.Write(Frame ?? "");
         }
 
         public void ReadLook(BinaryReader r)
         {
             Banner = Clip(r.ReadString()); NameStyle = Clip(r.ReadString()); Font = Clip(r.ReadString());
-            Effect = Clip(r.ReadString()); Celebration = Clip(r.ReadString());
+            Effect = Clip(r.ReadString()); Celebration = Clip(r.ReadString()); Frame = Clip(r.ReadString());
         }
 
         private static string Clip(string id) => id != null && id.Length <= 48 ? id : "";
@@ -90,7 +90,7 @@ namespace Palace.Net
         /// (message layout, rules, anything both sides must agree on). The host turns away a mismatch
         /// with a message saying who needs to update.
         /// </summary>
-        public const int ProtocolVersion = 3; // 3: card-power switches, the 3 copy card and face-down runs
+        public const int ProtocolVersion = 4; // 3: card powers, 3 copy, face-down runs; 4: avatar frames in the look
         /// <summary>Testing only (-palace-fake-version): pretend to be another version.</summary>
         public static int VersionOverride = -1;
 

@@ -117,6 +117,16 @@ namespace Palace
         public static FontSkin Font => Library != null ? Equipped(CosmeticCategory.Font, Library.fonts) : null;
         public static CelebrationSkin Celebration => Library != null ? Equipped(CosmeticCategory.Celebration, Library.celebrations) : null;
 
+        /// <summary>Your avatar frame ("No frame" unless you own and wear another).</summary>
+        public static FrameSkin Frame
+        {
+            get
+            {
+                string id = EquippedId(CosmeticCategory.Frame);
+                return AvatarFrames.Items.Find(i => i.id == id && Owns(i)) as FrameSkin ?? (FrameSkin)AvatarFrames.Items[0];
+            }
+        }
+
         /// <summary>The id of what you have equipped in a category (owned, or the free default), for sending online.</summary>
         public static string WornId(CosmeticCategory category)
         {
