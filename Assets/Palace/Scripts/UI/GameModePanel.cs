@@ -67,9 +67,11 @@ namespace Palace
                 var power = powers[i];
                 bool on = power.On;
                 bool usable = power != GameModes.EightOneVsOne || GameModes.Eight.On; // "in a 1v1" only matters if 8s skip at all
-                var pos = new Vector2(i % 2 == 0 ? -262f : 262f, 312f - (i / 2) * 78f);
+                // Six rows fit above the line at -72; a last odd one out sits in the middle.
+                bool alone = i == powers.Length - 1 && i % 2 == 0;
+                var pos = new Vector2(alone ? 0f : i % 2 == 0 ? -262f : 262f, 312f - (i / 2) * 66f);
                 string label = Loc.T(power.Label) + ":  " + Loc.T(on && usable ? "On" : "Off");
-                var button = UIKit.Button(panel, label, new Vector2(500f, 68f), pos, () => { power.On = !power.On; Changed(); }, on && usable, 25f);
+                var button = UIKit.Button(panel, label, new Vector2(500f, 58f), pos, () => { power.On = !power.On; Changed(); }, on && usable, 24f);
                 button.interactable = usable;
             }
 
