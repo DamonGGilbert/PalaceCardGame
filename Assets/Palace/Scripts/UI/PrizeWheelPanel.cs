@@ -14,6 +14,10 @@ namespace Palace
     public sealed class PrizeWheelPanel : MonoBehaviour
     {
         private const float Radius = 290f, WheelY = 95f;
+        private const int LightCount = 20;
+        private const float LightRadius = Radius * (239f / 256f);   // the middle of the dark rim
+        private static readonly Color LightOn = new Color(1f, 0.96f, 0.78f), LightOff = new Color(0.55f, 0.42f, 0.22f);
+        private readonly Image[] lights = new Image[LightCount];
 
         private Transform box;
         private RectTransform wheel;
@@ -42,17 +46,34 @@ namespace Palace
             box = UIKit.Panel(layer, new Vector2(900f, 1040f), Vector2.zero).transform;
             UIKit.Label(box, "Prize wheel", 50f, new Vector2(800f, 70f), new Vector2(0f, 470f), TextAlignmentOptions.Center, UIKit.Gold, true);
 
+            // A soft shadow under the wheel lifts it off the panel.
+            UIBuild.Image("Shadow", box, FxSprites.Dot, new Color(0f, 0f, 0f, 0.55f), new Vector2(Radius * 2.25f, Radius * 2.25f), new Vector2(0f, WheelY - 16f)).raycastTarget = false;
+
             // The wheel and its labels turn together.
             wheel = UIBuild.Rect("Wheel", box, new Vector2(Radius * 2f, Radius * 2f), new Vector2(0f, WheelY));
             face = wheel.gameObject.AddComponent<RawImage>();
             face.raycastTarget = false;
             ShowWheel(PrizeWheel.Prizes);
 
-            // The pointer: a gold arrow at the top pointing down at the winning segment.
-            var pointer = UIBuild.Image("Pointer", box, FxSprites.Chevron, UIKit.Gold, new Vector2(70f, 70f), new Vector2(0f, WheelY + Radius + 14f));
-            pointer.rectTransform.localEulerAngles = new Vector3(0f, 0f, -90f);
-            var hub = UIBuild.Image("Hub", box, UIKit.CircleSprite, new Color(0.16f, 0.09f, 0.04f), new Vector2(86f, 86f), new Vector2(0f, WheelY));
-            UIBuild.Image("HubGold", hub.transform, UIKit.CircleSprite, UIKit.Gold, new Vector2(60f, 60f), Vector2.zero);
+            // Lights round the rim: they twinkle while waiting and chase round during a spin.
+            for (int i = 0; i < LightCount; i++)
+            {
+                float a = i * Mathf.PI * 2f / LightCount;
+                var bulb = UIBuild.Image("Light", box, UIKit.CircleSprite, LightOff, new Vector2(13f, 13f),
+                    new Vector2(0f, WheelY) + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * LightRadius);
+                bulb.raycastTarget = false;
+                lights[i] = bulb;
+            }
+
+            // The pointer: a gold pin at the top pointing down at the winning segment.
+            var pointer = UIBuild.Image("Pointer", box, PointerSprite(), Color.white, new Vector2(66f, 84f), new Vector2(0f, WheelY + Radius + 4f));
+            pointer.raycastTarget = false;
+
+            // The hub: a dark ring, a gold disc and a bright centre.
+            var hub = UIBuild.Image("Hub", box, UIKit.CircleSprite, new Color(0.12f, 0.10f, 0.10f), new Vector2(96f, 96f), new Vector2(0f, WheelY));
+            UIBuild.Image("HubGold", hub.transform, UIKit.CircleSprite, UIKit.Gold, new Vector2(76f, 76f), Vector2.zero);
+            UIBuild.Image("HubShine", hub.transform, UIKit.CircleSprite, new Color(1f, 0.95f, 0.78f), new Vector2(40f, 40f), new Vector2(0f, 3f));
+            StartCoroutine(Twinkle());
 
             result = UIKit.Label(box, "", 38f, new Vector2(840f, 56f), new Vector2(0f, -242f), TextAlignmentOptions.Center, UIKit.Gold, true);
             status = UIKit.Label(box, "", 24f, new Vector2(820f, 70f), new Vector2(0f, -308f), TextAlignmentOptions.Center, UIKit.Muted);
@@ -80,15 +101,22 @@ namespace Palace
             float step = 360f / prizes.Length;
             for (int i = 0; i < prizes.Length; i++)
             {
-                // Labels run along the spokes (outwards), turned so none is upside down before the spin.
+                // Two lines along each spoke: the prize in big letters, and a small word saying what it is
+                // ("10" / "coins"). Turned so none is upside down before the spin.
                 float deg = (i + 0.5f) * step, a = deg * Mathf.Deg2Rad;
-                var label = UIBuild.Text("Prize", wheel, prizes[i].Label, prizes[i].Jackpot ? 36f : 30f, prizes[i].Jackpot ? new Color(1f, 0.97f, 0.8f) : Color.white,
-                    new Vector2(Radius * 0.62f, 44f), new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * Radius * 0.6f, TextAlignmentOptions.Center, UIKit.Font, true, false);
+                var (big, small) = prizes[i].WheelText;
+                string text = "<b>" + big + "</b>\n<size=55%>" + small + "</size>";
+                var label = UIBuild.Text("Prize", wheel, text, prizes[i].Jackpot ? 40f : 36f, prizes[i].Jackpot ? new Color(0.35f, 0.18f, 0.02f) : Color.white,
+                    new Vector2(Radius * 0.5f, 78f), new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * Radius * 0.6f, TextAlignmentOptions.Center, UIKit.Font, true, false);
                 label.enableAutoSizing = true;
                 label.fontSizeMin = 14f;
                 label.fontSizeMax = label.fontSize;
-                label.outlineWidth = 0.25f;
-                label.outlineColor = new Color32(0, 0, 0, 210);
+                label.lineSpacing = -18f;
+                if (!prizes[i].Jackpot)
+                {
+                    label.outlineWidth = 0.2f;
+                    label.outlineColor = new Color32(0, 0, 0, 150);
+                }
                 label.rectTransform.localEulerAngles = new Vector3(0f, 0f, deg <= 180f ? 90f - deg : 270f - deg);
             }
 
@@ -114,6 +142,22 @@ namespace Palace
             status.text = now + "\n" + earn;
             spinButton.interactable = !spinning && spins > 0;
             closeButton.interactable = !spinning;
+        }
+
+        /// <summary>The rim lights: every other one glows, swapping slowly; during a spin they chase round fast.</summary>
+        private IEnumerator Twinkle()
+        {
+            while (true)
+            {
+                bool motion = GameSettings.AnimationScale > 0f;
+                int phase = spinning && motion ? Mathf.FloorToInt(Time.unscaledTime * 14f) : motion ? Mathf.FloorToInt(Time.unscaledTime / 0.6f) : 0;
+                for (int i = 0; i < LightCount; i++)
+                {
+                    bool on = spinning ? (i + phase) % 4 == 0 : (i + phase) % 2 == 0;
+                    lights[i].color = on ? LightOn : LightOff;
+                }
+                yield return null;
+            }
         }
 
         private IEnumerator Countdown()
@@ -233,16 +277,20 @@ namespace Palace
             return iconTexture = DrawWheel(PrizeWheel.Prizes, 256);
         }
 
-        /// <summary>Coloured segments with light dividers, a gold rim and a dark outer ring.</summary>
+        /// <summary>
+        /// The modern wheel: bright segments that glow lighter towards the rim, a soft shadow just inside the rim
+        /// (so the segments look set in), thin white dividers, and a dark rim edged in gold (the lights sit on it).
+        /// </summary>
         public static Texture2D DrawWheel(PrizeWheel.Prize[] prizes, int size)
         {
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "prize_wheel", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
             var px = new Color32[size * size];
             float scale = size / 512f;
-            float c = size * 0.5f, outer = c - 2f * scale, rim = outer - 14f * scale;
+            float c = size * 0.5f, outer = c - 2f * scale, rim = outer - 30f * scale;
             float step = 360f / prizes.Length;
             var colours = new Color[prizes.Length];
             for (int i = 0; i < prizes.Length; i++) colours[i] = PrizeWheel.SegmentColour(prizes, i);
+            Color rimDark = new Color(0.13f, 0.11f, 0.12f), rimDeep = new Color(0.07f, 0.06f, 0.07f), goldEdge = new Color(0.62f, 0.45f, 0.14f);
             for (int y = 0; y < size; y++)
                 for (int x = 0; x < size; x++)
                 {
@@ -251,17 +299,25 @@ namespace Palace
                     float edge = Mathf.Clamp01(outer - r);                   // soft outside edge
                     if (edge <= 0f) { px[y * size + x] = new Color32(0, 0, 0, 0); continue; }
                     Color col;
-                    if (r > rim) col = r > outer - 4f * scale ? new Color(0.25f, 0.14f, 0.05f) : UIKit.Gold;   // dark line, then the gold rim
+                    if (r > rim)
+                    {
+                        // The rim: gold lines at both edges, dark in between (darker at the outside).
+                        if (r > outer - 3f * scale) col = goldEdge;
+                        else if (r < rim + 4f * scale) col = UIKit.Gold;
+                        else col = Color.Lerp(rimDark, rimDeep, (r - rim) / (outer - rim));
+                    }
                     else
                     {
                         float angle = Mathf.Repeat(Mathf.Atan2(dx, dy) * Mathf.Rad2Deg, 360f); // clockwise from the top
                         int seg = Mathf.Clamp((int)(angle / step), 0, prizes.Length - 1);
-                        col = colours[seg];
-                        float shade = 0.82f + 0.18f * (r / rim);                // a touch lighter towards the rim
-                        col = new Color(col.r * shade, col.g * shade, col.b * shade);
+                        Color baseCol = colours[seg];
+                        float t = r / rim;
+                        col = Color.Lerp(baseCol * 0.78f, Color.Lerp(baseCol, Color.white, 0.14f), t * t); // lighter towards the rim
+                        float inset = Mathf.Clamp01((r - (rim - 14f * scale)) / (14f * scale));      // shadow just inside the rim
+                        col = Color.Lerp(col, col * 0.62f, inset * inset);
                         float fromLine = Mathf.Abs(Mathf.Repeat(angle + step * 0.5f, step) - step * 0.5f) * Mathf.Deg2Rad * r;
-                        float line = 2.2f * scale + 0.4f;
-                        if (fromLine < line) col = Color.Lerp(new Color(1f, 0.97f, 0.88f), col, fromLine / line); // dividers
+                        float line = 1.6f * scale + 0.5f;
+                        if (fromLine < line) col = Color.Lerp(Color.Lerp(col, Color.white, 0.8f), col, fromLine / line); // thin white dividers
                     }
                     col.a = edge;
                     px[y * size + x] = col;
@@ -269,6 +325,40 @@ namespace Palace
             tex.SetPixels32(px);
             tex.Apply();
             return tex;
+        }
+
+        private static Sprite pointerSprite;
+
+        /// <summary>A gold map-pin pointer (a round head with a point below), drawn once in code.</summary>
+        private static Sprite PointerSprite()
+        {
+            if (pointerSprite != null) return pointerSprite;
+            const int W = 132, H = 168;
+            var tex = new Texture2D(W, H, TextureFormat.RGBA32, false) { name = "wheel_pointer", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color32[W * H];
+            var head = new Vector2(W * 0.5f, H - W * 0.5f);
+            float headR = W * 0.5f - 4f;
+            var tip = new Vector2(W * 0.5f, 4f);
+            Color outline = new Color(0.35f, 0.22f, 0.05f), top = new Color(1f, 0.9f, 0.55f), bottom = new Color(0.88f, 0.62f, 0.16f);
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    var p = new Vector2(x + 0.5f, y + 0.5f);
+                    // Distance to the pin: the head circle joined to the point by two tangent-ish straight sides.
+                    float dHead = (p - head).magnitude - headR;
+                    float side = Mathf.Abs(p.x - W * 0.5f) - Mathf.Lerp(0f, headR * 0.86f, Mathf.Clamp01((p.y - tip.y) / (head.y - tip.y)));
+                    float dBody = p.y > head.y ? 999f : Mathf.Max(side, tip.y - p.y);
+                    float d = Mathf.Min(dHead, dBody);
+                    float alpha = Mathf.Clamp01(0.5f - d);
+                    if (alpha <= 0f) { px[y * W + x] = new Color32(0, 0, 0, 0); continue; }
+                    Color col = d > -5f ? outline : Color.Lerp(bottom, top, p.y / H);
+                    if ((p - head).magnitude < headR * 0.34f) col = new Color(0.98f, 0.95f, 0.85f);   // a bright dot in the head
+                    col.a = alpha;
+                    px[y * W + x] = col;
+                }
+            tex.SetPixels32(px);
+            tex.Apply();
+            return pointerSprite = Sprite.Create(tex, new Rect(0, 0, W, H), new Vector2(0.5f, 0.5f), 100f);
         }
     }
 }

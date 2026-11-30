@@ -45,6 +45,25 @@ namespace Palace
             public bool Jackpot => Type == Kind.Coins && Amount >= 5000;
             public bool PaysCoins => Type == Kind.Coins || Type == Kind.Lottery;
 
+            /// <summary>
+            /// What the wheel shows, as two lines: the big part and a small word saying what it is ("10" / "coins",
+            /// "100" / "XP", "Frame" / "free item"). Translated.
+            /// </summary>
+            public (string big, string small) WheelText
+            {
+                get
+                {
+                    switch (Type)
+                    {
+                        case Kind.Coins: return (Amount.ToString("N0"), Loc.T(Amount == 777 ? "lucky coins" : Jackpot ? "JACKPOT" : Amount == 1 ? "coin" : "coins"));
+                        case Kind.Xp: return (Amount.ToString("N0"), "XP");
+                        case Kind.Lottery: return (Loc.T("Lottery"), Loc.T("1-500 coins"));
+                        case Kind.SpinAgain: return ("+" + Amount, Loc.T(Amount == 1 ? "spin" : "spins"));
+                        default: return (Label, Loc.T("free item"));
+                    }
+                }
+            }
+
             /// <summary>What's written on the wheel (translated).</summary>
             public string Label => Name != null ? Loc.T(Name) : Type == Kind.Coins ? Amount.ToString("N0") : Amount + " XP";
         }
@@ -83,13 +102,13 @@ namespace Palace
         };
 
         /// <summary>The segment colours, by position round the wheel (the jackpot is always gold).</summary>
+        /// Five bright, modern colours: 10 segments repeat them twice, so neighbours never match.
         private static readonly Color[] Palette =
         {
-            new Color(0.78f, 0.20f, 0.18f), new Color(0.17f, 0.32f, 0.62f), new Color(0.85f, 0.42f, 0.12f),
-            new Color(0.13f, 0.45f, 0.30f), new Color(0.52f, 0.24f, 0.62f), new Color(0.10f, 0.52f, 0.55f),
-            new Color(0.80f, 0.28f, 0.52f)
+            new Color(0.93f, 0.30f, 0.36f), new Color(0.22f, 0.47f, 0.95f), new Color(0.97f, 0.60f, 0.12f),
+            new Color(0.08f, 0.66f, 0.60f), new Color(0.56f, 0.30f, 0.90f)
         };
-        private static readonly Color JackpotGold = new Color(0.88f, 0.66f, 0.14f);
+        private static readonly Color JackpotGold = new Color(1f, 0.78f, 0.16f);
 
         public static Color SegmentColour(Prize[] wheel, int i) => wheel[i].Jackpot ? JackpotGold : Palette[i % Palette.Length];
 

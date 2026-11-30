@@ -895,6 +895,16 @@ namespace Palace
             Add("Coin lottery: you won {0} coins!", "Loteria monet: wygrywasz {0} monet!", "Lotería de monedas: ¡ganas {0} monedas!");
             Add("{0} more spins!", "{0} dodatkowe obroty!", "¡{0} giros más!");
             Add("Coin lottery (1-500 coins)", "Loteria monet (1-500 monet)", "Lotería de monedas (1-500 monedas)");
+            // The wheel's small words under each prize
+            Add("coins", "monet", "monedas");
+            Add("coin", "moneta", "moneda");
+            Add("lucky coins", "szczęśliwych monet", "monedas de la suerte");
+            Add("JACKPOT", "JACKPOT", "PREMIO GORDO");
+            Add("Lottery", "Loteria", "Lotería");
+            Add("1-500 coins", "1-500 monet", "1-500 monedas");
+            Add("spin", "obrót", "giro");
+            Add("spins", "obroty", "giros");
+            Add("free item", "darmowy przedmiot", "objeto gratis");
             Add("{0} you don't own yet", "{0}, którego jeszcze nie masz", "{0} que aún no tienes");
             Add("Every spin gets a new wheel, picked at random. Chances on this wheel:",
                 "Po każdym obrocie losowane jest nowe koło. Szanse na tym kole:",
