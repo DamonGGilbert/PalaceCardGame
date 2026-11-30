@@ -646,6 +646,11 @@ namespace Palace
             Add("Day {0} in a row! Here's today's reward.", "Dzień {0} z rzędu! Oto dzisiejsza nagroda.", "¡{0} días seguidos! Aquí tienes la recompensa de hoy.");
             Add("Today's reward is collected.", "Dzisiejsza nagroda odebrana.", "La recompensa de hoy ya está recogida.");
             Add("Come back tomorrow for: {0}", "Wróć jutro po: {0}", "Vuelve mañana para conseguir: {0}");
+            Add("Week {0} of your streak: Day 7 prize {1} coins", "Tydzień {0} twojej serii: nagroda dnia 7 to {1} monet", "Semana {0} de tu racha: premio del día 7, {1} monedas");
+            Add("(next week: {0})", "(w przyszłym tygodniu: {0})", "(la semana que viene: {0})");
+            Add("The Day 7 prize grows every week you keep going, up to {0} coins. Miss a day and it starts again from Day 1.",
+                "Nagroda dnia 7 rośnie z każdym tygodniem serii, aż do {0} monet. Opuść dzień, a zaczniesz od dnia 1.",
+                "El premio del día 7 crece cada semana que sigues, hasta {0} monedas. Si fallas un día, vuelves al día 1.");
             Add("Play every day to reach Day 7. Miss a day and it starts again from Day 1.",
                 "Graj codziennie, aby dojść do dnia 7. Opuść dzień, a zaczniesz od dnia 1.",
                 "Juega cada día para llegar al día 7. Si te saltas un día, vuelves al día 1.");

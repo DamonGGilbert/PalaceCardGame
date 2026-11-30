@@ -47,7 +47,25 @@ namespace Palace
         /// <summary>Today's day of the week (1-7).</summary>
         public static int Today => DayFor(Progress.DayStreak);
 
-        public static Reward For(int day) => Week[Mathf.Clamp(day, 1, 7) - 1];
+        /// <summary>Which week of an unbroken streak a day streak is in (days 1-7 = week 1, 8-14 = week 2...).</summary>
+        public static int WeekFor(int streak) => (Math.Max(1, streak) - 1) / 7 + 1;
+
+        /// <summary>The current week of the streak.</summary>
+        public static int CurrentWeek => WeekFor(Progress.DayStreak);
+
+        /// <summary>The weekly prize grows every week you keep the streak going: 400, 600, 800, then 1,000 coins (+ a free spin).</summary>
+        public const int BigPrizeStart = 400, BigPrizeStep = 200, BigPrizeMax = 1000;
+        public static int BigPrize(int week) => Mathf.Min(BigPrizeMax, BigPrizeStart + BigPrizeStep * Mathf.Max(0, week - 1));
+
+        /// <summary>A day's reward in this week of the streak (Day 7's prize depends on the week).</summary>
+        public static Reward For(int day) => For(day, CurrentWeek);
+
+        public static Reward For(int day, int week)
+        {
+            Reward r = Week[Mathf.Clamp(day, 1, 7) - 1];
+            if (day == 7) r.Amount = BigPrize(week);
+            return r;
+        }
 
         /// <summary>Today's reward is waiting to be claimed.</summary>
         public static bool CanClaim
@@ -112,6 +130,6 @@ namespace Palace
         }
 
         /// <summary>Tomorrow's reward if the streak carries on.</summary>
-        public static Reward Tomorrow => For(DayFor(Progress.DayStreak + 1));
+        public static Reward Tomorrow => For(DayFor(Progress.DayStreak + 1), WeekFor(Progress.DayStreak + 1));
     }
 }

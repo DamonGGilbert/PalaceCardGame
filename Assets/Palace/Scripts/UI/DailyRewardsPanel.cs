@@ -17,7 +17,7 @@ namespace Palace
 
         private Action onClosed;
         private RectTransform tiles;
-        private TextMeshProUGUI subtitle, result, foot;
+        private TextMeshProUGUI subtitle, result, foot, weekLine;
         private Button claimButton, closeButton;
 
         public static DailyRewardsPanel Open(Transform parent, Action onClosed = null)
@@ -37,6 +37,7 @@ namespace Palace
             var box = UIKit.Panel(layer, new Vector2(1260f, 680f), Vector2.zero).transform;
             UIKit.Label(box, "Daily rewards", 50f, new Vector2(1100f, 70f), new Vector2(0f, 285f), TextAlignmentOptions.Center, UIKit.Gold, true);
             subtitle = UIKit.Label(box, "", 28f, new Vector2(1100f, 44f), new Vector2(0f, 225f), TextAlignmentOptions.Center, UIKit.Text);
+            weekLine = UIKit.Label(box, "", 24f, new Vector2(1100f, 36f), new Vector2(0f, 186f), TextAlignmentOptions.Center, UIKit.Gold, true);
 
             tiles = UIBuild.Rect("Tiles", box, new Vector2(1200f, TileH), new Vector2(0f, 50f));
             result = UIKit.Label(box, "", 38f, new Vector2(1100f, 56f), new Vector2(0f, -110f), TextAlignmentOptions.Center, UIKit.Gold, true);
@@ -57,8 +58,13 @@ namespace Palace
             subtitle.text = canClaim
                 ? (streak <= 1 ? Loc.T("Welcome back! Here's today's reward.") : Loc.F("Day {0} in a row! Here's today's reward.", streak))
                 : Loc.T("Today's reward is collected.");
+            int week = DailyRewards.CurrentWeek;
+            weekLine.text = Loc.F("Week {0} of your streak: Day 7 prize {1} coins", week, DailyRewards.BigPrize(week).ToString("N0"))
+                            + (DailyRewards.BigPrize(week) < DailyRewards.BigPrizeMax
+                                ? "  " + Loc.F("(next week: {0})", DailyRewards.BigPrize(week + 1).ToString("N0")) : "");
             foot.text = Loc.F("Come back tomorrow for: {0}", DailyRewards.Describe(DailyRewards.Tomorrow))
-                        + "\n" + Loc.T("Play every day to reach Day 7. Miss a day and it starts again from Day 1.");
+                        + "\n" + Loc.F("The Day 7 prize grows every week you keep going, up to {0} coins. Miss a day and it starts again from Day 1.",
+                            DailyRewards.BigPrizeMax.ToString("N0"));
 
             claimButton.gameObject.SetActive(canClaim);
             ((RectTransform)closeButton.transform).anchoredPosition = new Vector2(canClaim ? 180f : 0f, -270f);
@@ -102,7 +108,7 @@ namespace Palace
             BuildIcon(t, r, claimed);
             string amount = r.Type == DailyRewards.Kind.Xp ? r.Amount + " XP"
                 : r.Type == DailyRewards.Kind.Spin ? Loc.T("Spin")
-                : r.Type == DailyRewards.Kind.CoinsAndSpin ? Loc.F("{0} + spin", r.Amount)
+                : r.Type == DailyRewards.Kind.CoinsAndSpin ? Loc.F("{0} + spin", r.Amount.ToString("N0"))
                 : r.Amount.ToString("N0");
             UIKit.Label(t, amount, 26f, new Vector2(w - 10f, 34f), new Vector2(0f, -70f), TextAlignmentOptions.Center, ink, true);
 
