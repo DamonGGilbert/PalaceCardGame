@@ -378,6 +378,19 @@ internal static class Program
             seven.State.Players[0].Hand.Add(C(Rank.Five));
             seven.State.Phase = GamePhase.AwaitingSevenCall;
             Check(!seven.CanPickUpByChoice(0), "not while a choice (7 / Ace) is waiting");
+
+            // Bots always play when they can (the option is for people).
+            bool botPickedUp = false;
+            var rng = new Random(7);
+            foreach (BotLevel level in new[] { BotLevel.Easy, BotLevel.Normal, BotLevel.Hard })
+                for (int k = 0; k < 200; k++)
+                {
+                    var bg = Table(3);
+                    Pile(bg, Rank.King, Rank.Queen);
+                    Give(bg, 0, Rank.Two, Rank.Ten);
+                    if (BotBrain.Decide(bg, 0, rng, level).Type == BotMoveType.PickUp) botPickedUp = true;
+                }
+            Check(!botPickedUp, "bots never pick up when they could play");
         }
 
         Section("3 copies the card below it, value and power");

@@ -24,12 +24,12 @@ namespace Palace
         // Remove Ads. Everything in the game is bought with coins, so coins are the only thing sold.
         public static readonly ShopProduct[] Products =
         {
-            new ShopProduct { Id = "palace.coins.small", Title = "Small Bag of Coins", Description = "2,000 coins",
-                Type = ShopProductType.Consumable, FallbackPrice = "£0.99", Coins = 2000 },
-            new ShopProduct { Id = "palace.coins.medium", Title = "Medium Bag of Coins", Description = "8,000 coins",
-                Type = ShopProductType.Consumable, FallbackPrice = "£2.99", Coins = 8000 },
-            new ShopProduct { Id = "palace.coins.big", Title = "Big Bag of Coins", Description = "20,000 coins: best value",
-                Type = ShopProductType.Consumable, FallbackPrice = "£5.99", Coins = 20000 },
+            new ShopProduct { Id = "palace.coins.small", Title = "Small Bag of Coins", Description = "2,500 coins",
+                Type = ShopProductType.Consumable, FallbackPrice = "£0.99", Coins = 2500 },
+            new ShopProduct { Id = "palace.coins.medium", Title = "Medium Bag of Coins", Description = "10,000 coins: most popular",
+                Type = ShopProductType.Consumable, FallbackPrice = "£2.99", Coins = 10000 },
+            new ShopProduct { Id = "palace.coins.big", Title = "Big Bag of Coins", Description = "30,000 coins: best value",
+                Type = ShopProductType.Consumable, FallbackPrice = "£5.99", Coins = 30000 },
             new ShopProduct { Id = "palace.removeads", Title = "Remove Ads", Description = "No ads after matches, and bonus coins without watching an ad",
                 Type = ShopProductType.NonConsumable, FallbackPrice = "£2.99", AdFree = true }
         };

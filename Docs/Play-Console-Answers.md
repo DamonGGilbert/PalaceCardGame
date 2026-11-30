@@ -84,9 +84,9 @@ Create these four products with exactly these IDs. The coin bags are **consumabl
 
 | Product ID | Name | Price |
 |---|---|---|
-| `palace.coins.small` | Small Bag of Coins (2,000 coins) | £0.99 |
-| `palace.coins.medium` | Medium Bag of Coins (8,000 coins) | £2.99 |
-| `palace.coins.big` | Big Bag of Coins (20,000 coins) | £5.99 |
+| `palace.coins.small` | Small Bag of Coins (2,500 coins) | £0.99 |
+| `palace.coins.medium` | Medium Bag of Coins (10,000 coins) | £2.99 |
+| `palace.coins.big` | Big Bag of Coins (30,000 coins) | £5.99 |
 | `palace.removeads` | Remove Ads (no ads after matches; bonus coins without an ad) | £2.99 |
 
 `palace.removeads` is a one-time purchase (non-consumable in Unity's terms). You'll also need a payments profile

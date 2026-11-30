@@ -235,9 +235,9 @@ namespace Palace
             Add("Small Bag of Coins", "Mały worek monet", "Bolsa pequeña de monedas");
             Add("Medium Bag of Coins", "Średni worek monet", "Bolsa mediana de monedas");
             Add("Big Bag of Coins", "Duży worek monet", "Bolsa grande de monedas");
-            Add("2,000 coins", "2000 monet", "2.000 monedas");
-            Add("8,000 coins", "8000 monet", "8.000 monedas");
-            Add("20,000 coins: best value", "20 000 monet: najlepsza oferta", "20.000 monedas: la mejor oferta");
+            Add("2,500 coins", "2500 monet", "2.500 monedas");
+            Add("10,000 coins: most popular", "10 000 monet: najpopularniejsze", "10.000 monedas: la más popular");
+            Add("30,000 coins: best value", "30 000 monet: najlepsza oferta", "30.000 monedas: la mejor oferta");
             Add("Royal Gold", "Królewskie złoto", "Oro real");
             Add("Royal", "Królewski", "Real");
             Add("card", "karta", "carta");

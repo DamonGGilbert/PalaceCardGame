@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Palace
 {
     /// <summary>
-    /// The optional "watch an ad for 500 coins" bonus through Unity LevelPlay (rewarded ad unit "Bonus Coins",
+    /// The optional "watch an ad for 100 coins" (twice a day) bonus through Unity LevelPlay (rewarded ad unit "Bonus Coins",
     /// AdsConfig.RewardedId). Added to the persistent LevelPlayAds object once LevelPlay has started, and plugged
     /// into RewardedAds, which pays the coins and keeps the daily limit. The reward only counts once LevelPlay
     /// confirms it (some networks confirm just after the ad closes, so it waits a moment for that).

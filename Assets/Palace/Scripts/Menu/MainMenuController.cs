@@ -1000,7 +1000,7 @@ namespace Palace
             Shop.Grant("palace.coins.small", order);
             int afterFirst = Cosmetics.Coins;
             Shop.Grant("palace.coins.small", order);
-            Check(afterFirst == once + 2000 && Cosmetics.Coins == afterFirst, "the same order delivered twice only adds its coins once");
+            Check(afterFirst == once + ShopCatalog.Find("palace.coins.small").Coins && Cosmetics.Coins == afterFirst, "the same order delivered twice only adds its coins once");
 
             // 3. After-match ads: due after every 2nd single-player game, never in the first 3.
             PlayerPrefs.DeleteKey("palace.ads.spgames");

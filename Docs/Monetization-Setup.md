@@ -6,15 +6,15 @@
 
 | Product ID (use exactly this) | Type | What the player gets | Suggested price |
 |---|---|---|---|
-| `palace.coins.small` | Consumable | 2,000 coins | £0.99 |
-| `palace.coins.medium` | Consumable | 8,000 coins | £2.99 |
-| `palace.coins.big` | Consumable | 20,000 coins (best value) | £5.99 |
+| `palace.coins.small` | Consumable | 2,500 coins | £0.99 |
+| `palace.coins.medium` | Consumable | 10,000 coins (most popular) | £2.99 |
+| `palace.coins.big` | Consumable | 30,000 coins (best value) | £5.99 |
 | `palace.removeads` | Non-consumable | No ads after matches, and bonus coins with no ad to watch (same daily limit) | £2.99 |
 
 > Remove Ads only shows in the shop once the game actually has ads (LevelPlay connected; `ShopCatalog.Offered()`).
 > Create all four products in the stores; anyone who already owns Remove Ads always keeps it.
 
-Bigger bags are better value per pound (about 2,000 / 2,700 / 3,300 coins per £), which nudges players towards
+Bigger bags are better value per pound (about 2,500 / 3,300 / 5,000 coins per £; the Big bag buys a premium deck), which nudges players towards
 the bigger bag without making the small one feel like a rip-off.
 
 All product IDs live in one file: `Assets/Palace/Scripts/Shop/ShopCatalog.cs`. Prices are set in the store consoles,
@@ -25,7 +25,7 @@ and the game shows each store's local price automatically.
     games, never online or after the guided game, and only once per match. It plays as the player leaves the results
     screen (Rematch or Main Menu), so it never interrupts a game. No ad ready (no signal)? The game just carries on.
     (`Shop/InterstitialAds.cs`)
-  - **Optional bonus:** players can choose to watch an ad for 500 coins, up to 5 times a day. (`Shop/RewardedAds.cs`)
+  - **Optional bonus:** players can choose to watch an ad for 100 coins, up to 2 times a day (200 coins a day). (`Shop/RewardedAds.cs`)
   - **Remove Ads** stops the after-match ads and turns the bonus into an instant "Claim" with no ad.
 - **Checking it all works:** run a Windows build with `-palace-shoptest`. It delivers every product the way the store
   does and checks the coins arrive once (never twice for a repeated order), the ad timing (after games 4, 6, 8), and

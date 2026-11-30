@@ -29,7 +29,7 @@ check the current prices on each site.
 ## 3. Money (the game earns nothing until these are done)
 - [x] In App Purchasing 5.5.1 added to the project (Unity downloads it on next open; real purchases switch on by themselves)
 - [x] The game's side of ads is done: an ad after every 2nd single-player match (none in a player's first 3 games,
-      never online or after the guided game, never with Remove Ads) and the optional "watch an ad for 500 coins".
+      never online or after the guided game, never with Remove Ads) and the optional "watch an ad for 100 coins" (twice a day).
       Checked with the shop test (`Palace.exe -palace-shoptest`): coins, repeat orders, ad timing and Remove Ads all pass
 - [ ] Create the 4 products in both stores with the exact ids in `Docs/Monetization-Setup.md`: the 3 coin bags
       (`palace.coins.small`, `palace.coins.medium`, `palace.coins.big`) and **`palace.removeads` (£2.99, non-consumable)**

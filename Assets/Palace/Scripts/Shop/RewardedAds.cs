@@ -18,8 +18,8 @@ namespace Palace
     /// </summary>
     public static class RewardedAds
     {
-        public const int Reward = 500;
-        public const int DailyLimit = 5;
+        public const int Reward = 100;
+        public const int DailyLimit = 2; // up to 200 coins a day
 
         private static IRewardedAdBackend backend;
 
