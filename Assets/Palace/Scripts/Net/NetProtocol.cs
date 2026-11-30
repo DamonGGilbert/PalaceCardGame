@@ -90,21 +90,23 @@ namespace Palace.Net
         /// (message layout, rules, anything both sides must agree on). The host turns away a mismatch
         /// with a message saying who needs to update.
         /// </summary>
-        public const int ProtocolVersion = 6; // 3: card powers, 3 copy, face-down runs; 4: avatar frames in the look; 5: Aces in sets, face-up runs, card backs in the look; 6: pick up any time
+        public const int ProtocolVersion = 7; // 3: card powers, 3 copy, face-down runs; 4: avatar frames in the look; 5: Aces in sets, face-up runs, card backs in the look; 6: pick up any time; 7: Wi-Fi room codes
         /// <summary>Testing only (-palace-fake-version): pretend to be another version.</summary>
         public static int VersionOverride = -1;
 
         /// <summary>
         /// Asking for a seat. The token identifies this device for the rest of the game, so after a
-        /// dropped connection the host can give the same seat back.
+        /// dropped connection the host can give the same seat back. roomCode: the Wi-Fi game's 4-digit code
+        /// (online games are already private behind their join code).
         /// </summary>
-        public static byte[] Hello(string name, int avatar = -1, LobbySeat look = null, string token = "") => Build(MsgType.Hello, w =>
+        public static byte[] Hello(string name, int avatar = -1, LobbySeat look = null, string token = "", string roomCode = "") => Build(MsgType.Hello, w =>
         {
             w.Write(name ?? "Player");
             w.Write((sbyte)avatar);
             (look ?? new LobbySeat()).WriteLook(w);
             w.Write(VersionOverride >= 0 ? VersionOverride : ProtocolVersion);
             w.Write(token ?? "");
+            w.Write(roomCode ?? "");
         });
         public static byte[] Ready(bool ready) => Build(MsgType.Ready, w => w.Write(ready));
         public static byte[] InGame() => Build(MsgType.InGame, w => { });

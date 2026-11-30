@@ -116,6 +116,7 @@ namespace Palace.Net
                 string reason = pendingClose;
                 pendingClose = null;
                 Leave(false);
+                LastCloseReason = reason; // e.g. a wrong Wi-Fi code, for the join screen
                 Disconnected?.Invoke(reason);
             }
         }
@@ -126,12 +127,24 @@ namespace Palace.Net
         // Hosting and joining
         // ==================================================================
 
+        /// <summary>
+        /// Wi-Fi games: a 4-digit code the host reads out. Anyone on the same Wi-Fi can see the game in the list,
+        /// but only people with the code get in (on shared Wi-Fi like a school or café, strangers can't wander in).
+        /// </summary>
+        public string LanCode { get; private set; }
+
+        /// <summary>Why the host last turned this device away (wrong code, game full...), until the next join.</summary>
+        public string LastCloseReason { get; private set; }
+        private string lanCodeTyped = "";   // client: the code typed to join
+
         public bool HostLan(string name)
         {
             Reset();
             playerName = name;
             CurrentMode = Mode.Lan;
             IsHost = true;
+            // Automated tests (two copies on one computer) use a fixed code so the joiner knows it.
+            LanCode = LanDiscovery.LoopbackOnly ? "1234" : new System.Random().Next(1000, 10000).ToString();
             string listen = LanDiscovery.LoopbackOnly ? "127.0.0.1" : "0.0.0.0";
             transport.SetConnectionData(listen, LanPort, listen);
             if (!net.StartHost())
@@ -145,13 +158,15 @@ namespace Palace.Net
             return true;
         }
 
-        public bool JoinLan(string address, string name)
+        public bool JoinLan(string address, string name, string code)
         {
             Reset();
             playerName = name;
             CurrentMode = Mode.Lan;
             IsHost = false;
             HostAddress = address;
+            lanCodeTyped = (code ?? "").Trim();
+            LastCloseReason = null;
             transport.SetConnectionData(address.Trim(), LanPort);
             if (!net.StartClient())
             {
@@ -209,7 +224,27 @@ namespace Palace.Net
             }
         }
 
-        private static async Task SignIn()
+        /// <summary>
+        /// Signs in to Unity's services in the background as soon as the multiplayer screen opens, so Host and
+        /// Join with a code don't have to wait for it. Harmless if it fails (hosting tries again).
+        /// </summary>
+        public static async void WarmUp()
+        {
+            try { await SignIn(); }
+            catch (Exception e) { Debug.Log("[Palace] net: background sign-in failed (it's tried again when hosting): " + e.Message); }
+        }
+
+        private static Task signInTask;
+
+        /// <summary>One sign-in at a time: a warm-up already under way is shared rather than started twice.</summary>
+        private static Task SignIn()
+        {
+            if (signInTask == null || signInTask.IsFaulted || signInTask.IsCanceled || (signInTask.IsCompleted && !AuthenticationService.Instance.IsSignedIn))
+                signInTask = DoSignIn();
+            return signInTask;
+        }
+
+        private static async Task DoSignIn()
         {
             if (UnityServices.State != ServicesInitializationState.Initialized)
             {
@@ -485,6 +520,7 @@ namespace Palace.Net
                     if (r.BaseStream.Position < r.BaseStream.Length) look.ReadLook(r);
                     int version = r.BaseStream.Position + 4 <= r.BaseStream.Length ? r.ReadInt32() : 0;
                     string token = r.BaseStream.Position < r.BaseStream.Length ? r.ReadString() : "";
+                    string roomCode = r.BaseStream.Position < r.BaseStream.Length ? r.ReadString() : "";
                     if (version != NetProtocol.ProtocolVersion)
                     {
                         SendTo(sender, NetProtocol.Closing(version < NetProtocol.ProtocolVersion
@@ -492,7 +528,12 @@ namespace Palace.Net
                             : "The host's Shedhead is older than yours. Ask them to update the game."));
                         return;
                     }
-                    if (InGame && TryRejoin(sender, token)) return;
+                    if (InGame && TryRejoin(sender, token)) return; // a player coming back after a dropped connection
+                    if (CurrentMode == Mode.Lan && roomCode != LanCode && PlayerIndexOf(sender) < 0)
+                    {
+                        SendTo(sender, NetProtocol.Closing("Wrong Wi-Fi code. Ask the host for the 4-digit code on their screen."));
+                        return;
+                    }
                     if (InGame || Seats.Count >= MaxPlayers)
                     {
                         SendTo(sender, NetProtocol.Closing(InGame ? "That game has already started." : "That game is full."));
@@ -614,7 +655,7 @@ namespace Palace.Net
         private void OnClientConnected(ulong clientId)
         {
             if (!IsHost && clientId == net.LocalClientId)
-                SendTo(NetworkManager.ServerClientId, NetProtocol.Hello(playerName, GameSettings.AvatarIfUnlocked, MyLook(), rejoinToken)); // ask for a seat (or our seat back)
+                SendTo(NetworkManager.ServerClientId, NetProtocol.Hello(playerName, GameSettings.AvatarIfUnlocked, MyLook(), rejoinToken, lanCodeTyped)); // ask for a seat (or our seat back)
         }
 
         private void OnClientDisconnected(ulong clientId)

@@ -355,6 +355,22 @@ namespace Palace
             Add("you", "ty", "tú");
             Add("Join code:", "Kod gry:", "Código:");
             Add("On Wi-Fi at", "W sieci Wi-Fi pod adresem", "En la Wi-Fi en");
+            // The two ways to play with friends, and Wi-Fi codes
+            Add("In the same room", "W tym samym pokoju", "En la misma sala");
+            Add("Anywhere", "Gdziekolwiek", "Desde cualquier sitio");
+            Add("Everyone on the same Wi-Fi. No internet needed. Join with the host's 4-digit code.",
+                "Wszyscy w tej samej sieci Wi-Fi. Bez internetu. Dołącz 4-cyfrowym kodem hosta.",
+                "Todos en la misma Wi-Fi. No hace falta internet. Únete con el código de 4 cifras del anfitrión.");
+            Add("Friends anywhere, over the internet. The host shares a join code.",
+                "Znajomi z dowolnego miejsca, przez internet. Host podaje kod.",
+                "Amigos desde cualquier sitio, por internet. El anfitrión comparte un código.");
+            Add("1. The host's 4-digit code:", "1. 4-cyfrowy kod hosta:", "1. Código de 4 cifras del anfitrión:");
+            Add("2. Tap their game:", "2. Dotknij jego gry:", "2. Toca su partida:");
+            Add("Game not in the list? Type the address on the host's screen:", "Nie ma gry na liście? Wpisz adres z ekranu hosta:", "¿No sale la partida? Escribe la dirección de la pantalla del anfitrión:");
+            Add("First type the 4-digit code from the host's screen.", "Najpierw wpisz 4-cyfrowy kod z ekranu hosta.", "Primero escribe el código de 4 cifras de la pantalla del anfitrión.");
+            Add("Wi-Fi code:", "Kod Wi-Fi:", "Código Wi-Fi:");
+            Add("Couldn't reach that game. Check your internet and try again.", "Nie można połączyć się z grą. Sprawdź internet i spróbuj ponownie.", "No se pudo conectar con esa partida. Revisa tu internet e inténtalo de nuevo.");
+            Add("Wrong Wi-Fi code. Ask the host for the 4-digit code on their screen.", "Zły kod Wi-Fi. Poproś hosta o 4-cyfrowy kod z jego ekranu.", "Código Wi-Fi incorrecto. Pide al anfitrión el código de 4 cifras de su pantalla.");
             Add("Connected on Wi-Fi", "Połączono przez Wi-Fi", "Conectado por Wi-Fi");
             Add("Looking for games...", "Szukanie gier...", "Buscando partidas...");
             Add("Looking for games... (the host must be on the same Wi-Fi)", "Szukanie gier... (gospodarz musi być w tej samej sieci Wi-Fi)", "Buscando partidas... (el anfitrión debe estar en la misma Wi-Fi)");

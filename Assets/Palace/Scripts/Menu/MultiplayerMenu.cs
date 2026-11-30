@@ -21,7 +21,7 @@ namespace Palace
         private GameObject home, joinWifi, joinOnline, room;
         private TextMeshProUGUI homeMessage, joinWifiStatus, joinOnlineStatus, roomInfo, roomStatus;
         private RectTransform foundList, seatList;
-        private TMP_InputField addressInput, codeInput;
+        private TMP_InputField addressInput, codeInput, wifiCodeInput;
         private Button readyButton, startButton, addBotButton, removeBotButton;
         private GameObject modeButton;
         private TextMeshProUGUI modeText;
@@ -46,6 +46,7 @@ namespace Palace
         {
             ShowOnly(home);
             homeMessage.text = Loc.T(message ?? "");
+            NetSession.WarmUp(); // sign in to Unity in the background so online games start faster
         }
 
         public void HideAll() => ShowOnly(null);
@@ -66,18 +67,25 @@ namespace Palace
             UIKit.Label(p, "Your name", 28f, new Vector2(260f, 50f), new Vector2(-300f, 230f), TextAlignmentOptions.Left, UIKit.Muted, true);
             UIKit.NameInput(p, new Vector2(420f, 64f), new Vector2(110f, 230f));
 
-            UIKit.Label(p, "Same Wi-Fi", 30f, new Vector2(460f, 50f), new Vector2(-240f, 140f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            UIKit.Label(p, "Online", 30f, new Vector2(460f, 50f), new Vector2(240f, 140f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            UIKit.Button(p, "Host a game", new Vector2(420f, 84f), new Vector2(-240f, 60f), HostWifi, true);
-            UIKit.Button(p, "Join a game", new Vector2(420f, 84f), new Vector2(-240f, -40f), OpenJoinWifi);
-            UIKit.Button(p, "Host a game", new Vector2(420f, 84f), new Vector2(240f, 60f), HostOnline, true);
-            UIKit.Button(p, "Join with a code", new Vector2(420f, 84f), new Vector2(240f, -40f), () =>
+            // Two ways to play, each with a plain explanation of when to use it.
+            UIKit.Label(p, "In the same room", 30f, new Vector2(460f, 50f), new Vector2(-240f, 160f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            UIKit.Label(p, "Anywhere", 30f, new Vector2(460f, 50f), new Vector2(240f, 160f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            var wifiInfo = UIKit.Label(p, "Everyone on the same Wi-Fi. No internet needed. Join with the host's 4-digit code.", 21f,
+                new Vector2(440f, 64f), new Vector2(-240f, 108f), TextAlignmentOptions.Center, UIKit.Muted);
+            wifiInfo.textWrappingMode = TextWrappingModes.Normal;
+            var onlineInfo = UIKit.Label(p, "Friends anywhere, over the internet. The host shares a join code.", 21f,
+                new Vector2(440f, 64f), new Vector2(240f, 108f), TextAlignmentOptions.Center, UIKit.Muted);
+            onlineInfo.textWrappingMode = TextWrappingModes.Normal;
+            UIKit.Button(p, "Host a game", new Vector2(420f, 84f), new Vector2(-240f, 30f), HostWifi, true);
+            UIKit.Button(p, "Join a game", new Vector2(420f, 84f), new Vector2(-240f, -70f), OpenJoinWifi);
+            UIKit.Button(p, "Host a game", new Vector2(420f, 84f), new Vector2(240f, 30f), HostOnline, true);
+            UIKit.Button(p, "Join with a code", new Vector2(420f, 84f), new Vector2(240f, -70f), () =>
             {
                 ShowOnly(joinOnline);
                 joinOnlineStatus.text = "";
             });
 
-            homeMessage = UIKit.Label(p, "", 24f, new Vector2(1000f, 80f), new Vector2(0f, -150f), TextAlignmentOptions.Center, new Color(1f, 0.65f, 0.55f));
+            homeMessage = UIKit.Label(p, "", 24f, new Vector2(1000f, 80f), new Vector2(0f, -170f), TextAlignmentOptions.Center, new Color(1f, 0.65f, 0.55f));
             homeMessage.textWrappingMode = TextWrappingModes.Normal;
             UIKit.Button(p, "Back", new Vector2(220f, 70f), new Vector2(0f, -300f), () =>
             {
@@ -88,15 +96,20 @@ namespace Palace
 
         private void BuildJoinWifi()
         {
-            Transform p = Panel("Join on Wi-Fi", new Vector2(1000f, 820f), out joinWifi);
-            UIKit.Label(p, "Games on this Wi-Fi:", 26f, new Vector2(900f, 40f), new Vector2(0f, 270f), TextAlignmentOptions.Center, UIKit.Muted);
-            foundList = UIBuild.Rect("Found", p, new Vector2(900f, 300f), new Vector2(0f, 100f));
-            joinWifiStatus = UIKit.Label(p, "", 24f, new Vector2(900f, 40f), new Vector2(0f, -80f), TextAlignmentOptions.Center, UIKit.Muted);
+            Transform p = Panel("Join on Wi-Fi", new Vector2(1000f, 860f), out joinWifi);
+            // 1. The code from the host's screen, 2. tap their game.
+            UIKit.Label(p, "1. The host's 4-digit code:", 26f, new Vector2(420f, 50f), new Vector2(-210f, 280f), TextAlignmentOptions.Right, UIKit.Text, true);
+            wifiCodeInput = UIKit.Input(p, new Vector2(220f, 70f), new Vector2(150f, 280f), "", "0000", 4, null);
+            wifiCodeInput.contentType = TMP_InputField.ContentType.IntegerNumber;
+            UIKit.Label(p, "2. Tap their game:", 26f, new Vector2(900f, 40f), new Vector2(0f, 205f), TextAlignmentOptions.Center, UIKit.Text, true);
+            foundList = UIBuild.Rect("Found", p, new Vector2(900f, 300f), new Vector2(0f, 30f));
+            joinWifiStatus = UIKit.Label(p, "", 24f, new Vector2(900f, 60f), new Vector2(0f, -150f), TextAlignmentOptions.Center, UIKit.Muted);
+            joinWifiStatus.textWrappingMode = TextWrappingModes.Normal;
 
-            UIKit.Label(p, "Or type the host's address:", 24f, new Vector2(900f, 40f), new Vector2(0f, -140f), TextAlignmentOptions.Center, UIKit.Muted);
-            addressInput = UIKit.Input(p, new Vector2(420f, 64f), new Vector2(-110f, -205f), "", "e.g. 192.168.1.20", 40, null);
-            UIKit.Button(p, "Join", new Vector2(200f, 64f), new Vector2(230f, -205f), () => JoinWifi(addressInput.text), true);
-            UIKit.Button(p, "Back", new Vector2(220f, 70f), new Vector2(0f, -340f), () => Open());
+            UIKit.Label(p, "Game not in the list? Type the address on the host's screen:", 22f, new Vector2(900f, 40f), new Vector2(0f, -205f), TextAlignmentOptions.Center, UIKit.Muted);
+            addressInput = UIKit.Input(p, new Vector2(420f, 64f), new Vector2(-110f, -262f), "", "e.g. 192.168.1.20", 40, null);
+            UIKit.Button(p, "Join", new Vector2(200f, 64f), new Vector2(230f, -262f), () => JoinWifi(addressInput.text), true);
+            UIKit.Button(p, "Back", new Vector2(220f, 70f), new Vector2(0f, -360f), () => Open());
         }
 
         private void BuildJoinOnline()
@@ -158,9 +171,15 @@ namespace Palace
         private void JoinWifi(string address)
         {
             if (string.IsNullOrWhiteSpace(address)) return;
+            string code = wifiCodeInput.text.Trim();
+            if (code.Length != 4)
+            {
+                joinWifiStatus.text = Loc.T("First type the 4-digit code from the host's screen.");
+                return;
+            }
             lookingForGames = false;
             joinWifiStatus.text = Loc.F("Connecting to {0}...", address);
-            if (!Net.JoinLan(address.Trim(), GameSettings.PlayerName))
+            if (!Net.JoinLan(address.Trim(), GameSettings.PlayerName, code))
             {
                 joinWifiStatus.text = Loc.T(Net.LastError);
                 return;
@@ -193,13 +212,15 @@ namespace Palace
 
         private IEnumerator WaitForRoom(TextMeshProUGUI status)
         {
+            bool wifi = Net.CurrentMode == NetSession.Mode.Lan;
             float until = Time.unscaledTime + 12f;
             while (!Net.Connected && Time.unscaledTime < until && Net.CurrentMode != NetSession.Mode.None) yield return null;
             if (Net.Connected) EnterRoom();
             else
             {
+                string why = Net.LastCloseReason; // the host's reason, if it turned us away (wrong code, game full...)
                 Net.Leave(false);
-                status.text = Loc.T("Couldn't reach that game. Are you on the same Wi-Fi?");
+                status.text = Loc.T(why ?? (wifi ? "Couldn't reach that game. Are you on the same Wi-Fi?" : "Couldn't reach that game. Check your internet and try again."));
             }
         }
 
@@ -258,7 +279,9 @@ namespace Palace
             var net = Net;
             roomInfo.text = net.CurrentMode == NetSession.Mode.Online
                 ? Loc.T("Join code:") + "  <color=#F2C24D>" + net.JoinCode + "</color>"
-                : (net.IsHost ? Loc.T("On Wi-Fi at") + " <color=#F2C24D>" + net.HostAddress + "</color>" : Loc.T("Connected on Wi-Fi"));
+                : (net.IsHost
+                    ? Loc.T("Wi-Fi code:") + "  <color=#F2C24D>" + net.LanCode + "</color>   <size=60%>(" + net.HostAddress + ")</size>"
+                    : Loc.T("Connected on Wi-Fi"));
 
             foreach (Transform child in seatList) Destroy(child.gameObject);
             for (int i = 0; i < net.Seats.Count; i++)
@@ -376,6 +399,20 @@ namespace Palace
                 while (!Net.Discovery.Games.Any()) yield return null;
                 var g = Net.Discovery.Games.First();
                 Debug.Log("[NetTest] found " + g.HostName + "'s game at " + g.Address);
+                // "-palace-wrongcode": try a wrong code first and check the host turns us away.
+                if (System.Array.IndexOf(args, "-palace-wrongcode") >= 0)
+                {
+                    wifiCodeInput.text = "9999";
+                    JoinWifi(g.Address);
+                    float until = Time.unscaledTime + 6f;
+                    while (Net.LastCloseReason == null && Time.unscaledTime < until) yield return null;
+                    yield return new WaitForSecondsRealtime(0.5f);
+                    Debug.Log("[NetTest] wrong code turned away: " + (!Net.Connected) + " (screen says: " + joinWifiStatus.text + ")");
+                    yield return new WaitForSecondsRealtime(1f);
+                    OpenJoinWifi();
+                    while (!Net.Discovery.Games.Any()) yield return null;
+                }
+                wifiCodeInput.text = "1234"; // test hosts use a fixed code
                 JoinWifi(g.Address);
                 while (!room.activeSelf) yield return null;
                 yield return new WaitForSecondsRealtime(0.3f);
