@@ -86,6 +86,13 @@ namespace Palace.Core
         public bool FaceUpPickUpTakesOne = true;
 
         /// <summary>
+        /// Pick up any time: on your turn, while you still have cards in your hand, you may pick up the pile
+        /// instead of playing (to save your 2s and 10s, or to collect a pile of high cards). Play passes on as
+        /// with any pick-up. Not from face-up or face-down cards.
+        /// </summary>
+        public bool PickUpByChoice = true;
+
+        /// <summary>
         /// Optional game mode "Swap before play" (not part of the school rules, off by default): after the
         /// deal, everyone may swap any of their hand cards with their face-up cards, then presses Ready.
         /// Play starts once everyone is ready.

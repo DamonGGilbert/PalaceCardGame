@@ -590,7 +590,18 @@ namespace Palace.Core
             return result;
         }
 
-        /// <summary>Collect the whole discard pile. Only allowed when no card can be played (Q9).</summary>
+        /// <summary>
+        /// Pick up any time (house rule): on your turn, while you still have cards in your hand, you may take
+        /// the pile instead of playing.
+        /// </summary>
+        public bool CanPickUpByChoice(int player) =>
+            Rules.PickUpByChoice && State.Phase == GamePhase.Playing && State.Current == player
+            && State.Discard.Count > 0 && State.Players[player].ActiveSource == PlaySource.Hand;
+
+        /// <summary>The player may pick up the pile now: they have to, or they choose to.</summary>
+        public bool CanPickUp(int player) => (MustPickUp(player) && State.Discard.Count > 0) || CanPickUpByChoice(player);
+
+        /// <summary>Collect the whole discard pile: when no card can be played (Q9), or by choice (PickUpByChoice).</summary>
         /// <summary>
         /// Q11: when you're down to face-up cards and can't play, you also take one of your face-up
         /// cards (your choice, <paramref name="faceUpSlot"/>) into your hand with the pile.
@@ -605,7 +616,8 @@ namespace Palace.Core
             if (State.Discard.Count == 0) return CommandResult.Fail("There is nothing to pick up");
             PlayerState p = State.Players[player];
             if (p.ActiveSource == PlaySource.FaceDown) return CommandResult.Fail("Turn over a face-down card");
-            if (HasLegalPlay(player)) return CommandResult.Fail("You have a card you can play");
+            bool byChoice = HasLegalPlay(player);
+            if (byChoice && !CanPickUpByChoice(player)) return CommandResult.Fail("You have a card you can play");
 
             bool takeOne = PickUpNeedsFaceUpChoice(player);
             if (takeOne && (faceUpSlot < 0 || faceUpSlot >= p.FaceUp.Length || !p.FaceUp[faceUpSlot].HasValue))
@@ -624,6 +636,7 @@ namespace Palace.Core
                 });
             }
             Collect(result, player);
+            if (byChoice) result.Events[result.Events.Count - 1].Count = 1; // they could have played
             SetTurn(result, NextActiveFrom(player)); // Q8: play passes on
             return result;
         }

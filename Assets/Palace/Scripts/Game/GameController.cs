@@ -70,6 +70,9 @@ namespace Palace
         private RectTransform tableHud;
         private Button playButton;
         private Button pickUpButton, endRunButton;
+        private Button pickUpChoiceButton;   // Pick up any time: beside the pile, tap twice
+        private float pickUpConfirmUntil;    // after the first tap, a second tap before this picks up
+        private bool aceBurning;             // an Ace was just used as a burn: the next burn plays the big Ace version
         private TextMeshProUGUI statusText;
         private string toastMessage;
         private float toastUntil;
@@ -513,7 +516,7 @@ namespace Palace
             if (tutorial)
             {
                 // The guided first game: you and two easy computer players, with a coach.
-                Game = TutorialSetup.Create(GameLaunch.PlayerName, new HouseRules(), seed);
+                Game = TutorialSetup.Create(GameLaunch.PlayerName, new HouseRules { PickUpByChoice = false }, seed); // kept simple
                 localPlayer = 0;
                 coach = new TutorialCoach(this, hudRoot, localPlayer);
                 botLevel = BotLevel.Easy;
@@ -592,6 +595,7 @@ namespace Palace
         {
             if (IsNetClient && !busy && net.TryTakeUpdate(out var events, out var state)) ApplyHostUpdate(events, state);
             if (IsNetHost && !busy && remoteCommands.Count > 0) HandleRemoteCommand(remoteCommands.Dequeue());
+            if (pickUpConfirmUntil > 0f && Time.unscaledTime > pickUpConfirmUntil) ResetPickUpConfirm(); // "Tap again" timed out
 
             if (Game == null)
             {
@@ -1514,6 +1518,30 @@ namespace Palace
             Submit(new NetCommand { Type = NetCommandType.PickUp });
         }
 
+        /// <summary>
+        /// Pick up any time: you could play, but take the pile instead. The first tap asks for a second one,
+        /// so a stray tap never costs you a pile.
+        /// </summary>
+        private void OnPickUpByChoicePressed()
+        {
+            if (!LocalCanAct || !Game.CanPickUpByChoice(localPlayer)) return;
+            if (Time.unscaledTime > pickUpConfirmUntil)
+            {
+                pickUpConfirmUntil = Time.unscaledTime + 3f;
+                UIKit.SetButtonLabel(pickUpChoiceButton, "Tap again");
+                Toast(Loc.T("Pick up the pile instead of playing? Tap again."));
+                return;
+            }
+            ResetPickUpConfirm();
+            Submit(new NetCommand { Type = NetCommandType.PickUp });
+        }
+
+        private void ResetPickUpConfirm()
+        {
+            pickUpConfirmUntil = 0f;
+            if (pickUpChoiceButton != null) UIKit.SetButtonLabel(pickUpChoiceButton, "Pick up pile");
+        }
+
         /// <summary>Your turn, nothing can be played, and you're on face-up cards: you choose one to take with the pile (Q11).</summary>
         private bool MustTakeFaceUp => LocalCanAct && Game.MustPickUp(localPlayer) && Game.PickUpNeedsFaceUpChoice(localPlayer);
 
@@ -1615,7 +1643,11 @@ namespace Palace
 
             playButton.gameObject.SetActive(LocalCanPlay && selected.Count > 0);
             if (selected.Count > 0) UIKit.SetButtonLabel(playButton, selected.Count == 1 ? "PLAY CARD" : Loc.F("PLAY {0} CARDS", selected.Count));
-            pickUpButton.gameObject.SetActive(myTurn && Game.MustPickUp(localPlayer));
+            bool mustPickUp = myTurn && Game.MustPickUp(localPlayer);
+            pickUpButton.gameObject.SetActive(mustPickUp);
+            bool choosePickUp = myTurn && !mustPickUp && Game.CanPickUpByChoice(localPlayer) && !isTutorial;
+            if (!choosePickUp && pickUpConfirmUntil > 0f) ResetPickUpConfirm();
+            pickUpChoiceButton.gameObject.SetActive(choosePickUp);
             endRunButton.gameObject.SetActive(LocalCanFlip); // face-down run: stop turning cards over
 
             bool myChoice = !busy && localPlayer >= 0 && s.PendingPlayer == localPlayer;
@@ -1633,6 +1665,7 @@ namespace Palace
             acePanel.SetActive(false);
             playButton.gameObject.SetActive(false);
             pickUpButton.gameObject.SetActive(false);
+            pickUpChoiceButton.gameObject.SetActive(false);
             endRunButton.gameObject.SetActive(false);
             readyButton.gameObject.SetActive(false);
         }
@@ -1911,12 +1944,17 @@ namespace Palace
                 {
                     Vector2 to = e.Player == localPlayer ? table.HandCenter : SeatPointFor(e.Player);
                     int n = e.Cards.Count;
-                    string what = e.Player == localPlayer
-                        ? (n == 1 ? Loc.T("You pick up 1 card") : Loc.F("You pick up {0} cards", n))
-                        : (n == 1 ? Loc.F("{0} picks up 1 card", who) : Loc.F("{0} picks up {1} cards", who, n));
+                    bool byChoice = e.Count == 1; // Pick up any time: they could have played
+                    string what = byChoice
+                        ? (e.Player == localPlayer
+                            ? (n == 1 ? Loc.T("You choose to pick up 1 card") : Loc.F("You choose to pick up {0} cards", n))
+                            : (n == 1 ? Loc.F("{0} chooses to pick up 1 card", who) : Loc.F("{0} chooses to pick up {1} cards", who, n)))
+                        : (e.Player == localPlayer
+                            ? (n == 1 ? Loc.T("You pick up 1 card") : Loc.F("You pick up {0} cards", n))
+                            : (n == 1 ? Loc.F("{0} picks up 1 card", who) : Loc.F("{0} picks up {1} cards", who, n)));
                     if (e.Player == localPlayer) Haptics.Buzz();
                     AudioManager.Play(Sfx.PickUp);
-                    table.Announce(what, new Color(1f, 0.75f, 0.6f), centre, 52f);
+                    table.Announce(what, byChoice ? UIKit.Gold : new Color(1f, 0.75f, 0.6f), centre, 52f); // a tactical pick-up shows in gold
 
                     // Cards peel off the pile one after another so the size of the pick-up is obvious.
                     int shown = Mathf.Min(10, shownPile.Count);
@@ -1953,7 +1991,16 @@ namespace Palace
                     AudioManager.Play(Sfx.Burn);
                     Haptics.Buzz();
                     FxStyle burnStyle = FxOf(e.Player); // everyone burns in their own style
-                    if (IsFourOfAKind(e.Cards)) table.Announce("FOUR OF A KIND!", UIKit.Gold, centre, 72f);
+                    if (aceBurning)
+                    {
+                        // An Ace used as a burn gets the big version: its own banner, a burst and a heavier buzz.
+                        aceBurning = false;
+                        table.Announce("ACE BURN!", new Color(1f, 0.62f, 0.12f), centre, 104f);
+                        fx.AceBurnBurst(table.DiscardPoint, burnStyle);
+                        AudioManager.Play(Sfx.Burn, 0.6f);
+                        Haptics.Buzz();
+                    }
+                    else if (IsFourOfAKind(e.Cards)) table.Announce("FOUR OF A KIND!", UIKit.Gold, centre, 72f);
                     else if (burnStyle == FxStyle.Water) table.Announce("SPLASH!", new Color(0.6f, 0.9f, 1f), centre, 84f);
                     else table.Announce("BURN!", new Color(1f, 0.55f, 0.15f), centre, 84f);
                     yield return fx.Burn(burning, table.DiscardPoint, table.PileCardScale, burnStyle);
@@ -2000,6 +2047,7 @@ namespace Palace
                     break;
 
                 case GameEventType.AceChosen:
+                    aceBurning = e.Burn; // the burn that follows gets the big Ace version
                     if (!e.Burn)
                     {
                         table.Announce(Loc.F("ACE = {0}", Loc.T(RankName(e.AceValue))), UIKit.Gold, centre, 64f);
@@ -2196,7 +2244,12 @@ namespace Palace
                 new Vector2(CardView.Width, CardView.Height) * table.PileCardScale + new Vector2(20f, 20f), table.DiscardPoint);
             pileTap.raycastTarget = true;
             pileTap.gameObject.AddComponent<Button>().onClick.AddListener(OpenPileViewer);
-            UIKit.Button(tableHud, "View pile", new Vector2(140f, 52f), table.DiscardPoint + new Vector2(CardView.Width * 0.5f * table.PileCardScale + 82f, 0f), OpenPileViewer, false, 22f);
+            Vector2 viewPile = table.DiscardPoint + new Vector2(CardView.Width * 0.5f * table.PileCardScale + 82f, 0f);
+            UIKit.Button(tableHud, "View pile", new Vector2(140f, 52f), viewPile, OpenPileViewer, false, 22f);
+            // Pick up any time: just under "View pile", shown on your turn when you could play but may pick up instead.
+            pickUpChoiceButton = UIKit.Button(tableHud, "Pick up pile", new Vector2(170f, 56f), viewPile + new Vector2(15f, -64f), OnPickUpByChoicePressed, false, 22f);
+            ((Image)pickUpChoiceButton.targetGraphic).color = new Color(0.5f, 0.17f, 0.13f, 0.95f);
+            pickUpChoiceButton.gameObject.SetActive(false);
             // The choice panels (HIGHER / LOWER, the Ace) sit over the pile: keep them on top so their buttons get the tap.
             sevenPanel.transform.SetAsLastSibling();
             acePanel.transform.SetAsLastSibling();
@@ -2359,20 +2412,54 @@ namespace Palace
             List<Rank> values = Game.State.PendingAceValues;
             int n = values.Count;
             bool lowOnly = n > 0 && values.All(v => (int)v < 7);
-            aceTitle.text = Loc.T(lowOnly ? "Your Ace counts as... (LOWER than 7 was called)" : "Your Ace counts as... (it must match or beat the pile)");
+            bool burnAllowed = Game.State.PendingAceBurnAllowed;
+            var panelRt = (RectTransform)acePanel.transform;
+
+            if (!burnAllowed)
+            {
+                // No burn (e.g. on a LOWER 7 with the house rule off): just the values.
+                panelRt.sizeDelta = new Vector2(1000f, 320f);
+                aceTitle.rectTransform.anchoredPosition = new Vector2(0f, 115f);
+                aceTitle.text = Loc.T(lowOnly ? "Your Ace counts as... (LOWER than 7 was called)" : "Your Ace counts as... (it must match or beat the pile)");
+                AceValueButtons(values, 20f, 86f, 36f);
+                return;
+            }
+
+            // Burning is what an Ace is used for most of the time, so it's the big, glowing choice on top;
+            // the values sit underneath as smaller buttons.
+            panelRt.sizeDelta = new Vector2(1000f, 420f);
+            var glow = UIBuild.Image("BurnGlow", aceButtons, FxSprites.Dot, new Color(1f, 0.45f, 0.08f, 0.55f), new Vector2(820f, 230f), new Vector2(0f, 112f));
+            glow.gameObject.AddComponent<Pulse>().Amount = 0.08f;
+            var burn = UIKit.Button(aceButtons, "BURN THE PILE", new Vector2(640f, 116f), new Vector2(0f, 112f),
+                () => OnAceChoice(true, Rank.Ace), false, 44f);
+            ((Image)burn.targetGraphic).color = new Color(0.86f, 0.3f, 0.05f, 1f);
+            var burnLabel = burn.GetComponentInChildren<TextMeshProUGUI>();
+            if (burnLabel != null) { burnLabel.color = new Color(1f, 0.95f, 0.75f); burnLabel.fontStyle |= FontStyles.Bold; }
+            foreach (float x in new[] { -262f, 262f })
+            {
+                // The flames flicker; the button itself keeps its normal press squish (ButtonBounce owns its scale).
+                var flame = UIBuild.Image("Flame", burn.transform, EmojiArt.Get(8), Color.white, new Vector2(78f, 78f), new Vector2(x, 4f));
+                flame.raycastTarget = false;
+                var flicker = flame.gameObject.AddComponent<Pulse>();
+                flicker.Amount = 0.18f;
+                flicker.Speed = 1.6f;
+            }
+            UIKit.Label(aceButtons, "Ace counts as a 10", 22f, new Vector2(600f, 32f), new Vector2(0f, 36f), TextAlignmentOptions.Center, new Color(1f, 0.8f, 0.55f), false);
+
+            aceTitle.rectTransform.anchoredPosition = new Vector2(0f, -18f);
+            aceTitle.text = Loc.T(lowOnly ? "Or count your Ace as... (LOWER than 7 was called)" : "Or count your Ace as...");
+            AceValueButtons(values, -102f, 70f, 30f);
+        }
+
+        private void AceValueButtons(List<Rank> values, float y, float height, float fontSize)
+        {
+            int n = values.Count;
             float step = n > 0 ? Mathf.Min(110f, 920f / n) : 0f;
             for (int i = 0; i < n; i++)
             {
                 Rank value = values[i];
-                UIKit.Button(aceButtons, Card.RankToLabel(value), new Vector2(step - 10f, 86f),
-                    new Vector2((i - (n - 1) * 0.5f) * step, 20f), () => OnAceChoice(false, value), true, 36f);
-            }
-
-            if (Game.State.PendingAceBurnAllowed)
-            {
-                var burn = UIKit.Button(aceButtons, "BURN THE PILE (Ace as 10)", new Vector2(460f, 72f), new Vector2(0f, -95f),
-                    () => OnAceChoice(true, Rank.Ace), false, 28f);
-                ((Image)burn.targetGraphic).color = new Color(0.62f, 0.2f, 0.08f, 0.97f);
+                UIKit.Button(aceButtons, Card.RankToLabel(value), new Vector2(step - 10f, height),
+                    new Vector2((i - (n - 1) * 0.5f) * step, y), () => OnAceChoice(false, value), true, fontSize);
             }
         }
 

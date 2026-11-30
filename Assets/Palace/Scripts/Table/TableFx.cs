@@ -286,6 +286,50 @@ namespace Palace
             foreach (var flame in flames) Destroy(flame.gameObject);
         }
 
+        /// <summary>
+        /// An Ace used as a burn: a big flash on the pile, shockwave rings and a burst of the burner's particles
+        /// flying outwards (a fireball for the Classic fire style). Plays alongside the normal burn.
+        /// </summary>
+        public void AceBurnBurst(Vector2 at, FxStyle style)
+        {
+            if (Enabled) StartCoroutine(AceBurnRoutine(at, style));
+        }
+
+        private IEnumerator AceBurnRoutine(Vector2 at, FxStyle style)
+        {
+            Look look = LookOf(style);
+            Ripple(at, look.Ripple);
+            Ripple(at, new Color(1f, 1f, 1f, 0.7f), 0.08f);
+            Ripple(at, look.Ripple, 0.18f);
+
+            // The burst: particles race outwards in a ring, then drift up.
+            for (int i = 0; i < 70; i++)
+            {
+                float a = i / 70f * Mathf.PI * 2f + Random.Range(-0.05f, 0.05f);
+                float speed = Random.Range(260f, 480f);
+                Color hot = look.Rainbow ? Bright[i % Bright.Length] : look.Hot;
+                Color cool = look.Rainbow ? new Color(hot.r, hot.g, hot.b, 0f) : look.Cool;
+                Emit(at, look.Sprite ?? FxSprites.Dot, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * speed, Random.Range(0.55f, 1.0f),
+                    Random.Range(look.Size.x * 1.2f, look.Size.y * 1.6f), hot, cool, 120f, look.Spin, 30f);
+            }
+
+            // A flash (and, for fire, a fireball) that swells and fades.
+            Sprite core = style == FxStyle.Classic ? EmojiArt.Get(8) : FxSprites.Dot;
+            Color tint = style == FxStyle.Classic ? Color.white : look.Edge;
+            var flash = UIBuild.Image("AceBurnFlash", Layer, FxSprites.Dot, new Color(1f, 0.95f, 0.8f, 0.9f), new Vector2(260f, 260f), at);
+            var ball = UIBuild.Image("AceBurnCore", Layer, core, tint, new Vector2(180f, 180f), at);
+            yield return Tween.Run(Mathf.Max(0.4f, Tween.Scaled(0.7f)), t =>
+            {
+                flash.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.4f, 2.6f, t);
+                flash.color = new Color(1f, 0.95f, 0.8f, 0.9f * (1f - t));
+                float s = t < 0.35f ? Mathf.Lerp(0.3f, 1.5f, t / 0.35f) : Mathf.Lerp(1.5f, 1.9f, (t - 0.35f) / 0.65f);
+                ball.rectTransform.localScale = Vector3.one * s;
+                ball.color = new Color(tint.r, tint.g, tint.b, tint.a * (t < 0.5f ? 1f : 1f - (t - 0.5f) * 2f));
+            });
+            Destroy(flash.gameObject);
+            Destroy(ball.gameObject);
+        }
+
         // ------------------------------------------------------------------ win celebrations
 
         /// <summary>Plays a win celebration around a point (usually the winner's seat).</summary>

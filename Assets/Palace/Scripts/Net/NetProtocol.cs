@@ -90,7 +90,7 @@ namespace Palace.Net
         /// (message layout, rules, anything both sides must agree on). The host turns away a mismatch
         /// with a message saying who needs to update.
         /// </summary>
-        public const int ProtocolVersion = 5; // 3: card powers, 3 copy, face-down runs; 4: avatar frames in the look; 5: Aces in sets, face-up runs, card backs in the look
+        public const int ProtocolVersion = 6; // 3: card powers, 3 copy, face-down runs; 4: avatar frames in the look; 5: Aces in sets, face-up runs, card backs in the look; 6: pick up any time
         /// <summary>Testing only (-palace-fake-version): pretend to be another version.</summary>
         public static int VersionOverride = -1;
 
@@ -142,7 +142,7 @@ namespace Palace.Net
             // Card powers, one bit each.
             int powers = (r.TwoResets ? 1 : 0) | (r.ThreeCopies ? 2 : 0) | (r.SevenHigherLower ? 4 : 0) | (r.EightSkips ? 8 : 0)
                        | (r.EightSkipsWithTwoLeft ? 16 : 0) | (r.TenBurns ? 32 : 0) | (r.QueenReverses ? 64 : 0) | (r.AceChoice ? 128 : 0)
-                       | (r.FaceDownRuns ? 256 : 0);
+                       | (r.FaceDownRuns ? 256 : 0) | (r.PickUpByChoice ? 512 : 0);
             w.Write(powers);
         }
 
@@ -171,6 +171,7 @@ namespace Palace.Net
                 rules.QueenReverses = (p & 64) != 0;
                 rules.AceChoice = (p & 128) != 0;
                 rules.FaceDownRuns = (p & 256) != 0;
+                rules.PickUpByChoice = (p & 512) != 0;
             }
             if (rules.HandCards < 1 || rules.HandCards > 9) rules.HandCards = HouseRules.HandSize;
             if (rules.DeckCount > 4) rules.DeckCount = 0;

@@ -36,9 +36,10 @@ namespace Palace
         public static readonly Power Ace = new Power("Ace: pick its value", "Ace choice", "palace.rule.ace");
         public static readonly Power Four = new Power("Four of a kind burns", "four of a kind", "palace.mode.four");
         public static readonly Power Runs = new Power("Runs", "runs", "palace.rule.runs");
+        public static readonly Power PickUpAnyTime = new Power("Pick up any time", "pick up any time", "palace.rule.pickup");
 
         /// <summary>The checklist, in the order it's shown.</summary>
-        public static readonly Power[] Powers = { Two, Three, Seven, Eight, EightOneVsOne, Ten, Queen, Ace, Four, Runs };
+        public static readonly Power[] Powers = { Two, Three, Seven, Eight, EightOneVsOne, Ten, Queen, Ace, Four, Runs, PickUpAnyTime };
 
         /// <summary>0 = automatic, otherwise 1-3 decks.</summary>
         public static int Decks
@@ -74,7 +75,8 @@ namespace Palace
             QueenReverses = Queen.On,
             AceChoice = Ace.On,
             FourOfAKindBurns = Four.On,
-            FaceDownRuns = Runs.On
+            FaceDownRuns = Runs.On,
+            PickUpByChoice = PickUpAnyTime.On
         };
 
         /// <summary>Every card power back on, and the classic deck and hand (the school rules).</summary>
@@ -101,6 +103,7 @@ namespace Palace
             if (!r.AceChoice) off.Add(Loc.T(Ace.Short));
             if (!r.FourOfAKindBurns) off.Add(Loc.T(Four.Short));
             if (!r.FaceDownRuns) off.Add(Loc.T(Runs.Short));
+            if (!r.PickUpByChoice) off.Add(Loc.T(PickUpAnyTime.Short));
             return off;
         }
 

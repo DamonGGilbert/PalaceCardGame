@@ -7,7 +7,7 @@ namespace Palace.Core
         GameStarted,
         CardsPlayed,        // Player, Cards, Source, Slots (face-up/face-down slot indices)
         FaceDownRevealed,   // Player, Cards[0], Slots[0]
-        PileCollected,      // Player, Cards (the whole pile)
+        PileCollected,      // Player, Cards (the whole pile), Count = 1 if they chose to (they could have played)
         PileBurned,         // Player, Cards (burned)
         CardsDrawn,         // Player, Cards (only show values to the owner!)
         PlayersSkipped,     // Player (who played the 8s), Players (skipped, in order)

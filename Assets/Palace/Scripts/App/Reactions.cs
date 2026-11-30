@@ -57,6 +57,13 @@ namespace Palace
                     lines = pick(NiceOne, OnFire, BigBrain, Respect, Emoji(Fire), Emoji(Fire), Emoji(Wow));
                     break;
                 case GameEventType.PileCollected:
+                    if (e.Count == 1) // picked up by choice: a bot admires (or doubts) the tactic
+                    {
+                        if (rng.NextDouble() > 0.4) return (-1, -1);
+                        who = Bot(e.Player);
+                        lines = pick(BigBrain, Respect, Emoji(Wow));
+                        break;
+                    }
                     if (e.Cards.Count < 5 || rng.NextDouble() > 0.5) return (-1, -1);
                     if (s.Players[e.Player].IsBot && rng.NextDouble() < 0.5) { who = e.Player; lines = pick(NotThePile, Oops); }
                     else { who = Bot(e.Player); lines = pick(Unlucky, OuchSorry, SoClose, Emoji(Aww), Emoji(Wow)); }

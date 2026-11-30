@@ -105,6 +105,9 @@ namespace Palace.Core
                 }
             }
 
+            // Pick up any time: rather than spend a 2, 3, 10 or Ace on a small pile, take the pile and keep them.
+            if (ShouldPickUpByChoice(game, player, ranks, level, rng)) return new BotMove { Type = BotMoveType.PickUp, Slot = -1 };
+
             Rank best;
             List<int> ids;
             switch (level)
@@ -216,6 +219,26 @@ namespace Palace.Core
 
         /// <summary>A player with this few cards left is close to finishing.</summary>
         private static bool AboutToFinish(PlayerState p) => !p.IsFinished && p.TotalCards <= 3;
+
+        /// <summary>
+        /// Pick up any time: Normal and Hard bots sometimes take a small pile rather than spend a power card
+        /// (their only playable cards are 2s, 3s, 10s or Aces). Not when someone is about to finish (there's
+        /// no time to play the extra cards off), and only small piles, with fewer pickups once the deck is empty.
+        /// Easy bots never think of it.
+        /// </summary>
+        private static bool ShouldPickUpByChoice(PalaceGame game, int player, List<Rank> legalRanks, BotLevel level, Random rng)
+        {
+            if (level == BotLevel.Easy || !game.CanPickUpByChoice(player)) return false;
+            if (!legalRanks.All(r => IsSpecial(game, r))) return false; // a plain card can be played instead
+            GameState s = game.State;
+            if (s.Players.Any(p => p.Index != player && AboutToFinish(p))) return false;
+            int maxPile = s.DrawPile.Count > 0 ? (level == BotLevel.Hard ? 4 : 3) : 2;
+            if (s.Discard.Count > maxPile) return false;
+            // Picking up low cards is worse than picking up high ones.
+            double average = s.Discard.Average(c => (int)c.Rank);
+            if (average < 6) return false;
+            return rng.NextDouble() < (level == BotLevel.Hard ? 0.75 : 0.35);
+        }
 
         // ------------------------------------------------------------------ hard: which card
 

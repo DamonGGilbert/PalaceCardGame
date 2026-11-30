@@ -335,10 +335,49 @@ internal static class Program
             var r = g.PickUp(0);
             Check(r.Ok && g.State.Players[0].Hand.Count == 4 && g.State.Discard.Count == 0, "whole pile goes into the hand");
 
-            var g2 = Table(3);
+            var g2 = Table(3, 0, new HouseRules { FaceDownRuns = false, PickUpByChoice = false });
             Pile(g2, Rank.Five);
             Give(g2, 0, Rank.Nine);
-            Check(!g2.PickUp(0).Ok, "can't pick up when a card is playable");
+            Check(!g2.CanPickUp(0) && !g2.PickUp(0).Ok, "Pick up any time off: can't pick up when a card is playable");
+        }
+
+        Section("Pick up any time (by choice)");
+        {
+            var g = Table(3);
+            Pile(g, Rank.King, Rank.Queen);
+            Give(g, 0, Rank.Two, Rank.Ten);
+            Check(!g.MustPickUp(0) && g.CanPickUpByChoice(0) && g.CanPickUp(0), "holding a playable 2: may still choose to pick up");
+            var r = g.PickUp(0);
+            var collected = r.Events.FirstOrDefault(e => e.Type == GameEventType.PileCollected);
+            Check(r.Ok && g.State.Players[0].Hand.Count == 4 && g.State.Discard.Count == 0, "the whole pile goes into the hand");
+            Check(collected != null && collected.Count == 1, "the event says it was by choice");
+            Check(g.State.Current == 1, "play passes on, as with any pick-up");
+
+            var forced = Table(3);
+            Pile(forced, Rank.King);
+            Give(forced, 0, Rank.Four);
+            var fr = forced.PickUp(0);
+            Check(fr.Ok && fr.Events.First(e => e.Type == GameEventType.PileCollected).Count == 0, "a forced pick-up isn't marked as by choice");
+
+            var empty = Table(3);
+            Give(empty, 0, Rank.Nine);
+            Check(!empty.CanPickUp(0) && !empty.PickUp(0).Ok, "nothing to pick up on an empty pile");
+
+            var notMine = Table(3);
+            Pile(notMine, Rank.Five);
+            Give(notMine, 1, Rank.Nine);
+            Check(!notMine.CanPickUpByChoice(1) && !notMine.PickUp(1).Ok, "only on your own turn");
+
+            var faceUp = Table(3);
+            Pile(faceUp, Rank.Five);
+            faceUp.State.Players[0].FaceUp[0] = C(Rank.Nine);
+            Check(!faceUp.CanPickUpByChoice(0) && !faceUp.PickUp(0, 0).Ok, "not from face-up cards (only while you have a hand)");
+
+            var seven = Table(3);
+            Pile(seven, Rank.Seven);
+            seven.State.Players[0].Hand.Add(C(Rank.Five));
+            seven.State.Phase = GamePhase.AwaitingSevenCall;
+            Check(!seven.CanPickUpByChoice(0), "not while a choice (7 / Ace) is waiting");
         }
 
         Section("3 copies the card below it, value and power");
