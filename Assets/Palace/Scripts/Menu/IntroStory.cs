@@ -28,7 +28,7 @@ namespace Palace
                 "So I made Shedhead, to keep that table going.",
                 "To my friends who dealt me in: thank you.",
                 "I hope you have as much fun playing as we did back then.",
-                "Damon"
+                "Shedhead"
             }
         };
 

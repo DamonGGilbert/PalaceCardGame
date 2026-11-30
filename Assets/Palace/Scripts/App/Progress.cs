@@ -22,7 +22,10 @@ namespace Palace
             GamesPlayed, Wins, Shedheads, CardsPlayed, Burns, AceBurns, PickUps, BiggestPickUp, PlayersSkipped,
             BiggestSkip, Reverses, SevensCalled, MultiPlays, Quads, WinStreak, BestWinStreak, HardWins, CleanWins,
             BigTableWins, TenPlayerWins, ComebackWins, MultiplayerGames, DailiesDone, DayStreak, BestDayStreak,
-            TutorialDone, Level
+            TutorialDone, Level,
+            // The fun stats (saved by name, so new ones go at the end)
+            Escapes, EscapeStreak, BestEscapeStreak, TopHalfFinishes, TenBurns, FourKindBurns, BiggestBurn,
+            TwoResets, ThreesPlayed, TimesSkipped, CardsPickedUp, TacticalPickUps, FaceDownFlips, ReactionsSent
         }
 
         /// <summary>A challenge or achievement target: reach Target in one stat.</summary>
@@ -71,7 +74,10 @@ namespace Palace
             new Goal("daily10", "Daily Grind", "Complete 10 daily challenges.", Stat.DailiesDone, 10, 150),
             new Goal("days7", "Week Streak", "Play 7 days in a row.", Stat.BestDayStreak, 7, 200),
             new Goal("level10", "Double Digits", "Reach level 10.", Stat.Level, 10, 250),
-            new Goal("cards1000", "Card Thrower", "Play 1,000 cards.", Stat.CardsPlayed, 1000, 200)
+            new Goal("cards1000", "Card Thrower", "Play 1,000 cards.", Stat.CardsPlayed, 1000, 200),
+            new Goal("escape5", "Escape Artist", "Avoid being the Shedhead 5 games in a row.", Stat.BestEscapeStreak, 5, 150),
+            new Goal("tactic10", "Mastermind", "Pick up the pile by choice 10 times.", Stat.TacticalPickUps, 10, 100),
+            new Goal("bonfire", "Bonfire Night", "Burn a pile of 15 or more cards.", Stat.BiggestBurn, 15, 100)
         };
 
         /// <summary>What a daily challenge counts.</summary>
@@ -214,7 +220,15 @@ namespace Palace
         /// <summary>Something the local player did. Called as each event is shown on the table.</summary>
         public static void OnLocalEvent(GameEvent e, int localPlayer)
         {
-            if (!inGame || e.Player != localPlayer) return;
+            if (!inGame) return;
+            // Things done TO you count too.
+            if (e.Type == GameEventType.PlayersSkipped && e.Player != localPlayer && e.Players.Contains(localPlayer))
+            {
+                Add(Stat.TimesSkipped);
+                Save();
+                return;
+            }
+            if (e.Player != localPlayer) return;
             switch (e.Type)
             {
                 case GameEventType.CardsPlayed:
@@ -230,16 +244,23 @@ namespace Palace
                     if (e.Source == PlaySource.FaceDown) Bump(Track.FaceDownPlays, n);
                     lastPlayHadTen = e.Cards.Exists(c => c.Rank == Rank.Ten);
                     if (e.Cards.Exists(c => c.Rank == Rank.Two)) Bump(Track.Twos);
-                    if (e.Cards.Exists(c => c.Rank == Rank.Three)) Bump(Track.Threes);
+                    if (e.Cards.Exists(c => c.Rank == Rank.Three)) { Bump(Track.Threes); Add(Stat.ThreesPlayed, e.Cards.FindAll(c => c.Rank == Rank.Three).Count); }
                     break;
                 }
                 case GameEventType.PileBurned:
                     Add(Stat.Burns);
                     Bump(Track.Burns);
-                    if (aceBurnPending) { }                       // an Ace burn (counted when the Ace was chosen)
-                    else if (lastPlayHadTen) Bump(Track.Tens);    // a 10 burned it
-                    else Bump(Track.FourOfAKind);                 // otherwise it was four of a kind
+                    Max(Stat.BiggestBurn, e.Cards.Count);
+                    if (aceBurnPending) { }                                                 // an Ace burn (counted when the Ace was chosen)
+                    else if (lastPlayHadTen) { Bump(Track.Tens); Add(Stat.TenBurns); }      // a 10 burned it
+                    else { Bump(Track.FourOfAKind); Add(Stat.FourKindBurns); }              // otherwise it was four of a kind
                     aceBurnPending = lastPlayHadTen = false;
+                    break;
+                case GameEventType.Reset:
+                    Add(Stat.TwoResets);
+                    break;
+                case GameEventType.FaceDownRevealed:
+                    Add(Stat.FaceDownFlips);
                     break;
                 case GameEventType.AceChosen:
                     if (e.Burn) { Add(Stat.AceBurns); Bump(Track.AceBurns); aceBurnPending = true; }
@@ -262,12 +283,33 @@ namespace Palace
                     pickedUp = true;
                     if (e.Cards.Count >= 10) bigPickUp = true;
                     Add(Stat.PickUps);
+                    Add(Stat.CardsPickedUp, e.Cards.Count);
+                    if (e.Count == 1) Add(Stat.TacticalPickUps); // Pick up any time: they could have played
                     Max(Stat.BiggestPickUp, e.Cards.Count);
                     break;
                 default:
                     return;
             }
             CheckAchievements();
+            Save();
+        }
+
+        /// <summary>
+        /// Escapes (games you weren't the Shedhead) were added later: older saves get theirs from games played minus
+        /// times they were the Shedhead, once.
+        /// </summary>
+        public static void BackfillFunStats()
+        {
+            if (PlayerPrefs.GetInt("palace.stat.backfill1", 0) == 1) return;
+            PlayerPrefs.SetInt("palace.stat.backfill1", 1);
+            if (Get(Stat.Escapes) == 0) Set(Stat.Escapes, Mathf.Max(0, Get(Stat.GamesPlayed) - Get(Stat.Shedheads)));
+            Save();
+        }
+
+        /// <summary>The local player sent a quick reaction (for the stats).</summary>
+        public static void ReactionSent()
+        {
+            Add(Stat.ReactionsSent);
             Save();
         }
 
@@ -297,9 +339,20 @@ namespace Palace
             if (PrizeWheel.GameFinished()) Earned(Loc.T("Bonus spin earned!"), Loc.T("Spin the prize wheel on the main menu"));
             Bump(Track.Games);
             if (multiplayer) Add(Stat.MultiplayerGames);
-            if (position == players) Add(Stat.Shedheads);
+            if (position == players)
+            {
+                Add(Stat.Shedheads);
+                Set(Stat.EscapeStreak, 0);
+            }
+            else
+            {
+                // Anything but last is an escape: in Shedhead, not losing is the main thing.
+                Add(Stat.Escapes);
+                Add(Stat.EscapeStreak);
+                Max(Stat.BestEscapeStreak, Get(Stat.EscapeStreak));
+            }
             if (players >= 5) Bump(Track.BigTableGame);
-            if (position <= players / 2) Bump(Track.TopHalf);
+            if (position <= players / 2) { Bump(Track.TopHalf); Add(Stat.TopHalfFinishes); }
             if (!pickedUp) Bump(Track.NoPickUpGame);
             if (tutorial) Set(Stat.TutorialDone, 1);
 

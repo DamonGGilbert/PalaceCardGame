@@ -836,7 +836,7 @@ namespace Palace
             Transform p = BuildScreen("Credits", new Vector2(1000f, 680f), out creditsPanel);
             var text = UIKit.Label(p,
                 "<color=#F2C24D><b>SHEDHEAD</b></color>\n\n" +
-                Loc.T("Game design, house rules and programming") + "\n<b>Damon Gilbert</b>\n\n" +
+                Loc.T("Game design, house rules and programming") + "\n<b>Shedhead Games</b>\n\n" +
                 Loc.T("Additional programming, art and sound") + "\n<b>" + Loc.T("Built with Claude (Anthropic)") + "</b>\n\n" +
                 Loc.T("Made with Unity") + "\n" + Loc.T("Fonts: Alegreya and Liberation Sans (SIL Open Font License)") + "\n" +
                 Loc.T("Name fonts: Google Fonts (SIL Open Font License and Apache License 2.0)") + "\n" +
@@ -1062,10 +1062,10 @@ namespace Palace
 
             var cases = new (string typed, bool multiplayer)[]
             {
-                ("Damon", false), ("fuck", false), ("f.u.c.k", false), ("Sh1t Head", false), ("Big Dick", false),
+                ("Alex", false), ("fuck", false), ("f.u.c.k", false), ("Sh1t Head", false), ("Big Dick", false),
                 ("Dickens", false), ("kurwa", false), ("Łukasz", false), ("mierda", false), ("José", false),
                 ("Scheiße", false), ("putain", false), ("сука", false), ("Наташа", false), ("Monique", false),
-                ("cazzo", true), ("Sushi Tom", true), ("blyat", true), ("Damon", true)
+                ("cazzo", true), ("Sushi Tom", true), ("blyat", true), ("Alex", true)
             };
             int shot = 0;
             foreach (var (typed, multiplayer) in cases)

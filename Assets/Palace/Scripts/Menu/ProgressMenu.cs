@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -151,39 +152,130 @@ namespace Palace
             return -(top - rows * 132f - 20f);
         }
 
+        /// <summary>
+        /// Stats made for Shedhead: in this game not being last matters more than winning, so the headline is how
+        /// often you escaped. Then fire (burns), chaos (skips, reversals), life with the pile, and the social side.
+        /// </summary>
         private float BuildStats()
         {
-            int games = Progress.Get(Progress.Stat.GamesPlayed), wins = Progress.Get(Progress.Stat.Wins);
-            var rows = new (string label, string value)[]
+            Progress.BackfillFunStats();
+            int S(Progress.Stat s) => Progress.Get(s);
+            int games = S(Progress.Stat.GamesPlayed);
+
+            // Big tiles across the top.
+            float y = -20f;
+            var tiles = new (string label, int value, Color tint)[]
             {
-                ("Games played", games.ToString()),
-                ("Wins", wins.ToString()),
-                ("Win rate", games > 0 ? Mathf.RoundToInt(100f * wins / games) + "%" : "-"),
-                ("Times you were the Shedhead", Progress.Get(Progress.Stat.Shedheads).ToString()),
-                ("Current win streak", Progress.Get(Progress.Stat.WinStreak).ToString()),
-                ("Best win streak", Progress.Get(Progress.Stat.BestWinStreak).ToString()),
-                ("Wins against Hard computers", Progress.Get(Progress.Stat.HardWins).ToString()),
-                ("Multiplayer games", Progress.Get(Progress.Stat.MultiplayerGames).ToString()),
-                ("Cards played", Progress.Get(Progress.Stat.CardsPlayed).ToString()),
-                ("Piles burned", Progress.Get(Progress.Stat.Burns).ToString()),
-                ("Times you picked up", Progress.Get(Progress.Stat.PickUps).ToString()),
-                ("Biggest pick-up", Progress.Get(Progress.Stat.BiggestPickUp).ToString()),
-                ("Players skipped", Progress.Get(Progress.Stat.PlayersSkipped).ToString()),
-                ("Daily challenges done", Progress.Get(Progress.Stat.DailiesDone).ToString()),
-                ("Best day streak", Progress.Get(Progress.Stat.BestDayStreak).ToString()),
-                ("Achievements", Progress.UnlockedCount + " / " + Progress.Achievements.Length)
+                ("Escaped", S(Progress.Stat.Escapes), new Color(0.16f, 0.36f, 0.22f, 0.9f)),
+                ("Crowned Shedhead", S(Progress.Stat.Shedheads), new Color(0.42f, 0.16f, 0.14f, 0.9f)),
+                ("Piles torched", S(Progress.Stat.Burns), new Color(0.48f, 0.26f, 0.08f, 0.9f)),
+                ("1st places", S(Progress.Stat.Wins), new Color(0.40f, 0.32f, 0.10f, 0.9f))
             };
-            float top = -30f;
-            for (int i = 0; i < rows.Length; i++)
+            for (int i = 0; i < tiles.Length; i++)
             {
-                int col = i % 2, row = i / 2;
-                float x = col == 0 ? -355f : 355f, y = top - 34f - row * 72f;
-                var bg = UIKit.Panel(content, new Vector2(690f, 62f), new Vector2(x, y), new Color(0f, 0f, 0f, 0.3f));
-                Pin(bg.rectTransform);
-                UIKit.Label(bg.transform, rows[i].label, 26f, new Vector2(500f, 50f), new Vector2(-80f, 0f), TextAlignmentOptions.Left, UIKit.Text);
-                UIKit.Label(bg.transform, rows[i].value, 30f, new Vector2(160f, 50f), new Vector2(250f, 0f), TextAlignmentOptions.Right, UIKit.Gold, true);
+                var tile = UIKit.Panel(content, new Vector2(320f, 150f), new Vector2(-525f + i * 350f, y - 75f), tiles[i].tint);
+                Pin(tile.rectTransform);
+                UIKit.Label(tile.transform, tiles[i].value.ToString("N0"), 56f, new Vector2(300f, 76f), new Vector2(0f, 18f), TextAlignmentOptions.Center, UIKit.Gold, true);
+                UIKit.Label(tile.transform, tiles[i].label, 24f, new Vector2(300f, 36f), new Vector2(0f, -42f), TextAlignmentOptions.Center, UIKit.Text, true);
             }
-            return -(top - (rows.Length + 1) / 2 * 72f - 20f);
+            y -= 170f;
+
+            Text(FunFact(), 24f, new Color(1f, 0.86f, 0.62f), new Vector2(0f, y - 22f));
+            y -= 60f;
+
+            string Pct(int part) => games > 0 ? Mathf.RoundToInt(100f * part / games) + "%" : "-";
+            var sections = new (string title, (string label, string value)[] rows)[]
+            {
+                ("The results", new[]
+                {
+                    ("Games dealt in", games.ToString("N0")),
+                    ("Escape rate (not last)", Pct(S(Progress.Stat.Escapes))),
+                    ("Longest run without the crown", S(Progress.Stat.BestEscapeStreak).ToString()),
+                    ("Current run without the crown", S(Progress.Stat.EscapeStreak).ToString()),
+                    ("Top-half finishes", S(Progress.Stat.TopHalfFinishes).ToString("N0")),
+                    ("Best win streak", S(Progress.Stat.BestWinStreak).ToString()),
+                    ("Wins against Hard computers", S(Progress.Stat.HardWins).ToString()),
+                    ("Games with friends online", S(Progress.Stat.MultiplayerGames).ToString("N0"))
+                }),
+                ("Fire!", new[]
+                {
+                    ("Burned with a 10", S(Progress.Stat.TenBurns).ToString("N0")),
+                    ("Burned with an Ace", S(Progress.Stat.AceBurns).ToString("N0")),
+                    ("Four-of-a-kind bonfires", S(Progress.Stat.FourKindBurns).ToString("N0")),
+                    ("Biggest bonfire (cards)", S(Progress.Stat.BiggestBurn).ToString())
+                }),
+                ("Chaos", new[]
+                {
+                    ("Players you skipped", S(Progress.Stat.PlayersSkipped).ToString("N0")),
+                    ("Times you got skipped", S(Progress.Stat.TimesSkipped).ToString("N0")),
+                    ("Queens that flipped the table", S(Progress.Stat.Reverses).ToString("N0")),
+                    ("Fresh starts with a 2", S(Progress.Stat.TwoResets).ToString("N0")),
+                    ("Copycat 3s played", S(Progress.Stat.ThreesPlayed).ToString("N0")),
+                    ("HIGHER or LOWER calls", S(Progress.Stat.SevensCalled).ToString("N0"))
+                }),
+                ("The pile", new[]
+                {
+                    ("Times you picked up", S(Progress.Stat.PickUps).ToString("N0")),
+                    ("Cards hoovered up", S(Progress.Stat.CardsPickedUp).ToString("N0")),
+                    ("Biggest haul (cards)", S(Progress.Stat.BiggestPickUp).ToString()),
+                    ("Tactical pick-ups", S(Progress.Stat.TacticalPickUps).ToString("N0")),
+                    ("Face-down gambles", S(Progress.Stat.FaceDownFlips).ToString("N0")),
+                    ("Cards slapped down", S(Progress.Stat.CardsPlayed).ToString("N0"))
+                }),
+                ("Social", new[]
+                {
+                    ("Reactions sent", S(Progress.Stat.ReactionsSent).ToString("N0")),
+                    ("Daily challenges done", S(Progress.Stat.DailiesDone).ToString("N0")),
+                    ("Best day streak", S(Progress.Stat.BestDayStreak).ToString()),
+                    ("Achievements", Progress.UnlockedCount + " / " + Progress.Achievements.Length)
+                })
+            };
+
+            foreach (var section in sections)
+            {
+                var title = UIKit.Label(content, section.title, 30f, new Vector2(1380f, 44f), new Vector2(0f, y - 24f), TextAlignmentOptions.Left, UIKit.Gold, true);
+                Pin(title.rectTransform);
+                y -= 54f;
+                var rows = section.rows;
+                for (int i = 0; i < rows.Length; i++)
+                {
+                    int col = i % 2, row = i / 2;
+                    var bg = UIKit.Panel(content, new Vector2(690f, 60f), new Vector2(col == 0 ? -355f : 355f, y - 30f - row * 68f), new Color(0f, 0f, 0f, 0.3f));
+                    Pin(bg.rectTransform);
+                    UIKit.Label(bg.transform, rows[i].label, 25f, new Vector2(510f, 50f), new Vector2(-80f, 0f), TextAlignmentOptions.Left, UIKit.Text);
+                    UIKit.Label(bg.transform, rows[i].value, 30f, new Vector2(150f, 50f), new Vector2(255f, 0f), TextAlignmentOptions.Right, UIKit.Gold, true);
+                }
+                y -= (rows.Length + 1) / 2 * 68f + 22f;
+            }
+            return -(y - 20f);
+        }
+
+        /// <summary>A light-hearted line about your stats. Changes each day and after each game (not on every refresh).</summary>
+        private static string FunFact()
+        {
+            int S(Progress.Stat s) => Progress.Get(s);
+            var facts = new List<string>();
+            int hoovered = S(Progress.Stat.CardsPickedUp);
+            if (hoovered >= 104) facts.Add(Loc.F("You've hoovered up {0} cards. That's about {1} whole decks!", hoovered.ToString("N0"), hoovered / 52));
+            int burns = S(Progress.Stat.Burns);
+            if (burns >= 10) facts.Add(Loc.F("{0} piles torched. The fire brigade knows your name.", burns.ToString("N0")));
+            int skipped = S(Progress.Stat.PlayersSkipped);
+            if (skipped >= 10) facts.Add(Loc.F("You've skipped {0} players. They remember.", skipped.ToString("N0")));
+            int gotSkipped = S(Progress.Stat.TimesSkipped);
+            if (gotSkipped >= 10) facts.Add(Loc.F("You've been skipped {0} times. Rude.", gotSkipped.ToString("N0")));
+            int crowns = S(Progress.Stat.Shedheads);
+            if (crowns >= 3) facts.Add(Loc.F("You've worn the Shedhead crown {0} times. It suits you.", crowns));
+            int escapeRun = S(Progress.Stat.BestEscapeStreak);
+            if (escapeRun >= 3) facts.Add(Loc.F("Your best run: {0} games in a row without the crown.", escapeRun));
+            int queens = S(Progress.Stat.Reverses);
+            if (queens >= 10) facts.Add(Loc.F("{0} Queens played. Round and round we go.", queens.ToString("N0")));
+            int biggest = S(Progress.Stat.BiggestPickUp);
+            if (biggest >= 12) facts.Add(Loc.F("Your biggest haul was {0} cards. Ouch.", biggest));
+            int reactions = S(Progress.Stat.ReactionsSent);
+            if (reactions >= 20) facts.Add(Loc.F("{0} reactions sent. The table's chattiest player.", reactions.ToString("N0")));
+            if (facts.Count == 0) return Loc.T("Play a few games and your fun facts will appear here.");
+            int pick = DateTime.Today.DayOfYear + S(Progress.Stat.GamesPlayed);
+            return facts[pick % facts.Count];
         }
 
         // ------------------------------------------------------------------ helpers

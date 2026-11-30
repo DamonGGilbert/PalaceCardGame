@@ -872,6 +872,7 @@ namespace Palace
             if (reactPanel != null) ToggleReactPanel();
             if (localPlayer < 0 || Time.unscaledTime < reactReadyAt) return;
             reactReadyAt = Time.unscaledTime + 2f; // no spamming
+            Progress.ReactionSent();
             if (IsNetworked)
             {
                 net.SendReaction(index); // the host shows it to everyone, including us
