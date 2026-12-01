@@ -538,11 +538,11 @@ namespace Palace
                     l /= scale;
                     float open = 1f;
                     float phase = Frac(tw + h);                                             // a quick blink, once round the loop
-                    if (phase < 0.14f) open = Mathf.Abs(phase / 0.07f - 1f);
+                    if (phase < 0.1f) open = Mathf.Abs(phase / 0.05f - 1f);
                     float w = 0.36f, ht = 0.17f * open;
                     float k = Mathf.Clamp01(1f - (l.x / w) * (l.x / w));
                     float lid = (Mathf.Abs(l.y) - ht * k) * scale;                           // < 0 inside the eye
-                    if (Mathf.Abs(l.x) > w) lid = Mathf.Max(lid, (Mathf.Abs(l.x) - w) * scale);
+                    if (Mathf.Abs(l.x) > w) lid = new Vector2(Mathf.Abs(l.x) - w, l.y).magnitude * scale; // past the corner: distance to the corner point
                     Color eye = Color.Lerp(new Color(0.92f, 0.88f, 0.82f), new Color(0.6f, 0.55f, 0.5f), (l.y + 0.17f) * 2f); // the white, shaded
                     float ir = l.magnitude;
                     eye = Color.Lerp(eye, Color.Lerp(c, c * 0.45f, ir / 0.13f), Cover((ir - 0.13f) * cell * scale)); // the glowing iris
@@ -550,7 +550,8 @@ namespace Palace
                     eye = Color.Lerp(eye, Color.black, Cover((pupil - 0.11f) * cell * scale * 0.5f));
                     col = Color.Lerp(col, c * 0.5f, Mathf.Exp(-Mathf.Max(0f, lid) * 14f) * 0.35f * open); // a faint glow round open eyes
                     col = Color.Lerp(col, eye, Cover(lid * cell));
-                    return Color.Lerp(col, new Color(0.05f, 0.02f, 0.03f), Cover((Mathf.Abs(lid) - 0.012f) * cell)); // the dark outline
+                    Color line = Color.Lerp(c * 0.75f, new Color(0.05f, 0.02f, 0.03f), open);  // dark outline; a shut eye shows as a red lid
+                    return Color.Lerp(col, line, Cover((Mathf.Abs(lid) - 0.012f - 0.01f * (1f - open)) * cell));
                 }
                 default: // butterflies
                 {
