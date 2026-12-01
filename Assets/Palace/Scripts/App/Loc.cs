@@ -464,6 +464,25 @@ namespace Palace
             Add("Violet Rift", "Fioletowa Szczelina", "Grieta Violeta");
             Add("All-Seeing", "Wszechwidzące oko", "Ojo que todo lo ve");
             Add("Lv {0}", "Poz. {0}", "Nv {0}");
+            // Friends and the weekly leaderboard
+            Add("Friends", "Znajomi", "Amigos");
+            Add("This week's leaderboard", "Ranking tego tygodnia", "Clasificación de esta semana");
+            Add("1st place 10 points, escaping (not last) 5, playing 1. New week in {0}d {1}h.",
+                "1. miejsce 10 pkt, ucieczka (nie ostatni) 5, gra 1. Nowy tydzień za {0} d {1} h.",
+                "1.er puesto 10 puntos, escapar (no último) 5, jugar 1. Nueva semana en {0} d {1} h.");
+            Add("(you)", "(ty)", "(tú)");
+            Add("{0} pts", "{0} pkt", "{0} pts");
+            Add("Remove", "Usuń", "Quitar");
+            Add("+{0} weekly points ({1} this week)", "+{0} pkt tygodniowych ({1} w tym tygodniu)", "+{0} puntos semanales ({1} esta semana)");
+            Add("Play an online or Wi-Fi game and the people you play with appear here, with their level, frame and points.",
+                "Zagraj online lub przez Wi-Fi, a osoby, z którymi grasz, pojawią się tutaj z poziomem, ramką i punktami.",
+                "Juega en línea o por Wi-Fi y las personas con las que juegues aparecerán aquí, con su nivel, marco y puntos.");
+            Add("Friends' points update whenever you play together. Everyone you play online or on Wi-Fi is added.",
+                "Punkty znajomych aktualizują się, gdy gracie razem. Każdy, z kim grasz online lub przez Wi-Fi, jest dodawany.",
+                "Los puntos de tus amigos se actualizan cuando jugáis juntos. Se añade a todos con quienes juegas en línea o por Wi-Fi.");
+            Add("You and the host have different versions of Shedhead. Update the game on both phones.",
+                "Ty i host macie różne wersje Shedhead. Zaktualizuj grę na obu telefonach.",
+                "Tú y el anfitrión tenéis versiones distintas de Shedhead. Actualiza el juego en ambos teléfonos.");
             Add("SKIP", "POMINIĘCIE", "¡SALTO!");
             Add("SKIP x{0}", "POMINIĘCIE x{0}", "¡SALTO x{0}!");
             Add("REVERSE", "ZMIANA KIERUNKU", "CAMBIO DE SENTIDO");

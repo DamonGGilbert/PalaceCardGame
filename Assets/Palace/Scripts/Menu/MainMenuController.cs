@@ -1236,6 +1236,17 @@ namespace Palace
                 ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_progress_" + tab + ".png"));
                 yield return new WaitForSecondsRealtime(0.3f);
             }
+            // The Friends tab, empty and then with a few sample friends (removed again afterwards).
+            progressMenu.TestShow(3);
+            yield return new WaitForSecondsRealtime(0.4f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_progress_3_empty.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            Friends.AddSampleFriendsForTesting();
+            progressMenu.TestShow(3);
+            yield return new WaitForSecondsRealtime(0.4f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_progress_3.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            for (int f = 0; f < 5; f++) Friends.Forget("sample" + f);
             Show(mainPanel);
             Popup(Loc.T("New to Shedhead?"), Loc.T("Play a short guided game first. It explains every special card the moment it comes up."),
                 "Teach me", null, "I know how to play", null);

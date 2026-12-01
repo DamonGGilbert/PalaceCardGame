@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,7 +13,7 @@ namespace Palace
     /// </summary>
     public class ProgressMenu : MonoBehaviour
     {
-        private static readonly string[] TabNames = { "Daily", "Achievements", "Stats" };
+        private static readonly string[] TabNames = { "Daily", "Achievements", "Stats", "Friends" };
 
         private RectTransform content;
         private TextMeshProUGUI levelLabel, xpLabel;
@@ -52,9 +53,14 @@ namespace Palace
 
             UIKit.Button(p, "Back", new Vector2(220f, 70f), new Vector2(0f, -435f), () => onBack());
             Progress.Changed += OnChanged;
+            Friends.Changed += OnChanged;
         }
 
-        private void OnDestroy() => Progress.Changed -= OnChanged;
+        private void OnDestroy()
+        {
+            Progress.Changed -= OnChanged;
+            Friends.Changed -= OnChanged;
+        }
 
         private void OnChanged()
         {
@@ -82,7 +88,7 @@ namespace Palace
             xpLabel.text = Loc.F("{0} / {1} XP", into, needed);
             SetBar(xpFill, 240f, into / (float)needed);
 
-            float h = tab == 0 ? BuildDaily() : tab == 1 ? BuildAchievements() : BuildStats();
+            float h = tab == 0 ? BuildDaily() : tab == 1 ? BuildAchievements() : tab == 2 ? BuildStats() : BuildFriends();
             content.sizeDelta = new Vector2(1420f, Mathf.Max(660f, h));
         }
 
@@ -248,6 +254,76 @@ namespace Palace
                 y -= (rows.Length + 1) / 2 * 68f + 22f;
             }
             return -(y - 20f);
+        }
+
+        /// <summary>
+        /// The weekly leaderboard: you and everyone you've played with online or on Wi-Fi, ranked by points this week
+        /// (see Friends). Each row shows their picture, frame, name and level.
+        /// </summary>
+        private float BuildFriends()
+        {
+            float y = -20f;
+            Text(Loc.T("This week's leaderboard"), 32f, UIKit.Gold, new Vector2(0f, y - 22f), true);
+            TimeSpan left = Friends.UntilNewWeek;
+            Text(Loc.F("1st place 10 points, escaping (not last) 5, playing 1. New week in {0}d {1}h.", left.Days, left.Hours),
+                22f, UIKit.Muted, new Vector2(0f, y - 62f));
+            y -= 100f;
+
+            var rows = new List<(string id, string name, int avatar, string frame, int level, int points, bool me)>
+            {
+                ("", GameSettings.PlayerName, GameSettings.AvatarIfUnlocked, Cosmetics.WornId(CosmeticCategory.Frame), Progress.Level, Friends.MyWeekPoints, true)
+            };
+            foreach (var f in Friends.All)
+                rows.Add((f.id, f.name, f.avatar, f.frame, f.level, Friends.PointsThisWeek(f), false));
+            rows = rows.OrderByDescending(r => r.points).ThenBy(r => r.me ? 0 : 1).ThenBy(r => r.name).ToList();
+
+            Color[] medal = { new Color(1f, 0.82f, 0.3f), new Color(0.85f, 0.87f, 0.9f), new Color(0.86f, 0.55f, 0.3f) };
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var r = rows[i];
+                var card = UIKit.Panel(content, new Vector2(1240f, 84f), new Vector2(0f, y - 42f),
+                    r.me ? new Color(0.36f, 0.28f, 0.1f, 0.95f) : new Color(0f, 0f, 0f, 0.35f));
+                Pin(card.rectTransform);
+                Transform t = card.transform;
+                UIKit.Label(t, "#" + (i + 1), 32f, new Vector2(90f, 60f), new Vector2(-560f, 0f), TextAlignmentOptions.Center,
+                    i < 3 ? medal[i] : UIKit.Muted, true);
+                Avatar(t, r.avatar, r.frame, r.name, new Vector2(-460f, 0f));
+                UIKit.Label(t, (r.name ?? "?") + (r.me ? "  " + Loc.T("(you)") : ""), 28f, new Vector2(480f, 50f), new Vector2(-170f, 0f),
+                    TextAlignmentOptions.Left, r.me ? UIKit.Gold : UIKit.Text, true).textWrappingMode = TextWrappingModes.NoWrap;
+                if (r.level > 0) UIKit.Label(t, Loc.F("Lv {0}", r.level), 24f, new Vector2(130f, 40f), new Vector2(150f, 0f), TextAlignmentOptions.Center, UIKit.Muted, true);
+                UIKit.Label(t, Loc.F("{0} pts", r.points.ToString("N0")), 30f, new Vector2(200f, 50f), new Vector2(340f, 0f), TextAlignmentOptions.Right, UIKit.Gold, true);
+                if (!r.me)
+                {
+                    string id = r.id;
+                    UIKit.Button(t, "Remove", new Vector2(130f, 48f), new Vector2(535f, 0f), () => Friends.Forget(id), false, 20f);
+                }
+                y -= 96f;
+            }
+
+            string note = rows.Count <= 1
+                ? Loc.T("Play an online or Wi-Fi game and the people you play with appear here, with their level, frame and points.")
+                : Loc.T("Friends' points update whenever you play together. Everyone you play online or on Wi-Fi is added.");
+            Text(note, 22f, UIKit.Muted, new Vector2(0f, y - 30f));
+            return -(y - 80f);
+        }
+
+        /// <summary>A player's picture (or initial) with their avatar frame round it.</summary>
+        private static void Avatar(Transform parent, int avatar, string frameId, string name, Vector2 pos)
+        {
+            const float size = 60f;
+            var disc = UIBuild.Image("Avatar", parent, UIKit.CircleSprite, new Color(0.3f, 0.22f, 0.14f), new Vector2(size, size), pos);
+            Sprite pic = avatar >= 0 ? AvatarArt.Get(avatar) : null;
+            if (pic != null) UIBuild.Image("Picture", disc.transform, pic, Color.white, new Vector2(size, size), Vector2.zero);
+            else UIKit.Label(disc.transform, string.IsNullOrEmpty(name) ? "?" : name.Substring(0, 1).ToUpperInvariant(), 30f,
+                new Vector2(size, size), Vector2.zero, TextAlignmentOptions.Center, UIKit.Text, true);
+            var frame = AvatarFrames.Items.FirstOrDefault(f => f.id == frameId) as FrameSkin;
+            if (frame != null && frame.Sprite != null)
+            {
+                float fs = size / AvatarFrames.Inner * 1.04f;
+                var img = UIBuild.Image("Frame", parent, frame.Sprite, Color.white, new Vector2(fs, fs), pos);
+                img.raycastTarget = false;
+                FrameAnimator.Apply(img, frame);
+            }
         }
 
         /// <summary>A light-hearted line about your stats. Changes each day and after each game (not on every refresh).</summary>

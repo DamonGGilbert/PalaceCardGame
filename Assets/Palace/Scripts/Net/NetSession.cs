@@ -384,6 +384,7 @@ namespace Palace.Net
             foreach (var s in Seats)
                 if (!s.IsBot && s.ClientId != net.LocalClientId) SendTo(s.ClientId, data);
             if (CurrentMode == Mode.Lan) Discovery.UpdateAnnouncement(playerName, LanPort, Seats.Count);
+            Friends.MeetAll(Seats); // remember the people in the room (and their points this week)
             LobbyChanged?.Invoke();
         }
 
@@ -423,7 +424,10 @@ namespace Palace.Net
             Celebration = Cosmetics.WornId(CosmeticCategory.Celebration),
             Frame = Cosmetics.WornId(CosmeticCategory.Frame),
             Back = Cosmetics.WornId(CosmeticCategory.CardBack),
-            Level = Progress.Level
+            Level = Progress.Level,
+            PlayerId = Friends.MyId,
+            WeekPoints = Friends.MyWeekPoints,
+            WeekId = Friends.WeekId
         };
 
         /// <summary>Host: a computer player's reaction, shown on every device.</summary>
@@ -518,15 +522,26 @@ namespace Palace.Net
                     string name = r.ReadString();
                     int picture = r.BaseStream.Position < r.BaseStream.Length ? r.ReadSByte() : -1;
                     var look = new LobbySeat();
-                    if (r.BaseStream.Position < r.BaseStream.Length) look.ReadLook(r);
-                    int version = r.BaseStream.Position + 4 <= r.BaseStream.Length ? r.ReadInt32() : 0;
-                    string token = r.BaseStream.Position < r.BaseStream.Length ? r.ReadString() : "";
-                    string roomCode = r.BaseStream.Position < r.BaseStream.Length ? r.ReadString() : "";
+                    int version;
+                    string token = "", roomCode = "";
+                    try
+                    {
+                        // A different version may lay this message out differently: if it doesn't read cleanly, the
+                        // versions don't match.
+                        if (r.BaseStream.Position < r.BaseStream.Length) look.ReadLook(r);
+                        version = r.BaseStream.Position + 4 <= r.BaseStream.Length ? r.ReadInt32() : 0;
+                        token = r.BaseStream.Position < r.BaseStream.Length ? r.ReadString() : "";
+                        roomCode = r.BaseStream.Position < r.BaseStream.Length ? r.ReadString() : "";
+                    }
+                    catch (Exception) { version = -1; }
                     if (version != NetProtocol.ProtocolVersion)
                     {
-                        SendTo(sender, NetProtocol.Closing(version < NetProtocol.ProtocolVersion
+                        int pv = NetProtocol.ProtocolVersion;
+                        SendTo(sender, NetProtocol.Closing(version > 0 && version < pv
                             ? "Your Shedhead is older than the host's. Update the game to join."
-                            : "The host's Shedhead is older than yours. Ask them to update the game."));
+                            : version > pv && version < pv + 50
+                                ? "The host's Shedhead is older than yours. Ask them to update the game."
+                                : "You and the host have different versions of Shedhead. Update the game on both phones."));
                         return;
                     }
                     if (InGame && TryRejoin(sender, token)) return; // a player coming back after a dropped connection
@@ -604,6 +619,7 @@ namespace Palace.Net
                     HostRules = NetProtocol.ReadMode(r);
                     LocalPlayerIndex = PlayerIndexOf(net.LocalClientId);
                     Connected = true;
+                    Friends.MeetAll(Seats); // remember the people in the room (and their points this week)
                     LobbyChanged?.Invoke();
                     break;
                 case MsgType.StartGame:

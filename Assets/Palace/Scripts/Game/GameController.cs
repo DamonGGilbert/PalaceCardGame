@@ -2523,6 +2523,17 @@ namespace Palace
                 int position = s.Players[localPlayer].FinishPosition;
                 Progress.Report report = Progress.FinishGame(position, n, IsNetworked ? -1 : (int)botLevel, IsNetworked, isTutorial);
                 if (!IsNetworked && !isTutorial) InterstitialAds.SinglePlayerGameFinished(); // counts towards the after-match ad
+                if (!isTutorial)
+                {
+                    // The weekly friends leaderboard: your points, and (online) what each friend at the table just earned.
+                    int weekly = Friends.PointsFor(position, n);
+                    Friends.RecordMyGame(position, n);
+                    report.Lines.Add(Loc.F("+{0} weekly points ({1} this week)", weekly, Friends.MyWeekPoints));
+                    if (IsNetworked)
+                        Friends.GameFinished(Enumerable.Range(0, Mathf.Min(n, net.Seats.Count))
+                            .Where(i => !net.Seats[i].IsBot)
+                            .Select(i => (net.Seats[i].PlayerId, s.Players[i].FinishPosition)), n);
+                }
                 if (isTutorial)
                 {
                     GameSettings.TutorialDone = true;

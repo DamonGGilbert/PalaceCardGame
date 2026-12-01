@@ -31,6 +31,9 @@ namespace Palace.Net
         // What this player wears (cosmetic ids), so everyone at the table sees it. Empty = the default.
         public string Banner = "", NameStyle = "", Font = "", Effect = "", Celebration = "", Frame = "", Back = "";
         public int Level;        // the player's level, shown next to their picture (0 = not known, e.g. a computer player)
+        // For the friends leaderboard (Friends): a random id per phone, and that phone's points this week.
+        public string PlayerId = "";
+        public int WeekPoints, WeekId;
         // Host only (never sent): the device's rejoin token, and whether it dropped out mid-game.
         public string Token = "";
         public bool Dropped;
@@ -39,6 +42,9 @@ namespace Palace.Net
         {
             w.Write(Banner ?? ""); w.Write(NameStyle ?? ""); w.Write(Font ?? ""); w.Write(Effect ?? ""); w.Write(Celebration ?? ""); w.Write(Frame ?? ""); w.Write(Back ?? "");
             w.Write((short)Math.Max(0, Math.Min(Level, 9999)));
+            w.Write(PlayerId ?? "");
+            w.Write(Math.Max(0, Math.Min(WeekPoints, 1000000)));
+            w.Write(WeekId);
         }
 
         public void ReadLook(BinaryReader r)
@@ -46,6 +52,9 @@ namespace Palace.Net
             Banner = Clip(r.ReadString()); NameStyle = Clip(r.ReadString()); Font = Clip(r.ReadString());
             Effect = Clip(r.ReadString()); Celebration = Clip(r.ReadString()); Frame = Clip(r.ReadString()); Back = Clip(r.ReadString());
             Level = Math.Max(0, Math.Min((int)r.ReadInt16(), 9999));
+            PlayerId = Clip(r.ReadString());
+            WeekPoints = Math.Max(0, Math.Min(r.ReadInt32(), 1000000));
+            WeekId = r.ReadInt32();
         }
 
         private static string Clip(string id) => id != null && id.Length <= 48 ? id : "";
@@ -93,7 +102,7 @@ namespace Palace.Net
         /// (message layout, rules, anything both sides must agree on). The host turns away a mismatch
         /// with a message saying who needs to update.
         /// </summary>
-        public const int ProtocolVersion = 8; // 3: card powers, 3 copy, face-down runs; 4: avatar frames in the look; 5: Aces in sets, face-up runs, card backs in the look; 6: pick up any time; 7: Wi-Fi room codes; 8: levels in the look
+        public const int ProtocolVersion = 9; // 3: card powers, 3 copy, face-down runs; 4: avatar frames in the look; 5: Aces in sets, face-up runs, card backs in the look; 6: pick up any time; 7: Wi-Fi room codes; 8: levels in the look; 9: player id and weekly points (friends)
         /// <summary>Testing only (-palace-fake-version): pretend to be another version.</summary>
         public static int VersionOverride = -1;
 
