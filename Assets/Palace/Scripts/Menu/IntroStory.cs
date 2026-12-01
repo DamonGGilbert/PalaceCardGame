@@ -20,11 +20,12 @@ namespace Palace
             {
                 "Back in college, my friends pulled out a battered deck of cards between lessons.",
                 "They taught me a game: three cards face down, three face up, and one rule above all. Don't be the last one holding cards.",
-                "We played it every break. Loud, silly and fiercely competitive. Someone always ended up picking up the whole pile."
+                "We played it every break. Loud, silly and fiercely competitive."
             },
             new[]
             {
                 "Those games became some of my favourite memories.",
+                "I will never forget them, and will always be grateful for those simpler times.",
                 "So I made Shedhead, to keep that table going.",
                 "To my friends who dealt me in: thank you.",
                 "I hope you have as much fun playing as we did back then.",
