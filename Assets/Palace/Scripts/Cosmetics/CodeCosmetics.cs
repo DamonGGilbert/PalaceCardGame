@@ -47,7 +47,7 @@ namespace Palace
         {
             if (frames == null) frames = new Sprite[FrameCount];
             index = Mathf.Clamp(index, 0, frames.Length - 1);
-            return frames[index] != null ? frames[index] : frames[index] = CodeCosmetics.DrawBack(style, index / (float)frames.Length, id);
+            return frames[index] != null && frames[index].texture != null ? frames[index] : frames[index] = CodeCosmetics.DrawBack(style, index / (float)frames.Length, id);
         }
     }
 
@@ -65,7 +65,7 @@ namespace Palace
         {
             if (frames == null) frames = new Sprite[FrameCount];
             index = Mathf.Clamp(index, 0, frames.Length - 1);
-            return frames[index] != null ? frames[index] : frames[index] = CodeCosmetics.DrawBanner(style, index / (float)frames.Length, id);
+            return frames[index] != null && frames[index].texture != null ? frames[index] : frames[index] = CodeCosmetics.DrawBanner(style, index / (float)frames.Length, id);
         }
     }
 
@@ -272,7 +272,7 @@ namespace Palace
         {
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { name = name, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
             tex.SetPixels32(px);
-            tex.Apply(false, true);
+            tex.Apply(false, false); // keep a copy in memory: Android can wipe graphics memory when the game is paused (an ad, switching apps) and restores from it
             return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), ppu, 0, SpriteMeshType.FullRect, border);
         }
 

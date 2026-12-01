@@ -66,7 +66,7 @@ namespace Palace
                 for (int x = 0; x < N; x++)
                     pixels[y * N + x] = Paint(index, (x + 0.5f) / N * 2f - 1f, (y + 0.5f) / N * 2f - 1f);
             tex.SetPixels(pixels);
-            tex.Apply(false, true);
+            tex.Apply(false, false); // keep a copy in memory: Android can wipe graphics memory when the game is paused (an ad, switching apps) and restores from it
             return cache[index] = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), 100f);
         }
 
