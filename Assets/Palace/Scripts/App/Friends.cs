@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Palace
 {
     /// <summary>
-    /// Friends with no server: everyone you play an online or Wi-Fi game with is remembered on this phone
+    /// Friends with no server: everyone you play an online game with is remembered on this phone
     /// (their chosen name, picture, frame, level and points this week), and a weekly leaderboard ranks you
     /// against them.
     ///

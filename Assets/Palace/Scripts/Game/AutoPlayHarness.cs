@@ -175,6 +175,7 @@ namespace Palace
             {
                 lateShotTaken = true;
                 Shot("game_late");
+                StartCoroutine(CardLogShot());
             }
         }
 
@@ -418,6 +419,17 @@ namespace Palace
         }
 
         private bool pileShotTaken;
+
+        /// <summary>The card log open late in a game.</summary>
+        private IEnumerator CardLogShot()
+        {
+            yield return new WaitForSecondsRealtime(0.4f);
+            controller.TestToggleCardLog();
+            yield return new WaitForSecondsRealtime(0.5f);
+            Shot("card_log");
+            yield return new WaitForSecondsRealtime(0.2f);
+            controller.TestToggleCardLog();
+        }
 
         private IEnumerator PileViewerShot()
         {

@@ -67,19 +67,13 @@ namespace Palace
             UIKit.Label(p, "Your name", 28f, new Vector2(260f, 50f), new Vector2(-300f, 230f), TextAlignmentOptions.Left, UIKit.Muted, true);
             UIKit.NameInput(p, new Vector2(420f, 64f), new Vector2(110f, 230f));
 
-            // Two ways to play, each with a plain explanation of when to use it.
-            UIKit.Label(p, "In the same room", 30f, new Vector2(460f, 50f), new Vector2(-240f, 160f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            UIKit.Label(p, "Anywhere", 30f, new Vector2(460f, 50f), new Vector2(240f, 160f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            var wifiInfo = UIKit.Label(p, "Everyone on the same Wi-Fi. No internet needed. Join with the host's 4-digit code.", 21f,
-                new Vector2(440f, 64f), new Vector2(-240f, 108f), TextAlignmentOptions.Center, UIKit.Muted);
-            wifiInfo.textWrappingMode = TextWrappingModes.Normal;
-            var onlineInfo = UIKit.Label(p, "Friends anywhere, over the internet. The host shares a join code.", 21f,
-                new Vector2(440f, 64f), new Vector2(240f, 108f), TextAlignmentOptions.Center, UIKit.Muted);
+            // Online with a join code is the one way to play friends (same-Wi-Fi play was removed: it was confusing,
+            // and online works in the same room too). The Wi-Fi code below is kept only for the automated tests.
+            var onlineInfo = UIKit.Label(p, "Play with friends anywhere, even in the same room. Host a game and share the join code.", 24f,
+                new Vector2(900f, 70f), new Vector2(0f, 140f), TextAlignmentOptions.Center, UIKit.Muted);
             onlineInfo.textWrappingMode = TextWrappingModes.Normal;
-            UIKit.Button(p, "Host a game", new Vector2(420f, 84f), new Vector2(-240f, 30f), HostWifi, true);
-            UIKit.Button(p, "Join a game", new Vector2(420f, 84f), new Vector2(-240f, -70f), OpenJoinWifi);
-            UIKit.Button(p, "Host a game", new Vector2(420f, 84f), new Vector2(240f, 30f), HostOnline, true);
-            UIKit.Button(p, "Join with a code", new Vector2(420f, 84f), new Vector2(240f, -70f), () =>
+            UIKit.Button(p, "Host a game", new Vector2(460f, 90f), new Vector2(0f, 40f), HostOnline, true);
+            UIKit.Button(p, "Join with a code", new Vector2(460f, 90f), new Vector2(0f, -70f), () =>
             {
                 ShowOnly(joinOnline);
                 joinOnlineStatus.text = "";

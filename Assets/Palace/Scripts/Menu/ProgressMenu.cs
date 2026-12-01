@@ -257,7 +257,7 @@ namespace Palace
         }
 
         /// <summary>
-        /// The weekly leaderboard: you and everyone you've played with online or on Wi-Fi, ranked by points this week
+        /// The weekly leaderboard: you and everyone you've played with online, ranked by points this week
         /// (see Friends). Each row shows their picture, frame, name and level.
         /// </summary>
         private float BuildFriends()
@@ -301,8 +301,8 @@ namespace Palace
             }
 
             string note = rows.Count <= 1
-                ? Loc.T("Play an online or Wi-Fi game and the people you play with appear here, with their level, frame and points.")
-                : Loc.T("Friends' points update whenever you play together. Everyone you play online or on Wi-Fi is added.");
+                ? Loc.T("Play an online game and the people you play with appear here, with their level, frame and points.")
+                : Loc.T("Friends' points update whenever you play together. Everyone you play online is added.");
             Text(note, 22f, UIKit.Muted, new Vector2(0f, y - 30f));
             return -(y - 80f);
         }

@@ -73,6 +73,7 @@ namespace Palace
         private Button pickUpChoiceButton;   // Pick up any time: beside the pile, tap twice
         private float pickUpConfirmUntil;    // after the first tap, a second tap before this picks up
         private bool aceBurning;             // an Ace was just used as a burn: the next burn plays the big Ace version
+        private CardLog cardLog;             // the "Log" button and its list of every card played
         private TextMeshProUGUI statusText;
         private string toastMessage;
         private float toastUntil;
@@ -533,6 +534,7 @@ namespace Palace
                 botLevel = IsNetworked ? BotLevel.Normal : (BotLevel)Mathf.Clamp(GameLaunch.BotLevel, 0, 2);
             }
             isTutorial = tutorial;
+            cardLog?.SetAvailable(!isTutorial); // kept out of the guided game
             SetSpeed(IsNetworked || isTutorial ? 0 : GameSettings.GameSpeed); // your last choice, single player only
             botRng = new System.Random(seed * 31 + 7);
 
@@ -1884,6 +1886,7 @@ namespace Palace
                 if (e.Type == GameEventType.GameStarted) Progress.StartGame();
                 Progress.OnLocalEvent(e, localPlayer); // stats, achievements and daily challenges
             }
+            cardLog?.Add(e, s, localPlayer); // the card log (single player and online alike)
             coach?.OnEvent(e);
             MaybeBotReaction(e);
             string who = e.Player >= 0 && e.Player < s.Players.Count ? s.Players[e.Player].Name : "";
@@ -2261,6 +2264,9 @@ namespace Palace
             sevenPanel.transform.SetAsLastSibling();
             acePanel.transform.SetAsLastSibling();
 
+            // The card log: a "Log" button at the bottom left (Settings > Display can switch it off).
+            cardLog = CardLog.Attach(hudRoot);
+
             // Menu button + pause menu live in the safe-area HUD.
             var menu = UIKit.Button(hudRoot, "Menu", new Vector2(150f, 64f), Vector2.zero, TogglePause, false, 26f);
             var mrt = (RectTransform)menu.transform;
@@ -2402,6 +2408,7 @@ namespace Palace
         }
 
         public void TestOpenPileViewer() => OpenPileViewer();   // used by the automated test harness
+        public void TestToggleCardLog() => cardLog?.TestToggle();
         public void TestClosePileViewer() => ClosePileViewer();
 
         private void ClosePileViewer()

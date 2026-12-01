@@ -357,6 +357,36 @@ namespace Palace
             Add("On Wi-Fi at", "W sieci Wi-Fi pod adresem", "En la Wi-Fi en");
             // The two ways to play with friends, and Wi-Fi codes
             Add("In the same room", "W tym samym pokoju", "En la misma sala");
+            Add("Play with friends anywhere, even in the same room. Host a game and share the join code.",
+                "Graj ze znajomymi z dowolnego miejsca, także w tym samym pokoju. Utwórz grę i podaj kod.",
+                "Juega con amigos desde cualquier sitio, incluso en la misma sala. Crea una partida y comparte el código.");
+            // The card log
+            Add("Card log", "Dziennik kart", "Registro de cartas");
+            Add("Log", "Log", "Log");
+            Add("All", "Wszyscy", "Todos");
+            Add("Turn {0}", "Tura {0}", "Turno {0}");
+            Add("No cards played yet.", "Nie zagrano jeszcze żadnej karty.", "Aún no se ha jugado ninguna carta.");
+            Add("played", "zagrywa", "juega");
+            Add("turned over", "odkrywa", "gira");
+            Add("picked up the pile ({0} cards)", "bierze stos ({0} kart)", "recoge el montón ({0} cartas)");
+            Add("chose to pick up the pile ({0} cards)", "postanawia wziąć stos ({0} kart)", "decide recoger el montón ({0} cartas)");
+            Add("took {0} with the pile", "bierze {0} ze stosem", "se lleva {0} con el montón");
+            Add("burned the pile ({0} cards)", "pali stos ({0} kart)", "quema el montón ({0} cartas)");
+            Add("skipped {0}", "pomija: {0}", "salta a {0}");
+            Add("reversed the direction", "zmienia kierunek", "invierte el sentido");
+            Add("reset the pile with a 2", "resetuje stos dwójką", "reinicia el montón con un 2");
+            Add("called HIGHER than 7", "wybiera WYŻEJ niż 7", "canta MAYOR que 7");
+            Add("called LOWER than 7", "wybiera NIŻEJ niż 7", "canta MENOR que 7");
+            Add("used the Ace as {0}", "używa asa jako {0}", "usa el As como {0}");
+            Add("burned with the Ace", "pali asem", "quema con el As");
+            Add("drew {0}", "dobiera {0}", "roba {0}");
+            Add("took {0} into their hand", "bierze {0} do ręki", "se lleva {0} a la mano");
+            Add("finished {0}", "kończy: {0}", "termina {0}");
+            Add("ran out of time", "skończył się czas", "se quedó sin tiempo");
+            Add("Card log button", "Przycisk dziennika kart", "Botón del registro de cartas");
+            Add("Card log: a list of every card played this game (tap Log at the side of the table). Off hides the button.",
+                "Dziennik kart: lista wszystkich zagranych kart (dotknij Log z boku stołu). Wył. ukrywa przycisk.",
+                "Registro de cartas: una lista de todas las cartas jugadas (toca Log al lado de la mesa). Desactivado oculta el botón.");
             Add("Anywhere", "Gdziekolwiek", "Desde cualquier sitio");
             Add("Everyone on the same Wi-Fi. No internet needed. Join with the host's 4-digit code.",
                 "Wszyscy w tej samej sieci Wi-Fi. Bez internetu. Dołącz 4-cyfrowym kodem hosta.",
@@ -474,12 +504,12 @@ namespace Palace
             Add("{0} pts", "{0} pkt", "{0} pts");
             Add("Remove", "Usuń", "Quitar");
             Add("+{0} weekly points ({1} this week)", "+{0} pkt tygodniowych ({1} w tym tygodniu)", "+{0} puntos semanales ({1} esta semana)");
-            Add("Play an online or Wi-Fi game and the people you play with appear here, with their level, frame and points.",
-                "Zagraj online lub przez Wi-Fi, a osoby, z którymi grasz, pojawią się tutaj z poziomem, ramką i punktami.",
-                "Juega en línea o por Wi-Fi y las personas con las que juegues aparecerán aquí, con su nivel, marco y puntos.");
-            Add("Friends' points update whenever you play together. Everyone you play online or on Wi-Fi is added.",
-                "Punkty znajomych aktualizują się, gdy gracie razem. Każdy, z kim grasz online lub przez Wi-Fi, jest dodawany.",
-                "Los puntos de tus amigos se actualizan cuando jugáis juntos. Se añade a todos con quienes juegas en línea o por Wi-Fi.");
+            Add("Play an online game and the people you play with appear here, with their level, frame and points.",
+                "Zagraj online, a osoby, z którymi grasz, pojawią się tutaj z poziomem, ramką i punktami.",
+                "Juega en línea y las personas con las que juegues aparecerán aquí, con su nivel, marco y puntos.");
+            Add("Friends' points update whenever you play together. Everyone you play online is added.",
+                "Punkty znajomych aktualizują się, gdy gracie razem. Każdy, z kim grasz online, jest dodawany.",
+                "Los puntos de tus amigos se actualizan cuando jugáis juntos. Se añade a todos con quienes juegas en línea.");
             Add("You and the host have different versions of Shedhead. Update the game on both phones.",
                 "Ty i host macie różne wersje Shedhead. Zaktualizuj grę na obu telefonach.",
                 "Tú y el anfitrión tenéis versiones distintas de Shedhead. Actualiza el juego en ambos teléfonos.");
@@ -852,9 +882,9 @@ namespace Palace
             Add("Respect!", "Szacun!", "¡Respeto!");
             Add("Hehe, oops!", "Hehe, ups!", "¡Jeje, ups!");
             Add("My turn to shine!", "Teraz moja kolej!", "¡Ahora me toca brillar!");
-            Add("4 colours: diamonds are blue and clubs are green, so every suit stands out. Reactions Off hides everyone's quick reactions.",
-                "4 kolory: karo są niebieskie, a trefle zielone, więc każdy kolor się wyróżnia. Reakcje wyłączone ukrywają szybkie reakcje wszystkich graczy.",
-                "4 colores: los diamantes son azules y los tréboles verdes, así cada palo destaca. Con Reacciones en No se ocultan las reacciones rápidas de todos.");
+            Add("4 colours: diamonds are blue and clubs are green, so every suit stands out. Reactions Off hides everyone's quick reactions. Card log: a list of every card played this game (tap Log at the side of the table).",
+                "4 kolory: karo są niebieskie, a trefle zielone, więc każdy kolor się wyróżnia. Reakcje wyłączone ukrywają szybkie reakcje wszystkich graczy. Dziennik kart: lista wszystkich zagranych kart (dotknij Log z boku stołu).",
+                "4 colores: los diamantes son azules y los tréboles verdes, así cada palo destaca. Con Reacciones en No se ocultan las reacciones rápidas de todos. Registro de cartas: una lista de todas las cartas jugadas (toca Log al lado de la mesa).");
 
             // ---------------------------------------------------------- swap before play
             Add("Swap before play", "Zamiana przed grą", "Intercambio antes de jugar");

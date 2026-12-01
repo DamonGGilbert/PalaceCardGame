@@ -23,7 +23,7 @@ face-down cards. The last player left is the Shedhead.
 
 **PLAY YOUR WAY**
 • Single player against 1–9 computer players, from relaxed Easy to ruthless Hard
-• Play with friends on the same Wi-Fi, or online anywhere with a join code
+• Play with friends online, anywhere, with a join code
 • 2 to 10 players at one table
 • A guided first game teaches every special card as it comes up
 

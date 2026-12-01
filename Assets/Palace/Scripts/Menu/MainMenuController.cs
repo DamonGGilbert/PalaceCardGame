@@ -716,7 +716,7 @@ namespace Palace
 
             // ---- Display
             Transform d = tabs[1];
-            const float dstep = 76f; // one more row than the other tabs, so a little tighter
+            const float dstep = 68f; // more rows than the other tabs, so a little tighter
             y = 245f;
             Row(d, "Language", y);
             UIKit.Segmented(d, GameSettings.LanguageNames, GameSettings.Language, controlSize, new Vector2(controlX, y), i =>
@@ -757,8 +757,11 @@ namespace Palace
             Row(d, "Reactions", y);
             UIKit.Segmented(d, GameSettings.OnOffNames, GameSettings.ShowReactions ? 1 : 0, controlSize, new Vector2(controlX, y), i => GameSettings.ShowReactions = i == 1);
             y -= dstep;
-            var note = UIKit.Label(d, "4 colours: diamonds are blue and clubs are green, so every suit stands out. Reactions Off hides everyone's quick reactions.",
-                22f, new Vector2(960f, 60f), new Vector2(0f, y + 10f), TextAlignmentOptions.Center, UIKit.Muted);
+            Row(d, "Card log", y);
+            UIKit.Segmented(d, GameSettings.OnOffNames, GameSettings.ShowCardLog ? 1 : 0, controlSize, new Vector2(controlX, y), i => GameSettings.ShowCardLog = i == 1);
+            y -= dstep;
+            var note = UIKit.Label(d, "4 colours: diamonds are blue and clubs are green, so every suit stands out. Reactions Off hides everyone's quick reactions. Card log: a list of every card played this game (tap Log at the side of the table).",
+                21f, new Vector2(960f, 70f), new Vector2(0f, y + 6f), TextAlignmentOptions.Center, UIKit.Muted);
             note.textWrappingMode = TextWrappingModes.Normal;
 
             // ---- Cloud save

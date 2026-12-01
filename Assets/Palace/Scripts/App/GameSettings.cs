@@ -105,6 +105,13 @@ namespace Palace
             set => PlayerPrefs.SetInt("palace.swapmode", value ? 1 : 0);
         }
 
+        /// <summary>The card log button on the table (every card played this game). On by default.</summary>
+        public static bool ShowCardLog
+        {
+            get => PlayerPrefs.GetInt("palace.cardlog", 1) == 1;
+            set => PlayerPrefs.SetInt("palace.cardlog", value ? 1 : 0);
+        }
+
         /// <summary>Show quick reactions (yours and other players'). Off hides them completely.</summary>
         public static bool ShowReactions
         {
