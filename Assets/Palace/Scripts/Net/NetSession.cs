@@ -422,7 +422,8 @@ namespace Palace.Net
             Effect = Cosmetics.WornId(CosmeticCategory.Effects),
             Celebration = Cosmetics.WornId(CosmeticCategory.Celebration),
             Frame = Cosmetics.WornId(CosmeticCategory.Frame),
-            Back = Cosmetics.WornId(CosmeticCategory.CardBack)
+            Back = Cosmetics.WornId(CosmeticCategory.CardBack),
+            Level = Progress.Level
         };
 
         /// <summary>Host: a computer player's reaction, shown on every device.</summary>

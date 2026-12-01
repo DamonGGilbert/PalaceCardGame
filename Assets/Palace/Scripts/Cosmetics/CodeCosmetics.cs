@@ -8,7 +8,9 @@ namespace Palace
     {
         Plain, Stripes, Pinstripes, Racing, Checks, Dots, Hearts, Stars, Flowers, Paws, Chevrons, Waves, Argyle,
         Tartan, Honeycomb, Camo, Starfield, Glitter, Leopard, Tiger, Clouds, Sprinkles, Bolts, Flames, Rainbow,
-        Bubbles, Butterflies
+        Bubbles, Butterflies,
+        Rift,   // glowing cracks in a dark surface (the violet set)
+        Eyes    // watching eyes that blink (the all-seeing set)
     }
 
     /// <summary>How an animated design moves (the animated ones are the expensive ones).</summary>
@@ -126,7 +128,11 @@ namespace Palace
                 B("cb_anim_rainbow", "Rainbow Flow", 500, S(Motif.Rainbow, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 40, ArtMotion.Rainbow)),
                 B("cb_anim_glitter", "Disco Glitter", 500, S(Motif.Glitter, 0x7A3FD1, 0x2B1D6A, 0xFFFFFF, 18, ArtMotion.Twinkle)),
                 B("cb_anim_galaxy", "Twinkling Galaxy", 550, S(Motif.Starfield, 0x0A0E2A, 0x3A1D6A, 0xFFF4C8, 22, ArtMotion.Twinkle)),
-                B("cb_anim_flames", "Blazing", 600, S(Motif.Flames, 0x1E0A06, 0xFF5A14, 0xFFD24A, 46, ArtMotion.Flicker))
+                B("cb_anim_flames", "Blazing", 600, S(Motif.Flames, 0x1E0A06, 0xFF5A14, 0xFFD24A, 46, ArtMotion.Flicker)),
+                // The violet set and the all-seeing set (animated, 6,500-7,000 coins)
+                B("cb_anim_violet_rift", "Violet Dominion", 650, S(Motif.Rift, 0x14061F, 0x7A2FE0, 0xF0DCFF, 58, ArtMotion.Pulse)),
+                B("cb_anim_chrysalis", "Chrysalis", 650, S(Motif.Butterflies, 0x0E0619, 0x6B2BC8, 0xD8B8FF, 44, ArtMotion.Shimmer)),
+                B("cb_anim_all_seeing", "The All-Seeing", 700, S(Motif.Eyes, 0x070406, 0x3A0A12, 0xE01E2E, 52, ArtMotion.Twinkle))
             };
         }
 
@@ -173,7 +179,9 @@ namespace Palace
                 N("cbn_anim_glitter", "Disco Glitter", 500, S(Motif.Glitter, 0x7A3FD1, 0x2B1D6A, 0xFFFFFF, 14, ArtMotion.Twinkle)),
                 N("cbn_anim_neon", "Neon Pulse", 550, S(Motif.Racing, 0x120A24, 0xFF4FD8, 0x4FE3FF, 30, ArtMotion.Pulse)),
                 N("cbn_anim_galaxy", "Twinkling Galaxy", 550, S(Motif.Starfield, 0x0A0E2A, 0x3A1D6A, 0xFFF4C8, 20, ArtMotion.Twinkle)),
-                N("cbn_anim_flames", "Blazing", 600, S(Motif.Flames, 0x1E0A06, 0xFF5A14, 0xFFD24A, 48, ArtMotion.Flicker))
+                N("cbn_anim_flames", "Blazing", 600, S(Motif.Flames, 0x1E0A06, 0xFF5A14, 0xFFD24A, 48, ArtMotion.Flicker)),
+                N("cbn_anim_violet_rift", "Violet Dominion", 650, S(Motif.Rift, 0x14061F, 0x7A2FE0, 0xF0DCFF, 52, ArtMotion.Pulse)),
+                N("cbn_anim_all_seeing", "The All-Seeing", 700, S(Motif.Eyes, 0x070406, 0x3A0A12, 0xE01E2E, 40, ArtMotion.Twinkle))
             };
         }
 
@@ -497,6 +505,52 @@ namespace Palace
                     float ring = Mathf.Abs(l.magnitude - r) - 0.025f;
                     col = Color.Lerp(col, c, Cover(ring * cell) * 0.75f);
                     return Color.Lerp(col, Color.white, Cover(((l - new Vector2(-r * 0.4f, r * 0.4f)).magnitude - r * 0.18f) * cell) * 0.8f);
+                }
+                case Motif.Rift:
+                {
+                    // Cracked dark glass: glowing light leaks along the edges between irregular cells.
+                    Vector2 g = q * 0.55f;
+                    int gx = Mathf.FloorToInt(g.x), gy = Mathf.FloorToInt(g.y);
+                    float f1 = 9f, f2 = 9f;
+                    for (int oy = -1; oy <= 1; oy++)
+                        for (int ox = -1; ox <= 1; ox++)
+                        {
+                            int cx = gx + ox, cy = gy + oy;
+                            Vector2 pt = new Vector2(cx + 0.15f + Hash(cx, cy) * 0.7f, cy + 0.15f + Hash(cy + 31, cx) * 0.7f);
+                            float d = (g - pt).magnitude;
+                            if (d < f1) { f2 = f1; f1 = d; } else if (d < f2) f2 = d;
+                        }
+                    float edge = f2 - f1;                                                    // 0 on a crack
+                    Color col = Color.Lerp(a * 0.55f, a, Fbm(q * 0.3f));                     // the dark surface, faintly clouded
+                    col = Color.Lerp(col, b, Mathf.Exp(-edge * 9f) * 0.85f);                 // the glow round each crack
+                    return Color.Lerp(col, c, Cover((edge - 0.035f) * cell * 0.55f));        // the bright core
+                }
+                case Motif.Eyes:
+                {
+                    // Dark smoke full of eyes. Each eye blinks now and then (tw goes round the animation loop).
+                    Color col = Color.Lerp(a, Color.Lerp(a, b, 0.35f), Mathf.Clamp01(Fbm(q * 0.4f) * 1.3f - 0.35f));
+                    int ix = Mathf.FloorToInt(q.y) & 1;
+                    float sx = q.x + (ix == 1 ? 0.5f : 0f);
+                    int ex = Mathf.FloorToInt(sx), ey = Mathf.FloorToInt(q.y);
+                    Vector2 l = new Vector2(Frac(sx) - 0.5f, Frac(q.y) - 0.5f);
+                    float h = Hash(ex, ey);
+                    float scale = 0.75f + h * 0.4f;
+                    l /= scale;
+                    float open = 1f;
+                    float phase = Frac(tw + h);                                             // a quick blink, once round the loop
+                    if (phase < 0.14f) open = Mathf.Abs(phase / 0.07f - 1f);
+                    float w = 0.36f, ht = 0.17f * open;
+                    float k = Mathf.Clamp01(1f - (l.x / w) * (l.x / w));
+                    float lid = (Mathf.Abs(l.y) - ht * k) * scale;                           // < 0 inside the eye
+                    if (Mathf.Abs(l.x) > w) lid = Mathf.Max(lid, (Mathf.Abs(l.x) - w) * scale);
+                    Color eye = Color.Lerp(new Color(0.92f, 0.88f, 0.82f), new Color(0.6f, 0.55f, 0.5f), (l.y + 0.17f) * 2f); // the white, shaded
+                    float ir = l.magnitude;
+                    eye = Color.Lerp(eye, Color.Lerp(c, c * 0.45f, ir / 0.13f), Cover((ir - 0.13f) * cell * scale)); // the glowing iris
+                    float pupil = new Vector2(l.x * 2.6f, l.y * 0.9f).magnitude;                                      // a narrow slit pupil
+                    eye = Color.Lerp(eye, Color.black, Cover((pupil - 0.11f) * cell * scale * 0.5f));
+                    col = Color.Lerp(col, c * 0.5f, Mathf.Exp(-Mathf.Max(0f, lid) * 14f) * 0.35f * open); // a faint glow round open eyes
+                    col = Color.Lerp(col, eye, Cover(lid * cell));
+                    return Color.Lerp(col, new Color(0.05f, 0.02f, 0.03f), Cover((Mathf.Abs(lid) - 0.012f) * cell)); // the dark outline
                 }
                 default: // butterflies
                 {

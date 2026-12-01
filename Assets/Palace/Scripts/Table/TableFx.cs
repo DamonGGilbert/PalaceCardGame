@@ -94,6 +94,18 @@ namespace Palace
                     Hot = new Color(1f, 1f, 0.85f, 1f), Cool = new Color(0.55f, 0.65f, 1f, 0f), Sprite = FxSprites.Dot,
                     SpeedX = new Vector2(-170f, 170f), SpeedY = new Vector2(100f, 320f), Life = new Vector2(0.15f, 0.35f), Size = new Vector2(6f, 14f), Gravity = 0f, Wobble = 400f
                 };
+                case FxStyle.Rift: return new Look // violet splinters drifting up out of a dark crack
+                {
+                    Edge = new Color(0.62f, 0.3f, 1f, 0.95f), Ripple = new Color(0.55f, 0.22f, 0.95f, 0.95f),
+                    Hot = new Color(0.94f, 0.84f, 1f, 1f), Cool = new Color(0.22f, 0.04f, 0.42f, 0f), Sprite = FxSprites.Shard,
+                    SpeedX = new Vector2(-45f, 45f), SpeedY = new Vector2(50f, 160f), Life = new Vector2(0.6f, 1.2f), Size = new Vector2(14f, 34f), Gravity = 25f, Wobble = 30f, Spin = 160f
+                };
+                case FxStyle.Eyes: return new Look // eyes open in the smoke, stare, and fade
+                {
+                    Edge = new Color(0.75f, 0.06f, 0.12f, 0.9f), Ripple = new Color(0.55f, 0.02f, 0.06f, 0.95f),
+                    Hot = new Color(1f, 0.3f, 0.25f, 1f), Cool = new Color(0.12f, 0f, 0.02f, 0f), Sprite = FxSprites.Eye,
+                    SpeedX = new Vector2(-30f, 30f), SpeedY = new Vector2(20f, 80f), Life = new Vector2(0.8f, 1.4f), Size = new Vector2(20f, 38f), Gravity = 10f, Wobble = 20f
+                };
                 case FxStyle.Shadow: return new Look
                 {
                     Edge = new Color(0.5f, 0.25f, 0.7f, 0.9f), Ripple = new Color(0.35f, 0.15f, 0.5f, 0.9f),
@@ -440,7 +452,7 @@ namespace Palace
             var rt = p.Image.rectTransform;
             rt.SetAsLastSibling();
             rt.anchoredPosition = at;
-            rt.localEulerAngles = new Vector3(0f, 0f, sprite == FxSprites.Dot ? 0f : Random.Range(0f, 360f));
+            rt.localEulerAngles = new Vector3(0f, 0f, sprite == FxSprites.Dot || sprite == FxSprites.Eye ? 0f : Random.Range(0f, 360f)); // eyes stay upright
             p.Velocity = velocity;
             p.MaxLife = p.Life = life;
             p.Size = size;

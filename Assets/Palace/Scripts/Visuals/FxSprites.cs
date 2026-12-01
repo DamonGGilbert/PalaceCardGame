@@ -22,6 +22,30 @@ namespace Palace
         public static Sprite NoEntry => noEntry != null ? noEntry : noEntry = Make("fx_no_entry", 128, (x, y) =>
             Mathf.Min(Mathf.Abs(Length(x - 64, y - 64) - 50f) - 9f, Segment(x, y, 30, 98, 98, 30) - 9f));
 
+        private static Sprite shard, eye;
+
+        /// <summary>A long thin crystal splinter, bright along its middle (the Violet Rift burn).</summary>
+        public static Sprite Shard => shard != null ? shard : shard = MakeAlpha("fx_shard", 64, (x, y) =>
+        {
+            float dx = Mathf.Abs(x - 32f) / 9f, dy = Mathf.Abs(y - 32f) / 30f;
+            float diamond = 1f - (dx + dy);                                            // a tall thin diamond
+            return Mathf.Clamp01(diamond * 6f) * (0.55f + 0.45f * Mathf.Clamp01(1f - dx * 1.6f));
+        });
+
+        /// <summary>An open eye: almond outline, a faint white, a solid iris and a slit pupil cut out (the All-Seeing burn).</summary>
+        public static Sprite Eye => eye != null ? eye : eye = MakeAlpha("fx_eye", 64, (x, y) =>
+        {
+            float lx = (x - 32f) / 30f, ly = (y - 32f) / 30f;
+            float k = Mathf.Clamp01(1f - lx * lx);
+            float lid = Mathf.Abs(ly) - 0.5f * k;                                       // < 0 inside the almond
+            if (Mathf.Abs(lx) >= 1f) return 0f;
+            float outline = Mathf.Clamp01(1f - Mathf.Abs(lid) * 30f);
+            float white = lid < 0f ? 0.3f : 0f;
+            float iris = Mathf.Clamp01((0.36f - Length(lx, ly)) * 30f);
+            float pupil = Mathf.Clamp01((0.12f - Length(lx * 2.8f, ly * 0.9f)) * 30f);
+            return Mathf.Max(outline, Mathf.Max(white, iris * (1f - pupil)));
+        });
+
         private static Sprite sparkle, coin;
 
         /// <summary>A four-pointed twinkle (frost, gold, galaxy, starburst).</summary>

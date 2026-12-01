@@ -227,6 +227,41 @@ namespace Palace
 
         private BannerSkin banner;
         private NameStyle nameStyle;
+        private Image levelBadge;
+        private TMPro.TextMeshProUGUI levelText;
+
+        /// <summary>A small badge with the player's level on the corner of their picture (0 hides it).</summary>
+        public void ApplyLevel(int level)
+        {
+            EnsureBuilt();
+            if (avatar == null) return;
+            if (level <= 0)
+            {
+                if (levelBadge != null) levelBadge.gameObject.SetActive(false);
+                return;
+            }
+            if (levelBadge == null)
+            {
+                float size = avatar.rectTransform.sizeDelta.x;
+                levelBadge = UIBuild.Image("LevelBadge", avatar.transform.parent, UIKit.CircleSprite, new Color(0.12f, 0.08f, 0.04f), new Vector2(34f, 34f), Vector2.zero);
+                var r = levelBadge.rectTransform;
+                r.anchorMin = r.anchorMax = avatar.rectTransform.anchorMin;
+                r.anchoredPosition = avatar.rectTransform.anchoredPosition + new Vector2(size * 0.42f, -size * 0.42f);
+                levelBadge.raycastTarget = false;
+                var ring = UIBuild.Image("Ring", levelBadge.transform, UIKit.CircleSprite, UIKit.Gold, new Vector2(30f, 30f), Vector2.zero);
+                ring.raycastTarget = false;
+                var inner = UIBuild.Image("Inner", levelBadge.transform, UIKit.CircleSprite, new Color(0.16f, 0.1f, 0.05f), new Vector2(25f, 25f), Vector2.zero);
+                inner.raycastTarget = false;
+                levelText = UIBuild.Text("Level", levelBadge.transform, "", 17f, UIKit.Gold, new Vector2(34f, 30f), Vector2.zero,
+                    TMPro.TextAlignmentOptions.Center, UIKit.Font, true, false);
+                levelText.enableAutoSizing = true;
+                levelText.fontSizeMin = 9f;
+                levelText.fontSizeMax = 17f;
+            }
+            levelBadge.transform.SetAsLastSibling(); // over the picture and its frame
+            levelText.text = level.ToString();
+            levelBadge.gameObject.SetActive(true);
+        }
 
         /// <summary>Your name banner from the Customise screen.</summary>
         private Image frameImage;

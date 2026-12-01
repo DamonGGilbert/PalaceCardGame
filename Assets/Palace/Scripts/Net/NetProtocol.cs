@@ -30,6 +30,7 @@ namespace Palace.Net
         public int Avatar = -1;  // profile picture (AvatarArt), -1 = initial letter
         // What this player wears (cosmetic ids), so everyone at the table sees it. Empty = the default.
         public string Banner = "", NameStyle = "", Font = "", Effect = "", Celebration = "", Frame = "", Back = "";
+        public int Level;        // the player's level, shown next to their picture (0 = not known, e.g. a computer player)
         // Host only (never sent): the device's rejoin token, and whether it dropped out mid-game.
         public string Token = "";
         public bool Dropped;
@@ -37,12 +38,14 @@ namespace Palace.Net
         public void WriteLook(BinaryWriter w)
         {
             w.Write(Banner ?? ""); w.Write(NameStyle ?? ""); w.Write(Font ?? ""); w.Write(Effect ?? ""); w.Write(Celebration ?? ""); w.Write(Frame ?? ""); w.Write(Back ?? "");
+            w.Write((short)Math.Max(0, Math.Min(Level, 9999)));
         }
 
         public void ReadLook(BinaryReader r)
         {
             Banner = Clip(r.ReadString()); NameStyle = Clip(r.ReadString()); Font = Clip(r.ReadString());
             Effect = Clip(r.ReadString()); Celebration = Clip(r.ReadString()); Frame = Clip(r.ReadString()); Back = Clip(r.ReadString());
+            Level = Math.Max(0, Math.Min((int)r.ReadInt16(), 9999));
         }
 
         private static string Clip(string id) => id != null && id.Length <= 48 ? id : "";
@@ -90,7 +93,7 @@ namespace Palace.Net
         /// (message layout, rules, anything both sides must agree on). The host turns away a mismatch
         /// with a message saying who needs to update.
         /// </summary>
-        public const int ProtocolVersion = 7; // 3: card powers, 3 copy, face-down runs; 4: avatar frames in the look; 5: Aces in sets, face-up runs, card backs in the look; 6: pick up any time; 7: Wi-Fi room codes
+        public const int ProtocolVersion = 8; // 3: card powers, 3 copy, face-down runs; 4: avatar frames in the look; 5: Aces in sets, face-up runs, card backs in the look; 6: pick up any time; 7: Wi-Fi room codes; 8: levels in the look
         /// <summary>Testing only (-palace-fake-version): pretend to be another version.</summary>
         public static int VersionOverride = -1;
 

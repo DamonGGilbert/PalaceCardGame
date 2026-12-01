@@ -8,7 +8,7 @@ namespace Palace
     public enum CosmeticCategory { Table, Deck, CardBack, Banner, NameStyle, Effects, Font, Celebration, Frame }
 
     /// <summary>Burn effects. Add new ones at the end (online play sends the item id, saves keep ids).</summary>
-    public enum FxStyle { Classic, Water, Neon, Frost, GoldRush, Galaxy, Toxic, Confetti, Lightning, Shadow }
+    public enum FxStyle { Classic, Water, Neon, Frost, GoldRush, Galaxy, Toxic, Confetti, Lightning, Shadow, Rift, Eyes }
 
     /// <summary>What plays when a player wins the round.</summary>
     public enum CelebrationStyle { Confetti, Fireworks, CoinShower, Starburst, Bubbles }
@@ -144,7 +144,9 @@ namespace Palace
             ("fx_toxic", "Toxic", 450, FxStyle.Toxic),
             ("fx_confetti", "Party", 500, FxStyle.Confetti),
             ("fx_lightning", "Lightning", 700, FxStyle.Lightning),
-            ("fx_shadow", "Shadow", 700, FxStyle.Shadow)
+            ("fx_shadow", "Shadow", 700, FxStyle.Shadow),
+            ("fx_violet_rift", "Violet Rift", 800, FxStyle.Rift),
+            ("fx_all_seeing", "All-Seeing", 800, FxStyle.Eyes)
         };
 
         private static readonly (string id, string name, int price, CelebrationStyle style)[] CodeCelebrations =

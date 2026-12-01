@@ -350,6 +350,7 @@ namespace Palace
             public CelebrationStyle Celebration = CelebrationStyle.Confetti;
             public FrameSkin Frame;
             public BackSkin Back;     // shown on their face-down table cards (null = the default back)
+            public int Level;         // the badge on their picture (0 = none)
         }
 
         private readonly List<PlayerLook> looks = new List<PlayerLook>();
@@ -371,7 +372,7 @@ namespace Palace
                 {
                     Banner = Cosmetics.Banner, NameStyle = Cosmetics.NameStyle, Font = Cosmetics.Font, Effect = Cosmetics.EffectStyle,
                     Celebration = Cosmetics.Celebration != null ? Cosmetics.Celebration.style : CelebrationStyle.Confetti
-                    , Frame = Cosmetics.Frame, Back = Cosmetics.Back
+                    , Frame = Cosmetics.Frame, Back = Cosmetics.Back, Level = Progress.Level
                 } : new PlayerLook();
             }
 
@@ -389,6 +390,7 @@ namespace Palace
                     Celebration = win != null ? win.style : CelebrationStyle.Confetti
                     , Frame = lib.Find(CosmeticCategory.Frame, seat.Frame) as FrameSkin
                     , Back = lib.Find(CosmeticCategory.CardBack, seat.Back) as BackSkin
+                    , Level = seat.Level
                 };
             }
 
@@ -412,6 +414,7 @@ namespace Palace
                 Effect = botFx != null ? botFx.style : FxStyle.Classic,
                 Celebration = botWin != null ? botWin.style : CelebrationStyle.Confetti
                 , Frame = BotFrame(rng), Back = Pick(lib.backs)
+                , Level = 2 + rng.Next(4) + rng.Next(4) * rng.Next(9) // a believable level, the same every game
             };
         }
 
@@ -567,6 +570,7 @@ namespace Palace
                 if (look.NameStyle != null) seats[k].ApplyNameStyle(look.NameStyle);
                 seats[k].ApplyFrame(look.Frame);
                 seats[k].ApplyBack(look.Back);
+                seats[k].ApplyLevel(look.Level);
             }
             for (int k = 0; k < HouseRules.TableCards; k++)
             {
@@ -2003,6 +2007,8 @@ namespace Palace
                     }
                     else if (IsFourOfAKind(e.Cards)) table.Announce("FOUR OF A KIND!", UIKit.Gold, centre, 72f);
                     else if (burnStyle == FxStyle.Water) table.Announce("SPLASH!", new Color(0.6f, 0.9f, 1f), centre, 84f);
+                    else if (burnStyle == FxStyle.Rift) table.Announce("SHATTER!", new Color(0.78f, 0.55f, 1f), centre, 84f);
+                    else if (burnStyle == FxStyle.Eyes) table.Announce("SEEN!", new Color(1f, 0.3f, 0.3f), centre, 84f);
                     else table.Announce("BURN!", new Color(1f, 0.55f, 0.15f), centre, 84f);
                     yield return fx.Burn(burning, table.DiscardPoint, table.PileCardScale, burnStyle);
                     break;

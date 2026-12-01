@@ -454,6 +454,16 @@ namespace Palace
             // announcements
             Add("BURN!", "SPALONE!", "¡QUEMADO!");
             Add("SPLASH!", "PLUSK!", "¡SPLASH!");
+            Add("SHATTER!", "ROZPRYSK!", "¡ESTALLIDO!");
+            Add("SEEN!", "WIDZĘ CIĘ!", "¡TE VEO!");
+            // The violet set and the all-seeing set
+            Add("Violet Dominion", "Fioletowe Władztwo", "Dominio Violeta");
+            Add("Chrysalis", "Poczwarka", "Crisálida");
+            Add("The All-Seeing", "Wszechwidzący", "El que todo lo ve");
+            Add("Thousand Eyes", "Tysiąc Oczu", "Mil Ojos");
+            Add("Violet Rift", "Fioletowa Szczelina", "Grieta Violeta");
+            Add("All-Seeing", "Wszechwidzące oko", "Ojo que todo lo ve");
+            Add("Lv {0}", "Poz. {0}", "Nv {0}");
             Add("SKIP", "POMINIĘCIE", "¡SALTO!");
             Add("SKIP x{0}", "POMINIĘCIE x{0}", "¡SALTO x{0}!");
             Add("REVERSE", "ZMIANA KIERUNKU", "CAMBIO DE SENTIDO");

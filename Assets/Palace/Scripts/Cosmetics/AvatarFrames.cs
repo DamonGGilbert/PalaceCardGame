@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Palace
 {
     /// <summary>How a frame is drawn.</summary>
-    public enum FramePattern { Solid, Double, Dotted, Dashed, Gradient, Rainbow, Studs, Laurel }
+    public enum FramePattern { Solid, Double, Dotted, Dashed, Gradient, Rainbow, Studs, Laurel, Rift, Eyes }
 
     /// <summary>How a frame moves (most don't).</summary>
     public enum FrameAnimation { None, Pulse, Spin, Sparkle, Flicker, Shimmer }
@@ -77,7 +77,10 @@ namespace Palace
                 F("frame_rainbow_spin", "Rainbow Spin", 450, FramePattern.Rainbow, Color.white, Color.white, FrameAnimation.Spin, true),
                 F("frame_golden_sparkle", "Golden Sparkle", 500, FramePattern.Double, C(0xFFE07A), C(0xC8911E), FrameAnimation.Sparkle, true),
                 F("frame_fire_ring", "Fire Ring", 400, FramePattern.Gradient, C(0xFFD23A), C(0xE8301A), FrameAnimation.Flicker, true),
-                F("frame_frost_shimmer", "Frost Shimmer", 600, FramePattern.Dashed, C(0xE6FBFF), C(0x6FC8FF), FrameAnimation.Shimmer, true)
+                F("frame_frost_shimmer", "Frost Shimmer", 600, FramePattern.Dashed, C(0xE6FBFF), C(0x6FC8FF), FrameAnimation.Shimmer, true),
+                // The violet set and the all-seeing set
+                F("frame_violet_rift", "Violet Dominion", 650, FramePattern.Rift, C(0x1A0830), C(0xB27BFF), FrameAnimation.Pulse, true),
+                F("frame_thousand_eyes", "Thousand Eyes", 700, FramePattern.Eyes, C(0x0C0608), C(0xE01E2E), FrameAnimation.Flicker, true)
             };
             return list;
         }
@@ -176,6 +179,38 @@ namespace Palace
                     bool gap = ang < 0.05f || ang > 0.95f;
                     alpha = gap ? 0f : Mathf.Max(stem, leaf);
                     baseCol = leaf > stem ? f.colour2 : f.colour;
+                    break;
+                }
+                case FramePattern.Rift:
+                {
+                    // A dark band split by a glowing zigzag crack.
+                    float tri = Mathf.Abs(Mathf.Repeat(ang * 13f, 1f) - 0.5f) * 2f;       // 0..1..0 along each zig
+                    float crackR = mid + (tri - 0.5f) * width * 1.3f;
+                    float d = Mathf.Abs(r - crackR);
+                    baseCol = Color.Lerp(f.colour * 0.7f, f.colour, t);
+                    baseCol = Color.Lerp(baseCol, f.colour2, Mathf.Exp(-d * 0.55f));
+                    baseCol = Color.Lerp(baseCol, Color.Lerp(f.colour2, Color.white, 0.7f), Mathf.Clamp01(1.2f - d));
+                    break;
+                }
+                case FramePattern.Eyes:
+                {
+                    // A dark band with eight watching eyes set into it.
+                    const int eyes = 8;
+                    float seg = ang * eyes, frac = seg - Mathf.Floor(seg);
+                    float along = (frac - 0.5f) * (2f * Mathf.PI * mid / eyes);
+                    float radial = r - mid;
+                    float ew = width * 1.6f, eh = width * 0.8f;
+                    float k = Mathf.Clamp01(1f - (along / ew) * (along / ew));
+                    float inside = eh * k - Mathf.Abs(radial);                               // > 0 inside the eye
+                    baseCol = Color.Lerp(f.colour, f.colour * 1.8f, t);
+                    if (inside > -0.8f && Mathf.Abs(along) < ew)
+                    {
+                        float iris = Mathf.Sqrt(along * along + radial * radial);
+                        Color eye = Color.Lerp(new Color(0.9f, 0.86f, 0.8f), f.colour2, Mathf.Clamp01(1.6f + width * 0.55f - iris));
+                        float pupil = Mathf.Sqrt(along * along * 6f + radial * radial);
+                        eye = Color.Lerp(eye, Color.black, Mathf.Clamp01(width * 0.35f + 0.6f - pupil));
+                        baseCol = Color.Lerp(baseCol, eye, Mathf.Clamp01(inside + 0.5f));
+                    }
                     break;
                 }
             }
