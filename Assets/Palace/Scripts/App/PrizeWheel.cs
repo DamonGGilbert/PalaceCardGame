@@ -20,7 +20,7 @@ namespace Palace
     {
         public const int FreeSpinHours = 6;
         public const int GamesPerBonusSpin = 5;
-        public const int MaxBonusSpins = 3;
+        public const int MaxBonusSpins = 10;   // spins can be stored up for later (rewards give several)
         public const int Segments = 10;
         private const int MinCoinSegments = 4;   // every wheel has a good handful of coin prizes
 
@@ -235,13 +235,17 @@ namespace Palace
         public static int GamesTowardBonus => Mathf.Clamp(PlayerPrefs.GetInt(GamesKey, 0), 0, GamesPerBonusSpin - 1);
 
         /// <summary>A bonus spin (banked, up to the limit). Returns false if the bank was already full.</summary>
-        public static bool AddBonusSpin()
+        public static bool AddBonusSpin() => AddBonusSpins(1) == 1;
+
+        /// <summary>Several bonus spins at once (rewards). Returns how many fit in the bank; the caller pays the rest as coins.</summary>
+        public static int AddBonusSpins(int count)
         {
-            if (BonusSpins >= MaxBonusSpins) return false;
-            PlayerPrefs.SetInt(BonusKey, BonusSpins + 1);
+            int added = Mathf.Clamp(MaxBonusSpins - BonusSpins, 0, Mathf.Max(0, count));
+            if (added == 0) return 0;
+            PlayerPrefs.SetInt(BonusKey, BonusSpins + added);
             PlayerPrefs.Save();
             Changed?.Invoke();
-            return true;
+            return added;
         }
 
         /// <summary>Call when the local player finishes a game: every few games earn a bonus spin.</summary>

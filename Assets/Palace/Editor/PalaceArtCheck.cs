@@ -36,6 +36,16 @@ namespace Palace.EditorTools
                     PalacePremiumArt.RegenerateMenu();
                 return;
             }
+            bool arena = File.Exists(PalaceTableStore.Folder + "/" + PalaceArenaArt.FilePrefix + "lava.png")
+                         || File.Exists(PalaceArtGenerator.ArtFolder + "/" + PalaceArenaArt.FilePrefix + "lava.png");
+            if (library && flags && premium && !arena)
+            {
+                // The arena tables are new: paint just those.
+                if (EditorUtility.DisplayDialog("Palace: add the new tables?",
+                        "Seven new tables (Sunset Boulevard, Forest Glade, Frozen Lake and more) are ready to paint (a minute or two).", "Paint them", "Later"))
+                    PalaceArenaArt.RegenerateMenu();
+                return;
+            }
             if (library && flags)
             {
                 var lib = AssetDatabase.LoadAssetAtPath<CosmeticLibrary>(PalaceArtGenerator.LibraryPath);

@@ -32,27 +32,53 @@ namespace Palace
             return panel;
         }
 
+        private bool monthView;              // "This month" tab
+        private Transform box;
+        private GameObject tabs;
+
         private void Build(RectTransform layer)
         {
-            var box = UIKit.Panel(layer, new Vector2(1260f, 680f), Vector2.zero).transform;
-            UIKit.Label(box, "Daily rewards", 50f, new Vector2(1100f, 70f), new Vector2(0f, 285f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            subtitle = UIKit.Label(box, "", 28f, new Vector2(1100f, 44f), new Vector2(0f, 225f), TextAlignmentOptions.Center, UIKit.Text);
-            weekLine = UIKit.Label(box, "", 24f, new Vector2(1100f, 36f), new Vector2(0f, 186f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            box = UIKit.Panel(layer, new Vector2(1260f, 780f), Vector2.zero).transform;
+            UIKit.Label(box, "Daily rewards", 50f, new Vector2(1100f, 70f), new Vector2(0f, 335f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            subtitle = UIKit.Label(box, "", 28f, new Vector2(1100f, 44f), new Vector2(0f, 215f), TextAlignmentOptions.Center, UIKit.Text);
+            weekLine = UIKit.Label(box, "", 24f, new Vector2(1100f, 36f), new Vector2(0f, 178f), TextAlignmentOptions.Center, UIKit.Gold, true);
 
-            tiles = UIBuild.Rect("Tiles", box, new Vector2(1200f, TileH), new Vector2(0f, 50f));
-            result = UIKit.Label(box, "", 38f, new Vector2(1100f, 56f), new Vector2(0f, -110f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            foot = UIKit.Label(box, "", 24f, new Vector2(1100f, 70f), new Vector2(0f, -175f), TextAlignmentOptions.Center, UIKit.Muted);
+            tiles = UIBuild.Rect("Tiles", box, new Vector2(1200f, TileH), new Vector2(0f, 40f));
+            result = UIKit.Label(box, "", 34f, new Vector2(1180f, 56f), new Vector2(0f, -168f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            foot = UIKit.Label(box, "", 23f, new Vector2(1120f, 70f), new Vector2(0f, -228f), TextAlignmentOptions.Center, UIKit.Muted);
             foot.textWrappingMode = TextWrappingModes.Normal;
 
-            claimButton = UIKit.Button(box, "CLAIM", new Vector2(320f, 84f), new Vector2(-180f, -270f), OnClaim, true, 36f);
-            closeButton = UIKit.Button(box, "Close", new Vector2(260f, 84f), new Vector2(180f, -270f), Close, false, 30f);
+            claimButton = UIKit.Button(box, "CLAIM", new Vector2(320f, 84f), new Vector2(-180f, -320f), OnClaim, true, 36f);
+            closeButton = UIKit.Button(box, "Close", new Vector2(260f, 84f), new Vector2(180f, -320f), Close, false, 30f);
 
+            // Open on whichever calendar has something waiting (the week first).
+            monthView = !DailyRewards.CanClaim && MonthlyRewards.CanClaim;
             Refresh();
             StartCoroutine(UIMotion.Appear(box));
         }
 
+        private void BuildTabs()
+        {
+            if (tabs != null) Destroy(tabs);
+            var holder = UIBuild.Rect("Tabs", box, new Vector2(620f, 58f), new Vector2(0f, 272f));
+            tabs = holder.gameObject;
+            string week = Loc.T("This week") + (DailyRewards.CanClaim ? "  •" : "");
+            string month = Loc.T("This month") + (MonthlyRewards.CanClaim ? "  •" : "");
+            UIKit.Segmented(holder, new[] { week, month }, monthView ? 1 : 0, new Vector2(620f, 58f), Vector2.zero, i =>
+            {
+                if ((i == 1) == monthView) return;
+                monthView = i == 1;
+                result.text = "";
+                Refresh();
+            });
+        }
+
         private void Refresh()
         {
+            BuildTabs();
+            if (monthView) { RefreshMonth(); return; }
+            tiles.sizeDelta = new Vector2(1200f, TileH);
+            tiles.anchoredPosition = new Vector2(0f, 40f);
             int streak = Progress.DayStreak;
             bool canClaim = DailyRewards.CanClaim;
             subtitle.text = canClaim
@@ -67,8 +93,63 @@ namespace Palace
                             DailyRewards.BigPrizeMax.ToString("N0"));
 
             claimButton.gameObject.SetActive(canClaim);
-            ((RectTransform)closeButton.transform).anchoredPosition = new Vector2(canClaim ? 180f : 0f, -270f);
+            ((RectTransform)closeButton.transform).anchoredPosition = new Vector2(canClaim ? 180f : 0f, -320f);
             BuildTiles(canClaim);
+        }
+
+        // ------------------------------------------------------------------ the month
+
+        private const float MonthTileW = 158f, MonthTileH = 64f, MonthGap = 6f;
+
+        private void RefreshMonth()
+        {
+            bool canClaim = MonthlyRewards.CanClaim;
+            int claimed = MonthlyRewards.DaysClaimed;
+            subtitle.text = canClaim ? Loc.F("Day {0} of this month's rewards is waiting!", MonthlyRewards.NextDay)
+                : claimed >= MonthlyRewards.Days ? Loc.T("You've collected every reward this month. Amazing!")
+                : Loc.T("Today's monthly reward is collected.");
+            TimeSpan left = MonthlyRewards.UntilNewMonth;
+            weekLine.text = Loc.F("{0} of {1} collected  ·  new calendar in {2}d {3}h", claimed, MonthlyRewards.Days, left.Days, left.Hours);
+            int next = MonthlyRewards.NextDay;
+            foot.text = (next > 0 && !canClaim ? Loc.F("Next time you play: {0}", MonthlyRewards.Describe(MonthlyRewards.For(next))) + "\n" : "")
+                        + Loc.T("One reward for each day you play this month. The days don't have to be in a row, and the best prizes are at the end.");
+
+            claimButton.gameObject.SetActive(canClaim);
+            ((RectTransform)closeButton.transform).anchoredPosition = new Vector2(canClaim ? 180f : 0f, -320f);
+
+            for (int i = tiles.childCount - 1; i >= 0; i--) Destroy(tiles.GetChild(i).gameObject);
+            tiles.sizeDelta = new Vector2(1200f, 4f * MonthTileH + 3f * MonthGap);
+            tiles.anchoredPosition = new Vector2(0f, 12f);
+            for (int day = 1; day <= MonthlyRewards.Days; day++)
+            {
+                int col = (day - 1) % 7, row = (day - 1) / 7;
+                var pos = new Vector2((col - 3f) * (MonthTileW + MonthGap), (1.5f - row) * (MonthTileH + MonthGap));
+                BuildMonthTile(day, pos, canClaim && day == next, MonthlyRewards.Claimed(day));
+            }
+        }
+
+        private void BuildMonthTile(int day, Vector2 pos, bool ready, bool claimed)
+        {
+            var r = MonthlyRewards.For(day);
+            Color bg = ready ? new Color(1f, 0.88f, 0.5f) : claimed ? new Color(0.42f, 0.4f, 0.37f) : r.Big ? new Color(0.98f, 0.78f, 0.45f) : Color.white;
+            var tile = UIBuild.Image("Day" + day, tiles, UIKit.PanelSprite, bg, new Vector2(MonthTileW, MonthTileH), pos);
+            tile.type = Image.Type.Sliced;
+            if (ready) tile.gameObject.AddComponent<Pulse>().Amount = 0.06f;
+            Color ink = claimed ? new Color(0.85f, 0.85f, 0.85f) : UIKit.Text;
+            UIKit.Label(tile.transform, Loc.F("Day {0}", day), 17f, new Vector2(MonthTileW - 10f, 24f), new Vector2(0f, 18f), TextAlignmentOptions.Center, ink, false);
+            var amount = UIKit.Label(tile.transform, MonthlyRewards.Short(r), r.Big ? 19f : 21f, new Vector2(MonthTileW - 12f, 30f), new Vector2(0f, -10f),
+                TextAlignmentOptions.Center, ink, true);
+            amount.enableAutoSizing = true;
+            amount.fontSizeMin = 12f;
+            amount.fontSizeMax = r.Big ? 19f : 21f;
+            if (r.Spins > 0 && !claimed)
+                UIBuild.Image("Spin", tile.transform, FxSprites.Sparkle, new Color(1f, 0.85f, 0.35f), new Vector2(26f, 26f), new Vector2(MonthTileW * 0.5f - 14f, MonthTileH * 0.5f - 14f)).raycastTarget = false;
+            if (claimed)
+            {
+                var badge = UIBuild.Image("Claimed", tile.transform, UIKit.CircleSprite, new Color(0.18f, 0.62f, 0.3f, 0.95f), new Vector2(30f, 30f), new Vector2(MonthTileW * 0.5f - 18f, 0f));
+                badge.raycastTarget = false;
+                UIBuild.Text("Tick", badge.transform, "✓", 22f, Color.white, new Vector2(30f, 30f), Vector2.zero, TextAlignmentOptions.Center, null, true, false);
+            }
         }
 
         private void BuildTiles(bool canClaim)
@@ -172,13 +253,31 @@ namespace Palace
 
         private void OnClaim()
         {
-            string line = DailyRewards.Claim();
+            string line = monthView ? MonthlyRewards.Claim() : DailyRewards.Claim();
             if (line == null) { Refresh(); return; }
             AudioManager.Play(Sfx.Win, 0.8f);
             Haptics.Buzz();
+            // After the week's reward, move on to the month's if it's waiting too.
+            bool moveToMonth = !monthView && MonthlyRewards.CanClaim;
             Refresh();
             result.text = line;
             StartCoroutine(UIMotion.PopIn(new[] { result.transform }));
+            if (moveToMonth) StartCoroutine(ShowMonthSoon());
+        }
+
+        private IEnumerator ShowMonthSoon()
+        {
+            yield return new WaitForSecondsRealtime(1.4f);
+            if (this == null || monthView) yield break;
+            monthView = true;
+            Refresh();
+        }
+
+        /// <summary>Testing only: show a tab.</summary>
+        public void TestShowMonth(bool month)
+        {
+            monthView = month;
+            Refresh();
         }
 
         private void Close()

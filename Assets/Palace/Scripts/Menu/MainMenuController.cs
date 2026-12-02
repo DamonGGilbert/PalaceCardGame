@@ -44,16 +44,31 @@ namespace Palace
         private GameObject dailyRewardsDot;
         private RawImage wheelFace;
         private TextMeshProUGUI wheelBadgeText, wheelWait;
+        private GameObject wheelGlow;   // a pulsing gold glow behind the wheel while spins are waiting
+        private GameObject mysteryBadge;
+        private TextMeshProUGUI mysteryBadgeText;
+
+        /// <summary>The Mystery cards badge: cards ready to turn over plus picks waiting to be placed.</summary>
+        private void RefreshMystery()
+        {
+            if (this == null || mysteryBadge == null) return;
+            int waiting = MysteryCards.ReadyCount + MysteryCards.Picks;
+            mysteryBadge.SetActive(waiting > 0);
+            mysteryBadgeText.text = waiting.ToString();
+        }
 
         private void RefreshWheel()
         {
             if (this == null || wheelBadge == null) return;
             int spins = PrizeWheel.SpinsAvailable;
             wheelBadge.SetActive(spins > 0);
+            if (wheelGlow != null) wheelGlow.SetActive(spins > 0);
             if (wheelSpin != null) wheelSpin.Speed = spins > 0 ? 90f : 14f;
             if (wheelFace != null) wheelFace.texture = PrizeWheelPanel.IconTexture(); // a new wheel after every spin
-            wheelBadgeText.text = spins.ToString();
-            wheelWait.text = spins > 0 ? Loc.T("Spin now!") : Loc.F("Free spin in {0}", PrizeWheel.Describe(PrizeWheel.UntilFreeSpin));
+            // A big gold pill: how many spins are stored, so it's obvious there's something to use.
+            wheelBadgeText.text = spins == 1 ? Loc.T("1 SPIN") : Loc.F("{0} SPINS", spins);
+            wheelWait.gameObject.SetActive(spins == 0);
+            wheelWait.text = Loc.F("Free spin in {0}", PrizeWheel.Describe(PrizeWheel.UntilFreeSpin));
         }
 
         private IEnumerator WheelClock()
@@ -62,6 +77,7 @@ namespace Palace
             {
                 yield return new WaitForSecondsRealtime(20f);
                 RefreshWheel();
+                RefreshMystery(); // a card may have finished its 8 hours
             }
         }
 
@@ -102,6 +118,8 @@ namespace Palace
             Cosmetics.Changed -= OnCosmeticsChanged;
             PrizeWheel.Changed -= RefreshWheel;
             DailyRewards.Changed -= RefreshDaily;
+            MonthlyRewards.Changed -= RefreshDaily;
+            MysteryCards.Changed -= RefreshMystery;
             CloudProgress.Changed -= RefreshCloud;
             Progress.Changed -= RefreshBadges;
         }
@@ -155,9 +173,10 @@ namespace Palace
                 // First launch on a phone: the personalised-ads question comes first (ads don't start until it's answered).
                 if (AdConsent.NeedsAsking) StartCoroutine(AskAdConsentWhenReady());
                 Progress.CheckIn();
-                if (DailyRewards.CanClaim) StartCoroutine(DailyRewardWhenReady());
+                if (DailyRewards.CanClaim || MonthlyRewards.CanClaim) StartCoroutine(DailyRewardWhenReady());
             }
             DailyRewards.Changed += RefreshDaily;
+            MonthlyRewards.Changed += RefreshDaily;
             StreakReminder.Refresh(GameSettings.StreakReminders); // moves tomorrow's reminder along, so it never nags after you've played
 
             if (!GameLaunch.SplashShown) StartCoroutine(Splash());
@@ -256,7 +275,7 @@ namespace Palace
         private void RefreshDaily()
         {
             if (this == null || dailyRewardsDot == null) return;
-            dailyRewardsDot.SetActive(DailyRewards.CanClaim);
+            dailyRewardsDot.SetActive(DailyRewards.CanClaim || MonthlyRewards.CanClaim);
         }
 
         /// <summary>Daily reminder on: ask the phone for permission first (Android 13+ and iOS).</summary>
@@ -487,11 +506,26 @@ namespace Palace
             var wpointer = UIBuild.Image("Pointer", wrt, FxSprites.Chevron, UIKit.Gold, new Vector2(40f, 40f), new Vector2(0f, wheelSize * 0.5f + 6f));
             wpointer.rectTransform.localEulerAngles = new Vector3(0f, 0f, -90f);
             wpointer.raycastTarget = false;
-            var wdot = UIBuild.Image("SpinsLeft", wrt, UIKit.CircleSprite, new Color(0.80f, 0.16f, 0.12f, 1f), new Vector2(44f, 44f), new Vector2(wheelSize * 0.38f, wheelSize * 0.38f));
+            // Glow behind the wheel and a big "3 SPINS" pill under it while spins are stored.
+            var glow = UIBuild.Image("SpinGlow", wrt, FxSprites.Dot, new Color(1f, 0.78f, 0.25f, 0.75f), new Vector2(wheelSize * 1.7f, wheelSize * 1.7f), Vector2.zero);
+            glow.raycastTarget = false;
+            glow.transform.SetAsFirstSibling();
+            glow.gameObject.AddComponent<Pulse>().Amount = 0.1f;
+            wheelGlow = glow.gameObject;
+            var wdot = UIBuild.Image("SpinsLeft", wrt, FxSprites.Bubble, new Color(0.82f, 0.16f, 0.12f, 1f), new Vector2(190f, 52f), new Vector2(0f, -wheelSize * 0.5f - 34f));
+            wdot.type = Image.Type.Sliced;
             wdot.raycastTarget = false;
             wheelBadge = wdot.gameObject;
-            wdot.gameObject.AddComponent<Pulse>();
-            wheelBadgeText = UIBuild.Text("Count", wdot.transform, "", 24f, Color.white, new Vector2(44f, 44f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Font, true, false);
+            var pulse = wdot.gameObject.AddComponent<Pulse>();
+            pulse.Amount = 0.08f;
+            UIBuild.Image("Rim", wdot.transform, FxSprites.Bubble, UIKit.Gold, new Vector2(196f, 58f), Vector2.zero).type = Image.Type.Sliced;
+            wdot.transform.Find("Rim").SetAsFirstSibling();
+            var fill = UIBuild.Image("Fill", wdot.transform, FxSprites.Bubble, new Color(0.82f, 0.16f, 0.12f, 1f), new Vector2(188f, 50f), Vector2.zero);
+            fill.type = Image.Type.Sliced;
+            fill.raycastTarget = false;
+            wheelBadgeText = UIBuild.Text("Count", wdot.transform, "", 28f, Color.white, new Vector2(186f, 50f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Font, true, false);
+            wheelBadgeText.outlineWidth = 0.2f;
+            wheelBadgeText.outlineColor = new Color32(80, 10, 5, 255);
             wheelWait = UIKit.Label(p, "", 20f, new Vector2(320f, 30f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Muted);
             var wwt = wheelWait.rectTransform;
             wwt.anchorMin = wwt.anchorMax = new Vector2(1f, 1f);
@@ -499,6 +533,26 @@ namespace Palace
             PrizeWheel.Changed += RefreshWheel;
             RefreshWheel();
             StartCoroutine(WheelClock());
+
+            // Mystery cards, under the wheel: a card-back button with a badge when a pick or a card is waiting.
+            var mystery = UIKit.Button(p, "Mystery cards", new Vector2(240f, 70f), Vector2.zero, () => MysteryCardsPanel.Open(root), false, 23f);
+            var mrt = (RectTransform)mystery.transform;
+            mrt.anchorMin = mrt.anchorMax = new Vector2(1f, 1f);
+            mrt.anchoredPosition = new Vector2(-160f, -362f);
+            var mlabel = mystery.GetComponentInChildren<TextMeshProUGUI>();
+            if (mlabel != null) mlabel.rectTransform.anchoredPosition = new Vector2(22f, 0f);
+            Sprite mback = Cosmetics.Back != null ? Cosmetics.Back.Back : null;
+            var micon = UIBuild.Image("Card", mystery.transform, mback, mback != null ? Color.white : new Color(0.55f, 0.15f, 0.12f), new Vector2(34f, 48f), new Vector2(-92f, 0f));
+            micon.preserveAspect = true;
+            micon.raycastTarget = false;
+            micon.rectTransform.localEulerAngles = new Vector3(0f, 0f, 8f);
+            var mdot = UIBuild.Image("Waiting", mystery.transform, UIKit.CircleSprite, new Color(0.82f, 0.16f, 0.12f), new Vector2(38f, 38f), new Vector2(112f, 28f));
+            mdot.raycastTarget = false;
+            mdot.gameObject.AddComponent<Pulse>();
+            mysteryBadge = mdot.gameObject;
+            mysteryBadgeText = UIBuild.Text("Count", mdot.transform, "", 22f, Color.white, new Vector2(38f, 38f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Font, true, false);
+            MysteryCards.Changed += RefreshMystery;
+            RefreshMystery();
 
             bool canQuit = Application.platform != RuntimePlatform.IPhonePlayer && Application.platform != RuntimePlatform.WebGLPlayer;
             if (canQuit) UIKit.Button(p, "Exit", size, new Vector2(0f, top - step * 6), Quit, false, font);
@@ -1208,7 +1262,29 @@ namespace Palace
             yield return new WaitForSecondsRealtime(0.8f);
             ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_daily_claimed.png"));
             yield return new WaitForSecondsRealtime(0.3f);
+            daily.TestShowMonth(true);
+            yield return new WaitForSecondsRealtime(0.6f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_monthly.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
             Destroy(daily.gameObject);
+            yield return new WaitForSecondsRealtime(0.3f);
+
+            // Mystery cards: one ready, one waiting, a pick to place; then the card chooser. Cleared afterwards.
+            Show(mainPanel);
+            MysteryCards.SampleForTesting();
+            yield return new WaitForSecondsRealtime(0.4f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_main_badges.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            var mystery = MysteryCardsPanel.Open(root);
+            yield return new WaitForSecondsRealtime(0.7f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_mystery.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            mystery.TestOpenChooser();
+            yield return new WaitForSecondsRealtime(0.5f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_mystery_choose.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            Destroy(mystery.gameObject);
+            MysteryCards.ClearForTesting();
             yield return new WaitForSecondsRealtime(0.3f);
 
             // The new screens: the other Settings tabs, and the scrolling flag items.

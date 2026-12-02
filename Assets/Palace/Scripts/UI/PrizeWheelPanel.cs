@@ -141,6 +141,7 @@ namespace Palace
                 : Loc.F("Next free spin in {0}.", PrizeWheel.Describe(PrizeWheel.UntilFreeSpin));
             status.text = now + "\n" + earn;
             spinButton.interactable = !spinning && spins > 0;
+            UIKit.SetButtonLabel(spinButton, spins > 1 ? Loc.F("SPIN  x{0}", spins) : "SPIN"); // how many are stored, on the button itself
             closeButton.interactable = !spinning;
         }
 

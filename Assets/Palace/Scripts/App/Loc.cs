@@ -362,6 +362,50 @@ namespace Palace
                 "Juega con amigos desde cualquier sitio, incluso en la misma sala. Crea una partida y comparte el código.");
             // The card log
             Add("Card log", "Dziennik kart", "Registro de cartas");
+            // Monthly rewards
+            Add("This week", "Ten tydzień", "Esta semana");
+            Add("This month", "Ten miesiąc", "Este mes");
+            Add("Day {0} of this month's rewards is waiting!", "Czeka nagroda {0}. dnia tego miesiąca!", "¡Te espera la recompensa del día {0} de este mes!");
+            Add("You've collected every reward this month. Amazing!", "Odebrałeś wszystkie nagrody w tym miesiącu. Niesamowite!", "Has conseguido todas las recompensas de este mes. ¡Increíble!");
+            Add("Today's monthly reward is collected.", "Dzisiejsza nagroda miesięczna odebrana.", "Ya has recogido la recompensa mensual de hoy.");
+            Add("{0} of {1} collected  ·  new calendar in {2}d {3}h", "Odebrano {0} z {1}  ·  nowy kalendarz za {2} d {3} h", "{0} de {1} recogidas  ·  nuevo calendario en {2} d {3} h");
+            Add("Next time you play: {0}", "Następnym razem: {0}", "La próxima vez que juegues: {0}");
+            Add("One reward for each day you play this month. The days don't have to be in a row, and the best prizes are at the end.",
+                "Jedna nagroda za każdy dzień gry w tym miesiącu. Dni nie muszą być pod rząd, a najlepsze nagrody są na końcu.",
+                "Una recompensa por cada día que juegues este mes. No tienen que ser días seguidos, y los mejores premios están al final.");
+            Add("a free spin", "darmowy obrót", "un giro gratis");
+            Add("{0} free spins", "{0} darmowych obrotów", "{0} giros gratis");
+            Add("+{0} free spins!", "+{0} darmowych obrotów!", "¡+{0} giros gratis!");
+            Add("a free item", "darmowy przedmiot", "un objeto gratis");
+            Add("item", "przedmiot", "objeto");
+            Add("{0} spins", "{0} obroty", "{0} giros");
+            Add("1 SPIN", "1 OBRÓT", "1 GIRO");
+            Add("{0} SPINS", "{0} OBROTY", "{0} GIROS");
+            Add("SPIN  x{0}", "ZAKRĘĆ  x{0}", "GIRAR  x{0}");
+            // Mystery cards
+            Add("Mystery cards", "Tajemnicze karty", "Cartas misteriosas");
+            Add("You have a pick to place!", "Masz kartę do położenia!", "¡Tienes una carta para colocar!");
+            Add("You have {0} picks to place!", "Masz {0} karty do położenia!", "¡Tienes {0} cartas para colocar!");
+            Add("Finish a game to earn your next pick.", "Ukończ grę, aby zdobyć kolejną kartę.", "Termina una partida para ganar tu próxima carta.");
+            Add("Slot {0}", "Miejsce {0}", "Hueco {0}");
+            Add("Unlocks at level {0}", "Odblokowanie na poziomie {0}", "Se desbloquea en el nivel {0}");
+            Add("Place a card", "Połóż kartę", "Coloca una carta");
+            Add("Empty", "Puste", "Vacío");
+            Add("Turn over!", "Odkryj!", "¡Dale la vuelta!");
+            Add("Turns over in {0}h {1}m", "Odkrycie za {0} h {1} min", "Se gira en {0} h {1} min");
+            Add("Choose a card", "Wybierz kartę", "Elige una carta");
+            Add("It goes into a slot face down and turns over in {0} hours.", "Trafi zakryta na miejsce i odkryje się za {0} godzin.", "Irá boca abajo a un hueco y se girará en {0} horas.");
+            Add("Not now", "Nie teraz", "Ahora no");
+            Add("Placed! It turns over in {0} hours.", "Położona! Odkryje się za {0} godzin.", "¡Colocada! Se girará en {0} horas.");
+            Add("a free item from the shop", "darmowy przedmiot ze sklepu", "un objeto gratis de la tienda");
+            Add("Finish games to earn picks. Place a card face down and it turns over after {0} hours: the higher the card, the better the prize.",
+                "Kończ gry, aby zdobywać karty. Połóż kartę zakrytą, a odkryje się po {0} godzinach: im wyższa karta, tym lepsza nagroda.",
+                "Termina partidas para ganar cartas. Coloca una carta boca abajo y se girará tras {0} horas: cuanto más alta, mejor el premio.");
+            Add("Mystery card pick earned! Place it from the main menu.", "Zdobyto tajemniczą kartę! Połóż ją w menu głównym.", "¡Has ganado una carta misteriosa! Colócala desde el menú principal.");
+            Add("Finish a game to earn a pick (when you have an empty slot). Choose one of {0} face-down cards: it turns over after {1} hours. Every card is dealt at random from a normal 52-card deck, so each value has the same 1 in 13 chance.",
+                "Ukończ grę, aby zdobyć kartę (gdy masz wolne miejsce). Wybierz jedną z {0} zakrytych kart: odkryje się po {1} godzinach. Każda karta jest losowana ze zwykłej talii 52 kart, więc każda wartość ma taką samą szansę 1 na 13.",
+                "Termina una partida para ganar una carta (si tienes un hueco libre). Elige una de {0} cartas boca abajo: se girará tras {1} horas. Cada carta sale al azar de una baraja normal de 52, así que cada valor tiene la misma probabilidad de 1 entre 13.");
+            Add("Slots: 1 to start, 2 from level {0}, 3 from level {1}.", "Miejsca: 1 na start, 2 od poziomu {0}, 3 od poziomu {1}.", "Huecos: 1 al empezar, 2 desde el nivel {0}, 3 desde el nivel {1}.");
             Add("Log", "Log", "Log");
             Add("All", "Wszyscy", "Todos");
             Add("Turn {0}", "Tura {0}", "Turno {0}");

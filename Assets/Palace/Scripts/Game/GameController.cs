@@ -2536,6 +2536,7 @@ namespace Palace
                     int weekly = Friends.PointsFor(position, n);
                     Friends.RecordMyGame(position, n);
                     report.Lines.Add(Loc.F("+{0} weekly points ({1} this week)", weekly, Friends.MyWeekPoints));
+                    if (MysteryCards.GameFinished()) report.Lines.Add(Loc.T("Mystery card pick earned! Place it from the main menu."));
                     if (IsNetworked)
                         Friends.GameFinished(Enumerable.Range(0, Mathf.Min(n, net.Seats.Count))
                             .Where(i => !net.Seats[i].IsBot)
