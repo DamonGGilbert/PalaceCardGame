@@ -76,6 +76,69 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/pub_table_lagoon
     animatedWater: 1
+  - id: table_arena_sunset
+    displayName: Sunset Boulevard
+    price: 180
+    preview: {fileID: 21300000, guid: 08fb7a70e3266514c9ec1867008498e3, type: 3}
+    storeOnly: 0
+    premium: 0
+    table: {fileID: 0}
+    tablePath: Tables/arena_table_sunset
+    animatedWater: 0
+  - id: table_arena_forest
+    displayName: Forest Glade
+    price: 200
+    preview: {fileID: 21300000, guid: 965f2eda957d0e54785c75fa02ba80a5, type: 3}
+    storeOnly: 0
+    premium: 0
+    table: {fileID: 0}
+    tablePath: Tables/arena_table_forest
+    animatedWater: 0
+  - id: table_arena_frost
+    displayName: Frozen Lake
+    price: 220
+    preview: {fileID: 21300000, guid: 3b13360e4afd6944da6fcdc58faed544, type: 3}
+    storeOnly: 0
+    premium: 0
+    table: {fileID: 0}
+    tablePath: Tables/arena_table_frost
+    animatedWater: 0
+  - id: table_arena_desert
+    displayName: Desert Dunes
+    price: 220
+    preview: {fileID: 21300000, guid: cbb16092f1ca341479d11a9ae8fae261, type: 3}
+    storeOnly: 0
+    premium: 0
+    table: {fileID: 0}
+    tablePath: Tables/arena_table_desert
+    animatedWater: 0
+  - id: table_arena_blossom
+    displayName: Cherry Blossom
+    price: 250
+    preview: {fileID: 21300000, guid: c03bc934dbe7ea4439810e40919ec245, type: 3}
+    storeOnly: 0
+    premium: 0
+    table: {fileID: 0}
+    tablePath: Tables/arena_table_blossom
+    animatedWater: 0
+  - id: table_arena_velvet
+    displayName: Midnight Velvet
+    price: 260
+    preview: {fileID: 21300000, guid: 8a6756bbbd7f989468161c3c0e3fdcab, type: 3}
+    storeOnly: 0
+    premium: 0
+    table: {fileID: 0}
+    tablePath: Tables/arena_table_velvet
+    animatedWater: 0
+  - id: table_arena_lava
+    displayName: Lava Rock
+    price: 300
+    preview: {fileID: 21300000, guid: 55b028d06fbd0b5489e659bcfa81f25e, type: 3}
+    storeOnly: 0
+    premium: 0
+    table: {fileID: 0}
+    tablePath: Tables/arena_table_lava
+    animatedWater: 0
   - id: table_premium_marble
     displayName: Marble Hall
     price: 3800

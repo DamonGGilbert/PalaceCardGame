@@ -586,6 +586,7 @@ namespace Palace.EditorTools
             lib.feltMask = LoadSprite("felt_mask");
             PalaceFlagArt.AddToLibrary(lib);
             PalacePremiumArt.AddToLibrary(lib);
+            PalaceArenaArt.AddToLibrary(lib);  // the mid-priced arena tables (if they've been painted)
             PalaceTableStore.Organise(lib);   // tables load on demand, with small thumbnails
             PalaceNameFonts.AddToLibrary(lib);
             EditorUtility.SetDirty(lib);

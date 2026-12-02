@@ -216,6 +216,13 @@ namespace Palace
             Save();
         }
 
+        public static void FreeSlotForTesting(int slot)
+        {
+            Data.slots[slot] = new Slot();
+            Data.picks = 1;
+            Save();
+        }
+
         public static void ClearForTesting()
         {
             store = new Store();

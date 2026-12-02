@@ -1279,6 +1279,8 @@ namespace Palace
             yield return new WaitForSecondsRealtime(0.7f);
             ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_mystery.png"));
             yield return new WaitForSecondsRealtime(0.3f);
+            MysteryCards.FreeSlotForTesting(1);
+            yield return new WaitForSecondsRealtime(0.3f);
             mystery.TestOpenChooser();
             yield return new WaitForSecondsRealtime(0.5f);
             ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_mystery_choose.png"));

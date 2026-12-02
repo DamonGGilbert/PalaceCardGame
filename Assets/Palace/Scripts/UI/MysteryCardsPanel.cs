@@ -169,8 +169,8 @@ namespace Palace
         {
             if (chooser != null || !MysteryCards.CanPlace) return;
             chooser = UIBuild.Rect("Chooser", box, new Vector2(1180f, 820f), Vector2.zero);
-            var dim = UIBuild.Image("Dim", chooser, UIKit.PanelSprite, new Color(0.08f, 0.05f, 0.03f, 0.96f), new Vector2(1180f, 820f), Vector2.zero);
-            dim.type = Image.Type.Sliced;
+            var dim = UIBuild.Image("Dim", chooser, null, new Color(0.10f, 0.065f, 0.035f, 1f), new Vector2(1150f, 790f), Vector2.zero); // solid, so the slots behind don't show through
+
             dim.raycastTarget = true;
             UIKit.Label(chooser, "Choose a card", 44f, new Vector2(900f, 60f), new Vector2(0f, 250f), TextAlignmentOptions.Center, UIKit.Gold, true);
             UIKit.Label(chooser, Loc.F("It goes into a slot face down and turns over in {0} hours.", MysteryCards.RevealHours), 24f,

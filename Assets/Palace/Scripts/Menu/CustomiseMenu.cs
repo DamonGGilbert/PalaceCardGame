@@ -69,6 +69,10 @@ namespace Palace
                 pictureTab = i == PictureTab;
                 shopNote = null;
                 if (!shopTab && !pictureTab) category = (CosmeticCategory)i;
+                // A fresh line for the new tab (the Picture and Shop tabs write their own), not the last tab's.
+                message.text = category == CosmeticCategory.Table && !shopTab && !pictureTab
+                    ? Loc.T("Your table also shows behind the main menu.")
+                    : Loc.T("Win games to earn coins: 1st place pays 50, and every finish earns something.");
                 Refresh();
             });
             Shop.Changed += OnShopChanged;

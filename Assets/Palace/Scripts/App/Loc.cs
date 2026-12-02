@@ -362,6 +362,15 @@ namespace Palace
                 "Juega con amigos desde cualquier sitio, incluso en la misma sala. Crea una partida y comparte el código.");
             // The card log
             Add("Card log", "Dziennik kart", "Registro de cartas");
+            Add("Your table also shows behind the main menu.", "Twój stół widać też za menu głównym.", "Tu mesa también se ve detrás del menú principal.");
+            // The arena tables
+            Add("Sunset Boulevard", "Bulwar o zachodzie", "Bulevar al atardecer");
+            Add("Forest Glade", "Leśna polana", "Claro del bosque");
+            Add("Frozen Lake", "Zamarznięte jezioro", "Lago helado");
+            Add("Desert Dunes", "Pustynne wydmy", "Dunas del desierto");
+            Add("Cherry Blossom", "Kwiat wiśni", "Flor de cerezo");
+            Add("Midnight Velvet", "Nocny aksamit", "Terciopelo de medianoche");
+            Add("Lava Rock", "Lawa", "Roca volcánica");
             // Monthly rewards
             Add("This week", "Ten tydzień", "Esta semana");
             Add("This month", "Ten miesiąc", "Este mes");

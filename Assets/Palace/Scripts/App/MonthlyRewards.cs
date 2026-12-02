@@ -95,7 +95,8 @@ namespace Palace
         {
             var parts = new List<string>();
             if (r.Coins > 0) parts.Add(r.Coins.ToString("N0"));
-            if (r.Xp > 0) parts.Add(r.Xp + " XP");
+            bool crowded = (r.Coins > 0 ? 1 : 0) + (r.Xp > 0 ? 1 : 0) + (r.Spins > 0 ? 1 : 0) + (r.Item ? 1 : 0) > 3;
+            if (r.Xp > 0 && !crowded) parts.Add(r.Xp + " XP"); // the finale has too much to fit: the XP is in the full description
             if (r.Spins > 0) parts.Add(r.Spins == 1 ? Loc.T("spin") : Loc.F("{0} spins", r.Spins));
             if (r.Item) parts.Add(Loc.T("item"));
             return string.Join(" + ", parts);
