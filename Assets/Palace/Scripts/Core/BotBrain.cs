@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Palace.Core
 {
-    public enum BotMoveType { PlayCards, PlayFaceDown, PickUp, DeclareSeven, ChooseAce, EndRun }
+    public enum BotMoveType { PlayCards, PlayFaceDown, PickUp, DeclareSeven, ChooseAce, EndRun, DeclineSkip }
 
     /// <summary>How well a computer player plays. The rules are the same at every level.</summary>
     public enum BotLevel { Easy = 0, Normal = 1, Hard = 2 }
@@ -44,6 +44,20 @@ namespace Palace.Core
 
             if (s.Phase == GamePhase.AwaitingAceChoice)
                 return ChooseAce(game, player, rng, level);
+
+            if (s.Phase == GamePhase.AwaitingSkipResponse)
+            {
+                // Pass an 8's skip on with every 8 we can play (more skips land on the others). Hard bots always do;
+                // Normal bots usually; Easy bots about half the time.
+                PlayerState self = s.Players[player];
+                var eights = self.ActiveSource == PlaySource.Hand
+                    ? self.Hand.Where(c => c.Rank == Rank.Eight).ToList()
+                    : self.FaceUp.Where(c => c.HasValue && c.Value.Rank == Rank.Eight).Select(c => c.Value).ToList();
+                double chance = level == BotLevel.Hard ? 1.0 : level == BotLevel.Normal ? 0.85 : 0.5;
+                if (eights.Count > 0 && rng.NextDouble() < chance)
+                    return new BotMove { Type = BotMoveType.PlayCards, Source = self.ActiveSource, CardIds = eights.Select(c => c.Id).ToList() };
+                return new BotMove { Type = BotMoveType.DeclineSkip };
+            }
 
             PlayerState me = s.Players[player];
             PlaySource source = me.ActiveSource;
@@ -144,6 +158,7 @@ namespace Palace.Core
                 case BotMoveType.PlayFaceDown: return game.PlayFaceDown(player, move.Slot);
                 case BotMoveType.PickUp: return game.PickUp(player, move.Slot);
                 case BotMoveType.EndRun: return game.EndFaceDownRun(player);
+                case BotMoveType.DeclineSkip: return game.DeclineSkip(player);
                 case BotMoveType.DeclareSeven: return game.DeclareSeven(player, move.Call);
                 default: return game.ChooseAce(player, move.Burn, move.AceValue);
             }

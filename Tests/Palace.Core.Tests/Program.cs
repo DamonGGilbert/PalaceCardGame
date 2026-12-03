@@ -622,11 +622,89 @@ internal static class Program
             chain.PlayCards(0, PlaySource.Hand, Ids(Give(chain, 0, Rank.Six)));
             chain.PlayCards(0, PlaySource.FaceUp, new List<int> { cUp.Id });
             Check(chain.State.Phase == GamePhase.FaceDownRun && cm.FaceUpCount == 0, "with the face-up row empty, the run carries on face down");
-            chain.PlayFaceDown(0, 0); // an Ace: joins the 6s as a copy
-            Check(chain.State.Phase == GamePhase.FaceDownRun && chain.TopRunLength() == 3 && chain.State.PendingCount == 3,
-                "a face-down Ace joins the run, counting as a 6");
-            chain.EndFaceDownRun(0);
+            chain.PlayFaceDown(0, 0); // an Ace: kept in the hand for a burn (not the last card, and no four of a kind)
+            Check(chain.State.Phase == GamePhase.Playing && cm.Hand.Exists(c => c.Rank == Rank.Ace) && chain.TopRunLength() == 2,
+                "a face-down Ace turned over in a run of 6s goes into the hand, kept for a burn");
             Check(chain.State.Current == 1 && chain.State.EffectiveTopRank == Rank.Six, "the next player must beat a 6");
+
+            // ...but an Ace that makes four of a kind still joins (and burns).
+            var quadAce = Table(3);
+            Pile(quadAce, Rank.Four, Rank.Six, Rank.Six);
+            var quadP = quadAce.State.Players[0];
+            quadP.FaceDown[0] = C(Rank.Ace); quadP.FaceDown[1] = C(Rank.King);
+            quadAce.PlayCards(0, PlaySource.Hand, Ids(Give(quadAce, 0, Rank.Six)));
+            quadAce.PlayFaceDown(0, 0);
+            Check(quadAce.State.Discard.Count == 0 && !quadP.Hand.Exists(c => c.Rank == Rank.Ace),
+                "a face-down Ace that makes four of a kind joins the run and burns the pile");
+
+            Section("8s can be passed on (house rule)");
+            {
+                // Four players: P0 plays an 8 at P1, who holds an 8.
+                var pass = Table(4, 0, NoRuns);
+                Pile(pass, Rank.Five);
+                Give(pass, 1, Rank.Eight, Rank.Nine);
+                pass.PlayCards(0, PlaySource.Hand, Ids(Give(pass, 0, Rank.Eight)));
+                Check(pass.State.Phase == GamePhase.AwaitingSkipResponse && pass.State.PendingPlayer == 1 && pass.State.ActingPlayer == 1,
+                    "an 8 aimed at a player holding an 8: they get to answer");
+                Check(!pass.PassSkipOn(1, PlaySource.Hand, pass.State.Players[1].Hand.Where(c => c.Rank == Rank.Nine).Select(c => c.Id).ToList()).Ok,
+                    "only 8s can pass it on");
+                var pr = pass.PlayCards(1, PlaySource.Hand, pass.State.Players[1].Hand.Where(c => c.Rank == Rank.Eight).Select(c => c.Id).ToList());
+                var skippedEv = pr.Events.FirstOrDefault(e => e.Type == GameEventType.PlayersSkipped);
+                Check(pr.Ok && skippedEv != null && skippedEv.Players.SequenceEqual(new[] { 2, 3 }) && pass.State.Current == 0,
+                    "passed on: the two skips land on P2 and P3, and P0 plays next");
+
+                // Taking the skip: as normal.
+                var take = Table(4, 0, NoRuns);
+                Pile(take, Rank.Five);
+                Give(take, 1, Rank.Eight);
+                take.PlayCards(0, PlaySource.Hand, Ids(Give(take, 0, Rank.Eight)));
+                var takeRes = take.DeclineSkip(1);
+                Check(takeRes.Ok && take.State.Current == 2 && take.State.Players[1].Hand.Count == 1, "taking the skip: P1 is skipped and keeps their 8");
+
+                // A chain: P2 has an 8 too, and passes it on again.
+                var chain8 = Table(4, 0, NoRuns);
+                Pile(chain8, Rank.Five);
+                Give(chain8, 1, Rank.Eight);
+                Give(chain8, 2, Rank.Eight);
+                chain8.PlayCards(0, PlaySource.Hand, Ids(Give(chain8, 0, Rank.Eight)));
+                chain8.PlayCards(1, PlaySource.Hand, Ids(chain8.State.Players[1].Hand));
+                Check(chain8.State.Phase == GamePhase.AwaitingSkipResponse && chain8.State.PendingPlayer == 2 && chain8.State.PendingCount == 2,
+                    "passed on to a player who also holds an 8: they can pass it on again");
+                chain8.PlayCards(2, PlaySource.Hand, Ids(chain8.State.Players[2].Hand));
+                Check(chain8.State.Current == 2 || chain8.State.Current == 3 || chain8.State.Discard.Count == 0,
+                    "three 8s passed along: three skips after P2 (or a burn if four 8s are in a row)");
+                Check(chain8.State.Phase == GamePhase.Playing, "the chain ends when no one else can answer");
+
+                // 1v1: passing it back means you go again.
+                var duel = Table(2, 0, NoRuns);
+                Pile(duel, Rank.Five);
+                Give(duel, 1, Rank.Eight, Rank.King);
+                duel.PlayCards(0, PlaySource.Hand, Ids(Give(duel, 0, Rank.Eight, Rank.Four).Take(1)));
+                Check(duel.State.Phase == GamePhase.AwaitingSkipResponse, "1v1: the 8 can be answered too");
+                duel.PlayCards(1, PlaySource.Hand, duel.State.Players[1].Hand.Where(c => c.Rank == Rank.Eight).Select(c => c.Id).ToList());
+                Check(duel.State.Current == 1, "1v1: passing the 8 back skips the other player, so you go again");
+
+                // No 8 to answer with, or the rule off: a normal skip.
+                var none = Table(4, 0, NoRuns);
+                Pile(none, Rank.Five);
+                Give(none, 1, Rank.Nine);
+                none.PlayCards(0, PlaySource.Hand, Ids(Give(none, 0, Rank.Eight)));
+                Check(none.State.Phase == GamePhase.Playing && none.State.Current == 2, "no 8 to answer with: skipped as normal");
+                var passOff = Table(4, 0, new HouseRules { FaceDownRuns = false, EightCounters = false });
+                Pile(passOff, Rank.Five);
+                Give(passOff, 1, Rank.Eight);
+                passOff.PlayCards(0, PlaySource.Hand, Ids(Give(passOff, 0, Rank.Eight)));
+                Check(passOff.State.Phase == GamePhase.Playing && passOff.State.Current == 2, "rule off: skipped as normal even with an 8");
+
+                // Bots answer: a Hard bot always passes it on.
+                var botPass = Table(4, 0, NoRuns);
+                Pile(botPass, Rank.Five);
+                Give(botPass, 1, Rank.Eight);
+                botPass.PlayCards(0, PlaySource.Hand, Ids(Give(botPass, 0, Rank.Eight)));
+                var botMove = BotBrain.Decide(botPass, 1, new Random(3), BotLevel.Hard);
+                Check(botMove.Type == BotMoveType.PlayCards && BotBrain.Execute(botPass, 1, botMove).Ok && botPass.State.Phase == GamePhase.Playing,
+                    "a Hard bot passes the skip on with its 8");
+            }
 
             // Drawing a match from the deck carries the run on: play a Jack, draw a Jack, play that too.
             var draw = Table(3);

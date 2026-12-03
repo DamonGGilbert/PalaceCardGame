@@ -13,7 +13,8 @@ namespace Palace.Core
         AwaitingAceChoice,   // an Ace was just played; that player chooses "high" or "burn"
         GameOver,
         Swapping,            // optional "swap before play": everyone swaps hand / face-up cards, then presses Ready
-        FaceDownRun          // a run: the player may carry on with matching face-up cards or turn over face-down ones
+        FaceDownRun,         // a run: the player may carry on with matching face-up cards or turn over face-down ones
+        AwaitingSkipResponse // an 8 is about to skip PendingPlayer, who may pass it on with 8s of their own (house rule)
     }
 
     public sealed class PlayerState
@@ -94,6 +95,13 @@ namespace Palace.Core
         /// <summary>Runs: the rank being run (a 3 or an Ace matches it too). Only meaningful in FaceDownRun.</summary>
         public Rank RunRank;
 
+        /// <summary>
+        /// Passing an 8 on (AwaitingSkipResponse): who the skips count from, and whether they've been passed on
+        /// already (then they skip the players after the passer, never the passer). PendingCount holds the skips.
+        /// </summary>
+        public int SkipFrom = -1;
+        public bool SkipPassedOn;
+
         /// <summary>The 3s-copy rule is on (set from the rules when the game is made).</summary>
         public bool ThreesCopy;
 
@@ -131,6 +139,7 @@ namespace Palace.Core
 
         /// <summary>The player who must act now (the chooser during a pending choice).</summary>
         public int ActingPlayer => Phase == GamePhase.AwaitingSevenCall || Phase == GamePhase.AwaitingAceChoice || Phase == GamePhase.FaceDownRun
+                                   || Phase == GamePhase.AwaitingSkipResponse
             ? PendingPlayer
             : Current;
     }

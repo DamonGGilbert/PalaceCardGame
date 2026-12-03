@@ -214,6 +214,7 @@ namespace Palace
                     return Loc.F("drew {0}", e.Player == localPlayer ? Cards(e.Cards) : e.Cards.Count.ToString());
                 case GameEventType.PlayerFinished: return Loc.F("finished {0}", "#" + e.Position);
                 case GameEventType.TurnTimedOut: return Loc.T("ran out of time");
+                case GameEventType.SkipPassedOn: return Loc.F("passed the skip on (skip x{0})", e.Count);
                 default: return null;
             }
         }

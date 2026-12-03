@@ -31,6 +31,7 @@ namespace Palace
         public static readonly Power Seven = new Power("7: higher or lower", "7 higher/lower", "palace.rule.seven");
         public static readonly Power Eight = new Power("8 skips a player", "8 skip", "palace.rule.eight");
         public static readonly Power EightOneVsOne = new Power("8 skips in a 1v1 too", "8 skip in a 1v1", "palace.rule.eight1v1");
+        public static readonly Power EightPassOn = new Power("8s can be passed on", "passing 8s on", "palace.rule.eightpass");
         public static readonly Power Ten = new Power("10 burns the pile", "10 burn", "palace.rule.ten");
         public static readonly Power Queen = new Power("Queen reverses play", "Queen reverse", "palace.rule.queen");
         public static readonly Power Ace = new Power("Ace: pick its value", "Ace choice", "palace.rule.ace");
@@ -39,7 +40,7 @@ namespace Palace
         public static readonly Power PickUpAnyTime = new Power("Pick up any time", "pick up any time", "palace.rule.pickup");
 
         /// <summary>The checklist, in the order it's shown.</summary>
-        public static readonly Power[] Powers = { Two, Three, Seven, Eight, EightOneVsOne, Ten, Queen, Ace, Four, Runs, PickUpAnyTime };
+        public static readonly Power[] Powers = { Two, Three, Seven, Eight, EightOneVsOne, EightPassOn, Ten, Queen, Ace, Four, Runs, PickUpAnyTime };
 
         /// <summary>0 = automatic, otherwise 1-3 decks.</summary>
         public static int Decks
@@ -71,6 +72,7 @@ namespace Palace
             SevenHigherLower = Seven.On,
             EightSkips = Eight.On,
             EightSkipsWithTwoLeft = EightOneVsOne.On,
+            EightCounters = EightPassOn.On,
             TenBurns = Ten.On,
             QueenReverses = Queen.On,
             AceChoice = Ace.On,
@@ -97,7 +99,11 @@ namespace Palace
             if (!r.ThreeCopies) off.Add(Loc.T(Three.Short));
             if (!r.SevenHigherLower) off.Add(Loc.T(Seven.Short));
             if (!r.EightSkips) off.Add(Loc.T(Eight.Short));
-            else if (!r.EightSkipsWithTwoLeft) off.Add(Loc.T(EightOneVsOne.Short));
+            else
+            {
+                if (!r.EightSkipsWithTwoLeft) off.Add(Loc.T(EightOneVsOne.Short));
+                if (!r.EightCounters) off.Add(Loc.T(EightPassOn.Short));
+            }
             if (!r.TenBurns) off.Add(Loc.T(Ten.Short));
             if (!r.QueenReverses) off.Add(Loc.T(Queen.Short));
             if (!r.AceChoice) off.Add(Loc.T(Ace.Short));

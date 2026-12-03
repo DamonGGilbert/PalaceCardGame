@@ -17,12 +17,12 @@ namespace Palace
             "2: goes on anything (except a HIGHER 7) and resets the pile.\n" +
             "3: copies the card under it, power and all (a 3 on an 8 skips). It can't go on a HIGHER 7.\n" +
             "7: the player calls HIGHER or LOWER for the next player.\n" +
-            "8: skips the next player. In a 1v1 that means you go again.\n" +
+            "8: skips the next player. In a 1v1 that means you go again. 8s can be passed on: if an 8 is about to skip you, play an 8 of your own and the skips land on the players after you.\n" +
             "10: goes on anything and burns the pile; you go again.\n" +
             "Queen: reverses the direction of play.\n" +
             "Ace: counts as any value you pick (equal or higher), or burns like a 10. Played with other cards it counts as their rank (J J A is three Jacks).\n" +
             "Four of a kind: four of the same rank in a row burn the pile.\n" +
-            "Runs: when your hand runs out, carry on with face-up cards of the same rank; after your last face-up card (or a face-down one), turn over another. The same rank (or a 3 or an Ace) is played too; anything else goes into your hand.\n" +
+            "Runs: when your hand runs out, carry on with face-up cards of the same rank; after your last face-up card (or a face-down one), turn over another. The same rank (or a 3) is played too; anything else goes into your hand (an Ace is kept for a burn, unless it makes four of a kind).\n" +
             "Pick up any time: on your turn you may pick up the pile instead of playing, while you have cards in your hand.\n\n" +
             "Switch a power off and that card plays as a normal card of its value.";
 
@@ -66,7 +66,7 @@ namespace Palace
             {
                 var power = powers[i];
                 bool on = power.On;
-                bool usable = power != GameModes.EightOneVsOne || GameModes.Eight.On; // "in a 1v1" only matters if 8s skip at all
+                bool usable = (power != GameModes.EightOneVsOne && power != GameModes.EightPassOn) || GameModes.Eight.On; // only matter if 8s skip at all
                 // Six rows fit above the line at -72; a last odd one out sits in the middle.
                 bool alone = i == powers.Length - 1 && i % 2 == 0;
                 var pos = new Vector2(alone ? 0f : i % 2 == 0 ? -262f : 262f, 312f - (i / 2) * 66f);

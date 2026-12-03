@@ -245,6 +245,7 @@ namespace Palace.Core
         /// </summary>
         public CommandResult PlayCards(int player, PlaySource source, IReadOnlyList<int> cardIds)
         {
+            if (State.Phase == GamePhase.AwaitingSkipResponse) return PassSkipOn(player, source, cardIds); // 8s played to pass a skip on
             bool inRun = State.Phase == GamePhase.FaceDownRun;
             if (inRun && player != State.PendingPlayer) return CommandResult.Fail("It isn't your turn");
             if (!inRun && State.Phase != GamePhase.Playing) return CommandResult.Fail("Waiting for a choice to be made");
@@ -541,6 +542,12 @@ namespace Palace.Core
         {
             PlayerState p = State.Players[player];
             bool matches = CarriesRun(card, State.RunRank);
+            // An Ace turned over in a run of another rank is worth more kept (it can burn next turn): it goes into the
+            // hand, unless it would complete four of a kind (a burn straight away anyway) or it's the player's last
+            // card (playing it finishes them).
+            if (matches && card.Rank == Rank.Ace && State.RunRank != Rank.Ace
+                && !(Rules.FourOfAKindBurns && TopRunLength() + 1 >= 4) && p.TotalCards > 0)
+                matches = false;
             if (!matches)
             {
                 // Not part of the run: it goes into the hand, and the run so far is played as it stands.
@@ -835,16 +842,10 @@ namespace Palace.Core
                         next = NextActiveFrom(player);
                         break;
                     }
+                    // House rule: the player about to be skipped may pass it on with an 8 of their own.
+                    if (OfferSkipPassOn(result, player, count, false)) return;
                     // Each 8 skips one player (wrapping round the table if needed).
-                    var skipped = new List<int>();
-                    int pos = player;
-                    for (int i = 0; i < count; i++)
-                    {
-                        pos = NextActiveFrom(pos);
-                        skipped.Add(pos);
-                    }
-                    next = NextActiveFrom(pos);
-                    result.Events.Add(new GameEvent { Type = GameEventType.PlayersSkipped, Player = player, Players = skipped, Count = count });
+                    next = SkipPlayers(result, player, count, false);
                     break;
                 }
                 case Rank.Queen when Rules.QueenReverses:
@@ -865,6 +866,120 @@ namespace Palace.Core
             }
 
             SetTurn(result, next);
+        }
+
+        // ------------------------------------------------------------------ passing an 8's skip on (house rule)
+
+        /// <summary>Skips <paramref name="count"/> players after <paramref name="from"/> and returns who plays next.
+        /// Once a skip has been passed on, it never lands on the player who passed it (in a 1v1 they go again).</summary>
+        private int SkipPlayers(CommandResult result, int from, int count, bool passedOn)
+        {
+            var skipped = new List<int>();
+            int pos = from;
+            for (int i = 0; i < count; i++)
+            {
+                pos = NextActiveFrom(pos);
+                if (passedOn && pos == from) pos = NextActiveFrom(pos);
+                skipped.Add(pos);
+            }
+            result.Events.Add(new GameEvent { Type = GameEventType.PlayersSkipped, Player = from, Players = skipped, Count = count });
+            return NextActiveFrom(pos);
+        }
+
+        /// <summary>Can this player pass a skip on (an 8 among the cards they're playing from now)?</summary>
+        public bool CanPassSkipOn(int player)
+        {
+            PlayerState p = State.Players[player];
+            if (p.IsFinished) return false;
+            if (p.ActiveSource == PlaySource.Hand) return p.Hand.Exists(c => c.Rank == Rank.Eight);
+            if (p.ActiveSource == PlaySource.FaceUp)
+                foreach (var c in p.FaceUp) if (c.HasValue && c.Value.Rank == Rank.Eight) return true;
+            return false;
+        }
+
+        /// <summary>If the player about to be skipped holds an 8, wait for them to pass it on (or take the skip).</summary>
+        private bool OfferSkipPassOn(CommandResult result, int from, int count, bool passedOn)
+        {
+            if (!Rules.EightCounters) return false;
+            int target = NextActiveFrom(from);
+            if (target == from || !CanPassSkipOn(target)) return false;
+            State.Phase = GamePhase.AwaitingSkipResponse;
+            State.PendingPlayer = target;
+            State.PendingCount = count;
+            State.SkipFrom = from;
+            State.SkipPassedOn = passedOn;
+            result.Events.Add(new GameEvent { Type = GameEventType.SkipResponseNeeded, Player = target, Count = count });
+            return true;
+        }
+
+        /// <summary>
+        /// Pass the skip on: play one or more 8s (out of turn). The skips add up (theirs plus yours) and land on the
+        /// players after you; the next of them may pass it on again. Four 8s in a row burn the pile as usual.
+        /// </summary>
+        public CommandResult PassSkipOn(int player, PlaySource source, IReadOnlyList<int> cardIds)
+        {
+            if (State.Phase != GamePhase.AwaitingSkipResponse || player != State.PendingPlayer) return CommandResult.Fail("It isn't your turn");
+            if (source == PlaySource.FaceDown) return CommandResult.Fail("Only an 8 can pass the skip on");
+            if (cardIds == null || cardIds.Count == 0) return CommandResult.Fail("Select an 8 first");
+            PlayerState p = State.Players[player];
+            if (source != p.ActiveSource) return CommandResult.Fail("Play the cards in your hand first");
+
+            var cards = new List<Card>();
+            var slots = new List<int>();
+            foreach (int id in cardIds)
+            {
+                bool found = false;
+                if (source == PlaySource.Hand)
+                {
+                    foreach (var c in p.Hand)
+                        if (c.Id == id && !cards.Contains(c)) { cards.Add(c); found = true; break; }
+                }
+                else
+                {
+                    for (int s = 0; s < p.FaceUp.Length; s++)
+                        if (p.FaceUp[s].HasValue && p.FaceUp[s].Value.Id == id && !slots.Contains(s))
+                        { cards.Add(p.FaceUp[s].Value); slots.Add(s); found = true; break; }
+                }
+                if (!found) return CommandResult.Fail("That card isn't available");
+            }
+            if (cards.Exists(c => c.Rank != Rank.Eight)) return CommandResult.Fail("Only an 8 can pass the skip on");
+
+            if (source == PlaySource.Hand) foreach (var c in cards) p.Hand.Remove(c);
+            else foreach (int s in slots) p.FaceUp[s] = null;
+            State.Discard.AddRange(cards);
+            int total = State.PendingCount + cards.Count;
+            State.Phase = GamePhase.Playing;
+            State.PendingPlayer = -1;
+            State.ActiveSeven = SevenCall.None;
+            State.AceValue = null;
+
+            var result = new CommandResult { Ok = true };
+            result.Events.Add(new GameEvent { Type = GameEventType.CardsPlayed, Player = player, Source = source, Cards = cards, Slots = slots });
+            result.Events.Add(new GameEvent { Type = GameEventType.SkipPassedOn, Player = player, Count = total });
+            if (source == PlaySource.Hand) Replenish(result, player);
+            CheckFinished(result, player);
+            if (CheckGameOver(result)) return result;
+
+            // Four 8s in a row: the pile burns and the passer goes again (the skips are gone with it).
+            if (Rules.FourOfAKindBurns && TopRunLength() >= 4)
+            {
+                ApplyEffects(result, player, Rank.Eight, total, true);
+                return result;
+            }
+            if (OfferSkipPassOn(result, player, total, true)) return result; // the next player can pass it on too
+            SetTurn(result, SkipPlayers(result, player, total, true));
+            return result;
+        }
+
+        /// <summary>Take the skip: don't pass it on (the skips land as they would have).</summary>
+        public CommandResult DeclineSkip(int player)
+        {
+            if (State.Phase != GamePhase.AwaitingSkipResponse || player != State.PendingPlayer) return CommandResult.Fail("No skip to answer");
+            var result = new CommandResult { Ok = true };
+            State.Phase = GamePhase.Playing;
+            State.PendingPlayer = -1;
+            SetTurn(result, SkipPlayers(result, State.SkipFrom, State.PendingCount, State.SkipPassedOn));
+            return result;
         }
 
         private List<Card> Replenish(CommandResult result, int player)

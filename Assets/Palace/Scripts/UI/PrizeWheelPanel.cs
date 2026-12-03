@@ -75,8 +75,8 @@ namespace Palace
             UIBuild.Image("HubShine", hub.transform, UIKit.CircleSprite, new Color(1f, 0.95f, 0.78f), new Vector2(40f, 40f), new Vector2(0f, 3f));
             StartCoroutine(Twinkle());
 
-            result = UIKit.Label(box, "", 38f, new Vector2(840f, 56f), new Vector2(0f, -242f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            status = UIKit.Label(box, "", 24f, new Vector2(820f, 70f), new Vector2(0f, -308f), TextAlignmentOptions.Center, UIKit.Muted);
+            result = UIKit.Label(box, "", 38f, new Vector2(840f, 56f), new Vector2(0f, -232f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            status = UIKit.Label(box, "", 22f, new Vector2(840f, 110f), new Vector2(0f, -318f), TextAlignmentOptions.Center, UIKit.Muted);
             status.textWrappingMode = TextWrappingModes.Normal;
 
             spinButton = UIKit.Button(box, "SPIN", new Vector2(300f, 84f), new Vector2(-170f, -430f), OnSpin, true, 36f);
@@ -139,7 +139,11 @@ namespace Palace
             string now = spins > 0
                 ? (spins == 1 ? Loc.T("You have 1 spin.") : Loc.F("You have {0} spins.", spins))
                 : Loc.F("Next free spin in {0}.", PrizeWheel.Describe(PrizeWheel.UntilFreeSpin));
-            status.text = now + "\n" + earn;
+            // How many spins are waiting, big and gold; the small print underneath.
+            string big = spins > 0
+                ? "<size=190%><b><color=#F2C24D>" + (spins == 1 ? Loc.T("1 SPIN READY") : Loc.F("{0} SPINS READY", spins)) + "</color></b></size>"
+                : "<size=130%><color=#E8DCC4>" + now + "</color></size>";
+            status.text = big + "\n" + earn;
             spinButton.interactable = !spinning && spins > 0;
             UIKit.SetButtonLabel(spinButton, spins > 1 ? Loc.F("SPIN  x{0}", spins) : "SPIN"); // how many are stored, on the button itself
             closeButton.interactable = !spinning;

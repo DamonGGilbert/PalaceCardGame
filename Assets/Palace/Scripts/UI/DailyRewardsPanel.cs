@@ -109,7 +109,7 @@ namespace Palace
                 : claimed >= MonthlyRewards.Days ? Loc.T("You've collected every reward this month. Amazing!")
                 : Loc.T("Today's monthly reward is collected.");
             TimeSpan left = MonthlyRewards.UntilNewMonth;
-            weekLine.text = Loc.F("{0} of {1} collected  ·  new calendar in {2}d {3}h", claimed, MonthlyRewards.Days, left.Days, left.Hours);
+            weekLine.text = MonthlyRewards.MonthName + ":  " + Loc.F("{0} of {1} collected  ·  new calendar in {2}d {3}h", claimed, MonthlyRewards.Days, left.Days, left.Hours);
             int next = MonthlyRewards.NextDay;
             foot.text = (next > 0 && !canClaim ? Loc.F("Next time you play: {0}", MonthlyRewards.Describe(MonthlyRewards.For(next))) + "\n" : "")
                         + Loc.T("One reward for each day you play this month. The days don't have to be in a row, and the best prizes are at the end.");
@@ -118,37 +118,50 @@ namespace Palace
             ((RectTransform)closeButton.transform).anchoredPosition = new Vector2(canClaim ? 180f : 0f, -320f);
 
             for (int i = tiles.childCount - 1; i >= 0; i--) Destroy(tiles.GetChild(i).gameObject);
-            tiles.sizeDelta = new Vector2(1200f, 4f * MonthTileH + 3f * MonthGap);
+            // A tile for every day of this real month (28 to 31): four or five rows of seven.
+            int days = MonthlyRewards.Days, rows = (days + 6) / 7;
+            monthTileH = rows > 4 ? 50f : MonthTileH;
+            float gap = rows > 4 ? 5f : MonthGap;
+            tiles.sizeDelta = new Vector2(1200f, rows * monthTileH + (rows - 1) * gap);
             tiles.anchoredPosition = new Vector2(0f, 12f);
-            for (int day = 1; day <= MonthlyRewards.Days; day++)
+            for (int day = 1; day <= days; day++)
             {
                 int col = (day - 1) % 7, row = (day - 1) / 7;
-                var pos = new Vector2((col - 3f) * (MonthTileW + MonthGap), (1.5f - row) * (MonthTileH + MonthGap));
+                var pos = new Vector2((col - 3f) * (MonthTileW + MonthGap), ((rows - 1) * 0.5f - row) * (monthTileH + gap));
                 BuildMonthTile(day, pos, canClaim && day == next, MonthlyRewards.Claimed(day));
             }
         }
+
+        private float monthTileH = MonthTileH;
 
         private void BuildMonthTile(int day, Vector2 pos, bool ready, bool claimed)
         {
             var r = MonthlyRewards.For(day);
             Color bg = ready ? new Color(1f, 0.88f, 0.5f) : claimed ? new Color(0.42f, 0.4f, 0.37f) : r.Big ? new Color(0.98f, 0.78f, 0.45f) : Color.white;
-            var tile = UIBuild.Image("Day" + day, tiles, UIKit.PanelSprite, bg, new Vector2(MonthTileW, MonthTileH), pos);
+            float h = monthTileH, k = h / MonthTileH; // tiles shrink a little in a five-row month
+            var tile = UIBuild.Image("Day" + day, tiles, UIKit.PanelSprite, bg, new Vector2(MonthTileW, h), pos);
             tile.type = Image.Type.Sliced;
             if (ready) tile.gameObject.AddComponent<Pulse>().Amount = 0.06f;
             Color ink = claimed ? new Color(0.85f, 0.85f, 0.85f) : UIKit.Text;
-            UIKit.Label(tile.transform, Loc.F("Day {0}", day), 17f, new Vector2(MonthTileW - 10f, 24f), new Vector2(0f, 18f), TextAlignmentOptions.Center, ink, false);
-            var amount = UIKit.Label(tile.transform, MonthlyRewards.Short(r), r.Big ? 19f : 21f, new Vector2(MonthTileW - 12f, 30f), new Vector2(0f, -10f),
+            UIKit.Label(tile.transform, Loc.F("Day {0}", day), 17f * Mathf.Max(0.85f, k), new Vector2(MonthTileW - 10f, 22f), new Vector2(0f, 17f * k), TextAlignmentOptions.Center, ink, false);
+            float size = (r.Big ? 19f : 21f) * Mathf.Max(0.88f, k);
+            var amount = UIKit.Label(tile.transform, MonthlyRewards.Short(r), size, new Vector2(MonthTileW - 12f, 28f), new Vector2(0f, -10f * k),
                 TextAlignmentOptions.Center, ink, true);
             amount.enableAutoSizing = true;
             amount.fontSizeMin = 12f;
-            amount.fontSizeMax = r.Big ? 19f : 21f;
+            amount.fontSizeMax = size;
             if (r.Spins > 0 && !claimed)
-                UIBuild.Image("Spin", tile.transform, FxSprites.Sparkle, new Color(1f, 0.85f, 0.35f), new Vector2(26f, 26f), new Vector2(MonthTileW * 0.5f - 14f, MonthTileH * 0.5f - 14f)).raycastTarget = false;
+                UIBuild.Image("Spin", tile.transform, FxSprites.Sparkle, new Color(1f, 0.85f, 0.35f), new Vector2(24f, 24f), new Vector2(MonthTileW * 0.5f - 14f, h * 0.5f - 13f)).raycastTarget = false;
             if (claimed)
             {
-                var badge = UIBuild.Image("Claimed", tile.transform, UIKit.CircleSprite, new Color(0.18f, 0.62f, 0.3f, 0.95f), new Vector2(30f, 30f), new Vector2(MonthTileW * 0.5f - 18f, 0f));
+                var badge = UIBuild.Image("Claimed", tile.transform, UIKit.CircleSprite, new Color(0.18f, 0.62f, 0.3f, 0.95f), new Vector2(28f, 28f), new Vector2(MonthTileW * 0.5f - 18f, 0f));
                 badge.raycastTarget = false;
-                UIBuild.Text("Tick", badge.transform, "✓", 22f, Color.white, new Vector2(30f, 30f), Vector2.zero, TextAlignmentOptions.Center, null, true, false);
+                // A tick drawn from two bars (the fonts have no tick symbol).
+                var shortArm = UIBuild.Image("Tick1", badge.transform, null, Color.white, new Vector2(4f, 10f), new Vector2(-4f, -2f));
+                shortArm.rectTransform.localEulerAngles = new Vector3(0f, 0f, 45f);
+                var longArm = UIBuild.Image("Tick2", badge.transform, null, Color.white, new Vector2(4f, 17f), new Vector2(3f, 1.5f));
+                longArm.rectTransform.localEulerAngles = new Vector3(0f, 0f, -40f);
+                shortArm.raycastTarget = longArm.raycastTarget = false;
             }
         }
 

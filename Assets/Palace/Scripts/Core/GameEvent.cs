@@ -24,7 +24,9 @@ namespace Palace.Core
         PlayerReady,        // Player has finished swapping
         FaceUpTaken,        // Player, Cards[0] = face-up card taken into the hand with the pile, Slots[0]
         TurnTimedOut,       // Player ran out of time (multiplayer turn timer); a pick-up or a move made for them follows
-        FaceDownTaken       // Player, Cards[0] = a face-down card turned over in a run that didn't match: it goes into the hand, Slots[0]
+        FaceDownTaken,      // Player, Cards[0] = a face-down card turned over in a run that didn't match: it goes into the hand, Slots[0]
+        SkipResponseNeeded, // Player can pass an 8's skip on with their own 8s (house rule), Count = the skips so far
+        SkipPassedOn        // Player passed the skip on with their 8s, Count = the skips now (they land on the players after them)
     }
 
     /// <summary>

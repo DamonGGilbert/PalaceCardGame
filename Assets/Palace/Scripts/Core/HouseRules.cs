@@ -63,6 +63,13 @@ namespace Palace.Core
         /// <summary>Each 8 skips the next player.</summary>
         public bool EightSkips = true;
 
+        /// <summary>
+        /// 8s can be passed on: if an 8 is about to skip you and you have an 8, you may play it (out of turn) to pass
+        /// the skip on. The skips add up and land on the players after you (their 8 plus yours skips the next two),
+        /// and the next player can pass it on again. Or take the skip as normal.
+        /// </summary>
+        public bool EightCounters = true;
+
         /// <summary>A 10 can go on anything and burns the pile; whoever burns goes again.</summary>
         public bool TenBurns = true;
 

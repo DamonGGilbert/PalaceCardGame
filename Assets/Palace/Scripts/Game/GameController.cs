@@ -71,6 +71,7 @@ namespace Palace
         private Button playButton;
         private Button pickUpButton, endRunButton;
         private Button pickUpChoiceButton;   // Pick up any time: beside the pile, tap twice
+        private Button takeSkipButton;       // 8s passed on: don't pass it, take the skip
         private float pickUpConfirmUntil;    // after the first tap, a second tap before this picks up
         private bool aceBurning;             // an Ace was just used as a burn: the next burn plays the big Ace version
         private CardLog cardLog;             // the "Log" button and its list of every card played
@@ -520,7 +521,7 @@ namespace Palace
             if (tutorial)
             {
                 // The guided first game: you and two easy computer players, with a coach.
-                Game = TutorialSetup.Create(GameLaunch.PlayerName, new HouseRules { PickUpByChoice = false }, seed); // kept simple
+                Game = TutorialSetup.Create(GameLaunch.PlayerName, new HouseRules { PickUpByChoice = false, EightCounters = false }, seed); // kept simple
                 localPlayer = 0;
                 coach = new TutorialCoach(this, hudRoot, localPlayer);
                 botLevel = BotLevel.Easy;
@@ -1016,6 +1017,8 @@ namespace Palace
                 case BotMoveType.PlayFaceDown: c.Type = NetCommandType.PlayFaceDown; break;
                 case BotMoveType.PickUp: c.Type = NetCommandType.PickUp; break;
                 case BotMoveType.DeclareSeven: c.Type = NetCommandType.DeclareSeven; break;
+                case BotMoveType.EndRun: c.Type = NetCommandType.EndRun; break;
+                case BotMoveType.DeclineSkip: c.Type = NetCommandType.DeclineSkip; break;
                 default: c.Type = NetCommandType.ChooseAce; break;
             }
             return c;
@@ -1282,7 +1285,8 @@ namespace Palace
             if (IsNetworked && Game != null && !busy && !net.Reconnecting)
             {
                 GameState s = Game.State;
-                bool turnPhase = s.Phase == GamePhase.Playing || s.Phase == GamePhase.AwaitingSevenCall || s.Phase == GamePhase.AwaitingAceChoice || s.Phase == GamePhase.FaceDownRun;
+                bool turnPhase = s.Phase == GamePhase.Playing || s.Phase == GamePhase.AwaitingSevenCall || s.Phase == GamePhase.AwaitingAceChoice || s.Phase == GamePhase.FaceDownRun
+                                 || s.Phase == GamePhase.AwaitingSkipResponse;
                 int who = turnPhase ? s.ActingPlayer : -1;
                 if (who >= 0 && !s.Players[who].IsBot && !takenOver.Contains(who) && !s.Players[who].IsFinished) actor = who;
             }
@@ -1320,7 +1324,8 @@ namespace Palace
         {
             // In a face-down run, running out of time just ends the run (the cards already played stay played).
             CommandResult result;
-            if (Game.State.Phase == GamePhase.FaceDownRun)
+            if (Game.State.Phase == GamePhase.AwaitingSkipResponse) result = Game.DeclineSkip(player); // no answer in time: take the skip
+            else if (Game.State.Phase == GamePhase.FaceDownRun)
             {
                 result = Game.EndFaceDownRun(player);
                 if (result.Ok) result.Events.Insert(0, new GameEvent { Type = GameEventType.TurnTimedOut, Player = player });
@@ -1346,7 +1351,8 @@ namespace Palace
                 if (Game == null || localPlayer < 0 || busy || awaitingHost) return false;
                 GameState s = Game.State;
                 if (s.Phase == GamePhase.Playing) return s.Current == localPlayer;
-                return (s.Phase == GamePhase.AwaitingSevenCall || s.Phase == GamePhase.AwaitingAceChoice || s.Phase == GamePhase.FaceDownRun) && s.PendingPlayer == localPlayer;
+                return (s.Phase == GamePhase.AwaitingSevenCall || s.Phase == GamePhase.AwaitingAceChoice || s.Phase == GamePhase.FaceDownRun
+                        || s.Phase == GamePhase.AwaitingSkipResponse) && s.PendingPlayer == localPlayer;
             }
         }
 
@@ -1436,15 +1442,27 @@ namespace Palace
         private bool LocalRunDown => LocalCanFlip && Game.State.Players[localPlayer].ActiveSource == PlaySource.FaceDown;
 
         /// <summary>You can play cards now: your normal go, or carrying a run on with face-up cards.</summary>
-        private bool LocalCanPlay => LocalCanAct || LocalRunUp;
+        private bool LocalCanPlay => LocalCanAct || LocalRunUp || LocalCanPassSkip;
+
+        /// <summary>An 8 is about to skip you and you hold an 8: you may play it to pass the skip on (or take the skip).</summary>
+        private bool LocalCanPassSkip =>
+            localPlayer >= 0 && !busy && !awaitingHost && Game != null && (!paused || IsNetworked) &&
+            Game.State.Phase == GamePhase.AwaitingSkipResponse && Game.State.PendingPlayer == localPlayer;
 
         /// <summary>Can this card be played now? In a run, only cards that carry it on (same rank, a 3 or an Ace).</summary>
         private PlayCheck CardCheck(Card card)
         {
+            if (Game.State.Phase == GamePhase.AwaitingSkipResponse)
+                return card.Rank == Rank.Eight ? PlayCheck.Ok : PlayCheck.No(Loc.T("Only an 8 can pass the skip on"));
             if (Game.State.Phase == GamePhase.FaceDownRun)
                 return Game.CarriesRun(card, Game.State.RunRank) ? PlayCheck.Ok
                     : PlayCheck.No(Loc.F("Only a {0}, a 3 or an Ace carries the run on", Card.RankToLabel(Game.State.RunRank)));
             return Game.CheckRank(card.Rank);
+        }
+
+        private void OnTakeSkipPressed()
+        {
+            if (LocalCanPassSkip) Submit(new NetCommand { Type = NetCommandType.DeclineSkip });
         }
 
         private void OnEndRunPressed()
@@ -1600,7 +1618,7 @@ namespace Palace
                         seat.FaceDownCards[k].SetInteractable(false);
                         continue;
                     }
-                    bool upActive = mine && (myTurn || LocalRunUp) && mySource == PlaySource.FaceUp && p.FaceUp[k].HasValue;
+                    bool upActive = mine && (myTurn || LocalRunUp || LocalCanPassSkip) && mySource == PlaySource.FaceUp && p.FaceUp[k].HasValue;
                     up.SetInteractable(upActive);
                     up.SetSelected(upActive && selected.Contains(p.FaceUp[k].Value.Id));
                     up.SetDimmed(upActive && !takeChoice && !CardCheck(p.FaceUp[k].Value).Legal);
@@ -1641,7 +1659,7 @@ namespace Palace
                     : hold.OrderBy(c => c.Rank).ThenBy(c => c.Suit).ToList();    // low to high
                 shownHand.Clear();
                 shownHand.AddRange(cards);
-                bool handActive = (myTurn || LocalRunUp) && mySource == PlaySource.Hand;
+                bool handActive = (myTurn || LocalRunUp || LocalCanPassSkip) && mySource == PlaySource.Hand;
                 if (swapping) hand.Show(cards, selected, canSwap ? (Func<Card, bool>)(c => true) : null, canSwap);
                 else hand.Show(cards, selected, handActive ? (Func<Card, bool>)(c => CardCheck(c).Legal) : null, handActive);
             }
@@ -1656,6 +1674,7 @@ namespace Palace
             if (!choosePickUp && pickUpConfirmUntil > 0f) ResetPickUpConfirm();
             pickUpChoiceButton.gameObject.SetActive(choosePickUp);
             endRunButton.gameObject.SetActive(LocalCanFlip); // face-down run: stop turning cards over
+            takeSkipButton.gameObject.SetActive(LocalCanPassSkip && selected.Count == 0); // an 8 is about to skip you: or pass it on
 
             bool myChoice = !busy && localPlayer >= 0 && s.PendingPlayer == localPlayer;
             sevenPanel.SetActive(myChoice && s.Phase == GamePhase.AwaitingSevenCall);
@@ -1673,6 +1692,7 @@ namespace Palace
             playButton.gameObject.SetActive(false);
             pickUpButton.gameObject.SetActive(false);
             pickUpChoiceButton.gameObject.SetActive(false);
+            takeSkipButton.gameObject.SetActive(false);
             endRunButton.gameObject.SetActive(false);
             readyButton.gameObject.SetActive(false);
         }
@@ -1717,12 +1737,19 @@ namespace Palace
                 if (s.Phase == GamePhase.AwaitingSevenCall) statusText.text = Loc.F("{0} is calling higher or lower...", name);
                 else if (s.Phase == GamePhase.AwaitingAceChoice) statusText.text = Loc.F("{0} is choosing how to use the Ace...", name);
                 else if (s.Phase == GamePhase.FaceDownRun) statusText.text = Loc.F("{0} is keeping the run going...", name);
+                else if (s.Phase == GamePhase.AwaitingSkipResponse) statusText.text = Loc.F("{0} can pass the skip on...", name);
                 else statusText.text = Loc.F("{0}'s turn", name);
                 return;
             }
 
             if (s.Phase == GamePhase.AwaitingSevenCall) { statusText.text = Loc.T("Call HIGHER or LOWER for the next player"); return; }
             if (s.Phase == GamePhase.AwaitingAceChoice) { statusText.text = Loc.T("Choose what your Ace counts as"); return; }
+            if (s.Phase == GamePhase.AwaitingSkipResponse)
+            {
+                string skipper = s.SkipFrom >= 0 && s.SkipFrom < s.Players.Count ? s.Players[s.SkipFrom].Name : "";
+                statusText.text = Loc.F("{0} is skipping you! Play an 8 to pass it on, or take the skip.", skipper);
+                return;
+            }
             if (busy) { statusText.text = ""; return; }
             if (s.Phase == GamePhase.FaceDownRun)
             {
@@ -1730,7 +1757,7 @@ namespace Palace
                 string rank = Card.RankToLabel(s.RunRank);
                 statusText.text = runFrom == PlaySource.Hand ? Loc.F("You drew a {0}! Play it to keep the run going, or END TURN", rank)
                     : runFrom == PlaySource.FaceUp ? Loc.F("Keep going? Play a face-up {0} (a 3 or an Ace joins too), or END TURN", rank)
-                    : Loc.F("Keep going? Turn over another face-down card (a {0}, a 3 or an Ace plays too), or END TURN", rank);
+                    : Loc.F("Keep going? Turn over another face-down card (a {0} or a 3 plays too), or END TURN", rank);
                 // A pop-up the first moment it happens, so a matching card straight off the deck is never missed.
                 if (runFrom == PlaySource.Hand && runAlertTurn != s.TurnNumber)
                 {
@@ -2017,6 +2044,25 @@ namespace Palace
                     break;
                 }
 
+                case GameEventType.SkipResponseNeeded:
+                    // An 8 is heading for someone who could pass it on.
+                    if (e.Player == localPlayer)
+                    {
+                        table.Announce("PASS IT ON?", new Color(0.6f, 0.85f, 1f), centre, 72f);
+                        AudioManager.Play(Sfx.YourTurn, 0.6f);
+                        Haptics.Buzz();
+                    }
+                    yield return Tween.Wait(Tween.Scaled(0.3f));
+                    break;
+
+                case GameEventType.SkipPassedOn:
+                    AudioManager.Play(Sfx.Skip);
+                    table.Announce(Loc.F("PASSED ON! SKIP x{0}", e.Count), new Color(0.45f, 0.95f, 1f), centre, 70f);
+                    fx.Ripple(table.DiscardPoint, new Color(0.5f, 0.9f, 1f, 0.9f));
+                    fx.Ripple(table.DiscardPoint, new Color(0.5f, 0.9f, 1f, 0.6f), 0.12f);
+                    yield return Tween.Wait(Tween.Scaled(0.6f));
+                    break;
+
                 case GameEventType.PlayersSkipped:
                 {
                     AudioManager.Play(Sfx.Skip);
@@ -2238,6 +2284,9 @@ namespace Palace
             ((Image)pickUpButton.targetGraphic).color = new Color(0.55f, 0.16f, 0.14f, 0.97f);
             endRunButton = UIKit.Button(tableHud, "END TURN", new Vector2(300f, 84f), new Vector2(735f, -462f), OnEndRunPressed, true, 30f);
             endRunButton.gameObject.SetActive(false);
+            // An 8 is about to skip you and you hold an 8: play it (PLAY appears when it's selected) or take the skip.
+            takeSkipButton = UIKit.Button(tableHud, "TAKE THE SKIP", new Vector2(300f, 84f), new Vector2(735f, -462f), OnTakeSkipPressed, false, 28f);
+            takeSkipButton.gameObject.SetActive(false);
             readyButton = UIKit.Button(tableHud, "READY", new Vector2(300f, 84f), new Vector2(735f, -462f), OnReadyPressed, true, 32f);
 
             sevenPanel = BuildChoice("You played a 7. The next player must play...", "HIGHER", () => OnSevenCall(SevenCall.Higher),
