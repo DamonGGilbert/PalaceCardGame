@@ -90,7 +90,7 @@ namespace Palace
             var rt = badgeFill.rectTransform;
             rt.sizeDelta = new Vector2(Mathf.Max(12f, 254f * into / needed), rt.sizeDelta.y); // (12 = the smallest the rounded bar can draw)
             badgeFill.enabled = into > 0; // 0 XP into a level shows an empty bar, not a stub
-            int left = Progress.DailiesLeft;
+            int left = Progress.NewToSee; // new since Progress was last opened (fresh challenges, new achievements)
             dailiesBadge.SetActive(left > 0);
             dailiesBadgeText.text = left.ToString();
         }
@@ -209,6 +209,7 @@ namespace Palace
         {
             foreach (var p in new[] { mainPanel, singlePanel, multiPanel, howPanel, settingsPanel, creditsPanel, customisePanel, progressPanel })
                 p.SetActive(p == panel);
+            if (panel == progressPanel) Progress.MarkSeen(); // clears the red dot on the Progress button
             if (panel == mainPanel) RefreshBadges();
             if (panel != null)
             {

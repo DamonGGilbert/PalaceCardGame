@@ -437,6 +437,30 @@ namespace Palace
         public static bool DailyDone(int slot) => PlayerPrefs.GetInt("palace.daily.done" + slot, 0) == 1;
         public static bool DailyBonusClaimed => PlayerPrefs.GetInt("palace.daily.bonus", 0) == 1;
 
+        /// <summary>
+        /// The Progress button's red dot: things new since the player last opened Progress — today's fresh challenges
+        /// (until they've been looked at) and achievements unlocked since. Opening Progress clears it (<see cref="MarkSeen"/>).
+        /// </summary>
+        public static int NewToSee
+        {
+            get
+            {
+                int n = PlayerPrefs.GetInt("palace.progress.seenDay", -1) != Today ? DailiesLeft : 0;
+                int seenAch = PlayerPrefs.GetInt("palace.progress.seenAch", -1);
+                if (seenAch >= 0) n += Mathf.Max(0, UnlockedCount - seenAch);
+                return n;
+            }
+        }
+
+        /// <summary>The Progress screen was opened: everything on it has been seen.</summary>
+        public static void MarkSeen()
+        {
+            PlayerPrefs.SetInt("palace.progress.seenDay", Today);
+            PlayerPrefs.SetInt("palace.progress.seenAch", UnlockedCount);
+            PlayerPrefs.Save();
+            Changed?.Invoke();
+        }
+
         public static int DailiesLeft
         {
             get
