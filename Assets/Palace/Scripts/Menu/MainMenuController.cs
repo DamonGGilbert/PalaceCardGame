@@ -188,7 +188,11 @@ namespace Palace
             {
                 if (this == null) return;
                 RefreshCorners();
-                if (!ok) return;
+                if (!ok)
+                {
+                    if (RewardedAds.LastClosedEarly) Popup(Loc.T("Free coins"), Loc.T("The ad was closed before the end, so no coins this time. Watch it to the end to get them."), "OK", null);
+                    return;
+                }
                 AudioManager.Play(Sfx.Win, 0.7f);
                 var pop = UIKit.Label(root, Loc.F("+{0} coins!", RewardedAds.Reward), 46f, new Vector2(500f, 70f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Gold, true);
                 var prt = pop.rectTransform;

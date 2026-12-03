@@ -509,6 +509,8 @@ namespace Palace
             Add("You're top this week!", "Prowadzisz w tym tygodniu!", "¡Vas primero esta semana!");
             Add("Top: {0} ({1} pts)", "Prowadzi: {0} ({1} pkt)", "Primero: {0} ({1} pts)");
             Add("No bonus available right now. Try again in a minute.", "Bonus jest teraz niedostępny. Spróbuj za minutę.", "No hay bonificación ahora mismo. Inténtalo en un minuto.");
+            Add("The ad was closed before the end, so no coins this time. Watch it to the end to get them.", "Reklama została zamknięta przed końcem, więc tym razem bez monet. Obejrzyj ją do końca, aby je dostać.", "El anuncio se cerró antes del final, así que esta vez no hay monedas. Míralo hasta el final para conseguirlas.");
+            Add("The ad was closed before the end, so no coins this time.", "Reklama została zamknięta przed końcem, więc tym razem bez monet.", "El anuncio se cerró antes del final, así que esta vez no hay monedas.");
             Add("Finish a game to earn a pick (when you have an empty slot). Choose one of {0} face-down cards: it turns over after {1} hours. Every card is dealt at random from a normal 52-card deck, so each value has the same 1 in 13 chance.",
                 "Ukończ grę, aby zdobyć kartę (gdy masz wolne miejsce). Wybierz jedną z {0} zakrytych kart: odkryje się po {1} godzinach. Każda karta jest losowana ze zwykłej talii 52 kart, więc każda wartość ma taką samą szansę 1 na 13.",
                 "Termina una partida para ganar una carta (si tienes un hueco libre). Elige una de {0} cartas boca abajo: se girará tras {1} horas. Cada carta sale al azar de una baraja normal de 52, así que cada valor tiene la misma probabilidad de 1 entre 13.");

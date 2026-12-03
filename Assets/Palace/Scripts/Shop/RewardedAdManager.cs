@@ -17,6 +17,12 @@ namespace Palace
         private LevelPlayRewardedAd rewardedAd;
         private Action<bool> pendingFinished; // RewardedAds' callback: true = watched to the end, pay the reward
         private bool rewarded;
+        private bool showing;          // our ad is on screen (a reward event at any other time is ignored)
+        private DateTime shownAt, closedAt;
+        private bool hasClosed;
+        /// <summary>Rewarded ads pay out at the end of a 15-30 second advert; a "reward" for an ad closed sooner than this
+        /// was not watched (some test and demo ads report one anyway), so no coins.</summary>
+        private const double MinWatchSeconds = 10;
         private float retryDelay = RetryMin;
         private const float RetryMin = 15f, RetryMax = 300f;
 
@@ -58,15 +64,22 @@ namespace Palace
             rewardedAd.LoadAd();
         }
 
-        /// <summary>Shows the ad; calls finished(true) only if LevelPlay confirmed the reward.</summary>
+        /// <summary>Shows the ad; calls finished(true) only if LevelPlay confirmed the reward for this ad and it stayed on
+        /// screen long enough to have been watched.</summary>
         public void Show(Action<bool> finished)
         {
-            if (!IsReady)
+            RewardedAds.LastClosedEarly = false;
+            if (!IsReady || (showing && (DateTime.UtcNow - shownAt).TotalMinutes < 3)) // (a stuck ad never blocks the button for good)
             {
                 finished?.Invoke(false);
                 return;
             }
+            StopAllCoroutines();
+            closing = false;
             rewarded = false;
+            hasClosed = false;
+            showing = true;
+            shownAt = DateTime.UtcNow;
             pendingFinished = finished;
             rewardedAd.ShowAd();
         }
@@ -75,7 +88,14 @@ namespace Palace
         {
             Action<bool> done = pendingFinished;
             pendingFinished = null;
-            done?.Invoke(rewarded);
+            showing = false;
+            if (done == null) return;
+            double watched = ((hasClosed ? closedAt : DateTime.UtcNow) - shownAt).TotalSeconds;
+            bool earned = rewarded && watched >= MinWatchSeconds;
+            if (rewarded && !earned) Debug.LogWarning("[Ads] Reward reported after only " + watched.ToString("0.0") + "s: not paid");
+            RewardedAds.LastClosedEarly = hasClosed && !earned;
+            Debug.Log("[Ads] Rewarded finished: watched " + watched.ToString("0.0") + "s, reward " + (earned ? "paid" : "not paid"));
+            done.Invoke(earned);
         }
 
         private void OnAdLoaded(LevelPlayAdInfo info)
@@ -92,7 +112,11 @@ namespace Palace
             retryDelay = Mathf.Min(retryDelay * 2f, RetryMax);
         }
 
-        private void OnAdDisplayed(LevelPlayAdInfo info) => Debug.Log("[Ads] Rewarded shown");
+        private void OnAdDisplayed(LevelPlayAdInfo info)
+        {
+            Debug.Log("[Ads] Rewarded shown");
+            if (showing) shownAt = DateTime.UtcNow; // count from when the advert actually appeared
+        }
 
         private void OnAdDisplayFailed(LevelPlayAdInfo info, LevelPlayAdError error)
         {
@@ -104,6 +128,11 @@ namespace Palace
 
         private void OnAdRewarded(LevelPlayAdInfo info, LevelPlayReward reward)
         {
+            if (!showing)
+            {
+                Debug.LogWarning("[Ads] Reward reported with no bonus ad on screen: ignored");
+                return;
+            }
             Debug.Log("[Ads] Reward confirmed");
             rewarded = true; // paid when the ad closes...
             if (closing) { StopAllCoroutines(); closing = false; Finish(); } // ...or now, if it already has
@@ -114,8 +143,13 @@ namespace Palace
         private void OnAdClosed(LevelPlayAdInfo info)
         {
             Debug.Log("[Ads] Rewarded closed");
-            if (rewarded) Finish();
-            else { closing = true; StartCoroutine(WaitForLateReward()); } // some networks confirm just after closing
+            if (showing && !hasClosed)
+            {
+                hasClosed = true;
+                closedAt = DateTime.UtcNow;
+                if (rewarded) Finish();
+                else { closing = true; StartCoroutine(WaitForLateReward()); } // some networks confirm just after closing
+            }
             LoadAd();
         }
 

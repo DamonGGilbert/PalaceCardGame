@@ -501,7 +501,8 @@ namespace Palace
                 RewardedAds.Claim(ok =>
                 {
                     if (this == null) return;
-                    message.text = ok ? Loc.F("+{0} coins!", RewardedAds.Reward) : Loc.T("No bonus available right now.");
+                    message.text = ok ? Loc.F("+{0} coins!", RewardedAds.Reward)
+                        : RewardedAds.LastClosedEarly ? Loc.T("The ad was closed before the end, so no coins this time.") : Loc.T("No bonus available right now.");
                     Refresh();
                 });
             }, true, 26f);

@@ -39,6 +39,9 @@ namespace Palace
 
         private static string TodayKey => "palace.ads." + DateTime.UtcNow.ToString("yyyyMMdd");
         public static int RemainingToday => Mathf.Max(0, DailyLimit - PlayerPrefs.GetInt(TodayKey, 0));
+        /// <summary>The last bonus ad was closed before the end (or too soon), so no coins: the menus say so.</summary>
+        public static bool LastClosedEarly { get; set; }
+
         public static bool CanClaim => RemainingToday > 0 && (Shop.HasAdFree || Backend.IsReady);
 
         public static void Claim(Action<bool> finished)
