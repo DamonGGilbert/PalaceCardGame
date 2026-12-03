@@ -106,6 +106,18 @@ namespace Palace
                     Hot = new Color(1f, 0.3f, 0.25f, 1f), Cool = new Color(0.12f, 0f, 0.02f, 0f), Sprite = FxSprites.Eye,
                     SpeedX = new Vector2(-30f, 30f), SpeedY = new Vector2(20f, 80f), Life = new Vector2(0.8f, 1.4f), Size = new Vector2(20f, 38f), Gravity = 10f, Wobble = 20f
                 };
+                case FxStyle.Snow: return new Look // Winter Festival: a flurry of snowflakes swirling up
+                {
+                    Edge = new Color(0.9f, 0.97f, 1f, 0.95f), Ripple = new Color(0.75f, 0.9f, 1f, 0.9f),
+                    Hot = Color.white, Cool = new Color(0.7f, 0.85f, 1f, 0f), Sprite = FxSprites.Snowflake,
+                    SpeedX = new Vector2(-70f, 70f), SpeedY = new Vector2(30f, 120f), Life = new Vector2(0.9f, 1.6f), Size = new Vector2(16f, 34f), Gravity = 10f, Wobble = 70f, Spin = 120f
+                };
+                case FxStyle.Bats: return new Look // Halloween Haunt: a swarm of bats bursts out
+                {
+                    Edge = new Color(1f, 0.55f, 0.12f, 0.9f), Ripple = new Color(0.6f, 0.25f, 0.85f, 0.9f),
+                    Hot = new Color(0.25f, 0.12f, 0.35f, 1f), Cool = new Color(0.05f, 0.02f, 0.08f, 0f), Sprite = FxSprites.Bat,
+                    SpeedX = new Vector2(-140f, 140f), SpeedY = new Vector2(80f, 220f), Life = new Vector2(0.7f, 1.2f), Size = new Vector2(26f, 44f), Gravity = 20f, Wobble = 160f
+                };
                 case FxStyle.Shadow: return new Look
                 {
                     Edge = new Color(0.5f, 0.25f, 0.7f, 0.9f), Ripple = new Color(0.35f, 0.15f, 0.5f, 0.9f),
@@ -452,7 +464,7 @@ namespace Palace
             var rt = p.Image.rectTransform;
             rt.SetAsLastSibling();
             rt.anchoredPosition = at;
-            rt.localEulerAngles = new Vector3(0f, 0f, sprite == FxSprites.Dot || sprite == FxSprites.Eye ? 0f : Random.Range(0f, 360f)); // eyes stay upright
+            rt.localEulerAngles = new Vector3(0f, 0f, sprite == FxSprites.Dot || sprite == FxSprites.Eye || sprite == FxSprites.Bat ? 0f : Random.Range(0f, 360f)); // eyes and bats stay upright
             p.Velocity = velocity;
             p.MaxLife = p.Life = life;
             p.Size = size;

@@ -426,6 +426,81 @@ namespace Palace
                 "Kończ gry, aby zdobywać karty. Połóż kartę zakrytą, a odkryje się po {0} godzinach: im wyższa karta, tym lepsza nagroda.",
                 "Termina partidas para ganar cartas. Coloca una carta boca abajo y se girará tras {0} horas: cuanto más alta, mejor el premio.");
             Add("Mystery card pick earned! Place it from the main menu.", "Zdobyto tajemniczą kartę! Połóż ją w menu głównym.", "¡Has ganado una carta misteriosa! Colócala desde el menú principal.");
+            // Seasonal events (App/SeasonalEvents.cs)
+            Add("Winter Festival", "Zimowy Festiwal", "Festival de Invierno");
+            Add("New Year Sparkle", "Noworoczny Blask", "Brillo de Año Nuevo");
+            Add("Sweetheart Week", "Tydzień Zakochanych", "Semana del Amor");
+            Add("Lucky Clover", "Szczęśliwa Koniczyna", "Trébol de la Suerte");
+            Add("Spring Egg Hunt", "Wiosenne Szukanie Jajek", "Búsqueda de Huevos");
+            Add("Summer Splash", "Letni Plusk", "Chapuzón de Verano");
+            Add("Halloween Haunt", "Nawiedzone Halloween", "Halloween Embrujado");
+            Add("Snow, candy canes and a snowstorm burn", "Śnieg, laski cukrowe i spalenie śnieżycą", "Nieve, bastones de caramelo y una quema de ventisca");
+            Add("Gold, glitter and midnight fireworks", "Złoto, brokat i fajerwerki o północy", "Oro, purpurina y fuegos artificiales a medianoche");
+            Add("Hearts, roses and love letters", "Serca, róże i listy miłosne", "Corazones, rosas y cartas de amor");
+            Add("Shamrocks and a pot of gold", "Koniczynki i garniec złota", "Tréboles y una olla de oro");
+            Add("Painted eggs and spring blossom", "Malowane jajka i wiosenne kwiaty", "Huevos pintados y flores de primavera");
+            Add("Beach days, ice lollies and sunshine", "Plaża, lody na patyku i słońce", "Días de playa, polos y sol");
+            Add("Pumpkins, haunted eyes and a swarm of bats", "Dynie, nawiedzone oczy i rój nietoperzy", "Calabazas, ojos embrujados y un enjambre de murciélagos");
+            Add("Sparklers, embers and a roaring bonfire", "Zimne ognie, żar i wielkie ognisko", "Bengalas, brasas y una gran hoguera");
+            Add("Candy Cane", "Laska Cukrowa", "Bastón de Caramelo");
+            Add("Snowfall", "Opady Śniegu", "Nevada");
+            Add("Holly Wreath", "Wieniec Ostrokrzewu", "Corona de Acebo");
+            Add("Snowstorm", "Śnieżyca", "Ventisca");
+            Add("Gold Confetti", "Złote Konfetti", "Confeti Dorado");
+            Add("Midnight Fireworks", "Fajerwerki o Północy", "Fuegos de Medianoche");
+            Add("Countdown", "Odliczanie", "Cuenta Atrás");
+            Add("Love Letters", "Listy Miłosne", "Cartas de Amor");
+            Add("Heartbeat", "Bicie Serca", "Latido");
+            Add("Red Rose", "Czerwona Róża", "Rosa Roja");
+            Add("Shamrock", "Koniczynka", "Trébol");
+            Add("Pot of Gold", "Garniec Złota", "Olla de Oro");
+            Add("Four-Leaf", "Czterolistna", "Cuatro Hojas");
+            Add("Pastel Picnic", "Pastelowy Piknik", "Picnic Pastel");
+            Add("Egg Hunt", "Szukanie Jajek", "Caza de Huevos");
+            Add("Spring Bloom", "Wiosenny Rozkwit", "Flor de Primavera");
+            Add("Beach Day", "Dzień na Plaży", "Día de Playa");
+            Add("Ice Lolly", "Lody na Patyku", "Polo Helado");
+            Add("Sunshine", "Słoneczko", "Rayo de Sol");
+            Add("Cobweb Night", "Noc Pajęczyn", "Noche de Telarañas");
+            Add("Pumpkin Patch", "Grządka Dyń", "Huerto de Calabazas");
+            Add("Haunted Eyes", "Nawiedzone Oczy", "Ojos Embrujados");
+            Add("Bat Swarm", "Rój Nietoperzy", "Enjambre de Murciélagos");
+            Add("Sparkler", "Zimne Ognie", "Bengala");
+            Add("Bonfire", "Ognisko", "Hoguera");
+            Add("Ember Ring", "Pierścień Żaru", "Anillo de Brasas");
+            Add("SNOWSTORM!", "ŚNIEŻYCA!", "¡VENTISCA!");
+            Add("BATS!", "NIETOPERZE!", "¡MURCIÉLAGOS!");
+            Add("{0} reward", "Nagroda: {0}", "Premio: {0}");
+            Add("{0}: {1} more games for the next reward", "{0}: jeszcze {1} gier do następnej nagrody", "{0}: {1} partidas más para el próximo premio");
+            Add("{0}: 1 more game for the next reward!", "{0}: jeszcze 1 gra do następnej nagrody!", "{0}: ¡1 partida más para el próximo premio!");
+            Add("Ends in {0}d {1}h", "Koniec za {0} d {1} godz.", "Termina en {0} d {1} h");
+            Add("{0} games finished", "Ukończone gry: {0}", "{0} partidas terminadas");
+            Add("{0} games", "{0} gier", "{0} partidas");
+            Add("Welcome gift", "Prezent na start", "Regalo de bienvenida");
+            Add("{0} days left", "Zostało dni: {0}", "Quedan {0} días");
+            Add("Last day!", "Ostatni dzień!", "¡Último día!");
+            Add("Every game you finish counts, in any mode. Event rewards can't be bought, they're yours for good once earned, and the event comes back every year.",
+                "Liczy się każda ukończona gra, w każdym trybie. Nagród z wydarzeń nie można kupić, zostają z tobą na zawsze, a wydarzenie wraca co roku.",
+                "Cuenta cada partida que termines, en cualquier modo. Los premios del evento no se pueden comprar, son tuyos para siempre y el evento vuelve cada año.");
+            // Sharing the join code, and the rating question
+            Add("Share code", "Udostępnij kod", "Compartir código");
+            Add("Share the join code", "Udostępnij kod dołączenia", "Compartir el código");
+            Add("Play Shedhead with me! Open the game, tap Multiplayer, then Join with a code and type {0}",
+                "Zagraj ze mną w Shedhead! Otwórz grę, wybierz Gra wieloosobowa, potem Dołącz kodem i wpisz {0}",
+                "¡Juega a Shedhead conmigo! Abre el juego, toca Multijugador, luego Unirse con código y escribe {0}");
+            Add("Get the game:", "Pobierz grę:", "Consigue el juego:");
+            Add("Copied! Paste it in a message to your friends.", "Skopiowano! Wklej to w wiadomości do znajomych.", "¡Copiado! Pégalo en un mensaje a tus amigos.");
+            Add("Enjoying Shedhead?", "Podoba ci się Shedhead?", "¿Te gusta Shedhead?");
+            Add("We'd love to know how you're finding it.", "Chętnie dowiemy się, jak ci się gra.", "Nos encantaría saber qué te parece.");
+            Add("Yes, I love it!", "Tak, uwielbiam!", "¡Sí, me encanta!");
+            Add("Not really", "Nie bardzo", "No mucho");
+            Add("Brilliant!", "Świetnie!", "¡Genial!");
+            Add("Would you give us a quick rating? It really helps a small game get found.", "Wystawisz nam szybką ocenę? To bardzo pomaga małej grze dotrzeć do graczy.", "¿Nos dejas una valoración rápida? Ayuda mucho a que un juego pequeño se conozca.");
+            Add("Rate now", "Oceń teraz", "Valorar ahora");
+            Add("Maybe later", "Może później", "Quizá luego");
+            Add("Sorry to hear that", "Przykro nam", "Lo sentimos");
+            Add("Tell us what to make better and we'll read every message.", "Napisz, co poprawić, a przeczytamy każdą wiadomość.", "Dinos qué mejorar y leeremos cada mensaje.");
+            Add("Send feedback", "Wyślij opinię", "Enviar comentarios");
             Add("Finish a game to earn a pick (when you have an empty slot). Choose one of {0} face-down cards: it turns over after {1} hours. Every card is dealt at random from a normal 52-card deck, so each value has the same 1 in 13 chance.",
                 "Ukończ grę, aby zdobyć kartę (gdy masz wolne miejsce). Wybierz jedną z {0} zakrytych kart: odkryje się po {1} godzinach. Każda karta jest losowana ze zwykłej talii 52 kart, więc każda wartość ma taką samą szansę 1 na 13.",
                 "Termina una partida para ganar una carta (si tienes un hueco libre). Elige una de {0} cartas boca abajo: se girará tras {1} horas. Cada carta sale al azar de una baraja normal de 52, así que cada valor tiene la misma probabilidad de 1 entre 13.");

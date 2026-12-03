@@ -260,6 +260,13 @@ namespace Palace
             {
                 UIKit.Label(t, "Supporter Pack (Shop)", 22f, new Vector2(320f, 56f), new Vector2(0f, -112f), TextAlignmentOptions.Center, UIKit.Muted, true);
             }
+            else if (SeasonalEvents.EventOf(item.id) is SeasonalEvents.SeasonEvent fromEvent)
+            {
+                // Event rewards can't be bought: earned by playing during that event (it comes back every year).
+                var lockLabel = UIKit.Label(t, Loc.F("{0} reward", Loc.T(fromEvent.Name)), 21f, new Vector2(330f, 56f), new Vector2(0f, -112f),
+                    TextAlignmentOptions.Center, fromEvent.Accent, true);
+                lockLabel.textWrappingMode = TextWrappingModes.Normal;
+            }
             else
             {
                 int price = Cosmetics.PriceOf(item);

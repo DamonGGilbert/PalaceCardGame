@@ -139,6 +139,8 @@ namespace Palace
             int langArg = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-lang"); // testing only
             if (langArg >= 0 && langArg + 1 < Environment.GetCommandLineArgs().Length && int.TryParse(Environment.GetCommandLineArgs()[langArg + 1], out int lang)) Loc.TestLanguage = lang;
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-showcase") >= 0) Cosmetics.ShowcaseForTesting();
+            int eventArg = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-event"); // testing only: pretend an event is on
+            if (eventArg >= 0 && eventArg + 1 < Environment.GetCommandLineArgs().Length) SeasonalEvents.TestEventId = Environment.GetCommandLineArgs()[eventArg + 1];
             Cosmetics.ApplyThemes(tableTheme, cardTheme); // equipped table / deck / card back
             Cosmetics.Changed += OnCosmeticsChanged;
             GameSettings.ApplyFrameRate();
@@ -174,6 +176,7 @@ namespace Palace
                 if (AdConsent.NeedsAsking) StartCoroutine(AskAdConsentWhenReady());
                 Progress.CheckIn();
                 if (DailyRewards.CanClaim || MonthlyRewards.CanClaim) StartCoroutine(DailyRewardWhenReady());
+                else if (GameLaunch.SplashShown && RatePrompt.ShouldAsk) StartCoroutine(AskRatingWhenReady()); // back from a game
             }
             DailyRewards.Changed += RefreshDaily;
             MonthlyRewards.Changed += RefreshDaily;
@@ -248,6 +251,30 @@ namespace Palace
             while (AdConsent.NeedsAsking) yield return null;  // and after the ads question, on first launch
             yield return new WaitForSecondsRealtime(0.3f);
             OpenDailyRewards();
+        }
+
+        private IEnumerator AskRatingWhenReady()
+        {
+            while (!mainPanel.activeSelf) yield return null;
+            yield return new WaitForSecondsRealtime(0.6f);
+            if (popup == null && mainPanel.activeSelf) AskRating();
+        }
+
+        /// <summary>"Enjoying Shedhead?": yes leads to a rating, no to sending feedback instead (see RatePrompt).</summary>
+        private void AskRating()
+        {
+            RatePrompt.Asked();
+            ShowRatingQuestion();
+        }
+
+        private void ShowRatingQuestion()
+        {
+            Popup(Loc.T("Enjoying Shedhead?"), Loc.T("We'd love to know how you're finding it."), "Yes, I love it!", () =>
+                Popup(Loc.T("Brilliant!"), Loc.T("Would you give us a quick rating? It really helps a small game get found."),
+                    "Rate now", RatePrompt.OpenStore, "Maybe later", null),
+                "Not really", () =>
+                Popup(Loc.T("Sorry to hear that"), Loc.T("Tell us what to make better and we'll read every message."),
+                    "Send feedback", () => { RatePrompt.Done(); RatePrompt.SendFeedback(); }, "No thanks", null));
         }
 
         /// <summary>First launch: personalised ads, yes or no (changeable in Settings). Ads show either way.</summary>
@@ -475,6 +502,30 @@ namespace Palace
             ddot.gameObject.AddComponent<Pulse>();
             dailyRewardsDot = ddot.gameObject;
             RefreshDaily();
+
+            // The seasonal event (only while one is on): its name in the event's colour and the days left.
+            if (SeasonalEvents.Active is SeasonalEvents.SeasonEvent ev)
+            {
+                var evButton = UIKit.Button(p, ev.Name, new Vector2(300f, 76f), Vector2.zero, () => SeasonalEventPanel.Open(root), false, 24f);
+                var ert = (RectTransform)evButton.transform;
+                ert.anchorMin = ert.anchorMax = new Vector2(0f, 1f);
+                ert.anchoredPosition = new Vector2(180f, -240f);
+                var elabel = evButton.GetComponentInChildren<TextMeshProUGUI>();
+                if (elabel != null) { elabel.color = ev.Accent; elabel.rectTransform.anchoredPosition = new Vector2(0f, 10f); }
+                int daysLeft = Math.Max(1, (int)Math.Ceiling(SeasonalEvents.TimeLeft(ev).TotalDays));
+                UIKit.Label(evButton.transform, daysLeft == 1 ? Loc.T("Last day!") : Loc.F("{0} days left", daysLeft), 18f, new Vector2(280f, 26f), new Vector2(0f, -20f),
+                    TextAlignmentOptions.Center, UIKit.Text, false);
+                var eglow = UIBuild.Image("Glow", evButton.transform, FxSprites.Dot, new Color(ev.Accent.r, ev.Accent.g, ev.Accent.b, 0.5f), new Vector2(380f, 130f), Vector2.zero);
+                eglow.raycastTarget = false;
+                eglow.transform.SetAsFirstSibling();
+                eglow.gameObject.AddComponent<Pulse>().Amount = 0.06f;
+                if (SeasonalEvents.NextReward(ev) != null && SeasonalEvents.GamesPlayed(ev) == 0)
+                {
+                    var edot = UIBuild.Image("New", evButton.transform, UIKit.CircleSprite, new Color(0.80f, 0.16f, 0.12f, 1f), new Vector2(30f, 30f), new Vector2(138f, 28f));
+                    edot.raycastTarget = false;
+                    edot.gameObject.AddComponent<Pulse>();
+                }
+            }
 
             coinsLabel = UIKit.Label(p, "", 32f, new Vector2(400f, 50f), new Vector2(0f, 0f), TextAlignmentOptions.Right, UIKit.Gold, true);
             var crt = coinsLabel.rectTransform;
@@ -960,7 +1011,7 @@ namespace Palace
 
             int passed = 0, failed = 0;
             void Check(bool ok, string what) { if (ok) passed++; else failed++; Debug.Log("[WalletTest] " + (ok ? "OK    " : "FAILED ") + what); }
-            var buyable = items.Find(it => it.price > 0 && !it.storeOnly && !Cosmetics.Owns(it));
+            var buyable = items.Find(it => it.price > 0 && !it.storeOnly && !SeasonalEvents.IsEventItem(it.id) && !Cosmetics.Owns(it));
             var grantable = items.FindLast(it => it.price > 0 && !Cosmetics.Owns(it) && it != buyable);
 
             // 1. Honest play: earning, buying, a reward unlock and a purchase all keep the fingerprint valid.
@@ -1287,6 +1338,26 @@ namespace Palace
             yield return new WaitForSecondsRealtime(0.3f);
             Destroy(mystery.gameObject);
             MysteryCards.ClearForTesting();
+            yield return new WaitForSecondsRealtime(0.3f);
+
+            // The seasonal event screen (with -palace-event ID, or whatever event is really on): part way along the track.
+            if (SeasonalEvents.Active != null)
+            {
+                SeasonalEvents.SetGamesForTesting(9);
+                var ev = SeasonalEventPanel.Open(root);
+                yield return new WaitForSecondsRealtime(0.8f);
+                ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_event.png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+                Destroy(ev.gameObject);
+                SeasonalEvents.SetGamesForTesting(0);
+            }
+            {
+                ShowRatingQuestion(); // the "Enjoying Shedhead?" question (not counted as asked)
+                yield return new WaitForSecondsRealtime(0.6f);
+                ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_rate.png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+                ClosePopup();
+            }
             yield return new WaitForSecondsRealtime(0.3f);
 
             // The new screens: the other Settings tabs, and the scrolling flag items.

@@ -340,7 +340,7 @@ namespace Palace
             var choices = new List<KeyValuePair<CosmeticItem, CosmeticCategory>>();
             foreach (var cat in from)
                 foreach (var item in lib.Items(cat))
-                    if (item != null && item.price > 0 && !item.storeOnly && !Cosmetics.Owns(item)) choices.Add(new KeyValuePair<CosmeticItem, CosmeticCategory>(item, cat));
+                    if (item != null && item.price > 0 && !item.storeOnly && !SeasonalEvents.IsEventItem(item.id) && !Cosmetics.Owns(item)) choices.Add(new KeyValuePair<CosmeticItem, CosmeticCategory>(item, cat));
             if (choices.Count == 0) return null;
             var pick = choices[Rng.Next(choices.Count)];
             category = pick.Value;

@@ -22,6 +22,37 @@ namespace Palace
         public static Sprite NoEntry => noEntry != null ? noEntry : noEntry = Make("fx_no_entry", 128, (x, y) =>
             Mathf.Min(Mathf.Abs(Length(x - 64, y - 64) - 50f) - 9f, Segment(x, y, 30, 98, 98, 30) - 9f));
 
+        private static Sprite snowflake, bat;
+
+        /// <summary>A six-armed snowflake (the Snowstorm burn).</summary>
+        public static Sprite Snowflake => snowflake != null ? snowflake : snowflake = Make("fx_snowflake", 64, (x, y) =>
+        {
+            float best = 99f;
+            for (int k = 0; k < 6; k++)
+            {
+                float a = k * Mathf.PI / 3f, ca = Mathf.Cos(a), sa = Mathf.Sin(a);
+                best = Mathf.Min(best, Segment(x, y, 32f, 32f, 32f + ca * 27f, 32f + sa * 27f));
+                float mx = 32f + ca * 16f, my = 32f + sa * 16f;
+                best = Mathf.Min(best, Segment(x, y, mx, my, mx + Mathf.Cos(a + 0.8f) * 8f, my + Mathf.Sin(a + 0.8f) * 8f));
+                best = Mathf.Min(best, Segment(x, y, mx, my, mx + Mathf.Cos(a - 0.8f) * 8f, my + Mathf.Sin(a - 0.8f) * 8f));
+            }
+            return best - 2.6f;
+        });
+
+        /// <summary>A bat with spread wings (the Bat Swarm burn).</summary>
+        public static Sprite Bat => bat != null ? bat : bat = MakeAlpha("fx_bat", 64, (x, y) =>
+        {
+            float px = (x - 32f) / 30f, py = (y - 32f) / 30f, ax = Mathf.Abs(px);
+            float body = Length(px / 0.16f, py / 0.3f);
+            float head = Length(px / 0.12f, (py - 0.28f) / 0.12f);
+            // wings: a curve that dips at the tips, with scalloped lower edges
+            float top = 0.18f + 0.25f * ax - 0.35f * ax * ax;
+            float bottom = -0.05f + 0.25f * ax - 0.1f * Mathf.Abs(Mathf.Sin(ax * 9f));
+            bool wing = ax < 0.98f && py < top && py > bottom;
+            bool ears = Mathf.Abs(px) > 0.04f && Mathf.Abs(px) < 0.11f && py > 0.32f && py < 0.46f - Mathf.Abs(px);
+            return (body < 1f || head < 1f || wing || ears) ? 1f : 0f;
+        });
+
         private static Sprite shard, eye;
 
         /// <summary>A long thin crystal splinter, bright along its middle (the Violet Rift burn).</summary>

@@ -404,7 +404,7 @@ namespace Palace
             var rng = new System.Random(seed);
             T Pick<T>(List<T> items) where T : CosmeticItem
             {
-                var choices = items.Where(i => !i.storeOnly).ToList();
+                var choices = items.Where(i => !i.storeOnly && !SeasonalEvents.IsEventItem(i.id)).ToList();
                 if (choices.Count == 0) return null;
                 return rng.NextDouble() < 0.5 ? choices[0] : choices[rng.Next(choices.Count)];
             }
@@ -426,8 +426,8 @@ namespace Palace
             var frames = AvatarFrames.Items;
             double roll = rng.NextDouble();
             if (roll < 0.45) return (FrameSkin)frames[0];
-            var plain = frames.Where(f => f.price > 0 && !f.premium).ToList();
-            var fancy = frames.Where(f => f.premium).ToList();
+            var plain = frames.Where(f => f.price > 0 && !f.premium && !SeasonalEvents.IsEventItem(f.id)).ToList();
+            var fancy = frames.Where(f => f.premium && !SeasonalEvents.IsEventItem(f.id)).ToList();
             return (FrameSkin)(roll > 0.9 && fancy.Count > 0 ? fancy[rng.Next(fancy.Count)] : plain[rng.Next(plain.Count)]);
         }
 
@@ -2039,6 +2039,8 @@ namespace Palace
                     else if (burnStyle == FxStyle.Water) table.Announce("SPLASH!", new Color(0.6f, 0.9f, 1f), centre, 84f);
                     else if (burnStyle == FxStyle.Rift) table.Announce("SHATTER!", new Color(0.78f, 0.55f, 1f), centre, 84f);
                     else if (burnStyle == FxStyle.Eyes) table.Announce("SEEN!", new Color(1f, 0.3f, 0.3f), centre, 84f);
+                    else if (burnStyle == FxStyle.Snow) table.Announce("SNOWSTORM!", new Color(0.85f, 0.95f, 1f), centre, 84f);
+                    else if (burnStyle == FxStyle.Bats) table.Announce("BATS!", new Color(1f, 0.6f, 0.2f), centre, 84f);
                     else table.Announce("BURN!", new Color(1f, 0.55f, 0.15f), centre, 84f);
                     yield return fx.Burn(burning, table.DiscardPoint, table.PileCardScale, burnStyle);
                     break;
@@ -2586,6 +2588,7 @@ namespace Palace
                     Friends.RecordMyGame(position, n);
                     report.Lines.Add(Loc.F("+{0} weekly points ({1} this week)", weekly, Friends.MyWeekPoints));
                     if (MysteryCards.GameFinished()) report.Lines.Add(Loc.T("Mystery card pick earned! Place it from the main menu."));
+                    report.Lines.AddRange(SeasonalEvents.GameFinished()); // the seasonal event on now (rewards at 1, 3, 8, 15, 25 games)
                     if (IsNetworked)
                         Friends.GameFinished(Enumerable.Range(0, Mathf.Min(n, net.Seats.Count))
                             .Where(i => !net.Seats[i].IsBot)

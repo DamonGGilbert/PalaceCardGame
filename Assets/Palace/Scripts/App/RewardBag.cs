@@ -49,7 +49,7 @@ namespace Palace
             if (lib != null)
                 foreach (var cat in ItemCategories)
                     foreach (var item in lib.Items(cat))
-                        if (item != null && item.price > 0 && item.price <= maxPrice && !item.premium && !item.storeOnly && !Cosmetics.Owns(item))
+                        if (item != null && item.price > 0 && item.price <= maxPrice && !item.premium && !item.storeOnly && !SeasonalEvents.IsEventItem(item.id) && !Cosmetics.Owns(item))
                             choices.Add((item, cat));
             if (choices.Count == 0)
             {

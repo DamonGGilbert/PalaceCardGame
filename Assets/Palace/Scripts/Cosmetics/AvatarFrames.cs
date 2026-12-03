@@ -42,6 +42,9 @@ namespace Palace
                 premium = anim != FrameAnimation.None
             };
 
+        /// <summary>A seasonal event reward: no PREMIUM badge (it's earned, not bought).</summary>
+        private static FrameSkin Ev(FrameSkin f) { f.premium = false; return f; }
+
         private static Color C(int hex) => new Color(((hex >> 16) & 255) / 255f, ((hex >> 8) & 255) / 255f, (hex & 255) / 255f);
 
         private static List<CosmeticItem> Build()
@@ -80,7 +83,16 @@ namespace Palace
                 F("frame_frost_shimmer", "Frost Shimmer", 600, FramePattern.Dashed, C(0xE6FBFF), C(0x6FC8FF), FrameAnimation.Shimmer, true),
                 // The violet set and the all-seeing set
                 F("frame_violet_rift", "Violet Dominion", 650, FramePattern.Rift, C(0x1A0830), C(0xB27BFF), FrameAnimation.Pulse, true),
-                F("frame_thousand_eyes", "Thousand Eyes", 700, FramePattern.Eyes, C(0x0C0608), C(0xE01E2E), FrameAnimation.Flicker, true)
+                F("frame_thousand_eyes", "Thousand Eyes", 700, FramePattern.Eyes, C(0x0C0608), C(0xE01E2E), FrameAnimation.Flicker, true),
+                // Seasonal event rewards (earned during the event, never sold)
+                Ev(F("frame_event_winter", "Holly Wreath", 1, FramePattern.Laurel, C(0xD7263D), C(0x1E8A3A), FrameAnimation.Sparkle, true)),
+                Ev(F("frame_event_newyear", "Countdown", 1, FramePattern.Double, C(0xFFE07A), C(0xC8911E), FrameAnimation.Sparkle, true)),
+                Ev(F("frame_event_valentine", "Red Rose", 1, FramePattern.Gradient, C(0xFF4D7A), C(0xB0103A), FrameAnimation.Pulse, true)),
+                Ev(F("frame_event_clover", "Four-Leaf", 1, FramePattern.Laurel, C(0xE8C35A), C(0x2FA84F), FrameAnimation.Shimmer, true)),
+                Ev(F("frame_event_easter", "Spring Bloom", 1, FramePattern.Dotted, C(0xF4A8C4), C(0x9ED8C4), FrameAnimation.Pulse, true)),
+                Ev(F("frame_event_summer", "Sunshine", 1, FramePattern.Gradient, C(0xFFD23A), C(0xFF8A2A), FrameAnimation.Spin, true)),
+                Ev(F("frame_event_halloween", "Haunted Eyes", 1, FramePattern.Eyes, C(0x1A0F06), C(0xFF8A1A), FrameAnimation.Flicker, true)),
+                Ev(F("frame_event_bonfire", "Ember Ring", 1, FramePattern.Gradient, C(0xFFB347), C(0xD7300F), FrameAnimation.Flicker, true))
             };
             return list;
         }

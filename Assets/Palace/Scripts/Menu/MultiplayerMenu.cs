@@ -23,7 +23,7 @@ namespace Palace
         private RectTransform foundList, seatList;
         private TMP_InputField addressInput, codeInput, wifiCodeInput;
         private Button readyButton, startButton, addBotButton, removeBotButton;
-        private GameObject modeButton;
+        private GameObject modeButton, shareButton;
         private TextMeshProUGUI modeText;
         private bool localReady;
         private bool lookingForGames;
@@ -120,7 +120,9 @@ namespace Palace
         private void BuildRoom()
         {
             Transform p = Panel("Game room", new Vector2(1200f, 960f), out room);
-            roomInfo = UIKit.Label(p, "", 40f, new Vector2(1100f, 60f), new Vector2(0f, 330f), TextAlignmentOptions.Center, UIKit.Text, true);
+            roomInfo = UIKit.Label(p, "", 40f, new Vector2(1100f, 60f), new Vector2(-90f, 330f), TextAlignmentOptions.Center, UIKit.Text, true);
+            // Send the code to friends with the phone's share sheet (WhatsApp, Messages...); on PC it's copied instead.
+            shareButton = UIKit.Button(p, "Share code", new Vector2(220f, 64f), new Vector2(430f, 330f), ShareCode, true, 24f).gameObject;
             seatList = UIBuild.Rect("Seats", p, new Vector2(1000f, 520f), new Vector2(0f, 20f));
             roomStatus = UIKit.Label(p, "", 24f, new Vector2(1100f, 40f), new Vector2(0f, -275f), TextAlignmentOptions.Center, UIKit.Muted);
 
@@ -267,6 +269,22 @@ namespace Palace
                 joinWifiStatus.text = Loc.T("Looking for games... (the host must be on the same Wi-Fi)");
         }
 
+        /// <summary>Shares the join code (and where to get the game) with the phone's share sheet.</summary>
+        private void ShareCode()
+        {
+            string code = Net.JoinCode;
+            if (string.IsNullOrEmpty(code)) return;
+            string text = Loc.F("Play Shedhead with me! Open the game, tap Multiplayer, then Join with a code and type {0}", code)
+                          + "\n" + Loc.T("Get the game:") + " " + NativeShare.StoreLink;
+            bool sheet = NativeShare.Share(text, Loc.T("Share the join code"));
+            if (!sheet)
+            {
+                roomStatus.text = Loc.T("Copied! Paste it in a message to your friends.");
+                CancelInvoke(nameof(RefreshRoom));
+                Invoke(nameof(RefreshRoom), 3f); // then back to the usual status line
+            }
+        }
+
         private void RefreshRoom()
         {
             if (this == null || room == null || !room.activeSelf) return;
@@ -291,6 +309,7 @@ namespace Palace
                     new Vector2(370f, y), TextAlignmentOptions.Right, s.Ready ? new Color(0.6f, 1f, 0.65f) : new Color(1f, 0.7f, 0.5f));
             }
 
+            shareButton.SetActive(net.CurrentMode == NetSession.Mode.Online && !string.IsNullOrEmpty(net.JoinCode));
             bool host = net.IsHost;
             addBotButton.gameObject.SetActive(host);
             modeButton.SetActive(host);

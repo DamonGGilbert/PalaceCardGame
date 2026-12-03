@@ -62,7 +62,7 @@ namespace Palace
         public static bool Owns(CosmeticItem item) =>
             item != null && ((item.price <= 0 && !item.storeOnly) || OwnsId(item.id));
 
-        private static bool OwnsId(string id)
+        public static bool OwnsId(string id)
         {
             WalletGuard.EnsureChecked(); // edited saves are put back before anything is read
             return PlayerPrefs.GetInt("palace.own." + id, 0) == 1;
@@ -73,6 +73,7 @@ namespace Palace
         {
             if (Owns(item)) return true;
             if (item.storeOnly) return false;
+            if (SeasonalEvents.IsEventItem(item.id)) return false; // event rewards are earned, never bought
             if (Coins < PriceOf(item)) return false;
             PlayerPrefs.SetInt("palace.own." + item.id, 1);
             Coins -= PriceOf(item); // also saves and notifies

@@ -26,6 +26,13 @@ namespace Palace.EditorTools
             // Apple's "Allow tracking?" prompt (only shown to players who chose personalised ads; see IosTracking).
             plist.root.SetString("NSUserTrackingUsageDescription", TrackingReason);
             plist.WriteToFile(plistPath);
+
+            // StoreKit for Apple's own "rate this app" box (Plugins/iOS/ShedheadNative.mm, used by RatePrompt).
+            string projectPath = PBXProject.GetPBXProjectPath(pathToBuiltProject);
+            var project = new PBXProject();
+            project.ReadFromFile(projectPath);
+            project.AddFrameworkToProject(project.GetUnityFrameworkTargetGuid(), "StoreKit.framework", false);
+            project.WriteToFile(projectPath);
         }
     }
 }

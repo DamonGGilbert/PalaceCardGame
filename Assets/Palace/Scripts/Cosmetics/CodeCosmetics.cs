@@ -10,7 +10,8 @@ namespace Palace
         Tartan, Honeycomb, Camo, Starfield, Glitter, Leopard, Tiger, Clouds, Sprinkles, Bolts, Flames, Rainbow,
         Bubbles, Butterflies,
         Rift,   // glowing cracks in a dark surface (the violet set)
-        Eyes    // watching eyes that blink (the all-seeing set)
+        Eyes,   // watching eyes that blink (the all-seeing set)
+        Snowflakes, Clover, Eggs, Pumpkins   // seasonal events
     }
 
     /// <summary>How an animated design moves (the animated ones are the expensive ones).</summary>
@@ -93,6 +94,8 @@ namespace Palace
         {
             CodeBack B(string id, string name, int price, ArtStyle s) =>
                 new CodeBack { id = id, displayName = name, price = price, style = s, premium = s.motion != ArtMotion.None };
+            // A seasonal event reward: never sold (price is only a placeholder; Customise shows the event instead), no PREMIUM badge.
+            CodeBack E(string id, string name, ArtStyle s) => new CodeBack { id = id, displayName = name, price = 1, style = s, premium = false };
             return new List<BackSkin>
             {
                 // Classic and cool (150-300 coins)
@@ -132,7 +135,16 @@ namespace Palace
                 // The violet set and the all-seeing set (animated, 6,500-7,000 coins)
                 B("cb_anim_violet_rift", "Violet Dominion", 650, S(Motif.Rift, 0x14061F, 0x7A2FE0, 0xF0DCFF, 58, ArtMotion.Pulse)),
                 B("cb_anim_chrysalis", "Chrysalis", 650, S(Motif.Butterflies, 0x0E0619, 0x6B2BC8, 0xD8B8FF, 44, ArtMotion.Shimmer)),
-                B("cb_anim_all_seeing", "The All-Seeing", 700, S(Motif.Eyes, 0x070406, 0x3A0A12, 0xE01E2E, 52, ArtMotion.Twinkle))
+                B("cb_anim_all_seeing", "The All-Seeing", 700, S(Motif.Eyes, 0x070406, 0x3A0A12, 0xE01E2E, 52, ArtMotion.Twinkle)),
+                // Seasonal event rewards (earned during the event, never sold: see SeasonalEvents)
+                E("cb_event_winter", "Snowfall", S(Motif.Snowflakes, 0x163463, 0x2E5C9A, 0xFFFFFF, 44, ArtMotion.Twinkle)),
+                E("cb_event_newyear", "Midnight Fireworks", S(Motif.Starfield, 0x05060F, 0x1C1440, 0xFFD86B, 22, ArtMotion.Twinkle)),
+                E("cb_event_valentine", "Heartbeat", S(Motif.Hearts, 0x3A0A1A, 0xE8467A, 0xFFB3C8, 36, ArtMotion.Drift)),
+                E("cb_event_clover", "Pot of Gold", S(Motif.Clover, 0x0F3D1E, 0x2FA84F, 0xFFD24A, 40, ArtMotion.Shimmer)),
+                E("cb_event_easter", "Egg Hunt", S(Motif.Eggs, 0xD8F5EA, 0xF4A8C4, 0x7FC8F0, 44, ArtMotion.Pulse)),
+                E("cb_event_summer", "Ice Lolly", S(Motif.Bubbles, 0x0E7FA8, 0x40C4E0, 0xE8FFFF, 34, ArtMotion.Drift)),
+                E("cb_event_halloween", "Pumpkin Patch", S(Motif.Pumpkins, 0x120818, 0xFF8A1A, 0x2E8B3A, 46, ArtMotion.Flicker)),
+                E("cb_event_bonfire", "Bonfire", S(Motif.Flames, 0x1A0703, 0xFF3D14, 0xFFC93A, 46, ArtMotion.Flicker))
             };
         }
 
@@ -140,6 +152,8 @@ namespace Palace
         {
             CodeBanner N(string id, string name, int price, ArtStyle s) =>
                 new CodeBanner { id = id, displayName = name, price = price, style = s, text = Color.white, textOutline = 0.28f, premium = s.motion != ArtMotion.None };
+            CodeBanner EN(string id, string name, ArtStyle s) =>
+                new CodeBanner { id = id, displayName = name, price = 1, style = s, text = Color.white, textOutline = 0.28f, premium = false };
             return new List<BannerSkin>
             {
                 // Classic and cool (150-300 coins)
@@ -181,7 +195,16 @@ namespace Palace
                 N("cbn_anim_galaxy", "Twinkling Galaxy", 550, S(Motif.Starfield, 0x0A0E2A, 0x3A1D6A, 0xFFF4C8, 20, ArtMotion.Twinkle)),
                 N("cbn_anim_flames", "Blazing", 600, S(Motif.Flames, 0x1E0A06, 0xFF5A14, 0xFFD24A, 48, ArtMotion.Flicker)),
                 N("cbn_anim_violet_rift", "Violet Dominion", 650, S(Motif.Rift, 0x14061F, 0x7A2FE0, 0xF0DCFF, 52, ArtMotion.Pulse)),
-                N("cbn_anim_all_seeing", "The All-Seeing", 700, S(Motif.Eyes, 0x070406, 0x3A0A12, 0xE01E2E, 40, ArtMotion.Twinkle))
+                N("cbn_anim_all_seeing", "The All-Seeing", 700, S(Motif.Eyes, 0x070406, 0x3A0A12, 0xE01E2E, 40, ArtMotion.Twinkle)),
+                // Seasonal event rewards
+                EN("cbn_event_winter", "Candy Cane", S(Motif.Stripes, 0xD7263D, 0xFFFFFF, 0xFFFFFF, 16)),
+                EN("cbn_event_newyear", "Gold Confetti", S(Motif.Glitter, 0x2A1E08, 0x5A4310, 0xFFE07A, 16, ArtMotion.Twinkle)),
+                EN("cbn_event_valentine", "Love Letters", S(Motif.Hearts, 0xF7C6D9, 0xD81B60, 0xFFFFFF, 30)),
+                EN("cbn_event_clover", "Shamrock", S(Motif.Clover, 0x1E6B34, 0x46C86A, 0xF2D46A, 30)),
+                EN("cbn_event_easter", "Pastel Picnic", S(Motif.Eggs, 0xFFF1E6, 0xB8E0D2, 0xF4A8C4, 32)),
+                EN("cbn_event_summer", "Beach Day", S(Motif.Waves, 0x1FA2C8, 0x7FDBEA, 0xFFF1C1, 26)),
+                EN("cbn_event_halloween", "Cobweb Night", S(Motif.Pumpkins, 0x1E0F2E, 0xFF7A1A, 0x2BCB4A, 34)),
+                EN("cbn_event_bonfire", "Sparkler", S(Motif.Glitter, 0x1A0E06, 0x40200A, 0xFFB347, 16, ArtMotion.Twinkle))
             };
         }
 
@@ -553,6 +576,88 @@ namespace Palace
                     Color line = Color.Lerp(c * 0.75f, new Color(0.05f, 0.02f, 0.03f), open);  // dark outline; a shut eye shows as a red lid
                     return Color.Lerp(col, line, Cover((Mathf.Abs(lid) - 0.012f - 0.01f * (1f - open)) * cell));
                 }
+                case Motif.Snowflakes:
+                {
+                    // Six-armed snowflakes of different sizes on a winter sky, with a little sparkle.
+                    Color col = Color.Lerp(a, b, v);
+                    int ix = Mathf.FloorToInt(q.x + ((Mathf.FloorToInt(q.y) & 1) == 1 ? 0.5f : 0f)), iy = Mathf.FloorToInt(q.y);
+                    Vector2 l = EmojiArt.Rotate(Local(q, true), Hash(ix, iy) * 60f);
+                    float size = 0.22f + Hash(iy + 3, ix) * 0.14f;
+                    float d = 9f;
+                    for (int k = 0; k < 6; k++)
+                    {
+                        float ang = k * Mathf.PI / 3f;
+                        Vector2 dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+                        d = Mathf.Min(d, EmojiArt.Segment(l, Vector2.zero, dir * size));
+                        // two little branches on each arm
+                        Vector2 mid = dir * size * 0.6f;
+                        Vector2 side = new Vector2(Mathf.Cos(ang + 0.7f), Mathf.Sin(ang + 0.7f)) * size * 0.28f;
+                        Vector2 side2 = new Vector2(Mathf.Cos(ang - 0.7f), Mathf.Sin(ang - 0.7f)) * size * 0.28f;
+                        d = Mathf.Min(d, Mathf.Min(EmojiArt.Segment(l, mid, mid + side), EmojiArt.Segment(l, mid, mid + side2)));
+                    }
+                    col = Color.Lerp(col, Color.Lerp(col, c, 0.35f), Mathf.Clamp01(1f - (d - 0.03f) * 12f)); // a soft glow
+                    col = Color.Lerp(col, c, Cover((d - 0.022f) * cell));
+                    return col + Sparkles(q, c, 0.25f, 0.07f, tw) * 0.6f;
+                }
+                case Motif.Clover:
+                {
+                    // Four-leaf clovers with little stems, and a few gold glints.
+                    Color col = Color.Lerp(a * 0.9f, a, v);
+                    Vector2 l = EmojiArt.Rotate(Local(q, true), (Mathf.FloorToInt(q.y) & 1) == 0 ? 20f : -20f);
+                    float leaf = 9f;
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float ang = k * Mathf.PI * 0.5f + Mathf.PI * 0.25f;
+                        Vector2 dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+                        // a heart-ish leaf: two circles side by side along the leaf
+                        Vector2 perp = new Vector2(-dir.y, dir.x);
+                        leaf = Mathf.Min(leaf, Mathf.Min(EmojiArt.Circle(l, dir * 0.11f + perp * 0.045f, 0.075f), EmojiArt.Circle(l, dir * 0.11f - perp * 0.045f, 0.075f)));
+                    }
+                    float stem = EmojiArt.Segment(l, Vector2.zero, new Vector2(0.06f, -0.27f)) - 0.018f;
+                    col = Color.Lerp(col, b * 0.75f, Cover(stem * cell));
+                    col = Color.Lerp(col, Color.Lerp(b, Color.white, Mathf.Clamp01(-leaf * 4f)), Cover(leaf * cell));
+                    return col + Sparkles(q, c, 0.3f, 0.08f, tw) * 0.8f;
+                }
+                case Motif.Eggs:
+                {
+                    // Painted eggs: a zigzag band and dots, alternating colours.
+                    Color bg = Color.Lerp(a, Color.Lerp(a, b, 0.3f), v);
+                    int ix = Mathf.FloorToInt(q.x + ((Mathf.FloorToInt(q.y) & 1) == 1 ? 0.5f : 0f)), iy = Mathf.FloorToInt(q.y);
+                    Vector2 l = EmojiArt.Rotate(Local(q, true), (Hash(ix, iy) - 0.5f) * 30f);
+                    float squash = 1f - 0.18f * Mathf.Clamp(l.y / 0.3f, -1f, 1f);       // narrower at the top
+                    float egg = new Vector2(l.x / (0.2f * squash), l.y / 0.28f).magnitude - 1f;
+                    bool alt = ((ix + iy) & 1) == 0;
+                    Color shell = alt ? b : c;
+                    Color band = alt ? c : b;
+                    float zig = Mathf.Abs(l.y - 0.03f * Mathf.Sign(Mathf.Sin(l.x * 40f)) * Mathf.Abs(Mathf.Sin(l.x * 40f))) - 0.035f;
+                    Color e = Color.Lerp(shell, band, Cover(zig * cell));
+                    float dots = Mathf.Min(EmojiArt.Circle(l, new Vector2(-0.07f, 0.13f), 0.025f), EmojiArt.Circle(l, new Vector2(0.07f, -0.13f), 0.025f));
+                    e = Color.Lerp(e, Color.white, Cover(dots * cell) * 0.9f);
+                    e = Color.Lerp(e, Color.white, Mathf.Clamp01(1f - new Vector2(l.x + 0.07f, l.y - 0.1f).magnitude / 0.08f) * 0.35f); // shine
+                    return Color.Lerp(bg, e, Cover(egg * 0.2f * cell));
+                }
+                case Motif.Pumpkins:
+                {
+                    // Glowing jack-o'-lanterns on a dark night.
+                    Color col = Color.Lerp(a, a * 1.6f, v * 0.5f);
+                    Vector2 l = Local(q, true);
+                    float body = Mathf.Min(new Vector2(l.x / 0.15f, (l.y + 0.03f) / 0.2f).magnitude - 1f,
+                                  Mathf.Min(new Vector2((l.x + 0.1f) / 0.12f, (l.y + 0.03f) / 0.18f).magnitude - 1f,
+                                            new Vector2((l.x - 0.1f) / 0.12f, (l.y + 0.03f) / 0.18f).magnitude - 1f));
+                    float stem = EmojiArt.Box(l - new Vector2(0.01f, 0.2f), new Vector2(0.025f, 0.05f), 0.01f);
+                    float ribs = Mathf.Abs(Mathf.Sin(l.x * 30f)) * 0.25f;
+                    Color skin = Color.Lerp(b, b * 0.7f, ribs);
+                    col = Color.Lerp(col, Color.Lerp(col, b, 0.4f), Mathf.Exp(-Mathf.Max(0f, body) * 6f) * 0.5f);  // the glow round it
+                    col = Color.Lerp(col, c, Cover(stem * cell));
+                    col = Color.Lerp(col, skin, Cover(body * 0.15f * cell));
+                    // the carved face, lit from inside
+                    Vector2 m = new Vector2(Mathf.Abs(l.x), l.y);
+                    float eye = EmojiArt.Polygon(m - new Vector2(0.065f, 0.02f), Triangle);
+                    float mouth = Mathf.Max(EmojiArt.Arc(l, new Vector2(0f, 0.02f), 0.1f, 200f, 340f) - 0.022f, -body);
+                    Color glow = new Color(1f, 0.9f, 0.4f);
+                    if (body < 0f) col = Color.Lerp(col, glow, Cover(Mathf.Min(eye, mouth) * cell));
+                    return col;
+                }
                 default: // butterflies
                 {
                     Vector2 l = EmojiArt.Rotate(Local(q, true), (Mathf.FloorToInt(q.y) & 1) == 0 ? 15f : -15f);
@@ -569,6 +674,12 @@ namespace Palace
         {
             new Color(0.96f, 0.36f, 0.55f), new Color(1f, 0.82f, 0.25f), new Color(0.35f, 0.7f, 0.98f),
             new Color(0.45f, 0.85f, 0.5f), new Color(0.72f, 0.5f, 0.95f), new Color(1f, 1f, 1f)
+        };
+
+        /// <summary>A pumpkin's carved eye.</summary>
+        private static readonly Vector2[] Triangle =
+        {
+            new Vector2(-0.035f, -0.025f), new Vector2(0.035f, -0.025f), new Vector2(0f, 0.04f)
         };
 
         private static readonly Vector2[] Bolt =
