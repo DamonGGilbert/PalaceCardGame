@@ -32,7 +32,7 @@ namespace Palace
             xpLabel = UIKit.Label(p, "", 22f, new Vector2(300f, 34f), new Vector2(340f, 400f), TextAlignmentOptions.Right, UIKit.Muted);
             xpFill = Bar(p, new Vector2(240f, 18f), new Vector2(580f, 420f));
 
-            UIKit.Segmented(p, TabNames, 0, new Vector2(1100f, 64f), new Vector2(0f, 330f), i =>
+            tabButtons = UIKit.Segmented(p, TabNames, 0, new Vector2(1100f, 64f), new Vector2(0f, 330f), i =>
             {
                 tab = i;
                 Refresh();
@@ -68,6 +68,17 @@ namespace Palace
         }
 
         public void Open() => Refresh();
+
+        private Button[] tabButtons;
+
+        /// <summary>Open on one tab (0 Daily, 1 Achievements, 2 Stats, 3 Friends), e.g. from the main menu's Friends button.</summary>
+        public void OpenTab(int index)
+        {
+            tab = index;
+            if (tabButtons != null)
+                for (int b = 0; b < tabButtons.Length; b++) UIKit.SetButtonStyle(tabButtons[b], b == index);
+            Refresh();
+        }
 
         /// <summary>Testing only: show one tab for a screenshot.</summary>
         public void TestShow(int index)

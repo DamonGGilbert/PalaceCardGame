@@ -93,7 +93,114 @@ namespace Palace
             int left = Progress.NewToSee; // new since Progress was last opened (fresh challenges, new achievements)
             dailiesBadge.SetActive(left > 0);
             dailiesBadgeText.text = left.ToString();
+            RefreshCorners();
         }
+        // ------------------------------------------------------------------ main menu corners and picture
+
+        private Button freeCoinsButton;
+        private TextMeshProUGUI freeCoinsInfo, friendsInfo, menuAvatarInitial;
+        private Image menuAvatarPic, menuAvatarFrame;
+
+        /// <summary>A wooden button pinned to a screen corner, its label nudged right to leave room for an icon.</summary>
+        private static Button CornerButton(Transform parent, string text, Vector2 anchor, Vector2 pos, Vector2 size, Action onClick)
+        {
+            var b = UIKit.Button(parent, text, size, Vector2.zero, onClick, false, 26f);
+            var rt = (RectTransform)b.transform;
+            rt.anchorMin = rt.anchorMax = anchor;
+            rt.anchoredPosition = pos;
+            var label = b.GetComponentInChildren<TextMeshProUGUI>();
+            if (label != null) label.rectTransform.anchoredPosition = new Vector2(30f, 0f);
+            return b;
+        }
+
+        private static void CornerIcon(Transform button, Sprite sprite, Color colour, Vector2 pos, float size, float squash = 1f)
+        {
+            var img = UIBuild.Image("Icon", button, sprite, colour, new Vector2(size, size * squash), pos);
+            img.raycastTarget = false;
+        }
+
+        /// <summary>A small second line under a corner button's label (the label moves up to make room).</summary>
+        private static TextMeshProUGUI CornerSubtitle(Transform button)
+        {
+            var label = button.GetComponentInChildren<TextMeshProUGUI>();
+            if (label != null) label.rectTransform.anchoredPosition = new Vector2(30f, 13f);
+            var sub = UIKit.Label(button, "", 18f, new Vector2(240f, 26f), new Vector2(30f, -20f), TextAlignmentOptions.Center, UIKit.Text, false);
+            sub.textWrappingMode = TextWrappingModes.NoWrap;
+            sub.overflowMode = TextOverflowModes.Ellipsis;
+            return sub;
+        }
+
+        private void RefreshCorners()
+        {
+            if (this == null || freeCoinsButton == null) return;
+            bool adsOn = RewardedAds.Available || Shop.HasAdFree;
+            int left = RewardedAds.RemainingToday;
+            freeCoinsButton.gameObject.SetActive(adsOn && left > 0); // gone once both are used today
+            freeCoinsInfo.text = Loc.F("+{0} coins", RewardedAds.Reward) + "  ·  " + Loc.F("{0} left today", left);
+
+            // Friends: who's top of this week's leaderboard (you included).
+            string leader = null;
+            int best = Friends.MyWeekPoints;
+            foreach (var f in Friends.All)
+            {
+                int pts = Friends.PointsThisWeek(f);
+                if (pts > best) { best = pts; leader = f.name; }
+            }
+            friendsInfo.text = Friends.All.Count == 0 ? Loc.T("Play online to add friends")
+                : leader == null ? (best > 0 ? Loc.T("You're top this week!") : Loc.T("This week's leaderboard"))
+                : Loc.F("Top: {0} ({1} pts)", leader, best.ToString("N0"));
+
+            // Your picture and frame beside the level badge.
+            Sprite pic = GameSettings.AvatarIfUnlocked >= 0 ? AvatarArt.Get(GameSettings.AvatarIfUnlocked) : null;
+            menuAvatarPic.sprite = pic;
+            menuAvatarPic.enabled = pic != null;
+            string name = GameSettings.PlayerName;
+            menuAvatarInitial.text = pic != null || string.IsNullOrEmpty(name) ? "" : name.Substring(0, 1).ToUpperInvariant();
+            FrameSkin frame = null;
+            string frameId = Cosmetics.WornId(CosmeticCategory.Frame);
+            foreach (var item in AvatarFrames.Items) if (item.id == frameId) frame = item as FrameSkin;
+            menuAvatarFrame.sprite = frame != null ? frame.Sprite : null;
+            menuAvatarFrame.enabled = menuAvatarFrame.sprite != null;
+            if (frame != null) FrameAnimator.Apply(menuAvatarFrame, frame);
+        }
+
+        private void OpenShopFromMenu()
+        {
+            Show(customisePanel);
+            customise.OpenShop();
+        }
+
+        private void OpenFriendsFromMenu()
+        {
+            Show(progressPanel);
+            progressMenu.OpenTab(3); // the Friends tab
+        }
+
+        /// <summary>The bonus ad (100 coins, twice a day): straight from the main menu.</summary>
+        private void WatchBonusAd()
+        {
+            if (!RewardedAds.CanClaim)
+            {
+                Popup(Loc.T("Free coins"), Loc.T("No bonus available right now. Try again in a minute."), "OK", null);
+                return;
+            }
+            RewardedAds.Claim(ok =>
+            {
+                if (this == null) return;
+                RefreshCorners();
+                if (!ok) return;
+                AudioManager.Play(Sfx.Win, 0.7f);
+                var pop = UIKit.Label(root, Loc.F("+{0} coins!", RewardedAds.Reward), 46f, new Vector2(500f, 70f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Gold, true);
+                var prt = pop.rectTransform;
+                prt.anchorMin = prt.anchorMax = new Vector2(0f, 0f);
+                prt.anchoredPosition = new Vector2(460f, 190f);
+                pop.outlineWidth = 0.2f;
+                pop.outlineColor = new Color32(40, 20, 5, 255);
+                StartCoroutine(UIMotion.PopIn(new[] { pop.transform }));
+                Destroy(pop.gameObject, 1.8f);
+            });
+        }
+
         private CustomiseMenu customise;
         private TextMeshProUGUI coinsLabel;
 
@@ -493,6 +600,20 @@ namespace Palace
             frt.anchoredPosition = new Vector2(3f, 0f);
             badgeStreak = UIKit.Label(badge.transform, "", 22f, new Vector2(300f, 32f), new Vector2(0f, -36f), TextAlignmentOptions.Left, UIKit.Muted);
 
+            // The player's own picture and frame beside the badge (tap to choose another in Customise).
+            var avHit = UIBuild.Image("MyPicture", p, UIKit.CircleSprite, new Color(0.3f, 0.22f, 0.14f), new Vector2(92f, 92f), Vector2.zero);
+            var art = avHit.rectTransform;
+            art.anchorMin = art.anchorMax = new Vector2(0f, 1f);
+            art.anchoredPosition = new Vector2(436f, -66f);
+            avHit.raycastTarget = true;
+            avHit.gameObject.AddComponent<Button>().onClick.AddListener(() => { Show(customisePanel); customise.OpenPictures(); });
+            avHit.gameObject.AddComponent<ButtonBounce>();
+            menuAvatarPic = UIBuild.Image("Picture", avHit.transform, null, Color.white, new Vector2(92f, 92f), Vector2.zero);
+            menuAvatarPic.raycastTarget = false;
+            menuAvatarInitial = UIKit.Label(avHit.transform, "", 44f, new Vector2(92f, 92f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Text, true);
+            menuAvatarFrame = UIBuild.Image("Frame", avHit.transform, null, Color.white, new Vector2(92f / AvatarFrames.Inner * 1.04f, 92f / AvatarFrames.Inner * 1.04f), Vector2.zero);
+            menuAvatarFrame.raycastTarget = false;
+
             // Daily rewards, under the level badge: a red dot while today's reward is waiting.
             var daily = UIKit.Button(p, "Daily rewards", new Vector2(300f, 64f), Vector2.zero, OpenDailyRewards, false, 26f);
             var drt = (RectTransform)daily.transform;
@@ -611,6 +732,26 @@ namespace Palace
             mysteryBadgeText = UIBuild.Text("Count", mdot.transform, "", 22f, Color.white, new Vector2(38f, 38f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Font, true, false);
             MysteryCards.Changed += RefreshMystery;
             RefreshMystery();
+
+            // ---- Bottom corners: the coin shop and the free-coins ad (left), friends this week (right).
+            var shop = CornerButton(p, "Shop", new Vector2(0f, 0f), new Vector2(170f, 78f), new Vector2(270f, 92f), OpenShopFromMenu);
+            CornerIcon(shop.transform, FxSprites.Coin, new Color(1f, 0.82f, 0.3f), new Vector2(-92f, 0f), 46f);
+            UIBuild.Image("Coin2", shop.transform, FxSprites.Coin, new Color(0.95f, 0.72f, 0.2f), new Vector2(34f, 34f), new Vector2(-74f, -14f)).raycastTarget = false;
+            freeCoinsButton = CornerButton(p, "Free coins", new Vector2(0f, 0f), new Vector2(460f, 78f), new Vector2(290f, 92f), WatchBonusAd);
+            CornerIcon(freeCoinsButton.transform, FxSprites.Sparkle, new Color(1f, 0.9f, 0.5f), new Vector2(-106f, 0f), 50f);
+            freeCoinsInfo = CornerSubtitle(freeCoinsButton.transform);
+            var fglow = UIBuild.Image("Glow", freeCoinsButton.transform, FxSprites.Dot, new Color(1f, 0.8f, 0.3f, 0.35f), new Vector2(380f, 150f), Vector2.zero);
+            fglow.raycastTarget = false;
+            fglow.transform.SetAsFirstSibling();
+            fglow.gameObject.AddComponent<Pulse>().Amount = 0.05f;
+
+            var friends = CornerButton(p, "Friends", new Vector2(1f, 0f), new Vector2(-200f, 78f), new Vector2(340f, 92f), OpenFriendsFromMenu);
+            CornerIcon(friends.transform, UIKit.CircleSprite, new Color(0.55f, 0.75f, 0.95f), new Vector2(-128f, 6f), 26f);
+            CornerIcon(friends.transform, UIKit.CircleSprite, new Color(0.55f, 0.75f, 0.95f), new Vector2(-128f, -18f), 40f, 0.55f);
+            CornerIcon(friends.transform, UIKit.CircleSprite, new Color(0.95f, 0.8f, 0.5f), new Vector2(-108f, 2f), 26f);
+            CornerIcon(friends.transform, UIKit.CircleSprite, new Color(0.95f, 0.8f, 0.5f), new Vector2(-108f, -22f), 40f, 0.55f);
+            friendsInfo = CornerSubtitle(friends.transform);
+            RefreshCorners();
 
             bool canQuit = Application.platform != RuntimePlatform.IPhonePlayer && Application.platform != RuntimePlatform.WebGLPlayer;
             if (canQuit) UIKit.Button(p, "Exit", size, new Vector2(0f, top - step * 6), Quit, false, font);

@@ -190,7 +190,7 @@ namespace Palace
         }
 
         /// <summary>A row of options where exactly one is highlighted (like a radio group).</summary>
-        public static void Segmented(Transform parent, string[] options, int selected, Vector2 size, Vector2 position, Action<int> onChange)
+        public static Button[] Segmented(Transform parent, string[] options, int selected, Vector2 size, Vector2 position, Action<int> onChange)
         {
             var buttons = new Button[options.Length];
             float width = size.x / options.Length;
@@ -204,6 +204,7 @@ namespace Palace
                     onChange?.Invoke(index);
                 }, i == selected, 24f);
             }
+            return buttons;
         }
 
         public static TMP_InputField Input(Transform parent, Vector2 size, Vector2 position, string value, string placeholder,

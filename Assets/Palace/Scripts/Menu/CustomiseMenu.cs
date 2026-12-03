@@ -111,6 +111,15 @@ namespace Palace
             Refresh();
         }
 
+        /// <summary>Open on the Picture tab (from the profile picture on the main menu).</summary>
+        public void OpenPictures()
+        {
+            screen.SetActive(true);
+            shopTab = false;
+            pictureTab = true;
+            Refresh();
+        }
+
         /// <summary>TESTING ONLY (menu screenshots): show a category scrolled to a point (1 = top, 0 = bottom).</summary>
         /// <summary>Testing only: the Picture tab, scrolled (1 = top, 0 = bottom).</summary>
         public void TestShowPictures(float scrollTo)

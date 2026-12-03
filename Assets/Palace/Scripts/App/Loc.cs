@@ -503,6 +503,12 @@ namespace Palace
             Add("Tell us what to make better and we'll read every message.", "Napisz, co poprawić, a przeczytamy każdą wiadomość.", "Dinos qué mejorar y leeremos cada mensaje.");
             Add("Send feedback", "Wyślij opinię", "Enviar comentarios");
             Add("Rate Shedhead", "Oceń Shedhead", "Valorar Shedhead");
+            // Main menu corners
+            Add("Free coins", "Darmowe monety", "Monedas gratis");
+            Add("Play online to add friends", "Zagraj online, aby dodać znajomych", "Juega online para añadir amigos");
+            Add("You're top this week!", "Prowadzisz w tym tygodniu!", "¡Vas primero esta semana!");
+            Add("Top: {0} ({1} pts)", "Prowadzi: {0} ({1} pkt)", "Primero: {0} ({1} pts)");
+            Add("No bonus available right now. Try again in a minute.", "Bonus jest teraz niedostępny. Spróbuj za minutę.", "No hay bonificación ahora mismo. Inténtalo en un minuto.");
             Add("Finish a game to earn a pick (when you have an empty slot). Choose one of {0} face-down cards: it turns over after {1} hours. Every card is dealt at random from a normal 52-card deck, so each value has the same 1 in 13 chance.",
                 "Ukończ grę, aby zdobyć kartę (gdy masz wolne miejsce). Wybierz jedną z {0} zakrytych kart: odkryje się po {1} godzinach. Każda karta jest losowana ze zwykłej talii 52 kart, więc każda wartość ma taką samą szansę 1 na 13.",
                 "Termina una partida para ganar una carta (si tienes un hueco libre). Elige una de {0} cartas boca abajo: se girará tras {1} horas. Cada carta sale al azar de una baraja normal de 52, así que cada valor tiene la misma probabilidad de 1 entre 13.");
