@@ -82,6 +82,24 @@ namespace Palace
 #endif
         }
 
+        /// <summary>Shedhead's App Store id (the number in its App Store link), once the iPhone version is listed.</summary>
+        public const string AppStoreId = "";
+
+        /// <summary>Whether Settings can show "Rate Shedhead" (on iPhone that needs the App Store id).</summary>
+        public static bool CanOpenStorePage => Application.platform != RuntimePlatform.IPhonePlayer || AppStoreId.Length > 0;
+
+        /// <summary>The Settings button: always opens the store page to write a review (Apple's box may not appear when asked
+        /// for by a button, so iPhone goes to the App Store page instead).</summary>
+        public static void OpenStorePage()
+        {
+#if UNITY_IOS && !UNITY_EDITOR
+            Done();
+            Application.OpenURL("https://apps.apple.com/app/id" + AppStoreId + "?action=write-review");
+#else
+            OpenStore();
+#endif
+        }
+
         /// <summary>An email to us, with the version and device filled in to help.</summary>
         public static void SendFeedback()
         {

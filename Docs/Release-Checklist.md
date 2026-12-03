@@ -66,7 +66,7 @@ check the current prices on each site. Updated 3 December 2026.
 
 ## 8. Launch
 - [ ] Google Play: closed test → production (a staged rollout at 20% first is a good idea)
-- [ ] App Store: TestFlight with family → submit for review (usually 1–3 days)
+- [ ] App Store: TestFlight with family → submit for review (usually 1–3 days). Once listed, send me the App Store id (the number in the app's App Store link) so the Settings "Rate Shedhead" button appears on iPhone too
 - [ ] After launch: watch crash reports and reviews; ship a fix update within the first week if needed
 - Next big update planned: ranked matchmaking with RR (needs Matchmaker, Cloud Code and Leaderboards switched on).
   Ranked always uses one fixed set of rules: the standard game (1 deck, 3 cards in hand, every card power on, house

@@ -902,6 +902,10 @@ namespace Palace
             // Credits live here rather than on the main menu: Back on the right, Credits on the left.
             ((RectTransform)lastBackButton.transform).anchoredPosition = new Vector2(140f, -420f);
             UIKit.Button(p, "Credits", new Vector2(240f, 70f), new Vector2(-140f, -420f), () => Show(creditsPanel));
+            // Rate the game and Send feedback, either side (the rating button waits for the App Store id on iPhone).
+            if (RatePrompt.CanOpenStorePage)
+                UIKit.Button(p, "Rate Shedhead", new Vector2(250f, 70f), new Vector2(-405f, -420f), RatePrompt.OpenStorePage, false, 24f);
+            UIKit.Button(p, "Send feedback", new Vector2(250f, 70f), new Vector2(405f, -420f), RatePrompt.SendFeedback, false, 24f);
             ShowSettingsTab(firstTab);
 
             void Row(Transform parent, string label, float rowY)
