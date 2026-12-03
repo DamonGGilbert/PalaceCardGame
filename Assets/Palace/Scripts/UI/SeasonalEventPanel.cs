@@ -40,13 +40,15 @@ namespace Palace
             // Progress: games finished during the event, towards the last reward.
             int games = SeasonalEvents.GamesPlayed(e);
             int goal = e.Rewards[e.Rewards.Length - 1].Games;
-            var track = UIBuild.Image("Track", box, UIKit.PanelSprite, new Color(0f, 0f, 0f, 0.45f), new Vector2(1100f, 26f), new Vector2(0f, 180f));
+            var track = UIBuild.Image("Track", box, FxSprites.Bubble, new Color(0f, 0f, 0f, 0.5f), new Vector2(1100f, 26f), new Vector2(0f, 180f));
             track.type = Image.Type.Sliced;
+            track.pixelsPerUnitMultiplier = 3f;
             float frac = Mathf.Clamp01(games / (float)goal);
             if (frac > 0f)
             {
-                var fill = UIBuild.Image("Fill", track.transform, UIKit.PanelSprite, e.Accent, new Vector2(1096f * frac, 22f), new Vector2(-548f + 548f * frac, 0f));
+                var fill = UIBuild.Image("Fill", track.transform, FxSprites.Bubble, Color.Lerp(e.Accent, Color.white, 0.15f), new Vector2(1096f * frac, 22f), new Vector2(-548f + 548f * frac, 0f));
                 fill.type = Image.Type.Sliced;
+                fill.pixelsPerUnitMultiplier = 3f;
             }
             UIKit.Label(box, Loc.F("{0} games finished", games), 22f, new Vector2(600f, 32f), new Vector2(0f, 148f), TextAlignmentOptions.Center, UIKit.Text, true);
 
@@ -72,7 +74,7 @@ namespace Palace
             var tile = UIKit.Panel(box, new Vector2(w, 300f), pos, bg);
             if (isNext) tile.gameObject.AddComponent<Pulse>().Amount = 0.04f;
             Transform t = tile.transform;
-            UIKit.Label(t, Loc.F("{0} games", r.Games), 24f, new Vector2(w - 20f, 34f), new Vector2(0f, 120f), TextAlignmentOptions.Center, e.Accent, true);
+            UIKit.Label(t, r.Games == 1 ? Loc.T("1 game") : Loc.F("{0} games", r.Games), 24f, new Vector2(w - 20f, 34f), new Vector2(0f, 120f), TextAlignmentOptions.Center, e.Accent, true);
 
             CosmeticItem item = SeasonalEvents.Find(r);
             Sprite picture = null;
@@ -100,7 +102,8 @@ namespace Palace
             }
             if (item is EffectSkin)
             {
-                var dark = UIBuild.Image("Back", t, UIKit.CircleSprite, new Color(0.08f, 0.06f, 0.1f), new Vector2(140f, 140f), new Vector2(0f, 28f));
+                // dark effects (the bats) show against a pale moon; bright ones against the night
+                var dark = UIBuild.Image("Back", t, UIKit.CircleSprite, (tint.r * 0.3f + tint.g * 0.59f + tint.b * 0.11f) < 0.35f ? new Color(0.92f, 0.9f, 0.78f) : new Color(0.08f, 0.06f, 0.1f), new Vector2(140f, 140f), new Vector2(0f, 28f));
                 dark.raycastTarget = false;
             }
             if (picture != null)

@@ -476,6 +476,7 @@ namespace Palace
             Add("Ends in {0}d {1}h", "Koniec za {0} d {1} godz.", "Termina en {0} d {1} h");
             Add("{0} games finished", "Ukończone gry: {0}", "{0} partidas terminadas");
             Add("{0} games", "{0} gier", "{0} partidas");
+            Add("1 game", "1 gra", "1 partida");
             Add("Welcome gift", "Prezent na start", "Regalo de bienvenida");
             Add("{0} days left", "Zostało dni: {0}", "Quedan {0} días");
             Add("Last day!", "Ostatni dzień!", "¡Último día!");

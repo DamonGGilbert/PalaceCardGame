@@ -182,7 +182,7 @@ namespace Palace
             MonthlyRewards.Changed += RefreshDaily;
             StreakReminder.Refresh(GameSettings.StreakReminders); // moves tomorrow's reminder along, so it never nags after you've played
 
-            if (!GameLaunch.SplashShown) StartCoroutine(Splash());
+            if (!GameLaunch.SplashShown && Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-net") < 0) StartCoroutine(Splash()); // network tests go straight to the room
             else if (!string.IsNullOrEmpty(GameLaunch.MenuMessage)) OpenMultiplayer(GameLaunch.MenuMessage); // e.g. "The host left"
             else if (GameLaunch.ReopenSettingsTab >= 0) Show(settingsPanel); // back after a language / text size change
             else Show(mainPanel);
@@ -511,7 +511,13 @@ namespace Palace
                 ert.anchorMin = ert.anchorMax = new Vector2(0f, 1f);
                 ert.anchoredPosition = new Vector2(180f, -240f);
                 var elabel = evButton.GetComponentInChildren<TextMeshProUGUI>();
-                if (elabel != null) { elabel.color = ev.Accent; elabel.rectTransform.anchoredPosition = new Vector2(0f, 10f); }
+                if (elabel != null)
+                {
+                    elabel.color = Color.Lerp(ev.Accent, Color.white, 0.35f); // bright enough to read on the wood
+                    elabel.outlineWidth = 0.18f;
+                    elabel.outlineColor = new Color32(30, 18, 8, 255);
+                    elabel.rectTransform.anchoredPosition = new Vector2(0f, 10f);
+                }
                 int daysLeft = Math.Max(1, (int)Math.Ceiling(SeasonalEvents.TimeLeft(ev).TotalDays));
                 UIKit.Label(evButton.transform, daysLeft == 1 ? Loc.T("Last day!") : Loc.F("{0} days left", daysLeft), 18f, new Vector2(280f, 26f), new Vector2(0f, -20f),
                     TextAlignmentOptions.Center, UIKit.Text, false);
