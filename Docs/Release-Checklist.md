@@ -68,7 +68,9 @@ check the current prices on each site. Updated 3 December 2026.
 - [ ] Google Play: closed test → production (a staged rollout at 20% first is a good idea)
 - [ ] App Store: TestFlight with family → submit for review (usually 1–3 days)
 - [ ] After launch: watch crash reports and reviews; ship a fix update within the first week if needed
-- Next big update planned: ranked matchmaking with RR (needs Matchmaker, Cloud Code and Leaderboards switched on)
+- Next big update planned: ranked matchmaking with RR (needs Matchmaker, Cloud Code and Leaderboards switched on).
+  Ranked always uses one fixed set of rules: the standard game (1 deck, 3 cards in hand, every card power on, house
+  rules off). There is no House rules button in ranked, so every match is fair and comparable.
 
 ## Rough costs to launch
 | Item | Cost |
