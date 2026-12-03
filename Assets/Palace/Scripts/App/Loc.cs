@@ -1358,6 +1358,10 @@ namespace Palace
                 "Shedhead no tiene permiso para enviar notificaciones. Puedes permitirlas en los ajustes del móvil.");
             Add("OK", "OK", "Vale");
             Add("Your daily reward is waiting. Fancy a quick game?", "Czeka na Ciebie dzienna nagroda. Szybka partyjka?", "Tu recompensa diaria te espera. ¿Una partida rápida?");
+            Add("Reminders", "Przypomnienia", "Recordatorios");
+            Add("Your daily reward and new daily challenges are waiting. Fancy a quick game?", "Czekają na Ciebie dzienna nagroda i nowe codzienne wyzwania. Szybka partyjka?", "Tu recompensa diaria y nuevos desafíos diarios te esperan. ¿Una partida rápida?");
+            Add("{0} ends tomorrow. Play now to collect your rewards!", "{0} kończy się jutro. Zagraj teraz i odbierz nagrody!", "{0} termina mañana. ¡Juega ahora para conseguir tus recompensas!");
+            Add("{0} has started! Play for exclusive rewards.", "{0} już trwa! Graj o wyjątkowe nagrody.", "¡{0} ha empezado! Juega para ganar recompensas exclusivas.");
 
             // ---------------------------------------------------------- face-up pick-up (Q11)
             Add("No card can be played. Tap a face-up card to take it with the pile.", "Nie możesz nic zagrać. Dotknij odkrytej karty, aby wziąć ją razem ze stosem.", "No puedes jugar ninguna. Toca una carta boca arriba para llevártela con el montón.");

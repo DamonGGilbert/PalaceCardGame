@@ -26,7 +26,7 @@ online or with friends), and rewards unlock as you go. No buying, no luck: just 
 | **New Year Sparkle** | 29 Dec – 7 Jan | Gold Confetti | Midnight Fireworks (twinkling gold sky) | Countdown (gold, sparkling) | – |
 | **Sweetheart Week** | 7 – 21 Feb | Love Letters | Heartbeat (floating hearts) | Red Rose (pulsing) | – |
 | **Lucky Clover** | 10 – 20 Mar | Shamrock | Pot of Gold (shimmering) | Four-Leaf (green and gold laurel) | – |
-| **Spring Egg Hunt** | Easter Sunday −10 days to +7 days | Pastel Picnic | Egg Hunt (painted eggs) | Spring Bloom | – |
+| **Spring Egg Hunt** | Easter Sunday −10 days to +7 days (from 21 March at the earliest, after Lucky Clover) | Pastel Picnic | Egg Hunt (painted eggs) | Spring Bloom | – |
 | **Summer Splash** | 15 Jul – 15 Aug | Beach Day | Ice Lolly (rising bubbles) | Sunshine (spinning) | – |
 | **Halloween Haunt** | 18 – 31 Oct | Cobweb Night | Pumpkin Patch (flickering pumpkins) | Haunted Eyes | **Bat Swarm** burn: a flock of bats bursts from the pile |
 | **Bonfire Night** | 1 – 8 Nov | Sparkler | Bonfire (roaring flames) | Ember Ring (flickering) | – |
@@ -38,3 +38,10 @@ Over a year that's **26 exclusive items** to collect (8 banners, 8 card backs, 8
 - An event daily challenge ("Burn the pile with a 10 three times") worth double progress.
 - An online event leaderboard once ranked play arrives.
 - A birthday event on the game's launch anniversary.
+
+## Start chime and reminders
+- The first time the game is opened during a new event, the main menu plays a short chime, buzzes the phone (if
+  Vibration is on) and bounces the event button. Once per event per year.
+- With **Settings → Reminders** on, the phone also gets "*Event* ends tomorrow" at midday the day before an event ends
+  (only while rewards are still to earn) and "*Event* has started!" at midday on the next event's first day, alongside
+  the 6pm daily reminder. They use Unity's free Mobile Notifications package.

@@ -286,6 +286,7 @@ namespace Palace
                 // First launch on a phone: the personalised-ads question comes first (ads don't start until it's answered).
                 if (AdConsent.NeedsAsking) StartCoroutine(AskAdConsentWhenReady());
                 Progress.CheckIn();
+                if (SeasonalEvents.Active != null) StartCoroutine(AnnounceEventWhenReady());
                 if (DailyRewards.CanClaim || MonthlyRewards.CanClaim) StartCoroutine(DailyRewardWhenReady());
                 else if (GameLaunch.SplashShown && RatePrompt.ShouldAsk) StartCoroutine(AskRatingWhenReady()); // back from a game
             }
@@ -397,6 +398,36 @@ namespace Palace
             Popup(Loc.T("Ads in Shedhead"),
                 Loc.T("Shedhead is free, with a few ads. Can we pick ads that suit you (personalised)? You'll see the same number of ads either way, and you can change this in Settings."),
                 "Yes, personalise", () => AdConsent.Set(true), "No thanks", () => AdConsent.Set(false));
+        }
+
+        private Transform eventButton;
+
+        /// <summary>The first time the menu opens during a new seasonal event: a chime, a buzz and a bounce of the
+        /// event button (once per event per year).</summary>
+        private IEnumerator AnnounceEventWhenReady()
+        {
+            var ev = SeasonalEvents.Active;
+            if (ev == null) yield break;
+            string key = "palace.event.announced." + ev.Id + "." + SeasonalEvents.Year;
+            if (PlayerPrefs.GetInt(key, 0) == 1 && string.IsNullOrEmpty(SeasonalEvents.TestEventId)) yield break;
+            while (this != null && (mainPanel == null || !mainPanel.activeInHierarchy)) yield return null; // after the splash
+            yield return new WaitForSecondsRealtime(0.6f);
+            if (this == null || eventButton == null || !mainPanel.activeInHierarchy) yield break;
+            PlayerPrefs.SetInt(key, 1);
+            PlayerPrefs.Save();
+            AudioManager.Play(Sfx.EventStart, 0.8f);
+            Haptics.Buzz();
+            for (int bounce = 0; bounce < 2 && eventButton != null; bounce++)
+            {
+                for (float t = 0f; t < 0.45f && eventButton != null; t += Time.unscaledDeltaTime)
+                {
+                    float s = 1f + 0.22f * Mathf.Sin(Mathf.PI * t / 0.45f);
+                    eventButton.localScale = new Vector3(s, s, 1f);
+                    yield return null;
+                }
+                if (eventButton != null) eventButton.localScale = Vector3.one;
+                yield return new WaitForSecondsRealtime(0.12f);
+            }
         }
 
         /// <summary>The daily rewards calendar. After it closes, from day 2, offer (once) a reminder so the streak isn't lost.</summary>
@@ -633,6 +664,7 @@ namespace Palace
             if (SeasonalEvents.Active is SeasonalEvents.SeasonEvent ev)
             {
                 var evButton = UIKit.Button(p, ev.Name, new Vector2(300f, 76f), Vector2.zero, () => SeasonalEventPanel.Open(root), false, 24f);
+                eventButton = evButton.transform;
                 var ert = (RectTransform)evButton.transform;
                 ert.anchorMin = ert.anchorMax = new Vector2(0f, 1f);
                 ert.anchoredPosition = new Vector2(180f, -240f);
@@ -964,7 +996,7 @@ namespace Palace
             Row(a, "Computer speed", y);
             UIKit.Segmented(a, GameSettings.BotSpeedNames, GameSettings.BotSpeed, controlSize, new Vector2(controlX, y), i => GameSettings.BotSpeed = i);
             y -= step;
-            Row(a, "Daily reminder", y);
+            Row(a, "Reminders", y);
             UIKit.Segmented(a, GameSettings.OnOffNames, GameSettings.StreakReminders ? 1 : 0, controlSize, new Vector2(controlX, y), i =>
             {
                 if (i == 1) TurnOnReminders();

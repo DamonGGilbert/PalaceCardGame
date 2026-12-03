@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 #if PALACE_NOTIFICATIONS && UNITY_ANDROID && !UNITY_EDITOR
 using Unity.Notifications.Android;
@@ -11,10 +12,11 @@ using Unity.Notifications.iOS;
 namespace Palace
 {
     /// <summary>
-    /// Optional daily streak reminder: one friendly phone notification the next day at 6pm,
-    /// e.g. "Keep your 4-day streak going! Play today for 50 coins." It is off until the player
-    /// turns it on (Settings, or the offer on the daily reward pop-up), and is moved to the next
-    /// day every time the game is opened, so it never nags someone who already played.
+    /// Optional reminders (one switch, Settings > Reminders, off until the player turns it on there or on the daily
+    /// reward pop-up): a friendly notification the next day at 6pm ("Keep your streak going! Day 4 reward: 50 coins."),
+    /// "Winter Festival ends tomorrow" at midday the day before an event ends (only if rewards are still to earn), and
+    /// "Spring Egg Hunt has started!" at midday on the next event's first day. All are moved along every time the
+    /// game is opened, so they never nag someone who already played.
     ///
     /// Needs the free Mobile Notifications package (Window > Package Manager > Unity Registry);
     /// installing it switches this on automatically (PALACE_NOTIFICATIONS). Without it, or in
@@ -25,6 +27,8 @@ namespace Palace
         private const string ChannelId = "palace_streak";
         private const int NotificationId = 4071;
         private const int ReminderHour = 18;
+        private const int EventEndingId = 4072, EventStartId = 4073;
+        private const int EventHour = 12; // event reminders at midday, so they never land with the 6pm one
 
 #if PALACE_NOTIFICATIONS && (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
         public static bool Supported => true;
@@ -64,11 +68,30 @@ namespace Palace
         {
             int next = Progress.DayStreak + 1;
             return next <= 1
-                ? Loc.T("Your daily reward is waiting. Fancy a quick game?")
+                ? Loc.T("Your daily reward and new daily challenges are waiting. Fancy a quick game?")
                 : Loc.F("Keep your streak going! Day {0} reward: {1}.", DailyRewards.DayFor(next), DailyRewards.Describe(DailyRewards.Tomorrow));
         }
 
         private static DateTime FireTime => DateTime.Now.Date.AddDays(1).AddHours(ReminderHour);
+
+        /// <summary>Everything to schedule now: tomorrow's daily reminder, "ends tomorrow" for the event on now (if
+        /// there are rewards still to earn), and "has started" for the next event. Times are local.</summary>
+        private static List<(int id, string key, string body, DateTime when)> Planned()
+        {
+            var list = new List<(int, string, string, DateTime)> { (NotificationId, ChannelId, Body(), FireTime) };
+            DateTime now = DateTime.Now;
+            var ev = SeasonalEvents.Active;
+            if (ev != null && string.IsNullOrEmpty(SeasonalEvents.TestEventId) && SeasonalEvents.NextReward(ev) != null)
+            {
+                DateTime when = SeasonalEvents.LastDay(ev).AddDays(-1).AddHours(EventHour);
+                if (when > now && when.Date != FireTime.Date) // never two on the same day
+                    list.Add((EventEndingId, ChannelId + "_ending", Loc.F("{0} ends tomorrow. Play now to collect your rewards!", Loc.T(ev.Name)), when));
+            }
+            var next = SeasonalEvents.NextStarting(now.Date, out DateTime start);
+            if (next != null && start.AddHours(EventHour) > now)
+                list.Add((EventStartId, ChannelId + "_start", Loc.F("{0} has started! Play for exclusive rewards.", Loc.T(next.Name)), start.AddHours(EventHour)));
+            return list;
+        }
 
 #if PALACE_NOTIFICATIONS && UNITY_ANDROID && !UNITY_EDITOR
         private static bool channelMade;
@@ -79,16 +102,21 @@ namespace Palace
             {
                 AndroidNotificationCenter.RegisterNotificationChannel(new AndroidNotificationChannel
                 {
-                    Id = ChannelId, Name = "Daily streak", Importance = Importance.Default,
-                    Description = "A reminder the day after you play, so you keep your streak."
+                    Id = ChannelId, Name = "Reminders", Importance = Importance.Default,
+                    Description = "Daily rewards and challenges, and seasonal events starting and ending."
                 });
                 channelMade = true;
             }
-            var n = new AndroidNotification { Title = Title, Text = Body(), FireTime = FireTime };
-            AndroidNotificationCenter.SendNotificationWithExplicitID(n, ChannelId, NotificationId);
+            foreach (var (id, _, body, when) in Planned())
+                AndroidNotificationCenter.SendNotificationWithExplicitID(new AndroidNotification { Title = Title, Text = body, FireTime = when }, ChannelId, id);
         }
 
-        private static void Cancel() => AndroidNotificationCenter.CancelNotification(NotificationId);
+        private static void Cancel()
+        {
+            AndroidNotificationCenter.CancelNotification(NotificationId);
+            AndroidNotificationCenter.CancelNotification(EventEndingId);
+            AndroidNotificationCenter.CancelNotification(EventStartId);
+        }
 
         private static IEnumerator Ask(Action<bool> done)
         {
@@ -99,15 +127,20 @@ namespace Palace
 #elif PALACE_NOTIFICATIONS && UNITY_IOS && !UNITY_EDITOR
         private static void Schedule()
         {
-            TimeSpan wait = FireTime - DateTime.Now;
-            iOSNotificationCenter.ScheduleNotification(new iOSNotification
-            {
-                Identifier = ChannelId, Title = Title, Body = Body(), ShowInForeground = false,
-                Trigger = new iOSNotificationTimeIntervalTrigger { TimeInterval = wait, Repeats = false }
-            });
+            foreach (var (_, key, body, when) in Planned())
+                iOSNotificationCenter.ScheduleNotification(new iOSNotification
+                {
+                    Identifier = key, Title = Title, Body = body, ShowInForeground = false,
+                    Trigger = new iOSNotificationTimeIntervalTrigger { TimeInterval = when - DateTime.Now, Repeats = false }
+                });
         }
 
-        private static void Cancel() => iOSNotificationCenter.RemoveScheduledNotification(ChannelId);
+        private static void Cancel()
+        {
+            iOSNotificationCenter.RemoveScheduledNotification(ChannelId);
+            iOSNotificationCenter.RemoveScheduledNotification(ChannelId + "_ending");
+            iOSNotificationCenter.RemoveScheduledNotification(ChannelId + "_start");
+        }
 
         private static IEnumerator Ask(Action<bool> done)
         {

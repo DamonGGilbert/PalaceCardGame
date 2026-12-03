@@ -61,7 +61,7 @@ namespace Palace
             new SeasonEvent { Id = "clover", Name = "Lucky Clover", Tagline = "Shamrocks and a pot of gold",
                 Accent = new Color(0.45f, 0.9f, 0.45f), Dates = Fixed(3, 10, 3, 20), Rewards = Set("clover", false) },
             new SeasonEvent { Id = "easter", Name = "Spring Egg Hunt", Tagline = "Painted eggs and spring blossom",
-                Accent = new Color(0.95f, 0.75f, 0.95f), Dates = y => (EasterSunday(y).AddDays(-10), EasterSunday(y).AddDays(7)), Rewards = Set("easter", false) },
+                Accent = new Color(0.95f, 0.75f, 0.95f), Dates = EasterDates, Rewards = Set("easter", false) },
             new SeasonEvent { Id = "summer", Name = "Summer Splash", Tagline = "Beach days, ice lollies and sunshine",
                 Accent = new Color(0.35f, 0.85f, 0.95f), Dates = Fixed(7, 15, 8, 15), Rewards = Set("summer", false) },
             new SeasonEvent { Id = "halloween", Name = "Halloween Haunt", Tagline = "Pumpkins, haunted eyes and a swarm of bats",
@@ -104,6 +104,32 @@ namespace Palace
             if (left < TimeSpan.Zero && !string.IsNullOrEmpty(TestEventId)) left = TimeSpan.FromDays(9.4); // a test event out of season
             return left;
         }
+
+        /// <summary>Spring Egg Hunt: from 10 days before Easter Sunday to a week after, but never while Lucky Clover
+        /// (10-20 March) is on: in years with an early Easter it starts on 21 March instead, so no days are lost.</summary>
+        private static (DateTime, DateTime) EasterDates(int y)
+        {
+            DateTime start = EasterSunday(y).AddDays(-10), cloverEnd = new DateTime(y, 3, 20);
+            if (start <= cloverEnd) start = cloverEnd.AddDays(1);
+            return (start, EasterSunday(y).AddDays(7));
+        }
+
+        /// <summary>The next event to start after today (for the "it's started" reminder), and its first day.</summary>
+        public static SeasonEvent NextStarting(DateTime today, out DateTime start)
+        {
+            SeasonEvent best = null;
+            start = DateTime.MaxValue;
+            foreach (var e in All)
+                for (int y = today.Year; y <= today.Year + 1; y++)
+                {
+                    var (s, _) = e.Dates(y);
+                    if (s > today.Date && s < start) { start = s; best = e; }
+                }
+            return best;
+        }
+
+        /// <summary>The last day of the event on now (its end date, local).</summary>
+        public static DateTime LastDay(SeasonEvent e) => e == null ? DateTime.MinValue : e.Dates(Year).Item2;
 
         /// <summary>Easter Sunday (Gregorian calendar).</summary>
         public static DateTime EasterSunday(int y)

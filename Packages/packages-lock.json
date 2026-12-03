@@ -180,6 +180,15 @@
       "source": "builtin",
       "dependencies": {}
     },
+    "com.unity.mobile.notifications": {
+      "version": "2.5.0",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {
+        "com.unity.modules.androidjni": "1.0.0"
+      },
+      "url": "https://packages.unity.com"
+    },
     "com.unity.netcode.gameobjects": {
       "version": "2.14.0",
       "depth": 0,

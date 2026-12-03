@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    public enum Sfx { CardPlay, CardDraw, Reveal, PickUp, Burn, Skip, Reverse, Reset, Win, Select, Button, YourTurn }
+    public enum Sfx { CardPlay, CardDraw, Reveal, PickUp, Burn, Skip, Reverse, Reset, Win, Select, Button, YourTurn, EventStart }
 
     /// <summary>
     /// Plays sound effects (the game has no background music). Every sound is synthesised in code when the
@@ -94,6 +94,20 @@ namespace Palace
             clips[Sfx.Select] = Make("select", 0.04f, (t, i) => Mathf.Sin(Tau * 1800f * t) * Mathf.Exp(-t * 180f) * 0.35f);
             clips[Sfx.Button] = Make("button", 0.06f, (t, i) => (Mathf.Sin(Tau * 1200f * t) + Mathf.Sin(Tau * 600f * t)) * Mathf.Exp(-t * 90f) * 0.25f);
             clips[Sfx.YourTurn] = Make("your_turn", 0.5f, (t, i) => Blip(t, 0f, 0.35f, 784f) * 0.6f + Blip(t, 0.12f, 0.38f, 1046.5f) * 0.6f);
+            // A seasonal event has started: a bright bell arpeggio with a sparkle on top.
+            clips[Sfx.EventStart] = Make("event_start", 1.6f, (t, i) =>
+            {
+                float[] notes = { 783.99f, 987.77f, 1174.66f, 1567.98f };
+                float v = 0f;
+                for (int k = 0; k < notes.Length; k++)
+                {
+                    float lt = t - k * 0.09f;
+                    if (lt > 0f) v += (Mathf.Sin(Tau * notes[k] * lt) + 0.25f * Mathf.Sin(Tau * notes[k] * 2.76f * lt) * Mathf.Exp(-lt * 6f))
+                                     * Mathf.Exp(-lt * 2.6f) * Mathf.Clamp01(lt / 0.004f) * 0.17f;
+                }
+                for (int k = 0; k < 6; k++) v += Blip(t, 0.42f + k * 0.07f, 0.12f, 2637f + 330f * (k % 3)) * 0.22f; // twinkles
+                return v;
+            });
 
         }
 
