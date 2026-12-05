@@ -154,7 +154,7 @@ namespace Palace
                 UIBuild.Image("Spin", tile.transform, FxSprites.Sparkle, new Color(1f, 0.85f, 0.35f), new Vector2(24f, 24f), new Vector2(MonthTileW * 0.5f - 14f, h * 0.5f - 13f)).raycastTarget = false;
             if (claimed)
             {
-                var badge = UIBuild.Image("Claimed", tile.transform, UIKit.CircleSprite, new Color(0.18f, 0.62f, 0.3f, 0.95f), new Vector2(28f, 28f), new Vector2(MonthTileW * 0.5f - 18f, 0f));
+                var badge = UIBuild.Image("Claimed", tile.transform, UIKit.CircleSprite, UIKit.Good, new Vector2(28f, 28f), new Vector2(MonthTileW * 0.5f - 18f, 0f));
                 badge.raycastTarget = false;
                 // A tick drawn from two bars (the fonts have no tick symbol).
                 var shortArm = UIBuild.Image("Tick1", badge.transform, null, Color.white, new Vector2(4f, 10f), new Vector2(-4f, -2f));
@@ -209,7 +209,7 @@ namespace Palace
             if (claimed)
             {
                 // A green tick over the tile.
-                var badge = UIBuild.Image("Claimed", t, UIKit.CircleSprite, new Color(0.18f, 0.62f, 0.3f, 0.95f), new Vector2(64f, 64f), new Vector2(0f, 6f));
+                var badge = UIBuild.Image("Claimed", t, UIKit.CircleSprite, UIKit.Good, new Vector2(64f, 64f), new Vector2(0f, 6f));
                 badge.raycastTarget = false;
                 var shortArm = UIBuild.Image("Tick1", badge.transform, null, Color.white, new Vector2(8f, 20f), new Vector2(-9f, -4f));
                 shortArm.rectTransform.localEulerAngles = new Vector3(0f, 0f, 45f);

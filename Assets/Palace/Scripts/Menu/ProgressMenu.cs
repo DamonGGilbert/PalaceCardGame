@@ -117,26 +117,59 @@ namespace Palace
                 var d = dailies[i];
                 bool done = Progress.DailyDone(i);
                 var card = UIKit.Panel(content, new Vector2(1240f, 120f), new Vector2(0f, y - 60f),
-                    done ? new Color(0.22f, 0.32f, 0.16f, 0.95f) : new Color(0f, 0f, 0f, 0.35f));
+                    new Color(0f, 0f, 0f, 0.35f));
                 Pin(card.rectTransform);
-                UIKit.Label(card.transform, d.Text, 30f, new Vector2(820f, 50f), new Vector2(-180f, 22f), TextAlignmentOptions.Left, UIKit.Text, true);
+                if (done) UIKit.DoneWash(card.transform, new Vector2(1240f, 120f));
+                UIKit.TickBox(card.transform, 68f, new Vector2(-560f, 0f), done); // ticked once it's done
+                UIKit.Label(card.transform, d.Text, 30f, new Vector2(760f, 50f), new Vector2(-120f, 22f), TextAlignmentOptions.Left, UIKit.Text, true);
                 int p = Progress.DailyProgress(i);
-                var fill = Bar(card.transform, new Vector2(600f, 20f), new Vector2(-290f, -28f));
-                SetBar(fill, 600f, p / (float)d.Target);
+                var fill = Bar(card.transform, new Vector2(540f, 20f), new Vector2(-230f, -28f));
+                SetBar(fill, 540f, p / (float)d.Target);
                 UIKit.Label(card.transform, done ? Loc.T("Done!") : Loc.F("{0} / {1}", p, d.Target), 24f, new Vector2(200f, 34f),
-                    new Vector2(130f, -28f), TextAlignmentOptions.Left, done ? UIKit.Gold : UIKit.Muted, true);
-                UIKit.Label(card.transform, Loc.F("+{0} coins", d.Coins), 30f, new Vector2(260f, 50f), new Vector2(470f, 0f),
+                    new Vector2(160f, -28f), TextAlignmentOptions.Left, done ? UIKit.Gold : UIKit.Muted, true);
+                UIKit.Label(card.transform, Loc.F("+{0} coins", d.Coins), 30f, new Vector2(240f, 50f), new Vector2(480f, 0f),
                     TextAlignmentOptions.Right, UIKit.Gold, true);
                 y -= 136f;
             }
 
+            // The daily bonus: three ticks (one per challenge) leading to the prize, which lights up once all are done.
+            int doneCount = 0;
+            for (int i = 0; i < dailies.Length; i++) if (Progress.DailyDone(i)) doneCount++;
+            bool allDone = doneCount >= dailies.Length;
+            var strip = UIKit.Panel(content, new Vector2(1240f, 110f), new Vector2(0f, y - 55f),
+                new Color(0f, 0f, 0f, 0.25f));
+            Pin(strip.rectTransform);
+            if (allDone) UIKit.DoneWash(strip.transform, new Vector2(1240f, 110f));
+            UIKit.Label(strip.transform, "Daily bonus", 30f, new Vector2(300f, 44f), new Vector2(-440f, 16f), TextAlignmentOptions.Left, UIKit.Gold, true);
+            UIKit.Label(strip.transform, Loc.F("{0} of {1} done", doneCount, dailies.Length), 24f, new Vector2(300f, 36f), new Vector2(-440f, -24f),
+                TextAlignmentOptions.Left, UIKit.Muted);
+            for (int i = 0; i < dailies.Length; i++)
+            {
+                float x = -150f + i * 110f;
+                UIKit.TickBox(strip.transform, 62f, new Vector2(x, 0f), i < doneCount);
+                if (i < dailies.Length - 1)
+                    UIBuild.Image("Link", strip.transform, null, i + 1 < doneCount ? UIKit.Good : new Color(1f, 1f, 1f, 0.18f), new Vector2(48f, 6f),
+                        new Vector2(x + 55f, 0f)).raycastTarget = false;
+            }
+            var prize = UIKit.Label(strip.transform,
+                Progress.DailyBonusClaimed ? Loc.T("Collected!") : Loc.F("+{0} coins  +{1} XP", Progress.DailyBonusCoins, Progress.DailyBonusXp),
+                30f, new Vector2(380f, 50f), new Vector2(400f, 0f), TextAlignmentOptions.Right, allDone ? UIKit.Gold : UIKit.Muted, true);
+            if (allDone)
+            {
+                var glow = UIBuild.Image("Glow", strip.transform, FxSprites.Dot, new Color(1f, 0.85f, 0.35f, 0.35f), new Vector2(460f, 120f), new Vector2(420f, 0f));
+                glow.raycastTarget = false;
+                glow.transform.SetSiblingIndex(prize.transform.GetSiblingIndex());
+                glow.gameObject.AddComponent<Pulse>().Amount = 0.06f;
+            }
+            y -= 126f;
+
             string bonus = Progress.DailyBonusClaimed
                 ? Loc.T("Daily bonus collected. Come back tomorrow for new challenges!")
-                : Loc.F("Finish all 3 for a bonus: +{0} coins and +{1} XP", Progress.DailyBonusCoins, Progress.DailyBonusXp);
-            Text(bonus, 26f, UIKit.Text, new Vector2(0f, y - 30f));
+                : Loc.T("Finish all 3 to win the bonus.");
+            Text(bonus, 24f, UIKit.Text, new Vector2(0f, y - 22f));
             TimeSpan left = Progress.UntilTomorrow;
-            Text(Loc.F("New challenges in {0}h {1}m", (int)left.TotalHours, left.Minutes), 22f, UIKit.Muted, new Vector2(0f, y - 72f));
-            return -(y - 110f);
+            Text(Loc.F("New challenges in {0}h {1}m", (int)left.TotalHours, left.Minutes), 22f, UIKit.Muted, new Vector2(0f, y - 58f));
+            return -(y - 90f);
         }
 
         private float BuildAchievements()

@@ -176,6 +176,13 @@ namespace Palace
             set => PlayerPrefs.SetInt("palace.fourcolour", value ? 1 : 0);
         }
 
+        /// <summary>Colour-blind mode for the menus (0 off, 1 red-green, 2 blue-yellow): see ColourModes.</summary>
+        public static int ColourMode
+        {
+            get => Mathf.Clamp(PlayerPrefs.GetInt("palace.colourblind", 0), 0, 2);
+            set => PlayerPrefs.SetInt("palace.colourblind", value);
+        }
+
         public static readonly string[] CardFaceNames = { "Classic", "Simple" };
 
         /// <summary>

@@ -107,7 +107,7 @@ namespace Palace
             if (box.y < lineHeight) tmp.rectTransform.sizeDelta = new Vector2(box.x, lineHeight);
             tmp.enableAutoSizing = true;
             tmp.fontSizeMax = baseSize * scale;
-            tmp.fontSizeMin = baseSize * 0.55f;
+            tmp.fontSizeMin = baseSize * 0.45f; // (only reached when the text would otherwise spill out)
         }
 
         public static void SetActive(Component c, bool active)

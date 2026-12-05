@@ -122,7 +122,7 @@ namespace Palace
             UIKit.Label(t, kind, 19f, new Vector2(w - 16f, 28f), new Vector2(0f, -104f), TextAlignmentOptions.Center, UIKit.Muted, false);
             if (earned)
             {
-                var badge = UIBuild.Image("Earned", t, UIKit.CircleSprite, new Color(0.18f, 0.62f, 0.3f, 0.95f), new Vector2(44f, 44f), new Vector2(w * 0.5f - 28f, 122f));
+                var badge = UIBuild.Image("Earned", t, UIKit.CircleSprite, UIKit.Good, new Vector2(44f, 44f), new Vector2(w * 0.5f - 28f, 122f));
                 badge.raycastTarget = false;
                 var shortArm = UIBuild.Image("Tick1", badge.transform, null, Color.white, new Vector2(6f, 14f), new Vector2(-6f, -3f));
                 shortArm.rectTransform.localEulerAngles = new Vector3(0f, 0f, 45f);

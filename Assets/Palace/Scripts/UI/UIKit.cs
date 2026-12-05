@@ -63,6 +63,47 @@ namespace Palace
             return UIBuild.Text("Label", parent, text, size, color ?? Text, rectSize, position, align, Font, bold);
         }
 
+        /// <summary>A rounded tick box: an empty dark box with a pale edge, or (done) a green box with a white tick.</summary>
+        public static Image TickBox(Transform parent, float size, Vector2 position, bool done)
+        {
+            // Plain rounded shapes (not the wood panel), so the "done" colour shows at full strength.
+            var edge = UIBuild.Image("TickBox", parent, FxSprites.Bubble, done ? Color.white : new Color(1f, 0.92f, 0.75f, 0.6f), new Vector2(size, size), position);
+            edge.type = Image.Type.Sliced;
+            edge.pixelsPerUnitMultiplier = 2f;
+            edge.raycastTarget = false;
+            var inner = UIBuild.Image("Inside", edge.transform, FxSprites.Bubble, done ? Good : new Color(0.06f, 0.045f, 0.03f, 0.95f),
+                new Vector2(size - 8f, size - 8f), Vector2.zero);
+            inner.type = Image.Type.Sliced;
+            inner.pixelsPerUnitMultiplier = 2.2f;
+            inner.raycastTarget = false;
+            if (done)
+            {
+                float u = size / 64f; // the tick's arms scale with the box
+                var shortArm = UIBuild.Image("Tick1", inner.transform, null, Color.white, new Vector2(9f * u, 22f * u), new Vector2(-9f * u, -4f * u));
+                shortArm.rectTransform.localEulerAngles = new Vector3(0f, 0f, 45f);
+                var longArm = UIBuild.Image("Tick2", inner.transform, null, Color.white, new Vector2(9f * u, 38f * u), new Vector2(7f * u, 3f * u));
+                longArm.rectTransform.localEulerAngles = new Vector3(0f, 0f, -40f);
+                shortArm.raycastTarget = longArm.raycastTarget = false;
+            }
+            return edge;
+        }
+
+        /// <summary>A finished row: a soft "done" colour wash over a panel (behind its text), so it reads as complete.</summary>
+        public static Image DoneWash(Transform panel, Vector2 size)
+        {
+            Color c = Good;
+            c.a = 0.28f;
+            var wash = UIBuild.Image("Done", panel, FxSprites.Bubble, c, size - new Vector2(10f, 10f), Vector2.zero);
+            wash.type = Image.Type.Sliced;
+            wash.pixelsPerUnitMultiplier = 1.5f;
+            wash.raycastTarget = false;
+            wash.transform.SetAsFirstSibling();
+            return wash;
+        }
+
+        /// <summary>"Done" green for ticks and finished rows (a blue in the colour-blind modes, see GameSettings.ColourMode).</summary>
+        public static Color Good => ColourModes.Good;
+
         public static Button Button(Transform parent, string label, Vector2 size, Vector2 position, Action onClick,
             bool primary = false, float fontSize = 30f)
         {

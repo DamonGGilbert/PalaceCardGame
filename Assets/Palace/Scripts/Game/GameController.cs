@@ -2589,6 +2589,9 @@ namespace Palace
                     report.Lines.Add(Loc.F("+{0} weekly points ({1} this week)", weekly, Friends.MyWeekPoints));
                     if (MysteryCards.GameFinished()) report.Lines.Add(Loc.T("Mystery card pick earned! Place it from the main menu."));
                     report.Lines.AddRange(SeasonalEvents.GameFinished()); // the seasonal event on now (rewards at 1, 3, 8, 15, 25 games)
+                    if (AutoPlayHarness.Active && Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-busyreport") >= 0) // testing only: a crowded panel
+                        report.Lines.InsertRange(0, new[] { "Daily challenge complete!  Play 5 special cards (2, 7, 8, 10, Q or A)  +40 coins", "Achievement unlocked!  Daily Grind  +150 coins",
+                            "Daily challenge complete!  Skip 3 players with 8s  +40 coins", "Achievement unlocked!  Skip Day  +100 coins" });
                     if (IsNetworked)
                         Friends.GameFinished(Enumerable.Range(0, Mathf.Min(n, net.Seats.Count))
                             .Where(i => !net.Seats[i].IsBot)
@@ -2670,16 +2673,21 @@ namespace Palace
             UIKit.Label(panel.transform, Loc.F("+{0} XP", report.Xp), 30f, new Vector2(500f, 44f), new Vector2(0f, top - 156f),
                 TextAlignmentOptions.Center, UIKit.Text, true);
 
-            float y = top - 210f;
             var lines = new List<string>(report.Lines);
             int left = Progress.DailiesLeft;
             lines.Add(left == 0 ? Loc.T("All daily challenges done. New ones tomorrow!")
                 : left == 1 ? Loc.T("1 daily challenge left today") : Loc.F("{0} daily challenges left today", left));
-            foreach (string line in lines.Take(6))
+            // The lines share the space under the XP line, so a busy game (challenges, achievements, the event...) never
+            // runs off the bottom of the panel: rows get shorter and their text shrinks to fit.
+            int count = Mathf.Min(lines.Count, 8);
+            float areaTop = top - 182f, areaBottom = -top + 22f;
+            float step = Mathf.Min(60f, (areaTop - areaBottom) / Mathf.Max(1, count));
+            for (int i = 0; i < count; i++)
             {
-                var t = UIKit.Label(panel.transform, line, 23f, new Vector2(500f, 56f), new Vector2(0f, y), TextAlignmentOptions.Center, UIKit.Muted);
+                var t = UIKit.Label(panel.transform, lines[i], 23f, new Vector2(500f, step - 4f), new Vector2(0f, areaTop - step * (i + 0.5f)),
+                    TextAlignmentOptions.Center, UIKit.Muted);
                 t.textWrappingMode = TextWrappingModes.Normal;
-                y -= 60f;
+                t.rectTransform.sizeDelta = new Vector2(500f, step - 4f); // keep the row's height (Fit may have made it taller)
             }
 
             StartCoroutine(FillXp());

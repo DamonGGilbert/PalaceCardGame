@@ -511,6 +511,17 @@ namespace Palace
             Add("No bonus available right now. Try again in a minute.", "Bonus jest teraz niedostępny. Spróbuj za minutę.", "No hay bonificación ahora mismo. Inténtalo en un minuto.");
             Add("The ad was closed before the end, so no coins this time. Watch it to the end to get them.", "Reklama została zamknięta przed końcem, więc tym razem bez monet. Obejrzyj ją do końca, aby je dostać.", "El anuncio se cerró antes del final, así que esta vez no hay monedas. Míralo hasta el final para conseguirlas.");
             Add("The ad was closed before the end, so no coins this time.", "Reklama została zamknięta przed końcem, więc tym razem bez monet.", "El anuncio se cerró antes del final, así que esta vez no hay monedas.");
+            Add("Daily bonus", "Dzienny bonus", "Bonificación diaria");
+            Add("{0} of {1} done", "Ukończono {0} z {1}", "{0} de {1} hechos");
+            Add("Collected!", "Odebrano!", "¡Conseguido!");
+            Add("+{0} coins  +{1} XP", "+{0} monet  +{1} XP", "+{0} monedas  +{1} XP");
+            Add("Finish all 3 to win the bonus.", "Ukończ wszystkie 3, aby zdobyć bonus.", "Completa los 3 para ganar la bonificación.");
+            Add("Colour-blind", "Daltonizm", "Daltonismo");
+            Add("Red-green", "Czerwono-zielony", "Rojo-verde");
+            Add("Blue-yellow", "Niebiesko-żółty", "Azul-amarillo");
+            Add("4 colours: diamonds are blue and clubs are green, so every suit stands out. Colour-blind: ticks and new-item dots use colours that are easy to tell apart. Card log: every card played this game (tap Log beside the table).",
+                "4 kolory: karo są niebieskie, a trefle zielone, więc każdy kolor się wyróżnia. Daltonizm: znaczniki i kropki nowości mają łatwe do odróżnienia kolory. Dziennik kart: każda karta zagrana w tej grze (dotknij Log obok stołu).",
+                "4 colores: los diamantes son azules y los tréboles verdes, así que cada palo destaca. Daltonismo: las marcas y los puntos de novedad usan colores fáciles de distinguir. Registro de cartas: cada carta jugada en esta partida (toca Log junto a la mesa).");
             Add("Finish a game to earn a pick (when you have an empty slot). Choose one of {0} face-down cards: it turns over after {1} hours. Every card is dealt at random from a normal 52-card deck, so each value has the same 1 in 13 chance.",
                 "Ukończ grę, aby zdobyć kartę (gdy masz wolne miejsce). Wybierz jedną z {0} zakrytych kart: odkryje się po {1} godzinach. Każda karta jest losowana ze zwykłej talii 52 kart, więc każda wartość ma taką samą szansę 1 na 13.",
                 "Termina una partida para ganar una carta (si tienes un hueco libre). Elige una de {0} cartas boca abajo: se girará tras {1} horas. Cada carta sale al azar de una baraja normal de 52, así que cada valor tiene la misma probabilidad de 1 entre 13.");

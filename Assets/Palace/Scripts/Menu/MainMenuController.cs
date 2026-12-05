@@ -252,6 +252,8 @@ namespace Palace
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-showcase") >= 0) Cosmetics.ShowcaseForTesting();
             int eventArg = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-event"); // testing only: pretend an event is on
             if (eventArg >= 0 && eventArg + 1 < Environment.GetCommandLineArgs().Length) SeasonalEvents.TestEventId = Environment.GetCommandLineArgs()[eventArg + 1];
+            int colourArg = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-colour"); // testing only: a colour-blind mode
+            if (colourArg >= 0 && colourArg + 1 < Environment.GetCommandLineArgs().Length && int.TryParse(Environment.GetCommandLineArgs()[colourArg + 1], out int cm)) ColourModes.TestMode = cm;
             Cosmetics.ApplyThemes(tableTheme, cardTheme); // equipped table / deck / card back
             Cosmetics.Changed += OnCosmeticsChanged;
             GameSettings.ApplyFrameRate();
@@ -608,8 +610,7 @@ namespace Palace
             UIKit.Button(p, "Settings", size, new Vector2(0f, top - step * 5), () => Show(settingsPanel), false, font);
 
             // Red dot with the number of daily challenges still to do.
-            var dot = UIBuild.Image("DailiesLeft", progressButton.transform, UIKit.CircleSprite, new Color(0.80f, 0.16f, 0.12f, 1f),
-                new Vector2(52f, 52f), new Vector2(size.x * 0.5f - 34f, 28f));
+            var dot = ColourModes.AlertDot(progressButton.transform, 52f, new Vector2(size.x * 0.5f - 34f, 28f), "DailiesLeft");
             dailiesBadge = dot.gameObject;
             dot.gameObject.AddComponent<Pulse>();
             dailiesBadgeText = UIBuild.Text("Count", dot.transform, "", 28f, Color.white, new Vector2(52f, 52f), Vector2.zero,
@@ -654,7 +655,7 @@ namespace Palace
             var drt = (RectTransform)daily.transform;
             drt.anchorMin = drt.anchorMax = new Vector2(0f, 1f);
             drt.anchoredPosition = new Vector2(180f, -158f);
-            var ddot = UIBuild.Image("Ready", daily.transform, UIKit.CircleSprite, new Color(0.80f, 0.16f, 0.12f, 1f), new Vector2(30f, 30f), new Vector2(138f, 22f));
+            var ddot = ColourModes.AlertDot(daily.transform, 30f, new Vector2(138f, 22f), "Ready");
             ddot.raycastTarget = false;
             ddot.gameObject.AddComponent<Pulse>();
             dailyRewardsDot = ddot.gameObject;
@@ -685,7 +686,7 @@ namespace Palace
                 eglow.gameObject.AddComponent<Pulse>().Amount = 0.06f;
                 if (SeasonalEvents.NextReward(ev) != null && SeasonalEvents.GamesPlayed(ev) == 0)
                 {
-                    var edot = UIBuild.Image("New", evButton.transform, UIKit.CircleSprite, new Color(0.80f, 0.16f, 0.12f, 1f), new Vector2(30f, 30f), new Vector2(138f, 28f));
+                    var edot = ColourModes.AlertDot(evButton.transform, 30f, new Vector2(138f, 28f));
                     edot.raycastTarget = false;
                     edot.gameObject.AddComponent<Pulse>();
                 }
@@ -1002,6 +1003,9 @@ namespace Palace
                 if (i == 1) TurnOnReminders();
                 else GameSettings.StreakReminders = false;
             });
+            y -= step;
+            Row(a, "Frame rate", y);
+            UIKit.Segmented(a, GameSettings.FrameRateNames, GameSettings.FrameRateIndex, controlSize, new Vector2(controlX, y), i => GameSettings.FrameRateIndex = i);
 
             // ---- Display
             Transform d = tabs[1];
@@ -1037,11 +1041,16 @@ namespace Palace
                 OnCosmeticsChanged();
             });
             y -= dstep;
+            Row(d, "Colour-blind", y);
+            UIKit.Segmented(d, ColourModes.Names, GameSettings.ColourMode, controlSize, new Vector2(controlX, y), i =>
+            {
+                if (i == GameSettings.ColourMode) return;
+                GameSettings.ColourMode = i;
+                ReloadMenu(1); // the menus are drawn with these colours, so redraw them
+            });
+            y -= dstep;
             Row(d, "Hand order", y);
             UIKit.Segmented(d, GameSettings.HandOrderNames, GameSettings.HandOrder, controlSize, new Vector2(controlX, y), i => GameSettings.HandOrder = i);
-            y -= dstep;
-            Row(d, "Frame rate", y);
-            UIKit.Segmented(d, GameSettings.FrameRateNames, GameSettings.FrameRateIndex, controlSize, new Vector2(controlX, y), i => GameSettings.FrameRateIndex = i);
             y -= dstep;
             Row(d, "Reactions", y);
             UIKit.Segmented(d, GameSettings.OnOffNames, GameSettings.ShowReactions ? 1 : 0, controlSize, new Vector2(controlX, y), i => GameSettings.ShowReactions = i == 1);
@@ -1049,7 +1058,7 @@ namespace Palace
             Row(d, "Card log", y);
             UIKit.Segmented(d, GameSettings.OnOffNames, GameSettings.ShowCardLog ? 1 : 0, controlSize, new Vector2(controlX, y), i => GameSettings.ShowCardLog = i == 1);
             y -= dstep;
-            var note = UIKit.Label(d, "4 colours: diamonds are blue and clubs are green, so every suit stands out. Reactions Off hides everyone's quick reactions. Card log: a list of every card played this game (tap Log at the side of the table).",
+            var note = UIKit.Label(d, "4 colours: diamonds are blue and clubs are green, so every suit stands out. Colour-blind: ticks and new-item dots use colours that are easy to tell apart. Card log: every card played this game (tap Log beside the table).",
                 21f, new Vector2(960f, 70f), new Vector2(0f, y + 6f), TextAlignmentOptions.Center, UIKit.Muted);
             note.textWrappingMode = TextWrappingModes.Normal;
 
@@ -1413,7 +1422,7 @@ namespace Palace
                 Show(shot.panel);
                 if (shot.panel == multiPanel) multi.Open();
                 if (shot.panel == customisePanel) customise.Open();
-                yield return new WaitForSecondsRealtime(0.4f);
+                yield return new WaitForSecondsRealtime(shot.panel == mainPanel ? 1.4f : 0.4f); // the main buttons pop in one by one
                 ScreenCapture.CaptureScreenshot(Path.Combine(dir, shot.name + ".png"));
                 yield return new WaitForSecondsRealtime(0.3f);
             }
@@ -1576,6 +1585,23 @@ namespace Palace
                 ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_progress_" + tab + ".png"));
                 yield return new WaitForSecondsRealtime(0.3f);
             }
+            // The daily tab with two challenges ticked, then all three (put back afterwards).
+            var dailyKeys = new[] { "palace.daily.p0", "palace.daily.done0", "palace.daily.p1", "palace.daily.done1", "palace.daily.p2", "palace.daily.done2" };
+            var savedDaily = Array.ConvertAll(dailyKeys, k => PlayerPrefs.GetInt(k, 0));
+            for (int pass = 0; pass < 2; pass++)
+            {
+                for (int slot = 0; slot < 3; slot++)
+                    if (slot != 1 || pass == 1)
+                    {
+                        PlayerPrefs.SetInt("palace.daily.p" + slot, Progress.Dailies[slot].Target);
+                        PlayerPrefs.SetInt("palace.daily.done" + slot, 1);
+                    }
+                progressMenu.TestShow(0);
+                yield return new WaitForSecondsRealtime(0.4f);
+                ScreenCapture.CaptureScreenshot(Path.Combine(dir, pass == 0 ? "menu_progress_ticks.png" : "menu_progress_ticks_all.png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
+            for (int k = 0; k < dailyKeys.Length; k++) PlayerPrefs.SetInt(dailyKeys[k], savedDaily[k]);
             // The Friends tab, empty and then with a few sample friends (removed again afterwards).
             progressMenu.TestShow(3);
             yield return new WaitForSecondsRealtime(0.4f);

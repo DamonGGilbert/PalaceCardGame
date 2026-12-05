@@ -77,30 +77,31 @@ namespace Palace.EditorTools
             {
                 var full = new Texture2D(2, 2, TextureFormat.RGBA32, false);
                 full.LoadImage(File.ReadAllBytes(source));
-                // Halve a few times before the final size, so the small copy is smooth rather than speckled.
-                Texture current = full;
-                int w = full.width, h = full.height;
-                RenderTexture last = null;
-                while (w / 2 >= ThumbWidth)
+                // Shrunk on the CPU (each small pixel is the average of the block it covers), so it's smooth and also
+                // works when Unity runs without a graphics card (batch builds), where a GPU copy comes out blank grey.
+                Color32[] src = full.GetPixels32();
+                int sw = full.width, sh = full.height;
+                var dst = new Color32[ThumbWidth * ThumbHeight];
+                for (int y = 0; y < ThumbHeight; y++)
                 {
-                    w /= 2; h /= 2;
-                    var rt = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-                    rt.filterMode = FilterMode.Bilinear;
-                    Graphics.Blit(current, rt);
-                    if (last != null) RenderTexture.ReleaseTemporary(last);
-                    current = last = rt;
+                    int y0 = y * sh / ThumbHeight, y1 = Mathf.Max(y0 + 1, (y + 1) * sh / ThumbHeight);
+                    for (int x = 0; x < ThumbWidth; x++)
+                    {
+                        int x0 = x * sw / ThumbWidth, x1 = Mathf.Max(x0 + 1, (x + 1) * sw / ThumbWidth);
+                        long r = 0, g = 0, b = 0, a = 0, n = 0;
+                        for (int yy = y0; yy < y1; yy++)
+                            for (int xx = x0; xx < x1; xx++)
+                            {
+                                Color32 c = src[yy * sw + xx];
+                                r += c.r * c.a; g += c.g * c.a; b += c.b * c.a; a += c.a; n++;
+                            }
+                        dst[y * ThumbWidth + x] = a == 0 ? new Color32(0, 0, 0, 0)
+                            : new Color32((byte)(r / a), (byte)(g / a), (byte)(b / a), (byte)(a / n));
+                    }
                 }
-                var final = RenderTexture.GetTemporary(ThumbWidth, ThumbHeight, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-                Graphics.Blit(current, final);
-                if (last != null) RenderTexture.ReleaseTemporary(last);
-
-                var active = RenderTexture.active;
-                RenderTexture.active = final;
                 var small = new Texture2D(ThumbWidth, ThumbHeight, TextureFormat.RGBA32, false);
-                small.ReadPixels(new Rect(0, 0, ThumbWidth, ThumbHeight), 0, 0);
+                small.SetPixels32(dst);
                 small.Apply();
-                RenderTexture.active = active;
-                RenderTexture.ReleaseTemporary(final);
 
                 File.WriteAllBytes(thumb, small.EncodeToPNG());
                 Object.DestroyImmediate(full);
