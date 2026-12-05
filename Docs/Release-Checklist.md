@@ -33,6 +33,8 @@ check the current prices on each site. Updated 3 December 2026.
 - [ ] Create the 4 products in Google Play Console with the exact ids in `Docs/Play-Console-Answers.md` (3 coin bags and
       **`palace.removeads`**, £2.99, one-time)
 - [ ] Payments profile, tax and bank details in Google Play Console (and App Store Connect for iPhone)
+- [ ] **Ad filters (before launch):** Unity dashboard → Monetization → Ad Controls (organisation and project): set the age
+      limit to suit a 13+ game, and block the adult, dating and gambling categories. Block any bad ad you see in Ad Review
 - [ ] iPhone ads: add an iOS app in LevelPlay with an Interstitial and a Rewarded ad unit, and send me the keys
 
 ## 4. Online services
