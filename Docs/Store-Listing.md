@@ -43,7 +43,9 @@ face-down cards. The last player left is the Shedhead.
 **KEEP COMING BACK**
 • Levels, 27 achievements and lifetime stats
 • Three new daily challenges every day
-• Daily streak rewards
+• Daily streak rewards, with streak freezes if you miss a day
+• A free prize wheel spin every day, and new shop deals every day
+• Seasonal events with exclusive rewards
 • Friendly quick reactions and emojis – no chat, no trolls
 
 **FAIR AND FRIENDLY**

@@ -1,7 +1,7 @@
 # Google Play Console: what to upload and how to answer the forms
 
-Written for the **ad-free launch** (no ads, no cloud save, no notifications). If any of those are added
-later, update these answers and the privacy policy before releasing that update.
+Written for launch: ads (Unity LevelPlay), in-app purchases, online play, cloud save and local reminder
+notifications. If anything else is added later, update these answers and the privacy policy before releasing that update.
 
 ## Store images (Docs/StoreAssets)
 
@@ -9,17 +9,7 @@ later, update these answers and the privacy policy before releasing that update.
 |---|---|---|
 | App icon (512 x 512) | `play-icon-512.png` | Full-bleed square; Google rounds the corners itself |
 | Feature graphic (1024 x 500) | `play-feature-graphic-1024x500.png` | Shown at the top of the store page |
-| Phone screenshots (2 to 8) | `Screenshots/` | Take them in Unity: press Play, set the Game view to **1920x1080**, press **F12** |
-
-Good screenshots, in this order (the first two matter most):
-1. A busy 4-player game mid-turn, with your hand fanned out
-2. A 10 burning the pile (the flash and cards flying)
-3. The Game mode pop-up (Classic, Big Battle, Strategy, Chaos)
-4. The online room with friends and computer players
-5. The Customise screen showing card backs and tables
-6. The results screen with a celebration
-
-Tip: give your profile a fun name, picture and banner before taking them.
+| Phone screenshots (2 to 8) | `Screenshots/GooglePlay_1920x1080/` | All 8, captioned, in file-name order (see `Docs/Store-Listing.md`) |
 
 ## Main store listing
 Text is in `Docs/Store-Listing.md`. Privacy policy:
@@ -95,6 +85,6 @@ Create these four products with exactly these IDs. The coin bags are **consumabl
 ## Testing tracks
 1. New personal accounts must run a **closed test with at least 12 testers for 14 days in a row** before
    applying for production. Add testers by email list or a Google Group.
-2. Upload the `.aab`. In Unity: File → Build Profiles → Android → **Build**. Raise **Bundle Version Code** by 1
-   for every upload (Player → Other Settings).
+2. Upload the `.aab` from **Palace → Release → Build Google Play Upload (.aab)**. Before every later upload run
+   **Palace → Release → Raise Version Code**.
 3. Add yourself under **Setup → License testing** so test purchases don't charge you.

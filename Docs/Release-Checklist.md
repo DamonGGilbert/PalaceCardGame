@@ -1,7 +1,9 @@
 # Shedhead – release checklist
 
 Work top to bottom. Items marked **(blocker)** must be done before the game can go live. Costs are as of late 2026;
-check the current prices on each site. Updated 3 December 2026.
+check the current prices on each site. Updated 6 December 2026.
+
+**For Google Play, `Docs/Google-Play-First-Upload.md` walks through the first upload step by step.**
 
 ## 1. Accounts and identity (do these first: some take days)
 - [x] A dedicated email, **shedheadgame@gmail.com**, for every account below and as the public support email
