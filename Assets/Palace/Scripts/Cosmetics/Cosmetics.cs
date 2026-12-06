@@ -80,6 +80,17 @@ namespace Palace
             return true;
         }
 
+        /// <summary>Buy with coins at a set price (today's deals). Returns false if there aren't enough.</summary>
+        public static bool TryBuyFor(CosmeticItem item, int price)
+        {
+            if (Owns(item)) return true;
+            if (item.storeOnly || SeasonalEvents.IsEventItem(item.id)) return false;
+            if (Coins < price) return false;
+            PlayerPrefs.SetInt("palace.own." + item.id, 1);
+            Coins -= price; // also saves and notifies
+            return true;
+        }
+
         /// <summary>Unlock without coins (e.g. after a real-money purchase).</summary>
         public static void Grant(string itemId)
         {

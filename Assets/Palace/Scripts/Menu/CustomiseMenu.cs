@@ -164,6 +164,13 @@ namespace Palace
             scroll.verticalNormalizedPosition = scrollTo;
         }
 
+        /// <summary>Testing only: scroll the Shop tab (1 = top, 0 = bottom).</summary>
+        public void TestScrollShop(float to)
+        {
+            Canvas.ForceUpdateCanvases();
+            scroll.verticalNormalizedPosition = to;
+        }
+
         /// <summary>Testing only: type into the search box (empty clears it).</summary>
         public void TestSearch(CosmeticCategory c, string text)
         {
@@ -506,9 +513,16 @@ namespace Palace
             var adRow = new List<ShopProduct>();
             var coinRow = new List<ShopProduct>();
             foreach (var product in products) (product.AdFree ? adRow : coinRow).Add(product);
-            LayoutGrid(ads ? products.Count + 1 : coinRow.Count);
 
-            float rowY0 = SlotPosition(0).y, rowY1 = SlotPosition((int)Columns).y;
+            // Today's deals first (a row of their own), then the ad row and the coin bags.
+            var deals = DailyShop.Today();
+            DailyShop.MarkSeen();
+            int dealRows = deals.Count > 0 ? 1 : 0;
+            int productRows = ads ? 2 : 1;
+            LayoutGrid((dealRows + productRows) * (int)Columns);
+            for (int i = 0; i < deals.Count; i++) BuildDealTile(deals[i], new Vector2(RowX(i, deals.Count), SlotPosition(0).y));
+
+            float rowY0 = SlotPosition(dealRows * (int)Columns).y, rowY1 = SlotPosition((dealRows + 1) * (int)Columns).y;
             if (ads)
             {
                 int adCount = adRow.Count + 1;
@@ -519,9 +533,63 @@ namespace Palace
             for (int i = 0; i < coinRow.Count; i++) BuildProductTile(coinRow[i], new Vector2(RowX(i, coinRow.Count), coinY));
 
             string status = Shop.Backend != null && !string.IsNullOrEmpty(Shop.Backend.StatusMessage) ? Shop.Backend.StatusMessage : "";
-            message.text = Loc.T(!string.IsNullOrEmpty(shopNote) ? shopNote : status);
+            TimeSpan left = DailyShop.UntilNew;
+            string dealsLine = deals.Count > 0 ? Loc.F("Today's deals change in {0}h {1}m.", left.Hours, left.Minutes) : "";
+            message.text = !string.IsNullOrEmpty(shopNote) ? Loc.T(shopNote) : !string.IsNullOrEmpty(status) ? Loc.T(status) : dealsLine;
 
             restoreButton = UIKit.Button(extras, "Restore purchases", new Vector2(270f, 52f), new Vector2(-600f, 445f), Shop.Restore, false, 22f).gameObject;
+        }
+
+        /// <summary>One of today's deals: the item, a "-50%" ribbon, what kind of thing it is, the old price and the deal price.</summary>
+        private void BuildDealTile(DailyShop.Deal deal, Vector2 pos)
+        {
+            var item = deal.Item;
+            bool owned = Cosmetics.Owns(item);
+            bool best = deal.PercentOff == DailyShop.DealOfTheDayOff;
+            var glow = UIBuild.Image("DealGlow", grid, UIKit.PanelSprite, best ? new Color(1f, 0.45f, 0.25f, 0.95f) : new Color(1f, 0.78f, 0.3f, 0.8f),
+                new Vector2(366f, 316f), pos);
+            glow.type = Image.Type.Sliced;
+            var tile = UIKit.Panel(grid, new Vector2(350f, 300f), pos, new Color(0.75f, 0.72f, 0.68f, 1f));
+            Transform t = tile.transform;
+            BuildPreview(item, t);
+
+            var ribbon = UIBuild.Image("Off", t, UIKit.CircleSprite, best ? new Color(0.86f, 0.18f, 0.14f) : new Color(0.92f, 0.5f, 0.1f), new Vector2(84f, 84f), new Vector2(-132f, 112f));
+            ribbon.raycastTarget = false;
+            UIBuild.Text("Label", ribbon.transform, "-" + deal.PercentOff + "%", 28f, Color.white, new Vector2(84f, 84f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Font, true, false);
+            string kind = (int)deal.Category < TabNames.Length ? TabNames[(int)deal.Category] : "";
+            UIKit.Label(t, best ? Loc.T("Deal of the day") : kind, 20f, new Vector2(200f, 28f), new Vector2(64f, 128f), TextAlignmentOptions.Right,
+                best ? UIKit.Gold : UIKit.Muted, true);
+
+            UIKit.Label(t, item.displayName, 26f, new Vector2(330f, 36f), new Vector2(0f, -50f), TextAlignmentOptions.Center, UIKit.Text, true);
+            if (owned)
+            {
+                bool equipped = Cosmetics.IsEquipped(deal.Category, item);
+                if (equipped) UIKit.Label(t, "Equipped", 26f, new Vector2(300f, 56f), new Vector2(0f, -112f), TextAlignmentOptions.Center, UIKit.Gold, true);
+                else UIKit.Button(t, "Equip", new Vector2(220f, 60f), new Vector2(0f, -112f), () =>
+                {
+                    Cosmetics.Equip(deal.Category, item);
+                    AudioManager.Play(Sfx.Select);
+                    message.text = Loc.F("{0} equipped.", Loc.T(item.displayName));
+                    Refresh();
+                }, true, 26f);
+                return;
+            }
+            UIKit.Label(t, "<s>" + Loc.F("{0} coins", Cosmetics.Amount(deal.WasPrice)) + "</s>", 20f, new Vector2(300f, 26f), new Vector2(0f, -78f),
+                TextAlignmentOptions.Center, UIKit.Muted);
+            bool affordable = Cosmetics.Coins >= deal.Price;
+            var buy = UIKit.Button(t, Loc.F("Buy  {0}", Cosmetics.Amount(deal.Price)), new Vector2(220f, 56f), new Vector2(0f, -116f), () =>
+            {
+                if (!DailyShop.Buy(deal))
+                {
+                    message.text = Loc.F("You need {0} more coins for {1}.", Cosmetics.Amount(deal.Price - Cosmetics.Coins), Loc.T(item.displayName));
+                    return;
+                }
+                AudioManager.Play(Sfx.Win, 0.7f);
+                Cosmetics.Equip(deal.Category, item);
+                message.text = Loc.F("Unlocked {0}!", Loc.T(item.displayName));
+                Refresh();
+            }, affordable, 26f);
+            if (!affordable) UIKit.SetButtonLabel(buy, Loc.F("{0} coins", Cosmetics.Amount(deal.Price)));
         }
 
         /// <summary>x of item i in a centred row of n tiles (same spacing as the grid).</summary>

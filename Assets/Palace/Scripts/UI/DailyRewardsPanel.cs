@@ -45,8 +45,19 @@ namespace Palace
 
             tiles = UIBuild.Rect("Tiles", box, new Vector2(1200f, TileH), new Vector2(0f, 40f));
             result = UIKit.Label(box, "", 34f, new Vector2(1180f, 56f), new Vector2(0f, -168f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            foot = UIKit.Label(box, "", 23f, new Vector2(1120f, 70f), new Vector2(0f, -228f), TextAlignmentOptions.Center, UIKit.Muted);
+            foot = UIKit.Label(box, "", 23f, new Vector2(1120f, 84f), new Vector2(0f, -226f), TextAlignmentOptions.Center, UIKit.Muted);
             foot.textWrappingMode = TextWrappingModes.Normal;
+
+            // Streak freezes held, top left: a snowflake per freeze (faint when empty).
+            UIKit.Label(box, "Streak freezes", 20f, new Vector2(220f, 28f), new Vector2(-490f, 356f), TextAlignmentOptions.Center, UIKit.Muted, true);
+            for (int i = 0; i < Progress.MaxStreakFreezes; i++)
+            {
+                bool have = i < Progress.StreakFreezes;
+                var flake = UIBuild.Image("Freeze", box, UIKit.CircleSprite, have ? new Color(0.35f, 0.62f, 0.95f) : new Color(0f, 0f, 0f, 0.35f),
+                    new Vector2(54f, 54f), new Vector2(-520f + i * 62f, 312f));
+                flake.raycastTarget = false;
+                UIBuild.Image("Snow", flake.transform, FxSprites.Snowflake, have ? Color.white : new Color(1f, 1f, 1f, 0.3f), new Vector2(40f, 40f), Vector2.zero).raycastTarget = false;
+            }
 
             claimButton = UIKit.Button(box, "CLAIM", new Vector2(320f, 84f), new Vector2(-180f, -320f), OnClaim, true, 36f);
             closeButton = UIKit.Button(box, "Close", new Vector2(260f, 84f), new Vector2(180f, -320f), Close, false, 30f);
@@ -89,8 +100,10 @@ namespace Palace
                             + (DailyRewards.BigPrize(week) < DailyRewards.BigPrizeMax
                                 ? "  " + Loc.F("(next week: {0})", DailyRewards.BigPrize(week + 1).ToString("N0")) : "");
             foot.text = Loc.F("Come back tomorrow for: {0}", DailyRewards.Describe(DailyRewards.Tomorrow))
-                        + "\n" + Loc.F("The Day 7 prize grows every week you keep going, up to {0} coins. Miss a day and it starts again from Day 1.",
-                            DailyRewards.BigPrizeMax.ToString("N0"));
+                        + "\n" + (Progress.StreakFreezes >= Progress.MaxStreakFreezes
+                            ? Loc.F("Streak freezes: {0} of {1} (full). Each one keeps your streak going if you miss a day.", Progress.StreakFreezes, Progress.MaxStreakFreezes)
+                            : Loc.F("Streak freezes: {0} of {1}. Each one keeps your streak going if you miss a day.", Progress.StreakFreezes, Progress.MaxStreakFreezes)
+                              + " " + Loc.F("Finish all 3 daily challenges on {0} days to earn one ({1} of {0}).", Progress.FreezeDaysNeeded, Progress.FreezeProgress));
 
             claimButton.gameObject.SetActive(canClaim);
             ((RectTransform)closeButton.transform).anchoredPosition = new Vector2(canClaim ? 180f : 0f, -320f);

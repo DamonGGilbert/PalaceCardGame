@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using Palace.Core;
 using TMPro;
@@ -87,6 +88,7 @@ namespace Palace
             int level = Progress.LevelFor(Progress.TotalXp, out int into, out int needed);
             badgeLevel.text = Loc.F("Level {0}", level);
             badgeStreak.text = Loc.F("Day streak: {0}", Progress.DayStreak);
+            if (dealsDot != null) dealsDot.SetActive(DailyShop.IsNew);
             var rt = badgeFill.rectTransform;
             rt.sizeDelta = new Vector2(Mathf.Max(12f, 254f * into / needed), rt.sizeDelta.y); // (12 = the smallest the rounded bar can draw)
             badgeFill.enabled = into > 0; // 0 XP into a level shows an empty bar, not a stub
@@ -97,6 +99,7 @@ namespace Palace
         }
         // ------------------------------------------------------------------ main menu corners and picture
 
+        private GameObject dealsDot;   // on the Daily deals button until today's deals have been seen
         private Button freeCoinsButton;
         private TextMeshProUGUI freeCoinsInfo, friendsInfo, menuAvatarInitial;
         private Image menuAvatarPic, menuAvatarFrame;
@@ -292,7 +295,8 @@ namespace Palace
                 if (AdConsent.NeedsAsking) StartCoroutine(AskAdConsentWhenReady());
                 Progress.CheckIn();
                 if (SeasonalEvents.Active != null) StartCoroutine(AnnounceEventWhenReady());
-                if (DailyRewards.CanClaim || MonthlyRewards.CanClaim) StartCoroutine(DailyRewardWhenReady());
+                if (WelcomeBack.Pending > 0 || Progress.FreezeNoticePending || DailyRewards.CanClaim || MonthlyRewards.CanClaim)
+                    StartCoroutine(DailyRewardWhenReady());
                 else if (GameLaunch.SplashShown && RatePrompt.ShouldAsk) StartCoroutine(AskRatingWhenReady()); // back from a game
             }
             DailyRewards.Changed += RefreshDaily;
@@ -368,7 +372,72 @@ namespace Palace
             while (!mainPanel.activeSelf) yield return null; // after the splash
             while (AdConsent.NeedsAsking) yield return null;  // and after the ads question, on first launch
             yield return new WaitForSecondsRealtime(0.3f);
-            OpenDailyRewards();
+
+            // Back after a few days: a gift first.
+            if (WelcomeBack.Pending > 0)
+            {
+                ShowWelcomeBack();
+                while (popup != null) yield return null;
+                yield return new WaitForSecondsRealtime(0.25f);
+            }
+            // A streak freeze kept the streak going: say so (it's the moment the freeze proves its worth).
+            int used = Progress.TakeFreezeNotice(out int saved);
+            if (used > 0)
+            {
+                ShowStreakSaved(used, saved);
+                while (popup != null) yield return null;
+                yield return new WaitForSecondsRealtime(0.25f);
+            }
+            if (DailyRewards.CanClaim || MonthlyRewards.CanClaim) OpenDailyRewards();
+        }
+
+        private void ShowStreakSaved(int used, int saved)
+        {
+            AudioManager.Play(Sfx.Select, 0.8f);
+            Popup(Loc.T("Streak saved!"),
+                (used == 1 ? Loc.F("You missed a day, so a streak freeze kept your {0}-day streak going.", saved)
+                           : Loc.F("You missed {0} days, so {0} streak freezes kept your {1}-day streak going.", used, saved))
+                + "\n" + Loc.F("Streak freezes left: {0} of {1}.", Progress.StreakFreezes, Progress.MaxStreakFreezes),
+                "Great!", null);
+        }
+
+        /// <summary>A gold line in the middle of the screen that floats up and fades (e.g. "+300 coins").</summary>
+        private void ShowToast(string text)
+        {
+            var label = UIKit.Label(root.parent, text, 46f, new Vector2(1200f, 80f), new Vector2(0f, 40f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            label.outlineWidth = 0.2f;
+            label.outlineColor = new Color32(30, 18, 8, 255);
+            label.raycastTarget = false;
+            StartCoroutine(FloatAway(label));
+        }
+
+        private static IEnumerator FloatAway(TextMeshProUGUI label)
+        {
+            var rt = label.rectTransform;
+            for (float t = 0f; t < 1.8f && label != null; t += Time.unscaledDeltaTime)
+            {
+                rt.anchoredPosition = new Vector2(0f, 40f + t * 60f);
+                label.alpha = t < 1.1f ? 1f : 1f - (t - 1.1f) / 0.7f;
+                yield return null;
+            }
+            if (label != null) Destroy(label.gameObject);
+        }
+
+        /// <summary>The welcome-back gift: what's in it, and a button to take it.</summary>
+        private void ShowWelcomeBack()
+        {
+            int away = WelcomeBack.Pending;
+            Popup(Loc.T("Welcome back!"),
+                Loc.F("We missed you! You've been away for {0} days, so here's a gift:", away) + "\n<b><color=#F2C24D>" + WelcomeBack.Describe(away) + "</color></b>",
+                "Claim", () =>
+                {
+                    string line = WelcomeBack.Claim();
+                    if (line == null) return;
+                    AudioManager.Play(Sfx.Win, 0.8f);
+                    if (coinsLabel != null) coinsLabel.text = Loc.F("{0} coins", Cosmetics.Coins);
+                    RefreshWheel();
+                    ShowToast(line);
+                });
         }
 
         private IEnumerator AskRatingWhenReady()
@@ -693,6 +762,24 @@ namespace Palace
                     edot.raycastTarget = false;
                     edot.gameObject.AddComponent<Pulse>();
                 }
+            }
+
+            // Today's deals (new every day): opens the Shop, where they're the top row. A dot until you've looked today.
+            if (DailyShop.Today().Count > 0)
+            {
+                var deals = UIKit.Button(p, "Daily deals", new Vector2(300f, 76f), Vector2.zero, OpenShopFromMenu, false, 24f);
+                var dlrt = (RectTransform)deals.transform;
+                dlrt.anchorMin = dlrt.anchorMax = new Vector2(0f, 1f);
+                dlrt.anchoredPosition = new Vector2(180f, SeasonalEvents.Active != null ? -330f : -240f);
+                var dlabel = deals.GetComponentInChildren<TextMeshProUGUI>();
+                if (dlabel != null) dlabel.rectTransform.anchoredPosition = new Vector2(0f, 10f);
+                UIKit.Label(deals.transform, Loc.F("Up to {0}% off today", DailyShop.DealOfTheDayOff), 18f, new Vector2(280f, 26f), new Vector2(0f, -20f),
+                    TextAlignmentOptions.Center, UIKit.Gold, false);
+                var dldot = ColourModes.AlertDot(deals.transform, 30f, new Vector2(138f, 28f), "New");
+                dldot.raycastTarget = false;
+                dldot.gameObject.AddComponent<Pulse>();
+                dealsDot = dldot.gameObject;
+                dealsDot.SetActive(DailyShop.IsNew);
             }
 
             coinsLabel = UIKit.Label(p, "", 32f, new Vector2(400f, 50f), new Vector2(0f, 0f), TextAlignmentOptions.Right, UIKit.Gold, true);
@@ -1470,6 +1557,45 @@ namespace Palace
             yield return new WaitForSecondsRealtime(0.5f);
             TestShots.Capture(Path.Combine(dir, "menu_shop.png"));
             yield return new WaitForSecondsRealtime(0.3f);
+            customise.TestScrollShop(0f);
+            yield return new WaitForSecondsRealtime(0.4f);
+            TestShots.Capture(Path.Combine(dir, "menu_shop_end.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+
+            // Streak freezes and the welcome-back gift: check-in scenarios on a copy of the saved values (put back after).
+            string[] dayKeys = { "palace.streak.last", "palace.stat.DayStreak", "palace.stat.StreakFreezes", "palace.stat.FreezeProgress",
+                "palace.comeback.pending", "palace.comeback.last", "palace.freeze.used", "palace.freeze.saved", "palace.freeze.init", "palace.stat.BestDayStreak" };
+            var savedDays = dayKeys.Select(k => (k, PlayerPrefs.HasKey(k), PlayerPrefs.GetInt(k, 0))).ToArray();
+            void DayTest(string name, int away, int streak, int freezes)
+            {
+                Progress.TestDaysAway(away, streak, freezes);
+                PlayerPrefs.SetInt("palace.comeback.pending", 0);
+                PlayerPrefs.SetInt("palace.freeze.used", 0);
+                Progress.CheckIn();
+                Debug.Log("[DayTest] " + name + ": away " + away + " days, streak " + streak + " with " + freezes + " freezes -> streak " + Progress.DayStreak
+                          + ", freezes " + Progress.StreakFreezes + ", freeze notice " + Progress.FreezeNoticePending + ", welcome-back gift for " + WelcomeBack.Pending + " days");
+            }
+            DayTest("next day", 1, 4, 1);           // expect 5, freezes 1, no notice, no gift
+            DayTest("missed one", 2, 4, 1);         // expect 5, freezes 0, notice
+            DayTest("missed two, one freeze", 3, 4, 1); // expect 1 (not enough), gift for 3 days
+            DayTest("missed two, two freezes", 3, 4, 2); // expect 5, freezes 0, notice, gift for 3 days
+            DayTest("week away", 8, 4, 2);         // expect 1, freezes 2, gift for 8 days
+            DayTest("streak of 1", 2, 1, 2);        // expect 1, freezes kept (not worth one)
+            Show(mainPanel);
+            yield return new WaitForSecondsRealtime(0.6f);
+            PlayerPrefs.SetInt("palace.comeback.pending", 8);
+            ShowWelcomeBack();
+            yield return new WaitForSecondsRealtime(0.5f);
+            TestShots.Capture(Path.Combine(dir, "menu_welcome_back.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            ClosePopup();
+            ShowStreakSaved(1, 12);
+            yield return new WaitForSecondsRealtime(0.5f);
+            TestShots.Capture(Path.Combine(dir, "menu_streak_saved.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            ClosePopup();
+            foreach (var (k, had, v) in savedDays) { if (had) PlayerPrefs.SetInt(k, v); else PlayerPrefs.DeleteKey(k); }
+            PlayerPrefs.Save();
 
             // House rules: everything on, then with a few powers off (put back afterwards).
             Show(singlePanel);

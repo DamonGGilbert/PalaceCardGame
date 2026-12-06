@@ -518,6 +518,37 @@ namespace Palace
             Add("Finish all 3 to win the bonus.", "Ukończ wszystkie 3, aby zdobyć bonus.", "Completa los 3 para ganar la bonificación.");
             Add("Colour-blind", "Daltonizm", "Daltonismo");
             Add("Menu colour", "Kolor menu", "Color del menú");
+
+            // ---------------------------------------------------------- daily deals, streak freezes, welcome back
+            Add("Daily deals", "Okazje dnia", "Ofertas del día");
+            Add("Up to {0}% off today", "Dziś do {0}% taniej", "Hoy hasta un {0}% menos");
+            Add("Deal of the day", "Okazja dnia", "Oferta del día");
+            Add("Today's deals change in {0}h {1}m.", "Dzisiejsze okazje zmienią się za {0} godz. {1} min.", "Las ofertas de hoy cambian en {0} h {1} min.");
+            Add("Streak freezes", "Zamrożenia serii", "Congeladores de racha");
+            Add("Streak freeze earned!", "Zdobyto zamrożenie serii!", "¡Congelador de racha conseguido!");
+            Add("It keeps your day streak going if you miss a day.", "Utrzyma twoją serię dni, jeśli opuścisz dzień.", "Mantiene tu racha de días si te saltas un día.");
+            Add("Streak freezes: {0} of {1} (full). Each one keeps your streak going if you miss a day.",
+                "Zamrożenia serii: {0} z {1} (pełne). Każde utrzyma serię, jeśli opuścisz dzień.",
+                "Congeladores de racha: {0} de {1} (lleno). Cada uno mantiene tu racha si te saltas un día.");
+            Add("Streak freezes: {0} of {1}. Each one keeps your streak going if you miss a day.",
+                "Zamrożenia serii: {0} z {1}. Każde utrzyma serię, jeśli opuścisz dzień.",
+                "Congeladores de racha: {0} de {1}. Cada uno mantiene tu racha si te saltas un día.");
+            Add("Finish all 3 daily challenges on {0} days to earn one ({1} of {0}).",
+                "Ukończ wszystkie 3 wyzwania dnia przez {0} dni, aby zdobyć kolejne ({1} z {0}).",
+                "Completa los 3 retos diarios en {0} días para conseguir uno ({1} de {0}).");
+            Add("Streak saved!", "Seria uratowana!", "¡Racha salvada!");
+            Add("You missed a day, so a streak freeze kept your {0}-day streak going.",
+                "Opuściłeś dzień, więc zamrożenie utrzymało twoją serię {0} dni.",
+                "Te saltaste un día, así que un congelador mantuvo tu racha de {0} días.");
+            Add("You missed {0} days, so {0} streak freezes kept your {1}-day streak going.",
+                "Opuściłeś {0} dni, więc {0} zamrożenia utrzymały twoją serię {1} dni.",
+                "Te saltaste {0} días, así que {0} congeladores mantuvieron tu racha de {1} días.");
+            Add("Streak freezes left: {0} of {1}.", "Pozostałe zamrożenia: {0} z {1}.", "Congeladores restantes: {0} de {1}.");
+            Add("Great!", "Super!", "¡Genial!");
+            Add("Welcome back!", "Witaj ponownie!", "¡Bienvenido de nuevo!");
+            Add("We missed you! You've been away for {0} days, so here's a gift:",
+                "Tęskniliśmy! Nie było cię {0} dni, więc mamy dla ciebie prezent:",
+                "¡Te echábamos de menos! Has estado fuera {0} días, así que aquí tienes un regalo:");
             Add("Red-green", "Czerwono-zielony", "Rojo-verde");
             Add("Blue-yellow", "Niebiesko-żółty", "Azul-amarillo");
             Add("4 colours: diamonds are blue and clubs are green, so every suit stands out. Colour-blind: ticks and new-item dots use colours that are easy to tell apart. Card log: every card played this game (tap Log beside the table).",

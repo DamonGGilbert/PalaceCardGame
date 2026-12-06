@@ -25,7 +25,9 @@ namespace Palace
             TutorialDone, Level,
             // The fun stats (saved by name, so new ones go at the end)
             Escapes, EscapeStreak, BestEscapeStreak, TopHalfFinishes, TenBurns, FourKindBurns, BiggestBurn,
-            TwoResets, ThreesPlayed, TimesSkipped, CardsPickedUp, TacticalPickUps, FaceDownFlips, ReactionsSent
+            TwoResets, ThreesPlayed, TimesSkipped, CardsPickedUp, TacticalPickUps, FaceDownFlips, ReactionsSent,
+            // Streak freezes held, and days of all-3-dailies towards the next one
+            StreakFreezes, FreezeProgress
         }
 
         /// <summary>A challenge or achievement target: reach Target in one stat.</summary>
@@ -528,6 +530,7 @@ namespace Palace
                 Earned(Loc.T("All 3 daily challenges done!"), Loc.F("+{0} coins", DailyBonusCoins) + "  " + Loc.F("+{0} XP", DailyBonusXp));
                 AddXp(DailyBonusXp);
                 if (PrizeWheel.AddBonusSpin()) Earned(Loc.T("Bonus spin earned!"), Loc.T("Spin the prize wheel on the main menu"));
+                FreezeStep();
             }
         }
 
@@ -547,13 +550,76 @@ namespace Palace
             int last = PlayerPrefs.GetInt("palace.streak.last", -10);
             if (last >= today) return false;
 
-            int streak = last == today - 1 ? DayStreak + 1 : 1;
+            // Everyone starts with one streak freeze (players from before freezes existed get theirs here too).
+            if (PlayerPrefs.GetInt("palace.freeze.init", 0) == 0)
+            {
+                PlayerPrefs.SetInt("palace.freeze.init", 1);
+                if (StreakFreezes == 0) Set(Stat.StreakFreezes, 1);
+            }
+
+            bool known = last >= 0; // -10 = never played before
+            int missed = known ? today - last - 1 : 0;
+            int streak;
+            if (known && missed == 0) streak = DayStreak + 1;
+            else if (known && DayStreak >= 2 && missed <= StreakFreezes)
+            {
+                // Missed a day or two: freezes cover them (one each) and the streak carries on.
+                Set(Stat.StreakFreezes, StreakFreezes - missed);
+                streak = DayStreak + 1;
+                PlayerPrefs.SetInt(FreezeUsedKey, missed);
+                PlayerPrefs.SetInt(FreezeSavedKey, streak);
+            }
+            else streak = 1;
+            WelcomeBack.Check(known ? last : -1, today);
             Set(Stat.DayStreak, streak);
             Max(Stat.BestDayStreak, streak);
             PlayerPrefs.SetInt("palace.streak.last", today);
             CheckAchievements();
             Save();
             return true;
+        }
+
+        // ------------------------------------------------------------------ streak freezes
+
+        /// <summary>You can hold this many; earn one by finishing all 3 daily challenges on this many days.</summary>
+        public const int MaxStreakFreezes = 2, FreezeDaysNeeded = 3;
+        private const string FreezeUsedKey = "palace.freeze.used", FreezeSavedKey = "palace.freeze.saved";
+
+        public static int StreakFreezes => Get(Stat.StreakFreezes);
+        public static int FreezeProgress => Get(Stat.FreezeProgress);
+
+        /// <summary>A freeze saved the streak at today's check-in and the player hasn't been told yet.</summary>
+        public static bool FreezeNoticePending => PlayerPrefs.GetInt(FreezeUsedKey, 0) > 0;
+
+        /// <summary>How many freezes were used today (0 = none) and the streak they kept; clears the notice.</summary>
+        public static int TakeFreezeNotice(out int savedStreak)
+        {
+            int used = PlayerPrefs.GetInt(FreezeUsedKey, 0);
+            savedStreak = PlayerPrefs.GetInt(FreezeSavedKey, 0);
+            PlayerPrefs.SetInt(FreezeUsedKey, 0);
+            PlayerPrefs.Save();
+            return used;
+        }
+
+        /// <summary>All 3 dailies done today: a step towards the next streak freeze (while you have room for one).</summary>
+        private static void FreezeStep()
+        {
+            if (StreakFreezes >= MaxStreakFreezes) return;
+            Add(Stat.FreezeProgress);
+            if (FreezeProgress < FreezeDaysNeeded) return;
+            Set(Stat.FreezeProgress, 0);
+            Add(Stat.StreakFreezes);
+            Earned(Loc.T("Streak freeze earned!"), Loc.T("It keeps your day streak going if you miss a day."));
+        }
+
+        /// <summary>Testing only: pretend the last visit was this many days ago (to try freezes and the welcome-back gift).</summary>
+        public static void TestDaysAway(int days, int streak, int freezes)
+        {
+            Set(Stat.DayStreak, streak);
+            Set(Stat.StreakFreezes, freezes);
+            PlayerPrefs.SetInt("palace.freeze.init", 1);
+            PlayerPrefs.SetInt("palace.streak.last", Today - days);
+            PlayerPrefs.SetInt("palace.comeback.last", -1000);
         }
 
         /// <summary>Today's visit has been counted (the daily reward can be claimed once).</summary>
