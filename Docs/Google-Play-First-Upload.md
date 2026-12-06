@@ -67,8 +67,8 @@ Play Console shows a **Set up your app** list on the app's dashboard. Work throu
 - **License testing:** add your own Gmail under **Setup → License testing** so test purchases don't charge you, then
   buy each product on your phone and check Restore purchases.
 - **Cloud save sign-in:** follow `Docs/Cloud-Save-Setup.md` (it needs the app to exist in Play Console).
-- **Ad filters:** Unity dashboard → Monetization → Ad Controls: age limit for a 13+ game; block adult, dating and
-  gambling ads.
+- **Ad filters:** done (dating, gambling and the other sensitive categories are blocked). Just check the age
+  limit in Unity dashboard → Monetization → Ad Controls suits a 13+ game.
 - **Every new test version:** Palace → Release → Raise Version Code, build the .aab again, and upload it to the
   same closed test track as a new release.
 
