@@ -318,6 +318,17 @@ namespace Palace
             bool classic = GameSettings.ClassicFaces && (!c.IsCourt || courtArt != null);
             LayoutCorners(classic && !GameSettings.LargeText); // Large: big corners on every style
             UIBuild.SetActive(courtPicture, courtArt != null);
+            bool backing = courtArt != null && theme != null && theme.DarkDeck;
+            UIBuild.SetActive(courtBacking, backing);
+            if (backing)
+            {
+                // Fit the panel to the picture's shape (it keeps its aspect inside 78 x 125), with a thin margin.
+                Vector2 box = courtPicture.rectTransform.sizeDelta;
+                float aspect = courtArt.rect.width / Mathf.Max(1f, courtArt.rect.height);
+                Vector2 fit = aspect > box.x / box.y ? new Vector2(box.x, box.x / aspect) : new Vector2(box.y * aspect, box.y);
+                courtBacking.rectTransform.sizeDelta = fit + new Vector2(5f, 5f);
+                courtBacking.rectTransform.anchoredPosition = courtPicture.rectTransform.anchoredPosition;
+            }
             if (classic)
             {
                 UIBuild.SetActive(centerLetter, false);
@@ -373,6 +384,7 @@ namespace Palace
 
         [SerializeField] private Image courtIcon;
         [SerializeField] private Image courtPicture;
+        [SerializeField] private Image courtBacking;   // a light panel behind the court picture on dark decks
         [SerializeField] private RectTransform pipRoot;
         private readonly System.Collections.Generic.List<Image> pipImages = new System.Collections.Generic.List<Image>();
         private bool? compactCorners;
@@ -400,8 +412,19 @@ namespace Palace
         /// <summary>The Classic court picture and pip holder, placed just under the corner labels.</summary>
         private void EnsureClassicParts()
         {
-            if (courtPicture != null && pipRoot != null) return;
+            if (courtPicture != null && pipRoot != null && courtBacking != null) return;
             int under = courtFrame.transform.GetSiblingIndex() + 1;
+            if (courtBacking == null)
+            {
+                // The court pictures have see-through gaps and black outlines, which vanish on a dark card,
+                // so dark decks show them on a small ivory panel, like a window in the card.
+                courtBacking = UIBuild.Image("CourtBacking", face.transform, FxSprites.Bubble, new Color(0.97f, 0.95f, 0.9f), new Vector2(82f, 129f), Vector2.zero);
+                courtBacking.type = Image.Type.Sliced;
+                courtBacking.pixelsPerUnitMultiplier = 4f;
+                courtBacking.raycastTarget = false;
+                courtBacking.transform.SetSiblingIndex(courtPicture != null ? courtPicture.transform.GetSiblingIndex() : under);
+                UIBuild.SetActive(courtBacking, false);
+            }
             if (courtPicture == null)
             {
                 courtPicture = UIBuild.Image("CourtArt", face.transform, null, Color.white, new Vector2(78f, 125f), Vector2.zero);
@@ -415,6 +438,9 @@ namespace Palace
                 pipRoot = UIBuild.Rect("Pips", face.transform, new Vector2(Width, Height), Vector2.zero);
                 pipRoot.SetSiblingIndex(under + 1);
             }
+            // The panel always sits just behind the picture.
+            int picture = courtPicture.transform.GetSiblingIndex();
+            if (courtBacking.transform.GetSiblingIndex() > picture) courtBacking.transform.SetSiblingIndex(picture);
         }
 
         // With Large text the corners are big, so the pips move in a little to make room.

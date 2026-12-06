@@ -88,6 +88,20 @@ namespace Palace
             return Mathf.Clamp01(star * 2.2f + core);
         });
 
+        private static Sprite star;
+
+        /// <summary>A solid five-pointed star (favourite friends).</summary>
+        public static Sprite Star => star != null ? star : star = MakeAlpha("fx_star", 64, (x, y) =>
+        {
+            float px = x - 32f, py = y - 30f;                                          // a little low so it looks centred
+            float r = Length(px, py);
+            float a = Mathf.Atan2(px, py);                                             // 0 = straight up
+            float seg = Mathf.PI * 2f / 5f;
+            float t = Mathf.Abs(Mathf.Repeat(a + seg * 0.5f, seg) - seg * 0.5f) / (seg * 0.5f); // 0 at a point, 1 between
+            float edge = Mathf.Lerp(30f, 12.5f, Mathf.Pow(t, 0.8f));                  // outer radius at the points, inner between
+            return Mathf.Clamp01(edge - r + 0.5f);
+        });
+
         /// <summary>A coin: a solid disc with a lighter rim (tint it gold).</summary>
         public static Sprite Coin => coin != null ? coin : coin = MakeAlpha("fx_coin", 64, (x, y) =>
         {

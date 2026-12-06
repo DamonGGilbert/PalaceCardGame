@@ -50,6 +50,9 @@ namespace Palace
             return new Vector2((col - (Columns - 1) * 0.5f) * 380f, contentHeight * 0.5f - TopRow - row * RowHeight);
         }
         private TextMeshProUGUI coinsLabel, message;
+        private TMP_InputField search;
+        private string filter = "";
+        private int shownCount;
         private CosmeticCategory category = CosmeticCategory.Table;
 
         public void Build(RectTransform menuRoot, CardTheme cards, Action onBack)
@@ -69,10 +72,9 @@ namespace Palace
                 pictureTab = i == PictureTab;
                 shopNote = null;
                 if (!shopTab && !pictureTab) category = (CosmeticCategory)i;
+                ClearSearch();
                 // A fresh line for the new tab (the Picture and Shop tabs write their own), not the last tab's.
-                message.text = category == CosmeticCategory.Table && !shopTab && !pictureTab
-                    ? Loc.T("Your table also shows behind the main menu.")
-                    : Loc.T("Win games to earn coins: 1st place pays 50, and every finish earns something.");
+                message.text = TabMessage();
                 Refresh();
             });
             Shop.Changed += OnShopChanged;
@@ -98,7 +100,37 @@ namespace Palace
                 screen.SetActive(false);
                 backToMain();
             });
+
+            // Find an item by name (bottom right): the list narrows as you type.
+            search = UIKit.Input(p, new Vector2(400f, 64f), new Vector2(570f, -435f), "", "Search by name...", 30, null);
+            search.onValueChanged.AddListener(typed =>
+            {
+                filter = typed == null ? "" : typed.Trim();
+                Refresh();
+                message.text = filter.Length == 0 ? TabMessage()
+                    : shownCount == 0 ? Loc.F("Nothing called \"{0}\" here.", filter) : Loc.F("Found: {0}", shownCount);
+            });
+            UIKit.Button(search.transform, "X", new Vector2(52f, 52f), new Vector2(166f, 0f), () => search.text = "", false, 24f);
             screen.SetActive(false);
+        }
+
+        private string TabMessage() => category == CosmeticCategory.Table && !shopTab && !pictureTab
+            ? Loc.T("Your table also shows behind the main menu.")
+            : Loc.T("Win games to earn coins: 1st place pays 50, and every finish earns something.");
+
+        private void ClearSearch()
+        {
+            filter = "";
+            if (search != null) search.SetTextWithoutNotify("");
+        }
+
+        /// <summary>True if the item's name (as shown, or in English) contains the search text.</summary>
+        private bool Matches(CosmeticItem item)
+        {
+            if (filter.Length == 0) return true;
+            const StringComparison any = StringComparison.OrdinalIgnoreCase;
+            string name = item.displayName ?? "";
+            return name.IndexOf(filter, any) >= 0 || Loc.T(name).IndexOf(filter, any) >= 0;
         }
 
         /// <summary>Open straight on the Shop tab (e.g. from a "get coins" prompt).</summary>
@@ -132,6 +164,13 @@ namespace Palace
             scroll.verticalNormalizedPosition = scrollTo;
         }
 
+        /// <summary>Testing only: type into the search box (empty clears it).</summary>
+        public void TestSearch(CosmeticCategory c, string text)
+        {
+            TestShow(c, 1f);
+            search.text = text;
+        }
+
         public void TestShow(CosmeticCategory c, float scrollTo)
         {
             screen.SetActive(true);
@@ -155,6 +194,7 @@ namespace Palace
             coinsLabel.text = Loc.F("{0} coins", Cosmetics.Coins);
             foreach (Transform child in grid) Destroy(child.gameObject);
             if (restoreButton != null) Destroy(restoreButton);
+            search.gameObject.SetActive(false); // only the item tabs have a search box
             if (shopTab)
             {
                 BuildShop();
@@ -173,9 +213,11 @@ namespace Palace
                 return;
             }
 
-            IReadOnlyList<CosmeticItem> items = lib.Items(category);
+            search.gameObject.SetActive(true);
+            var items = lib.Items(category).Where(Matches).ToList();
             LayoutGrid(items.Count);
             for (int i = 0; i < items.Count; i++) BuildTile(items[i], SlotPosition(i));
+            shownCount = items.Count;
         }
 
         // ------------------------------------------------------------------ profile pictures

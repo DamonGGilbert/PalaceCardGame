@@ -20,6 +20,7 @@ namespace Palace
         private Image xpFill;
         private GameObject screen;
         private int tab;
+        private bool favouritesOnly; // the Friends tab shows just your starred friends
 
         public void Build(RectTransform menuRoot, Action onBack)
         {
@@ -81,9 +82,10 @@ namespace Palace
         }
 
         /// <summary>Testing only: show one tab for a screenshot.</summary>
-        public void TestShow(int index)
+        public void TestShow(int index, bool favourites = false)
         {
             tab = index;
+            favouritesOnly = favourites;
             Refresh();
         }
 
@@ -313,12 +315,28 @@ namespace Palace
                 22f, UIKit.Muted, new Vector2(0f, y - 62f));
             y -= 100f;
 
-            var rows = new List<(string id, string name, int avatar, string frame, int level, int points, bool me)>
+            // Everyone, or just you and the friends you've starred (still ranked by points).
+            if (favouritesOnly && Friends.FavouriteCount == 0) favouritesOnly = false;
+            if (Friends.All.Count > 0)
             {
-                ("", GameSettings.PlayerName, GameSettings.AvatarIfUnlocked, Cosmetics.WornId(CosmeticCategory.Frame), Progress.Level, Friends.MyWeekPoints, true)
+                var toggle = UIKit.Button(content, favouritesOnly ? Loc.T("Show everyone") : Loc.F("Show favourites ({0})", Friends.FavouriteCount),
+                    new Vector2(360f, 56f), new Vector2(0f, y - 30f), () =>
+                    {
+                        favouritesOnly = !favouritesOnly;
+                        Refresh();
+                    }, false, 22f);
+                Pin((RectTransform)toggle.transform);
+                toggle.interactable = favouritesOnly || Friends.FavouriteCount > 0;
+                y -= 72f;
+            }
+
+            var rows = new List<(string id, string name, int avatar, string frame, int level, int points, bool me, bool fav)>
+            {
+                ("", GameSettings.PlayerName, GameSettings.AvatarIfUnlocked, Cosmetics.WornId(CosmeticCategory.Frame), Progress.Level, Friends.MyWeekPoints, true, false)
             };
             foreach (var f in Friends.All)
-                rows.Add((f.id, f.name, f.avatar, f.frame, f.level, Friends.PointsThisWeek(f), false));
+                if (!favouritesOnly || f.favourite)
+                    rows.Add((f.id, f.name, f.avatar, f.frame, f.level, Friends.PointsThisWeek(f), false, f.favourite));
             rows = rows.OrderByDescending(r => r.points).ThenBy(r => r.me ? 0 : 1).ThenBy(r => r.name).ToList();
 
             Color[] medal = { new Color(1f, 0.82f, 0.3f), new Color(0.85f, 0.87f, 0.9f), new Color(0.86f, 0.55f, 0.3f) };
@@ -332,7 +350,8 @@ namespace Palace
                 UIKit.Label(t, "#" + (i + 1), 32f, new Vector2(90f, 60f), new Vector2(-560f, 0f), TextAlignmentOptions.Center,
                     i < 3 ? medal[i] : UIKit.Muted, true);
                 Avatar(t, r.avatar, r.frame, r.name, new Vector2(-460f, 0f));
-                UIKit.Label(t, (r.name ?? "?") + (r.me ? "  " + Loc.T("(you)") : ""), 28f, new Vector2(480f, 50f), new Vector2(-170f, 0f),
+                if (!r.me) FavouriteStar(t, r.id, r.fav, new Vector2(-378f, 0f));
+                UIKit.Label(t, (r.name ?? "?") + (r.me ? "  " + Loc.T("(you)") : ""), 28f, new Vector2(400f, 50f), new Vector2(-130f, 0f),
                     TextAlignmentOptions.Left, r.me ? UIKit.Gold : UIKit.Text, true).textWrappingMode = TextWrappingModes.NoWrap;
                 if (r.level > 0) UIKit.Label(t, Loc.F("Lv {0}", r.level), 24f, new Vector2(130f, 40f), new Vector2(150f, 0f), TextAlignmentOptions.Center, UIKit.Muted, true);
                 UIKit.Label(t, Loc.F("{0} pts", r.points.ToString("N0")), 30f, new Vector2(200f, 50f), new Vector2(340f, 0f), TextAlignmentOptions.Right, UIKit.Gold, true);
@@ -346,9 +365,27 @@ namespace Palace
 
             string note = rows.Count <= 1
                 ? Loc.T("Play an online game and the people you play with appear here, with their level, frame and points.")
-                : Loc.T("Friends' points update whenever you play together. Everyone you play online is added.");
+                : Loc.T("Friends' points update whenever you play together. Everyone you play online is added. Tap the star to make someone a favourite: favourites stay on your list.");
             Text(note, 22f, UIKit.Muted, new Vector2(0f, y - 30f));
             return -(y - 80f);
+        }
+
+        /// <summary>A tappable star: gold when the friend is a favourite, a faint outline-grey when not.</summary>
+        private static void FavouriteStar(Transform parent, string id, bool on, Vector2 pos)
+        {
+            var hit = UIBuild.Image("Favourite", parent, FxSprites.Dot, new Color(0f, 0f, 0f, 0.001f), new Vector2(64f, 64f), pos);
+            hit.raycastTarget = true;
+            if (!on) UIBuild.Image("Edge", hit.transform, FxSprites.Star, new Color(1f, 0.82f, 0.3f, 0.55f), new Vector2(46f, 46f), Vector2.zero).raycastTarget = false;
+            var star = UIBuild.Image("Star", hit.transform, FxSprites.Star, on ? new Color(1f, 0.82f, 0.3f) : new Color(0.12f, 0.1f, 0.08f, 0.9f),
+                on ? new Vector2(46f, 46f) : new Vector2(36f, 36f), Vector2.zero);
+            star.raycastTarget = false;
+            var button = hit.gameObject.AddComponent<Button>();
+            button.targetGraphic = hit;
+            button.onClick.AddListener(() =>
+            {
+                AudioManager.Play(Sfx.Select, 0.7f);
+                Friends.SetFavourite(id, !on); // Friends.Changed redraws the list
+            });
         }
 
         /// <summary>A player's picture (or initial) with their avatar frame round it.</summary>

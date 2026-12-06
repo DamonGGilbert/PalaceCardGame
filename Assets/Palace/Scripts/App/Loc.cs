@@ -674,6 +674,11 @@ namespace Palace
             Add("Friends' points update whenever you play together. Everyone you play online is added.",
                 "Punkty znajomych aktualizują się, gdy gracie razem. Każdy, z kim grasz online, jest dodawany.",
                 "Los puntos de tus amigos se actualizan cuando jugáis juntos. Se añade a todos con quienes juegas en línea.");
+            Add("Friends' points update whenever you play together. Everyone you play online is added. Tap the star to make someone a favourite: favourites stay on your list.",
+                "Punkty znajomych aktualizują się, gdy gracie razem. Każdy, z kim grasz online, jest dodawany. Dotknij gwiazdki, aby dodać kogoś do ulubionych: ulubieni zostają na liście.",
+                "Los puntos de tus amigos se actualizan cuando jugáis juntos. Se añade a todos con quienes juegas en línea. Toca la estrella para marcar a alguien como favorito: los favoritos se quedan en tu lista.");
+            Add("Show everyone", "Pokaż wszystkich", "Mostrar a todos");
+            Add("Show favourites ({0})", "Pokaż ulubionych ({0})", "Mostrar favoritos ({0})");
             Add("You and the host have different versions of Shedhead. Update the game on both phones.",
                 "Ty i host macie różne wersje Shedhead. Zaktualizuj grę na obu telefonach.",
                 "Tú y el anfitrión tenéis versiones distintas de Shedhead. Actualiza el juego en ambos teléfonos.");
@@ -1441,6 +1446,40 @@ namespace Palace
             Add("Rose Quartz", "Kwarc różowy", "Cuarzo rosa");
             Add("Emerald Prestige", "Szmaragdowy prestiż", "Prestigio esmeralda");
             Add("Neon Noir", "Neonowa noc", "Neón nocturno");
+
+            // ---------------------------------------------------------- everyday backs and decks (solid, sci-fi, fantasy)
+            Add("Jet Black", "Głęboka czerń", "Negro azabache");
+            Add("Pearl White", "Perłowa biel", "Blanco perla");
+            Add("Royal Blue", "Królewski błękit", "Azul real");
+            Add("Crimson", "Karmazyn", "Carmesí");
+            Add("Forest Green", "Leśna zieleń", "Verde bosque");
+            Add("Royal Purple", "Królewski fiolet", "Púrpura real");
+            Add("Sunset Orange", "Pomarańcz zachodu", "Naranja atardecer");
+            Add("Bubblegum Pink", "Gumowy róż", "Rosa chicle");
+            Add("Harlequin", "Arlekin", "Arlequín");
+            Add("Sunburst", "Promienie słońca", "Rayos de sol");
+            Add("Prism", "Pryzmat", "Prisma");
+            Add("Circuit Board", "Płytka drukowana", "Placa de circuito");
+            Add("Laser Grid", "Laserowa siatka", "Rejilla láser");
+            Add("Hex Shield", "Heksagonalna tarcza", "Escudo hexagonal");
+            Add("Cyber Circuit", "Cyberobwód", "Circuito cíber");
+            Add("Deep Space", "Głęboki kosmos", "Espacio profundo");
+            Add("Mystic Diamonds", "Mistyczne romby", "Rombos místicos");
+            Add("Moonlit Sky", "Księżycowe niebo", "Cielo de luna");
+            Add("Enchanted Night", "Zaczarowana noc", "Noche encantada");
+            Add("Wyvern Scales", "Łuski wiwerny", "Escamas de guiverno");
+            Add("Ruby Drake", "Rubinowy smok", "Dragón rubí");
+            Add("Frost Crystal", "Lodowy kryształ", "Cristal de escarcha");
+            Add("Desert Sand", "Piasek pustyni", "Arena del desierto");
+            Add("Mint", "Mięta", "Menta");
+            Add("Lavender", "Lawenda", "Lavanda");
+            Add("Sky Blue", "Błękit nieba", "Azul cielo");
+            Add("Wizard's Parchment", "Pergamin czarodzieja", "Pergamino de mago");
+            Add("Crimson Night", "Karmazynowa noc", "Noche carmesí");
+            Add("Cyber Teal", "Cybermorski", "Turquesa cíber");
+            Add("Search by name...", "Szukaj po nazwie...", "Buscar por nombre...");
+            Add("Nothing called \"{0}\" here.", "Nie ma tu nic o nazwie \"{0}\".", "No hay nada llamado \"{0}\" aquí.");
+            Add("Found: {0}", "Znaleziono: {0}", "Encontrados: {0}");
 
             // ---------------------------------------------------------- how to play
             Add(MainMenuController.RulesText,

@@ -1467,7 +1467,7 @@ namespace Palace
 
             // The card backs, banners and pictures drawn in code (at the end of their lists).
             foreach (var (cat, label) in new[] { (CosmeticCategory.CardBack, "backs"), (CosmeticCategory.Banner, "banners") })
-                foreach (float at in new[] { 0f, 0.12f, 0.24f, 0.36f })
+                foreach (float at in new[] { 0f, 0.12f, 0.24f, 0.36f, 0.48f, 0.6f, 0.72f })
                 {
                     customise.TestShow(cat, at);
                     yield return new WaitForSecondsRealtime(1.2f);
@@ -1568,13 +1568,24 @@ namespace Palace
             }
             Show(customisePanel);
             foreach (var (cat, scrollTo, name) in new[] { (CosmeticCategory.Table, 0.5f, "tables"), (CosmeticCategory.Table, 0f, "tables_end"),
-                         (CosmeticCategory.CardBack, 0f, "backs"), (CosmeticCategory.Banner, 0f, "banners") })
+                         (CosmeticCategory.CardBack, 0f, "backs"), (CosmeticCategory.Banner, 0f, "banners"),
+                         (CosmeticCategory.Deck, 1f, "decks"), (CosmeticCategory.Deck, 0.5f, "decks_mid"), (CosmeticCategory.Deck, 0f, "decks_end") })
             {
                 customise.TestShow(cat, scrollTo);
                 yield return new WaitForSecondsRealtime(0.5f);
                 ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_customise_" + name + ".png"));
                 yield return new WaitForSecondsRealtime(0.3f);
             }
+            // The search box: a few matches, then none.
+            foreach (var (cat, text, name) in new[] { (CosmeticCategory.CardBack, "royal", "search_royal"), (CosmeticCategory.Table, "pol", "search_pol"),
+                         (CosmeticCategory.Deck, "zzz", "search_none") })
+            {
+                customise.TestSearch(cat, text);
+                yield return new WaitForSecondsRealtime(0.6f);
+                ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_customise_" + name + ".png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
+            customise.TestSearch(CosmeticCategory.Table, "");
 
             // Progress: daily challenges, achievements, stats; and the first-time guided game offer.
             Show(progressPanel);
@@ -1602,6 +1613,35 @@ namespace Palace
                 yield return new WaitForSecondsRealtime(0.3f);
             }
             for (int k = 0; k < dailyKeys.Length; k++) PlayerPrefs.SetInt(dailyKeys[k], savedDaily[k]);
+
+            // Every deck: Ace to King in hearts and spades, so each number, suit and picture can be checked for contrast.
+            if (CosmeticLibrary.Instance != null)
+            {
+                DeckSkin wornDeck = cardTheme.deckSkin;
+                foreach (var deck in CosmeticLibrary.Instance.decks)
+                {
+                    cardTheme.deckSkin = deck;
+                    var sheet = UIKit.Layer(root.parent, "DeckSheet", new Color(0.16f, 0.2f, 0.18f, 1f));
+                    UIKit.Label(sheet, deck.displayName, 40f, new Vector2(1200f, 60f), new Vector2(0f, 300f), TextAlignmentOptions.Center, UIKit.Gold, true);
+                    var suits = new[] { Suit.Hearts, Suit.Spades };
+                    for (int row = 0; row < suits.Length; row++)
+                        for (int r = 0; r < 13; r++)
+                        {
+                            Rank rank = r == 0 ? Rank.Ace : (Rank)(r + 1);
+                            CardView v = CardFactory.Spawn(cardPrefab, cardTheme, sheet);
+                            v.SetInteractable(false);
+                            v.ShowCard(new Card(100 + row * 13 + r, rank, suits[row]), true);
+                            var vrt = (RectTransform)v.transform;
+                            vrt.anchoredPosition = new Vector2(-816f + r * 136f, 120f - row * 230f);
+                            vrt.localScale = Vector3.one * 0.92f;
+                        }
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    ScreenCapture.CaptureScreenshot(Path.Combine(dir, "deck_" + deck.id + ".png"));
+                    yield return new WaitForSecondsRealtime(0.3f);
+                    Destroy(sheet.gameObject);
+                }
+                cardTheme.deckSkin = wornDeck;
+            }
             // The Friends tab, empty and then with a few sample friends (removed again afterwards).
             progressMenu.TestShow(3);
             yield return new WaitForSecondsRealtime(0.4f);
@@ -1612,6 +1652,11 @@ namespace Palace
             yield return new WaitForSecondsRealtime(0.4f);
             ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_progress_3.png"));
             yield return new WaitForSecondsRealtime(0.3f);
+            progressMenu.TestShow(3, true);
+            yield return new WaitForSecondsRealtime(0.4f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_progress_3_favourites.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            progressMenu.TestShow(3, false);
             for (int f = 0; f < 5; f++) Friends.Forget("sample" + f);
             Show(mainPanel);
             Popup(Loc.T("New to Shedhead?"), Loc.T("Play a short guided game first. It explains every special card the moment it comes up."),

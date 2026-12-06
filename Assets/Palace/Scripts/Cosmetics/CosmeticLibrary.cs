@@ -184,6 +184,19 @@ namespace Palace
                 if (!backs.Exists(x => x.id == b.id)) backs.Add(b);
             foreach (var b in CodeCosmetics.Banners)
                 if (!banners.Exists(x => x.id == b.id)) banners.Add(b);
+
+            // The long run of country flags goes at the end of each list, so the other designs come first.
+            FlagsLast(tables);
+            FlagsLast(backs);
+            FlagsLast(banners);
+        }
+
+        private static void FlagsLast<T>(List<T> list) where T : CosmeticItem
+        {
+            var flags = list.FindAll(i => i.id.Contains("_flag_"));
+            if (flags.Count == 0) return;
+            list.RemoveAll(i => i.id.Contains("_flag_"));
+            list.AddRange(flags);
         }
 
         public CosmeticItem Find(CosmeticCategory category, string id)

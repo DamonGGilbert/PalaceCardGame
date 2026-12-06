@@ -34,6 +34,26 @@ namespace Palace.EditorTools
             ("neon", "Neon Noir", 3500, "#0B0B14", "#05050A", "#FF2BD6", "#29F3FF", new Color(1f, 0.28f, 0.76f), new Color(0.32f, 0.95f, 1f))
         };
 
+        // Everyday decks (5,000-10,000 coins, no PREMIUM badge): light papers with dark inks, and dark papers with light
+        // inks, so the numbers, suits and the J / Q / K / A pictures always stand out (each pair is well above 4.5 : 1 contrast).
+        private static readonly (string id, string name, int price, string paper, string shade, string edge, string ink, Color red, Color black)[] StandardDecks =
+        {
+            ("sand", "Desert Sand", 500, "#F6E8CC", "#E2CFA6", "#A88450", "#7A5A2A", new Color(0.62f, 0.08f, 0.08f), new Color(0.14f, 0.09f, 0.03f)),
+            ("mint", "Mint", 600, "#E8F8EF", "#C8E8D6", "#5AA07A", "#2F7A52", new Color(0.68f, 0.06f, 0.12f), new Color(0.04f, 0.16f, 0.10f)),
+            ("lavender", "Lavender", 650, "#F1E8FF", "#D9C8F2", "#8E6CC0", "#6A48A0", new Color(0.68f, 0.06f, 0.20f), new Color(0.16f, 0.06f, 0.28f)),
+            ("sky", "Sky Blue", 700, "#E6F2FF", "#C8DDF2", "#6A90B8", "#3A6A9A", new Color(0.70f, 0.06f, 0.14f), new Color(0.05f, 0.10f, 0.24f)),
+            ("parchment", "Wizard's Parchment", 750, "#F2E2B8", "#DCC48C", "#8A6A3A", "#6A4A20", new Color(0.58f, 0.06f, 0.06f), new Color(0.13f, 0.09f, 0.04f)),
+            ("slate", "Slate", 800, "#2A3038", "#1E232A", "#8A96A6", "#C8D2DE", new Color(1f, 0.52f, 0.50f), new Color(0.93f, 0.95f, 0.98f)),
+            ("crimson", "Crimson Night", 900, "#3A0E14", "#26080C", "#C08A5A", "#E8C08A", new Color(1f, 0.66f, 0.56f), new Color(0.98f, 0.94f, 0.87f)),
+            ("cyber", "Cyber Teal", 1000, "#071A1E", "#031012", "#1AE0D0", "#1AE0D0", new Color(1f, 0.50f, 0.68f), new Color(0.62f, 1f, 0.96f))
+        };
+
+        private static System.Collections.Generic.IEnumerable<(string id, string name, int price, string paper, string shade, string edge, string ink, Color red, Color black)> AllDecks()
+        {
+            foreach (var d in StandardDecks) yield return d; // everyday decks first, so they list before the premium ones
+            foreach (var d in Decks) yield return d;
+        }
+
         private const float TableDensity = 1.2f;
 
         [MenuItem("Palace/Setup/Regenerate Premium Cosmetics", priority = 34)]
@@ -76,7 +96,7 @@ namespace Palace.EditorTools
                 }
                 PalacePubArt.FeltPaint = null;
 
-                foreach (var d in Decks)
+                foreach (var d in AllDecks())
                     PalacePubArt.WithPaper(Hex(d.paper), Hex(d.shade), Hex(d.edge), Hex(d.ink),
                         () => Render("premium_face_" + d.id, 280, 392, PalacePubArt.CardFaceColor));
             }
@@ -91,7 +111,7 @@ namespace Palace.EditorTools
         {
             foreach (var (id, _, _) in Backs) ConfigureSprite("premium_back_" + id, 512);
             foreach (var (id, _, _) in Tables) ConfigureSprite("premium_table_" + id, 2048);
-            foreach (var d in Decks) ConfigureSprite("premium_face_" + d.id, 512);
+            foreach (var d in AllDecks()) ConfigureSprite("premium_face_" + d.id, 512);
         }
 
         /// <summary>Adds the premium items right after the standard ones (before the long list of flags).</summary>
@@ -117,13 +137,16 @@ namespace Palace.EditorTools
             }
             Insert(lib.tables, tables, "table_flag_");
 
-            foreach (var d in Decks)
+            // Everyday decks first (cheaper), then the premium ones.
+            lib.decks.RemoveAll(d => System.Array.Exists(StandardDecks, s => d.id == "deck_" + s.id));
+            foreach (var d in AllDecks())
             {
+                bool premium = System.Array.IndexOf(Decks, d) >= 0;
                 Sprite face = LoadSprite("premium_face_" + d.id);
                 if (face == null) continue;
                 lib.decks.Add(new DeckSkin
                 {
-                    id = "deck_premium_" + d.id, displayName = d.name, price = d.price, face = face, preview = face, premium = true,
+                    id = (premium ? "deck_premium_" : "deck_") + d.id, displayName = d.name, price = d.price, face = face, preview = face, premium = premium,
                     hearts = LoadSprite("pub_suit_hearts"), diamonds = LoadSprite("pub_suit_diamonds"),
                     spades = LoadSprite("pub_suit_spades"), clubs = LoadSprite("pub_suit_clubs"),
                     jack = LoadSprite("pub_icon_jack"), queen = LoadSprite("pub_icon_queen"), king = LoadSprite("pub_icon_king"),

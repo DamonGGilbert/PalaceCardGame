@@ -32,6 +32,7 @@ namespace Palace
             public string id, name, frame;
             public int avatar = -1, level, points, week;
             public long lastSeenDay;   // days since 1 Jan 2000 (local time)
+            public bool favourite;     // starred on the Friends tab: never forgotten, and can be shown on their own
         }
 
         [Serializable]
@@ -129,9 +130,11 @@ namespace Palace
         private static void Save()
         {
             long today = Today;
-            Data.friends.RemoveAll(f => today - f.lastSeenDay > ForgetAfterDays);
+            // Favourites stay however long it's been; others are forgotten after a while, and when the list is full
+            // the people you played longest ago make room (favourites last).
+            Data.friends.RemoveAll(f => !f.favourite && today - f.lastSeenDay > ForgetAfterDays);
             if (Data.friends.Count > MaxFriends)
-                Data.friends = Data.friends.OrderByDescending(f => f.lastSeenDay).Take(MaxFriends).ToList();
+                Data.friends = Data.friends.OrderByDescending(f => f.favourite).ThenByDescending(f => f.lastSeenDay).Take(MaxFriends).ToList();
             PlayerPrefs.SetString(ListKey, JsonUtility.ToJson(Data));
             PlayerPrefs.Save();
             Changed?.Invoke();
@@ -189,6 +192,18 @@ namespace Palace
             if (changed) Save();
         }
 
+        /// <summary>How many friends are starred.</summary>
+        public static int FavouriteCount => Data.friends.Count(f => f.favourite);
+
+        /// <summary>Star or unstar someone (the Friends tab's star button).</summary>
+        public static void SetFavourite(string id, bool on)
+        {
+            Friend f = Data.friends.Find(x => x.id == id);
+            if (f == null || f.favourite == on) return;
+            f.favourite = on;
+            Save();
+        }
+
         /// <summary>Forget someone (the Friends tab's remove button).</summary>
         public static void Forget(string id)
         {
@@ -204,7 +219,7 @@ namespace Palace
                 Data.friends.Add(new Friend
                 {
                     id = "sample" + i, name = names[i], avatar = i * 3, frame = frames[i], level = 4 + i * 5,
-                    points = 60 - i * 13, week = WeekId, lastSeenDay = Today - i
+                    points = 60 - i * 13, week = WeekId, lastSeenDay = Today - i, favourite = i == 1 || i == 3
                 });
             Save();
         }

@@ -57,13 +57,16 @@ namespace Palace
         private static readonly Color FourBlueLight = new Color(0.55f, 0.75f, 1f);   // for dark decks
         private static readonly Color FourGreenLight = new Color(0.55f, 0.92f, 0.6f);
 
+        /// <summary>True for a dark card face (its "black" ink is light).</summary>
+        public bool DarkDeck => BlackInk.grayscale > 0.5f;
+
         /// <summary>The ink colour for a suit, respecting the 4-colour setting.</summary>
         public Color InkFor(Suit suit)
         {
             bool red = suit == Suit.Hearts || suit == Suit.Diamonds;
             Color normal = red ? RedInk : BlackInk;
             if (!GameSettings.FourColourDeck || suit == Suit.Hearts || suit == Suit.Spades) return normal;
-            bool darkDeck = BlackInk.grayscale > 0.5f; // light ink means a dark card face
+            bool darkDeck = DarkDeck;
             if (suit == Suit.Diamonds) return darkDeck ? FourBlueLight : FourBlue;
             return darkDeck ? FourGreenLight : FourGreen;
         }

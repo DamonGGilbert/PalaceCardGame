@@ -11,7 +11,10 @@ namespace Palace
         Bubbles, Butterflies,
         Rift,   // glowing cracks in a dark surface (the violet set)
         Eyes,   // watching eyes that blink (the all-seeing set)
-        Snowflakes, Clover, Eggs, Pumpkins   // seasonal events
+        Snowflakes, Clover, Eggs, Pumpkins,  // seasonal events
+        Circuit, Grid, Planets,              // sci-fi
+        Scales, Moons,                       // fantasy
+        Harlequin, Sunburst, Triangles       // geometric
     }
 
     /// <summary>How an animated design moves (the animated ones are the expensive ones).</summary>
@@ -136,6 +139,33 @@ namespace Palace
                 B("cb_anim_violet_rift", "Violet Dominion", 650, S(Motif.Rift, 0x14061F, 0x7A2FE0, 0xF0DCFF, 58, ArtMotion.Pulse)),
                 B("cb_anim_chrysalis", "Chrysalis", 650, S(Motif.Butterflies, 0x0E0619, 0x6B2BC8, 0xD8B8FF, 44, ArtMotion.Shimmer)),
                 B("cb_anim_all_seeing", "The All-Seeing", 700, S(Motif.Eyes, 0x070406, 0x3A0A12, 0xE01E2E, 52, ArtMotion.Twinkle)),
+                // Solid colours (5,000 coins): one colour, shaded a little lighter at the top
+                B("cb_solid_black", "Jet Black", 500, S(Motif.Plain, 0x26262C, 0x0C0C0F, 0xFFFFFF, 30)),
+                B("cb_solid_white", "Pearl White", 500, S(Motif.Plain, 0xFFFFFF, 0xD6DAE2, 0xFFFFFF, 30)),
+                B("cb_solid_royal", "Royal Blue", 500, S(Motif.Plain, 0x3462D8, 0x1A3A8F, 0xFFFFFF, 30)),
+                B("cb_solid_crimson", "Crimson", 500, S(Motif.Plain, 0xD0303F, 0x82141F, 0xFFFFFF, 30)),
+                B("cb_solid_forest", "Forest Green", 500, S(Motif.Plain, 0x358A4E, 0x1A4E2B, 0xFFFFFF, 30)),
+                B("cb_solid_purple", "Royal Purple", 500, S(Motif.Plain, 0x8A4AD0, 0x4A2380, 0xFFFFFF, 30)),
+                B("cb_solid_teal", "Teal", 500, S(Motif.Plain, 0x22B4AE, 0x10706C, 0xFFFFFF, 30)),
+                B("cb_solid_orange", "Sunset Orange", 500, S(Motif.Plain, 0xF59A3A, 0xC0561A, 0xFFFFFF, 30)),
+                B("cb_solid_pink", "Bubblegum Pink", 500, S(Motif.Plain, 0xF79AC2, 0xD0588C, 0xFFFFFF, 30)),
+                // Geometric (6,000-6,500 coins)
+                B("cb_harlequin", "Harlequin", 600, S(Motif.Harlequin, 0x8A1E30, 0x1C1A26, 0xE8C46A, 40)),
+                B("cb_sunburst", "Sunburst", 600, S(Motif.Sunburst, 0xF2B53A, 0xE08A1A, 0xFFF3C8, 24)),
+                B("cb_prism", "Prism", 650, S(Motif.Triangles, 0x2A6FB8, 0x7AC4E8, 0xFFFFFF, 48)),
+                // Sci-fi (7,000-8,500 coins)
+                B("cb_circuit", "Circuit Board", 700, S(Motif.Circuit, 0x0B3A2A, 0x3AE08A, 0xE0FFEE, 34)),
+                B("cb_laser_grid", "Laser Grid", 750, S(Motif.Grid, 0x050A18, 0x1AC8FF, 0xC8F6FF, 30)),
+                B("cb_hex_shield", "Hex Shield", 750, S(Motif.Honeycomb, 0x0A1A2A, 0x123A56, 0x3AD8FF, 22)),
+                B("cb_cyber_circuit", "Cyber Circuit", 800, S(Motif.Circuit, 0x140A26, 0xC83AF0, 0x8AF8FF, 34)),
+                B("cb_deep_space", "Deep Space", 850, S(Motif.Planets, 0x05061A, 0x160E3A, 0xF0A868, 70)),
+                // Fantasy (7,000-10,000 coins)
+                B("cb_mystic", "Mystic Diamonds", 700, S(Motif.Harlequin, 0x3E1C62, 0x180A2C, 0xE8C46A, 40)),
+                B("cb_moonlit", "Moonlit Sky", 800, S(Motif.Moons, 0x13205A, 0x0A1030, 0xF2E2A8, 52)),
+                B("cb_enchanted", "Enchanted Night", 850, S(Motif.Moons, 0x35124F, 0x170828, 0xDCC8FF, 52)),
+                B("cb_wyvern", "Wyvern Scales", 900, S(Motif.Scales, 0x1A4A2A, 0x6CC070, 0xE8C46A, 30)),
+                B("cb_ruby_drake", "Ruby Drake", 950, S(Motif.Scales, 0x5A0C16, 0xE0465A, 0xF2C46A, 30)),
+                B("cb_frost_crystal", "Frost Crystal", 1000, S(Motif.Triangles, 0x8ACCEC, 0xEAF8FF, 0xFFFFFF, 40)),
                 // Seasonal event rewards (earned during the event, never sold: see SeasonalEvents)
                 E("cb_event_winter", "Snowfall", S(Motif.Snowflakes, 0x163463, 0x2E5C9A, 0xFFFFFF, 44, ArtMotion.Twinkle)),
                 E("cb_event_newyear", "Midnight Fireworks", S(Motif.Starfield, 0x05060F, 0x1C1440, 0xFFD86B, 22, ArtMotion.Twinkle)),
@@ -658,6 +688,116 @@ namespace Palace
                     if (body < 0f) col = Color.Lerp(col, glow, Cover(Mathf.Min(eye, mouth) * cell));
                     return col;
                 }
+                case Motif.Circuit:
+                {
+                    // Circuit board: traces run between neighbouring cells, with a pad where they meet.
+                    int ix = Mathf.FloorToInt(q.x), iy = Mathf.FloorToInt(q.y);
+                    Vector2 l = new Vector2(Frac(q.x) - 0.5f, Frac(q.y) - 0.5f);
+                    bool right = Hash(ix, iy + 31) > 0.42f, left = Hash(ix - 1, iy + 31) > 0.42f;
+                    bool up = Hash(ix + 17, iy) > 0.42f, down = Hash(ix + 17, iy - 1) > 0.42f;
+                    float d = float.MaxValue;
+                    if (right) d = Mathf.Min(d, Seg(l, Vector2.zero, new Vector2(0.5f, 0f)));
+                    if (left) d = Mathf.Min(d, Seg(l, Vector2.zero, new Vector2(-0.5f, 0f)));
+                    if (up) d = Mathf.Min(d, Seg(l, Vector2.zero, new Vector2(0f, 0.5f)));
+                    if (down) d = Mathf.Min(d, Seg(l, Vector2.zero, new Vector2(0f, -0.5f)));
+                    Color col = Color.Lerp(a * 0.85f, a * 1.15f, v);
+                    if (d < float.MaxValue)
+                    {
+                        col = Color.Lerp(col, b, Mathf.Clamp01(0.25f - d) * 0.6f);            // a soft glow round the traces
+                        col = Color.Lerp(col, b, Cover((d - 0.045f) * cell));                 // the trace
+                        col = Color.Lerp(col, b, Cover((l.magnitude - 0.12f) * cell));        // the pad
+                        col = Color.Lerp(col, c, Cover((l.magnitude - 0.055f) * cell));       // its bright centre
+                    }
+                    return col;
+                }
+                case Motif.Grid:
+                {
+                    // Laser grid: glowing lines on a dark background, brighter towards the bottom.
+                    float gx = 0.5f - Mathf.Abs(Frac(q.x) - 0.5f), gy = 0.5f - Mathf.Abs(Frac(q.y) - 0.5f);
+                    float dist = Mathf.Min(gx, gy) * cell;
+                    Color col = Color.Lerp(a, a * 1.6f + b * 0.12f, 1f - v);
+                    col += b * Mathf.Exp(-dist / 3.5f) * 0.55f;
+                    col = Color.Lerp(col, c, Cover(dist - 0.7f));
+                    float node = new Vector2(gx, gy).magnitude * cell;
+                    return Color.Lerp(col, Color.white, Cover(node - 2.2f) * 0.9f);
+                }
+                case Motif.Planets:
+                {
+                    // Deep space: stars, with a planet (some ringed) in about one cell in three.
+                    int ix = Mathf.FloorToInt(q.x), iy = Mathf.FloorToInt(q.y);
+                    Vector2 l = new Vector2(Frac(q.x) - 0.5f, Frac(q.y) - 0.5f);
+                    Color col = Color.Lerp(b, a, v);
+                    col = Color.Lerp(col, b * 1.8f, Mathf.Clamp01(Fbm(q * 0.6f) - 0.5f) * 0.6f);
+                    col += Sparkles(q * 1.6f + new Vector2(0.31f, 0.77f), Color.white, 0.32f, 0.07f, tw);
+                    float h = Hash(ix + 3, iy + 7);
+                    if (h < 0.38f)
+                    {
+                        float r = 0.13f + 0.12f * Hash(iy + 2, ix + 1);
+                        Vector2 o = new Vector2((Hash(ix + 9, iy) - 0.5f) * 0.28f, (Hash(ix, iy + 9) - 0.5f) * 0.28f);
+                        Vector2 d = l - o;
+                        Color planet = Color.Lerp(c, Color.Lerp(c, b * 2f + new Color(0.2f, 0.3f, 0.5f), 0.6f), Hash(ix + 5, iy + 5));
+                        planet = Color.Lerp(planet, planet * 0.7f, Mathf.Clamp01(Mathf.Sin((d.y / r) * 6f + Hash(ix, iy) * 6f)) * 0.3f); // bands
+                        float shade = Mathf.Clamp01(0.55f + Vector2.Dot(d / r, new Vector2(-0.5f, 0.6f)) * 0.6f);
+                        bool ringed = h < 0.16f;
+                        float ring = ringed ? Mathf.Abs(new Vector2(d.x, d.y * 3.2f).magnitude - r * 1.55f) - 0.022f : float.MaxValue;
+                        if (ringed && d.y > 0f) col = Color.Lerp(col, c * 1.1f, Cover(ring * cell) * 0.85f);        // ring behind
+                        col = Color.Lerp(col, planet * shade, Cover((d.magnitude - r) * cell));
+                        if (ringed && d.y <= 0f) col = Color.Lerp(col, c * 1.1f, Cover(ring * cell) * 0.85f);       // ring in front
+                    }
+                    return col;
+                }
+                case Motif.Scales:
+                {
+                    // Dragon scales: rows of rounded scales, each lighter in the middle with a bright rim.
+                    Vector2 l = Local(new Vector2(q.x, q.y * 1.4f), true);
+                    const float R = 0.62f;
+                    Vector2 own = new Vector2(0f, -0.5f);
+                    float dd = (l - own).magnitude;
+                    if (dd >= R) dd = (l - new Vector2(l.x < 0f ? -0.5f : 0.5f, 0.5f)).magnitude;  // the scale above, peeking out
+                    Color col = Color.Lerp(b, a, Smooth(0.1f, 1f, dd / R));
+                    return Color.Lerp(col, c, Cover((Mathf.Abs(dd - R) * cell) - 0.9f) * 0.9f);
+                }
+                case Motif.Moons:
+                {
+                    // Crescent moons among the stars.
+                    Vector2 l = Local(q, true);
+                    float moon = Mathf.Max(l.magnitude - 0.24f, -((l - new Vector2(0.1f, 0.07f)).magnitude - 0.21f));
+                    Color col = Color.Lerp(b, a, v);
+                    col += Sparkles(q * 1.4f + new Vector2(0.37f, 0.11f), Color.Lerp(c, Color.white, 0.5f), 0.26f, 0.07f, tw);
+                    col = Color.Lerp(col, c * 0.55f, Mathf.Clamp01(0.06f - moon) * 3f * 0.4f);   // a faint glow
+                    return Color.Lerp(col, c, Cover(moon * cell));
+                }
+                case Motif.Harlequin:
+                {
+                    // Harlequin diamonds with fine gold lines between them.
+                    Vector2 r = EmojiArt.Rotate(new Vector2(q.x, q.y * 0.62f), 45f) * 1.4142f;
+                    int ix = Mathf.FloorToInt(r.x), iy = Mathf.FloorToInt(r.y);
+                    Color col = ((ix + iy) & 1) == 0 ? a : b;
+                    float edge = Mathf.Min(0.5f - Mathf.Abs(Frac(r.x) - 0.5f), 0.5f - Mathf.Abs(Frac(r.y) - 0.5f)) * cell * 0.62f;
+                    return Color.Lerp(col, c, Cover(edge - 0.6f));
+                }
+                case Motif.Sunburst:
+                {
+                    // Rays from the middle of the card (cell = how many rays), with a glow at the centre.
+                    Vector2 p = q * cell;
+                    float rays = Mathf.Max(6f, cell);
+                    float f = Frac(Mathf.Atan2(p.y, p.x) / (Mathf.PI * 2f) * rays);
+                    float across = Mathf.PI * 2f * p.magnitude / rays; // pixels across one ray here
+                    Color col = Color.Lerp(a, b, Cover((Mathf.Abs(f - 0.5f) - 0.25f) * across));
+                    return Color.Lerp(col, c, Mathf.Clamp01(1f - p.magnitude / 70f) * 0.85f);
+                }
+                case Motif.Triangles:
+                {
+                    // Prism: a grid of triangles in shades between the first two colours, with faint edges.
+                    Vector2 tq = new Vector2(q.x + q.y * 0.5774f, q.y * 1.1547f);
+                    int ix = Mathf.FloorToInt(tq.x), iy = Mathf.FloorToInt(tq.y);
+                    float fx = Frac(tq.x), fy = Frac(tq.y);
+                    bool upper = fx + fy > 1f;
+                    Color col = Color.Lerp(a, b, Hash(ix * 2 + (upper ? 1 : 0), iy));
+                    float e = Mathf.Min(Mathf.Min(fx, fy), Mathf.Min(1f - fx, 1f - fy));
+                    e = Mathf.Min(e, Mathf.Abs(1f - fx - fy) * 0.7071f) * cell * 0.87f;
+                    return Color.Lerp(col, c, Cover(e - 0.5f) * 0.55f);
+                }
                 default: // butterflies
                 {
                     Vector2 l = EmojiArt.Rotate(Local(q, true), (Mathf.FloorToInt(q.y) & 1) == 0 ? 15f : -15f);
@@ -716,6 +856,14 @@ namespace Palace
         }
 
         private static float Cover(float distancePx) => Mathf.Clamp01(0.5f - distancePx);
+
+        /// <summary>Distance from p to the line segment a-b.</summary>
+        private static float Seg(Vector2 p, Vector2 a, Vector2 b)
+        {
+            Vector2 ab = b - a;
+            float k = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+            return (p - (a + ab * k)).magnitude;
+        }
         private static float Frac(float x) => x - Mathf.Floor(x);
         private static float Smooth(float e0, float e1, float x) { float k = Mathf.Clamp01((x - e0) / (e1 - e0)); return k * k * (3f - 2f * k); }
         private static Vector2 Mod(Vector2 p, Vector2 m) => new Vector2(p.x - m.x * Mathf.Floor(p.x / m.x), p.y - m.y * Mathf.Floor(p.y / m.y));
