@@ -246,6 +246,9 @@ namespace Palace
 
         private void Start()
         {
+            int menuColourArg = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-menucolour"); // testing only
+            if (menuColourArg >= 0 && menuColourArg + 1 < Environment.GetCommandLineArgs().Length
+                && int.TryParse(Environment.GetCommandLineArgs()[menuColourArg + 1], out int mc)) MenuColours.TestIndex = mc;
             UIKit.Init(tableTheme);
             int langArg = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-lang"); // testing only
             if (langArg >= 0 && langArg + 1 < Environment.GetCommandLineArgs().Length && int.TryParse(Environment.GetCommandLineArgs()[langArg + 1], out int lang)) Loc.TestLanguage = lang;
@@ -1006,6 +1009,9 @@ namespace Palace
             y -= step;
             Row(a, "Frame rate", y);
             UIKit.Segmented(a, GameSettings.FrameRateNames, GameSettings.FrameRateIndex, controlSize, new Vector2(controlX, y), i => GameSettings.FrameRateIndex = i);
+            y -= step;
+            Row(a, "Hand order", y);
+            UIKit.Segmented(a, GameSettings.HandOrderNames, GameSettings.HandOrder, controlSize, new Vector2(controlX, y), i => GameSettings.HandOrder = i);
 
             // ---- Display
             Transform d = tabs[1];
@@ -1049,8 +1055,8 @@ namespace Palace
                 ReloadMenu(1); // the menus are drawn with these colours, so redraw them
             });
             y -= dstep;
-            Row(d, "Hand order", y);
-            UIKit.Segmented(d, GameSettings.HandOrderNames, GameSettings.HandOrder, controlSize, new Vector2(controlX, y), i => GameSettings.HandOrder = i);
+            Row(d, "Menu colour", y);
+            MenuColourSwatches(d, new Vector2(controlX, y), controlSize.x);
             y -= dstep;
             Row(d, "Reactions", y);
             UIKit.Segmented(d, GameSettings.OnOffNames, GameSettings.ShowReactions ? 1 : 0, controlSize, new Vector2(controlX, y), i => GameSettings.ShowReactions = i == 1);
@@ -1127,6 +1133,38 @@ namespace Palace
         }
 
         /// <summary>Language and text size are applied as screens are built, so rebuild the menu.</summary>
+        /// <summary>Settings > Display > Menu colour: a round swatch per colour; the chosen one has a gold ring.</summary>
+        private void MenuColourSwatches(Transform parent, Vector2 centre, float width)
+        {
+            int count = MenuColours.Names.Length, chosen = MenuColours.Current;
+            float gap = width / count, size = Mathf.Min(54f, gap - 12f);
+            for (int i = 0; i < count; i++)
+            {
+                int index = i;
+                var pos = centre + new Vector2((i - (count - 1) * 0.5f) * gap, 0f);
+                if (i == chosen)
+                    UIBuild.Image("Chosen", parent, UIKit.CircleSprite, UIKit.Gold, new Vector2(size + 12f, size + 12f), pos).raycastTarget = false;
+                // Wood shows the real wood picture; the others are plain colour.
+                var swatch = UIBuild.Image("Swatch " + MenuColours.Names[i], parent, UIKit.CircleSprite, MenuColours.Swatches[i], new Vector2(size, size), pos);
+                if (i == 0 && tableTheme != null && tableTheme.panel != null)
+                {
+                    var grain = UIBuild.Image("Wood", swatch.transform, tableTheme.panel, Color.white, new Vector2(size, size), Vector2.zero);
+                    grain.raycastTarget = false;
+                    swatch.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+                }
+                swatch.raycastTarget = true;
+                var button = swatch.gameObject.AddComponent<Button>();
+                button.targetGraphic = swatch;
+                button.onClick.AddListener(() =>
+                {
+                    AudioManager.Play(Sfx.Select, 0.7f);
+                    if (index == GameSettings.MenuColour) return;
+                    GameSettings.MenuColour = index;
+                    ReloadMenu(1); // every box is redrawn in the new colour
+                });
+            }
+        }
+
         private void ReloadMenu(int settingsTab)
         {
             GameSettings.Save();
@@ -1386,7 +1424,7 @@ namespace Palace
                 bool kept = GameSettings.PlayerName != before || GameSettings.PlayerName == typed;
                 Debug.Log($"[NameTest] {(multiplayer ? "multiplayer" : "single player")}: typed \"{typed}\" -> " +
                           (kept ? $"saved as \"{GameSettings.PlayerName}\"" : $"refused, box shows \"{input.text}\""));
-                ScreenCapture.CaptureScreenshot(Path.Combine(dir, $"name_{shot++:00}.png"));
+                TestShots.Capture(Path.Combine(dir, $"name_{shot++:00}.png"));
                 yield return new WaitForSecondsRealtime(0.3f);
             }
             GameSettings.PlayerName = original;
@@ -1402,12 +1440,12 @@ namespace Palace
             Directory.CreateDirectory(dir);
 
             yield return new WaitForSecondsRealtime(1.2f);
-            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "splash.png"));
+            TestShots.Capture(Path.Combine(dir, "splash.png"));
             while (!mainPanel.activeSelf) yield return null;
             yield return new WaitForSecondsRealtime(0.8f);
             if (popup != null) // the daily streak reward
             {
-                ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_daily_reward.png"));
+                TestShots.Capture(Path.Combine(dir, "menu_daily_reward.png"));
                 yield return new WaitForSecondsRealtime(0.3f);
                 ClosePopup();
             }
@@ -1423,33 +1461,33 @@ namespace Palace
                 if (shot.panel == multiPanel) multi.Open();
                 if (shot.panel == customisePanel) customise.Open();
                 yield return new WaitForSecondsRealtime(shot.panel == mainPanel ? 1.4f : 0.4f); // the main buttons pop in one by one
-                ScreenCapture.CaptureScreenshot(Path.Combine(dir, shot.name + ".png"));
+                TestShots.Capture(Path.Combine(dir, shot.name + ".png"));
                 yield return new WaitForSecondsRealtime(0.3f);
             }
 
             Show(customisePanel);
             customise.OpenShop();
             yield return new WaitForSecondsRealtime(0.5f);
-            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_shop.png"));
+            TestShots.Capture(Path.Combine(dir, "menu_shop.png"));
             yield return new WaitForSecondsRealtime(0.3f);
 
             // House rules: everything on, then with a few powers off (put back afterwards).
             Show(singlePanel);
             GameModePanel.Open(singlePanel.transform, () => 4, RefreshOpponents);
             yield return new WaitForSecondsRealtime(0.5f);
-            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_house_rules.png"));
+            TestShots.Capture(Path.Combine(dir, "menu_house_rules.png"));
             yield return new WaitForSecondsRealtime(0.3f);
             { var open = GameObject.Find("HouseRulesPanel"); if (open != null) Destroy(open); }
             bool eight = GameModes.Eight.On, queen = GameModes.Queen.On;
             GameModes.Eight.On = false; GameModes.Queen.On = false;
             GameModePanel.Open(singlePanel.transform, () => 4, RefreshOpponents);
             yield return new WaitForSecondsRealtime(0.5f);
-            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_house_rules_off.png"));
+            TestShots.Capture(Path.Combine(dir, "menu_house_rules_off.png"));
             yield return new WaitForSecondsRealtime(0.3f);
             { var open = GameObject.Find("HouseRulesPanel"); if (open != null) Destroy(open); }
             RefreshOpponents();
             yield return new WaitForSecondsRealtime(0.3f);
-            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_single_rules_off.png"));
+            TestShots.Capture(Path.Combine(dir, "menu_single_rules_off.png"));
             GameModes.Eight.On = eight; GameModes.Queen.On = queen;
             RefreshOpponents();
             yield return new WaitForSecondsRealtime(0.3f);
@@ -1458,11 +1496,11 @@ namespace Palace
             Show(customisePanel);
             customise.TestShow(CosmeticCategory.Frame, 1f);
             yield return new WaitForSecondsRealtime(0.6f);
-            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_customise_frames.png"));
+            TestShots.Capture(Path.Combine(dir, "menu_customise_frames.png"));
             yield return new WaitForSecondsRealtime(0.3f);
             customise.TestShow(CosmeticCategory.Frame, 0f);
             yield return new WaitForSecondsRealtime(0.6f);
-            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_customise_frames_end.png"));
+            TestShots.Capture(Path.Combine(dir, "menu_customise_frames_end.png"));
             yield return new WaitForSecondsRealtime(0.3f);
 
             // The card backs, banners and pictures drawn in code (at the end of their lists).
@@ -1471,14 +1509,14 @@ namespace Palace
                 {
                     customise.TestShow(cat, at);
                     yield return new WaitForSecondsRealtime(1.2f);
-                    ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_new_" + label + "_" + Mathf.RoundToInt(at * 100f) + ".png"));
+                    TestShots.Capture(Path.Combine(dir, "menu_new_" + label + "_" + Mathf.RoundToInt(at * 100f) + ".png"));
                     yield return new WaitForSecondsRealtime(0.3f);
                 }
             foreach (float at in new[] { 0f, 0.35f })
             {
                 customise.TestShowPictures(at);
                 yield return new WaitForSecondsRealtime(0.8f);
-                ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_new_pictures_" + Mathf.RoundToInt(at * 100f) + ".png"));
+                TestShots.Capture(Path.Combine(dir, "menu_new_pictures_" + Mathf.RoundToInt(at * 100f) + ".png"));
                 yield return new WaitForSecondsRealtime(0.3f);
             }
 
@@ -1486,17 +1524,17 @@ namespace Palace
             Show(mainPanel);
             var wheelPanel = PrizeWheelPanel.Open(root);
             yield return new WaitForSecondsRealtime(0.7f);
-            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_wheel.png"));
+            TestShots.Capture(Path.Combine(dir, "menu_wheel.png"));
             yield return new WaitForSecondsRealtime(0.3f);
             wheelPanel.TestSpin();
             yield return new WaitForSecondsRealtime(1.2f);
-            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_wheel_spinning.png"));
+            TestShots.Capture(Path.Combine(dir, "menu_wheel_spinning.png"));
             yield return new WaitForSecondsRealtime(4.5f);
-            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_wheel_won.png"));
+            TestShots.Capture(Path.Combine(dir, "menu_wheel_won.png"));
             yield return new WaitForSecondsRealtime(0.3f);
             Destroy(wheelPanel.gameObject);
             yield return new WaitForSecondsRealtime(0.4f);
-            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_main_after_spin.png"));
+            TestShots.Capture(Path.Combine(dir, "menu_main_after_spin.png"));
             yield return new WaitForSecondsRealtime(0.3f);
 
             // Daily rewards: the calendar with today's reward waiting, then claimed.
@@ -1504,15 +1542,15 @@ namespace Palace
             RefreshDaily();
             var daily = DailyRewardsPanel.Open(root);
             yield return new WaitForSecondsRealtime(0.7f);
-            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_daily.png"));
+            TestShots.Capture(Path.Combine(dir, "menu_daily.png"));
             yield return new WaitForSecondsRealtime(0.3f);
             daily.TestClaim();
             yield return new WaitForSecondsRealtime(0.8f);
-            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_daily_claimed.png"));
+            TestShots.Capture(Path.Combine(dir, "menu_daily_claimed.png"));
             yield return new WaitForSecondsRealtime(0.3f);
             daily.TestShowMonth(true);
             yield return new WaitForSecondsRealtime(0.6f);
-            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_monthly.png"));
+            TestShots.Capture(Path.Combine(dir, "menu_monthly.png"));
             yield return new WaitForSecondsRealtime(0.3f);
             Destroy(daily.gameObject);
             yield return new WaitForSecondsRealtime(0.3f);
@@ -1521,17 +1559,17 @@ namespace Palace
             Show(mainPanel);
             MysteryCards.SampleForTesting();
             yield return new WaitForSecondsRealtime(0.4f);
-            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_main_badges.png"));
+            TestShots.Capture(Path.Combine(dir, "menu_main_badges.png"));
             yield return new WaitForSecondsRealtime(0.3f);
             var mystery = MysteryCardsPanel.Open(root);
             yield return new WaitForSecondsRealtime(0.7f);
-            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_mystery.png"));
+            TestShots.Capture(Path.Combine(dir, "menu_mystery.png"));
             yield return new WaitForSecondsRealtime(0.3f);
             MysteryCards.FreeSlotForTesting(1);
             yield return new WaitForSecondsRealtime(0.3f);
             mystery.TestOpenChooser();
             yield return new WaitForSecondsRealtime(0.5f);
-            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_mystery_choose.png"));
+            TestShots.Capture(Path.Combine(dir, "menu_mystery_choose.png"));
             yield return new WaitForSecondsRealtime(0.3f);
             Destroy(mystery.gameObject);
             MysteryCards.ClearForTesting();
@@ -1543,7 +1581,7 @@ namespace Palace
                 SeasonalEvents.SetGamesForTesting(9);
                 var ev = SeasonalEventPanel.Open(root);
                 yield return new WaitForSecondsRealtime(0.8f);
-                ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_event.png"));
+                TestShots.Capture(Path.Combine(dir, "menu_event.png"));
                 yield return new WaitForSecondsRealtime(0.3f);
                 Destroy(ev.gameObject);
                 SeasonalEvents.SetGamesForTesting(0);
@@ -1551,7 +1589,7 @@ namespace Palace
             {
                 ShowRatingQuestion(); // the "Enjoying Shedhead?" question (not counted as asked)
                 yield return new WaitForSecondsRealtime(0.6f);
-                ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_rate.png"));
+                TestShots.Capture(Path.Combine(dir, "menu_rate.png"));
                 yield return new WaitForSecondsRealtime(0.3f);
                 ClosePopup();
             }
@@ -1563,7 +1601,7 @@ namespace Palace
             {
                 ShowSettingsTab(tab);
                 yield return new WaitForSecondsRealtime(0.4f);
-                ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_settings_" + tab + ".png"));
+                TestShots.Capture(Path.Combine(dir, "menu_settings_" + tab + ".png"));
                 yield return new WaitForSecondsRealtime(0.3f);
             }
             Show(customisePanel);
@@ -1573,7 +1611,7 @@ namespace Palace
             {
                 customise.TestShow(cat, scrollTo);
                 yield return new WaitForSecondsRealtime(0.5f);
-                ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_customise_" + name + ".png"));
+                TestShots.Capture(Path.Combine(dir, "menu_customise_" + name + ".png"));
                 yield return new WaitForSecondsRealtime(0.3f);
             }
             // The search box: a few matches, then none.
@@ -1582,7 +1620,7 @@ namespace Palace
             {
                 customise.TestSearch(cat, text);
                 yield return new WaitForSecondsRealtime(0.6f);
-                ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_customise_" + name + ".png"));
+                TestShots.Capture(Path.Combine(dir, "menu_customise_" + name + ".png"));
                 yield return new WaitForSecondsRealtime(0.3f);
             }
             customise.TestSearch(CosmeticCategory.Table, "");
@@ -1593,7 +1631,7 @@ namespace Palace
             {
                 progressMenu.TestShow(tab);
                 yield return new WaitForSecondsRealtime(0.4f);
-                ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_progress_" + tab + ".png"));
+                TestShots.Capture(Path.Combine(dir, "menu_progress_" + tab + ".png"));
                 yield return new WaitForSecondsRealtime(0.3f);
             }
             // The daily tab with two challenges ticked, then all three (put back afterwards).
@@ -1609,7 +1647,7 @@ namespace Palace
                     }
                 progressMenu.TestShow(0);
                 yield return new WaitForSecondsRealtime(0.4f);
-                ScreenCapture.CaptureScreenshot(Path.Combine(dir, pass == 0 ? "menu_progress_ticks.png" : "menu_progress_ticks_all.png"));
+                TestShots.Capture(Path.Combine(dir, pass == 0 ? "menu_progress_ticks.png" : "menu_progress_ticks_all.png"));
                 yield return new WaitForSecondsRealtime(0.3f);
             }
             for (int k = 0; k < dailyKeys.Length; k++) PlayerPrefs.SetInt(dailyKeys[k], savedDaily[k]);
@@ -1636,7 +1674,7 @@ namespace Palace
                             vrt.localScale = Vector3.one * 0.92f;
                         }
                     yield return new WaitForSecondsRealtime(0.4f);
-                    ScreenCapture.CaptureScreenshot(Path.Combine(dir, "deck_" + deck.id + ".png"));
+                    TestShots.Capture(Path.Combine(dir, "deck_" + deck.id + ".png"));
                     yield return new WaitForSecondsRealtime(0.3f);
                     Destroy(sheet.gameObject);
                 }
@@ -1645,16 +1683,16 @@ namespace Palace
             // The Friends tab, empty and then with a few sample friends (removed again afterwards).
             progressMenu.TestShow(3);
             yield return new WaitForSecondsRealtime(0.4f);
-            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_progress_3_empty.png"));
+            TestShots.Capture(Path.Combine(dir, "menu_progress_3_empty.png"));
             yield return new WaitForSecondsRealtime(0.3f);
             Friends.AddSampleFriendsForTesting();
             progressMenu.TestShow(3);
             yield return new WaitForSecondsRealtime(0.4f);
-            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_progress_3.png"));
+            TestShots.Capture(Path.Combine(dir, "menu_progress_3.png"));
             yield return new WaitForSecondsRealtime(0.3f);
             progressMenu.TestShow(3, true);
             yield return new WaitForSecondsRealtime(0.4f);
-            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_progress_3_favourites.png"));
+            TestShots.Capture(Path.Combine(dir, "menu_progress_3_favourites.png"));
             yield return new WaitForSecondsRealtime(0.3f);
             progressMenu.TestShow(3, false);
             for (int f = 0; f < 5; f++) Friends.Forget("sample" + f);
@@ -1662,7 +1700,7 @@ namespace Palace
             Popup(Loc.T("New to Shedhead?"), Loc.T("Play a short guided game first. It explains every special card the moment it comes up."),
                 "Teach me", null, "I know how to play", null);
             yield return new WaitForSecondsRealtime(0.4f);
-            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "menu_tutorial_offer.png"));
+            TestShots.Capture(Path.Combine(dir, "menu_tutorial_offer.png"));
             yield return new WaitForSecondsRealtime(0.3f);
             ClosePopup();
 

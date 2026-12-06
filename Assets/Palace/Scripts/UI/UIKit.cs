@@ -29,10 +29,10 @@ namespace Palace
         public static void Init(TableTheme theme)
         {
             if (theme == null) return;
-            PanelSprite = theme.panel;
+            PanelSprite = MenuColours.Apply(theme.panel); // wood, or the colour chosen in Settings
             CircleSprite = theme.circle;
             PrimarySprite = theme.buttonPrimary;
-            SecondarySprite = theme.buttonSecondary;
+            SecondarySprite = MenuColours.Apply(theme.buttonSecondary);
             Font = theme.font;
             Gold = theme.uiAccentColor;
             Text = theme.uiTextColor;

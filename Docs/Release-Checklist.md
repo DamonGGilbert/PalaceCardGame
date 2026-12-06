@@ -62,8 +62,8 @@ check the current prices on each site. Updated 3 December 2026.
 ## 7. Store listing
 - [ ] Text: paste from `Docs/Store-Listing.md`
 - [x] Icon (`Docs/StoreAssets/play-icon-512.png`) and feature graphic (`play-feature-graphic-1024x500.png`)
-- [x] Phone screenshots: `Docs/StoreAssets/Screenshots` (8 at 1920x1080, in order: your turn, Ace burn, results, prize
-      wheel, monthly rewards, mystery cards, friends leaderboard, house rules)
+- [x] Screenshots, captioned (8, see `Docs/Store-Listing.md` for the order): `Docs/StoreAssets/Screenshots/GooglePlay_1920x1080`
+      for Google Play and `iPhone_6.7in_2796x1290` for the App Store
 - [ ] Support email and privacy policy link (above)
 
 ## 8. Launch

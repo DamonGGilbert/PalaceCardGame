@@ -300,7 +300,7 @@ namespace Palace
             yield return null;
             yield return null;
             string path = Path.Combine(shotsDir, "clean_" + cleanIndex + ".png");
-            ScreenCapture.CaptureScreenshot(path); // (supersizing zooms the overlay UI instead of enlarging it)
+            TestShots.Capture(path); // (supersizing zooms the overlay UI instead of enlarging it)
             Debug.Log("[AutoPlay] clean screenshot " + path);
             yield return new WaitForSecondsRealtime(0.4f);
             cleanIndex++;
@@ -467,7 +467,7 @@ namespace Palace
         private void Shot(string name)
         {
             string path = Path.Combine(shotsDir, name + ".png");
-            ScreenCapture.CaptureScreenshot(path);
+            TestShots.Capture(path);
             Debug.Log("[AutoPlay] screenshot " + path);
         }
 

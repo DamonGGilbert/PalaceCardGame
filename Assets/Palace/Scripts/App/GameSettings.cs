@@ -176,6 +176,13 @@ namespace Palace
             set => PlayerPrefs.SetInt("palace.fourcolour", value ? 1 : 0);
         }
 
+        /// <summary>Colour of the menu boxes and buttons (0 = wood): see MenuColours.</summary>
+        public static int MenuColour
+        {
+            get => Mathf.Clamp(PlayerPrefs.GetInt("palace.menucolour", 0), 0, MenuColours.Names.Length - 1);
+            set => PlayerPrefs.SetInt("palace.menucolour", value);
+        }
+
         /// <summary>Colour-blind mode for the menus (0 off, 1 red-green, 2 blue-yellow): see ColourModes.</summary>
         public static int ColourMode
         {

@@ -164,6 +164,20 @@ namespace Palace
             Wear(CosmeticCategory.Banner, lib.banners, "banner_leather");
             Wear(CosmeticCategory.NameStyle, lib.nameStyles, "name_neon");
             Wear(CosmeticCategory.Effects, lib.effects, "fx_water");
+            foreach (var c in new[] { CosmeticCategory.Celebration, CosmeticCategory.Frame })
+                foreach (var i in lib.Items(c)) PlayerPrefs.SetInt("palace.own." + i.id, 1);
+
+            // -palace-wear id,id,...: wear these instead (each goes in whichever list has it), for store screenshots.
+            string[] args = System.Environment.GetCommandLineArgs();
+            int at = System.Array.IndexOf(args, "-palace-wear");
+            if (at >= 0 && at + 1 < args.Length)
+                foreach (string id in args[at + 1].Split(','))
+                    foreach (CosmeticCategory c in System.Enum.GetValues(typeof(CosmeticCategory)))
+                        if (lib.Items(c).Any(i => i.id == id.Trim()))
+                        {
+                            PlayerPrefs.SetInt("palace.own." + id.Trim(), 1);
+                            PlayerPrefs.SetString("palace.equip." + c, id.Trim());
+                        }
             Changed?.Invoke();
         }
 

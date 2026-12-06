@@ -517,6 +517,7 @@ namespace Palace
             Add("+{0} coins  +{1} XP", "+{0} monet  +{1} XP", "+{0} monedas  +{1} XP");
             Add("Finish all 3 to win the bonus.", "Ukończ wszystkie 3, aby zdobyć bonus.", "Completa los 3 para ganar la bonificación.");
             Add("Colour-blind", "Daltonizm", "Daltonismo");
+            Add("Menu colour", "Kolor menu", "Color del menú");
             Add("Red-green", "Czerwono-zielony", "Rojo-verde");
             Add("Blue-yellow", "Niebiesko-żółty", "Azul-amarillo");
             Add("4 colours: diamonds are blue and clubs are green, so every suit stands out. Colour-blind: ticks and new-item dots use colours that are easy to tell apart. Card log: every card played this game (tap Log beside the table).",

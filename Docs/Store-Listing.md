@@ -68,19 +68,32 @@ Shuffle up. Burn the pile. Don't be the Shedhead.
 - Target audience on Google Play: **13+** only. Don't tick under-13 age groups (that brings the Families policy and
   stricter ad rules).
 
-## Screenshots to take (landscape)
-1. A full table mid-game with a burn effect (Galaxy or Gold Rush) – caption "Burn the pile!"
-2. The Customise screen on the premium tab – "Make it yours"
-3. An online game room with friends – "Play friends anywhere"
-4. The guided game tip – "Learn in one game"
-5. Results screen with level-up and a win celebration – "Level up every game"
-6. Daily challenges / Progress screen – "New challenges every day"
+## Screenshots (ready to upload)
+Captioned, landscape, in this order (upload them in the same order; the first two or three are what most people see):
 
-Sizes: Google Play needs at least 2 phone screenshots (16:9 landscape works, 1920x1080 is fine). The App Store needs
-6.7" iPhone (2796x1290 landscape) and, if you support iPad, 13" iPad (2752x2064).
+| # | File | Caption |
+|---|------|---------|
+| 1 | `01_shed_your_cards.png` | Shed your cards. Don't be the Shedhead! |
+| 2 | `02_burn_the_pile.png` | Burn the pile! |
+| 3 | `03_special_cards.png` | Special cards turn the game around |
+| 4 | `04_make_it_yours.png` | Hundreds of tables, decks and card backs |
+| 5 | `05_seasonal_events.png` | Seasonal events with exclusive rewards |
+| 6 | `06_free_spins.png` | Free spins and daily rewards |
+| 7 | `07_daily_challenges.png` | New challenges every day |
+| 8 | `08_friends.png` | Play friends online and top the weekly leaderboard |
+
+- Google Play: `Docs/StoreAssets/Screenshots/GooglePlay_1920x1080/` (phone screenshots; the same files work for 7" and
+  10" tablets).
+- App Store: `Docs/StoreAssets/Screenshots/iPhone_6.7in_2796x1290/` (the 6.7" iPhone size; App Store Connect scales
+  them down for smaller iPhones). If the game is offered on iPad, 13" iPad screenshots (2752x2064) are also needed.
+
+How they were made: the game's test options (`-palace-showcase -palace-wear ...` for the look, `-palace-autoplay` and
+`-palace-menushots` for the moments) captured at 2560x1182, then framed and captioned in the game's Alegreya font.
+Seasonal slide 5 shows the Winter Festival, so retake it if you want a different event in the listing.
 
 ## Google Play feature graphic
-1024 x 500: the Shedhead logo on the left over the pub table, three cards fanned on the right.
+`Docs/StoreAssets/play-feature-graphic-1024x500.png`: the Shedhead title and "The classic card game" on dark wood on
+the left, fading into a Galaxy-table game on the right.
 
 ## Support and privacy
 - Support email: shedheadgame@gmail.com

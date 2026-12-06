@@ -366,7 +366,7 @@ namespace Palace
                     if (codeFile != null) { System.IO.File.WriteAllText(codeFile + ".tmp", Net.JoinCode); System.IO.File.Move(codeFile + ".tmp", codeFile); } // appears whole
                     EnterRoom();
                     int shotAt = System.Array.IndexOf(args, "-palace-roomshot"); // testing: a picture of the room with its join code
-                    if (shotAt >= 0 && shotAt + 1 < args.Length) { yield return new WaitForSecondsRealtime(1.2f); ScreenCapture.CaptureScreenshot(args[shotAt + 1]); Debug.Log("[NetTest] room shot"); }
+                    if (shotAt >= 0 && shotAt + 1 < args.Length) { yield return new WaitForSecondsRealtime(1.2f); TestShots.Capture(args[shotAt + 1]); Debug.Log("[NetTest] room shot"); }
                     while (Net.Seats.Count(s => !s.IsBot) < 2) yield return null;
                     while (Net.Seats.Count < players) Net.AddBot();
                     while (!Net.CanStart) yield return null;
