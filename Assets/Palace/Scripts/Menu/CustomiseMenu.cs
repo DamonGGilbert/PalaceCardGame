@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Palace.Core;
@@ -58,6 +59,7 @@ namespace Palace
         public void Build(RectTransform menuRoot, CardTheme cards, Action onBack)
         {
             root = menuRoot;
+            cardTheme = cards;
             backToMain = onBack;
 
             screen = UIBuild.Stretch("Customise", root).gameObject;
@@ -97,6 +99,7 @@ namespace Palace
             message = UIKit.Label(p, "", 26f, new Vector2(1400f, 40f), new Vector2(0f, -370f), TextAlignmentOptions.Center, UIKit.Muted);
             UIKit.Button(p, "Back", new Vector2(220f, 70f), new Vector2(0f, -435f), () =>
             {
+                ClosePreview();
                 screen.SetActive(false);
                 backToMain();
             });
@@ -178,6 +181,16 @@ namespace Palace
         {
             TestShow(c, 1f);
             search.text = text;
+        }
+
+        /// <summary>Testing only: open the big preview of the n-th item in a category (null to close it).</summary>
+        public void TestPreview(CosmeticCategory c, int n)
+        {
+            if (n < 0) { ClosePreview(); return; }
+            var lib = CosmeticLibrary.Instance;
+            var items = lib != null ? lib.Items(c).ToList() : null;
+            if (items == null || items.Count == 0) return;
+            OpenPreview(items[Mathf.Min(n, items.Count - 1)]);
         }
 
         public void TestShow(CosmeticCategory c, float scrollTo)
@@ -302,6 +315,7 @@ namespace Palace
             var tile = UIKit.Panel(grid, new Vector2(350f, 300f), pos, equipped ? new Color(1f, 0.92f, 0.7f, 1f) : new Color(0.75f, 0.72f, 0.68f, 1f));
             Transform t = tile.transform;
             BuildPreview(item, t);
+            AddPreviewTap(item, t);
             if (item.premium)
             {
                 // ...and a PREMIUM ribbon across the top corner.
@@ -432,6 +446,97 @@ namespace Palace
             }
         }
 
+        // ------------------------------------------------------------------ big preview
+
+        private CardTheme cardTheme;
+        private GameObject previewOverlay;
+
+        /// <summary>Tapping an item's picture opens it big; burn effects and win celebrations (with a play badge) play for real.</summary>
+        private void AddPreviewTap(CosmeticItem item, Transform tile)
+        {
+            var hit = UIBuild.Image("SeeBigger", tile, null, new Color(0f, 0f, 0f, 0.001f), new Vector2(300f, 150f), new Vector2(0f, 50f));
+            hit.raycastTarget = true;
+            hit.gameObject.AddComponent<Button>().onClick.AddListener(() =>
+            {
+                AudioManager.Play(Sfx.Button, 0.7f);
+                OpenPreview(item);
+            });
+            if (!(item is EffectSkin) && !(item is CelebrationSkin)) return;
+            var badge = UIBuild.Image("Play", hit.transform, UIKit.CircleSprite, new Color(0f, 0f, 0f, 0.65f), new Vector2(54f, 54f), new Vector2(120f, -48f));
+            badge.raycastTarget = false;
+            UIBuild.Image("Ring", badge.transform, FxSprites.Ring, UIKit.Gold, new Vector2(54f, 54f), Vector2.zero).raycastTarget = false;
+            UIBuild.Image("Arrow", badge.transform, FxSprites.Chevron, UIKit.Gold, new Vector2(28f, 28f), new Vector2(3f, 0f)).raycastTarget = false;
+        }
+
+        private void ClosePreview()
+        {
+            if (previewOverlay != null) Destroy(previewOverlay);
+            previewOverlay = null;
+        }
+
+        private void OpenPreview(CosmeticItem item)
+        {
+            ClosePreview();
+            var shade = UIBuild.StretchImage("Preview", screen.transform, null, new Color(0f, 0f, 0f, 0.78f));
+            shade.raycastTarget = true;
+            previewOverlay = shade.gameObject;
+            var box = UIKit.Panel(shade.transform, new Vector2(1160f, 760f), Vector2.zero);
+            box.raycastTarget = true; // taps inside the box don't count as "outside"
+            Transform b = box.transform;
+            UIKit.Label(b, item.displayName, 46f, new Vector2(1000f, 64f), new Vector2(0f, 322f), TextAlignmentOptions.Center, UIKit.Gold, true);
+
+            var stage = UIBuild.Rect("Stage", b, new Vector2(1100f, 540f), new Vector2(0f, 8f));
+            stage.gameObject.AddComponent<RectMask2D>();
+            bool animated = item is EffectSkin || item is CelebrationSkin;
+            Action replay = null;
+
+            if (animated)
+            {
+                var felt = UIBuild.Image("Felt", stage, UIKit.PanelSprite, new Color(0.04f, 0.12f, 0.11f, 0.95f), new Vector2(1100f, 540f), Vector2.zero);
+                felt.type = Image.Type.Sliced;
+                var fx = TableFx.AttachTo(stage, cardTheme);
+                IEnumerator Play()
+                {
+                    if (item is EffectSkin effect)
+                    {
+                        var cards = new List<Card>
+                        {
+                            new Card(9001, Rank.Seven, Suit.Spades), new Card(9002, Rank.Queen, Suit.Hearts),
+                            new Card(9003, Rank.Ten, Suit.Hearts), new Card(9004, Rank.Ten, Suit.Spades)
+                        };
+                        AudioManager.Play(Sfx.Burn);
+                        yield return fx.Burn(cards, new Vector2(0f, -60f), 1.3f, effect.style);
+                    }
+                    else if (item is CelebrationSkin win)
+                    {
+                        AudioManager.Play(Sfx.Win, 0.6f);
+                        fx.Celebrate(new Vector2(0f, -170f), win.style);
+                    }
+                }
+                replay = () => fx.StartCoroutine(Play());
+                if (GameSettings.AnimationScale > 0f) replay();
+                else
+                    UIKit.Label(b, "Animations are off in Settings, so this can't play.", 28f, new Vector2(1000f, 44f), Vector2.zero,
+                        TextAlignmentOptions.Center, UIKit.Muted);
+            }
+            else
+            {
+                // The tile's own picture, two and a half times the size.
+                var holder = UIBuild.Rect("Big", stage, new Vector2(350f, 300f), new Vector2(0f, -125f));
+                BuildPreview(item, holder);
+                holder.localScale = Vector3.one * 2.5f;
+            }
+
+            if (replay != null && GameSettings.AnimationScale > 0f)
+            {
+                UIKit.Button(b, "Play again", new Vector2(260f, 70f), new Vector2(-150f, -322f), () => replay(), false, 28f);
+                UIKit.Button(b, "Close", new Vector2(260f, 70f), new Vector2(150f, -322f), ClosePreview, true, 28f);
+            }
+            else UIKit.Button(b, "Close", new Vector2(260f, 70f), new Vector2(0f, -322f), ClosePreview, true, 28f);
+            // Tapping the dark area outside the box closes it too.
+            shade.gameObject.AddComponent<Button>().onClick.AddListener(ClosePreview);
+        }
+
         /// <summary>A still of the burn effect: a glowing edge with that style's particles rising off it.</summary>
         private static void EffectPreview(Transform tile, FxStyle style, Vector2 area, Vector2 centre)
         {
@@ -559,6 +664,7 @@ namespace Palace
             var tile = UIKit.Panel(grid, new Vector2(350f, 300f), pos, new Color(0.75f, 0.72f, 0.68f, 1f));
             Transform t = tile.transform;
             BuildPreview(item, t);
+            AddPreviewTap(item, t);
 
             var ribbon = UIBuild.Image("Off", t, UIKit.CircleSprite, best ? new Color(0.86f, 0.18f, 0.14f) : new Color(0.92f, 0.5f, 0.1f), new Vector2(84f, 84f), new Vector2(-132f, 112f));
             ribbon.raycastTarget = false;

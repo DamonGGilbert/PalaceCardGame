@@ -767,6 +767,8 @@ namespace Palace
             Add("Next card must be {0}", "Następna karta: {0}", "La siguiente debe ser {0}");
             Add("In the pile:", "W stosie:", "En el montón:");
             Add("Close", "Zamknij", "Cerrar");
+            Add("Play again", "Odtwórz ponownie", "Ver de nuevo");
+            Add("Animations are off in Settings, so this can't play.", "Animacje są wyłączone w Ustawieniach, więc nie można tego odtworzyć.", "Las animaciones están desactivadas en Ajustes, así que no se puede reproducir.");
             Add("You win!", "Wygrywasz!", "¡Has ganado!");
             Add("{0} wins!", "{0} wygrywa!", "¡{0} gana!");
             Add("{0} players", "Graczy: {0}", "{0} jugadores");
@@ -1017,6 +1019,7 @@ namespace Palace
             Add("1st places", "1. miejsca", "1.os puestos");
             Add("The results", "Wyniki", "Resultados");
             Add("Games dealt in", "Rozegrane gry", "Partidas jugadas");
+            Add("Time played", "Czas gry", "Tiempo jugado");
             Add("Escape rate (not last)", "Ucieczki (nie ostatni)", "Escapadas (no último)");
             Add("Longest run without the crown", "Najdłuższa seria bez korony", "Racha más larga sin corona");
             Add("Current run without the crown", "Obecna seria bez korony", "Racha actual sin corona");

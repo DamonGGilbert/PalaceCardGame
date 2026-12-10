@@ -310,8 +310,32 @@ namespace Palace
             if (Game != null) RefreshAll();
         }
 
+        // Time played: counted while a game is on (not while paused on your own), saved every half minute and on leaving.
+        private float unsavedPlaySeconds;
+
+        private void CountPlayTime()
+        {
+            if (Game == null || AutoPlayHarness.Active || Game.State.Phase == GamePhase.GameOver) return;
+            if (!IsNetworked && paused) return;
+            unsavedPlaySeconds += Time.unscaledDeltaTime;
+            if (unsavedPlaySeconds >= 30f) SavePlayTime();
+        }
+
+        private void SavePlayTime()
+        {
+            int whole = (int)unsavedPlaySeconds;
+            unsavedPlaySeconds -= whole;
+            Progress.AddPlayTime(whole);
+        }
+
+        private void OnApplicationPause(bool pausing)
+        {
+            if (pausing) SavePlayTime();
+        }
+
         private void OnDestroy()
         {
+            SavePlayTime();
             Progress.Celebrate -= OnCelebrate;
             Tween.SpeedMultiplier = 1f; // never carry fast-forward into the menu
             if (net == null) return;
@@ -613,6 +637,7 @@ namespace Palace
             }
             // The status line is rebuilt ten times a second (and straight after any change), not every frame.
             if (statusText != null && Time.unscaledTime >= nextStatusAt) { nextStatusAt = Time.unscaledTime + 0.1f; UpdateStatus(); }
+            CountPlayTime();
             TickTurnTimer();
             HandleKeyboard();
             coach?.Tick();

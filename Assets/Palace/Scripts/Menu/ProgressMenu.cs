@@ -241,6 +241,7 @@ namespace Palace
                 ("The results", new[]
                 {
                     ("Games dealt in", games.ToString("N0")),
+                    ("Time played", Progress.PlayTimeText()),
                     ("Escape rate (not last)", Pct(S(Progress.Stat.Escapes))),
                     ("Longest run without the crown", S(Progress.Stat.BestEscapeStreak).ToString()),
                     ("Current run without the crown", S(Progress.Stat.EscapeStreak).ToString()),

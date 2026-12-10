@@ -156,7 +156,18 @@ namespace Palace
             return fx;
         }
 
-        private RectTransform Layer => table.FxRoot;
+        /// <summary>Effects on any UI layer away from the table (the Customise screen's previews).</summary>
+        public static TableFx AttachTo(RectTransform layer, CardTheme cards)
+        {
+            var fx = layer.gameObject.AddComponent<TableFx>();
+            fx.ownLayer = layer;
+            fx.ownCards = cards;
+            return fx;
+        }
+
+        private RectTransform ownLayer;
+        private CardTheme ownCards;
+        private RectTransform Layer => table != null ? table.FxRoot : ownLayer;
 
         // ------------------------------------------------------------------ simple effects
 
@@ -253,7 +264,7 @@ namespace Palace
                 holder.anchoredPosition = start;
                 holder.gameObject.AddComponent<RectMask2D>();
 
-                CardView card = CardFactory.Spawn(table.CardPrefab, table.CardTheme, holder);
+                CardView card = table != null ? CardFactory.Spawn(table.CardPrefab, table.CardTheme, holder) : CardFactory.Spawn(null, ownCards, holder);
                 card.SetInteractable(false);
                 card.ShowCard(cards[i], true);
                 var crt = (RectTransform)card.transform;

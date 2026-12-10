@@ -1708,6 +1708,18 @@ namespace Palace
             }
             customise.TestSearch(CosmeticCategory.Table, "");
 
+            // The big previews: a table, then a burn effect and a win celebration caught mid-play.
+            foreach (var (cat, n, wait, name) in new[] { (CosmeticCategory.Table, 3, 0.5f, "table"), (CosmeticCategory.Effects, 1, 0.9f, "burn"),
+                         (CosmeticCategory.Celebration, 1, 0.7f, "win") })
+            {
+                customise.TestShow(cat, 1f);
+                customise.TestPreview(cat, n);
+                yield return new WaitForSecondsRealtime(wait);
+                TestShots.Capture(Path.Combine(dir, "menu_preview_" + name + ".png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
+            customise.TestPreview(CosmeticCategory.Table, -1);
+
             // Progress: daily challenges, achievements, stats; and the first-time guided game offer.
             Show(progressPanel);
             for (int tab = 0; tab < 3; tab++)

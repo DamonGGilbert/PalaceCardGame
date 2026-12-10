@@ -27,7 +27,9 @@ namespace Palace
             Escapes, EscapeStreak, BestEscapeStreak, TopHalfFinishes, TenBurns, FourKindBurns, BiggestBurn,
             TwoResets, ThreesPlayed, TimesSkipped, CardsPickedUp, TacticalPickUps, FaceDownFlips, ReactionsSent,
             // Streak freezes held, and days of all-3-dailies towards the next one
-            StreakFreezes, FreezeProgress
+            StreakFreezes, FreezeProgress,
+            // Seconds spent at the table (counted while a game is on, not paused)
+            SecondsPlayed
         }
 
         /// <summary>A challenge or achievement target: reach Target in one stat.</summary>
@@ -143,6 +145,21 @@ namespace Palace
 
         private static void Set(Stat s, int value) => PlayerPrefs.SetInt("palace.stat." + s, value);
         private static void Add(Stat s, int amount = 1) => Set(s, Get(s) + amount);
+
+        /// <summary>Time at the table, added by the game every so often (and when you leave it).</summary>
+        public static void AddPlayTime(int seconds)
+        {
+            if (seconds <= 0) return;
+            Add(Stat.SecondsPlayed, seconds);
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>"3h 25m", or "12 min" under an hour.</summary>
+        public static string PlayTimeText()
+        {
+            int minutes = Get(Stat.SecondsPlayed) / 60;
+            return minutes >= 60 ? Loc.F("{0}h {1}m", (minutes / 60).ToString("N0"), minutes % 60) : Loc.F("{0} min", minutes);
+        }
         private static void Max(Stat s, int value) { if (value > Get(s)) Set(s, value); }
 
         public static int TotalXp => PlayerPrefs.GetInt("palace.xp", 0);
