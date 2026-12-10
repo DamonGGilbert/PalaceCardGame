@@ -173,6 +173,13 @@ namespace Palace
             customise.OpenShop();
         }
 
+        /// <summary>The Daily deals button: the shop, scrolled down to today's deals.</summary>
+        private void OpenDealsFromMenu()
+        {
+            Show(customisePanel);
+            customise.OpenShop(true);
+        }
+
         private void OpenFriendsFromMenu()
         {
             Show(progressPanel);
@@ -767,7 +774,7 @@ namespace Palace
             // Today's deals (new every day): opens the Shop, where they're the top row. A dot until you've looked today.
             if (DailyShop.Today().Count > 0)
             {
-                var deals = UIKit.Button(p, "Daily deals", new Vector2(300f, 76f), Vector2.zero, OpenShopFromMenu, false, 24f);
+                var deals = UIKit.Button(p, "Daily deals", new Vector2(300f, 76f), Vector2.zero, OpenDealsFromMenu, false, 24f);
                 var dlrt = (RectTransform)deals.transform;
                 dlrt.anchorMin = dlrt.anchorMax = new Vector2(0f, 1f);
                 dlrt.anchoredPosition = new Vector2(180f, SeasonalEvents.Active != null ? -330f : -240f);

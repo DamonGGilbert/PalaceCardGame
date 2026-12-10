@@ -134,13 +134,18 @@ namespace Palace
         }
 
         /// <summary>Open straight on the Shop tab (e.g. from a "get coins" prompt).</summary>
-        public void OpenShop()
+        public void OpenShop() => OpenShop(false);
+
+        /// <summary>Open on the Shop tab; <paramref name="atDeals"/> scrolls down to today's deals (the bottom row).</summary>
+        public void OpenShop(bool atDeals)
         {
             screen.SetActive(true);
             shopTab = true;
             pictureTab = false;
             shopNote = null;
             Refresh();
+            Canvas.ForceUpdateCanvases();
+            scroll.verticalNormalizedPosition = atDeals ? 0f : 1f; // the coin bags at the top, or down at the deals
         }
 
         /// <summary>Open on the Picture tab (from the profile picture on the main menu).</summary>
@@ -514,23 +519,23 @@ namespace Palace
             var coinRow = new List<ShopProduct>();
             foreach (var product in products) (product.AdFree ? adRow : coinRow).Add(product);
 
-            // Today's deals first (a row of their own), then the ad row and the coin bags.
+            // The coin bags first, then the ad row, then today's deals (scroll down; the menu's Daily deals button
+            // opens the shop scrolled to them).
             var deals = DailyShop.Today();
             DailyShop.MarkSeen();
             int dealRows = deals.Count > 0 ? 1 : 0;
             int productRows = ads ? 2 : 1;
             LayoutGrid((dealRows + productRows) * (int)Columns);
-            for (int i = 0; i < deals.Count; i++) BuildDealTile(deals[i], new Vector2(RowX(i, deals.Count), SlotPosition(0).y));
+            float RowY(int row) => SlotPosition(row * (int)Columns).y;
 
-            float rowY0 = SlotPosition(dealRows * (int)Columns).y, rowY1 = SlotPosition((dealRows + 1) * (int)Columns).y;
+            for (int i = 0; i < coinRow.Count; i++) BuildProductTile(coinRow[i], new Vector2(RowX(i, coinRow.Count), RowY(0)));
             if (ads)
             {
                 int adCount = adRow.Count + 1;
-                BuildBonusTile(new Vector2(RowX(0, adCount), rowY0));
-                for (int i = 0; i < adRow.Count; i++) BuildProductTile(adRow[i], new Vector2(RowX(i + 1, adCount), rowY0));
+                BuildBonusTile(new Vector2(RowX(0, adCount), RowY(1)));
+                for (int i = 0; i < adRow.Count; i++) BuildProductTile(adRow[i], new Vector2(RowX(i + 1, adCount), RowY(1)));
             }
-            float coinY = ads ? rowY1 : rowY0;
-            for (int i = 0; i < coinRow.Count; i++) BuildProductTile(coinRow[i], new Vector2(RowX(i, coinRow.Count), coinY));
+            for (int i = 0; i < deals.Count; i++) BuildDealTile(deals[i], new Vector2(RowX(i, deals.Count), RowY(productRows)));
 
             string status = Shop.Backend != null && !string.IsNullOrEmpty(Shop.Backend.StatusMessage) ? Shop.Backend.StatusMessage : "";
             TimeSpan left = DailyShop.UntilNew;
