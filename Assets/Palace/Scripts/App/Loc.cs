@@ -1333,6 +1333,7 @@ namespace Palace
             Add("Keep going? Turn over another face-down card (a {0}, a 3 or an Ace plays too), or END TURN", "Grasz dalej? Odkryj kolejną zakrytą kartę ({0}, 3 lub As też się zagrywa) albo KONIEC TURY", "¿Sigues? Gira otra carta boca abajo (un {0}, un 3 o un As también se juega) o TERMINAR TURNO");
             Add("You drew a {0}! Play it to keep the run going, or END TURN", "Dobrałeś {0}! Zagraj ją, by kontynuować serię, albo KONIEC TURY", "¡Has robado un {0}! Juégalo para seguir la racha o TERMINAR TURNO");
             Add("You drew a {0}! Play it too to keep the run going.", "Dobrałeś {0}! Zagraj ją też, by kontynuować serię.", "¡Has robado un {0}! Juégalo también para seguir la racha.");
+            Add("Your face-up cards can keep the run going! Tap them to play them too.", "Twoje odkryte karty mogą kontynuować serię! Dotknij ich, by je też zagrać.", "¡Tus cartas boca arriba pueden seguir la racha! Tócalas para jugarlas también.");
             Add("Keep going? Play a face-up {0} (a 3 or an Ace joins too), or END TURN", "Grasz dalej? Zagraj odkrytą kartę {0} (3 lub As też pasuje) albo KONIEC TURY", "¿Sigues? Juega un {0} boca arriba (un 3 o un As también vale) o TERMINAR TURNO");
             Add("Only a {0}, a 3 or an Ace carries the run on", "Serię kontynuuje tylko {0}, 3 lub As", "Solo un {0}, un 3 o un As sigue la racha");
             Add("Turn over a face-down card, or end your turn", "Odkryj zakrytą kartę albo zakończ turę", "Gira una carta boca abajo o termina tu turno");

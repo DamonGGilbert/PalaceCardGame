@@ -108,6 +108,17 @@ namespace Palace
             Refresh();
         }
 
+        /// <summary>Lightly darkens the card: your face-up or face-down row while you're still playing from earlier cards.</summary>
+        public void SetResting(bool value)
+        {
+            if (resting == value) return;
+            resting = value;
+            Refresh();
+        }
+
+        private bool resting;
+        private const float DimAlpha = 0.45f, RestingAlpha = 0.4f;
+
         public void SetInteractable(bool value)
         {
             interactable = value;
@@ -289,7 +300,8 @@ namespace Palace
             UIBuild.SetActive(face, showFace);
             UIBuild.SetActive(back, !showFace);
             UIBuild.SetActive(glow, selected);
-            UIBuild.SetActive(dim, dimmed);
+            UIBuild.SetActive(dim, dimmed || resting);
+            if (dimmed || resting) dim.color = new Color(0f, 0f, 0f, dimmed ? DimAlpha : RestingAlpha);
 
             face.raycastTarget = interactable;
             back.raycastTarget = interactable;

@@ -310,9 +310,11 @@ namespace Palace.Core
 
             switch (level)
             {
+                // Every level makes the Ace as high as it can when it doesn't burn: a random low value looked like
+                // the bot knew what the next player was holding (it never does).
                 case BotLevel.Easy:
                     burn = s.PendingAceBurnAllowed && (values.Count == 0 || rng.NextDouble() < 0.5);
-                    value = values.Count > 0 ? values[rng.Next(values.Count)] : Rank.Ace;
+                    value = values.Count > 0 ? values.Max() : Rank.Ace;
                     break;
 
                 case BotLevel.Hard:
@@ -324,11 +326,9 @@ namespace Palace.Core
                 }
 
                 default:
-                    burn = s.PendingAceBurnAllowed && (values.Count == 0 || s.Discard.Count >= 4 || rng.NextDouble() < 0.3);
-                    // As a high card, usually make it as hard as possible for the next player.
-                    value = values.Count > 0
-                        ? (rng.NextDouble() < 0.8 ? values.Max() : values[rng.Next(values.Count)])
-                        : Rank.Ace;
+                    // Usually burns (like most players would); otherwise as hard as possible for the next player.
+                    burn = s.PendingAceBurnAllowed && (values.Count == 0 || s.Discard.Count >= 4 || rng.NextDouble() < 0.85);
+                    value = values.Count > 0 ? values.Max() : Rank.Ace;
                     break;
             }
             return new BotMove { Type = BotMoveType.ChooseAce, Burn = burn, AceValue = value };

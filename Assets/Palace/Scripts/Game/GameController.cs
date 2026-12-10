@@ -1615,6 +1615,8 @@ namespace Palace
                         up.SetInteractable(canTap);
                         up.SetSelected(canTap && swapSlot == k);
                         up.SetDimmed(false);
+                        up.SetResting(false);
+                        seat.FaceDownCards[k].SetResting(false);
                         seat.FaceDownCards[k].SetInteractable(false);
                         continue;
                     }
@@ -1623,7 +1625,13 @@ namespace Palace
                     up.SetSelected(upActive && selected.Contains(p.FaceUp[k].Value.Id));
                     up.SetDimmed(upActive && !takeChoice && !CardCheck(p.FaceUp[k].Value).Legal);
 
+                    // Your own rows you can't play from yet are slightly darker: face-up while you still have a hand,
+                    // face-down until the face-up row is gone.
+                    bool playing = mine && !p.IsFinished && s.Phase != GamePhase.GameOver;
+                    up.SetResting(playing && mySource == PlaySource.Hand);
+
                     CardView down = seat.FaceDownCards[k];
+                    down.SetResting(playing && mySource != PlaySource.FaceDown);
                     down.SetInteractable(mine && ((myTurn && mySource == PlaySource.FaceDown) || LocalRunDown));
                 }
 
@@ -1759,10 +1767,11 @@ namespace Palace
                     : runFrom == PlaySource.FaceUp ? Loc.F("Keep going? Play a face-up {0} (a 3 or an Ace joins too), or END TURN", rank)
                     : Loc.F("Keep going? Turn over another face-down card (a {0} or a 3 plays too), or END TURN", rank);
                 // A pop-up the first moment it happens, so a matching card straight off the deck is never missed.
-                if (runFrom == PlaySource.Hand && runAlertTurn != s.TurnNumber)
+                if (runFrom != PlaySource.FaceDown && runAlertTurn != s.TurnNumber)
                 {
                     runAlertTurn = s.TurnNumber;
-                    Toast(Loc.F("You drew a {0}! Play it too to keep the run going.", rank));
+                    Toast(runFrom == PlaySource.Hand ? Loc.F("You drew a {0}! Play it too to keep the run going.", rank)
+                        : Loc.T("Your face-up cards can keep the run going! Tap them to play them too."));
                     AudioManager.Play(Sfx.Select, 0.8f);
                 }
                 return;
