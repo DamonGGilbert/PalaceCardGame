@@ -886,14 +886,17 @@ namespace Palace.Core
             return NextActiveFrom(pos);
         }
 
-        /// <summary>Can this player pass a skip on (an 8 among the cards they're playing from now)?</summary>
+        /// <summary>Can this card pass a skip on? An 8, or an Ace (it can be any card, so it plays as an 8).</summary>
+        public bool PassesSkip(Card c) => c.Rank == Rank.Eight || IsWildAceCandidate(c);
+
+        /// <summary>Can this player pass a skip on (an 8 or an Ace among the cards they're playing from now)?</summary>
         public bool CanPassSkipOn(int player)
         {
             PlayerState p = State.Players[player];
             if (p.IsFinished) return false;
-            if (p.ActiveSource == PlaySource.Hand) return p.Hand.Exists(c => c.Rank == Rank.Eight);
+            if (p.ActiveSource == PlaySource.Hand) return p.Hand.Exists(PassesSkip);
             if (p.ActiveSource == PlaySource.FaceUp)
-                foreach (var c in p.FaceUp) if (c.HasValue && c.Value.Rank == Rank.Eight) return true;
+                foreach (var c in p.FaceUp) if (c.HasValue && PassesSkip(c.Value)) return true;
             return false;
         }
 
@@ -919,7 +922,7 @@ namespace Palace.Core
         public CommandResult PassSkipOn(int player, PlaySource source, IReadOnlyList<int> cardIds)
         {
             if (State.Phase != GamePhase.AwaitingSkipResponse || player != State.PendingPlayer) return CommandResult.Fail("It isn't your turn");
-            if (source == PlaySource.FaceDown) return CommandResult.Fail("Only an 8 can pass the skip on");
+            if (source == PlaySource.FaceDown) return CommandResult.Fail(Rules.AceChoice ? "Only an 8 or an Ace can pass the skip on" : "Only an 8 can pass the skip on");
             if (cardIds == null || cardIds.Count == 0) return CommandResult.Fail("Select an 8 first");
             PlayerState p = State.Players[player];
             if (source != p.ActiveSource) return CommandResult.Fail("Play the cards in your hand first");
@@ -942,11 +945,26 @@ namespace Palace.Core
                 }
                 if (!found) return CommandResult.Fail("That card isn't available");
             }
-            if (cards.Exists(c => c.Rank != Rank.Eight)) return CommandResult.Fail("Only an 8 can pass the skip on");
+            if (cards.Exists(c => !PassesSkip(c)))
+                return CommandResult.Fail(Rules.AceChoice ? "Only an 8 or an Ace can pass the skip on" : "Only an 8 can pass the skip on");
+
+            // 8s first, then any Aces, which go down as 8s (they copy the 8 below them, like an Ace in a set).
+            var ordered = new List<Card>();
+            var orderedSlots = new List<int>();
+            for (int pass = 0; pass < 2; pass++)
+                for (int i = 0; i < cards.Count; i++)
+                    if ((cards[i].Rank == Rank.Eight) == (pass == 0))
+                    {
+                        ordered.Add(cards[i]);
+                        if (source == PlaySource.FaceUp) orderedSlots.Add(slots[i]);
+                    }
+            cards = ordered;
+            slots = orderedSlots;
 
             if (source == PlaySource.Hand) foreach (var c in cards) p.Hand.Remove(c);
             else foreach (int s in slots) p.FaceUp[s] = null;
             State.Discard.AddRange(cards);
+            foreach (var c in cards) if (c.Rank == Rank.Ace) State.WildAces.Add(c.Id);
             int total = State.PendingCount + cards.Count;
             State.Phase = GamePhase.Playing;
             State.PendingPlayer = -1;

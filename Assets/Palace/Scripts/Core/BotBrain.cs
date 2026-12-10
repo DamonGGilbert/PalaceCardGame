@@ -56,6 +56,13 @@ namespace Palace.Core
                 double chance = level == BotLevel.Hard ? 1.0 : level == BotLevel.Normal ? 0.85 : 0.5;
                 if (eights.Count > 0 && rng.NextDouble() < chance)
                     return new BotMove { Type = BotMoveType.PlayCards, Source = self.ActiveSource, CardIds = eights.Select(c => c.Id).ToList() };
+                // No 8: an Ace can pass it on too (as an 8), but it's usually worth more kept for a burn.
+                var aces = self.ActiveSource == PlaySource.Hand
+                    ? self.Hand.Where(c => c.Rank == Rank.Ace).ToList()
+                    : self.FaceUp.Where(c => c.HasValue && c.Value.Rank == Rank.Ace).Select(c => c.Value).ToList();
+                double aceChance = level == BotLevel.Hard ? 0.5 : level == BotLevel.Normal ? 0.4 : 0.3;
+                if (eights.Count == 0 && aces.Count > 0 && game.Rules.AceChoice && rng.NextDouble() < aceChance)
+                    return new BotMove { Type = BotMoveType.PlayCards, Source = self.ActiveSource, CardIds = new List<int> { aces[0].Id } };
                 return new BotMove { Type = BotMoveType.DeclineSkip };
             }
 

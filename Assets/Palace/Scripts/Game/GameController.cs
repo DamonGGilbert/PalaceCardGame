@@ -1455,7 +1455,8 @@ namespace Palace
         private PlayCheck CardCheck(Card card)
         {
             if (Game.State.Phase == GamePhase.AwaitingSkipResponse)
-                return card.Rank == Rank.Eight ? PlayCheck.Ok : PlayCheck.No(Loc.T("Only an 8 can pass the skip on"));
+                return Game.PassesSkip(card) ? PlayCheck.Ok
+                    : PlayCheck.No(Loc.T(Game.Rules.AceChoice ? "Only an 8 or an Ace can pass the skip on" : "Only an 8 can pass the skip on"));
             if (Game.State.Phase == GamePhase.FaceDownRun)
                 return Game.CarriesRun(card, Game.State.RunRank) ? PlayCheck.Ok
                     : PlayCheck.No(Loc.F("Only a {0}, a 3 or an Ace carries the run on", Card.RankToLabel(Game.State.RunRank)));
@@ -1757,7 +1758,9 @@ namespace Palace
             if (s.Phase == GamePhase.AwaitingSkipResponse)
             {
                 string skipper = s.SkipFrom >= 0 && s.SkipFrom < s.Players.Count ? s.Players[s.SkipFrom].Name : "";
-                statusText.text = Loc.F("{0} is skipping you! Play an 8 to pass it on, or take the skip.", skipper);
+                statusText.text = Game.Rules.AceChoice
+                    ? Loc.F("{0} is skipping you! Play an 8 or an Ace to pass it on, or take the skip.", skipper)
+                    : Loc.F("{0} is skipping you! Play an 8 to pass it on, or take the skip.", skipper);
                 return;
             }
             if (busy) { statusText.text = ""; return; }

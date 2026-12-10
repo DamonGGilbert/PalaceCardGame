@@ -1045,7 +1045,7 @@ namespace Palace
             "<b>2</b>  Reset. Can go on anything except a HIGHER 7; the next player can play any card.\n" +
             "<b>3</b>  Copy. Goes on anything except a HIGHER 7 and copies the card under it, power included (a 3 on an 8 skips, on a Queen reverses). Played with other cards it counts as their rank (9 9 3 is three 9s). On an empty pile it's just a 3.\n" +
             "<b>7</b>  Call HIGHER or LOWER. The next player must play higher or lower than 7.\n" +
-            "<b>8</b>  Skip. Each 8 skips one player (two 8s skip two players). In a 1v1 an 8 skips the other player, so you go again. If an 8 is about to skip you and you have an 8, play it to pass the skip on: the skips add up and land on the players after you.\n" +
+            "<b>8</b>  Skip. Each 8 skips one player (two 8s skip two players). In a 1v1 an 8 skips the other player, so you go again. If an 8 is about to skip you and you have an 8 (or an Ace, which plays as an 8), play it to pass the skip on: the skips add up and land on the players after you.\n" +
             "<b>10</b>  Burn. Removes the pile from the game and you go again.\n" +
             "<b>Queen</b>  Reverses the direction of play.\n" +
             "<b>Ace</b>  Choose what it counts as: any value that matches or beats the pile (on a Jack it can be J, Q, K or A, never 9). On a LOWER 7 it can be a 2-6. Or use it as a 10 to burn the pile. Played with other cards it counts as their rank, like a 3 (J J A is three Jacks).\n" +

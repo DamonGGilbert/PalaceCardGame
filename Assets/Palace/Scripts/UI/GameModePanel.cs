@@ -17,7 +17,7 @@ namespace Palace
             "2: goes on anything (except a HIGHER 7) and resets the pile.\n" +
             "3: copies the card under it, power and all (a 3 on an 8 skips). It can't go on a HIGHER 7.\n" +
             "7: the player calls HIGHER or LOWER for the next player.\n" +
-            "8: skips the next player. In a 1v1 that means you go again. 8s can be passed on: if an 8 is about to skip you, play an 8 of your own and the skips land on the players after you.\n" +
+            "8: skips the next player. In a 1v1 that means you go again. 8s can be passed on: if an 8 is about to skip you, play an 8 of your own (or an Ace, as an 8) and the skips land on the players after you.\n" +
             "10: goes on anything and burns the pile; you go again.\n" +
             "Queen: reverses the direction of play.\n" +
             "Ace: counts as any value you pick (equal or higher), or burns like a 10. Played with other cards it counts as their rank (J J A is three Jacks).\n" +
