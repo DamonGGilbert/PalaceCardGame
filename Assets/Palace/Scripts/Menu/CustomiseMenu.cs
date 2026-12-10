@@ -66,7 +66,7 @@ namespace Palace
             UIKit.Label(p, "Customise", 54f, new Vector2(800f, 80f), new Vector2(0f, 425f), TextAlignmentOptions.Center, UIKit.Gold, true);
             coinsLabel = UIKit.Label(p, "", 32f, new Vector2(420f, 60f), new Vector2(560f, 425f), TextAlignmentOptions.Right, UIKit.Gold, true);
 
-            UIKit.Segmented(p, TabNames, 0, new Vector2(1540f, 64f), new Vector2(0f, 330f), i =>
+            tabButtons = UIKit.Segmented(p, TabNames, 0, new Vector2(1540f, 64f), new Vector2(0f, 330f), i =>
             {
                 shopTab = i == ShopTab;
                 pictureTab = i == PictureTab;
@@ -134,10 +134,7 @@ namespace Palace
         }
 
         /// <summary>Open straight on the Shop tab (e.g. from a "get coins" prompt).</summary>
-        public void OpenShop() => OpenShop(false);
-
-        /// <summary>Open on the Shop tab; <paramref name="atDeals"/> scrolls down to today's deals (the bottom row).</summary>
-        public void OpenShop(bool atDeals)
+        public void OpenShop()
         {
             screen.SetActive(true);
             shopTab = true;
@@ -145,7 +142,7 @@ namespace Palace
             shopNote = null;
             Refresh();
             Canvas.ForceUpdateCanvases();
-            scroll.verticalNormalizedPosition = atDeals ? 0f : 1f; // the coin bags at the top, or down at the deals
+            scroll.verticalNormalizedPosition = 1f; // always from the top: today's deals
         }
 
         /// <summary>Open on the Picture tab (from the profile picture on the main menu).</summary>
@@ -201,9 +198,15 @@ namespace Palace
             Refresh();
         }
 
+        private Button[] tabButtons;
+
         private void Refresh()
         {
             coinsLabel.text = Loc.F("{0} coins", Cosmetics.Coins);
+            // Light the tab that's showing (opening straight on the Shop or Picture tab doesn't press a tab button).
+            int tab = shopTab ? ShopTab : pictureTab ? PictureTab : (int)category;
+            if (tabButtons != null)
+                for (int b = 0; b < tabButtons.Length; b++) UIKit.SetButtonStyle(tabButtons[b], b == tab);
             foreach (Transform child in grid) Destroy(child.gameObject);
             if (restoreButton != null) Destroy(restoreButton);
             search.gameObject.SetActive(false); // only the item tabs have a search box
@@ -519,8 +522,7 @@ namespace Palace
             var coinRow = new List<ShopProduct>();
             foreach (var product in products) (product.AdFree ? adRow : coinRow).Add(product);
 
-            // The coin bags first, then the ad row, then today's deals (scroll down; the menu's Daily deals button
-            // opens the shop scrolled to them).
+            // Today's deals first, then the coin bags, then the ad row (scroll down).
             var deals = DailyShop.Today();
             DailyShop.MarkSeen();
             int dealRows = deals.Count > 0 ? 1 : 0;
@@ -528,14 +530,14 @@ namespace Palace
             LayoutGrid((dealRows + productRows) * (int)Columns);
             float RowY(int row) => SlotPosition(row * (int)Columns).y;
 
-            for (int i = 0; i < coinRow.Count; i++) BuildProductTile(coinRow[i], new Vector2(RowX(i, coinRow.Count), RowY(0)));
+            for (int i = 0; i < deals.Count; i++) BuildDealTile(deals[i], new Vector2(RowX(i, deals.Count), RowY(0)));
+            for (int i = 0; i < coinRow.Count; i++) BuildProductTile(coinRow[i], new Vector2(RowX(i, coinRow.Count), RowY(dealRows)));
             if (ads)
             {
                 int adCount = adRow.Count + 1;
-                BuildBonusTile(new Vector2(RowX(0, adCount), RowY(1)));
-                for (int i = 0; i < adRow.Count; i++) BuildProductTile(adRow[i], new Vector2(RowX(i + 1, adCount), RowY(1)));
+                BuildBonusTile(new Vector2(RowX(0, adCount), RowY(dealRows + 1)));
+                for (int i = 0; i < adRow.Count; i++) BuildProductTile(adRow[i], new Vector2(RowX(i + 1, adCount), RowY(dealRows + 1)));
             }
-            for (int i = 0; i < deals.Count; i++) BuildDealTile(deals[i], new Vector2(RowX(i, deals.Count), RowY(productRows)));
 
             string status = Shop.Backend != null && !string.IsNullOrEmpty(Shop.Backend.StatusMessage) ? Shop.Backend.StatusMessage : "";
             TimeSpan left = DailyShop.UntilNew;
