@@ -99,9 +99,8 @@ namespace Palace
         }
         // ------------------------------------------------------------------ main menu corners and picture
 
-        private GameObject dealsDot;   // on the Daily deals button until today's deals have been seen
-        private Button freeCoinsButton;
-        private TextMeshProUGUI freeCoinsInfo, friendsInfo, menuAvatarInitial;
+        private GameObject dealsDot;   // on the Shop button until today's deals have been seen
+        private TextMeshProUGUI shopInfo, friendsInfo, menuAvatarInitial;
         private Image menuAvatarPic, menuAvatarFrame;
 
         /// <summary>A wooden button pinned to a screen corner, its label nudged right to leave room for an icon.</summary>
@@ -127,7 +126,8 @@ namespace Palace
         {
             var label = button.GetComponentInChildren<TextMeshProUGUI>();
             if (label != null) label.rectTransform.anchoredPosition = new Vector2(30f, 13f);
-            var sub = UIKit.Label(button, "", 18f, new Vector2(240f, 26f), new Vector2(30f, -20f), TextAlignmentOptions.Center, UIKit.Text, false);
+            var sub = UIKit.Label(button, "", 21f, new Vector2(button is RectTransform brt ? brt.sizeDelta.x - 70f : 240f, 28f), new Vector2(30f, -21f),
+                TextAlignmentOptions.Center, UIKit.Text, false);
             sub.textWrappingMode = TextWrappingModes.NoWrap;
             sub.overflowMode = TextOverflowModes.Ellipsis;
             return sub;
@@ -135,11 +135,13 @@ namespace Palace
 
         private void RefreshCorners()
         {
-            if (this == null || freeCoinsButton == null) return;
+            if (this == null || friendsInfo == null) return;
+            // Shop: today's deals while there are any, otherwise the free bonus coins still waiting today.
             bool adsOn = RewardedAds.Available || Shop.HasAdFree;
             int left = RewardedAds.RemainingToday;
-            freeCoinsButton.gameObject.SetActive(adsOn && left > 0); // gone once both are used today
-            freeCoinsInfo.text = Loc.F("+{0} coins", RewardedAds.Reward) + "  ·  " + Loc.F("{0} left today", left);
+            shopInfo.text = DailyShop.Today().Count > 0 ? Loc.F("Up to {0}% off today", DailyShop.DealOfTheDayOff)
+                : adsOn && left > 0 ? Loc.F("+{0} coins", RewardedAds.Reward) + "  ·  " + Loc.F("{0} left today", left)
+                : "";
 
             // Friends: who's top of this week's leaderboard (you included).
             string leader = null;
@@ -177,35 +179,6 @@ namespace Palace
         {
             Show(progressPanel);
             progressMenu.OpenTab(3); // the Friends tab
-        }
-
-        /// <summary>The bonus ad (100 coins, twice a day): straight from the main menu.</summary>
-        private void WatchBonusAd()
-        {
-            if (!RewardedAds.CanClaim)
-            {
-                Popup(Loc.T("Free coins"), Loc.T("No bonus available right now. Try again in a minute."), "OK", null);
-                return;
-            }
-            RewardedAds.Claim(ok =>
-            {
-                if (this == null) return;
-                RefreshCorners();
-                if (!ok)
-                {
-                    if (RewardedAds.LastClosedEarly) Popup(Loc.T("Free coins"), Loc.T("The ad was closed before the end, so no coins this time. Watch it to the end to get them."), "OK", null);
-                    return;
-                }
-                AudioManager.Play(Sfx.Win, 0.7f);
-                var pop = UIKit.Label(root, Loc.F("+{0} coins!", RewardedAds.Reward), 46f, new Vector2(500f, 70f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Gold, true);
-                var prt = pop.rectTransform;
-                prt.anchorMin = prt.anchorMax = new Vector2(0f, 0f);
-                prt.anchoredPosition = new Vector2(460f, 190f);
-                pop.outlineWidth = 0.2f;
-                pop.outlineColor = new Color32(40, 20, 5, 255);
-                StartCoroutine(UIMotion.PopIn(new[] { pop.transform }));
-                Destroy(pop.gameObject, 1.8f);
-            });
         }
 
         private CustomiseMenu customise;
@@ -750,7 +723,7 @@ namespace Palace
                     elabel.rectTransform.anchoredPosition = new Vector2(0f, 10f);
                 }
                 int daysLeft = Math.Max(1, (int)Math.Ceiling(SeasonalEvents.TimeLeft(ev).TotalDays));
-                UIKit.Label(evButton.transform, daysLeft == 1 ? Loc.T("Last day!") : Loc.F("{0} days left", daysLeft), 18f, new Vector2(280f, 26f), new Vector2(0f, -20f),
+                UIKit.Label(evButton.transform, daysLeft == 1 ? Loc.T("Last day!") : Loc.F("{0} days left", daysLeft), 21f, new Vector2(280f, 28f), new Vector2(0f, -21f),
                     TextAlignmentOptions.Center, UIKit.Text, false);
                 var eglow = UIBuild.Image("Glow", evButton.transform, FxSprites.Dot, new Color(ev.Accent.r, ev.Accent.g, ev.Accent.b, 0.5f), new Vector2(380f, 130f), Vector2.zero);
                 eglow.raycastTarget = false;
@@ -764,23 +737,6 @@ namespace Palace
                 }
             }
 
-            // Today's deals (new every day): opens the Shop, where they're the top row. A dot until you've looked today.
-            if (DailyShop.Today().Count > 0)
-            {
-                var deals = UIKit.Button(p, "Daily deals", new Vector2(300f, 76f), Vector2.zero, OpenShopFromMenu, false, 24f);
-                var dlrt = (RectTransform)deals.transform;
-                dlrt.anchorMin = dlrt.anchorMax = new Vector2(0f, 1f);
-                dlrt.anchoredPosition = new Vector2(180f, SeasonalEvents.Active != null ? -330f : -240f);
-                var dlabel = deals.GetComponentInChildren<TextMeshProUGUI>();
-                if (dlabel != null) dlabel.rectTransform.anchoredPosition = new Vector2(0f, 10f);
-                UIKit.Label(deals.transform, Loc.F("Up to {0}% off today", DailyShop.DealOfTheDayOff), 18f, new Vector2(280f, 26f), new Vector2(0f, -20f),
-                    TextAlignmentOptions.Center, UIKit.Gold, false);
-                var dldot = ColourModes.AlertDot(deals.transform, 30f, new Vector2(138f, 28f), "New");
-                dldot.raycastTarget = false;
-                dldot.gameObject.AddComponent<Pulse>();
-                dealsDot = dldot.gameObject;
-                dealsDot.SetActive(DailyShop.IsNew);
-            }
 
             coinsLabel = UIKit.Label(p, "", 32f, new Vector2(400f, 50f), new Vector2(0f, 0f), TextAlignmentOptions.Right, UIKit.Gold, true);
             var crt = coinsLabel.rectTransform;
@@ -832,7 +788,7 @@ namespace Palace
             wheelBadgeText = UIBuild.Text("Count", wdot.transform, "", 28f, Color.white, new Vector2(186f, 50f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Font, true, false);
             wheelBadgeText.outlineWidth = 0.2f;
             wheelBadgeText.outlineColor = new Color32(80, 10, 5, 255);
-            wheelWait = UIKit.Label(p, "", 20f, new Vector2(320f, 30f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Muted);
+            wheelWait = UIKit.Label(p, "", 22f, new Vector2(320f, 32f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Muted);
             var wwt = wheelWait.rectTransform;
             wwt.anchorMin = wwt.anchorMax = new Vector2(1f, 1f);
             wwt.anchoredPosition = new Vector2(-160f, -278f);
@@ -860,17 +816,18 @@ namespace Palace
             MysteryCards.Changed += RefreshMystery;
             RefreshMystery();
 
-            // ---- Bottom corners: the coin shop and the free-coins ad (left), friends this week (right).
-            var shop = CornerButton(p, "Shop", new Vector2(0f, 0f), new Vector2(170f, 78f), new Vector2(270f, 92f), OpenShopFromMenu);
-            CornerIcon(shop.transform, FxSprites.Coin, new Color(1f, 0.82f, 0.3f), new Vector2(-92f, 0f), 46f);
-            UIBuild.Image("Coin2", shop.transform, FxSprites.Coin, new Color(0.95f, 0.72f, 0.2f), new Vector2(34f, 34f), new Vector2(-74f, -14f)).raycastTarget = false;
-            freeCoinsButton = CornerButton(p, "Free coins", new Vector2(0f, 0f), new Vector2(460f, 78f), new Vector2(290f, 92f), WatchBonusAd);
-            CornerIcon(freeCoinsButton.transform, FxSprites.Sparkle, new Color(1f, 0.9f, 0.5f), new Vector2(-106f, 0f), 50f);
-            freeCoinsInfo = CornerSubtitle(freeCoinsButton.transform);
-            var fglow = UIBuild.Image("Glow", freeCoinsButton.transform, FxSprites.Dot, new Color(1f, 0.8f, 0.3f, 0.35f), new Vector2(380f, 150f), Vector2.zero);
-            fglow.raycastTarget = false;
-            fglow.transform.SetAsFirstSibling();
-            fglow.gameObject.AddComponent<Pulse>().Amount = 0.05f;
+            // ---- Bottom corners: the shop (left: today's deals, the coin bags and the free bonus coins are all in
+            // there, with a "New" dot until today's deals have been seen), friends this week (right).
+            var shop = CornerButton(p, "Shop", new Vector2(0f, 0f), new Vector2(190f, 78f), new Vector2(310f, 92f), OpenShopFromMenu);
+            CornerIcon(shop.transform, FxSprites.Coin, new Color(1f, 0.82f, 0.3f), new Vector2(-112f, 0f), 46f);
+            UIBuild.Image("Coin2", shop.transform, FxSprites.Coin, new Color(0.95f, 0.72f, 0.2f), new Vector2(34f, 34f), new Vector2(-94f, -14f)).raycastTarget = false;
+            shopInfo = CornerSubtitle(shop.transform);
+            shopInfo.color = UIKit.Gold;
+            var sdot = ColourModes.AlertDot(shop.transform, 30f, new Vector2(148f, 32f), "New");
+            sdot.raycastTarget = false;
+            sdot.gameObject.AddComponent<Pulse>();
+            dealsDot = sdot.gameObject;
+            dealsDot.SetActive(DailyShop.IsNew);
 
             var friends = CornerButton(p, "Friends", new Vector2(1f, 0f), new Vector2(-200f, 78f), new Vector2(340f, 92f), OpenFriendsFromMenu);
             CornerIcon(friends.transform, UIKit.CircleSprite, new Color(0.55f, 0.75f, 0.95f), new Vector2(-128f, 6f), 26f);
