@@ -34,6 +34,8 @@ namespace Palace
 
         // Hooks used only by the automated test harness.
         public event Action<GameEvent> EventStarted;
+        /// <summary>A face-down card that couldn't be played is on show (the test harness takes a screenshot).</summary>
+        public event Action<GameEvent> MissedFlipShown;
         public bool HoldAutoPlay { get; set; }
         public TableView Table => table;
         public bool TipShowing => coach != null && coach.Showing;     // tests only
@@ -1625,13 +1627,13 @@ namespace Palace
                     up.SetSelected(upActive && selected.Contains(p.FaceUp[k].Value.Id));
                     up.SetDimmed(upActive && !takeChoice && !CardCheck(p.FaceUp[k].Value).Legal);
 
-                    // Your own rows you can't play from yet are slightly darker: face-up while you still have a hand,
-                    // face-down until the face-up row is gone.
-                    bool playing = mine && !p.IsFinished && s.Phase != GamePhase.GameOver;
-                    up.SetResting(playing && mySource == PlaySource.Hand);
+                    // Every player's rows they can't play from yet are slightly darker (face-up while they still have
+                    // a hand, face-down until the face-up row is gone), so you can see at a glance where everyone is.
+                    bool playing = !p.IsFinished && s.Phase != GamePhase.GameOver;
+                    up.SetResting(playing && p.ActiveSource == PlaySource.Hand);
 
                     CardView down = seat.FaceDownCards[k];
-                    down.SetResting(playing && mySource != PlaySource.FaceDown);
+                    down.SetResting(playing && p.ActiveSource != PlaySource.FaceDown);
                     down.SetInteractable(mine && ((myTurn && mySource == PlaySource.FaceDown) || LocalRunDown));
                 }
 
@@ -1872,9 +1874,15 @@ namespace Palace
             NoteArrivals(events);
             RefreshAll();
 
-            foreach (var e in events)
+            for (int i = 0; i < events.Count; i++)
             {
+                GameEvent e = events[i];
                 yield return AnimateEvent(e, origins, onPile);
+                // A face-down card that couldn't be played: show it big for a moment, so everyone knows what went
+                // into that player's hand (it matters at the end of a game).
+                if (e.Type == GameEventType.FaceDownRevealed && i + 1 < events.Count && events[i + 1].Player == e.Player
+                    && (events[i + 1].Type == GameEventType.PileCollected || events[i + 1].Type == GameEventType.FaceDownTaken))
+                    yield return ShowMissedFlip(e);
             }
 
             arriving.Clear(); // anything still in the air has landed now
@@ -2260,6 +2268,46 @@ namespace Palace
             view.ShowCard(card, true);
             yield return Tween.Run(half, t => rt.localScale = new Vector3(big * t, big, 1f));
             yield return Tween.Wait(Tween.Scaled(0.25f));
+            Destroy(view.gameObject);
+        }
+
+        /// <summary>
+        /// A face-down card turned over that can't be played: it rises off the pile, big, with a label
+        /// ("Mei turned over a 4!") and stays a moment before it goes into their hand.
+        /// </summary>
+        private IEnumerator ShowMissedFlip(GameEvent e)
+        {
+            Card card = e.Cards[0];
+            float hold = AutoPlayHarness.Active ? 0.6f : GameSettings.PickUpPauseSeconds * 0.75f / Tween.SpeedMultiplier;
+            float move = Tween.Scaled(0.18f);
+            if (move <= 0f) yield break;
+
+            Vector2 from = table.DiscardPoint;
+            Vector2 at = table.DiscardPoint + new Vector2(0f, 10f);
+            float big = table.PileCardScale * 1.35f;
+
+            CardView view = CardFactory.Spawn(table.CardPrefab, table.CardTheme, table.FxRoot);
+            view.SetInteractable(false);
+            view.ShowCard(card, true);
+            var rt = (RectTransform)view.transform;
+
+            string label = e.Player == localPlayer
+                ? Loc.F("You turned over a {0}!", Card.RankToLabel(card.Rank))
+                : Loc.F("{0} turned over a {1}!", Game.State.Players[e.Player].Name, Card.RankToLabel(card.Rank));
+            table.Announce(label, new Color(1f, 0.75f, 0.6f), table.DiscardPoint + new Vector2(0f, 165f), 42f);
+            AudioManager.Play(Sfx.Select, 0.6f);
+
+            yield return Tween.Move(rt, from, at, move, table.PileCardScale, big, 0f, 0f);
+            MissedFlipShown?.Invoke(e);
+            float end = Time.unscaledTime + hold;
+            while (Time.unscaledTime < end)
+            {
+                // A gentle pulse so the eye goes to it.
+                float pulse = 1f + 0.03f * Mathf.Sin((end - Time.unscaledTime) * 9f);
+                rt.localScale = new Vector3(big * pulse, big * pulse, 1f);
+                yield return null;
+            }
+            yield return Tween.Move(rt, at, from, move, big, table.PileCardScale, 0f, 0f);
             Destroy(view.gameObject);
         }
 

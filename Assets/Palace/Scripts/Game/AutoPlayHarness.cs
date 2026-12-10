@@ -61,6 +61,11 @@ namespace Palace
             if (!string.IsNullOrEmpty(harness.shotsDir)) Directory.CreateDirectory(harness.shotsDir);
             controller.GameFinished += harness.OnGameFinished;
             controller.EventStarted += harness.OnEventStarted;
+            controller.MissedFlipShown += e =>
+            {
+                if (string.IsNullOrEmpty(harness.shotsDir) || harness.clean || harness.missedFlipShots >= 2) return;
+                harness.Shot("missed_flip_" + harness.missedFlipShots++);
+            };
             Application.logMessageReceived += harness.OnLog;
             Debug.Log($"[AutoPlay] starting {games} games with {GameLaunch.BotCount + 1} players");
         }
@@ -182,6 +187,7 @@ namespace Palace
         // ------------------------------------------------------------------ new rules
 
         private bool runShotTaken, threeShotTaken;
+        private int missedFlipShots;
 
         private IEnumerator HoldAndShot(string name, float wait)
         {
