@@ -365,12 +365,15 @@ namespace Palace
             {
                 case DeckSkin deck:
                 {
-                    // A king from that deck, so the face, ink and court picture all show.
-                    var face = UIBuild.Image("Face", tile, deck.face, Color.white, new Vector2(107f, 150f), centre);
-                    var icon = deck.king != null ? deck.king : deck.hearts;
-                    UIBuild.Image("King", face.transform, icon, deck.red, new Vector2(64f, 64f), new Vector2(0f, 8f)).preserveAspect = true;
-                    UIBuild.Text("K", face.transform, "K", 24f, deck.red, new Vector2(30f, 30f), new Vector2(-34f, 55f),
-                        TextAlignmentOptions.Center, UIKit.Font, true, false);
+                    // The Ace of Spades exactly as it looks in a game with that deck (the real card, drawn by the game's own card code).
+                    CardView ace = CardFactory.Spawn(null, ThemeFor(deck), tile);
+                    ace.SetInteractable(false);
+                    ace.ShowCard(new Card(9100, Rank.Ace, Suit.Spades), true);
+                    var art = (RectTransform)ace.transform;
+                    art.anchorMin = art.anchorMax = new Vector2(0.5f, 0.5f);
+                    art.anchoredPosition = centre;
+                    art.localScale = Vector3.one * (150f / CardView.Height);
+                    foreach (var g in ace.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
                     break;
                 }
                 case BannerSkin banner:
@@ -758,10 +761,29 @@ namespace Palace
             if (this != null && message != null) message.text = Loc.T(text);
         }
 
+        // One copy of the card theme per deck, so each deck's preview card keeps its own look
+        // (the shared theme always carries the equipped deck).
+        private readonly Dictionary<string, CardTheme> deckThemes = new Dictionary<string, CardTheme>();
+
+        private CardTheme ThemeFor(DeckSkin deck)
+        {
+            if (cardTheme == null) return null;
+            if (!deckThemes.TryGetValue(deck.id, out var theme) || theme == null)
+            {
+                theme = Instantiate(cardTheme);
+                theme.backSkin = cardTheme.backSkin;
+                deckThemes[deck.id] = theme;
+            }
+            theme.deckSkin = deck;
+            return theme;
+        }
+
         private void OnDestroy()
         {
             Shop.Changed -= OnShopChanged;
             Shop.Message -= OnShopMessage;
+            foreach (var theme in deckThemes.Values) if (theme != null) Destroy(theme);
+            deckThemes.Clear();
         }
 
         private void Equip(CosmeticItem item)
