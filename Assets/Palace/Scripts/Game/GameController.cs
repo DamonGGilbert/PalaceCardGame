@@ -1074,7 +1074,10 @@ namespace Palace
 
         // ------------------------------------------------------------------ fast-forward
 
-        private static readonly float[] Speeds = { 1f, 2f, 4f };
+        // x1 plays a touch quicker than the original pace (computers wait about 1s, not 1.25s; cards move 25% faster).
+        // Online and the guided game keep the original pace, so everyone stays in step and the tips stay readable.
+        private static readonly float[] Speeds = { 1.25f, 2f, 4f };
+        private static readonly string[] SpeedNames = { "x1", "x2", "x4" };
         private Button speedButton;
         private TextMeshProUGUI speedLabel;
         private SpinAround speedHand;
@@ -1095,9 +1098,9 @@ namespace Palace
         private void SetSpeed(int index)
         {
             speedIndex = index;
-            Tween.SpeedMultiplier = Speeds[index];
-            if (speedLabel != null) speedLabel.text = "x" + Speeds[index];
-            if (speedHand != null) speedHand.Speed = 60f * Speeds[index] * Speeds[index]; // 60, 240, 960 degrees a second
+            Tween.SpeedMultiplier = index == 0 && (IsNetworked || isTutorial) ? 1f : Speeds[index];
+            if (speedLabel != null) speedLabel.text = SpeedNames[index];
+            if (speedHand != null) speedHand.Speed = index == 0 ? 60f : 60f * Speeds[index] * Speeds[index]; // 60, 240, 960 degrees a second
         }
 
         // ------------------------------------------------------------------ keyboard (PC)
