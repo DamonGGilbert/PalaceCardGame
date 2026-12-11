@@ -422,6 +422,9 @@ namespace Palace
             Add("Choose a card", "Wybierz kartę", "Elige una carta");
             Add("It goes into a slot face down and turns over in {0} hours.", "Trafi zakryta na miejsce i odkryje się za {0} godzin.", "Irá boca abajo a un hueco y se girará en {0} horas.");
             Add("Not now", "Nie teraz", "Ahora no");
+            Add("Sign in", "Zaloguj się", "Iniciar sesión");
+            Add("Keep your progress safe?", "Zabezpieczyć postępy?", "¿Guardar tu progreso?");
+            Add("Sign in with {0} so your coins, unlocks and progress come with you if you change phones.", "Zaloguj się przez {0}, a monety, odblokowania i postępy przejdą z tobą na nowy telefon.", "Inicia sesión con {0} para que tus monedas, desbloqueos y progreso te acompañen si cambias de teléfono.");
             Add("Placed! It turns over in {0} hours.", "Położona! Odkryje się za {0} godzin.", "¡Colocada! Se girará en {0} horas.");
             Add("a free item from the shop", "darmowy przedmiot ze sklepu", "un objeto gratis de la tienda");
             Add("Finish games to earn picks. Place a card face down and it turns over after {0} hours: the higher the card, the better the prize.",

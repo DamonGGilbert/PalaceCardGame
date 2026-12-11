@@ -58,6 +58,22 @@ namespace Palace
         /// <summary>True once this session is signed in with Google Play Games / Game Center.</summary>
         public static bool AccountSignedIn { get; private set; }
 
+        private const string SignInSuggestedKey = "palace.signin.suggested";
+
+        /// <summary>
+        /// A one-time "keep your progress safe?" after the first finished game, only for players the quiet sign-in
+        /// at start-up didn't sign in (so most never see it). Never before they've played, never twice.
+        /// </summary>
+        public static bool ShouldSuggestSignIn => PlatformName != null && triedQuietSignIn && !AccountSignedIn && !Busy
+                                                  && PlayerPrefs.GetInt(SignInSuggestedKey, 0) == 0
+                                                  && Progress.Get(Progress.Stat.GamesPlayed) >= 1;
+
+        public static void SignInSuggested()
+        {
+            PlayerPrefs.SetInt(SignInSuggestedKey, 1);
+            PlayerPrefs.Save();
+        }
+
         // ------------------------------------------------------------------ local snapshot
 
         /// <summary>Call whenever progress changes locally (coins, unlocks, equips, purchases).</summary>

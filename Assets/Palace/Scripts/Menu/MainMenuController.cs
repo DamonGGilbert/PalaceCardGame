@@ -270,6 +270,7 @@ namespace Palace
                 if (SeasonalEvents.Active != null) StartCoroutine(AnnounceEventWhenReady());
                 if (WelcomeBack.Pending > 0 || Progress.FreezeNoticePending || DailyRewards.CanClaim || MonthlyRewards.CanClaim)
                     StartCoroutine(DailyRewardWhenReady());
+                else if (GameLaunch.SplashShown && CloudProgress.ShouldSuggestSignIn) StartCoroutine(SuggestSignInWhenReady()); // after the first game
                 else if (GameLaunch.SplashShown && RatePrompt.ShouldAsk) StartCoroutine(AskRatingWhenReady()); // back from a game
             }
             DailyRewards.Changed += RefreshDaily;
@@ -411,6 +412,23 @@ namespace Palace
                     RefreshWheel();
                     ShowToast(line);
                 });
+        }
+
+        private IEnumerator SuggestSignInWhenReady()
+        {
+            while (!mainPanel.activeSelf) yield return null;
+            yield return new WaitForSecondsRealtime(0.6f);
+            if (popup != null || !mainPanel.activeSelf || !CloudProgress.ShouldSuggestSignIn) yield break;
+            CloudProgress.SignInSuggested();
+            ShowSignInSuggestion(CloudProgress.PlatformName);
+        }
+
+        /// <summary>One time only, after the first game, for players who weren't signed in by themselves (see CloudProgress).</summary>
+        private void ShowSignInSuggestion(string platform)
+        {
+            Popup(Loc.T("Keep your progress safe?"),
+                Loc.F("Sign in with {0} so your coins, unlocks and progress come with you if you change phones.", platform),
+                "Sign in", CloudProgress.SignInWithAccount, "Not now", null);
         }
 
         private IEnumerator AskRatingWhenReady()
@@ -1668,6 +1686,13 @@ namespace Palace
                 yield return new WaitForSecondsRealtime(0.3f);
                 Destroy(ev.gameObject);
                 SeasonalEvents.SetGamesForTesting(0);
+            }
+            {
+                ShowSignInSuggestion("Google Play Games"); // the one-time "Keep your progress safe?" (not counted as asked)
+                yield return new WaitForSecondsRealtime(0.6f);
+                TestShots.Capture(Path.Combine(dir, "menu_signin.png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+                ClosePopup();
             }
             {
                 ShowRatingQuestion(); // the "Enjoying Shedhead?" question (not counted as asked)
