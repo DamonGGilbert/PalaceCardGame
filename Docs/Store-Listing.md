@@ -15,6 +15,9 @@ Replace the [bracketed] parts. Character limits are noted; everything below fits
 
 ## Full description (Google Play max 4000 / App Store max 4000)
 
+For Google Play, paste `Docs/Play-Listing-Paste.txt` instead: the same text without the ** bold marks (Play shows them as
+stars), with the new collections added.
+
 Don't be the last one holding cards!
 
 Shedhead is the classic shedding card game you played at school – the one with special cards, sneaky burns and that
@@ -37,7 +40,7 @@ face-down cards. The last player left is the Shedhead.
 • Hundreds of combinations: tables, decks, card backs, banners, name styles and fonts
 • Premium range: Holographic, Galaxy, Gold Filigree, Dragon Scale and more
 • 42 country flag tables, card backs and banners
-• 10 burn effects and 5 win celebrations – your friends see them too
+• Over 20 burn effects and 15 win celebrations – your friends see them too
 • Profile pictures that unlock as you level up
 
 **KEEP COMING BACK**
@@ -50,7 +53,8 @@ face-down cards. The last player left is the Shedhead.
 
 **FAIR AND FRIENDLY**
 • Everything in the game can be earned by playing
-• No forced ads – watch an ad for bonus coins only if you want to
+• Free to play with ads after some single-player games – never during online games with friends
+• Watch an ad for bonus coins only if you want to, or remove ads with a one-off purchase
 • English, Polish and Spanish
 
 Shuffle up. Burn the pile. Don't be the Shedhead.
