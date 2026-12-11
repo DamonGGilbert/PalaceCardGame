@@ -1538,6 +1538,7 @@ namespace Palace
             Add("You don't own any of these yet.", "Nie masz jeszcze żadnego z nich.", "Aún no tienes ninguno de estos.");
             Add("You own everything here!", "Masz tu wszystko!", "¡Lo tienes todo aquí!");
             Add("You own {0} of {1} here.", "Masz tu {0} z {1}.", "Tienes {0} de {1} aquí.");
+            Add("You won a new {0}!", "Nowa nagroda: {0}!", "¡Has ganado: {0}!");
             // The Strike collections
             Add("Neon Circuit", "Neonowy obwód", "Circuito neón");
             Add("Carbon Strike", "Karbonowe uderzenie", "Golpe de carbono");

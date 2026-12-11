@@ -524,18 +524,46 @@ namespace Palace
             previewOverlay = null;
         }
 
-        private void OpenPreview(CosmeticItem item)
+        /// <summary>Set by the main menu: true while one of its own pop-ups is open.</summary>
+        public Func<bool> RevealBlocked;
+
+        /// <summary>Set by the main menu: the whole menu area, which the "You won!" pop-up covers.</summary>
+        public RectTransform RevealParent;
+
+        /// <summary>An item just won (prize wheel, mystery cards, rewards): show it as soon as the menu is up and nothing else is open.</summary>
+        private void Update()
+        {
+            if (!ItemReveal.HasPending || previewOverlay != null || RevealParent == null || !RevealParent.gameObject.activeInHierarchy) return;
+            if (RevealBlocked != null && RevealBlocked()) return;        // another pop-up is open: wait for it
+            if (Time.unscaledTime - ItemReveal.WonAt < 1.2f) return; // let the result line show first
+            var item = ItemReveal.Take();
+            if (item != null) OpenPreview(item, true);
+        }
+
+        private void OpenPreview(CosmeticItem item) => OpenPreview(item, false);
+
+        /// <summary>The big preview. won = the "You won!" pop-up (over the whole menu, with an Equip button).</summary>
+        private void OpenPreview(CosmeticItem item, bool won)
         {
             ClosePreview();
-            var shade = UIBuild.StretchImage("Preview", screen.transform, null, new Color(0f, 0f, 0f, 0.78f));
+            var shade = UIBuild.StretchImage("Preview", won ? RevealParent : screen.transform, null, new Color(0f, 0f, 0f, 0.78f));
             shade.raycastTarget = true;
+            shade.transform.SetAsLastSibling();
             previewOverlay = shade.gameObject;
             var box = UIKit.Panel(shade.transform, new Vector2(1160f, 760f), Vector2.zero);
             box.raycastTarget = true; // taps inside the box don't count as "outside"
             Transform b = box.transform;
-            UIKit.Label(b, item.displayName, 46f, new Vector2(1000f, 64f), new Vector2(0f, 322f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            CosmeticCategory itemCategory = ItemReveal.CategoryOf(item);
+            if (won)
+            {
+                AudioManager.Play(Sfx.Win, 0.6f);
+                UIKit.Label(b, Loc.F("You won a new {0}!", Loc.T(RewardBag.CategoryName(itemCategory))), 46f, new Vector2(1000f, 64f), new Vector2(0f, 322f),
+                    TextAlignmentOptions.Center, UIKit.Gold, true);
+                UIKit.Label(b, item.displayName, 36f, new Vector2(1000f, 50f), new Vector2(0f, 266f), TextAlignmentOptions.Center, UIKit.Text, true);
+            }
+            else UIKit.Label(b, item.displayName, 46f, new Vector2(1000f, 64f), new Vector2(0f, 322f), TextAlignmentOptions.Center, UIKit.Gold, true);
 
-            var stage = UIBuild.Rect("Stage", b, new Vector2(1100f, 540f), new Vector2(0f, 8f));
+            var stage = UIBuild.Rect("Stage", b, won ? new Vector2(1100f, 470f) : new Vector2(1100f, 540f), won ? new Vector2(0f, -20f) : new Vector2(0f, 8f));
             stage.gameObject.AddComponent<RectMask2D>();
             bool animated = item is EffectSkin || item is CelebrationSkin;
             Action replay = null;
@@ -577,7 +605,33 @@ namespace Palace
                 holder.localScale = Vector3.one * 2.5f;
             }
 
-            if (replay != null && GameSettings.AnimationScale > 0f)
+            bool canReplay = replay != null && GameSettings.AnimationScale > 0f;
+            if (won)
+            {
+                // Equip it straight away, or keep what you have.
+                if (!animated)
+                {
+                    // A soft gold glow behind the prize.
+                    var glow = UIBuild.Image("Glow", stage, FxSprites.Dot, new Color(1f, 0.85f, 0.4f, 0.16f), new Vector2(900f, 460f), Vector2.zero);
+                    glow.raycastTarget = false;
+                    glow.transform.SetAsFirstSibling();
+                }
+                float x = canReplay ? -300f : -150f;
+                if (canReplay) { UIKit.Button(b, "Play again", new Vector2(260f, 70f), new Vector2(x, -322f), () => replay(), false, 28f); x += 300f; }
+                UIKit.Button(b, "Equip", new Vector2(260f, 70f), new Vector2(x, -322f), () =>
+                {
+                    Cosmetics.Equip(itemCategory, item);
+                    AudioManager.Play(Sfx.Select);
+                    ClosePreview();
+                    if (screen != null && screen.activeSelf)
+                    {
+                        Refresh();
+                        message.text = Loc.F("{0} equipped.", Loc.T(item.displayName));
+                    }
+                }, true, 28f);
+                UIKit.Button(b, "Close", new Vector2(260f, 70f), new Vector2(x + 300f, -322f), ClosePreview, false, 28f);
+            }
+            else if (canReplay)
             {
                 UIKit.Button(b, "Play again", new Vector2(260f, 70f), new Vector2(-150f, -322f), () => replay(), false, 28f);
                 UIKit.Button(b, "Close", new Vector2(260f, 70f), new Vector2(150f, -322f), ClosePreview, true, 28f);

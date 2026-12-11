@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -249,6 +249,8 @@ namespace Palace
             customisePanel = UIBuild.Stretch("CustomiseRoot", root).gameObject;
             customise = gameObject.AddComponent<CustomiseMenu>();
             customise.Build((RectTransform)customisePanel.transform, cardTheme, () => Show(mainPanel));
+            customise.RevealParent = root;
+            customise.RevealBlocked = () => popup != null;
             customisePanel.SetActive(false);
             progressPanel = UIBuild.Stretch("ProgressRoot", root).gameObject;
             progressMenu = gameObject.AddComponent<ProgressMenu>();
@@ -1537,6 +1539,19 @@ namespace Palace
             TestShots.Capture(Path.Combine(dir, "owned_filter.png"));
                 yield return new WaitForSecondsRealtime(0.3f);
             customise.TestOwnedFilter(0);
+
+            // The "You won!" pop-up, over the main menu: a card back, then a burn effect playing.
+            Show(mainPanel);
+            var lib = CosmeticLibrary.Instance;
+            var blast = StrikeCollections.All[6];
+            foreach (var (item, name) in new (CosmeticItem, string)[] { (lib.backs.Find(b => b.id == blast.BackId), "won_back"), (lib.effects.Find(e => e.id == blast.BurnId), "won_burn") })
+            {
+                ItemReveal.Won(item);
+                yield return new WaitForSecondsRealtime(2.4f);
+                TestShots.Capture(Path.Combine(dir, name + ".png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+                customise.TestPreview(CosmeticCategory.Table, -1);
+            }
             Application.Quit();
         }
 

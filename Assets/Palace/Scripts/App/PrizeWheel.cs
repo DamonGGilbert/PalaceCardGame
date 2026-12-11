@@ -326,6 +326,7 @@ namespace Palace
                         return Loc.F("You own them all already, so +{0} coins!", prize.FallbackCoins.ToString("N0"));
                     }
                     Cosmetics.Grant(item.id);
+                    ItemReveal.Won(item);
                     return Loc.F("New {0}: {1}!", Loc.T(CategoryName(category)), Loc.T(item.displayName));
                 }
             }

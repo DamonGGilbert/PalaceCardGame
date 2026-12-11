@@ -58,6 +58,7 @@ namespace Palace
             }
             var pick = choices[Rng.Next(choices.Count)];
             Cosmetics.Grant(pick.item.id);
+            ItemReveal.Won(pick.item);
             return Loc.F("New {0}: {1}!", Loc.T(CategoryName(pick.cat)), Loc.T(pick.item.displayName));
         }
 

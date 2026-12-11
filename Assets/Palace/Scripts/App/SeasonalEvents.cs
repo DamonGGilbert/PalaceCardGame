@@ -186,6 +186,7 @@ namespace Palace
             }
             Cosmetics.Grant(r.ItemId);
             CosmeticItem item = Find(r);
+            ItemReveal.Won(item);
             return Loc.F("New {0}: {1}!", Loc.T(RewardBag.CategoryName(r.Category)), Loc.T(item != null ? item.displayName : r.ItemId));
         }
 
