@@ -1,0 +1,178 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Palace
+{
+    /// <summary>
+    /// The Strike range: ten themed collections (tactical, neon, explosive, healing, stealth...), each with a matching
+    /// table, card face, card back, banner, name style, frame, burn effect and win celebration. All original designs
+    /// drawn in code. Defined once here so every category uses the same colours:
+    /// backs and banners (CodeCosmetics), frames (AvatarFrames), name styles, burns and wins (CosmeticLibrary),
+    /// and the tables and card faces painted by the editor (PalaceStrikeArt).
+    /// Keep the keys once released (saves and online play use the ids built from them).
+    /// </summary>
+    public static class StrikeCollections
+    {
+        // Prices before Cosmetics.PriceMultiplier (x10): 5,000 to 20,000 coins in the game.
+        public const int NamePrice = 500, DeckPrice = 700, BannerPrice = 1000, FramePrice = 1100, BackPrice = 1200,
+                         TablePrice = 1500, WinPrice = 1800, BurnPrice = 2000;
+
+        public sealed class Set
+        {
+            public string key, name;
+            public ArtStyle back, banner, felt;
+            public int paper, shade, edge, ink;          // the card face (paper colours and border ink)
+            public Color red, black;                     // the suit inks on that paper
+            public Color nameFace, nameOutline;
+            public float nameOutlineWidth;
+            public FramePattern framePattern;
+            public FrameAnimation frameAnim;
+            public Color frameA, frameB;
+            public FxStyle burn;
+            public string burnName;
+            public CelebrationStyle win;
+            public string winName;
+
+            public string BackId => "cb_strike_" + key;
+            public string BannerId => "cbn_strike_" + key;
+            public string TableId => "table_strike_" + key;
+            public string DeckId => "deck_strike_" + key;
+            public string NameId => "name_strike_" + key;
+            public string FrameId => "frame_strike_" + key;
+            public string BurnId => "fx_strike_" + key;
+            public string WinId => "win_strike_" + key;
+        }
+
+        private static List<Set> all;
+        public static List<Set> All => all ?? (all = Build());
+
+        public static Color C(int hex) => new Color(((hex >> 16) & 255) / 255f, ((hex >> 8) & 255) / 255f, (hex & 255) / 255f);
+
+        private static ArtStyle S(Motif m, int a, int b, int c, float cell, ArtMotion motion = ArtMotion.None) =>
+            new ArtStyle { motif = m, a = C(a), b = C(b), c = C(c), cell = cell, motion = motion };
+
+        private static List<Set> Build() => new List<Set>
+        {
+            new Set
+            {
+                key = "circuit", name = "Neon Circuit",
+                back = S(Motif.Circuit, 0x070B12, 0x19E6FF, 0xE8FFFF, 30, ArtMotion.Pulse),
+                banner = S(Motif.Circuit, 0x070B12, 0x19E6FF, 0xE8FFFF, 26, ArtMotion.Pulse),
+                felt = S(Motif.Circuit, 0x0A1620, 0x19B8D8, 0xC8FAFF, 70),
+                paper = 0x0A0F16, shade = 0x05080C, edge = 0x19E6FF, ink = 0x19E6FF,
+                red = new Color(1f, 0.45f, 0.65f), black = new Color(0.6f, 0.95f, 1f),
+                nameFace = C(0x5FF2FF), nameOutline = C(0x04303A), nameOutlineWidth = 0.28f,
+                framePattern = FramePattern.Dashed, frameAnim = FrameAnimation.Pulse, frameA = C(0x19E6FF), frameB = C(0x0A4A5A),
+                burn = FxStyle.Overload, burnName = "Overload", win = CelebrationStyle.NeonSurge, winName = "Neon Surge"
+            },
+            new Set
+            {
+                key = "inferno", name = "Inferno",
+                back = S(Motif.Rift, 0x120604, 0xFF5A14, 0xFFE08A, 56, ArtMotion.Pulse),
+                banner = S(Motif.Rift, 0x120604, 0xFF5A14, 0xFFE08A, 48, ArtMotion.Pulse),
+                felt = S(Motif.Rift, 0x1A0A06, 0xD8480E, 0xFFC86A, 120),
+                paper = 0x1A0A06, shade = 0x100503, edge = 0xFF6A1A, ink = 0xFFB24A,
+                red = new Color(1f, 0.55f, 0.32f), black = new Color(1f, 0.88f, 0.66f),
+                nameFace = C(0xFFB03A), nameOutline = C(0x3A0A02), nameOutlineWidth = 0.3f,
+                framePattern = FramePattern.Rift, frameAnim = FrameAnimation.Flicker, frameA = C(0x2A0A04), frameB = C(0xFF7A1A),
+                burn = FxStyle.Inferno, burnName = "Inferno", win = CelebrationStyle.Firestorm, winName = "Firestorm"
+            },
+            new Set
+            {
+                key = "carbon", name = "Carbon Strike",
+                back = S(Motif.Carbon, 0x131418, 0x2C2F36, 0xE0202E, 9, ArtMotion.Shimmer),
+                banner = S(Motif.Carbon, 0x131418, 0x2C2F36, 0xE0202E, 8, ArtMotion.Shimmer),
+                felt = S(Motif.Carbon, 0x15161A, 0x2A2D33, 0xC81A26, 14),
+                paper = 0x1A1B20, shade = 0x101114, edge = 0xE0202E, ink = 0xE0202E,
+                red = new Color(1f, 0.38f, 0.4f), black = new Color(0.92f, 0.93f, 0.96f),
+                nameFace = Color.white, nameOutline = C(0xC0101C), nameOutlineWidth = 0.32f,
+                framePattern = FramePattern.Double, frameAnim = FrameAnimation.Shimmer, frameA = C(0xE0202E), frameB = C(0xC8CCD4),
+                burn = FxStyle.CarbonStrike, burnName = "Carbon Strike", win = CelebrationStyle.CheckeredFlag, winName = "Checkered Flag"
+            },
+            new Set
+            {
+                key = "frost", name = "Frostbite",
+                back = S(Motif.Shards, 0x1C2734, 0x6FB8E8, 0xF0FCFF, 36, ArtMotion.Shimmer),
+                banner = S(Motif.Shards, 0x1C2734, 0x6FB8E8, 0xF0FCFF, 30, ArtMotion.Shimmer),
+                felt = S(Motif.Shards, 0x1E3040, 0x5A9AC8, 0xDDF4FF, 90),
+                paper = 0xEAF5FB, shade = 0xC8DCE8, edge = 0x5A8AB0, ink = 0x2A5A80,
+                red = new Color(0.70f, 0.06f, 0.18f), black = new Color(0.06f, 0.14f, 0.26f),
+                nameFace = C(0xDDF6FF), nameOutline = C(0x1A4A6A), nameOutlineWidth = 0.3f,
+                framePattern = FramePattern.Double, frameAnim = FrameAnimation.Sparkle, frameA = C(0xE6FBFF), frameB = C(0x5A9AC8),
+                burn = FxStyle.Frostbite, burnName = "Frostbite", win = CelebrationStyle.Blizzard, winName = "Blizzard"
+            },
+            new Set
+            {
+                key = "biohazard", name = "Biohazard",
+                back = S(Motif.Hazard, 0x12160F, 0x7CFF3A, 0xF2E03A, 46, ArtMotion.Pulse),
+                banner = S(Motif.Hazard, 0x12160F, 0x7CFF3A, 0xF2E03A, 40, ArtMotion.Pulse),
+                felt = S(Motif.Hazard, 0x161C12, 0x5ACC2A, 0xD8C83A, 110),
+                paper = 0x10140C, shade = 0x080A06, edge = 0x7CFF3A, ink = 0xB8FF5A,
+                red = new Color(1f, 0.82f, 0.3f), black = new Color(0.62f, 1f, 0.42f),
+                nameFace = C(0x9CFF4A), nameOutline = C(0x1A3A06), nameOutlineWidth = 0.3f,
+                framePattern = FramePattern.Hazard, frameAnim = FrameAnimation.Pulse, frameA = C(0x7CFF3A), frameB = C(0x12160F),
+                burn = FxStyle.Biohazard, burnName = "Biohazard", win = CelebrationStyle.ToxicBloom, winName = "Toxic Bloom"
+            },
+            new Set
+            {
+                key = "thunder", name = "Thunderstrike",
+                back = S(Motif.Bolts, 0x0A1030, 0x3AB8FF, 0xEAF6FF, 44, ArtMotion.Flash),
+                banner = S(Motif.Bolts, 0x0A1030, 0x3AB8FF, 0xEAF6FF, 44, ArtMotion.Flash),
+                felt = S(Motif.Bolts, 0x0E1640, 0x2A8AD8, 0xD8F0FF, 110),
+                paper = 0x0C1330, shade = 0x070B1E, edge = 0x3AB8FF, ink = 0x8AD8FF,
+                red = new Color(1f, 0.52f, 0.58f), black = new Color(0.76f, 0.9f, 1f),
+                nameFace = C(0x8AD8FF), nameOutline = C(0x0A1A50), nameOutlineWidth = 0.3f,
+                framePattern = FramePattern.Bolt, frameAnim = FrameAnimation.Flicker, frameA = C(0x0A1030), frameB = C(0x6AD0FF),
+                burn = FxStyle.Thunderstrike, burnName = "Thunderstrike", win = CelebrationStyle.Thunderclap, winName = "Thunderclap"
+            },
+            new Set
+            {
+                key = "blast", name = "Blast Crew",
+                back = S(Motif.Bombs, 0xE8A820, 0x3A2416, 0xFF6A1A, 92, ArtMotion.Twinkle),
+                banner = S(Motif.Splats, 0x4A2E1A, 0xF2B522, 0xFF6A1A, 40, ArtMotion.Fall),
+                felt = S(Motif.Splats, 0x5A3A22, 0xE8A820, 0xF0641A, 120),
+                paper = 0xD2A672, shade = 0xB8895A, edge = 0x5A3A1E, ink = 0x3A2410,
+                red = new Color(0.48f, 0.07f, 0f), black = new Color(0.1f, 0.06f, 0.02f),
+                nameFace = C(0xFFC72A), nameOutline = C(0x3A2210), nameOutlineWidth = 0.36f,
+                framePattern = FramePattern.Hazard, frameAnim = FrameAnimation.Spin, frameA = C(0xF2B522), frameB = C(0x3A2416),
+                burn = FxStyle.Kaboom, burnName = "Kaboom", win = CelebrationStyle.PaintBomb, winName = "Paint Bomb"
+            },
+            new Set
+            {
+                key = "sanctuary", name = "Sanctuary",
+                back = S(Motif.Leaves, 0x0E3B2C, 0x3FD98A, 0xE8FFF2, 44, ArtMotion.Drift),
+                banner = S(Motif.Leaves, 0x0E3B2C, 0x3FD98A, 0xE8FFF2, 40, ArtMotion.Drift),
+                felt = S(Motif.Leaves, 0x124A36, 0x36B878, 0xD8FFE8, 110),
+                paper = 0xF2FBF5, shade = 0xD6EEDD, edge = 0x3FA870, ink = 0x1E7A4A,
+                red = new Color(0.7f, 0.1f, 0.2f), black = new Color(0.05f, 0.24f, 0.14f),
+                nameFace = C(0xB8FFD8), nameOutline = C(0x0A4A2A), nameOutlineWidth = 0.3f,
+                framePattern = FramePattern.Laurel, frameAnim = FrameAnimation.Sparkle, frameA = C(0xE8FFF2), frameB = C(0x3FD98A),
+                burn = FxStyle.Sanctuary, burnName = "Sanctuary", win = CelebrationStyle.HealingBloom, winName = "Healing Bloom"
+            },
+            new Set
+            {
+                key = "veil", name = "Shadow Veil",
+                back = S(Motif.Smoke, 0x08080E, 0x34306A, 0xC8CCE8, 60, ArtMotion.Swirl),
+                banner = S(Motif.Smoke, 0x08080E, 0x34306A, 0xC8CCE8, 50, ArtMotion.Swirl),
+                felt = S(Motif.Smoke, 0x0E0E16, 0x2E2A58, 0x9A9AC8, 160),
+                paper = 0x15141E, shade = 0x0C0B12, edge = 0x6A62B0, ink = 0xB8B4E8,
+                red = new Color(1f, 0.52f, 0.64f), black = new Color(0.85f, 0.85f, 0.96f),
+                nameFace = C(0xC8C4F0), nameOutline = C(0x0A0814), nameOutlineWidth = 0.3f,
+                framePattern = FramePattern.Gradient, frameAnim = FrameAnimation.Pulse, frameA = C(0x2E2A5A), frameB = C(0xC8CCE8),
+                burn = FxStyle.ShadowVeil, burnName = "Shadow Veil", win = CelebrationStyle.SmokeBomb, winName = "Smoke Bomb"
+            },
+            new Set
+            {
+                key = "ronin", name = "Sky Ronin",
+                back = S(Motif.Wind, 0x0D2A36, 0x4FE0D0, 0xFFFFFF, 34, ArtMotion.Sweep),
+                banner = S(Motif.Wind, 0x0D2A36, 0x4FE0D0, 0xFFFFFF, 30, ArtMotion.Sweep),
+                felt = S(Motif.Wind, 0x123A48, 0x3AC0B4, 0xE8FFFF, 80),
+                paper = 0xF4FBFC, shade = 0xD8EEF2, edge = 0x2AA8A0, ink = 0x16706A,
+                red = new Color(0.72f, 0.08f, 0.2f), black = new Color(0.04f, 0.2f, 0.24f),
+                nameFace = Color.white, nameOutline = C(0x0E6A66), nameOutlineWidth = 0.32f,
+                framePattern = FramePattern.Dashed, frameAnim = FrameAnimation.Spin, frameA = C(0x4FE0D0), frameB = Color.white,
+                burn = FxStyle.Gale, burnName = "Gale", win = CelebrationStyle.GaleForce, winName = "Gale Force"
+            }
+        };
+    }
+}

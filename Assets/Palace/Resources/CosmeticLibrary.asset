@@ -193,6 +193,96 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/premium_table_holo
     animatedWater: 0
+  - id: table_strike_circuit
+    displayName: Neon Circuit
+    price: 1500
+    preview: {fileID: 21300000, guid: a3ef4910931460e49a09e57e8efe7442, type: 3}
+    storeOnly: 0
+    premium: 1
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_circuit
+    animatedWater: 0
+  - id: table_strike_inferno
+    displayName: Inferno
+    price: 1500
+    preview: {fileID: 21300000, guid: 1c5783060e6651e4cb115330c29daaae, type: 3}
+    storeOnly: 0
+    premium: 1
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_inferno
+    animatedWater: 0
+  - id: table_strike_carbon
+    displayName: Carbon Strike
+    price: 1500
+    preview: {fileID: 21300000, guid: c9ed50825023654438d082f9471860bb, type: 3}
+    storeOnly: 0
+    premium: 1
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_carbon
+    animatedWater: 0
+  - id: table_strike_frost
+    displayName: Frostbite
+    price: 1500
+    preview: {fileID: 21300000, guid: ec496f02524f3f0488b535f6385ee720, type: 3}
+    storeOnly: 0
+    premium: 1
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_frost
+    animatedWater: 0
+  - id: table_strike_biohazard
+    displayName: Biohazard
+    price: 1500
+    preview: {fileID: 21300000, guid: d705cd07912e14a49b8ffed046bac31e, type: 3}
+    storeOnly: 0
+    premium: 1
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_biohazard
+    animatedWater: 0
+  - id: table_strike_thunder
+    displayName: Thunderstrike
+    price: 1500
+    preview: {fileID: 21300000, guid: 45cddea4693aa914a9e0d7d22fd76889, type: 3}
+    storeOnly: 0
+    premium: 1
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_thunder
+    animatedWater: 0
+  - id: table_strike_blast
+    displayName: Blast Crew
+    price: 1500
+    preview: {fileID: 21300000, guid: abc06e14b3ac53647b1b57cf0c0f8927, type: 3}
+    storeOnly: 0
+    premium: 1
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_blast
+    animatedWater: 0
+  - id: table_strike_sanctuary
+    displayName: Sanctuary
+    price: 1500
+    preview: {fileID: 21300000, guid: 1f945c6e79862a24aa21ecbea83a5d4d, type: 3}
+    storeOnly: 0
+    premium: 1
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_sanctuary
+    animatedWater: 0
+  - id: table_strike_veil
+    displayName: Shadow Veil
+    price: 1500
+    preview: {fileID: 21300000, guid: 373195c602deeb64c9c8ea093018e249, type: 3}
+    storeOnly: 0
+    premium: 1
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_veil
+    animatedWater: 0
+  - id: table_strike_ronin
+    displayName: Sky Ronin
+    price: 1500
+    preview: {fileID: 21300000, guid: 381250c1570abb245bc5b989c1ae8947, type: 3}
+    storeOnly: 0
+    premium: 1
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_ronin
+    animatedWater: 0
   - id: table_flag_england
     displayName: England
     price: 250
@@ -828,6 +918,166 @@ MonoBehaviour:
     king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
     red: {r: 1, g: 0.28, b: 0.76, a: 1}
     black: {r: 0.32, g: 0.95, b: 1, a: 1}
+  - id: deck_strike_circuit
+    displayName: Neon Circuit
+    price: 700
+    preview: {fileID: 21300000, guid: 8756bc33e3b2eb045af53388d9a3ff7d, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: 8756bc33e3b2eb045af53388d9a3ff7d, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 1, g: 0.45, b: 0.65, a: 1}
+    black: {r: 0.6, g: 0.95, b: 1, a: 1}
+  - id: deck_strike_inferno
+    displayName: Inferno
+    price: 700
+    preview: {fileID: 21300000, guid: fdd3be531e442d74e8977b949483ac1e, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: fdd3be531e442d74e8977b949483ac1e, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 1, g: 0.55, b: 0.32, a: 1}
+    black: {r: 1, g: 0.88, b: 0.66, a: 1}
+  - id: deck_strike_carbon
+    displayName: Carbon Strike
+    price: 700
+    preview: {fileID: 21300000, guid: 92a677b80104501478622032e47dc2b6, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: 92a677b80104501478622032e47dc2b6, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 1, g: 0.38, b: 0.4, a: 1}
+    black: {r: 0.92, g: 0.93, b: 0.96, a: 1}
+  - id: deck_strike_frost
+    displayName: Frostbite
+    price: 700
+    preview: {fileID: 21300000, guid: 3add3e86fe034ed4ab659e7756aa9857, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: 3add3e86fe034ed4ab659e7756aa9857, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 0.7, g: 0.06, b: 0.18, a: 1}
+    black: {r: 0.06, g: 0.14, b: 0.26, a: 1}
+  - id: deck_strike_biohazard
+    displayName: Biohazard
+    price: 700
+    preview: {fileID: 21300000, guid: e4f1924d8c98e474b8812b27c321f35b, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: e4f1924d8c98e474b8812b27c321f35b, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 1, g: 0.82, b: 0.3, a: 1}
+    black: {r: 0.62, g: 1, b: 0.42, a: 1}
+  - id: deck_strike_thunder
+    displayName: Thunderstrike
+    price: 700
+    preview: {fileID: 21300000, guid: d52158d20cf51684d8cd8859baac6b3d, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: d52158d20cf51684d8cd8859baac6b3d, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 1, g: 0.52, b: 0.58, a: 1}
+    black: {r: 0.76, g: 0.9, b: 1, a: 1}
+  - id: deck_strike_blast
+    displayName: Blast Crew
+    price: 700
+    preview: {fileID: 21300000, guid: 14b5c9e95fc24fd45ba9725f392bbf26, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: 14b5c9e95fc24fd45ba9725f392bbf26, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 0.48, g: 0.07, b: 0, a: 1}
+    black: {r: 0.1, g: 0.06, b: 0.02, a: 1}
+  - id: deck_strike_sanctuary
+    displayName: Sanctuary
+    price: 700
+    preview: {fileID: 21300000, guid: 8b99264ad1db9e943a945d2af20e4b28, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: 8b99264ad1db9e943a945d2af20e4b28, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 0.7, g: 0.1, b: 0.2, a: 1}
+    black: {r: 0.05, g: 0.24, b: 0.14, a: 1}
+  - id: deck_strike_veil
+    displayName: Shadow Veil
+    price: 700
+    preview: {fileID: 21300000, guid: 24a36f62a6ee52043b3bdab9f6390bad, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: 24a36f62a6ee52043b3bdab9f6390bad, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 1, g: 0.52, b: 0.64, a: 1}
+    black: {r: 0.85, g: 0.85, b: 0.96, a: 1}
+  - id: deck_strike_ronin
+    displayName: Sky Ronin
+    price: 700
+    preview: {fileID: 21300000, guid: c2b1acfb57fbe8445bdcc4c93c91ed1b, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: c2b1acfb57fbe8445bdcc4c93c91ed1b, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 0.72, g: 0.08, b: 0.2, a: 1}
+    black: {r: 0.04, g: 0.2, b: 0.24, a: 1}
   backs:
   - id: back_oxblood
     displayName: Oxblood Rosette

@@ -710,6 +710,25 @@ namespace Palace
             if (t != null) t.localScale = Vector3.one;
         }
 
+        /// <summary>The word that pops up when a Strike-range burn goes off (KABOOM! for Blast Crew, and so on).</summary>
+        private static bool StrikeBurnWord(FxStyle style, out string word, out Color colour)
+        {
+            switch (style)
+            {
+                case FxStyle.Overload: word = "OVERLOAD!"; colour = new Color(0.4f, 0.95f, 1f); return true;
+                case FxStyle.Inferno: word = "INFERNO!"; colour = new Color(1f, 0.55f, 0.15f); return true;
+                case FxStyle.CarbonStrike: word = "STRIKE!"; colour = new Color(1f, 0.3f, 0.32f); return true;
+                case FxStyle.Frostbite: word = "FROZEN!"; colour = new Color(0.8f, 0.95f, 1f); return true;
+                case FxStyle.Biohazard: word = "HAZARD!"; colour = new Color(0.6f, 1f, 0.25f); return true;
+                case FxStyle.Thunderstrike: word = "THUNDER!"; colour = new Color(0.55f, 0.85f, 1f); return true;
+                case FxStyle.Kaboom: word = "KABOOM!"; colour = new Color(1f, 0.78f, 0.15f); return true;
+                case FxStyle.Sanctuary: word = "PURIFIED!"; colour = new Color(0.6f, 1f, 0.78f); return true;
+                case FxStyle.ShadowVeil: word = "VANISHED!"; colour = new Color(0.75f, 0.72f, 1f); return true;
+                case FxStyle.Gale: word = "WHOOSH!"; colour = new Color(0.6f, 1f, 0.95f); return true;
+                default: word = null; colour = Color.white; return false;
+            }
+        }
+
         /// <summary>Was this burn four of a kind (rather than a 10 or an Ace)?</summary>
         private bool IsFourOfAKind(List<Card> burned)
         {
@@ -2089,6 +2108,7 @@ namespace Palace
                     else if (burnStyle == FxStyle.Eyes) table.Announce("SEEN!", new Color(1f, 0.3f, 0.3f), centre, 84f);
                     else if (burnStyle == FxStyle.Snow) table.Announce("SNOWSTORM!", new Color(0.85f, 0.95f, 1f), centre, 84f);
                     else if (burnStyle == FxStyle.Bats) table.Announce("BATS!", new Color(1f, 0.6f, 0.2f), centre, 84f);
+                    else if (StrikeBurnWord(burnStyle, out string word, out Color wordColour)) table.Announce(word, wordColour, centre, 84f);
                     else table.Announce("BURN!", new Color(1f, 0.55f, 0.15f), centre, 84f);
                     yield return fx.Burn(burning, table.DiscardPoint, table.PileCardScale, burnStyle);
                     break;

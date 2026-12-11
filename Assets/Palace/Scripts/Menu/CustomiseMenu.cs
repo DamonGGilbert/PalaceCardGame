@@ -54,6 +54,12 @@ namespace Palace
         private TMP_InputField search;
         private string filter = "";
         private int shownCount;
+
+        // Show everything, only what you own, or only what you could still buy (bottom left of the item tabs).
+        private enum OwnedFilter { All, Owned, NotOwned }
+        private OwnedFilter owned = OwnedFilter.All;
+        private Button[] ownedButtons;
+        private GameObject ownedBar;
         private CosmeticCategory category = CosmeticCategory.Table;
 
         public void Build(RectTransform menuRoot, CardTheme cards, Action onBack)
@@ -76,7 +82,7 @@ namespace Palace
                 if (!shopTab && !pictureTab) category = (CosmeticCategory)i;
                 ClearSearch();
                 // A fresh line for the new tab (the Picture and Shop tabs write their own), not the last tab's.
-                message.text = TabMessage();
+                message.text = owned == OwnedFilter.All ? TabMessage() : OwnedMessage();
                 Refresh();
             });
             Shop.Changed += OnShopChanged;
@@ -114,12 +120,36 @@ namespace Palace
                     : shownCount == 0 ? Loc.F("Nothing called \"{0}\" here.", filter) : Loc.F("Found: {0}", shownCount);
             });
             UIKit.Button(search.transform, "X", new Vector2(52f, 52f), new Vector2(166f, 0f), () => search.text = "", false, 24f);
+
+            // All / Owned / Not owned (bottom left), so it's easy to see what you have and what's left to get.
+            ownedBar = UIBuild.Rect("Owned filter", p, new Vector2(480f, 64f), new Vector2(-560f, -435f)).gameObject;
+            ownedButtons = UIKit.Segmented(ownedBar.transform, new[] { "All items", "Owned", "Not owned" }, 0, new Vector2(480f, 64f), Vector2.zero, i =>
+            {
+                owned = (OwnedFilter)i;
+                Refresh();
+                message.text = OwnedMessage();
+            });
             screen.SetActive(false);
         }
 
         private string TabMessage() => category == CosmeticCategory.Table && !shopTab && !pictureTab
             ? Loc.T("Your table also shows behind the main menu.")
             : Loc.T("Win games to earn coins: 1st place pays 50, and every finish earns something.");
+
+        private bool ShowForOwnership(CosmeticItem item) =>
+            owned == OwnedFilter.All || Cosmetics.Owns(item) == (owned == OwnedFilter.Owned);
+
+        /// <summary>The line under the grid after picking All / Owned / Not owned: how many of this tab's items you have.</summary>
+        private string OwnedMessage()
+        {
+            var lib = CosmeticLibrary.Instance;
+            if (lib == null || shopTab || pictureTab) return TabMessage();
+            var all = lib.Items(category).ToList();
+            int have = all.Count(Cosmetics.Owns);
+            if (owned == OwnedFilter.Owned && have == 0) return Loc.T("You don't own any of these yet.");
+            if (owned == OwnedFilter.NotOwned && have == all.Count) return Loc.T("You own everything here!");
+            return Loc.F("You own {0} of {1} here.", have, all.Count);
+        }
 
         private void ClearSearch()
         {
@@ -184,6 +214,19 @@ namespace Palace
         }
 
         /// <summary>Testing only: open the big preview of the n-th item in a category (null to close it).</summary>
+        /// <summary>Testing only: list just the items whose id contains this (null = everything).</summary>
+        public string TestIdFilter;
+
+        /// <summary>Testing only: the All / Owned / Not owned filter (0, 1, 2).</summary>
+        public void TestOwnedFilter(int f) { owned = (OwnedFilter)f; Refresh(); message.text = OwnedMessage(); }
+
+        /// <summary>Testing only: open the big preview of the item with this id.</summary>
+        public void TestPreviewId(CosmeticCategory c, string id)
+        {
+            var item = CosmeticLibrary.Instance?.Items(c).FirstOrDefault(x => x.id == id);
+            if (item != null) OpenPreview(item);
+        }
+
         public void TestPreview(CosmeticCategory c, int n)
         {
             if (n < 0) { ClosePreview(); return; }
@@ -223,6 +266,7 @@ namespace Palace
             foreach (Transform child in grid) Destroy(child.gameObject);
             if (restoreButton != null) Destroy(restoreButton);
             search.gameObject.SetActive(false); // only the item tabs have a search box
+            if (ownedBar != null) ownedBar.SetActive(false);
             if (shopTab)
             {
                 BuildShop();
@@ -242,7 +286,10 @@ namespace Palace
             }
 
             search.gameObject.SetActive(true);
-            var items = lib.Items(category).Where(Matches).ToList();
+            if (ownedBar != null) ownedBar.SetActive(true);
+            if (ownedButtons != null)
+                for (int b = 0; b < ownedButtons.Length; b++) UIKit.SetButtonStyle(ownedButtons[b], b == (int)owned);
+            var items = lib.Items(category).Where(Matches).Where(ShowForOwnership).Where(x => TestIdFilter == null || x.id.Contains(TestIdFilter)).ToList();
             LayoutGrid(items.Count);
             for (int i = 0; i < items.Count; i++) BuildTile(items[i], SlotPosition(i));
             shownCount = items.Count;
@@ -558,7 +605,7 @@ namespace Palace
                 var p = UIBuild.Image("P", box.transform, sprite, c,
                     sprite == null ? new Vector2(size, size * 0.55f) : new Vector2(size, size),
                     new Vector2((float)rng.NextDouble() * 240f - 120f, -40f + k * 100f));
-                p.rectTransform.localEulerAngles = new Vector3(0f, 0f, sprite == FxSprites.Dot ? 0f : rng.Next(360));
+                p.rectTransform.localEulerAngles = new Vector3(0f, 0f, sprite == FxSprites.Dot || sprite == FxSprites.Streak ? 0f : rng.Next(360));
             }
         }
 
@@ -606,10 +653,43 @@ namespace Palace
                     for (int i = 0; i < 16; i++)
                         Dot(FxSprites.Ring, new Color(0.8f, 0.95f, 1f, 0.9f), rng.Next(16, 46), new Vector2(rng.Next(-130, 130), rng.Next(-60, 60)));
                     break;
-                default:
+                case CelebrationStyle.Confetti:
                     for (int i = 0; i < 34; i++)
                         Dot(null, TableFx.BrightColour(rng.Next(6)), 14f, new Vector2(rng.Next(-135, 135), rng.Next(-65, 65)), 0.55f);
                     break;
+                default:
+                {
+                    // The Strike range: a scatter of the celebration's own pieces in its two colours, round a glow.
+                    var (s, a, b, size, ring) = StrikeWinLook(style);
+                    Dot(FxSprites.Dot, new Color(a.r, a.g, a.b, 0.25f), 150f, Vector2.zero);
+                    for (int i = 0; i < 18; i++)
+                    {
+                        Vector2 at = ring
+                            ? new Vector2(Mathf.Cos(i / 18f * Mathf.PI * 2f) * 112f, Mathf.Sin(i / 18f * Mathf.PI * 2f) * 50f)
+                            : new Vector2(rng.Next(-130, 130), rng.Next(-60, 60));
+                        var img = Dot(s, i % 2 == 0 ? a : b, size * (0.7f + (float)rng.NextDouble() * 0.5f), at, s == null ? 0.55f : 1f);
+                        if (s == FxSprites.Streak) img.rectTransform.localEulerAngles = Vector3.zero;
+                    }
+                    break;
+                }
+            }
+        }
+
+        /// <summary>The pieces and colours of each Strike-range win celebration, for its still picture.</summary>
+        private static (Sprite sprite, Color a, Color b, float size, bool ring) StrikeWinLook(CelebrationStyle style)
+        {
+            switch (style)
+            {
+                case CelebrationStyle.NeonSurge: return (null, new Color(0.3f, 0.95f, 1f), Color.white, 14f, true);
+                case CelebrationStyle.Firestorm: return (FxSprites.Dot, new Color(1f, 0.85f, 0.4f), new Color(1f, 0.35f, 0.05f), 26f, false);
+                case CelebrationStyle.CheckeredFlag: return (null, Color.white, new Color(0.08f, 0.08f, 0.1f), 22f, false);
+                case CelebrationStyle.Blizzard: return (FxSprites.Snowflake, Color.white, new Color(0.65f, 0.88f, 1f), 30f, false);
+                case CelebrationStyle.ToxicBloom: return (FxSprites.Puff, new Color(0.65f, 1f, 0.3f), new Color(0.9f, 0.95f, 0.3f), 44f, false);
+                case CelebrationStyle.Thunderclap: return (FxSprites.Shard, Color.white, new Color(0.4f, 0.75f, 1f), 40f, true);
+                case CelebrationStyle.PaintBomb: return (FxSprites.Splat, new Color(1f, 0.78f, 0.15f), new Color(1f, 0.45f, 0.1f), 40f, false);
+                case CelebrationStyle.HealingBloom: return (FxSprites.Leaf, new Color(0.6f, 1f, 0.75f), new Color(0.25f, 0.85f, 0.5f), 30f, true);
+                case CelebrationStyle.SmokeBomb: return (FxSprites.Puff, new Color(0.35f, 0.32f, 0.6f), new Color(0.75f, 0.75f, 0.95f), 60f, false);
+                default: return (FxSprites.Streak, Color.white, new Color(0.35f, 0.9f, 0.85f), 70f, false);
             }
         }
 

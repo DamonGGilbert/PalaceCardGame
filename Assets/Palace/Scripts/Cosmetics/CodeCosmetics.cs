@@ -14,11 +14,13 @@ namespace Palace
         Snowflakes, Clover, Eggs, Pumpkins,  // seasonal events
         Circuit, Grid, Planets,              // sci-fi
         Scales, Moons,                       // fantasy
-        Harlequin, Sunburst, Triangles       // geometric
+        Harlequin, Sunburst, Triangles,      // geometric
+        // The Strike range (ten collections, see BuildBacks)
+        Carbon, Shards, Hazard, Bombs, Splats, Leaves, Smoke, Wind
     }
 
     /// <summary>How an animated design moves (the animated ones are the expensive ones).</summary>
-    public enum ArtMotion { None, Shimmer, Rainbow, Twinkle, Pulse, Flicker, Drift }
+    public enum ArtMotion { None, Shimmer, Rainbow, Twinkle, Pulse, Flicker, Drift, Flash, Fall, Swirl, Sweep }
 
     /// <summary>A picture that loops through frames (see CosmeticAnimator).</summary>
     public interface IAnimatedArt
@@ -99,6 +101,16 @@ namespace Palace
                 new CodeBack { id = id, displayName = name, price = price, style = s, premium = s.motion != ArtMotion.None };
             // A seasonal event reward: never sold (price is only a placeholder; Customise shows the event instead), no PREMIUM badge.
             CodeBack E(string id, string name, ArtStyle s) => new CodeBack { id = id, displayName = name, price = 1, style = s, premium = false };
+            var list = BuildBackList(B, E);
+            // The Strike range (animated, 12,000 coins), before the seasonal rewards.
+            int at = list.FindIndex(x => x.id.StartsWith("cb_event_"));
+            var strike = StrikeCollections.All.ConvertAll(set => (BackSkin)B(set.BackId, set.name, StrikeCollections.BackPrice, set.back));
+            list.InsertRange(at < 0 ? list.Count : at, strike);
+            return list;
+        }
+
+        private static List<BackSkin> BuildBackList(System.Func<string, string, int, ArtStyle, CodeBack> B, System.Func<string, string, ArtStyle, CodeBack> E)
+        {
             return new List<BackSkin>
             {
                 // Classic and cool (150-300 coins)
@@ -184,6 +196,16 @@ namespace Palace
                 new CodeBanner { id = id, displayName = name, price = price, style = s, text = Color.white, textOutline = 0.28f, premium = s.motion != ArtMotion.None };
             CodeBanner EN(string id, string name, ArtStyle s) =>
                 new CodeBanner { id = id, displayName = name, price = 1, style = s, text = Color.white, textOutline = 0.28f, premium = false };
+            var list = BuildBannerList(N, EN);
+            // The Strike range (animated, 10,000 coins), before the seasonal rewards.
+            int at = list.FindIndex(x => x.id.StartsWith("cbn_event_"));
+            var strike = StrikeCollections.All.ConvertAll(set => (BannerSkin)N(set.BannerId, set.name, StrikeCollections.BannerPrice, set.banner));
+            list.InsertRange(at < 0 ? list.Count : at, strike);
+            return list;
+        }
+
+        private static List<BannerSkin> BuildBannerList(System.Func<string, string, int, ArtStyle, CodeBanner> N, System.Func<string, string, ArtStyle, CodeBanner> EN)
+        {
             return new List<BannerSkin>
             {
                 // Classic and cool (150-300 coins)
@@ -247,6 +269,7 @@ namespace Palace
                 case ArtMotion.None: return 1;
                 case ArtMotion.Twinkle: case ArtMotion.Flicker: return 8;
                 case ArtMotion.Pulse: return 10;
+                case ArtMotion.Swirl: case ArtMotion.Sweep: return 16;
                 default: return 12;
             }
         }
@@ -335,8 +358,11 @@ namespace Palace
             float cell = Mathf.Max(4f, s.cell);
             Vector2 q = p / cell;
             if (s.motion == ArtMotion.Drift) q.y -= t * 2f;                 // floats upwards (2 rows = one seamless loop)
+            if (s.motion == ArtMotion.Fall) q.y += t * 2f;                  // drips downwards
+            if (s.motion == ArtMotion.Sweep) q.x -= t * 4f;                 // blows sideways (the wind repeats every 4 cells)
             if (s.motion == ArtMotion.Flicker) q.y -= t;                    // flames rise
             float tw = s.motion == ArtMotion.Twinkle ? t : 0f;
+            loopT = s.motion == ArtMotion.Swirl || s.motion == ArtMotion.Twinkle ? t : -1f;
             Color col = Paint(s, q, cell, u, v, tw);
 
             switch (s.motion)
@@ -357,10 +383,33 @@ namespace Palace
                 case ArtMotion.Pulse:
                     col *= 0.8f + 0.35f * (0.5f + 0.5f * Mathf.Sin(t * Mathf.PI * 2f));
                     break;
+                case ArtMotion.Flash:
+                {
+                    // Lightning: a bright double flash halfway through each loop (the still picture is the calm frame).
+                    float f = Mathf.Max(Mathf.Clamp01(1f - Mathf.Abs(t - 0.5f) / 0.07f), Mathf.Clamp01(1f - Mathf.Abs(t - 0.68f) / 0.05f) * 0.6f);
+                    col = Color.Lerp(col, Color.Lerp(col, s.c, 0.6f) * 1.4f, f);
+                    break;
+                }
             }
             col.a = 1f;
             return col;
         }
+
+        /// <summary>
+        /// The design at a point, still (used by the editor to paint the matching table felt): p in pixels from the
+        /// centre, u and v 0-1 across the picture.
+        /// </summary>
+        public static Color Sample(ArtStyle s, Vector2 p, float u, float v)
+        {
+            var still = s;
+            still.motion = ArtMotion.None;
+            return Design(still, p, u, v, 0f);
+        }
+
+        // Where the current frame is in its loop (0-1), for the designs that move inside themselves (smoke, sparks); -1 = still.
+        private static float loopT = -1f;
+        private static Vector2 LoopCircle(float radius) => loopT < 0f ? Vector2.zero
+            : new Vector2(Mathf.Cos(loopT * Mathf.PI * 2f), Mathf.Sin(loopT * Mathf.PI * 2f)) * radius;
 
         private static Color Paint(ArtStyle s, Vector2 q, float cell, float u, float v, float tw)
         {
@@ -797,6 +846,139 @@ namespace Palace
                     float e = Mathf.Min(Mathf.Min(fx, fy), Mathf.Min(1f - fx, 1f - fy));
                     e = Mathf.Min(e, Mathf.Abs(1f - fx - fy) * 0.7071f) * cell * 0.87f;
                     return Color.Lerp(col, c, Cover(e - 0.5f) * 0.55f);
+                }
+                case Motif.Carbon:
+                {
+                    // Carbon fibre (a woven checker of glossy strands) with one bold racing slash across the picture.
+                    int ix = Mathf.FloorToInt(q.x), iy = Mathf.FloorToInt(q.y);
+                    bool across = ((ix + iy) & 1) == 0;
+                    float f = across ? Frac(q.y) : Frac(q.x);
+                    float gloss = Mathf.Sin(f * Mathf.PI);
+                    Color col = Color.Lerp(a, b, gloss * gloss);
+                    col = Color.Lerp(col, b * 1.5f, Mathf.Pow(gloss, 8f) * 0.35f);
+                    float slash = Mathf.Abs((u - 0.5f) * 0.8f - (v - 0.5f)) - 0.11f;       // a diagonal band, in picture units
+                    col = Color.Lerp(col, c, Mathf.Clamp01(0.5f - slash * 220f));
+                    float trim = Mathf.Abs(slash - 0.035f) * 220f - 1.1f;                    // a thin stripe beside it
+                    return Color.Lerp(col, Color.Lerp(c, Color.white, 0.5f), Cover(trim) * 0.9f);
+                }
+                case Motif.Shards:
+                {
+                    // Cracked ice: cells of frozen glass split by glowing cracks.
+                    int ix = Mathf.FloorToInt(q.x), iy = Mathf.FloorToInt(q.y);
+                    float f1 = 9f, f2 = 9f;
+                    int owner = 0;
+                    for (int oy = -1; oy <= 1; oy++)
+                        for (int ox = -1; ox <= 1; ox++)
+                        {
+                            int cx = ix + ox, cy = iy + oy;
+                            Vector2 pt = new Vector2(cx + 0.15f + Hash(cx, cy) * 0.7f, cy + 0.15f + Hash(cy + 13, cx) * 0.7f);
+                            float d = (q - pt).magnitude;
+                            if (d < f1) { f2 = f1; f1 = d; owner = cx * 31 + cy; }
+                            else if (d < f2) f2 = d;
+                        }
+                    float edge = (f2 - f1) * cell;
+                    Color col = Color.Lerp(a, Color.Lerp(a, b, 0.35f), Hash(owner, 5) * 0.8f + v * 0.3f);
+                    col = Color.Lerp(col, b, Mathf.Exp(-edge * 0.35f) * 0.75f);
+                    return Color.Lerp(col, c, Cover(edge - 0.9f));
+                }
+                case Motif.Hazard:
+                {
+                    // Warning signs: a three-lobed hazard symbol in each repeat over faint warning stripes.
+                    Color col = Frac((q.x + q.y) * 1.5f) < 0.5f ? Color.Lerp(a, c, 0.08f) : a;
+                    Vector2 l = Local(q, true);
+                    float d = float.MaxValue;
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float ang = Mathf.PI * 0.5f + i * Mathf.PI * 2f / 3f;
+                        Vector2 dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+                        float lobe = (l - dir * 0.12f).magnitude - 0.13f;
+                        float cut = 0.075f - (l - dir * 0.165f).magnitude;                        // the hollow in each lobe
+                        d = Mathf.Min(d, Mathf.Max(lobe, cut));
+                    }
+                    d = Mathf.Max(d, 0.045f - l.magnitude);                                       // the hole in the middle
+                    d = Mathf.Min(d, Mathf.Abs(l.magnitude - 0.13f) - 0.018f);                    // the ring through the lobes
+                    col = Color.Lerp(col, b * 0.5f, Mathf.Clamp01(0.12f - d) * 2f);              // a soft glow
+                    return Color.Lerp(col, b, Cover(d * cell));
+                }
+                case Motif.Bombs:
+                {
+                    // Cartoon bombs with fizzing fuses (the sparks flicker when animated), on paint-spattered card.
+                    Color col = Color.Lerp(a * 0.92f, a * 1.05f, Fbm(q * 0.8f));
+                    Vector2 l = EmojiArt.Rotate(Local(q, true), (Mathf.FloorToInt(q.y) & 1) == 0 ? -14f : 14f);
+                    float body = (l - new Vector2(0f, -0.05f)).magnitude - 0.19f;
+                    float cap = EmojiArt.Box(l - new Vector2(0.09f, 0.13f), new Vector2(0.045f, 0.03f), 0.01f);
+                    float fuse = EmojiArt.Segment(l, new Vector2(0.11f, 0.16f), new Vector2(0.17f, 0.25f)) - 0.018f;
+                    col = Color.Lerp(col, b * 0.6f, Cover((body - 0.02f) * cell) * 0.35f);       // a shadow
+                    col = Color.Lerp(col, b, Cover(Mathf.Min(body, cap) * cell));
+                    col = Color.Lerp(col, Color.Lerp(b, Color.white, 0.55f),
+                        Cover(((l - new Vector2(-0.07f, 0.02f)).magnitude - 0.05f) * cell) * 0.8f); // shine
+                    col = Color.Lerp(col, new Color(0.85f, 0.72f, 0.5f), Cover(fuse * cell));
+                    float fizz = loopT < 0f ? 1f : 0.55f + 0.45f * Mathf.Sin((loopT * 2f + Hash(Mathf.FloorToInt(q.x), Mathf.FloorToInt(q.y))) * Mathf.PI * 2f);
+                    Vector2 sp = l - new Vector2(0.18f, 0.27f);
+                    float spark = EmojiArt.Polygon(sp / (0.07f + 0.03f * fizz), EmojiArt.Star) * (0.07f + 0.03f * fizz);
+                    col = Color.Lerp(col, c, Cover(spark * cell));
+                    return Color.Lerp(col, Color.Lerp(c, Color.white, 0.7f), Cover((sp.magnitude - 0.025f) * cell) * fizz);
+                }
+                case Motif.Splats:
+                {
+                    // Paint bombs: splats of two colours with spatter and a drip, on grungy card.
+                    Color col = Color.Lerp(a * 0.85f, a * 1.1f, Fbm(q * 1.3f));
+                    int iy = Mathf.FloorToInt(q.y);
+                    int ix = Mathf.FloorToInt(q.x + ((iy & 1) == 1 ? 0.5f : 0f));
+                    Vector2 l = Local(q, true);
+                    float h = Hash(ix, iy);
+                    float r = 0.13f + h * 0.07f;
+                    float d = l.magnitude - r - 0.025f * Mathf.Sin(Mathf.Atan2(l.y, l.x) * 7f + h * 9f);
+                    for (int k = 0; k < 6; k++)
+                    {
+                        float ang = (k + Hash(ix + k, iy)) * Mathf.PI / 3f;
+                        Vector2 o = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * (r + 0.07f + Hash(iy, ix + k) * 0.06f);
+                        d = Mathf.Min(d, (l - o).magnitude - (0.018f + Hash(ix + 3 * k, iy + 1) * 0.02f));
+                    }
+                    d = Mathf.Min(d, EmojiArt.Box(l - new Vector2(0.03f, -r - 0.05f * h), new Vector2(0.022f, 0.06f + 0.05f * h), 0.022f)); // the drip
+                    return Color.Lerp(col, h < 0.5f ? b : c, Cover(d * cell));
+                }
+                case Motif.Leaves:
+                {
+                    // Healing leaves drifting on a soft glow, with tiny motes of light.
+                    Color col = Color.Lerp(a, Color.Lerp(a, b, 0.35f), v);
+                    col += Sparkles(q * 1.3f + new Vector2(0.4f, 0.1f), c * 0.9f, 0.3f, 0.08f, tw);
+                    int iy = Mathf.FloorToInt(q.y);
+                    int ix = Mathf.FloorToInt(q.x + ((iy & 1) == 1 ? 0.5f : 0f));
+                    Vector2 l = EmojiArt.Rotate(Local(q, true), 20f + Hash(ix, iy) * 120f);
+                    float leaf = Mathf.Max((l - new Vector2(0f, 0.15f)).magnitude, (l + new Vector2(0f, 0.15f)).magnitude) - 0.3f; // two arcs meeting at points
+                    Color leafCol = Color.Lerp(b, Color.Lerp(b, c, 0.4f), Mathf.Clamp01(l.x * 2f + 0.5f));
+                    col = Color.Lerp(col, b * 0.6f, Mathf.Clamp01(0.08f - leaf) * 3f * 0.4f);        // a soft green glow
+                    col = Color.Lerp(col, leafCol, Cover(leaf * cell));
+                    float vein = Mathf.Abs(l.y) - 0.008f;                                          // the leaf lies along x
+                    return Color.Lerp(col, c, Cover(vein * cell) * Cover(leaf * cell) * 0.6f * Mathf.Clamp01((0.24f - Mathf.Abs(l.x)) * 6f));
+                }
+                case Motif.Smoke:
+                {
+                    // Drifting smoke that curls round on itself (a seamless loop when animated).
+                    Vector2 swirl = LoopCircle(0.55f);
+                    float n = Fbm(q * 0.45f + swirl);
+                    float n2 = Fbm(q * 0.9f + new Vector2(3.3f, 1.7f) - swirl * 0.8f);
+                    Color col = Color.Lerp(a, b, Smooth(0.3f, 0.78f, n));
+                    col = Color.Lerp(col, c, Smooth(0.6f, 0.74f, n2) * 0.35f);
+                    return Color.Lerp(col, c, Smooth(0.7f, 0.76f, n) * 0.25f);
+                }
+                case Motif.Wind:
+                {
+                    // Gusts: long tapered streaks of wind sweeping across (they repeat every 4 cells sideways).
+                    Color col = Color.Lerp(a, a * 1.45f, v);
+                    for (int k = 0; k < 3; k++)
+                    {
+                        float y = q.y + 0.22f * Mathf.Sin(q.x * Mathf.PI * 0.5f + k * 2.1f);
+                        int row = Mathf.FloorToInt(y + k * 0.37f);
+                        float f = Frac(y + k * 0.37f);
+                        float along = Frac(q.x * 0.25f + Hash(row, k) );
+                        if (along > 0.6f) continue;
+                        float taper = Mathf.Sin(along / 0.6f * Mathf.PI);
+                        float d = (Mathf.Abs(f - 0.5f) * cell) - 1.6f * taper;
+                        col = Color.Lerp(col, k == 1 ? c : b, Cover(d) * taper);
+                    }
+                    return col;
                 }
                 default: // butterflies
                 {

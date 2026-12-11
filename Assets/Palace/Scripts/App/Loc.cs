@@ -685,6 +685,16 @@ namespace Palace
             // announcements
             Add("BURN!", "SPALONE!", "¡QUEMADO!");
             Add("SPLASH!", "PLUSK!", "¡SPLASH!");
+            Add("OVERLOAD!", "PRZECIĄŻENIE!", "¡SOBRECARGA!");
+            Add("INFERNO!", "PIEKŁO!", "¡INFIERNO!");
+            Add("STRIKE!", "UDERZENIE!", "¡GOLPE!");
+            Add("FROZEN!", "ZAMROŻONE!", "¡CONGELADO!");
+            Add("HAZARD!", "SKAŻENIE!", "¡PELIGRO!");
+            Add("THUNDER!", "GRZMOT!", "¡TRUENO!");
+            Add("KABOOM!", "KABUM!", "¡KABUM!");
+            Add("PURIFIED!", "OCZYSZCZONE!", "¡PURIFICADO!");
+            Add("VANISHED!", "ZNIKNĘŁO!", "¡DESAPARECIDO!");
+            Add("WHOOSH!", "SZUUU!", "¡ZAS!");
             Add("SHATTER!", "ROZPRYSK!", "¡ESTALLIDO!");
             Add("SEEN!", "WIDZĘ CIĘ!", "¡TE VEO!");
             // The violet set and the all-seeing set
@@ -1523,6 +1533,33 @@ namespace Palace
             Add("Search by name...", "Szukaj po nazwie...", "Buscar por nombre...");
             Add("Nothing called \"{0}\" here.", "Nie ma tu nic o nazwie \"{0}\".", "No hay nada llamado \"{0}\" aquí.");
             Add("Found: {0}", "Znaleziono: {0}", "Encontrados: {0}");
+            Add("All items", "Wszystkie", "Todos");
+            Add("Not owned", "Nieposiadane", "Sin comprar");
+            Add("You don't own any of these yet.", "Nie masz jeszcze żadnego z nich.", "Aún no tienes ninguno de estos.");
+            Add("You own everything here!", "Masz tu wszystko!", "¡Lo tienes todo aquí!");
+            Add("You own {0} of {1} here.", "Masz tu {0} z {1}.", "Tienes {0} de {1} aquí.");
+            // The Strike collections
+            Add("Neon Circuit", "Neonowy obwód", "Circuito neón");
+            Add("Carbon Strike", "Karbonowe uderzenie", "Golpe de carbono");
+            Add("Frostbite", "Odmrożenie", "Congelación");
+            Add("Biohazard", "Zagrożenie biologiczne", "Riesgo biológico");
+            Add("Thunderstrike", "Uderzenie pioruna", "Golpe de trueno");
+            Add("Blast Crew", "Ekipa wybuchowa", "Equipo explosivo");
+            Add("Sanctuary", "Sanktuarium", "Santuario");
+            Add("Shadow Veil", "Zasłona cienia", "Velo de sombra");
+            Add("Sky Ronin", "Niebiański ronin", "Ronin del cielo");
+            Add("Overload", "Przeciążenie", "Sobrecarga");
+            Add("Kaboom", "Kabum", "Kabum");
+            Add("Gale", "Wichura", "Vendaval");
+            Add("Neon Surge", "Neonowy impuls", "Oleada neón");
+            Add("Firestorm", "Burza ognia", "Tormenta de fuego");
+            Add("Blizzard", "Zamieć", "Ventisca");
+            Add("Toxic Bloom", "Toksyczny rozkwit", "Flor tóxica");
+            Add("Thunderclap", "Grzmot", "Trueno");
+            Add("Paint Bomb", "Bomba z farbą", "Bomba de pintura");
+            Add("Healing Bloom", "Leczniczy rozkwit", "Flor sanadora");
+            Add("Smoke Bomb", "Bomba dymna", "Bomba de humo");
+            Add("Gale Force", "Siła wichury", "Fuerza del vendaval");
 
             // ---------------------------------------------------------- how to play
             Add(MainMenuController.RulesText,

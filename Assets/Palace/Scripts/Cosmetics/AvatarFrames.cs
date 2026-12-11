@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Palace
 {
     /// <summary>How a frame is drawn.</summary>
-    public enum FramePattern { Solid, Double, Dotted, Dashed, Gradient, Rainbow, Studs, Laurel, Rift, Eyes }
+    public enum FramePattern { Solid, Double, Dotted, Dashed, Gradient, Rainbow, Studs, Laurel, Rift, Eyes, Hazard, Bolt }
 
     /// <summary>How a frame moves (most don't).</summary>
     public enum FrameAnimation { None, Pulse, Spin, Sparkle, Flicker, Shimmer }
@@ -94,6 +94,11 @@ namespace Palace
                 Ev(F("frame_event_halloween", "Haunted Eyes", 1, FramePattern.Eyes, C(0x1A0F06), C(0xFF8A1A), FrameAnimation.Flicker, true)),
                 Ev(F("frame_event_bonfire", "Ember Ring", 1, FramePattern.Gradient, C(0xFFB347), C(0xD7300F), FrameAnimation.Flicker, true))
             };
+            // The Strike range (animated, 11,000 coins), before the seasonal rewards.
+            int at = list.FindIndex(x => x.id.StartsWith("frame_event_"));
+            var strike = StrikeCollections.All.ConvertAll(set =>
+                (CosmeticItem)F(set.FrameId, set.name, StrikeCollections.FramePrice, set.framePattern, set.frameA, set.frameB, set.frameAnim, true));
+            list.InsertRange(at < 0 ? list.Count : at, strike);
             return list;
         }
 
@@ -223,6 +228,31 @@ namespace Palace
                         eye = Color.Lerp(eye, Color.black, Mathf.Clamp01(width * 0.35f + 0.6f - pupil));
                         baseCol = Color.Lerp(baseCol, eye, Mathf.Clamp01(inside + 0.5f));
                     }
+                    break;
+                }
+            }
+
+            switch (f.pattern)
+            {
+                case FramePattern.Hazard:
+                {
+                    // Warning tape: diagonal stripes of the two colours running round the ring.
+                    float stripe = Mathf.Repeat(ang * 24f + t * 0.8f, 1f);
+                    baseCol = stripe < 0.5f ? f.colour : f.colour2;
+                    float edgeBand = Mathf.Min(t, 1f - t) * (r1 - r0);
+                    if (edgeBand < 1.4f) baseCol = Color.Lerp(f.colour2 * 0.6f, baseCol, edgeBand / 1.4f); // a dark rim
+                    break;
+                }
+                case FramePattern.Bolt:
+                {
+                    // A lightning ring: a dark band with a bright jagged bolt zigzagging round it.
+                    float zig = Mathf.Repeat(ang * 9f, 1f);
+                    float tri = zig < 0.7f ? zig / 0.7f : (1f - zig) / 0.3f;               // a sharp sawtooth, not a smooth wave
+                    float boltR = mid + (tri - 0.5f) * width * 1.4f;
+                    float d = Mathf.Abs(r - boltR);
+                    baseCol = Color.Lerp(f.colour, f.colour * 1.6f, t);
+                    baseCol = Color.Lerp(baseCol, f.colour2, Mathf.Exp(-d * 0.45f));
+                    baseCol = Color.Lerp(baseCol, Color.white, Mathf.Clamp01(1.4f - d));
                     break;
                 }
             }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -261,7 +261,8 @@ namespace Palace
             // reward to claim (not in automated test runs).
             string[] runArgs = Environment.GetCommandLineArgs();
             bool automated = Array.IndexOf(runArgs, "-palace-autoplay") >= 0 || Array.IndexOf(runArgs, "-palace-net") >= 0 || Array.IndexOf(runArgs, "-palace-nametest") >= 0
-                             || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0 || Array.IndexOf(runArgs, "-palace-shoptest") >= 0;
+                             || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0 || Array.IndexOf(runArgs, "-palace-shoptest") >= 0
+                             || Array.IndexOf(runArgs, "-palace-strikeshots") >= 0;
             if (!automated)
             {
                 // First launch on a phone: the personalised-ads question comes first (ads don't start until it's answered).
@@ -294,6 +295,7 @@ namespace Palace
                 StartCoroutine(multi.RunNetTest(args[netArg + 1], players));
             }
             else if (Array.IndexOf(args, "-palace-menushots") >= 0) StartCoroutine(MenuShots());
+            else if (Array.IndexOf(args, "-palace-strikeshots") >= 0) StartCoroutine(StrikeShots());
             else if (Array.IndexOf(args, "-palace-nametest") >= 0) StartCoroutine(NameTest());
             else if (Array.IndexOf(args, "-palace-wallettest") >= 0) StartCoroutine(WalletTest());
             else if (Array.IndexOf(args, "-palace-shoptest") >= 0) StartCoroutine(ShopTest());
@@ -1491,6 +1493,50 @@ namespace Palace
             }
             GameSettings.PlayerName = original;
             Debug.Log("[NameTest] done");
+            Application.Quit();
+        }
+
+        /// <summary>Testing only: every category filtered to the Strike collections, then each burn and win playing.</summary>
+        private IEnumerator StrikeShots()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(args, "-palace-strikeshots");
+            string dir = i + 1 < args.Length ? args[i + 1] : "strikeshots";
+            Directory.CreateDirectory(dir);
+            while (!mainPanel.activeSelf) yield return null;
+            yield return new WaitForSecondsRealtime(0.8f);
+            if (popup != null) ClosePopup();
+            Show(customisePanel);
+            customise.TestIdFilter = "strike_";
+            foreach (CosmeticCategory cat in Enum.GetValues(typeof(CosmeticCategory)))
+            {
+                customise.TestShow(cat, 1f);
+                yield return new WaitForSecondsRealtime(1.2f);
+                TestShots.Capture(Path.Combine(dir, "strike_" + cat + ".png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
+            foreach (var set in StrikeCollections.All)
+            {
+                customise.TestShow(CosmeticCategory.Effects, 1f);
+                customise.TestPreviewId(CosmeticCategory.Effects, set.BurnId);
+                yield return new WaitForSecondsRealtime(0.8f);
+                TestShots.Capture(Path.Combine(dir, "burn_" + set.key + ".png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+                customise.TestPreview(CosmeticCategory.Table, -1);
+                customise.TestShow(CosmeticCategory.Celebration, 1f);
+                customise.TestPreviewId(CosmeticCategory.Celebration, set.WinId);
+                yield return new WaitForSecondsRealtime(0.9f);
+                TestShots.Capture(Path.Combine(dir, "win_" + set.key + ".png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+                customise.TestPreview(CosmeticCategory.Table, -1);
+            }
+            customise.TestIdFilter = null;
+            customise.TestShow(CosmeticCategory.CardBack, 1f);
+            customise.TestOwnedFilter(1);
+            yield return new WaitForSecondsRealtime(0.8f);
+            TestShots.Capture(Path.Combine(dir, "owned_filter.png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+            customise.TestOwnedFilter(0);
             Application.Quit();
         }
 

@@ -587,6 +587,7 @@ namespace Palace.EditorTools
             PalaceFlagArt.AddToLibrary(lib);
             PalacePremiumArt.AddToLibrary(lib);
             PalaceArenaArt.AddToLibrary(lib);  // the mid-priced arena tables (if they've been painted)
+            PalaceStrikeArt.AddToLibrary(lib); // the Strike collections (if they have been painted)
             PalaceTableStore.Organise(lib);   // tables load on demand, with small thumbnails
             PalaceNameFonts.AddToLibrary(lib);
             EditorUtility.SetDirty(lib);

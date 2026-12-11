@@ -8,10 +8,20 @@ namespace Palace
     public enum CosmeticCategory { Table, Deck, CardBack, Banner, NameStyle, Effects, Font, Celebration, Frame }
 
     /// <summary>Burn effects. Add new ones at the end (online play sends the item id, saves keep ids).</summary>
-    public enum FxStyle { Classic, Water, Neon, Frost, GoldRush, Galaxy, Toxic, Confetti, Lightning, Shadow, Rift, Eyes, Snow, Bats }
+    public enum FxStyle
+    {
+        Classic, Water, Neon, Frost, GoldRush, Galaxy, Toxic, Confetti, Lightning, Shadow, Rift, Eyes, Snow, Bats,
+        // The Strike range (StrikeCollections)
+        Overload, Inferno, CarbonStrike, Frostbite, Biohazard, Thunderstrike, Kaboom, Sanctuary, ShadowVeil, Gale
+    }
 
     /// <summary>What plays when a player wins the round.</summary>
-    public enum CelebrationStyle { Confetti, Fireworks, CoinShower, Starburst, Bubbles }
+    public enum CelebrationStyle
+    {
+        Confetti, Fireworks, CoinShower, Starburst, Bubbles,
+        // The Strike range (StrikeCollections)
+        NeonSurge, Firestorm, CheckeredFlag, Blizzard, ToxicBloom, Thunderclap, PaintBomb, HealingBloom, SmokeBomb, GaleForce
+    }
 
     [Serializable]
     public class CosmeticItem
@@ -178,6 +188,22 @@ namespace Palace
             foreach (var (id, name, price, style) in CodeCelebrations)
                 if (!celebrations.Exists(c => c.id == id))
                     celebrations.Add(new CelebrationSkin { id = id, displayName = name, price = price, style = style });
+
+            // The Strike range: a name style, burn and win for each collection (their backs, banners and frames are
+            // added with the other code designs; tables and card faces come from Generate Art / PalaceStrikeArt).
+            foreach (var set in StrikeCollections.All)
+            {
+                if (!nameStyles.Exists(n => n.id == set.NameId))
+                    nameStyles.Add(new NameStyle
+                    {
+                        id = set.NameId, displayName = set.name, price = StrikeCollections.NamePrice,
+                        face = set.nameFace, outline = set.nameOutline, outlineWidth = set.nameOutlineWidth
+                    });
+                if (!effects.Exists(e => e.id == set.BurnId))
+                    effects.Add(new EffectSkin { id = set.BurnId, displayName = set.burnName, price = StrikeCollections.BurnPrice, style = set.burn, premium = true });
+                if (!celebrations.Exists(c => c.id == set.WinId))
+                    celebrations.Add(new CelebrationSkin { id = set.WinId, displayName = set.winName, price = StrikeCollections.WinPrice, style = set.win, premium = true });
+            }
 
             // Card backs and banners drawn in code (cute, girly, cool and classic designs; the animated ones are dear).
             foreach (var b in CodeCosmetics.Backs)

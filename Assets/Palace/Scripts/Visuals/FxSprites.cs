@@ -53,6 +53,50 @@ namespace Palace
             return (body < 1f || head < 1f || wing || ears) ? 1f : 0f;
         });
 
+        private static Sprite leaf, splat, streak, puff;
+
+        /// <summary>A pointed leaf with a centre vein (the Sanctuary burn and Healing Bloom).</summary>
+        public static Sprite Leaf => leaf != null ? leaf : leaf = MakeAlpha("fx_leaf", 64, (x, y) =>
+        {
+            float px = (x - 32f) / 28f, py = (y - 32f) / 28f;
+            float lens = Mathf.Max(Length(px, py - 0.55f), Length(px, py + 0.55f)) - 1.05f;   // two arcs meeting at points
+            float shape = Mathf.Clamp01(0.5f - lens * 28f);
+            float vein = Mathf.Clamp01(1f - Mathf.Abs(px) * 22f) * Mathf.Clamp01(1f - Mathf.Abs(py) * 1.1f);
+            return shape * (1f - vein * 0.45f);
+        });
+
+        /// <summary>A paint splat: a lumpy blob with spatter round it (the Kaboom burn and Paint Bomb).</summary>
+        public static Sprite Splat => splat != null ? splat : splat = MakeAlpha("fx_splat", 64, (x, y) =>
+        {
+            float px = x - 32f, py = y - 32f;
+            float ang = Mathf.Atan2(py, px);
+            float r = 15f + 3.5f * Mathf.Sin(ang * 5f) + 2f * Mathf.Sin(ang * 9f + 1.3f);
+            float d = Length(px, py) - r;
+            for (int k = 0; k < 7; k++)
+            {
+                float a = k * 0.9f + 0.4f, dist = 22f + (k % 3) * 3f;
+                d = Mathf.Min(d, Length(px - Mathf.Cos(a) * dist, py - Mathf.Sin(a) * dist) - (2.2f + (k % 2) * 1.6f));
+            }
+            return Mathf.Clamp01(0.5f - d);
+        });
+
+        /// <summary>A long soft streak, bright in the middle and fading at both ends (wind, speed lines).</summary>
+        public static Sprite Streak => streak != null ? streak : streak = MakeAlpha("fx_streak", 64, (x, y) =>
+        {
+            float dx = Mathf.Abs(x - 32f) / 31f, dy = Mathf.Abs(y - 32f) / 5f;
+            return Mathf.Clamp01(1f - dy) * Mathf.Clamp01(1f - dx * dx);
+        });
+
+        /// <summary>A soft round puff of smoke with a lumpy edge.</summary>
+        public static Sprite Puff => puff != null ? puff : puff = MakeAlpha("fx_puff", 64, (x, y) =>
+        {
+            float px = x - 32f, py = y - 32f;
+            float ang = Mathf.Atan2(py, px);
+            float r = 24f + 3f * Mathf.Sin(ang * 4f + 0.7f) + 2f * Mathf.Sin(ang * 7f);
+            float k = Mathf.Clamp01(1f - Length(px, py) / r);
+            return k * k * (3f - 2f * k) * 0.9f;
+        });
+
         private static Sprite shard, eye;
 
         /// <summary>A long thin crystal splinter, bright along its middle (the Violet Rift burn).</summary>

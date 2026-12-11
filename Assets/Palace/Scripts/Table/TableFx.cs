@@ -118,6 +118,67 @@ namespace Palace
                     Hot = new Color(0.25f, 0.12f, 0.35f, 1f), Cool = new Color(0.05f, 0.02f, 0.08f, 0f), Sprite = FxSprites.Bat,
                     SpeedX = new Vector2(-140f, 140f), SpeedY = new Vector2(80f, 220f), Life = new Vector2(0.7f, 1.2f), Size = new Vector2(26f, 44f), Gravity = 20f, Wobble = 160f
                 };
+                // ---- The Strike range (StrikeCollections)
+                case FxStyle.Overload: return new Look // Neon Circuit: a spray of glowing pixels
+                {
+                    Edge = new Color(0.3f, 0.95f, 1f, 0.95f), Ripple = new Color(0.2f, 0.9f, 1f, 0.95f),
+                    Hot = new Color(0.85f, 1f, 1f, 1f), Cool = new Color(0.1f, 0.85f, 1f, 0f), Sprite = null,
+                    SpeedX = new Vector2(-90f, 90f), SpeedY = new Vector2(80f, 220f), Life = new Vector2(0.35f, 0.8f), Size = new Vector2(6f, 14f), Gravity = 0f, Wobble = 20f
+                };
+                case FxStyle.Inferno: return new Look // big roaring embers
+                {
+                    Edge = new Color(1f, 0.45f, 0.1f, 0.95f), Ripple = new Color(1f, 0.35f, 0.05f, 0.95f),
+                    Hot = new Color(1f, 0.9f, 0.5f, 1f), Cool = new Color(0.7f, 0.1f, 0.02f, 0f), Sprite = FxSprites.Dot,
+                    SpeedX = new Vector2(-60f, 60f), SpeedY = new Vector2(120f, 280f), Life = new Vector2(0.5f, 1.1f), Size = new Vector2(14f, 32f), Gravity = 60f, Wobble = 80f
+                };
+                case FxStyle.CarbonStrike: return new Look // red and white speed streaks
+                {
+                    Edge = new Color(1f, 0.2f, 0.25f, 0.95f), Ripple = new Color(0.9f, 0.1f, 0.15f, 0.95f),
+                    Hot = Color.white, Cool = new Color(0.9f, 0.1f, 0.15f, 0f), Sprite = FxSprites.Streak,
+                    SpeedX = new Vector2(-320f, 320f), SpeedY = new Vector2(40f, 160f), Life = new Vector2(0.3f, 0.6f), Size = new Vector2(34f, 64f), Gravity = 0f, Wobble = 0f
+                };
+                case FxStyle.Frostbite: return new Look // ice splinters
+                {
+                    Edge = new Color(0.8f, 0.95f, 1f, 0.95f), Ripple = new Color(0.6f, 0.85f, 1f, 0.95f),
+                    Hot = Color.white, Cool = new Color(0.4f, 0.75f, 1f, 0f), Sprite = FxSprites.Shard,
+                    SpeedX = new Vector2(-50f, 50f), SpeedY = new Vector2(30f, 120f), Life = new Vector2(0.7f, 1.3f), Size = new Vector2(16f, 34f), Gravity = 10f, Wobble = 30f, Spin = 90f
+                };
+                case FxStyle.Biohazard: return new Look // clouds of toxic gas
+                {
+                    Edge = new Color(0.5f, 1f, 0.2f, 0.95f), Ripple = new Color(0.9f, 0.95f, 0.2f, 0.95f),
+                    Hot = new Color(0.75f, 1f, 0.3f, 0.9f), Cool = new Color(0.3f, 0.6f, 0.05f, 0f), Sprite = FxSprites.Puff,
+                    SpeedX = new Vector2(-40f, 40f), SpeedY = new Vector2(40f, 130f), Life = new Vector2(0.8f, 1.4f), Size = new Vector2(24f, 48f), Gravity = 20f, Wobble = 60f
+                };
+                case FxStyle.Thunderstrike: return new Look // crackling electric splinters
+                {
+                    Edge = new Color(0.5f, 0.85f, 1f, 0.95f), Ripple = new Color(0.3f, 0.7f, 1f, 0.95f),
+                    Hot = Color.white, Cool = new Color(0.2f, 0.6f, 1f, 0f), Sprite = FxSprites.Shard,
+                    SpeedX = new Vector2(-260f, 260f), SpeedY = new Vector2(60f, 260f), Life = new Vector2(0.2f, 0.5f), Size = new Vector2(20f, 44f), Gravity = 0f, Wobble = 300f
+                };
+                case FxStyle.Kaboom: return new Look // Blast Crew: paint splats blown everywhere
+                {
+                    Edge = new Color(1f, 0.7f, 0.15f, 0.95f), Ripple = new Color(1f, 0.5f, 0.1f, 0.95f),
+                    Hot = new Color(1f, 0.78f, 0.15f, 1f), Cool = new Color(1f, 0.4f, 0.05f, 0f), Sprite = FxSprites.Splat,
+                    SpeedX = new Vector2(-260f, 260f), SpeedY = new Vector2(100f, 340f), Life = new Vector2(0.6f, 1.1f), Size = new Vector2(22f, 44f), Gravity = -420f, Wobble = 0f, Spin = 120f
+                };
+                case FxStyle.Sanctuary: return new Look // healing leaves floating up
+                {
+                    Edge = new Color(0.6f, 1f, 0.8f, 0.95f), Ripple = new Color(0.4f, 1f, 0.65f, 0.95f),
+                    Hot = new Color(0.85f, 1f, 0.9f, 1f), Cool = new Color(0.2f, 0.8f, 0.45f, 0f), Sprite = FxSprites.Leaf,
+                    SpeedX = new Vector2(-50f, 50f), SpeedY = new Vector2(50f, 140f), Life = new Vector2(0.9f, 1.6f), Size = new Vector2(16f, 30f), Gravity = 15f, Wobble = 70f, Spin = 120f
+                };
+                case FxStyle.ShadowVeil: return new Look // the pile vanishes in dark smoke
+                {
+                    Edge = new Color(0.55f, 0.5f, 0.95f, 0.9f), Ripple = new Color(0.3f, 0.25f, 0.6f, 0.95f),
+                    Hot = new Color(0.35f, 0.32f, 0.6f, 0.85f), Cool = new Color(0.05f, 0.04f, 0.1f, 0f), Sprite = FxSprites.Puff,
+                    SpeedX = new Vector2(-30f, 30f), SpeedY = new Vector2(20f, 80f), Life = new Vector2(1f, 1.6f), Size = new Vector2(36f, 70f), Gravity = 10f, Wobble = 30f
+                };
+                case FxStyle.Gale: return new Look // Sky Ronin: gusts of wind sweep it away
+                {
+                    Edge = new Color(0.6f, 1f, 0.95f, 0.95f), Ripple = new Color(0.4f, 0.9f, 0.85f, 0.95f),
+                    Hot = Color.white, Cool = new Color(0.3f, 0.88f, 0.82f, 0f), Sprite = FxSprites.Streak,
+                    SpeedX = new Vector2(220f, 420f), SpeedY = new Vector2(10f, 80f), Life = new Vector2(0.4f, 0.8f), Size = new Vector2(34f, 64f), Gravity = 0f, Wobble = 10f
+                };
                 case FxStyle.Shadow: return new Look
                 {
                     Edge = new Color(0.5f, 0.25f, 0.7f, 0.9f), Ripple = new Color(0.35f, 0.15f, 0.5f, 0.9f),
@@ -432,6 +493,169 @@ namespace Palace
                     }
                     break;
 
+                // ---- The Strike range (StrikeCollections)
+                case CelebrationStyle.NeonSurge:
+                    // Rings of glowing pixels pulse out from the winner.
+                    for (int ring = 0; ring < 3; ring++)
+                    {
+                        Ripple(at, new Color(0.2f, 0.95f, 1f, 0.9f));
+                        AudioManager.Play(Sfx.Burn, 0.2f);
+                        for (int i = 0; i < 32; i++)
+                        {
+                            float a = (i + ring * 0.33f) / 32f * Mathf.PI * 2f;
+                            Emit(at, null, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (380f - ring * 90f), 1f, 10f,
+                                new Color(0.85f, 1f, 1f, 1f), new Color(0.1f, 0.85f, 1f, 0f), 0f, 0f, 0f);
+                        }
+                        yield return new WaitForSecondsRealtime(0.22f);
+                    }
+                    break;
+
+                case CelebrationStyle.Firestorm:
+                    // A wall of embers roars up from the bottom.
+                    for (int i = 0; i < 100; i++)
+                    {
+                        Vector2 p = at + new Vector2(Random.Range(-440f, 440f), Random.Range(-80f, 0f));
+                        Emit(p, FxSprites.Dot, new Vector2(Random.Range(-30f, 30f), Random.Range(180f, 380f)), Random.Range(1f, 1.8f), Random.Range(14f, 34f),
+                            new Color(1f, 0.9f, 0.5f, 1f), new Color(0.8f, 0.15f, 0.02f, 0f), 60f, 0f, 90f);
+                        if (i % 20 == 0) AudioManager.Play(Sfx.Burn, 0.2f);
+                        yield return new WaitForSecondsRealtime(0.015f);
+                    }
+                    break;
+
+                case CelebrationStyle.CheckeredFlag:
+                    // Red and white speed streaks race across, then black and white squares flutter down.
+                    for (int i = 0; i < 50; i++)
+                    {
+                        Vector2 p = at + new Vector2(-480f, Random.Range(-120f, 280f));
+                        Emit(p, FxSprites.Streak, new Vector2(Random.Range(650f, 950f), Random.Range(-20f, 20f)), Random.Range(0.8f, 1.2f), Random.Range(70f, 120f),
+                            i % 2 == 0 ? new Color(1f, 0.25f, 0.28f, 1f) : Color.white, new Color(1f, 1f, 1f, 0f), 0f, 0f, 0f);
+                        if (i % 10 == 0) yield return new WaitForSecondsRealtime(0.05f);
+                    }
+                    for (int i = 0; i < 60; i++)
+                    {
+                        Vector2 p = at + new Vector2(Random.Range(-420f, 420f), Random.Range(220f, 380f));
+                        Color c = i % 2 == 0 ? Color.white : new Color(0.08f, 0.08f, 0.1f, 1f);
+                        Emit(p, null, new Vector2(Random.Range(-60f, 60f), Random.Range(-80f, 0f)), Random.Range(1.4f, 2f), Random.Range(12f, 18f),
+                            c, new Color(c.r, c.g, c.b, 0f), -300f, Random.Range(-300f, 300f), 40f);
+                    }
+                    break;
+
+                case CelebrationStyle.Blizzard:
+                    // Snowflakes swirl down across the table.
+                    for (int i = 0; i < 110; i++)
+                    {
+                        Vector2 p = at + new Vector2(Random.Range(-460f, 460f), Random.Range(260f, 420f));
+                        Emit(p, FxSprites.Snowflake, new Vector2(Random.Range(-140f, -40f), Random.Range(-60f, -10f)), Random.Range(1.6f, 2.4f), Random.Range(14f, 30f),
+                            Color.white, new Color(0.6f, 0.85f, 1f, 0f), -60f, Random.Range(-120f, 120f), 120f);
+                        yield return new WaitForSecondsRealtime(0.012f);
+                    }
+                    break;
+
+                case CelebrationStyle.ToxicBloom:
+                    // Three bursts of green gas with bubbles rising out of them.
+                    for (int b = 0; b < 3; b++)
+                    {
+                        Vector2 p = at + new Vector2(Random.Range(-300f, 300f), Random.Range(40f, 240f));
+                        Ripple(p, new Color(0.6f, 1f, 0.25f, 0.8f));
+                        AudioManager.Play(Sfx.Burn, 0.2f);
+                        for (int i = 0; i < 20; i++)
+                        {
+                            float a = i / 20f * Mathf.PI * 2f;
+                            Emit(p, FxSprites.Puff, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Random.Range(110f, 220f), Random.Range(1f, 1.4f), Random.Range(30f, 56f),
+                                new Color(0.6f, 1f, 0.3f, 0.9f), new Color(0.2f, 0.5f, 0.05f, 0f), 30f, 0f, 40f);
+                        }
+                        for (int i = 0; i < 10; i++)
+                            Emit(p, FxSprites.Ring, new Vector2(Random.Range(-40f, 40f), Random.Range(80f, 160f)), Random.Range(1.2f, 1.8f), Random.Range(12f, 26f),
+                                new Color(0.85f, 1f, 0.4f, 0.9f), new Color(0.4f, 0.8f, 0.1f, 0f), 30f, 0f, 60f);
+                        yield return new WaitForSecondsRealtime(0.3f);
+                    }
+                    break;
+
+                case CelebrationStyle.Thunderclap:
+                    // Lightning strikes round the table: a white flash and crackling splinters each time.
+                    for (int s = 0; s < 4; s++)
+                    {
+                        Vector2 p = at + new Vector2(Random.Range(-340f, 340f), Random.Range(40f, 280f));
+                        Ripple(p, new Color(0.6f, 0.85f, 1f, 0.9f));
+                        Emit(p, FxSprites.Dot, Vector2.zero, 0.25f, 240f, new Color(1f, 1f, 1f, 0.9f), new Color(0.4f, 0.7f, 1f, 0f), 0f, 0f, 0f);
+                        AudioManager.Play(Sfx.Burn, 0.3f);
+                        for (int i = 0; i < 18; i++)
+                        {
+                            float a = Random.Range(0f, Mathf.PI * 2f);
+                            Emit(p, FxSprites.Shard, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Random.Range(300f, 520f), Random.Range(0.3f, 0.5f), Random.Range(24f, 44f),
+                                Color.white, new Color(0.2f, 0.6f, 1f, 0f), 0f, 0f, 200f);
+                        }
+                        yield return new WaitForSecondsRealtime(0.3f);
+                    }
+                    break;
+
+                case CelebrationStyle.PaintBomb:
+                    // Paint bombs go off: splats of yellow, orange, brown and white fly out and fall.
+                    Color[] paint = { new Color(1f, 0.78f, 0.15f), new Color(1f, 0.45f, 0.1f), new Color(0.45f, 0.28f, 0.14f), Color.white };
+                    for (int b = 0; b < 4; b++)
+                    {
+                        Vector2 p = at + new Vector2(Random.Range(-320f, 320f), Random.Range(60f, 260f));
+                        Color c = paint[b % paint.Length];
+                        Ripple(p, new Color(c.r, c.g, c.b, 0.8f));
+                        AudioManager.Play(Sfx.Burn, 0.3f);
+                        for (int i = 0; i < 26; i++)
+                        {
+                            float a = Random.Range(0f, Mathf.PI * 2f);
+                            Color pc = paint[Random.Range(0, paint.Length)];
+                            Emit(p, FxSprites.Splat, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Random.Range(200f, 420f), Random.Range(1f, 1.5f), Random.Range(24f, 48f),
+                                pc, new Color(pc.r, pc.g, pc.b, 0f), -500f, Random.Range(-200f, 200f), 0f);
+                        }
+                        yield return new WaitForSecondsRealtime(0.25f);
+                    }
+                    break;
+
+                case CelebrationStyle.HealingBloom:
+                    // A ring of leaves spirals up round the winner, with soft green light.
+                    Ripple(at, new Color(0.5f, 1f, 0.7f, 0.8f));
+                    for (int i = 0; i < 36; i++)
+                    {
+                        float a = i / 36f * Mathf.PI * 2f;
+                        Emit(at, FxSprites.Leaf, new Vector2(Mathf.Cos(a) * Random.Range(160f, 260f), Mathf.Sin(a) * 120f + 120f), Random.Range(1.4f, 2f), Random.Range(18f, 30f),
+                            new Color(0.75f, 1f, 0.85f, 1f), new Color(0.2f, 0.8f, 0.45f, 0f), 40f, Random.Range(-160f, 160f), 60f);
+                    }
+                    for (int i = 0; i < 30; i++)
+                    {
+                        Emit(at + new Vector2(Random.Range(-300f, 300f), Random.Range(-60f, 60f)), FxSprites.Sparkle,
+                            new Vector2(0f, Random.Range(60f, 160f)), Random.Range(1.2f, 1.8f), Random.Range(14f, 26f),
+                            new Color(0.85f, 1f, 0.9f, 1f), new Color(0.3f, 0.9f, 0.55f, 0f), 20f, 0f, 40f);
+                        yield return new WaitForSecondsRealtime(0.02f);
+                    }
+                    break;
+
+                case CelebrationStyle.SmokeBomb:
+                    // A smoke bomb: dark smoke billows out, then silver sparkles glint through it.
+                    AudioManager.Play(Sfx.Burn, 0.3f);
+                    for (int i = 0; i < 40; i++)
+                    {
+                        float a = Random.Range(0f, Mathf.PI * 2f);
+                        Emit(at + new Vector2(0f, 80f), FxSprites.Puff, new Vector2(Mathf.Cos(a), Mathf.Sin(a) * 0.6f) * Random.Range(80f, 220f), Random.Range(1.4f, 2f),
+                            Random.Range(60f, 120f), new Color(0.48f, 0.45f, 0.78f, 0.9f), new Color(0.12f, 0.1f, 0.24f, 0f), 20f, 0f, 20f);
+                    }
+                    yield return new WaitForSecondsRealtime(0.5f);
+                    for (int i = 0; i < 24; i++)
+                        Emit(at + new Vector2(Random.Range(-260f, 260f), Random.Range(0f, 220f)), FxSprites.Sparkle, Vector2.zero, Random.Range(0.6f, 1f),
+                            Random.Range(18f, 30f), new Color(0.9f, 0.9f, 1f, 1f), new Color(0.6f, 0.6f, 0.9f, 0f), 0f, 120f, 0f);
+                    break;
+
+                case CelebrationStyle.GaleForce:
+                    // Gusts of wind sweep across, carrying leaves with them.
+                    for (int i = 0; i < 70; i++)
+                    {
+                        Vector2 p = at + new Vector2(-480f, Random.Range(-150f, 300f));
+                        Emit(p, FxSprites.Streak, new Vector2(Random.Range(700f, 1000f), Random.Range(-40f, 40f)), Random.Range(0.8f, 1.1f), Random.Range(60f, 120f),
+                            Color.white, new Color(0.3f, 0.88f, 0.82f, 0f), 0f, 0f, 30f);
+                        if (i % 3 == 0)
+                            Emit(p, FxSprites.Leaf, new Vector2(Random.Range(500f, 800f), Random.Range(-60f, 60f)), Random.Range(1f, 1.4f), Random.Range(16f, 26f),
+                                new Color(0.75f, 1f, 0.95f, 1f), new Color(0.3f, 0.88f, 0.82f, 0f), 0f, Random.Range(-400f, 400f), 120f);
+                        if (i % 7 == 0) yield return new WaitForSecondsRealtime(0.04f);
+                    }
+                    break;
+
                 default: // confetti
                     for (int i = 0; i < 130; i++)
                     {
@@ -475,7 +699,7 @@ namespace Palace
             var rt = p.Image.rectTransform;
             rt.SetAsLastSibling();
             rt.anchoredPosition = at;
-            rt.localEulerAngles = new Vector3(0f, 0f, sprite == FxSprites.Dot || sprite == FxSprites.Eye || sprite == FxSprites.Bat ? 0f : Random.Range(0f, 360f)); // eyes and bats stay upright
+            rt.localEulerAngles = new Vector3(0f, 0f, sprite == FxSprites.Dot || sprite == FxSprites.Eye || sprite == FxSprites.Bat || sprite == FxSprites.Streak ? 0f : Random.Range(0f, 360f)); // eyes and bats stay upright, streaks stay level
             p.Velocity = velocity;
             p.MaxLife = p.Life = life;
             p.Size = size;
