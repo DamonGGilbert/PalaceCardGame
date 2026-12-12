@@ -265,25 +265,29 @@ namespace Palace
             bool automated = Array.IndexOf(runArgs, "-palace-autoplay") >= 0 || Array.IndexOf(runArgs, "-palace-net") >= 0 || Array.IndexOf(runArgs, "-palace-nametest") >= 0
                              || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0 || Array.IndexOf(runArgs, "-palace-shoptest") >= 0
                              || Array.IndexOf(runArgs, "-palace-strikeshots") >= 0;
+            firstRunTest = Array.IndexOf(runArgs, "-palace-firstrun") >= 0; // testing only: the first-launch order
+            if (firstRunTest) AdConsent.TestAsk = true;
+            bool backFromGame = GameLaunch.SplashShown;
             if (!automated)
             {
-                // First launch on a phone: the personalised-ads question comes first (ads don't start until it's answered).
-                if (AdConsent.NeedsAsking) StartCoroutine(AskAdConsentWhenReady());
+                // One at a time, in this order: (splash) ads question, then the story (first launch), then the menu with
+                // sign-in, then welcome back / streak saved / daily rewards. Nothing pops up over the splash or story.
                 Progress.CheckIn();
                 if (SeasonalEvents.Active != null) StartCoroutine(AnnounceEventWhenReady());
-                if (WelcomeBack.Pending > 0 || Progress.FreezeNoticePending || DailyRewards.CanClaim || MonthlyRewards.CanClaim)
-                    StartCoroutine(DailyRewardWhenReady());
-                else if (GameLaunch.SplashShown && CloudProgress.ShouldSuggestSignIn) StartCoroutine(SuggestSignInWhenReady()); // after the first game
-                else if (GameLaunch.SplashShown && RatePrompt.ShouldAsk) StartCoroutine(AskRatingWhenReady()); // back from a game
+                StartCoroutine(StartupPopups(backFromGame));
             }
             DailyRewards.Changed += RefreshDaily;
             MonthlyRewards.Changed += RefreshDaily;
             StreakReminder.Refresh(GameSettings.StreakReminders); // moves tomorrow's reminder along, so it never nags after you've played
 
             if (!GameLaunch.SplashShown && Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-net") < 0) StartCoroutine(Splash()); // network tests go straight to the room
-            else if (!string.IsNullOrEmpty(GameLaunch.MenuMessage)) OpenMultiplayer(GameLaunch.MenuMessage); // e.g. "The host left"
-            else if (GameLaunch.ReopenSettingsTab >= 0) Show(settingsPanel); // back after a language / text size change
-            else Show(mainPanel);
+            else
+            {
+                menuReady = true;
+                if (!string.IsNullOrEmpty(GameLaunch.MenuMessage)) OpenMultiplayer(GameLaunch.MenuMessage); // e.g. "The host left"
+                else if (GameLaunch.ReopenSettingsTab >= 0) Show(settingsPanel); // back after a language / text size change
+                else Show(mainPanel);
+            }
             GameLaunch.ReopenSettingsTab = -1;
             GameLaunch.MenuMessage = null;
 
@@ -298,6 +302,7 @@ namespace Palace
             }
             else if (Array.IndexOf(args, "-palace-menushots") >= 0) StartCoroutine(MenuShots());
             else if (Array.IndexOf(args, "-palace-strikeshots") >= 0) StartCoroutine(StrikeShots());
+            else if (firstRunTest) StartCoroutine(FirstRunShots());
             else if (Array.IndexOf(args, "-palace-nametest") >= 0) StartCoroutine(NameTest());
             else if (Array.IndexOf(args, "-palace-wallettest") >= 0) StartCoroutine(WalletTest());
             else if (Array.IndexOf(args, "-palace-shoptest") >= 0) StartCoroutine(ShopTest());
@@ -345,10 +350,47 @@ namespace Palace
             popup = null;
         }
 
+        private bool menuReady, firstRunTest;
+
+        /// <summary>
+        /// The start-up pop-ups, one after another once the splash (and, on the first launch, the ads question and the
+        /// story) has finished: sign-in, then the welcome-back gift / streak saved / daily rewards; or, back from a
+        /// game with nothing to claim, the rating question.
+        /// </summary>
+        private IEnumerator StartupPopups(bool backFromGame)
+        {
+            while (!menuReady) yield return null;
+            if (AdConsent.NeedsAsking) // the splash asks first; this only covers starts without the splash
+            {
+                yield return new WaitForSecondsRealtime(0.3f);
+                AskAdConsent();
+                while (popup != null) yield return null;
+            }
+
+            // Sign in (once): only for players the quiet sign-in didn't sign in. Give the quiet sign-in a moment to finish.
+            if (CloudProgress.PlatformName != null && !CloudProgress.AccountSignedIn)
+            {
+                for (float t = 0f; t < 6f && !CloudProgress.QuietSignInTried; t += Time.unscaledDeltaTime) yield return null;
+                while (CloudProgress.Busy && !CloudProgress.QuietSignInTried) yield return null;
+                if (CloudProgress.ShouldSuggestSignIn && mainPanel.activeSelf && popup == null)
+                {
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    CloudProgress.SignInSuggested();
+                    ShowSignInSuggestion(CloudProgress.PlatformName);
+                    while (popup != null) yield return null;
+                    for (float t = 0f; t < 60f && CloudProgress.Busy; t += Time.unscaledDeltaTime) yield return null; // the account picker
+                }
+            }
+
+            if (WelcomeBack.Pending > 0 || Progress.FreezeNoticePending || DailyRewards.CanClaim || MonthlyRewards.CanClaim)
+                yield return DailyRewardWhenReady();
+            else if (backFromGame && RatePrompt.ShouldAsk) yield return AskRatingWhenReady();
+        }
+
         private IEnumerator DailyRewardWhenReady()
         {
-            while (!mainPanel.activeSelf) yield return null; // after the splash
-            while (AdConsent.NeedsAsking) yield return null;  // and after the ads question, on first launch
+            while (!menuReady) yield return null; // after the splash and story
+            while (popup != null) yield return null;
             yield return new WaitForSecondsRealtime(0.3f);
 
             // Back after a few days: a gift first.
@@ -418,16 +460,7 @@ namespace Palace
                 });
         }
 
-        private IEnumerator SuggestSignInWhenReady()
-        {
-            while (!mainPanel.activeSelf) yield return null;
-            yield return new WaitForSecondsRealtime(0.6f);
-            if (popup != null || !mainPanel.activeSelf || !CloudProgress.ShouldSuggestSignIn) yield break;
-            CloudProgress.SignInSuggested();
-            ShowSignInSuggestion(CloudProgress.PlatformName);
-        }
-
-        /// <summary>One time only, after the first game, for players who weren't signed in by themselves (see CloudProgress).</summary>
+        /// <summary>One time only, on the menu after the splash, for players the quiet sign-in didn't sign in (see CloudProgress).</summary>
         private void ShowSignInSuggestion(string platform)
         {
             Popup(Loc.T("Keep your progress safe?"),
@@ -460,10 +493,8 @@ namespace Palace
         }
 
         /// <summary>First launch: personalised ads, yes or no (changeable in Settings). Ads show either way.</summary>
-        private IEnumerator AskAdConsentWhenReady()
+        private void AskAdConsent()
         {
-            while (!mainPanel.activeSelf) yield return null; // after the splash
-            yield return new WaitForSecondsRealtime(0.3f);
             Popup(Loc.T("Ads in Shedhead"),
                 Loc.T("Shedhead is free, with a few ads. Can we pick ads that suit you (personalised)? You'll see the same number of ads either way, and you can change this in Settings."),
                 "Yes, personalise", () => AdConsent.Set(true), "No thanks", () => AdConsent.Set(false));
@@ -479,7 +510,7 @@ namespace Palace
             if (ev == null) yield break;
             string key = "palace.event.announced." + ev.Id + "." + SeasonalEvents.Year;
             if (PlayerPrefs.GetInt(key, 0) == 1 && string.IsNullOrEmpty(SeasonalEvents.TestEventId)) yield break;
-            while (this != null && (mainPanel == null || !mainPanel.activeInHierarchy)) yield return null; // after the splash
+            while (this != null && (!menuReady || mainPanel == null || !mainPanel.activeInHierarchy)) yield return null; // after the splash
             yield return new WaitForSecondsRealtime(0.6f);
             if (this == null || eventButton == null || !mainPanel.activeInHierarchy) yield break;
             PlayerPrefs.SetInt(key, 1);
@@ -624,9 +655,20 @@ namespace Palace
                 yield return null;
             }
 
-            // The very first launch: the story behind the game (replayable from Credits > Our story).
-            bool automated = Array.Exists(Environment.GetCommandLineArgs(), a => a.StartsWith("-palace-", StringComparison.Ordinal));
-            if (!GameSettings.IntroSeen && !automated)
+            bool automated = !firstRunTest && Array.Exists(Environment.GetCommandLineArgs(), a => a.StartsWith("-palace-", StringComparison.Ordinal));
+
+            // The very first launch on a phone: the personalised-ads question comes first, over the splash, before the
+            // story (ads don't start until it's answered).
+            if (AdConsent.NeedsAsking && !automated)
+            {
+                yield return new WaitForSecondsRealtime(0.2f);
+                AskAdConsent();
+                while (popup != null) yield return null;
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
+
+            // Then the story behind the game (replayable from Credits > Our story).
+            if ((!GameSettings.IntroSeen || firstRunTest) && !automated)
             {
                 GameSettings.IntroSeen = true;
                 GameSettings.Save();
@@ -646,6 +688,7 @@ namespace Palace
             layer.SetAsLastSibling();
             yield return Tween.Fade(group, 1f, 0f, 0.5f);
             Destroy(layer.gameObject);
+            menuReady = true; // now the menu's own pop-ups (sign-in, daily rewards) may show
         }
 
         // ------------------------------------------------------------------ main menu
@@ -1499,6 +1542,46 @@ namespace Palace
         }
 
         /// <summary>Testing only: every category filtered to the Strike collections, then each burn and win playing.</summary>
+        /// <summary>Testing only (-palace-firstrun DIR): the first-launch order, ads question, story, then the menu's pop-ups.</summary>
+        private IEnumerator FirstRunShots()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(args, "-palace-firstrun");
+            string dir = i + 1 < args.Length && !args[i + 1].StartsWith("-") ? args[i + 1] : "firstrunshots";
+            Directory.CreateDirectory(dir);
+
+            for (float t = 0f; t < 10f && popup == null; t += Time.unscaledDeltaTime) yield return null;
+            yield return new WaitForSecondsRealtime(0.6f);
+            Debug.Log("[FirstRun] 1 ads question shown=" + (popup != null) + " menuReady=" + menuReady + " mainVisible=" + mainPanel.activeSelf);
+            TestShots.Capture(Path.Combine(dir, "1_ads_question.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            PressButton(root.parent, Loc.T("No thanks"));
+
+            yield return new WaitForSecondsRealtime(5f);
+            Debug.Log("[FirstRun] 2 story popupOpen=" + (popup != null) + " menuReady=" + menuReady + " mainVisible=" + mainPanel.activeSelf);
+            TestShots.Capture(Path.Combine(dir, "2_story.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            PressButton(root.parent, Loc.T("Skip"));
+
+            for (float t = 0f; t < 10f && !menuReady; t += Time.unscaledDeltaTime) yield return null;
+            yield return new WaitForSecondsRealtime(2f);
+            Debug.Log("[FirstRun] 3 menu menuReady=" + menuReady + " dailyCanClaim=" + DailyRewards.CanClaim + " monthlyCanClaim=" + MonthlyRewards.CanClaim
+                      + " popupOpen=" + (popup != null));
+            TestShots.Capture(Path.Combine(dir, "3_menu_after_story.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            Application.Quit();
+        }
+
+        private static void PressButton(Transform under, string label)
+        {
+            foreach (var b in under.GetComponentsInChildren<Button>())
+            {
+                var text = b.GetComponentInChildren<TextMeshProUGUI>();
+                if (text != null && text.text == label) { Debug.Log("[FirstRun] pressed " + label); b.onClick.Invoke(); return; }
+            }
+            Debug.Log("[FirstRun] no button " + label);
+        }
+
         private IEnumerator StrikeShots()
         {
             string[] args = Environment.GetCommandLineArgs();

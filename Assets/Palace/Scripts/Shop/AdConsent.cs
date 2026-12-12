@@ -18,10 +18,14 @@ namespace Palace
         public static bool Personalised => PlayerPrefs.GetInt(Key, -1) == 1;
 
         /// <summary>Should the main menu ask? Only where this build can show ads, and only once.</summary>
-        public static bool NeedsAsking => !Answered && LevelPlayAds.Supported;
+        public static bool NeedsAsking => (!Answered && LevelPlayAds.Supported) || TestAsk;
+
+        /// <summary>Testing only (-palace-firstrun): ask even where this build can't show ads.</summary>
+        public static bool TestAsk;
 
         public static void Set(bool personalised)
         {
+            TestAsk = false;
             PlayerPrefs.SetInt(Key, personalised ? 1 : 0);
             PlayerPrefs.Save();
             LevelPlayAds.ApplyPrivacy(); // takes effect for the next ads (before start-up it's applied then)

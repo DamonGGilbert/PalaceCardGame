@@ -61,12 +61,14 @@ namespace Palace
         private const string SignInSuggestedKey = "palace.signin.suggested";
 
         /// <summary>
-        /// A one-time "keep your progress safe?" after the first finished game, only for players the quiet sign-in
-        /// at start-up didn't sign in (so most never see it). Never before they've played, never twice.
+        /// A one-time "keep your progress safe?" on the menu after the first launch's splash and story, only for players
+        /// the quiet sign-in at start-up didn't sign in (so most never see it). Never twice.
         /// </summary>
         public static bool ShouldSuggestSignIn => PlatformName != null && triedQuietSignIn && !AccountSignedIn && !Busy
-                                                  && PlayerPrefs.GetInt(SignInSuggestedKey, 0) == 0
-                                                  && Progress.Get(Progress.Stat.GamesPlayed) >= 1;
+                                                  && PlayerPrefs.GetInt(SignInSuggestedKey, 0) == 0;
+
+        /// <summary>True once the start-up quiet sign-in has been tried (signed in or not).</summary>
+        public static bool QuietSignInTried => triedQuietSignIn;
 
         public static void SignInSuggested()
         {
