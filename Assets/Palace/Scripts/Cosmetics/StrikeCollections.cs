@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Palace
 {
     /// <summary>
-    /// The Strike range: ten themed collections (tactical, neon, explosive, healing, stealth...), each with a matching
+    /// The Strike range: eleven themed collections (tactical, neon, explosive, healing, stealth, the mermaid...), each with a matching
     /// table, card face, card back, banner, name style, frame, burn effect and win celebration. All original designs
     /// drawn in code. Defined once here so every category uses the same colours:
     /// backs and banners (CodeCosmetics), frames (AvatarFrames), name styles, burns and wins (CosmeticLibrary),
@@ -172,6 +172,19 @@ namespace Palace
                 nameFace = Color.white, nameOutline = C(0x0E6A66), nameOutlineWidth = 0.32f,
                 framePattern = FramePattern.Dashed, frameAnim = FrameAnimation.Spin, frameA = C(0x4FE0D0), frameB = Color.white,
                 burn = FxStyle.Gale, burnName = "Gale", win = CelebrationStyle.GaleForce, winName = "Gale Force"
+            },
+            new Set
+            {
+                // A mermaid with sword and shield rising from the waves (in the spirit of Warsaw's mermaid, the Syrenka).
+                key = "syrenka", name = "Syrenka",
+                back = S(Motif.Mermaid, 0x06142E, 0x1E9FB4, 0xF2C84B, 100, ArtMotion.Tide),
+                banner = S(Motif.TailScales, 0x0A3050, 0x2FC6C8, 0xF2C84B, 26, ArtMotion.Tide),
+                felt = S(Motif.Mermaid, 0x071A36, 0x1A8EA4, 0xE8C04A, 300),
+                paper = 0xF3F7F6, shade = 0xD3E6E5, edge = 0xC9A24A, ink = 0x0E5A64,
+                red = new Color(0.76f, 0.08f, 0.15f), black = new Color(0.03f, 0.18f, 0.25f),
+                nameFace = C(0xF6D36A), nameOutline = C(0x0A3A4A), nameOutlineWidth = 0.3f,
+                framePattern = FramePattern.Waves, frameAnim = FrameAnimation.Spin, frameA = C(0x0E4E66), frameB = C(0xF2C84B),
+                burn = FxStyle.TidalWave, burnName = "Tidal Wave", win = CelebrationStyle.PearlTide, winName = "Pearl Tide"
             }
         };
     }

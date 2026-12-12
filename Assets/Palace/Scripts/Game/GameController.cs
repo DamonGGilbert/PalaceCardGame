@@ -725,6 +725,7 @@ namespace Palace
                 case FxStyle.Sanctuary: word = "PURIFIED!"; colour = new Color(0.6f, 1f, 0.78f); return true;
                 case FxStyle.ShadowVeil: word = "VANISHED!"; colour = new Color(0.75f, 0.72f, 1f); return true;
                 case FxStyle.Gale: word = "WHOOSH!"; colour = new Color(0.6f, 1f, 0.95f); return true;
+                case FxStyle.TidalWave: word = "SPLASH!"; colour = new Color(0.55f, 0.95f, 1f); return true;
                 default: word = null; colour = Color.white; return false;
             }
         }

@@ -1588,11 +1588,13 @@ namespace Palace
             int i = Array.IndexOf(args, "-palace-strikeshots");
             string dir = i + 1 < args.Length ? args[i + 1] : "strikeshots";
             Directory.CreateDirectory(dir);
+            string only = i + 2 < args.Length && !args[i + 2].StartsWith("-") ? args[i + 2] : null; // one collection, e.g. "syrenka"
+            var sets = only == null ? StrikeCollections.All : StrikeCollections.All.FindAll(x => x.key == only);
             while (!mainPanel.activeSelf) yield return null;
             yield return new WaitForSecondsRealtime(0.8f);
             if (popup != null) ClosePopup();
             Show(customisePanel);
-            customise.TestIdFilter = "strike_";
+            customise.TestIdFilter = only == null ? "strike_" : "strike_" + only;
             foreach (CosmeticCategory cat in Enum.GetValues(typeof(CosmeticCategory)))
             {
                 customise.TestShow(cat, 1f);
@@ -1600,8 +1602,21 @@ namespace Palace
                 TestShots.Capture(Path.Combine(dir, "strike_" + cat + ".png"));
                 yield return new WaitForSecondsRealtime(0.3f);
             }
-            foreach (var set in StrikeCollections.All)
+            foreach (var set in sets)
             {
+                // The big previews of the animated back and banner, twice, to see them move.
+                foreach (var (cat, id) in new[] { (CosmeticCategory.CardBack, set.BackId), (CosmeticCategory.Banner, set.BannerId), (CosmeticCategory.Frame, set.FrameId), (CosmeticCategory.Table, set.TableId) })
+                {
+                    customise.TestShow(cat, 1f);
+                    customise.TestPreviewId(cat, id);
+                    for (int shot = 0; shot < (cat == CosmeticCategory.Table ? 1 : 2); shot++)
+                    {
+                        yield return new WaitForSecondsRealtime(shot == 0 ? 1f : 0.7f);
+                        TestShots.Capture(Path.Combine(dir, "big_" + cat + "_" + set.key + "_" + shot + ".png"));
+                        yield return new WaitForSecondsRealtime(0.3f);
+                    }
+                    customise.TestPreview(CosmeticCategory.Table, -1);
+                }
                 customise.TestShow(CosmeticCategory.Effects, 1f);
                 customise.TestPreviewId(CosmeticCategory.Effects, set.BurnId);
                 yield return new WaitForSecondsRealtime(0.8f);
@@ -1626,7 +1641,7 @@ namespace Palace
             // The "You won!" pop-up, over the main menu: a card back, then a burn effect playing.
             Show(mainPanel);
             var lib = CosmeticLibrary.Instance;
-            var blast = StrikeCollections.All[6];
+            var blast = only != null && sets.Count > 0 ? sets[0] : StrikeCollections.All[6];
             foreach (var (item, name) in new (CosmeticItem, string)[] { (lib.backs.Find(b => b.id == blast.BackId), "won_back"), (lib.effects.Find(e => e.id == blast.BurnId), "won_burn") })
             {
                 ItemReveal.Won(item);

@@ -16,11 +16,12 @@ namespace Palace
         Scales, Moons,                       // fantasy
         Harlequin, Sunburst, Triangles,      // geometric
         // The Strike range (ten collections, see BuildBacks)
-        Carbon, Shards, Hazard, Bombs, Splats, Leaves, Smoke, Wind
+        Carbon, Shards, Hazard, Bombs, Splats, Leaves, Smoke, Wind,
+        Mermaid, TailScales                  // Syrenka (the mermaid collection)
     }
 
     /// <summary>How an animated design moves (the animated ones are the expensive ones).</summary>
-    public enum ArtMotion { None, Shimmer, Rainbow, Twinkle, Pulse, Flicker, Drift, Flash, Fall, Swirl, Sweep }
+    public enum ArtMotion { None, Shimmer, Rainbow, Twinkle, Pulse, Flicker, Drift, Flash, Fall, Swirl, Sweep, Tide }
 
     /// <summary>A picture that loops through frames (see CosmeticAnimator).</summary>
     public interface IAnimatedArt
@@ -269,7 +270,7 @@ namespace Palace
                 case ArtMotion.None: return 1;
                 case ArtMotion.Twinkle: case ArtMotion.Flicker: return 8;
                 case ArtMotion.Pulse: return 10;
-                case ArtMotion.Swirl: case ArtMotion.Sweep: return 16;
+                case ArtMotion.Swirl: case ArtMotion.Sweep: case ArtMotion.Tide: return 16;
                 default: return 12;
             }
         }
@@ -362,7 +363,7 @@ namespace Palace
             if (s.motion == ArtMotion.Sweep) q.x -= t * 4f;                 // blows sideways (the wind repeats every 4 cells)
             if (s.motion == ArtMotion.Flicker) q.y -= t;                    // flames rise
             float tw = s.motion == ArtMotion.Twinkle ? t : 0f;
-            loopT = s.motion == ArtMotion.Swirl || s.motion == ArtMotion.Twinkle ? t : -1f;
+            loopT = s.motion == ArtMotion.Swirl || s.motion == ArtMotion.Twinkle || s.motion == ArtMotion.Tide ? t : -1f;
             Color col = Paint(s, q, cell, u, v, tw);
 
             switch (s.motion)
@@ -980,6 +981,25 @@ namespace Palace
                     }
                     return col;
                 }
+                case Motif.Mermaid:
+                    return Mermaid(s, q, cell);
+                case Motif.TailScales:
+                {
+                    // Mermaid-tail scales: rounded scales with gold rims, a sheen of colour rolling across them and
+                    // a few glints (a seamless loop when animated).
+                    float T = loopT < 0f ? 0f : loopT;
+                    float w = T * Mathf.PI * 2f;
+                    Vector2 l = Local(new Vector2(q.x, q.y * 1.4f), true);
+                    const float R = 0.62f;
+                    float dd = (l - new Vector2(0f, -0.5f)).magnitude;
+                    if (dd >= R) dd = (l - new Vector2(l.x < 0f ? -0.5f : 0.5f, 0.5f)).magnitude;
+                    Color col = Color.Lerp(b, a, Smooth(0.05f, 1f, dd / R));
+                    float sheen = 0.5f + 0.5f * Mathf.Sin(w - q.x * 0.55f - q.y * 0.35f);
+                    Color irid = Color.Lerp(Color.Lerp(b, new Color(0.62f, 0.5f, 0.95f), 0.45f), Color.Lerp(b, c, 0.55f), sheen);
+                    col = Color.Lerp(col, irid * 1.15f, Mathf.Pow(sheen, 3f) * 0.55f * (1f - Mathf.Clamp01(dd / R)));
+                    col = Color.Lerp(col, c, Cover((Mathf.Abs(dd - R) * cell) - 0.8f) * 0.85f);
+                    return col + Sparkles(q * 1.2f + new Vector2(0.21f, 0.63f), Color.white, 0.18f, 0.07f, loopT < 0f ? 0f : T);
+                }
                 default: // butterflies
                 {
                     Vector2 l = EmojiArt.Rotate(Local(q, true), (Mathf.FloorToInt(q.y) & 1) == 0 ? 15f : -15f);
@@ -991,6 +1011,168 @@ namespace Palace
             }
         }
 
+
+        // ------------------------------------------------------------------ Syrenka: the mermaid with sword and shield
+
+        private static readonly Color Pearl = new Color(0.97f, 0.9f, 0.84f);
+        private static readonly Color Crimson = new Color(0.78f, 0.1f, 0.16f);
+
+        /// <summary>
+        /// A mermaid rising from the waves with a raised sword and a round shield (an original design in the spirit of
+        /// Warsaw's mermaid): one figure in the middle of the picture, about 2.1 cells tall, in a deep sea with rays of
+        /// light and rising bubbles. Animated, the waves roll, the bubbles rise, her hair and fin sway, the sword glints.
+        /// </summary>
+        private static Color Mermaid(ArtStyle s, Vector2 l, float cell)
+        {
+            Color a = s.a, b = s.b, c = s.c;
+            float T = loopT < 0f ? 0f : loopT;
+            float w = T * Mathf.PI * 2f;
+            float sway = Mathf.Sin(w);
+
+            // The sea: deep at the bottom, lighter up towards the surface, with soft rays of light.
+            Color col = Color.Lerp(a, Color.Lerp(a, b, 0.5f), Mathf.Clamp01(0.45f + l.y * 0.3f));
+            float ray = Mathf.Sin(l.x * 2.6f + l.y * 0.8f + sway * 0.2f) * Mathf.Sin(l.x * 4.7f - l.y * 0.5f + 1.3f);
+            col = Color.Lerp(col, Color.Lerp(b, Color.white, 0.45f), Mathf.Clamp01(ray - 0.3f) * 0.3f * Mathf.Clamp01(l.y * 0.4f + 0.7f));
+
+            // Rising bubbles: streams in columns (each loop moves them two rows, and the pattern repeats every two rows).
+            {
+                const float k = 3.2f;
+                int bx = Mathf.FloorToInt(l.x * k);
+                Vector2 bq = new Vector2(l.x * k, l.y * k - T * 2f + Hash(bx, 77) * 2f);   // each column at its own height
+                int by = Mathf.FloorToInt(bq.y);
+                float h = Hash(bx + 41, (by & 1) + 17);
+                if (h < 0.3f)
+                {
+                    Vector2 centre = new Vector2(bx + 0.25f + 0.5f * Hash((by & 1) + 3, bx) + 0.07f * Mathf.Sin(w + h * 20f), by + 0.5f);
+                    float r = 0.06f + 0.08f * Hash(bx + 7, (by & 1));
+                    Vector2 d = bq - centre;
+                    float ppu = cell / k;
+                    col = Color.Lerp(col, Color.Lerp(b, Color.white, 0.55f), Cover(Mathf.Abs(d.magnitude - r) * ppu - 0.5f) * 0.5f);
+                    col = Color.Lerp(col, Color.white, Cover(((d - new Vector2(-r * 0.4f, r * 0.4f)).magnitude - r * 0.22f) * ppu) * 0.75f);
+                }
+            }
+
+            // The figure (distances in cells; drawn back to front, each part with a fine dark edge).
+            Vector2 sword = new Vector2(-0.33f, 0.94f).normalized;
+            Vector2 hand = new Vector2(0.25f, 0.8f);
+            Vector2 tip = hand + sword * 0.46f;
+            Vector2 fin = new Vector2(0.1f + 0.03f * sway, -0.86f);
+
+            float hair = Mathf.Min(Mathf.Min(
+                Seg(l, new Vector2(0.01f, 0.7f), new Vector2(-0.13f, 0.5f)) - 0.085f,
+                Seg(l, new Vector2(-0.05f, 0.64f), new Vector2(-0.19f + 0.02f * sway, 0.36f)) - 0.06f),
+                Seg(l, new Vector2(-0.12f, 0.46f), new Vector2(-0.23f + 0.035f * sway, 0.24f)) - 0.038f);
+
+            float tail = 9f, along = 0f;
+            Vector2 prev = Bezier(new Vector2(0f, 0.08f), new Vector2(-0.34f, -0.28f), new Vector2(0.36f, -0.5f), fin, 0f);
+            for (int i = 1; i <= 14; i++)
+            {
+                float st = i / 14f;
+                Vector2 cur = Bezier(new Vector2(0f, 0.08f), new Vector2(-0.34f, -0.28f), new Vector2(0.36f, -0.5f), fin, st);
+                float d = Seg(l, prev, cur) - Mathf.Lerp(0.105f, 0.035f, st);
+                if (d < tail) { tail = d; along = st; }
+                prev = cur;
+            }
+            Vector2 fl = EmojiArt.Rotate(l - (fin + new Vector2(-0.1f, -0.07f)), 35f + 6f * sway);
+            Vector2 fr = EmojiArt.Rotate(l - (fin + new Vector2(0.1f, -0.06f)), -30f + 6f * sway);
+            float finD = Mathf.Min(Ellipse(fl, new Vector2(0.14f, 0.055f)), Ellipse(fr, new Vector2(0.14f, 0.055f)));
+
+            float body = Mathf.Min(Mathf.Min(
+                Seg(l, new Vector2(0f, 0.4f), new Vector2(0f, 0.24f)) - 0.11f,
+                Seg(l, new Vector2(0f, 0.24f), new Vector2(0f, 0.07f)) - 0.088f),
+                Seg(l, new Vector2(-0.11f, 0.41f), new Vector2(0.11f, 0.41f)) - 0.05f);
+            body = Mathf.Min(body, Seg(l, new Vector2(0.01f, 0.52f), new Vector2(0.01f, 0.42f)) - 0.04f);       // neck
+            float head = (l - new Vector2(0.02f, 0.62f)).magnitude - 0.11f;
+            float shieldArm = Seg(l, new Vector2(-0.1f, 0.41f), new Vector2(-0.26f, 0.3f)) - 0.038f;
+            float swordArm = Mathf.Min(
+                Seg(l, new Vector2(0.1f, 0.42f), new Vector2(0.27f, 0.56f)) - 0.04f,
+                Seg(l, new Vector2(0.27f, 0.56f), hand) - 0.034f);
+            swordArm = Mathf.Min(swordArm, (l - hand).magnitude - 0.042f);
+
+            Vector2 guardAt = hand + sword * 0.06f, across = new Vector2(sword.y, -sword.x);
+            float blade = Seg(l, guardAt, tip) - Mathf.Lerp(0.026f, 0.006f, Mathf.Clamp01(Vector2.Dot(l - guardAt, sword) / 0.4f));
+            float guard = Seg(l, guardAt - across * 0.085f, guardAt + across * 0.085f) - 0.017f;
+            float pommel = (l - (hand - sword * 0.06f)).magnitude - 0.026f;
+            Vector2 shieldAt = new Vector2(-0.3f, 0.24f);
+            float shield = (l - shieldAt).magnitude - 0.19f;
+
+            float all = Mathf.Min(Mathf.Min(Mathf.Min(hair, tail), Mathf.Min(finD, body)), Mathf.Min(Mathf.Min(head, shieldArm), Mathf.Min(swordArm, shield)));
+            all = Mathf.Min(all, Mathf.Min(blade, Mathf.Min(guard, pommel)));
+
+            // A soft golden glow round her, breathing with the loop.
+            col = Color.Lerp(col, c * 0.75f, Mathf.Clamp01(1f - Mathf.Max(0f, all) / 0.22f) * (0.32f + 0.1f * sway));
+
+            Color edge = Color.Lerp(a, Color.black, 0.5f);
+            Color hairCol = Color.Lerp(c, new Color(0.55f, 0.32f, 0.12f), 0.35f);
+            col = Part(col, hair, hairCol * (0.85f + 0.2f * Mathf.Clamp01(-l.x * 2f)), edge, cell);
+
+            // The tail: teal-silver scales that turn gold towards the fin, catching the light.
+            Vector2 sq = Local(new Vector2(l.x * 17f, l.y * 24f), true);
+            float scale = Mathf.Abs((sq - new Vector2(0f, -0.5f)).magnitude - 0.6f);
+            Color tailCol = Color.Lerp(Color.Lerp(b, Color.white, 0.25f), Color.Lerp(b, c, 0.6f), Smooth(0.35f, 1f, along));
+            tailCol = Color.Lerp(tailCol, tailCol * 0.62f, Cover(scale * cell / 17f - 0.6f) * 0.7f);
+            tailCol = Color.Lerp(tailCol, Color.white, Mathf.Pow(0.5f + 0.5f * Mathf.Sin(w - along * 6f), 6f) * 0.35f);
+            col = Part(col, tail, tailCol, edge, cell);
+            float rib = Mathf.Abs(Frac(Mathf.Atan2(l.y - fin.y, l.x - fin.x) * 3.2f) - 0.5f);
+            col = Part(col, finD, Color.Lerp(Color.Lerp(b, c, 0.5f), Color.Lerp(c, Color.white, 0.3f), rib * 1.4f), edge, cell);
+
+            Color skin = Pearl * (0.86f + 0.14f * Mathf.Clamp01(0.5f - l.x * 1.5f + (l.y - 0.4f)));
+            col = Part(col, shieldArm, skin, edge, cell);
+            col = Part(col, body, skin, edge, cell);
+            col = Part(col, head, skin, edge, cell);
+            col = Color.Lerp(col, new Color(0.15f, 0.1f, 0.12f), Cover((Ellipse(l - new Vector2(0.07f, 0.615f), new Vector2(0.016f, 0.011f))) * cell));   // her eye, looking up at the sword
+            col = Part(col, Mathf.Max(head + 0.004f, 0.61f - l.y + 0.45f * (l.x - 0.02f)), hairCol, edge, cell, 0.4f); // hair over the top of the head
+            col = Part(col, swordArm, skin, edge, cell);
+
+            // The sword (gold hilt, bright blade) with a glint at the tip.
+            Color gold = Color.Lerp(c, Color.white, 0.15f);
+            col = Part(col, blade, Color.Lerp(new Color(0.86f, 0.9f, 0.95f), Color.white, Mathf.Clamp01(Vector2.Dot(l - guardAt, across) * 40f + 0.5f)), edge, cell);
+            col = Part(col, guard, gold, edge, cell);
+            col = Part(col, pommel, gold, edge, cell);
+
+            // The shield: a red field, a gold rim and boss.
+            float rimIn = (l - shieldAt).magnitude - 0.15f;
+            Color field = Crimson * (0.85f + 0.3f * Mathf.Clamp01(0.5f - (l - shieldAt).x * 2f + (l - shieldAt).y * 2f));
+            col = Part(col, shield, gold, edge, cell);
+            col = Color.Lerp(col, field, Cover(rimIn * cell));
+            col = Color.Lerp(col, Color.Lerp(c, Color.white, 0.4f), Cover(((l - shieldAt - new Vector2(-0.015f, 0.015f)).magnitude - 0.045f) * cell));
+
+            float glint = Mathf.Pow(0.5f + 0.5f * Mathf.Sin(w * 2f), 5f);
+            if (loopT < 0f) glint = 0.35f;
+            Vector2 gd = l - tip;
+            float star = Mathf.Clamp01(1f - Mathf.Abs(gd.x) / 0.09f) * Mathf.Clamp01(1f - Mathf.Abs(gd.y) * cell / 1.6f)
+                       + Mathf.Clamp01(1f - Mathf.Abs(gd.y) / 0.09f) * Mathf.Clamp01(1f - Mathf.Abs(gd.x) * cell / 1.6f)
+                       + Mathf.Clamp01(1f - gd.magnitude / 0.035f);
+            col = Color.Lerp(col, Color.white, Mathf.Clamp01(star) * glint);
+
+            // The waves she rises from, rolling across the bottom, in front of the end of her tail.
+            float waveY = -0.98f + 0.05f * Mathf.Sin(l.x * 6.5f + w) + 0.025f * Mathf.Sin(l.x * 13f - w * 2f);
+            float wd = (l.y - waveY) * cell;
+            if (wd < 2f)
+            {
+                Color water = Color.Lerp(Color.Lerp(b, a, 0.25f), a, Mathf.Clamp01((waveY - l.y) * 1.2f));
+                water = Color.Lerp(water, Color.Lerp(b, Color.white, 0.4f), Mathf.Clamp01(Mathf.Sin(l.x * 9f - w + l.y * 20f) - 0.75f) * 0.8f);
+                col = Color.Lerp(col, water, Cover(wd));
+                col = Color.Lerp(col, Color.Lerp(b, Color.white, 0.75f), Cover(Mathf.Abs(wd) - 1.3f) * 0.9f);   // foam on the crest
+            }
+            return col;
+        }
+
+        /// <summary>Paints one part of a figure: its fill, then a fine dark edge so overlapping parts stay readable.</summary>
+        private static Color Part(Color col, float d, Color fill, Color edge, float cell, float edgeStrength = 0.75f)
+        {
+            float px = d * cell;
+            col = Color.Lerp(col, fill, Cover(px));
+            return Color.Lerp(col, edge, Cover(Mathf.Abs(px + 0.4f) - 0.45f) * edgeStrength);
+        }
+
+        private static float Ellipse(Vector2 p, Vector2 radii) => (new Vector2(p.x / radii.x, p.y / radii.y).magnitude - 1f) * Mathf.Min(radii.x, radii.y);
+
+        private static Vector2 Bezier(Vector2 p0, Vector2 p1, Vector2 p2, Vector2 p3, float t)
+        {
+            float m = 1f - t;
+            return m * m * m * p0 + 3f * m * m * t * p1 + 3f * m * t * t * p2 + t * t * t * p3;
+        }
 
         private static readonly Color[] SprinkleColours =
         {

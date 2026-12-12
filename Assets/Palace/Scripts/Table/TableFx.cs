@@ -179,6 +179,12 @@ namespace Palace
                     Hot = Color.white, Cool = new Color(0.3f, 0.88f, 0.82f, 0f), Sprite = FxSprites.Streak,
                     SpeedX = new Vector2(220f, 420f), SpeedY = new Vector2(10f, 80f), Life = new Vector2(0.4f, 0.8f), Size = new Vector2(34f, 64f), Gravity = 0f, Wobble = 10f
                 };
+                case FxStyle.TidalWave: return new Look // Syrenka: a wave crashes over the pile in a spray of sea water
+                {
+                    Edge = new Color(0.5f, 0.95f, 1f, 0.95f), Ripple = new Color(0.95f, 0.8f, 0.3f, 0.95f),
+                    Hot = new Color(0.88f, 1f, 1f, 1f), Cool = new Color(0.1f, 0.55f, 0.8f, 0f), Sprite = FxSprites.Dot,
+                    SpeedX = new Vector2(-230f, 230f), SpeedY = new Vector2(180f, 420f), Life = new Vector2(0.6f, 1.1f), Size = new Vector2(10f, 24f), Gravity = -650f, Wobble = 20f
+                };
                 case FxStyle.Shadow: return new Look
                 {
                     Edge = new Color(0.5f, 0.25f, 0.7f, 0.9f), Ripple = new Color(0.35f, 0.15f, 0.5f, 0.9f),
@@ -653,6 +659,34 @@ namespace Palace
                             Emit(p, FxSprites.Leaf, new Vector2(Random.Range(500f, 800f), Random.Range(-60f, 60f)), Random.Range(1f, 1.4f), Random.Range(16f, 26f),
                                 new Color(0.75f, 1f, 0.95f, 1f), new Color(0.3f, 0.88f, 0.82f, 0f), 0f, Random.Range(-400f, 400f), 120f);
                         if (i % 7 == 0) yield return new WaitForSecondsRealtime(0.04f);
+                    }
+                    break;
+
+                case CelebrationStyle.PearlTide:
+                    // A wave of sea spray bursts up round the winner, then pearls and gold glints rain down through
+                    // rising bubbles.
+                    Ripple(at, new Color(0.5f, 0.95f, 1f, 0.85f));
+                    AudioManager.Play(Sfx.Burn, 0.25f);
+                    for (int i = 0; i < 46; i++)
+                    {
+                        float a = Random.Range(0.12f, 0.88f) * Mathf.PI;
+                        Emit(at + new Vector2(Random.Range(-60f, 60f), 0f), FxSprites.Dot, new Vector2(Mathf.Cos(a) * Random.Range(160f, 380f), Mathf.Sin(a) * Random.Range(300f, 560f)),
+                            Random.Range(0.9f, 1.3f), Random.Range(10f, 22f), new Color(0.85f, 1f, 1f, 1f), new Color(0.1f, 0.55f, 0.8f, 0f), -700f, 0f, 20f);
+                    }
+                    yield return new WaitForSecondsRealtime(0.35f);
+                    for (int i = 0; i < 60; i++)
+                    {
+                        Vector2 p = at + new Vector2(Random.Range(-420f, 420f), Random.Range(260f, 340f));
+                        if (i % 3 == 2)
+                            Emit(p, FxSprites.Sparkle, new Vector2(Random.Range(-20f, 20f), Random.Range(-160f, -90f)), Random.Range(1.4f, 2f), Random.Range(16f, 28f),
+                                new Color(1f, 0.88f, 0.45f, 1f), new Color(0.95f, 0.7f, 0.2f, 0f), 0f, 120f, 30f);
+                        else
+                            Emit(p, FxSprites.Dot, new Vector2(Random.Range(-20f, 20f), Random.Range(-60f, -20f)), Random.Range(1.6f, 2.2f), Random.Range(16f, 28f),
+                                new Color(0.98f, 0.97f, 0.93f, 1f), new Color(0.95f, 0.9f, 0.8f, 0f), -260f, 0f, 20f);
+                        if (i % 4 == 0)
+                            Emit(at + new Vector2(Random.Range(-380f, 380f), Random.Range(-120f, -40f)), FxSprites.Ring, new Vector2(0f, Random.Range(90f, 180f)),
+                                Random.Range(1.2f, 1.8f), Random.Range(14f, 30f), new Color(0.75f, 0.97f, 1f, 0.95f), new Color(0.3f, 0.75f, 0.95f, 0f), 30f, 0f, 60f);
+                        if (i % 6 == 5) yield return new WaitForSecondsRealtime(0.05f);
                     }
                     break;
 

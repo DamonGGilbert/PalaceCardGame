@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Palace
 {
     /// <summary>How a frame is drawn.</summary>
-    public enum FramePattern { Solid, Double, Dotted, Dashed, Gradient, Rainbow, Studs, Laurel, Rift, Eyes, Hazard, Bolt }
+    public enum FramePattern { Solid, Double, Dotted, Dashed, Gradient, Rainbow, Studs, Laurel, Rift, Eyes, Hazard, Bolt, Waves }
 
     /// <summary>How a frame moves (most don't).</summary>
     public enum FrameAnimation { None, Pulse, Spin, Sparkle, Flicker, Shimmer }
@@ -241,6 +241,21 @@ namespace Palace
                     baseCol = stripe < 0.5f ? f.colour : f.colour2;
                     float edgeBand = Mathf.Min(t, 1f - t) * (r1 - r0);
                     if (edgeBand < 1.4f) baseCol = Color.Lerp(f.colour2 * 0.6f, baseCol, edgeBand / 1.4f); // a dark rim
+                    break;
+                }
+                case FramePattern.Waves:
+                {
+                    // Rolling waves: lighter water inside a wavy gold crest, deep sea outside it, and a pearl on each crest.
+                    const int waves = 10;
+                    float crest = mid + Mathf.Sin(ang * Mathf.PI * 2f * waves) * width * 0.42f;
+                    float d = r - crest;
+                    baseCol = d < 0f ? Color.Lerp(f.colour * 1.55f, f.colour * 1.15f, t) : Color.Lerp(f.colour * 0.85f, f.colour * 0.6f, t);
+                    baseCol = Color.Lerp(baseCol, Color.Lerp(f.colour2, Color.white, 0.3f), Mathf.Exp(-Mathf.Abs(d) * 0.6f) * 0.35f);
+                    baseCol = Color.Lerp(baseCol, f.colour2, Mathf.Clamp01(1.3f - Mathf.Abs(d)));
+                    float seg = ang * waves + 0.25f, frac = seg - Mathf.Floor(seg) - 0.5f;   // the crests
+                    float along = frac * (2f * Mathf.PI * mid / waves);
+                    float pearl = Mathf.Sqrt(along * along + (r - (mid + width * 0.42f)) * (r - (mid + width * 0.42f)));
+                    baseCol = Color.Lerp(baseCol, new Color(0.96f, 0.95f, 0.9f), Mathf.Clamp01(width * 0.42f + 0.6f - pearl));
                     break;
                 }
                 case FramePattern.Bolt:

@@ -1561,6 +1561,9 @@ namespace Palace
             Add("Healing Bloom", "Leczniczy rozkwit", "Flor sanadora");
             Add("Smoke Bomb", "Bomba dymna", "Bomba de humo");
             Add("Gale Force", "Siła wichury", "Fuerza del vendaval");
+            Add("Syrenka", "Syrenka", "Syrenka");
+            Add("Tidal Wave", "Fala przypływu", "Maremoto");
+            Add("Pearl Tide", "Perłowy przypływ", "Marea de perlas");
 
             // ---------------------------------------------------------- how to play
             Add(MainMenuController.RulesText,
