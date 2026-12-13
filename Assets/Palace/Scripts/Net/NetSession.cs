@@ -108,6 +108,16 @@ namespace Palace.Net
         private void Update()
         {
             Discovery.Tick();
+            // A long gap between frames means the app was in the background (phones pause it) or frozen. The online
+            // relay drops connections after about 10 seconds of silence, so a host waiting in the room reopens it.
+            float now = Time.realtimeSinceStartup;
+            if (lastFrameAt > 0f && now - lastFrameAt > 9f) OnAwayFor(now - lastFrameAt);
+            lastFrameAt = now;
+            if (roomRepairWanted)
+            {
+                roomRepairWanted = false;
+                if (RoomRepairable && !repairingRoom) StartCoroutine(RepairRoom());
+            }
             if (hostLost)
             {
                 hostLost = false;
@@ -342,6 +352,8 @@ namespace Palace.Net
         private void Reset()
         {
             leavingOnPurpose = false;
+            roomRepairWanted = repairingRoom = false;
+            RoomNotice = null;
             hostLost = rehosting = false;
             MatchOver = false;
             Reconnecting = false;
@@ -689,6 +701,12 @@ namespace Palace.Net
                     Connected = true;
                     Friends.MeetAll(Seats); // remember the people in the room (and their points this week)
                     LobbyChanged?.Invoke();
+                    if (Reconnecting && !InGame)
+                    {
+                        Reconnecting = false; // back in the room
+                        Debug.Log("[Palace] net: back in the room");
+                        Reconnected?.Invoke();
+                    }
                     break;
                 case MsgType.StartGame:
                     LocalPlayerIndex = r.ReadInt32();
@@ -752,6 +770,7 @@ namespace Palace.Net
                       + (string.IsNullOrEmpty(net.DisconnectReason) ? "" : ", reason: " + net.DisconnectReason) + ")");
             if (IsHost)
             {
+                if (clientId == net.LocalClientId && !InGame) return; // our own network stopping in the room (handled by OnHostNetworkLost)
                 int i = PlayerIndexOf(clientId);
                 if (i < 0) return;
                 if (!InGame)
@@ -769,9 +788,11 @@ namespace Palace.Net
             }
 
             if (clientId != net.LocalClientId && clientId != NetworkManager.ServerClientId) return;
-            if (InGame && !MatchOver && !leavingOnPurpose && pendingClose == null)
+            if (Reconnecting) return; // our own attempts to get back in (the reconnect loop keeps going)
+            bool inRoom = !InGame && Connected && CurrentMode == Mode.Online; // waiting in an online room (e.g. the host popped out to share the code)
+            if (((InGame && !MatchOver) || inRoom) && !leavingOnPurpose && pendingClose == null)
             {
-                StartReconnecting(); // mid-game: try to get back in before giving up
+                StartReconnecting(); // try to get back in before giving up
                 return;
             }
             if (pendingClose == null)
@@ -826,19 +847,134 @@ namespace Palace.Net
             StartReconnecting();
         }
 
+        // ==================================================================
+        // The online room, before the game (e.g. the host popped out to WhatsApp to send the code)
+        // ==================================================================
+
+        /// <summary>How long a player keeps trying to get back into an online room before giving up.</summary>
+        public const float RoomRejoinSeconds = 120f;
+
+        /// <summary>Host: a message for the room screen (e.g. the code had to change), or null.</summary>
+        public string RoomNotice { get; private set; }
+
+        private float lastFrameAt;
+        private bool roomRepairWanted, repairingRoom;
+
+        /// <summary>Host of an online room that hasn't started yet.</summary>
+        private bool RoomRepairable => IsHost && !InGame && CurrentMode == Mode.Online && session != null && !leavingOnPurpose;
+
+        /// <summary>The app was away (in the background, or frozen) for this many seconds.</summary>
+        private void OnAwayFor(float seconds)
+        {
+            if (InGame) return; // mid-game has its own handling (OnApplicationPause, the rehost loop)
+            if (RoomRepairable)
+            {
+                Debug.Log("[Palace] net: back after " + (int)seconds + "s away, checking the room");
+                if (!repairingRoom) roomRepairWanted = true;
+            }
+            else if (!IsHost && Connected && CurrentMode == Mode.Online && !Reconnecting)
+            {
+                // A player waiting in the room: the connection has almost certainly gone, so go straight back in.
+                Debug.Log("[Palace] net: back after " + (int)seconds + "s away, rejoining the room");
+                StartReconnecting();
+                if (net.IsListening) net.Shutdown();
+            }
+        }
+
+        /// <summary>
+        /// Host: restart the room's online link on the same room, so the code people were sent still works. Anyone
+        /// already in the room drops for a moment and comes straight back (their phones rejoin with the code).
+        /// </summary>
+        private System.Collections.IEnumerator RepairRoom()
+        {
+            repairingRoom = true;
+            Reconnecting = true;
+            RoomNotice = null;
+            int gen = generation;
+            Debug.Log("[Palace] net: reopening the room (code " + JoinCode + ")");
+            ReconnectStarted?.Invoke();
+            var attempt = RestartRoom(gen);
+            while (!attempt.IsCompleted) yield return null;
+            if (gen != generation) yield break;
+            repairingRoom = false;
+            Reconnecting = false;
+            if (!attempt.Result)
+            {
+                pendingClose = "Lost connection to the internet.";
+                yield break;
+            }
+            Reconnected?.Invoke();
+        }
+
+        private async Task<bool> RestartRoom(int gen)
+        {
+            // Everyone else's connection went with ours: they come back with the code and say hello again.
+            LobbySeat me = Seats.Count > 0 ? Seats[0] : null;
+            Seats.RemoveAll(s => !s.IsBot && s != me);
+            try
+            {
+                IHostSession host = session.AsHost();
+                try { await host.Network.StopNetworkAsync(); }
+                catch (Exception e) { Debug.Log("[Palace] net: stopping the old link: " + e.Message); }
+                if (gen != generation) return false;
+                float until = Time.realtimeSinceStartup + 5f;
+                while (net.ShutdownInProgress && Time.realtimeSinceStartup < until) await Task.Yield();
+                await host.Network.StartRelayNetworkAsync(new RelayNetworkOptions());
+                if (gen != generation) return false;
+                FinishRoomRepair();
+                return true;
+            }
+            catch (Exception e)
+            {
+                Debug.Log("[Palace] net: couldn't reopen the room with the same code (" + e.Message + "), making a new one");
+            }
+
+            // The room itself has gone (e.g. away for a long time): a new room, with a new code to share.
+            try
+            {
+                if (session != null) { var old = session; session = null; await LeaveQuietly(old); }
+                if (net.IsListening && !net.ShutdownInProgress) net.Shutdown();
+                float until = Time.realtimeSinceStartup + 5f;
+                while (net.ShutdownInProgress && Time.realtimeSinceStartup < until) await Task.Yield();
+                if (gen != generation) return false;
+                var options = new SessionOptions { MaxPlayers = MaxPlayers, IsPrivate = true }.WithRelayNetwork();
+                var made = await MultiplayerService.Instance.CreateSessionAsync(options);
+                if (gen != generation) { _ = LeaveQuietly(made); return false; }
+                session = made;
+                JoinCode = session.Code;
+                resumeKey = session.Id;
+                RoomNotice = "The room was reopened with a new code. Share it again.";
+                FinishRoomRepair();
+                return true;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[Palace] net: couldn't reopen the room: " + e.Message);
+                return false;
+            }
+        }
+
+        private void FinishRoomRepair()
+        {
+            if (Seats.Count > 0) Seats[0].ClientId = net.LocalClientId;
+            Connected = true;
+            BroadcastLobby();
+            Debug.Log("[Palace] net: room open again (code " + JoinCode + ")");
+        }
+
         private void StartReconnecting()
         {
             if (Reconnecting) return;
             Reconnecting = true;
             Connected = false;
-            Debug.Log("[Palace] net: connection lost mid-game, trying to get back in");
+            Debug.Log(InGame ? "[Palace] net: connection lost mid-game, trying to get back in" : "[Palace] net: lost the room, trying to get back in");
             ReconnectStarted?.Invoke();
             StartCoroutine(ReconnectLoop());
         }
 
         private System.Collections.IEnumerator ReconnectLoop()
         {
-            float giveUp = Time.unscaledTime + RejoinSeconds;
+            float giveUp = Time.unscaledTime + (InGame ? RejoinSeconds : RoomRejoinSeconds);
             while (Reconnecting && Time.unscaledTime < giveUp)
             {
                 while (net.ShutdownInProgress) yield return null;
@@ -916,6 +1052,11 @@ namespace Palace.Net
         /// <summary>Host: the network stopped mid-game. Reopen the game so everyone can get back in.</summary>
         private void OnHostNetworkLost()
         {
+            if (RoomRepairable)
+            {
+                if (!repairingRoom) roomRepairWanted = true; // in the room, before the game: reopen it with the same code
+                return;
+            }
             if (!IsHost || !InGame || MatchOver || leavingOnPurpose || rehosting) return;
             hostLost = true; // handled in Update, outside the network callback
         }

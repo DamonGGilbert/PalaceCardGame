@@ -46,5 +46,24 @@ namespace Palace
             GUIUtility.systemCopyBuffer = text;
             return false;
         }
+
+        /// <summary>Puts text on the phone's clipboard, ready to paste into any message.</summary>
+        public static void Copy(string text) => GUIUtility.systemCopyBuffer = text ?? "";
+
+        /// <summary>
+        /// A join code from the clipboard: the code on its own, or picked out of a whole pasted invite message
+        /// (codes are 6 to 8 capital letters and numbers). Null if there isn't one.
+        /// </summary>
+        public static string PasteCode()
+        {
+            string text;
+            try { text = GUIUtility.systemCopyBuffer; }
+            catch (System.Exception) { return null; }
+            if (string.IsNullOrWhiteSpace(text)) return null;
+            text = text.Trim();
+            if (text.Length <= 8 && System.Text.RegularExpressions.Regex.IsMatch(text, "^[A-Za-z0-9]{4,8}$")) return text.ToUpperInvariant();
+            var found = System.Text.RegularExpressions.Regex.Matches(text, @"\b[A-Z0-9]{6,8}\b");
+            return found.Count > 0 ? found[found.Count - 1].Value : null; // the invite message ends with the code
+        }
     }
 }

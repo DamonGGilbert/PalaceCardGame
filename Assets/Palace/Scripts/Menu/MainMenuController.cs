@@ -264,7 +264,8 @@ namespace Palace
             string[] runArgs = Environment.GetCommandLineArgs();
             bool automated = Array.IndexOf(runArgs, "-palace-autoplay") >= 0 || Array.IndexOf(runArgs, "-palace-net") >= 0 || Array.IndexOf(runArgs, "-palace-nametest") >= 0
                              || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0 || Array.IndexOf(runArgs, "-palace-shoptest") >= 0
-                             || Array.IndexOf(runArgs, "-palace-strikeshots") >= 0 || Array.IndexOf(runArgs, "-palace-liveshots") >= 0;
+                             || Array.IndexOf(runArgs, "-palace-strikeshots") >= 0 || Array.IndexOf(runArgs, "-palace-liveshots") >= 0
+                             || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0;
             firstRunTest = Array.IndexOf(runArgs, "-palace-firstrun") >= 0; // testing only: the first-launch order
             if (firstRunTest) AdConsent.TestAsk = true;
             bool backFromGame = GameLaunch.SplashShown;
@@ -303,6 +304,13 @@ namespace Palace
             else if (Array.IndexOf(args, "-palace-menushots") >= 0) StartCoroutine(MenuShots());
             else if (Array.IndexOf(args, "-palace-strikeshots") >= 0) StartCoroutine(StrikeShots());
             else if (Array.IndexOf(args, "-palace-liveshots") >= 0) StartCoroutine(LiveShots());
+            else if (Array.IndexOf(args, "-palace-wheeltest") >= 0)
+            {
+                // Testing: once everything is collected the wheel shows only coins, XP and spins.
+                int full = PrizeWheel.TestCosmeticSlots(true, 200), fresh = PrizeWheel.TestCosmeticSlots(false, 200);
+                Debug.Log("[WheelTest] cosmetic slots in 200 wheels: owning everything " + full + ", owning nothing " + fresh + (full == 0 && fresh > 0 ? "  OK" : "  FAILED"));
+                Application.Quit();
+            }
             else if (firstRunTest) StartCoroutine(FirstRunShots());
             else if (Array.IndexOf(args, "-palace-nametest") >= 0) StartCoroutine(NameTest());
             else if (Array.IndexOf(args, "-palace-wallettest") >= 0) StartCoroutine(WalletTest());

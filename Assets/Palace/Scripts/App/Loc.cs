@@ -490,6 +490,13 @@ namespace Palace
                 "Cuenta cada partida que termines, en cualquier modo. Los premios del evento no se pueden comprar, son tuyos para siempre y el evento vuelve cada año.");
             // Sharing the join code, and the rating question
             Add("Share code", "Udostępnij kod", "Compartir código");
+            Add("Copy", "Kopiuj", "Copiar");
+            Add("Paste", "Wklej", "Pegar");
+            Add("Copied {0}! Paste it to your friends. The room stays open while you do.", "Skopiowano {0}! Wklej go znajomym. Pokój pozostaje otwarty.", "¡{0} copiado! Pégalo a tus amigos. La sala sigue abierta mientras tanto.");
+            Add("No code to paste. Copy the code from your friend's message first.", "Brak kodu do wklejenia. Najpierw skopiuj kod z wiadomości od znajomego.", "No hay código para pegar. Primero copia el código del mensaje de tu amigo.");
+            Add("Reopening the room (same code)...", "Ponowne otwieranie pokoju (ten sam kod)...", "Reabriendo la sala (mismo código)...");
+            Add("Getting back into the room...", "Wracanie do pokoju...", "Volviendo a la sala...");
+            Add("The room was reopened with a new code. Share it again.", "Pokój otwarto ponownie z nowym kodem. Udostępnij go jeszcze raz.", "La sala se reabrió con un código nuevo. Compártelo otra vez.");
             Add("Share the join code", "Udostępnij kod dołączenia", "Compartir el código");
             Add("Play Shedhead with me! Open the game, tap Multiplayer, then Join with a code and type {0}",
                 "Zagraj ze mną w Shedhead! Otwórz grę, wybierz Gra wieloosobowa, potem Dołącz kodem i wpisz {0}",

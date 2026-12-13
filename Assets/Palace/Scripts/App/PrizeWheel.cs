@@ -155,6 +155,7 @@ namespace Palace
                 string id = ids[i];
                 wheel[i] = Array.Find(Pool, p => p.Id == id);
                 if (wheel[i] == null) return null;   // an old or edited layout: draw a new wheel
+                if (wheel[i].Type == Kind.Cosmetic && !AnyUnowned(wheel[i].From)) return null; // you've since collected everything it could give
             }
             return wheel;
         }
@@ -164,7 +165,10 @@ namespace Palace
         {
             // A weighted draw without repeats: each prize gets a random key, scaled by how often it appears.
             var keyed = new List<KeyValuePair<double, Prize>>();
-            foreach (var p in Pool) keyed.Add(new KeyValuePair<double, Prize>(Math.Pow(Rng.NextDouble(), 1.0 / Math.Max(1, p.Appear)), p));
+            // Cosmetic prizes only while there is something left to win in them: once you own it all, coins and XP instead.
+            foreach (var p in Pool)
+                if (p.Type != Kind.Cosmetic || AnyUnowned(p.From))
+                    keyed.Add(new KeyValuePair<double, Prize>(Math.Pow(Rng.NextDouble(), 1.0 / Math.Max(1, p.Appear)), p));
             keyed.Sort((a, b) => b.Key.CompareTo(a.Key));
             var picked = new List<Prize>();
             for (int i = 0; i < Segments && i < keyed.Count; i++) picked.Add(keyed[i].Value);
@@ -332,6 +336,44 @@ namespace Palace
             }
         }
 
+        /// <summary>True while there is still something to win from these categories.</summary>
+        private static bool AnyUnowned(CosmeticCategory[] from)
+        {
+            var lib = CosmeticLibrary.Instance;
+            if (lib == null) return false;
+            foreach (var cat in from)
+                foreach (var item in lib.Items(cat))
+                    if (Winnable(item)) return true;
+            return false;
+        }
+
+        private static bool Winnable(CosmeticItem item) =>
+            item != null && item.price > 0 && !item.storeOnly && !LiveTables.IsLive(item) && !SeasonalEvents.IsEventItem(item.id)
+            && !(TestOwnsAll ?? Cosmetics.Owns(item));
+
+        /// <summary>Testing only: pretend you own everything (true) or nothing (false); null = your real collection.</summary>
+        private static bool? TestOwnsAll;
+
+        /// <summary>Testing: how many cosmetic slots turn up across this many new wheels, owning everything or nothing.</summary>
+        public static int TestCosmeticSlots(bool ownAll, int wheels)
+        {
+            string saved = PlayerPrefs.GetString(LayoutKey, null);
+            TestOwnsAll = ownAll;
+            int count = 0;
+            try
+            {
+                for (int w = 0; w < wheels; w++)
+                    foreach (var p in NewLayout())
+                        if (p.Type == Kind.Cosmetic) count++;
+            }
+            finally
+            {
+                TestOwnsAll = null;
+                if (saved == null) PlayerPrefs.DeleteKey(LayoutKey); else PlayerPrefs.SetString(LayoutKey, saved);
+            }
+            return count;
+        }
+
         /// <summary>A random cosmetic the player doesn't own yet from these categories (coin-priced ones only).</summary>
         private static CosmeticItem PickUnowned(CosmeticCategory[] from, out CosmeticCategory category)
         {
@@ -341,7 +383,7 @@ namespace Palace
             var choices = new List<KeyValuePair<CosmeticItem, CosmeticCategory>>();
             foreach (var cat in from)
                 foreach (var item in lib.Items(cat))
-                    if (item != null && item.price > 0 && !item.storeOnly && !LiveTables.IsLive(item) && !SeasonalEvents.IsEventItem(item.id) && !Cosmetics.Owns(item)) choices.Add(new KeyValuePair<CosmeticItem, CosmeticCategory>(item, cat));
+                    if (Winnable(item)) choices.Add(new KeyValuePair<CosmeticItem, CosmeticCategory>(item, cat));
             if (choices.Count == 0) return null;
             var pick = choices[Rng.Next(choices.Count)];
             category = pick.Value;

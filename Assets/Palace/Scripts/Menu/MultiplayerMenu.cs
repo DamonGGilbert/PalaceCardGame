@@ -23,7 +23,7 @@ namespace Palace
         private RectTransform foundList, seatList;
         private TMP_InputField addressInput, codeInput, wifiCodeInput;
         private Button readyButton, startButton, addBotButton, removeBotButton;
-        private GameObject modeButton, shareButton;
+        private GameObject modeButton, shareButton, copyButton;
         private TextMeshProUGUI modeText;
         private bool localReady;
         private bool lookingForGames;
@@ -110,7 +110,9 @@ namespace Palace
         {
             Transform p = Panel("Join with a code", new Vector2(900f, 560f), out joinOnline);
             UIKit.Label(p, "Ask the host for their join code", 26f, new Vector2(800f, 40f), new Vector2(0f, 130f), TextAlignmentOptions.Center, UIKit.Muted);
-            codeInput = UIKit.Input(p, new Vector2(420f, 76f), new Vector2(0f, 50f), "", "Code", 12, null);
+            codeInput = UIKit.Input(p, new Vector2(420f, 76f), new Vector2(-60f, 50f), "", "Code", 12, null);
+            // Paste: the code from the clipboard (on its own, or picked out of a pasted invite message).
+            UIKit.Button(p, "Paste", new Vector2(150f, 76f), new Vector2(240f, 50f), PasteCode, false, 26f);
             UIKit.Button(p, "Join", new Vector2(260f, 76f), new Vector2(0f, -50f), JoinOnline, true);
             joinOnlineStatus = UIKit.Label(p, "", 24f, new Vector2(820f, 60f), new Vector2(0f, -120f), TextAlignmentOptions.Center, UIKit.Muted);
             joinOnlineStatus.textWrappingMode = TextWrappingModes.Normal;
@@ -122,7 +124,9 @@ namespace Palace
             Transform p = Panel("Game room", new Vector2(1200f, 960f), out room);
             roomInfo = UIKit.Label(p, "", 40f, new Vector2(1100f, 60f), new Vector2(-90f, 330f), TextAlignmentOptions.Center, UIKit.Text, true);
             // Send the code to friends with the phone's share sheet (WhatsApp, Messages...); on PC it's copied instead.
-            shareButton = UIKit.Button(p, "Share code", new Vector2(220f, 64f), new Vector2(430f, 330f), ShareCode, true, 24f).gameObject;
+            shareButton = UIKit.Button(p, "Share code", new Vector2(200f, 64f), new Vector2(460f, 330f), ShareCode, true, 24f).gameObject;
+            // ...or just copy the code, to paste into any chat. The game keeps the room open while you're in another app.
+            copyButton = UIKit.Button(p, "Copy", new Vector2(140f, 64f), new Vector2(280f, 330f), CopyCode, false, 24f).gameObject;
             seatList = UIBuild.Rect("Seats", p, new Vector2(1000f, 520f), new Vector2(0f, 20f));
             roomStatus = UIKit.Label(p, "", 24f, new Vector2(1100f, 40f), new Vector2(0f, -275f), TextAlignmentOptions.Center, UIKit.Muted);
 
@@ -228,6 +232,18 @@ namespace Palace
             Net.LobbyChanged += RefreshRoom;
             Net.Disconnected -= OnDisconnected;
             Net.Disconnected += OnDisconnected;
+            Net.ReconnectStarted -= RefreshRoom;
+            Net.ReconnectStarted += RefreshRoom;
+            Net.Reconnected -= OnBackInRoom;
+            Net.Reconnected += OnBackInRoom;
+            RefreshRoom();
+        }
+
+        /// <summary>Back in the room after the connection dropped (e.g. the host was in another app): ready again if you were.</summary>
+        private void OnBackInRoom()
+        {
+            if (this == null) return;
+            if (localReady && !Net.IsHost) Net.SetReady(true);
             RefreshRoom();
         }
 
@@ -242,6 +258,8 @@ namespace Palace
             if (NetSession.Instance == null) return;
             NetSession.Instance.LobbyChanged -= RefreshRoom;
             NetSession.Instance.Disconnected -= OnDisconnected;
+            NetSession.Instance.ReconnectStarted -= RefreshRoom;
+            NetSession.Instance.Reconnected -= OnBackInRoom;
         }
 
         // ------------------------------------------------------------------ refresh
@@ -285,6 +303,26 @@ namespace Palace
             }
         }
 
+        /// <summary>Copies the join code on its own.</summary>
+        private void CopyCode()
+        {
+            string code = Net.JoinCode;
+            if (string.IsNullOrEmpty(code)) return;
+            NativeShare.Copy(code);
+            roomStatus.text = Loc.F("Copied {0}! Paste it to your friends. The room stays open while you do.", code);
+            CancelInvoke(nameof(RefreshRoom));
+            Invoke(nameof(RefreshRoom), 3f);
+        }
+
+        /// <summary>Join screen: fill in a code from the clipboard.</summary>
+        private void PasteCode()
+        {
+            string code = NativeShare.PasteCode();
+            if (code == null) { joinOnlineStatus.text = Loc.T("No code to paste. Copy the code from your friend's message first."); return; }
+            codeInput.text = code;
+            joinOnlineStatus.text = "";
+        }
+
         private void RefreshRoom()
         {
             if (this == null || room == null || !room.activeSelf) return;
@@ -310,6 +348,7 @@ namespace Palace
             }
 
             shareButton.SetActive(net.CurrentMode == NetSession.Mode.Online && !string.IsNullOrEmpty(net.JoinCode));
+            copyButton.SetActive(shareButton.activeSelf);
             bool host = net.IsHost;
             addBotButton.gameObject.SetActive(host);
             modeButton.SetActive(host);
@@ -323,7 +362,10 @@ namespace Palace
             UIKit.SetButtonStyle(readyButton, !localReady);
 
             int humans = net.Seats.Count(s => !s.IsBot);
-            roomStatus.text = host
+            roomStatus.text = net.Reconnecting
+                ? (host ? Loc.T("Reopening the room (same code)...") : Loc.T("Getting back into the room..."))
+                : !string.IsNullOrEmpty(net.RoomNotice) ? Loc.T(net.RoomNotice)
+                : host
                 ? (net.Seats.Count < 2 ? Loc.T("Waiting for players to join (or add computer players)")
                     : net.CanStart ? Loc.F("{0} players. Everyone is ready!", net.Seats.Count) : Loc.T("Waiting for everyone to be ready"))
                 : humans == 1 ? Loc.T("Waiting for the host to start (1 person here)") : Loc.F("Waiting for the host to start ({0} people here)", humans);
@@ -370,6 +412,13 @@ namespace Palace
                     int shotAt = System.Array.IndexOf(args, "-palace-roomshot"); // testing: a picture of the room with its join code
                     if (shotAt >= 0 && shotAt + 1 < args.Length) { yield return new WaitForSecondsRealtime(1.2f); TestShots.Capture(args[shotAt + 1]); Debug.Log("[NetTest] room shot"); }
                     while (Net.Seats.Count(s => !s.IsBot) < 2) yield return null;
+                    int waitAt = System.Array.IndexOf(args, "-palace-hostwait"); // testing: stay in the room a while (e.g. to be frozen, like a phone in the background)
+                    if (waitAt >= 0 && waitAt + 1 < args.Length && float.TryParse(args[waitAt + 1], out float hostWait))
+                    {
+                        Debug.Log("[NetTest] waiting in the room for " + hostWait + "s");
+                        yield return new WaitForSecondsRealtime(hostWait);
+                        while (Net.Seats.Count(s => !s.IsBot) < 2) yield return null;
+                    }
                     while (Net.Seats.Count < players) Net.AddBot();
                     while (!Net.CanStart) yield return null;
                     yield return new WaitForSecondsRealtime(0.5f);
