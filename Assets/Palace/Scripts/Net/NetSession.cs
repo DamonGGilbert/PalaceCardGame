@@ -60,6 +60,8 @@ namespace Palace.Net
         public event Action<string> ErrorReceived;                 // client
         public event Action<int, int> ReactionReceived;            // both: (player, reaction index)
         public event Action<int> RematchRequested;                 // both: player who wants a rematch
+        public event Action<int> SpeedRequested;                  // host: a player asked for this speed (0-2) for the computers
+        public event Action<int> SpeedChanged;                    // clients: the host set the table's speed (0-2)
 
         private NetworkManager net;
         private UnityTransport transport;
@@ -182,11 +184,16 @@ namespace Palace.Net
             playerName = name;
             CurrentMode = Mode.Online;
             IsHost = true;
+            int gen = generation;
             try
             {
                 await SignIn();
+                await ClearOldGames();
+                if (gen != generation) return false; // backed out while connecting
                 var options = new SessionOptions { MaxPlayers = MaxPlayers, IsPrivate = true }.WithRelayNetwork();
-                session = await MultiplayerService.Instance.CreateSessionAsync(options);
+                var made = await MultiplayerService.Instance.CreateSessionAsync(options);
+                if (gen != generation) { _ = LeaveQuietly(made); return false; }
+                session = made;
                 JoinCode = session.Code;
                 resumeKey = session.Id; // lets everyone find the game again if the host has to reopen it
                 BecomeHost(name);
@@ -207,10 +214,15 @@ namespace Palace.Net
             playerName = name;
             CurrentMode = Mode.Online;
             IsHost = false;
+            int gen = generation;
             try
             {
                 await SignIn();
-                session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code.Trim().ToUpperInvariant());
+                await ClearOldGames();
+                if (gen != generation) return false;
+                var joined = await MultiplayerService.Instance.JoinSessionByCodeAsync(code.Trim().ToUpperInvariant());
+                if (gen != generation) { _ = LeaveQuietly(joined); return false; }
+                session = joined;
                 JoinCode = session.Code;
                 resumeKey = session.Id;
                 return true;
@@ -286,6 +298,7 @@ namespace Palace.Net
                 foreach (var seat in Seats)
                     if (!seat.IsBot && seat.ClientId != net.LocalClientId) SendTo(seat.ClientId, NetProtocol.Closing("The host left the game."));
 
+            generation++; // anything still connecting in the background (a rejoin, a reopen) now lets go when it finishes
             leavingOnPurpose = true;
             Reconnecting = false;
             StopAllCoroutines();
@@ -293,8 +306,37 @@ namespace Palace.Net
             if (net != null && net.IsListening) net.Shutdown();
             var s = session;
             session = null;
-            if (s != null) _ = s.LeaveAsync();
+            if (s != null) leaving = LeaveQuietly(s);
             Reset();
+        }
+
+        // Bumped every time we leave, so a join or reopen still running in the background knows it's no longer wanted.
+        private int generation;
+        private Task leaving = Task.CompletedTask;
+
+        private static async Task LeaveQuietly(ISession s)
+        {
+            try { await s.LeaveAsync(); }
+            catch (Exception e) { Debug.Log("[Palace] net: leaving the old game: " + e.Message); }
+        }
+
+        /// <summary>
+        /// Before hosting or joining: let the last game finish closing, then leave any game this phone is somehow still
+        /// in (e.g. a rejoin that finished after you'd gone back to the menu). Without this, a second game could fail
+        /// until the app was restarted.
+        /// </summary>
+        private async Task ClearOldGames()
+        {
+            try { await leaving; } catch (Exception) { }
+            if (net != null && net.IsListening && !net.ShutdownInProgress) net.Shutdown();
+            float until = Time.realtimeSinceStartup + 5f;
+            while (net != null && net.ShutdownInProgress && Time.realtimeSinceStartup < until) await Task.Yield();
+            var old = new List<ISession>(MultiplayerService.Instance.Sessions.Values);
+            foreach (var s in old)
+            {
+                Debug.Log("[Palace] net: leaving a game still open from before (" + s.Code + ")");
+                await LeaveQuietly(s);
+            }
         }
 
         private void Reset()
@@ -427,7 +469,9 @@ namespace Palace.Net
             Level = Progress.Level,
             PlayerId = Friends.MyId,
             WeekPoints = Friends.MyWeekPoints,
-            WeekId = Friends.WeekId
+            WeekId = Friends.WeekId,
+            WeekWins = Friends.MyWeekWins,
+            WeekShedheads = Friends.MyWeekShedheads
         };
 
         /// <summary>Host: a computer player's reaction, shown on every device.</summary>
@@ -438,6 +482,21 @@ namespace Palace.Net
 
         /// <summary>Client: ask the host for a rematch.</summary>
         public void RequestRematch() => SendTo(NetworkManager.ServerClientId, NetProtocol.Rematch(-1));
+
+        /// <summary>Ask for the computers to play faster (0 = normal, 1 = x2, 2 = x4). The host decides (only once every person has finished).</summary>
+        public void RequestSpeed(int index)
+        {
+            if (IsHost) SpeedRequested?.Invoke(index);
+            else SendTo(NetworkManager.ServerClientId, NetProtocol.Speed(index));
+        }
+
+        /// <summary>Host: tell every phone the table's speed.</summary>
+        public void BroadcastSpeed(int index)
+        {
+            byte[] data = NetProtocol.Speed(index);
+            foreach (var s in Seats)
+                if (!s.IsBot && s.ClientId != net.LocalClientId) SendTo(s.ClientId, data);
+        }
 
         private void RelayReaction(int player, int index)
         {
@@ -603,11 +662,20 @@ namespace Palace.Net
                     RelayRematch(PlayerIndexOf(sender));
                     break;
                 }
+                case MsgType.Speed:
+                {
+                    float now = Time.unscaledTime; // at most one speed change every half second per device
+                    if (!InGame || (lastSpeed.TryGetValue(sender, out float last) && now - last < 0.5f)) break;
+                    lastSpeed[sender] = now;
+                    SpeedRequested?.Invoke(Mathf.Clamp(r.ReadByte(), 0, 2));
+                    break;
+                }
             }
         }
 
         private readonly Dictionary<ulong, float> lastReaction = new Dictionary<ulong, float>();
         private readonly Dictionary<ulong, float> lastRematch = new Dictionary<ulong, float>();
+        private readonly Dictionary<ulong, float> lastSpeed = new Dictionary<ulong, float>();
 
         private void HandleAsClient(MsgType type, BinaryReader r)
         {
@@ -647,6 +715,9 @@ namespace Palace.Net
                 }
                 case MsgType.Rematch:
                     RematchRequested?.Invoke(r.ReadInt32());
+                    break;
+                case MsgType.Speed:
+                    SpeedChanged?.Invoke(Mathf.Clamp(r.ReadByte(), 0, 2));
                     break;
                 case MsgType.Closing:
                     pendingClose = r.ReadString();
@@ -806,11 +877,14 @@ namespace Palace.Net
             // removed us from the session, so it always failed and logged an error. Joining by code works.)
             try
             {
+                int gen = generation;
                 await SignIn();
                 if (session != null) { try { await session.LeaveAsync(); } catch (Exception) { } session = null; }
                 try
                 {
-                    session = await MultiplayerService.Instance.JoinSessionByCodeAsync(JoinCode);
+                    var again = await MultiplayerService.Instance.JoinSessionByCodeAsync(JoinCode);
+                    if (gen != generation) { _ = LeaveQuietly(again); return; } // gave up and went back to the menu meanwhile
+                    session = again;
                     return;
                 }
                 catch (Exception e) { Debug.Log("[Palace] net: rejoining by code failed (" + e.Message + "), looking for a reopened game"); }
@@ -819,8 +893,10 @@ namespace Palace.Net
                 var query = new QuerySessionsOptions { Count = 5 };
                 query.FilterOptions.Add(new FilterOption(FilterField.StringIndex1, resumeKey, FilterOperation.Equal));
                 var found = await MultiplayerService.Instance.QuerySessionsAsync(query);
-                if (found.Sessions == null || found.Sessions.Count == 0) return; // not reopened yet: the loop tries again
-                session = await MultiplayerService.Instance.JoinSessionByIdAsync(found.Sessions[0].Id);
+                if (found.Sessions == null || found.Sessions.Count == 0 || gen != generation) return; // not reopened yet: the loop tries again
+                var reopened = await MultiplayerService.Instance.JoinSessionByIdAsync(found.Sessions[0].Id);
+                if (gen != generation) { _ = LeaveQuietly(reopened); return; }
+                session = reopened;
                 JoinCode = session.Code;
                 Debug.Log("[Palace] net: found the reopened game, new code " + JoinCode);
             }
@@ -901,11 +977,14 @@ namespace Palace.Net
         {
             try
             {
+                int gen = generation;
                 await SignIn();
                 if (session != null) { try { await session.LeaveAsync(); } catch (Exception) { } session = null; }
                 var options = new SessionOptions { MaxPlayers = MaxPlayers, IsPrivate = false }.WithRelayNetwork();
                 options.SessionProperties["palace"] = new SessionProperty(resumeKey ?? "", VisibilityPropertyOptions.Public, PropertyIndex.String1);
-                session = await MultiplayerService.Instance.CreateSessionAsync(options);
+                var made = await MultiplayerService.Instance.CreateSessionAsync(options);
+                if (gen != generation) { _ = LeaveQuietly(made); return false; }
+                session = made;
                 JoinCode = session.Code;
                 return true;
             }

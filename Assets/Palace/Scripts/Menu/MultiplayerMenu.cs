@@ -357,6 +357,8 @@ namespace Palace
                 // and the joiner waits for that file and joins with the code.
                 int at = System.Array.IndexOf(args, "-palace-codefile");
                 string codeFile = at >= 0 && at + 1 < args.Length ? args[at + 1] : null;
+                if (codeFile != null && AutoPlayHarness.AgainRound > 0) codeFile += ".again"; // -palace-netagain: the second game has a new code
+                Debug.Log("[NetTest] " + role + (AutoPlayHarness.AgainRound > 0 ? " (second game, after going back to the menu)" : ""));
                 if (role == "online-host")
                 {
                     var hosting = Net.HostOnline("Host");

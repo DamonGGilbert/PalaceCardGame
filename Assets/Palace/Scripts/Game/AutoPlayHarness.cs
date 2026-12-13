@@ -24,6 +24,12 @@ namespace Palace
     {
         public static bool Active { get; private set; }
 
+        /// <summary>
+        /// "-palace-netagain" (network tests): after the game, both copies go back to the main menu and play a second
+        /// online game, to check you can connect again without restarting the app. 1 once the second round has begun.
+        /// </summary>
+        public static int AgainRound;
+
         private GameController controller;
         private int gamesWanted;
         private int gamesPlayed;
@@ -462,6 +468,18 @@ namespace Palace
             yield return new WaitForSecondsRealtime(0.4f);
 
             bool networkClient = Net.NetSession.Active && !Net.NetSession.Instance.IsHost;
+            if (gamesPlayed >= gamesWanted && AgainRound == 0 && Net.NetSession.Instance != null
+                && Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-netagain") >= 0)
+            {
+                // Back to the main menu like players do (the client first, then the host), then a second game.
+                AgainRound = 1;
+                bool host = Net.NetSession.Instance.IsHost;
+                bool hostFirst = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-hostfirst") >= 0; // the host leaves first instead
+                yield return new WaitForSecondsRealtime(host == hostFirst ? 1f : 3f);
+                Debug.Log("[AutoPlay] netagain: back to the main menu (" + (host ? "host" : "client") + ")");
+                controller.TestLeaveToMenu();
+                yield break;
+            }
             if (gamesPlayed >= gamesWanted)
             {
                 if (Net.NetSession.Active && Net.NetSession.Instance.IsHost) yield return new WaitForSecondsRealtime(2f); // let clients log their result

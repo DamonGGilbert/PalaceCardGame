@@ -316,6 +316,23 @@ namespace Palace
                 22f, UIKit.Muted, new Vector2(0f, y - 62f));
             y -= 100f;
 
+            // Rivalry: last week's champion, and how far you are from the person just above (or below) you.
+            var champ = Friends.Champion;
+            if (champ.HasValue)
+            {
+                var c = champ.Value;
+                string who = c.you ? Loc.T("you!") : c.name;
+                Text(Loc.F(c.lastWeek ? "Last week's champion: {0} ({1} pts)" : "Previous champion: {0} ({1} pts)", who, c.points.ToString("N0")),
+                    24f, UIKit.Gold, new Vector2(0f, y - 16f));
+                y -= 38f;
+            }
+            string rival = RivalLine();
+            if (rival != null)
+            {
+                Text(rival, 24f, UIKit.Text, new Vector2(0f, y - 16f));
+                y -= 44f;
+            }
+
             // Everyone, or just you and the friends you've starred (still ranked by points).
             if (favouritesOnly && Friends.FavouriteCount == 0) favouritesOnly = false;
             if (Friends.All.Count > 0)
@@ -344,7 +361,7 @@ namespace Palace
             for (int i = 0; i < rows.Count; i++)
             {
                 var r = rows[i];
-                var card = UIKit.Panel(content, new Vector2(1240f, 84f), new Vector2(0f, y - 42f),
+                var card = UIKit.Panel(content, new Vector2(1240f, 100f), new Vector2(0f, y - 50f),
                     r.me ? new Color(0.36f, 0.28f, 0.1f, 0.95f) : new Color(0f, 0f, 0f, 0.35f));
                 Pin(card.rectTransform);
                 Transform t = card.transform;
@@ -352,16 +369,21 @@ namespace Palace
                     i < 3 ? medal[i] : UIKit.Muted, true);
                 Avatar(t, r.avatar, r.frame, r.name, new Vector2(-460f, 0f));
                 if (!r.me) FavouriteStar(t, r.id, r.fav, new Vector2(-378f, 0f));
-                UIKit.Label(t, (r.name ?? "?") + (r.me ? "  " + Loc.T("(you)") : ""), 28f, new Vector2(400f, 50f), new Vector2(-130f, 0f),
+                UIKit.Label(t, (r.name ?? "?") + (r.me ? "  " + Loc.T("(you)") : ""), 28f, new Vector2(400f, 44f), new Vector2(-130f, 16f),
                     TextAlignmentOptions.Left, r.me ? UIKit.Gold : UIKit.Text, true).textWrappingMode = TextWrappingModes.NoWrap;
-                if (r.level > 0) UIKit.Label(t, Loc.F("Lv {0}", r.level), 24f, new Vector2(130f, 40f), new Vector2(150f, 0f), TextAlignmentOptions.Center, UIKit.Muted, true);
+                // The rivalry line: wins and Shedheads this week, and (friends) your head-to-head record.
+                var stats = UIKit.Label(t, RowStats(r.id, r.me), 20f, new Vector2(620f, 32f), new Vector2(-20f, -22f),
+                    TextAlignmentOptions.Left, UIKit.Muted, false);
+                stats.textWrappingMode = TextWrappingModes.NoWrap;
+                stats.overflowMode = TextOverflowModes.Truncate;
+                if (r.level > 0) UIKit.Label(t, Loc.F("Lv {0}", r.level), 24f, new Vector2(130f, 40f), new Vector2(150f, 16f), TextAlignmentOptions.Center, UIKit.Muted, true);
                 UIKit.Label(t, Loc.F("{0} pts", r.points.ToString("N0")), 30f, new Vector2(200f, 50f), new Vector2(340f, 0f), TextAlignmentOptions.Right, UIKit.Gold, true);
                 if (!r.me)
                 {
                     string id = r.id;
                     UIKit.Button(t, "Remove", new Vector2(130f, 48f), new Vector2(535f, 0f), () => Friends.Forget(id), false, 20f);
                 }
-                y -= 96f;
+                y -= 112f;
             }
 
             string note = rows.Count <= 1
@@ -369,6 +391,45 @@ namespace Palace
                 : Loc.T("Friends' points update whenever you play together. Everyone you play online is added. Tap the star to make someone a favourite: favourites stay on your list.");
             Text(note, 22f, UIKit.Muted, new Vector2(0f, y - 30f));
             return -(y - 80f);
+        }
+
+        /// <summary>Under a name on the leaderboard: wins and Shedheads this week, then (friends) the head-to-head record and any streak.</summary>
+        private static string RowStats(string id, bool me)
+        {
+            int wins, sheds;
+            Friends.Friend f = me ? null : Friends.Find(id);
+            if (me) { wins = Friends.MyWeekWins; sheds = Friends.MyWeekShedheads; }
+            else if (f != null) { wins = Friends.WinsThisWeek(f); sheds = Friends.ShedheadsThisWeek(f); }
+            else return "";
+            string line = Loc.F(wins == 1 ? "{0} win" : "{0} wins", wins) + "  ·  " + Loc.F(sheds == 1 ? "{0} Shedhead" : "{0} Shedheads", sheds);
+            if (me) return line + "  " + Loc.T("this week");
+            if (f.together == 0) return line + "  ·  " + Loc.T("not played together yet");
+            line += "  ·  " + Loc.F("you {0}-{1} them", f.ahead, f.behind);
+            if (f.streak >= 2) line += "  ·  " + Loc.F("you've won {0} in a row", f.streak);
+            else if (f.streak <= -2) line += "  ·  " + Loc.F("they've won {0} in a row", -f.streak);
+            return line;
+        }
+
+        /// <summary>How close the race is: the friend just above you, or (if you're top) the one chasing you.</summary>
+        private static string RivalLine()
+        {
+            int mine = Friends.MyWeekPoints;
+            Friends.Friend above = null, below = null;
+            foreach (var f in Friends.All)
+            {
+                int pts = Friends.PointsThisWeek(f);
+                if (pts <= 0) continue;
+                if (pts >= mine && (above == null || pts < Friends.PointsThisWeek(above))) above = f;
+                else if (pts < mine && (below == null || pts > Friends.PointsThisWeek(below))) below = f;
+            }
+            if (above != null)
+            {
+                int gap = Friends.PointsThisWeek(above) - mine;
+                return gap == 0 ? Loc.F("You're level with {0}. Next game decides it!", above.name)
+                                : Loc.F("You're {0} pts behind {1}. Catch them!", gap, above.name);
+            }
+            if (below != null) return Loc.F("You lead {0} by {1} pts. Hold on!", below.name, mine - Friends.PointsThisWeek(below));
+            return null;
         }
 
         /// <summary>A tappable star: gold when the friend is a favourite, a faint outline-grey when not.</summary>

@@ -264,7 +264,7 @@ namespace Palace
             string[] runArgs = Environment.GetCommandLineArgs();
             bool automated = Array.IndexOf(runArgs, "-palace-autoplay") >= 0 || Array.IndexOf(runArgs, "-palace-net") >= 0 || Array.IndexOf(runArgs, "-palace-nametest") >= 0
                              || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0 || Array.IndexOf(runArgs, "-palace-shoptest") >= 0
-                             || Array.IndexOf(runArgs, "-palace-strikeshots") >= 0;
+                             || Array.IndexOf(runArgs, "-palace-strikeshots") >= 0 || Array.IndexOf(runArgs, "-palace-liveshots") >= 0;
             firstRunTest = Array.IndexOf(runArgs, "-palace-firstrun") >= 0; // testing only: the first-launch order
             if (firstRunTest) AdConsent.TestAsk = true;
             bool backFromGame = GameLaunch.SplashShown;
@@ -302,6 +302,7 @@ namespace Palace
             }
             else if (Array.IndexOf(args, "-palace-menushots") >= 0) StartCoroutine(MenuShots());
             else if (Array.IndexOf(args, "-palace-strikeshots") >= 0) StartCoroutine(StrikeShots());
+            else if (Array.IndexOf(args, "-palace-liveshots") >= 0) StartCoroutine(LiveShots());
             else if (firstRunTest) StartCoroutine(FirstRunShots());
             else if (Array.IndexOf(args, "-palace-nametest") >= 0) StartCoroutine(NameTest());
             else if (Array.IndexOf(args, "-palace-wallettest") >= 0) StartCoroutine(WalletTest());
@@ -1580,6 +1581,44 @@ namespace Palace
                 if (text != null && text.text == label) { Debug.Log("[FirstRun] pressed " + label); b.onClick.Invoke(); return; }
             }
             Debug.Log("[FirstRun] no button " + label);
+        }
+
+        /// <summary>Testing: the animated tables in Customise, each big preview twice (to see it move), and the friends leaderboard.</summary>
+        private IEnumerator LiveShots()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(args, "-palace-liveshots");
+            string dir = i + 1 < args.Length ? args[i + 1] : "liveshots";
+            Directory.CreateDirectory(dir);
+            while (!mainPanel.activeSelf) yield return null;
+            yield return new WaitForSecondsRealtime(0.8f);
+            if (popup != null) ClosePopup();
+            Show(customisePanel);
+            customise.TestIdFilter = LiveTables.IdPrefix;
+            customise.TestShow(CosmeticCategory.Table, 1f);
+            yield return new WaitForSecondsRealtime(1.2f);
+            TestShots.Capture(Path.Combine(dir, "live_tables.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            foreach (var set in LiveTables.All)
+            {
+                customise.TestPreviewId(CosmeticCategory.Table, set.Id);
+                for (int shot = 0; shot < 2; shot++)
+                {
+                    yield return new WaitForSecondsRealtime(shot == 0 ? 1f : 0.8f);
+                    TestShots.Capture(Path.Combine(dir, "big_" + set.key + "_" + shot + ".png"));
+                    yield return new WaitForSecondsRealtime(0.3f);
+                }
+                customise.TestPreview(CosmeticCategory.Table, -1);
+            }
+            customise.TestIdFilter = null;
+            Friends.AddSampleFriendsForTesting();
+            Show(progressPanel);
+            progressMenu.TestShow(3);
+            yield return new WaitForSecondsRealtime(0.6f);
+            TestShots.Capture(Path.Combine(dir, "friends.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            for (int f = 0; f < 5; f++) Friends.Forget("sample" + f);
+            Application.Quit();
         }
 
         private IEnumerator StrikeShots()

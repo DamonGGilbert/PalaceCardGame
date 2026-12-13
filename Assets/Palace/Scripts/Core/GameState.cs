@@ -102,6 +102,15 @@ namespace Palace.Core
         public int SkipFrom = -1;
         public bool SkipPassedOn;
 
+        /// <summary>
+        /// Skips land one player at a time, and anyone about to be skipped may pass it on. SkipPos is the player the
+        /// next skip counts on from (the last one skipped, or SkipFrom); PendingCount is how many skips are still to land.
+        /// </summary>
+        public int SkipPos = -1;
+
+        /// <summary>Players who chose to take the skip in this chain (they aren't asked again if it comes round).</summary>
+        public readonly HashSet<int> SkipDeclined = new HashSet<int>();
+
         /// <summary>The 3s-copy rule is on (set from the rules when the game is made).</summary>
         public bool ThreesCopy;
 

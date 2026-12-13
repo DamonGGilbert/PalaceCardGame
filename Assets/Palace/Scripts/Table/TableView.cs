@@ -101,8 +101,8 @@ namespace Palace
         // Everything sits above the cards so your own bigger seat has room below the pile.
         private float PileTopY => DeckPosition.y + CardView.Height * 0.5f * pileCardScale;
         private float PileBottomY => DeckPosition.y - CardView.Height * 0.5f * pileCardScale;
-        private float PileLabelY => PileTopY + 16f;
-        private float InfoLineY => PileLabelY + (GameSettings.LargeText ? 42f : 38f);
+        private float PileLabelY => PileTopY + 20f;
+        private float InfoLineY => PileLabelY + (GameSettings.LargeText ? 50f : 46f);
         private Vector2 centerAreaOffset;
 
         /// <summary>
@@ -136,7 +136,8 @@ namespace Palace
                 if (label == null) continue;
                 var p = label.rectTransform.anchoredPosition;
                 label.rectTransform.anchoredPosition = new Vector2(p.x, PileLabelY);
-                label.fontSize = large ? 26f : 23f;
+                label.fontSize = large ? 32f : 28f; // bigger after play-testing: the counts were hard to read
+                label.rectTransform.sizeDelta = new Vector2(250f, 40f);
             }
 
             if (handRoot != null)
@@ -168,6 +169,7 @@ namespace Palace
         }
 
         private WaterShimmer water;
+        private TableLifeFx lifeFx;
 
         /// <summary>Apply the equipped table, deck and card back (call after Cosmetics.ApplyThemes).</summary>
         public void ApplySkin()
@@ -184,6 +186,19 @@ namespace Palace
                 water.transform.SetSiblingIndex(tableImage.transform.GetSiblingIndex() + 1);
             }
             if (water != null) water.gameObject.SetActive(wantWater);
+
+            // An animated table: its moving layer sits just above the felt (rebuilt when the table changes).
+            TableLife wantLife = skin != null && lib != null && lib.feltMask != null ? skin.life : TableLife.None;
+            if (lifeFx != null && lifeFx.Life != wantLife)
+            {
+                Destroy(lifeFx.gameObject);
+                lifeFx = null;
+            }
+            if (lifeFx == null && wantLife != TableLife.None)
+            {
+                lifeFx = TableLifeFx.Create(transform, tableSize, tableCenter, lib.feltMask, wantLife, lib.waterCaustics);
+                lifeFx.transform.SetSiblingIndex(tableImage.transform.GetSiblingIndex() + 1);
+            }
 
             foreach (var card in GetComponentsInChildren<CardView>(true)) card.Theme = cardTheme; // new deck / back
         }

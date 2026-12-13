@@ -1101,6 +1101,31 @@ namespace Palace
             Add("Respect!", "Szacun!", "¡Respeto!");
             Add("Hehe, oops!", "Hehe, ups!", "¡Jeje, ups!");
             Add("My turn to shine!", "Teraz moja kolej!", "¡Ahora me toca brillar!");
+            Add("What a save!", "Ale obrona!", "¡Menuda salvada!");
+            Add("Lucky escape!", "Ale się udało!", "¡Por los pelos!");
+            Add("Plot twist!", "Zwrot akcji!", "¡Giro inesperado!");
+            Add("Not again!", "Znowu?!", "¡Otra vez no!");
+            Add("Sneaky!", "Sprytnie!", "¡Qué astuto!");
+            Add("Here we go!", "No to jazda!", "¡Allá vamos!");
+            Add("Oh no you don't!", "O nie, nie!", "¡Ni hablar!");
+            Add("Saved by the 10!", "Dziesiątka ratuje!", "¡Salvado por el 10!");
+            Add("Pile party!", "Impreza na stosie!", "¡Fiesta de cartas!");
+            // Friends leaderboard: rivalries
+            Add("Last week's champion: {0} ({1} pts)", "Mistrz zeszłego tygodnia: {0} ({1} pkt)", "Campeón de la semana pasada: {0} ({1} pts)");
+            Add("Previous champion: {0} ({1} pts)", "Poprzedni mistrz: {0} ({1} pkt)", "Campeón anterior: {0} ({1} pts)");
+            Add("you!", "ty!", "¡tú!");
+            Add("{0} win", "{0} wygrana", "{0} victoria");
+            Add("{0} wins", "Wygrane: {0}", "{0} victorias");
+            Add("{0} Shedhead", "{0} raz Shedhead", "{0} vez Shedhead");
+            Add("{0} Shedheads", "Shedhead: {0} razy", "{0} veces Shedhead");
+            Add("this week", "w tym tygodniu", "esta semana");
+            Add("not played together yet", "jeszcze nie graliście razem", "aún no habéis jugado juntos");
+            Add("you {0}-{1} them", "ty {0}-{1} oni", "tú {0}-{1} ellos");
+            Add("you've won {0} in a row", "wygrałeś {0} z rzędu", "has ganado {0} seguidas");
+            Add("they've won {0} in a row", "wygrali {0} z rzędu", "han ganado {0} seguidas");
+            Add("You're level with {0}. Next game decides it!", "Remis z {0}. Następna gra rozstrzygnie!", "Empatado con {0}. ¡La próxima partida decide!");
+            Add("You're {0} pts behind {1}. Catch them!", "Tracisz {0} pkt do {1}. Dogoń!", "Vas {0} pts por detrás de {1}. ¡Alcánzale!");
+            Add("You lead {0} by {1} pts. Hold on!", "Prowadzisz przed {0} o {1} pkt. Trzymaj się!", "Le sacas {1} pts a {0}. ¡Aguanta!");
             Add("4 colours: diamonds are blue and clubs are green, so every suit stands out. Reactions Off hides everyone's quick reactions. Card log: a list of every card played this game (tap Log at the side of the table).",
                 "4 kolory: karo są niebieskie, a trefle zielone, więc każdy kolor się wyróżnia. Reakcje wyłączone ukrywają szybkie reakcje wszystkich graczy. Dziennik kart: lista wszystkich zagranych kart (dotknij Log z boku stołu).",
                 "4 colores: los diamantes son azules y los tréboles verdes, así cada palo destaca. Con Reacciones en No se ocultan las reacciones rápidas de todos. Registro de cartas: una lista de todas las cartas jugadas (toca Log al lado de la mesa).");

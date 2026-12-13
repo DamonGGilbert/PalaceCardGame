@@ -24,13 +24,17 @@ namespace Palace
         public const int PointsFirst = 10, PointsEscape = 5, PointsPlayed = 1;
         private const int MaxFriends = 40;
         private const int ForgetAfterDays = 60;
-        private const string IdKey = "palace.player.id", WeekKey = "palace.week.id", PointsKey = "palace.week.points", ListKey = "palace.friends";
+        private const string IdKey = "palace.player.id", WeekKey = "palace.week.id", PointsKey = "palace.week.points", ListKey = "palace.friends",
+            WinsKey = "palace.week.wins", ShedheadsKey = "palace.week.shedheads", LeaderKey = "palace.week.leader", ChampionKey = "palace.week.champion";
 
         [Serializable]
         public sealed class Friend
         {
             public string id, name, frame;
             public int avatar = -1, level, points, week;
+            public int wins, shedheads;            // this week (with points and week): games won, and times the Shedhead
+            public int together, ahead, behind;     // all time, in games with you: games together, and who finished higher
+            public int streak;                     // head-to-head run: +3 = you finished above them 3 games running, -2 = they did twice
             public long lastSeenDay;   // days since 1 Jan 2000 (local time)
             public bool favourite;     // starred on the Friends tab: never forgotten, and can be shown on their own
         }
@@ -102,14 +106,71 @@ namespace Palace
             return position < players ? PointsEscape : PointsPlayed;
         }
 
+        /// <summary>Your wins this week (1st place, any mode except the guided game).</summary>
+        public static int MyWeekWins => PlayerPrefs.GetInt(WeekKey, -1) == WeekId ? PlayerPrefs.GetInt(WinsKey, 0) : 0;
+
+        /// <summary>Times you were the Shedhead (last) this week.</summary>
+        public static int MyWeekShedheads => PlayerPrefs.GetInt(WeekKey, -1) == WeekId ? PlayerPrefs.GetInt(ShedheadsKey, 0) : 0;
+
         /// <summary>You finished a game (any mode except the guided game).</summary>
         public static void RecordMyGame(int position, int players)
         {
             int points = MyWeekPoints + PointsFor(position, players);
+            int wins = MyWeekWins + (position == 1 ? 1 : 0);
+            int shedheads = MyWeekShedheads + (players >= 2 && position == players ? 1 : 0);
             PlayerPrefs.SetInt(WeekKey, WeekId);
             PlayerPrefs.SetInt(PointsKey, points);
+            PlayerPrefs.SetInt(WinsKey, wins);
+            PlayerPrefs.SetInt(ShedheadsKey, shedheads);
+            TrackLeader();
             PlayerPrefs.Save();
             Changed?.Invoke();
+        }
+
+        // ------------------------------------------------------------------ this week's leader, last week's champion
+
+        /// <summary>Whoever tops this week's table (you included), remembered so it can be shown as the champion next week.</summary>
+        private static void TrackLeader()
+        {
+            RollOverLeader();
+            string bestName = GameSettings.PlayerName;
+            int best = MyWeekPoints;
+            bool mine = true;
+            foreach (var f in Data.friends)
+            {
+                int pts = PointsThisWeek(f);
+                if (pts > best) { best = pts; bestName = f.name; mine = false; }
+            }
+            if (best <= 0) return;
+            PlayerPrefs.SetString(LeaderKey, WeekId + "|" + best + "|" + (mine ? "1" : "0") + "|" + (bestName ?? "?"));
+        }
+
+        /// <summary>A new week: last week's leader becomes the champion.</summary>
+        private static void RollOverLeader()
+        {
+            string leader = PlayerPrefs.GetString(LeaderKey, "");
+            if (leader.Length == 0 || ParseLeader(leader).week == WeekId) return;
+            PlayerPrefs.SetString(ChampionKey, leader);
+            PlayerPrefs.DeleteKey(LeaderKey);
+        }
+
+        private static (int week, int points, bool you, string name) ParseLeader(string s)
+        {
+            string[] parts = (s ?? "").Split(new[] { '|' }, 4);
+            if (parts.Length < 4 || !int.TryParse(parts[0], out int week) || !int.TryParse(parts[1], out int pts)) return (-1, 0, false, "");
+            return (week, pts, parts[2] == "1", parts[3]);
+        }
+
+        /// <summary>The top of the table in an earlier week (lastWeek = it was the week just gone), or null if none yet.</summary>
+        public static (string name, int points, bool you, bool lastWeek)? Champion
+        {
+            get
+            {
+                RollOverLeader();
+                var c = ParseLeader(PlayerPrefs.GetString(ChampionKey, ""));
+                if (c.week < 0 || c.week >= WeekId) return null;
+                return (c.name, c.points, c.you, c.week == WeekId - 1);
+            }
         }
 
         // ------------------------------------------------------------------ the people you meet
@@ -136,6 +197,7 @@ namespace Palace
             if (Data.friends.Count > MaxFriends)
                 Data.friends = Data.friends.OrderByDescending(f => f.favourite).ThenByDescending(f => f.lastSeenDay).Take(MaxFriends).ToList();
             PlayerPrefs.SetString(ListKey, JsonUtility.ToJson(Data));
+            TrackLeader();
             PlayerPrefs.Save();
             Changed?.Invoke();
         }
@@ -147,6 +209,22 @@ namespace Palace
 
         /// <summary>A friend's points this week (0 if what we know is from an earlier week).</summary>
         public static int PointsThisWeek(Friend f) => f.week == WeekId ? f.points : 0;
+
+        /// <summary>A friend's wins this week.</summary>
+        public static int WinsThisWeek(Friend f) => f.week == WeekId ? f.wins : 0;
+
+        /// <summary>Times a friend was the Shedhead this week.</summary>
+        public static int ShedheadsThisWeek(Friend f) => f.week == WeekId ? f.shedheads : 0;
+
+        /// <summary>Everyone remembered, by id (null if not known).</summary>
+        public static Friend Find(string id) => Data.friends.Find(f => f.id == id);
+
+        private static void NewWeek(Friend f)
+        {
+            if (f.week == WeekId) return;
+            f.points = f.wins = f.shedheads = 0;
+            f.week = WeekId;
+        }
 
         /// <summary>The players in a game room: remember (or update) everyone who isn't a computer player or you.</summary>
         public static void MeetAll(IReadOnlyList<LobbySeat> seats)
@@ -164,8 +242,8 @@ namespace Palace
                 f.frame = s.Frame;
                 if (s.Level > 0) f.level = s.Level;
                 // Their own phone's count is the truth: take it (it's this week's, or they have none yet this week).
-                if (s.WeekId == WeekId) { f.points = s.WeekPoints; f.week = WeekId; }
-                else if (f.week != WeekId) { f.points = 0; f.week = WeekId; }
+                if (s.WeekId == WeekId) { f.points = s.WeekPoints; f.wins = s.WeekWins; f.shedheads = s.WeekShedheads; f.week = WeekId; }
+                else NewWeek(f);
                 f.lastSeenDay = Today;
                 changed = true;
                 Debug.Log("[Friends] met " + f.name + " (lv " + f.level + ", " + f.points + " pts this week)");
@@ -173,8 +251,11 @@ namespace Palace
             if (changed) Save();
         }
 
-        /// <summary>A game with friends ended: add what each of them just earned (we all saw the finishing order).</summary>
-        public static void GameFinished(IEnumerable<(string playerId, int position)> results, int players)
+        /// <summary>
+        /// A game with friends ended: add what each of them just earned (we all saw the finishing order), and the
+        /// head-to-head result against you (you finished in <paramref name="myPosition"/>).
+        /// </summary>
+        public static void GameFinished(IEnumerable<(string playerId, int position)> results, int players, int myPosition)
         {
             bool changed = false;
             string me = MyId;
@@ -183,8 +264,16 @@ namespace Palace
                 if (string.IsNullOrEmpty(playerId) || playerId == me || position <= 0) continue;
                 Friend f = Data.friends.Find(x => x.id == playerId);
                 if (f == null) continue;
-                if (f.week != WeekId) { f.points = 0; f.week = WeekId; }
+                NewWeek(f);
                 f.points += PointsFor(position, players);
+                if (position == 1) f.wins++;
+                if (players >= 2 && position == players) f.shedheads++;
+                if (myPosition > 0)
+                {
+                    f.together++;
+                    if (myPosition < position) { f.ahead++; f.streak = f.streak > 0 ? f.streak + 1 : 1; }
+                    else { f.behind++; f.streak = f.streak < 0 ? f.streak - 1 : -1; }
+                }
                 f.lastSeenDay = Today;
                 changed = true;
                 Debug.Log("[Friends] " + f.name + " finished #" + position + " of " + players + ": now " + f.points + " pts this week");
@@ -219,7 +308,8 @@ namespace Palace
                 Data.friends.Add(new Friend
                 {
                     id = "sample" + i, name = names[i], avatar = i * 3, frame = frames[i], level = 4 + i * 5,
-                    points = 60 - i * 13, week = WeekId, lastSeenDay = Today - i, favourite = i == 1 || i == 3
+                    points = 60 - i * 13, week = WeekId, lastSeenDay = Today - i, favourite = i == 1 || i == 3,
+                    wins = 4 - i, shedheads = i % 3, together = 6 + i * 2, ahead = 3 + i, behind = 3 + i - (i % 2) * 2, streak = i % 2 == 0 ? 2 : -1
                 });
             Save();
         }

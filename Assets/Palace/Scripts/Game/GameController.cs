@@ -171,6 +171,7 @@ namespace Palace
                 net.ClientLeft += OnClientLeft;
                 net.RematchRequested += OnRematchRequested;
                 net.ReactionReceived += OnNetReaction;
+                net.SpeedRequested += OnSpeedRequested;
                 StartCoroutine(HostWaitThenStart());
             }
             else
@@ -180,6 +181,7 @@ namespace Palace
                 net.Reconnected += OnReconnected;
                 net.RematchRequested += OnRematchRequested;
                 net.ReactionReceived += OnNetReaction;
+                net.SpeedChanged += OnSpeedChanged;
                 net.ReportInGame();
             }
         }
@@ -345,6 +347,8 @@ namespace Palace
             net.ClientInGame -= OnClientInGame;
             net.ClientLeft -= OnClientLeft;
             net.RematchRequested -= OnRematchRequested;
+            net.SpeedRequested -= OnSpeedRequested;
+            net.SpeedChanged -= OnSpeedChanged;
             net.ReactionReceived -= OnNetReaction;
             net.ClientRejoined -= OnClientRejoined;
             net.ReconnectStarted -= OnReconnectStarted;
@@ -1104,13 +1108,65 @@ namespace Palace
         private int speedIndex;
 
         /// <summary>
-        /// Single player only (top left): x1, x2 or x4 for everything (animations, computer turns, pauses).
-        /// Not online, where everyone shares one pace, and not in the guided game, so its tips stay readable.
+        /// Top left: x1, x2 or x4 for everything (animations, computer turns, pauses). Single player any time; online only
+        /// once every person has finished (OnlyBotsLeft), since everyone shares one pace; never in the guided game.
         /// </summary>
-        private bool CanFastForward => !IsNetworked && !isTutorial && Game != null && Game.State.Phase != GamePhase.GameOver;
+        private bool CanFastForward => (!IsNetworked && !isTutorial && Game != null && Game.State.Phase != GamePhase.GameOver) || OnlyBotsLeft;
+
+        /// <summary>
+        /// Online: every person at the table has finished and only computers are still playing, so anyone can speed
+        /// them up (x2, x4). The host checks and tells every phone, so the whole table moves at the same pace.
+        /// </summary>
+        private bool OnlyBotsLeft
+        {
+            get
+            {
+                if (!IsNetworked || isTutorial || Game == null || Game.State.Phase == GamePhase.GameOver) return false;
+                bool botsPlaying = false;
+                foreach (var p in Game.State.Players)
+                {
+                    if (p.IsFinished) continue;
+                    if (!p.IsBot) return false;
+                    botsPlaying = true;
+                }
+                return botsPlaying;
+            }
+        }
+
+        /// <summary>Host: someone asked for a new speed. Only once just computers are left.</summary>
+        private void OnSpeedRequested(int index)
+        {
+            if (!OnlyBotsLeft) return;
+            SetSpeed(index);
+            net.BroadcastSpeed(index);
+            Debug.Log("[Palace] net: computers now at " + SpeedNames[speedIndex]);
+        }
+
+        /// <summary>Client: the host set the table's speed.</summary>
+        private void OnSpeedChanged(int index)
+        {
+            SetSpeed(index);
+            Debug.Log("[Palace] net: the host set the speed to " + SpeedNames[speedIndex]);
+        }
+
+        private bool testSpeedAsked;
+
+        /// <summary>Network tests: a joiner whose people have all finished asks for x4 once.</summary>
+        private void TestAskForSpeed()
+        {
+            if (testSpeedAsked || !AutoPlayHarness.Active || !IsNetworked || net.IsHost || !OnlyBotsLeft) return;
+            testSpeedAsked = true;
+            Debug.Log("[AutoPlay] only computers left: asking for x4");
+            net.RequestSpeed(2);
+        }
 
         private void CycleSpeed()
         {
+            if (IsNetworked)
+            {
+                net.RequestSpeed((speedIndex + 1) % Speeds.Length); // the host decides, then every phone changes together
+                return;
+            }
             SetSpeed((speedIndex + 1) % Speeds.Length);
             GameSettings.GameSpeed = speedIndex; // remembered for the next game
         }
@@ -1165,6 +1221,7 @@ namespace Palace
                 RefreshAll();
             }
             if (KeyInput.Pressed('f') && CanFastForward) CycleSpeed();
+            TestAskForSpeed();
 
             GameState s = Game.State;
             bool myChoice = !busy && localPlayer >= 0 && s.PendingPlayer == localPlayer;
@@ -1380,6 +1437,8 @@ namespace Palace
                 result = Game.EndFaceDownRun(player);
                 if (result.Ok) result.Events.Insert(0, new GameEvent { Type = GameEventType.TurnTimedOut, Player = player });
             }
+            else if (Game.State.Phase == GamePhase.Playing && Game.State.Players[player].ActiveSource == PlaySource.FaceDown)
+                result = CommandResult.Fail("on face-down cards"); // no free pick-up by waiting: a face-down card is turned over for them below
             else result = Game.PickUpOnTimeout(player);
             if (!result.Ok)
             {
@@ -2569,6 +2628,9 @@ namespace Palace
 
         public void TestOpenPileViewer() => OpenPileViewer();   // used by the automated test harness
         public void TestToggleCardLog() => cardLog?.TestToggle();
+
+        /// <summary>Testing only: leave for the main menu, as the Leave / Main menu buttons do.</summary>
+        public void TestLeaveToMenu() => GoToMainMenu();
         public void TestClosePileViewer() => ClosePileViewer();
 
         private void ClosePileViewer()
@@ -2704,7 +2766,7 @@ namespace Palace
                     if (IsNetworked)
                         Friends.GameFinished(Enumerable.Range(0, Mathf.Min(n, net.Seats.Count))
                             .Where(i => !net.Seats[i].IsBot)
-                            .Select(i => (net.Seats[i].PlayerId, s.Players[i].FinishPosition)), n);
+                            .Select(i => (net.Seats[i].PlayerId, s.Players[i].FinishPosition)), n, position);
                 }
                 if (isTutorial)
                 {

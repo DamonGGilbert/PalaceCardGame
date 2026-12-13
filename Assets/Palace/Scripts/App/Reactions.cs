@@ -14,7 +14,9 @@ namespace Palace
         {
             "Nice one!", "Well played!", "Unlucky!", "Ouch, sorry!",
             "Good game!", "So close!", "Big brain move!", "You're on fire!",
-            "Not the pile!", "Respect!", "Hehe, oops!", "My turn to shine!"
+            "Not the pile!", "Respect!", "Hehe, oops!", "My turn to shine!",
+            "What a save!", "Lucky escape!", "Plot twist!", "Not again!", "Sneaky!", "Here we go!",
+            "Oh no you don't!", "Saved by the 10!", "Pile party!"
         };
 
         /// <summary>Every reaction: the phrases first, then the emojis (EmojiArt), in that order.</summary>

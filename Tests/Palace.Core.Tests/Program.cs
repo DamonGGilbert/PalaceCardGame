@@ -684,6 +684,37 @@ internal static class Program
                 duel.PlayCards(1, PlaySource.Hand, duel.State.Players[1].Hand.Where(c => c.Rank == Rank.Eight).Select(c => c.Id).ToList());
                 Check(duel.State.Current == 1, "1v1: passing the 8 back skips the other player, so you go again");
 
+                // Play-test bug: 3 players. P0's 8, P1 passes it on with an Ace; the two skips land on P2 (no 8) and then
+                // P0, who holds another 8: P0 must get the chance to pass it on too, not just the first player in line.
+                var three8 = Table(3, 0, NoRuns);
+                Pile(three8, Rank.Five);
+                var p0Eights = Give(three8, 0, Rank.Eight, Rank.Eight, Rank.King);
+                var p1Ace = Give(three8, 1, Rank.Ace, Rank.Nine);
+                Give(three8, 2, Rank.Nine);
+                three8.PlayCards(0, PlaySource.Hand, Ids(p0Eights.Take(1)));
+                var aceRes = three8.PlayCards(1, PlaySource.Hand, Ids(p1Ace.Take(1)));
+                Check(aceRes.Ok && aceRes.Events.Any(e => e.Type == GameEventType.PlayersSkipped && e.Players.SequenceEqual(new[] { 2 })),
+                    "3 players: the Ace passes it on, P2 (no 8) is skipped first");
+                Check(three8.State.Phase == GamePhase.AwaitingSkipResponse && three8.State.PendingPlayer == 0 && three8.State.PendingCount == 1,
+                    "3 players: then P0, next in line to be skipped, holds an 8 and gets to pass it on");
+                var backRes = three8.PlayCards(0, PlaySource.Hand, Ids(p0Eights.Skip(1).Take(1)));
+                var backSkip = backRes.Events.FirstOrDefault(e => e.Type == GameEventType.PlayersSkipped);
+                Check(backRes.Ok && backSkip != null && backSkip.Players.SequenceEqual(new[] { 1, 2 }) && three8.State.Current == 0,
+                    "3 players: P0 passes it back: the two skips land on P1 and P2, and P0 goes again");
+
+                // Taking the skip doesn't stop the players after you from passing it on.
+                var later = Table(4, 0, NoRuns);
+                Pile(later, Rank.Five);
+                Give(later, 1, Rank.Eight);
+                Give(later, 2, Rank.Eight);
+                later.PlayCards(0, PlaySource.Hand, Ids(Give(later, 0, Rank.Eight, Rank.Eight)));   // two skips: P1 and P2
+                Check(later.State.PendingPlayer == 1, "two skips: P1 is asked first");
+                later.DeclineSkip(1);
+                Check(later.State.Phase == GamePhase.AwaitingSkipResponse && later.State.PendingPlayer == 2 && later.State.PendingCount == 1,
+                    "P1 takes the skip: P2, also about to be skipped, is asked next");
+                later.DeclineSkip(2);
+                Check(later.State.Phase == GamePhase.Playing && later.State.Current == 3, "both take it: P3 plays next");
+
                 // No 8 to answer with, or the rule off: a normal skip.
                 var none = Table(4, 0, NoRuns);
                 Pile(none, Rank.Five);

@@ -18,7 +18,8 @@ namespace Palace.Net
         Closing = 9,      // host -> clients: the host has left
         Reaction = 10,    // client -> host: a quick reaction; host -> clients: who sent which reaction
         Rematch = 11,     // client -> host: I want a rematch; host -> clients: who wants one
-        Rejoined = 12     // host -> client: after a dropped connection, you have your seat back (player index)
+        Rejoined = 12,    // host -> client: after a dropped connection, you have your seat back (player index)
+        Speed = 13        // client -> host: speed the computers up (only people have finished); host -> clients: the table's speed (0-2)
     }
 
     public sealed class LobbySeat
@@ -34,6 +35,7 @@ namespace Palace.Net
         // For the friends leaderboard (Friends): a random id per phone, and that phone's points this week.
         public string PlayerId = "";
         public int WeekPoints, WeekId;
+        public int WeekWins, WeekShedheads; // this week: games won, and times the Shedhead (last), for the leaderboard rivalries
         // Host only (never sent): the device's rejoin token, and whether it dropped out mid-game.
         public string Token = "";
         public bool Dropped;
@@ -45,6 +47,8 @@ namespace Palace.Net
             w.Write(PlayerId ?? "");
             w.Write(Math.Max(0, Math.Min(WeekPoints, 1000000)));
             w.Write(WeekId);
+            w.Write((short)Math.Max(0, Math.Min(WeekWins, 9999)));
+            w.Write((short)Math.Max(0, Math.Min(WeekShedheads, 9999)));
         }
 
         public void ReadLook(BinaryReader r)
@@ -55,6 +59,8 @@ namespace Palace.Net
             PlayerId = Clip(r.ReadString());
             WeekPoints = Math.Max(0, Math.Min(r.ReadInt32(), 1000000));
             WeekId = r.ReadInt32();
+            WeekWins = Math.Max(0, (int)r.ReadInt16());
+            WeekShedheads = Math.Max(0, (int)r.ReadInt16());
         }
 
         private static string Clip(string id) => id != null && id.Length <= 48 ? id : "";
@@ -103,7 +109,7 @@ namespace Palace.Net
         /// (message layout, rules, anything both sides must agree on). The host turns away a mismatch
         /// with a message saying who needs to update.
         /// </summary>
-        public const int ProtocolVersion = 10; // 3: card powers, 3 copy, face-down runs; 4: avatar frames in the look; 5: Aces in sets, face-up runs, card backs in the look; 6: pick up any time; 7: Wi-Fi room codes; 8: levels in the look; 9: player id and weekly points (friends); 10: passing 8s on
+        public const int ProtocolVersion = 11; // 3: card powers, 3 copy, face-down runs; 4: avatar frames in the look; 5: Aces in sets, face-up runs, card backs in the look; 6: pick up any time; 7: Wi-Fi room codes; 8: levels in the look; 9: player id and weekly points (friends); 10: passing 8s on; 11: more reaction phrases, skips that anyone in line can pass on, speeding up the computers once everyone has finished, weekly wins and Shedheads in the look
         /// <summary>Testing only (-palace-fake-version): pretend to be another version.</summary>
         public static int VersionOverride = -1;
 
@@ -129,6 +135,7 @@ namespace Palace.Net
         /// <summary>A quick reaction (index into Reactions.Phrases) from a player; the host fills in who sent it.</summary>
         public static byte[] Reaction(int player, int index) => Build(MsgType.Reaction, w => { w.Write(player); w.Write((byte)index); });
         public static byte[] Rematch(int player) => Build(MsgType.Rematch, w => w.Write(player));
+        public static byte[] Speed(int index) => Build(MsgType.Speed, w => w.Write((byte)Math.Max(0, Math.Min(index, 2))));
         public static byte[] Rejoined(int player) => Build(MsgType.Rejoined, w => w.Write(player));
 
         public static byte[] Lobby(IReadOnlyList<LobbySeat> seats, HouseRules mode = null) => Build(MsgType.Lobby, w =>

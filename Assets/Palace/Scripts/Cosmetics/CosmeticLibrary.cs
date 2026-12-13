@@ -41,6 +41,7 @@ namespace Palace
         public Sprite table;         // only for old libraries; tables are now loaded on demand from tablePath
         public string tablePath;     // Resources path, e.g. "Tables/flag_table_poland"
         public bool animatedWater;   // shimmering caustics over the felt
+        public TableLife life;       // an animated table (LiveTables): what moves over the felt
 
         // Tables are big (2048 x 1024), so only the one you're using is in memory: it's loaded when
         // first needed and released when you switch to another (Cosmetics.ApplyThemes).

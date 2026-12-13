@@ -369,7 +369,7 @@ namespace Palace
                 var ribbon = UIBuild.Image("Premium", t, UIKit.PrimarySprite != null ? UIKit.PrimarySprite : UIKit.PanelSprite,
                     UIKit.PrimarySprite != null ? Color.white : UIKit.Gold, new Vector2(150f, 36f), new Vector2(-92f, 128f));
                 ribbon.type = Image.Type.Sliced;
-                UIBuild.Text("Label", ribbon.transform, "PREMIUM", 20f, UIKit.Ink, new Vector2(140f, 32f), Vector2.zero,
+                UIBuild.Text("Label", ribbon.transform, LiveTables.IsLive(item) ? "ANIMATED" : "PREMIUM", 20f, UIKit.Ink, new Vector2(140f, 32f), Vector2.zero,
                     TextAlignmentOptions.Center, UIKit.Font, true);
             }
 
@@ -596,6 +596,14 @@ namespace Palace
                 else
                     UIKit.Label(b, "Animations are off in Settings, so this can't play.", 28f, new Vector2(1000f, 44f), Vector2.zero,
                         TextAlignmentOptions.Center, UIKit.Muted);
+            }
+            else if (item is TableSkin live && live.life != TableLife.None && CosmeticLibrary.Instance != null && CosmeticLibrary.Instance.feltMask != null)
+            {
+                // An animated table: the full table, moving.
+                Vector2 size = new Vector2(1060f, 530f);
+                UIBuild.Image("Table", stage, live.Load(), Color.white, size, Vector2.zero).preserveAspect = true;
+                var moving = TableLifeFx.Create(stage, new Vector2(1800f, 900f), Vector2.zero, CosmeticLibrary.Instance.feltMask, live.life, CosmeticLibrary.Instance.waterCaustics);
+                moving.transform.localScale = Vector3.one * (size.x / 1800f); // built at full table size, shown smaller
             }
             else
             {

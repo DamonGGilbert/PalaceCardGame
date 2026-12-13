@@ -210,7 +210,16 @@ namespace Palace
 #if PALACE_CLOUDSAVE
         private static async Task EnsureServicesAsync()
         {
-            if (UnityServices.State != ServicesInitializationState.Initialized) await UnityServices.InitializeAsync();
+            if (UnityServices.State != ServicesInitializationState.Initialized)
+            {
+                // Testing only: two copies on one computer use different profiles, or they'd sign in as the same
+                // player (the same as the network code does when it starts the services first).
+                string[] args = Environment.GetCommandLineArgs();
+                int at = Array.IndexOf(args, "-palace-profile");
+                var options = new InitializationOptions();
+                if (at >= 0 && at + 1 < args.Length) options.SetProfile(args[at + 1]);
+                await UnityServices.InitializeAsync(options);
+            }
         }
 
         private static async Task EnsureSignedInAsync()
