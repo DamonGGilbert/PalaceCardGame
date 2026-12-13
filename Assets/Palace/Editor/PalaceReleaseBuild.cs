@@ -23,6 +23,13 @@ namespace Palace.EditorTools
         [MenuItem("Palace/Release/Build Google Play Upload (.aab)", priority = 1)]
         public static void BuildAab()
         {
+            // Unity forgets the keystore passwords each time it closes: ask for it here instead of in Player Settings.
+            if (PlayerSettings.Android.useCustomKeystore && File.Exists(PlayerSettings.Android.keystoreName) &&
+                (string.IsNullOrEmpty(PlayerSettings.Android.keystorePass) || string.IsNullOrEmpty(PlayerSettings.Android.keyaliasPass)))
+            {
+                KeystorePasswordWindow.Open();
+                return;
+            }
             string problems = Prepare();
             if (problems != null)
             {
@@ -55,7 +62,14 @@ namespace Palace.EditorTools
                     "Upload it in Google Play Console > Testing > Closed testing. For every later upload, run Palace > Release > Raise Version Code first.",
                     "OK");
             }
-            else EditorUtility.DisplayDialog("Shedhead: build failed", "The build didn't finish (" + report.summary.result + "). The Console has the details.", "OK");
+            else
+            {
+                // Often a mistyped password: clear it so the next try asks again.
+                PlayerSettings.Android.keystorePass = "";
+                PlayerSettings.Android.keyaliasPass = "";
+                EditorUtility.DisplayDialog("Shedhead: build failed", "The build didn't finish (" + report.summary.result + "). " +
+                    "If the password was mistyped, run Palace > Release > Build Google Play Upload again and paste it carefully. The Console has the details.", "OK");
+            }
         }
 
         [MenuItem("Palace/Release/Raise Version Code (before each upload)", priority = 2)]
@@ -98,5 +112,52 @@ namespace Palace.EditorTools
         }
 
         private static string[] GameScenes() => new[] { PalaceSceneBuilder.MenuScenePath, PalaceSceneBuilder.ScenePath };
+    }
+
+    /// <summary>
+    /// A small box that asks for the upload keystore password, then starts the Google Play build.
+    /// The password goes only into Unity's own signing settings for this session; it's never saved or logged.
+    /// </summary>
+    public class KeystorePasswordWindow : EditorWindow
+    {
+        private string password = "";
+        private bool focused;
+
+        public static void Open()
+        {
+            var w = GetWindow<KeystorePasswordWindow>(true, "Shedhead: keystore password", true);
+            w.minSize = w.maxSize = new Vector2(420, 170);
+            w.ShowUtility();
+        }
+
+        private void OnGUI()
+        {
+            GUILayout.Space(10);
+            EditorGUILayout.LabelField("Paste your keystore password (from Documents/Shedhead/Password.txt), then press Build.", EditorStyles.wordWrappedLabel);
+            GUILayout.Space(8);
+            GUI.SetNextControlName("pw");
+            password = EditorGUILayout.PasswordField("Password", password);
+            if (!focused) { EditorGUI.FocusTextInControl("pw"); focused = true; }
+            GUILayout.Space(12);
+
+            bool enter = Event.current.type == EventType.KeyDown &&
+                         (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.FlexibleSpace();
+                if (GUILayout.Button("Cancel", GUILayout.Width(90))) Close();
+                using (new EditorGUI.DisabledScope(string.IsNullOrEmpty(password)))
+                {
+                    if ((GUILayout.Button("Build", GUILayout.Width(90)) || enter) && !string.IsNullOrEmpty(password))
+                    {
+                        PlayerSettings.Android.keystorePass = password;
+                        PlayerSettings.Android.keyaliasPass = password;
+                        password = "";
+                        Close();
+                        EditorApplication.delayCall += PalaceReleaseBuild.BuildAab;
+                    }
+                }
+            }
+        }
     }
 }
