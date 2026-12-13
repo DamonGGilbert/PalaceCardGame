@@ -140,9 +140,10 @@ namespace Palace
             Add("Personalised ads", "Spersonalizowane reklamy", "Anuncios personalizados");
             Add("Ads in Shedhead", "Reklamy w Shedhead", "Anuncios en Shedhead");
             Add("Yes, personalise", "Tak, personalizuj", "Sí, personalizar");
-            Add("Shedhead is free, with a few ads. Can we pick ads that suit you (personalised)? You'll see the same number of ads either way, and you can change this in Settings.",
-                "Shedhead jest darmowy i ma kilka reklam. Czy możemy dobierać reklamy do ciebie (spersonalizowane)? Reklam będzie tyle samo, a zmienisz to w Ustawieniach.",
-                "Shedhead es gratis, con algunos anuncios. ¿Podemos elegir anuncios para ti (personalizados)? Verás el mismo número de anuncios igualmente y puedes cambiarlo en Ajustes.");
+            Add("Yes please", "Tak, poproszę", "Sí, por favor");
+            Add("Shedhead is free and has a few ads. Would you like to see ads that match your interests? You'll see the same number of ads either way. You can change this any time in Settings, under Personalised ads.",
+                "Shedhead jest darmowy i ma kilka reklam. Czy chcesz widzieć reklamy dopasowane do twoich zainteresowań? Reklam będzie tyle samo w obu przypadkach. Możesz to zmienić w każdej chwili w Ustawieniach, w opcji Spersonalizowane reklamy.",
+                "Shedhead es gratis y tiene algunos anuncios. ¿Quieres ver anuncios relacionados con tus intereses? Verás el mismo número de anuncios en cualquier caso. Puedes cambiarlo cuando quieras en Ajustes, en Anuncios personalizados.");
             Add("Sound effects", "Efekty dźwiękowe", "Efectos de sonido");
             Add("Vibration", "Wibracje", "Vibración");
             Add("Animations", "Animacje", "Animaciones");
@@ -840,60 +841,60 @@ namespace Palace
             Add("Tip {0}", "Wskazówka {0}", "Consejo {0}");
             Add("Got it", "Jasne", "Entendido");
             Add("Skip tips", "Pomiń wskazówki", "Saltar consejos");
-            Add("Welcome to Shedhead! The aim is to get rid of all your cards. The last player still holding cards is the Shedhead.",
-                "Witaj w Shedhead! Celem jest pozbycie się wszystkich kart. Ostatni gracz, który wciąż ma karty, zostaje Shedheadem.",
-                "¡Bienvenido a Shedhead! El objetivo es quedarte sin cartas. El último jugador que aún tenga cartas es el Shedhead.");
-            Add("You have 3 cards in your hand, 3 face-up cards on the table and 3 face-down cards under them. Play your hand first, then your face-up cards, and your face-down cards last, without looking.",
-                "Masz 3 karty w ręce, 3 odkryte karty na stole i 3 zakryte karty pod nimi. Najpierw graj z ręki, potem odkryte karty, a zakryte na końcu, bez patrzenia.",
-                "Tienes 3 cartas en la mano, 3 boca arriba en la mesa y 3 boca abajo debajo de ellas. Juega primero la mano, luego las boca arriba y las boca abajo al final, sin mirar.");
-            Add("Your turn! Play a card equal to or higher than the top card of the pile. Drag it onto the pile, or tap it and press PLAY. Cards you can't play are darkened.",
-                "Twoja tura! Zagraj kartę równą lub wyższą od karty na wierzchu stosu. Przeciągnij ją na stos albo dotknij jej i naciśnij ZAGRAJ. Karty, których nie możesz zagrać, są przyciemnione.",
-                "¡Tu turno! Juega una carta igual o mayor que la de arriba del montón. Arrástrala al montón, o tócala y pulsa JUGAR. Las cartas que no puedes jugar salen oscurecidas.");
-            Add("You have more than one card of the same rank. Tap them all, then press PLAY, to get rid of them together.",
-                "Masz więcej niż jedną kartę tej samej wartości. Dotknij wszystkich i naciśnij ZAGRAJ, aby pozbyć się ich naraz.",
-                "Tienes más de una carta del mismo valor. Tócalas todas y pulsa JUGAR para soltarlas juntas.");
-            Add("While there are cards in the deck, you draw back up to 3 cards after your turn.",
-                "Dopóki w talii są karty, po swojej turze dobierasz do 3 kart.",
-                "Mientras queden cartas en el mazo, robas hasta tener 3 después de tu turno.");
-            Add("2 is a reset card. It can go on anything, and the next player can then play any card.",
-                "2 to karta resetu. Można ją położyć na wszystko, a następny gracz może wtedy zagrać dowolną kartę.",
-                "El 2 reinicia. Se puede poner sobre cualquier carta, y el siguiente jugador puede jugar lo que quiera.");
-            Add("7: whoever plays it calls HIGHER or LOWER. The next player must then play higher than 7, or lower than 7.",
-                "7: kto ją zagra, wybiera WYŻEJ lub NIŻEJ. Następny gracz musi zagrać kartę wyższą lub niższą niż 7.",
-                "7: quien lo juega elige MAYOR o MENOR. El siguiente jugador debe jugar más alto que 7, o más bajo que 7.");
-            Add("3 copies the card under it, power and all: a 3 on an 8 skips, on a Queen reverses. It can go on anything except a HIGHER 7, and you can add 3s to other cards (9 9 3 is three 9s).",
-                "3 kopiuje kartę pod sobą razem z mocą: 3 na 8 pomija, na Damie zmienia kierunek. Można ją położyć na wszystko oprócz WYŻEJ niż 7, a do innych kart możesz dołożyć 3 (9 9 3 to trzy 9).",
-                "El 3 copia la carta de debajo, con su poder: un 3 sobre un 8 salta, sobre una Reina invierte el sentido. Va sobre cualquier carta salvo un 7 MAYOR, y puedes añadir 3 a otras cartas (9 9 3 son tres 9).");
-            Add("You can keep the run going! Play another card of the same value (a 3 or an Ace joins too): one you just drew, a face-up card, or turn over a face-down card: anything that doesn't match goes into your hand. Or press END TURN.",
-                "Możesz kontynuować serię! Zagraj kolejną kartę tej samej wartości (3 lub As też pasuje): właśnie dobraną, odkrytą albo odkryj zakrytą kartę: każda niepasująca trafia do ręki. Albo naciśnij KONIEC TURY.",
-                "¡Puedes seguir la racha! Juega otra carta del mismo valor (un 3 o un As también vale): la que acabas de robar, una boca arriba, o gira una carta boca abajo: la que no coincida va a tu mano. O pulsa TERMINAR TURNO.");
-            Add("8 skips the next player. Two 8s together skip two players. In a 1v1, an 8 skips the other player, so you go again.",
-                "8 pomija następnego gracza. Dwie 8 naraz pomijają dwóch graczy. W grze 1 na 1 8 pomija przeciwnika, więc grasz jeszcze raz. Gdy 8 ma cię pominąć, a masz 8 (lub asa, który liczy się jak 8), zagraj ją, by przekazać pominięcie dalej: pominięcia się sumują i trafiają na kolejnych graczy.",
-                "El 8 salta al siguiente jugador. Dos 8 juntos saltan a dos jugadores. En un 1 contra 1 el 8 salta al rival, así que vuelves a jugar. Si un 8 va a saltarte y tienes un 8 (o un as, que cuenta como 8), juégalo para pasar el salto: los saltos se suman y caen en los siguientes jugadores.");
-            Add("10 burns the pile: it's removed from the game and the same player goes again. A 10 can go on anything (except after LOWER on a 7).",
-                "10 spala stos: znika z gry, a ten sam gracz gra jeszcze raz. 10 można położyć na wszystko (oprócz NIŻEJ na 7).",
-                "El 10 quema el montón: sale del juego y el mismo jugador vuelve a jugar. El 10 va sobre cualquier carta (salvo tras MENOR en un 7).");
-            Add("A Queen reverses the direction of play. The arrows around the table show which way it's going.",
+            Add("Welcome to Shedhead! Try to get rid of all your cards. The last player left holding cards is the Shedhead.",
+                "Witaj w Shedhead! Postaraj się pozbyć wszystkich kart. Ostatni gracz, któremu zostaną karty, jest Shedheadem.",
+                "¡Bienvenido a Shedhead! Intenta quedarte sin cartas. El último jugador al que le queden cartas es el Shedhead.");
+            Add("You have 3 cards in your hand, 3 face-up cards on the table, and 3 face-down cards underneath them. Play your hand first, then your face-up cards. Your face-down cards come last, and you don't get to look at them first.",
+                "Masz 3 karty w ręce, 3 odkryte karty na stole i 3 zakryte karty pod nimi. Najpierw zagraj karty z ręki, potem odkryte. Zakryte karty są na końcu i nie możesz ich wcześniej zobaczyć.",
+                "Tienes 3 cartas en la mano, 3 cartas boca arriba en la mesa y 3 cartas boca abajo debajo de ellas. Juega primero las de la mano y luego las de boca arriba. Las de boca abajo van al final, y no puedes mirarlas antes.");
+            Add("Your turn! Play a card that's the same as or higher than the top card on the pile. Drag it onto the pile, or tap it and press PLAY. Cards you can't play look darker.",
+                "Twoja tura! Zagraj kartę taką samą lub wyższą niż górna karta na stosie. Przeciągnij ją na stos albo dotknij jej i naciśnij ZAGRAJ. Karty, których nie możesz zagrać, są ciemniejsze.",
+                "¡Tu turno! Juega una carta igual o más alta que la carta de arriba del montón. Arrástrala al montón, o tócala y pulsa JUGAR. Las cartas que no puedes jugar se ven más oscuras.");
+            Add("You have more than one card with the same number. Tap them all, then press PLAY, to get rid of them in one go.",
+                "Masz więcej niż jedną kartę z tą samą liczbą. Dotknij ich wszystkich i naciśnij ZAGRAJ, żeby pozbyć się ich za jednym razem.",
+                "Tienes más de una carta con el mismo número. Tócalas todas y pulsa JUGAR para quitártelas de una vez.");
+            Add("After your turn, you take cards from the deck until you have 3 in your hand again (as long as the deck has cards left).",
+                "Po swojej turze dobierasz karty z talii, aż znów będziesz mieć 3 w ręce (dopóki w talii są karty).",
+                "Después de tu turno, robas cartas del mazo hasta volver a tener 3 en la mano (mientras queden cartas en el mazo).");
+            Add("A 2 resets the pile. It can go on anything, and the next player can play any card on top of it.",
+                "2 resetuje stos. Można ją położyć na wszystko, a następny gracz może na nią zagrać dowolną kartę.",
+                "Un 2 reinicia el montón. Se puede poner sobre cualquier carta, y el siguiente jugador puede jugar la carta que quiera encima.");
+            Add("When you play a 7, you choose HIGHER or LOWER. The next player must then play a card higher than 7, or lower than 7.",
+                "Gdy zagrasz 7, wybierasz WYŻEJ lub NIŻEJ. Następny gracz musi wtedy zagrać kartę wyższą niż 7 albo niższą niż 7.",
+                "Cuando juegas un 7, eliges MAYOR o MENOR. El siguiente jugador debe jugar una carta más alta que 7, o más baja que 7.");
+            Add("A 3 copies the card underneath it. Put a 3 on an 8 and it skips like an 8; put it on a Queen and it reverses. You can also add 3s to a set: 9, 9 and 3 count as three 9s. A 3 goes on anything, except after HIGHER on a 7.",
+                "3 kopiuje kartę pod sobą. Połóż 3 na 8, a pominie gracza jak 8; połóż ją na Damie, a zmieni kierunek. Możesz też dołożyć 3 do zestawu: 9, 9 i 3 liczą się jak trzy 9. 3 można położyć na wszystko, oprócz sytuacji po WYŻEJ na 7.",
+                "Un 3 copia la carta que tiene debajo. Pon un 3 sobre un 8 y salta como un 8; ponlo sobre una Reina y cambia el sentido. También puedes añadir 3 a un grupo: 9, 9 y 3 cuentan como tres 9. Un 3 va sobre cualquier carta, salvo después de MAYOR en un 7.");
+            Add("You can keep going! Play another card with the same number: one you just drew, one of your face-up cards, or turn over a face-down card. A 3 or an Ace counts as a match too. If a face-down card doesn't match, it goes into your hand. When you're done, press END TURN.",
+                "Możesz grać dalej! Zagraj kolejną kartę z tą samą liczbą: właśnie dobraną, jedną z odkrytych kart albo odkryj kartę zakrytą. 3 lub As też pasują. Jeśli zakryta karta nie pasuje, trafia do twojej ręki. Gdy skończysz, naciśnij KONIEC TURY.",
+                "¡Puedes seguir! Juega otra carta con el mismo número: una que acabes de robar, una de tus cartas boca arriba, o gira una carta boca abajo. Un 3 o un As también valen. Si una carta boca abajo no coincide, va a tu mano. Cuando termines, pulsa TERMINAR TURNO.");
+            Add("An 8 makes the next player miss their turn. Play two 8s together and the next two players miss a turn. With only two players left, an 8 means you go again.",
+                "8 sprawia, że następny gracz traci turę. Zagraj dwie 8 naraz, a dwóch kolejnych graczy straci turę. Gdy zostało tylko dwóch graczy, 8 oznacza, że grasz jeszcze raz.",
+                "Un 8 hace que el siguiente jugador pierda su turno. Juega dos 8 juntos y los dos siguientes jugadores pierden su turno. Si solo quedan dos jugadores, un 8 significa que vuelves a jugar.");
+            Add("A 10 burns the pile: those cards are out of the game, and whoever played the 10 goes again. A 10 can go on anything, except after LOWER on a 7.",
+                "10 spala stos: te karty wypadają z gry, a kto zagrał 10, gra jeszcze raz. 10 można położyć na wszystko, oprócz sytuacji po NIŻEJ na 7.",
+                "Un 10 quema el montón: esas cartas salen del juego, y quien jugó el 10 vuelve a jugar. Un 10 va sobre cualquier carta, salvo después de MENOR en un 7.");
+            Add("A Queen changes the direction of play. The arrows around the table show which way it's going.",
                 "Dama zmienia kierunek gry. Strzałki wokół stołu pokazują, w którą stronę idzie gra.",
-                "La Reina invierte el sentido del juego. Las flechas alrededor de la mesa muestran hacia dónde va.");
-            Add("An Ace is the highest card. When you play one you choose what it counts as (any value that matches or beats the pile), or use it as a 10 to burn the pile.",
-                "As to najwyższa karta. Gdy go zagrasz, wybierasz, jako co się liczy (dowolna wartość równa lub wyższa od stosu), albo używasz go jako 10, by spalić stos.",
-                "El As es la carta más alta. Al jugarlo eliges qué vale (cualquier valor igual o mayor que el montón), o lo usas como un 10 para quemar el montón.");
-            Add("None of your cards can go on the pile, so you have to pick it all up. Press PICK UP PILE. It happens to everyone!",
-                "Żadna z Twoich kart nie pasuje na stos, więc musisz go wziąć. Naciśnij WEŹ STOS. Każdemu się to zdarza!",
-                "Ninguna de tus cartas vale para el montón, así que tienes que recogerlo. Pulsa RECOGER MONTÓN. ¡Le pasa a todo el mundo!");
-            Add("Your hand is empty and the deck has run out, so now you play your face-up cards. Same rules as before.",
-                "Masz pustą rękę, a talia się skończyła, więc teraz grasz odkrytymi kartami. Zasady te same co wcześniej.",
-                "Tienes la mano vacía y el mazo se ha acabado, así que ahora juegas tus cartas boca arriba. Mismas reglas que antes.");
-            Add("Last stage! Tap one of your face-down cards to turn it over. If it can't go on the pile, you pick up the pile along with it.",
-                "Ostatni etap! Dotknij jednej z zakrytych kart, aby ją odkryć. Jeśli nie pasuje na stos, bierzesz stos razem z nią.",
-                "¡Última fase! Toca una de tus cartas boca abajo para darle la vuelta. Si no vale para el montón, recoges el montón junto con ella.");
+                "La Reina cambia el sentido del juego. Las flechas alrededor de la mesa muestran hacia dónde va.");
+            Add("An Ace is the highest card, and you choose what it counts as: any number the same as or higher than the top card. Or choose 10 to burn the pile.",
+                "As to najwyższa karta i to ty wybierasz, jako co się liczy: dowolna liczba równa lub wyższa od górnej karty. Albo wybierz 10, by spalić stos.",
+                "El As es la carta más alta y tú eliges qué vale: cualquier número igual o mayor que la carta de arriba. O elige 10 para quemar el montón.");
+            Add("None of your cards can go on the pile, so you have to pick up the whole pile. Press PICK UP PILE. Don't worry, it happens to everyone!",
+                "Żadna z twoich kart nie pasuje na stos, więc musisz zabrać cały stos. Naciśnij WEŹ STOS. Spokojnie, to zdarza się każdemu!",
+                "Ninguna de tus cartas se puede poner en el montón, así que tienes que recoger todo el montón. Pulsa RECOGER MONTÓN. ¡Tranquilo, le pasa a todo el mundo!");
+            Add("Your hand is empty and the deck has run out, so now you play your face-up cards. The rules are the same as before.",
+                "Twoja ręka jest pusta, a talia się skończyła, więc teraz grasz odkrytymi kartami. Zasady są takie same jak wcześniej.",
+                "Tu mano está vacía y el mazo se ha acabado, así que ahora juegas tus cartas boca arriba. Las reglas son las mismas que antes.");
+            Add("Last stage! Tap one of your face-down cards to turn it over. If it can't go on the pile, you pick up the pile and that card.",
+                "Ostatni etap! Dotknij jednej z zakrytych kart, aby ją odwrócić. Jeśli nie pasuje na stos, zabierasz stos razem z tą kartą.",
+                "¡Última fase! Toca una de tus cartas boca abajo para darle la vuelta. Si no se puede poner en el montón, recoges el montón y esa carta.");
             Add("Tip: tap the pile (or View pile) to see every card in it and plan your next move.",
                 "Wskazówka: dotknij stosu (lub Pokaż stos), aby zobaczyć wszystkie jego karty i zaplanować ruch.",
                 "Consejo: toca el montón (o Ver montón) para ver todas sus cartas y planear tu jugada.");
-            Add("A player has run out of cards and finished! The game carries on until only one player still has cards.",
-                "Gracz pozbył się kart i skończył! Gra toczy się dalej, aż karty zostaną tylko jednemu graczowi.",
-                "¡Un jugador se ha quedado sin cartas y ha terminado! La partida sigue hasta que solo un jugador tenga cartas.");
+            Add("Someone has played all their cards and is out! The game carries on until only one player is left holding cards.",
+                "Ktoś zagrał wszystkie karty i kończy grę! Gra toczy się dalej, aż tylko jednemu graczowi zostaną karty.",
+                "¡Alguien ha jugado todas sus cartas y ha terminado! La partida sigue hasta que solo a un jugador le queden cartas.");
 
             // ---------------------------------------------------------- progress: levels, banners, results
             Add("Progress", "Postępy", "Progreso");
@@ -1468,9 +1469,9 @@ namespace Palace
             Add("No card can be played. Tap a face-up card to take it with the pile.", "Nie możesz nic zagrać. Dotknij odkrytej karty, aby wziąć ją razem ze stosem.", "No puedes jugar ninguna. Toca una carta boca arriba para llevártela con el montón.");
             Add("Tap the face-up card you want to take with the pile", "Dotknij odkrytej karty, którą chcesz wziąć ze stosem", "Toca la carta boca arriba que quieres llevarte con el montón");
             Add("Choose a face-up card to take with the pile", "Wybierz odkrytą kartę do wzięcia ze stosem", "Elige una carta boca arriba para llevártela con el montón");
-            Add("None of your face-up cards can go on the pile. Tap the one you want to take into your hand, and the whole pile comes with it.",
-                "Żadnej odkrytej karty nie można położyć na stos. Dotknij tej, którą chcesz wziąć do ręki, a cały stos przyjdzie razem z nią.",
-                "Ninguna de tus cartas boca arriba vale para el montón. Toca la que quieras llevarte a la mano y el montón entero irá con ella.");
+            Add("None of your face-up cards can go on the pile. Tap the one you want to take into your hand, and you pick up the whole pile with it.",
+                "Żadna z twoich odkrytych kart nie pasuje na stos. Dotknij tej, którą chcesz wziąć do ręki, a razem z nią zabierzesz cały stos.",
+                "Ninguna de tus cartas boca arriba se puede poner en el montón. Toca la que quieras llevarte a la mano, y recogerás todo el montón con ella.");
 
             // ---------------------------------------------------------- profile pictures
             Add("Picture", "Zdjęcie", "Foto");

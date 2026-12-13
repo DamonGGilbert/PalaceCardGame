@@ -41,25 +41,25 @@ namespace Palace
         {
             switch (id)
             {
-                case "welcome": return "Welcome to Shedhead! The aim is to get rid of all your cards. The last player still holding cards is the Shedhead.";
-                case "stages": return "You have 3 cards in your hand, 3 face-up cards on the table and 3 face-down cards under them. Play your hand first, then your face-up cards, and your face-down cards last, without looking.";
-                case "play": return "Your turn! Play a card equal to or higher than the top card of the pile. Drag it onto the pile, or tap it and press PLAY. Cards you can't play are darkened.";
-                case "multi": return "You have more than one card of the same rank. Tap them all, then press PLAY, to get rid of them together.";
-                case "draw": return "While there are cards in the deck, you draw back up to 3 cards after your turn.";
-                case "two": return "2 is a reset card. It can go on anything, and the next player can then play any card.";
-                case "seven": return "7: whoever plays it calls HIGHER or LOWER. The next player must then play higher than 7, or lower than 7.";
-                case "eight": return "8 skips the next player. Two 8s together skip two players. In a 1v1, an 8 skips the other player, so you go again.";
-                case "three": return "3 copies the card under it, power and all: a 3 on an 8 skips, on a Queen reverses. It can go on anything except a HIGHER 7, and you can add 3s to other cards (9 9 3 is three 9s).";
-                case "facedownrun": return "You can keep the run going! Play another card of the same value (a 3 or an Ace joins too): one you just drew, a face-up card, or turn over a face-down card: anything that doesn't match goes into your hand. Or press END TURN.";
-                case "ten": return "10 burns the pile: it's removed from the game and the same player goes again. A 10 can go on anything (except after LOWER on a 7).";
-                case "queen": return "A Queen reverses the direction of play. The arrows around the table show which way it's going.";
-                case "ace": return "An Ace is the highest card. When you play one you choose what it counts as (any value that matches or beats the pile), or use it as a 10 to burn the pile.";
-                case "pickup": return "None of your cards can go on the pile, so you have to pick it all up. Press PICK UP PILE. It happens to everyone!";
-                case "faceup": return "Your hand is empty and the deck has run out, so now you play your face-up cards. Same rules as before.";
-                case "pickupfaceup": return "None of your face-up cards can go on the pile. Tap the one you want to take into your hand, and the whole pile comes with it.";
-                case "facedown": return "Last stage! Tap one of your face-down cards to turn it over. If it can't go on the pile, you pick up the pile along with it.";
+                case "welcome": return "Welcome to Shedhead! Try to get rid of all your cards. The last player left holding cards is the Shedhead.";
+                case "stages": return "You have 3 cards in your hand, 3 face-up cards on the table, and 3 face-down cards underneath them. Play your hand first, then your face-up cards. Your face-down cards come last, and you don't get to look at them first.";
+                case "play": return "Your turn! Play a card that's the same as or higher than the top card on the pile. Drag it onto the pile, or tap it and press PLAY. Cards you can't play look darker.";
+                case "multi": return "You have more than one card with the same number. Tap them all, then press PLAY, to get rid of them in one go.";
+                case "draw": return "After your turn, you take cards from the deck until you have 3 in your hand again (as long as the deck has cards left).";
+                case "two": return "A 2 resets the pile. It can go on anything, and the next player can play any card on top of it.";
+                case "seven": return "When you play a 7, you choose HIGHER or LOWER. The next player must then play a card higher than 7, or lower than 7.";
+                case "eight": return "An 8 makes the next player miss their turn. Play two 8s together and the next two players miss a turn. With only two players left, an 8 means you go again.";
+                case "three": return "A 3 copies the card underneath it. Put a 3 on an 8 and it skips like an 8; put it on a Queen and it reverses. You can also add 3s to a set: 9, 9 and 3 count as three 9s. A 3 goes on anything, except after HIGHER on a 7.";
+                case "facedownrun": return "You can keep going! Play another card with the same number: one you just drew, one of your face-up cards, or turn over a face-down card. A 3 or an Ace counts as a match too. If a face-down card doesn't match, it goes into your hand. When you're done, press END TURN.";
+                case "ten": return "A 10 burns the pile: those cards are out of the game, and whoever played the 10 goes again. A 10 can go on anything, except after LOWER on a 7.";
+                case "queen": return "A Queen changes the direction of play. The arrows around the table show which way it's going.";
+                case "ace": return "An Ace is the highest card, and you choose what it counts as: any number the same as or higher than the top card. Or choose 10 to burn the pile.";
+                case "pickup": return "None of your cards can go on the pile, so you have to pick up the whole pile. Press PICK UP PILE. Don't worry, it happens to everyone!";
+                case "faceup": return "Your hand is empty and the deck has run out, so now you play your face-up cards. The rules are the same as before.";
+                case "pickupfaceup": return "None of your face-up cards can go on the pile. Tap the one you want to take into your hand, and you pick up the whole pile with it.";
+                case "facedown": return "Last stage! Tap one of your face-down cards to turn it over. If it can't go on the pile, you pick up the pile and that card.";
                 case "viewpile": return "Tip: tap the pile (or View pile) to see every card in it and plan your next move.";
-                case "finish": return "A player has run out of cards and finished! The game carries on until only one player still has cards.";
+                case "finish": return "Someone has played all their cards and is out! The game carries on until only one player is left holding cards.";
                 default: return id;
             }
         }
@@ -153,6 +153,7 @@ namespace Palace
         {
             shown.Add(id);
             tipNumber++;
+            Debug.Log("[Tutorial] tip " + tipNumber + ": " + id);
             panel = UIKit.Layer(hud, "Tip", new Color(0f, 0f, 0f, 0.45f));
             panel.SetAsLastSibling();
             var box = UIKit.Panel(panel, new Vector2(1060f, 340f), new Vector2(0f, 90f));
@@ -160,6 +161,9 @@ namespace Palace
                 TextAlignmentOptions.Center, UIKit.Gold, true);
             var body = UIKit.Label(box.transform, Text(id), 32f, new Vector2(980f, 160f), new Vector2(0f, 26f), TextAlignmentOptions.Center, UIKit.Text);
             body.textWrappingMode = TextWrappingModes.Normal;
+            body.enableAutoSizing = true; // a long tip (or a longer language) gets a slightly smaller size rather than spilling out
+            body.fontSizeMin = 22f;
+            body.fontSizeMax = 32f;
             UIKit.Button(box.transform, "Got it", new Vector2(260f, 76f), new Vector2(130f, -112f), Dismiss, true, 30f);
             UIKit.Button(box.transform, "Skip tips", new Vector2(240f, 64f), new Vector2(-150f, -112f), SkipAll, false, 24f);
             AudioManager.Play(Sfx.Button, 0.5f);

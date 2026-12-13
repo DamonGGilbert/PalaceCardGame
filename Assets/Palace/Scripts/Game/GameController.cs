@@ -2763,6 +2763,8 @@ namespace Palace
                     if (AutoPlayHarness.Active && Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-busyreport") >= 0) // testing only: a crowded panel
                         report.Lines.InsertRange(0, new[] { "Daily challenge complete!  Play 5 special cards (2, 7, 8, 10, Q or A)  +40 coins", "Achievement unlocked!  Daily Grind  +150 coins",
                             "Daily challenge complete!  Skip 3 players with 8s  +40 coins", "Achievement unlocked!  Skip Day  +100 coins" });
+                    if (IsNetworked && AutoPlayHarness.Active) // network tests: who this phone counts as a person at the end
+                        Debug.Log("[AutoPlay] seats at the end: " + string.Join(", ", Enumerable.Range(0, Mathf.Min(n, net.Seats.Count)).Select(i => s.Players[i].Name + "=" + (net.Seats[i].IsBot ? "computer" : "person"))));
                     if (IsNetworked)
                         Friends.GameFinished(Enumerable.Range(0, Mathf.Min(n, net.Seats.Count))
                             .Where(i => !net.Seats[i].IsBot)

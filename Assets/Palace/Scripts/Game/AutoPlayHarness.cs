@@ -101,7 +101,7 @@ namespace Palace
                 // Screenshot the first few tips, then press "Got it" (a moment later, so the shot includes the tip).
                 float before = tipTimer;
                 tipTimer += Time.unscaledDeltaTime;
-                if (before < 0.5f && tipTimer >= 0.5f && tipShots < 4 && !string.IsNullOrEmpty(shotsDir)) Shot("tutorial_tip_" + tipShots++);
+                if (before < 0.5f && tipTimer >= 0.5f && tipShots < 16 && !string.IsNullOrEmpty(shotsDir)) Shot("tutorial_tip_" + tipShots++);
                 if (tipTimer > 0.9f)
                 {
                     controller.TestDismissTip();

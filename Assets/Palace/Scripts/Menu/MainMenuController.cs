@@ -505,8 +505,8 @@ namespace Palace
         private void AskAdConsent()
         {
             Popup(Loc.T("Ads in Shedhead"),
-                Loc.T("Shedhead is free, with a few ads. Can we pick ads that suit you (personalised)? You'll see the same number of ads either way, and you can change this in Settings."),
-                "Yes, personalise", () => AdConsent.Set(true), "No thanks", () => AdConsent.Set(false));
+                Loc.T("Shedhead is free and has a few ads. Would you like to see ads that match your interests? You'll see the same number of ads either way. You can change this any time in Settings, under Personalised ads."),
+                "Yes please", () => AdConsent.Set(true), "No thanks", () => AdConsent.Set(false));
         }
 
         private Transform eventButton;

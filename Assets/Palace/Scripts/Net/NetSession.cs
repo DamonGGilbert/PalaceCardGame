@@ -770,7 +770,9 @@ namespace Palace.Net
                       + (string.IsNullOrEmpty(net.DisconnectReason) ? "" : ", reason: " + net.DisconnectReason) + ")");
             if (IsHost)
             {
-                if (clientId == net.LocalClientId && !InGame) return; // our own network stopping in the room (handled by OnHostNetworkLost)
+                // Our own network stopping (handled by OnHostNetworkLost: the room is reopened, or the game). Never mark
+                // our own seat as a computer player, or other phones would leave the host out of the results.
+                if (clientId == net.LocalClientId) return;
                 int i = PlayerIndexOf(clientId);
                 if (i < 0) return;
                 if (!InGame)
@@ -826,10 +828,15 @@ namespace Palace.Net
             for (int i = 0; i < Seats.Count; i++)
             {
                 LobbySeat seat = Seats[i];
-                if (!seat.Dropped || seat.Token != token) continue;
+                if (seat.Token != token) continue;
+                // Their old connection may not have timed out here yet (a phone can reconnect faster than the host notices
+                // it went): the token says it is the same player, so the new connection takes the seat and the old one closes.
+                ulong old = seat.ClientId;
+                if (!seat.Dropped && old == sender) return false;
                 seat.ClientId = sender;
                 seat.IsBot = false;
                 seat.Dropped = false;
+                if (old != sender && net != null && net.ConnectedClients.ContainsKey(old)) net.DisconnectClient(old);
                 Debug.Log("[Palace] net: " + seat.Name + " is back in seat " + i);
                 SendTo(sender, NetProtocol.Rejoined(i));
                 BroadcastLobby();
@@ -1107,7 +1114,7 @@ namespace Palace.Net
                 pendingClose = "Lost connection to the internet.";
                 yield break;
             }
-            if (Seats.Count > 0) Seats[0].ClientId = net.LocalClientId;
+            if (Seats.Count > 0) { Seats[0].ClientId = net.LocalClientId; Seats[0].IsBot = false; Seats[0].Dropped = false; } // still a person
             Connected = true;
             Debug.Log("[Palace] net: game reopened" + (CurrentMode == Mode.Online ? " (code " + JoinCode + ")" : "") + "; waiting for players to come back");
             Reconnected?.Invoke();
