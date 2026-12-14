@@ -547,8 +547,8 @@ internal static class Program
             sm.FaceUp[0] = sUp;
             stop.PlayCards(0, PlaySource.FaceUp, new List<int> { sUp.Id });
             var se = stop.EndFaceDownRun(0);
-            Check(se.Ok && stop.State.Phase == GamePhase.Playing && stop.State.Current == 1 && sm.FaceDownCount == 1,
-                "or they can end their turn and keep the face-down cards");
+            Check(!se.Ok && stop.State.Phase == GamePhase.FaceDownRun && stop.MustTurnOver(0),
+                "once on the face-down cards there's no ending the turn: a face-down card must be turned over");
 
             var notLast = Table(3);
             var nm = notLast.State.Players[0];

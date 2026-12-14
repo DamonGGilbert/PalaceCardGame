@@ -427,7 +427,7 @@ namespace Palace.Core
             if (!inRun && player != State.Current) return CommandResult.Fail("It isn't your turn");
             PlayerState p = State.Players[player];
             if (p.ActiveSource != PlaySource.FaceDown) return CommandResult.Fail("Play your other cards first");
-            State.RunTurnedOver = true; // from now on this run can't be stopped
+            State.RunTurnedOver = true; // a face-down card has been turned over in this run
             if (slot < 0 || slot >= p.FaceDown.Length || !p.FaceDown[slot].HasValue) return CommandResult.Fail("No card there");
 
             Card card = p.FaceDown[slot].Value;
@@ -481,14 +481,14 @@ namespace Palace.Core
         {
             if (State.Phase != GamePhase.FaceDownRun || player != State.PendingPlayer) return false;
             PlayerState p = State.Players[player];
-            return State.RunTurnedOver && p.ActiveSource == PlaySource.FaceDown && p.FaceDownCount > 0;
+            return p.ActiveSource == PlaySource.FaceDown && p.FaceDownCount > 0;
         }
 
         public CommandResult EndFaceDownRun(int player)
         {
             if (State.Phase != GamePhase.FaceDownRun || player != State.PendingPlayer)
                 return CommandResult.Fail("There's nothing to finish");
-            if (MustTurnOver(player)) return CommandResult.Fail("Turn over another face-down card");
+            if (MustTurnOver(player)) return CommandResult.Fail("Turn over a face-down card");
             return FinishRun(new CommandResult { Ok = true }, player);
         }
 

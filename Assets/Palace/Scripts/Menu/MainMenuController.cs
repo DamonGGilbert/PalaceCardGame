@@ -1764,6 +1764,22 @@ namespace Palace
             yield return new WaitForSecondsRealtime(0.4f);
             TestShots.Capture(Path.Combine(dir, "menu_shop_end.png"));
             yield return new WaitForSecondsRealtime(0.3f);
+            // The "Do you want to equip it?" pop-ups: a bought banner, then a picture from levelling up.
+            var lib = CosmeticLibrary.Instance;
+            if (lib != null && lib.banners.Count > 3)
+            {
+                ItemReveal.Bought(lib.banners[3]);
+                ItemReveal.NewPicture(AvatarArt.Count - 1);
+                yield return new WaitForSecondsRealtime(2.2f);
+                TestShots.Capture(Path.Combine(dir, "menu_equip_prompt.png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+                customise.TestClosePreview();
+                yield return new WaitForSecondsRealtime(0.5f);
+                TestShots.Capture(Path.Combine(dir, "menu_equip_picture.png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+                customise.TestClosePreview();
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
 
             // Streak freezes and the welcome-back gift: check-in scenarios on a copy of the saved values (put back after).
             string[] dayKeys = { "palace.streak.last", "palace.stat.DayStreak", "palace.stat.StreakFreezes", "palace.stat.FreezeProgress",

@@ -1939,6 +1939,7 @@ namespace Palace
                 string rank = Card.RankToLabel(s.RunRank);
                 statusText.text = runFrom == PlaySource.Hand ? Loc.F("You drew a {0}! Play it to keep the run going, or END TURN", rank)
                     : runFrom == PlaySource.FaceUp ? Loc.F("Keep going? Play a face-up {0} (a 3 or an Ace joins too), or END TURN", rank)
+                    : s.RunRank == Rank.Three ? Loc.T("Keep going: turn over another face-down card (a 3 plays)")
                     : Loc.F("Keep going: turn over another face-down card (a {0} or a 3 plays too)", rank);
                 // A pop-up the first moment it happens, so a matching card straight off the deck is never missed.
                 if (runFrom != PlaySource.FaceDown && runAlertTurn != s.TurnNumber)
@@ -2551,14 +2552,17 @@ namespace Palace
             pileTap.raycastTarget = true;
             pileTap.gameObject.AddComponent<Button>().onClick.AddListener(OpenPileViewer);
             Vector2 viewPile = table.DiscardPoint + new Vector2(CardView.Width * 0.5f * table.PileCardScale + 82f, 0f);
+            viewPile.x = Mathf.Max(viewPile.x, 445f); // clear of the question pop-ups (720 wide), so it can still be tapped while one is up
             UIKit.Button(tableHud, "View pile", new Vector2(140f, 52f), viewPile, OpenPileViewer, false, 22f);
             // Pick up any time: just under "View pile", shown on your turn when you could play but may pick up instead.
-            pickUpChoiceButton = UIKit.Button(tableHud, "Pick up pile", new Vector2(170f, 56f), viewPile + new Vector2(15f, -64f), OnPickUpByChoicePressed, false, 22f);
+            pickUpChoiceButton = UIKit.Button(tableHud, "Pick up pile", new Vector2(170f, 56f), viewPile + new Vector2(0f, -64f), OnPickUpByChoicePressed, false, 22f);
             ((Image)pickUpChoiceButton.targetGraphic).color = new Color(0.5f, 0.17f, 0.13f, 0.95f);
             pickUpChoiceButton.gameObject.SetActive(false);
             // The choice panels (HIGHER / LOWER, the Ace) sit over the pile: keep them on top so their buttons get the tap.
             sevenPanel.transform.SetAsLastSibling();
             acePanel.transform.SetAsLastSibling();
+            aceRunPanel.transform.SetAsLastSibling();
+            threeRunPanel.transform.SetAsLastSibling();
 
             // The card log: a "Log" button at the bottom left (Settings > Display can switch it off).
             cardLog = CardLog.Attach(hudRoot);

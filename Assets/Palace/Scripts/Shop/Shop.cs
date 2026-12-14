@@ -93,7 +93,11 @@ namespace Palace
 
             if (txKey != null) PlayerPrefs.SetInt(txKey, 1);
             if (product.Type == ShopProductType.NonConsumable) PlayerPrefs.SetInt("palace.iap.owned." + product.Id, 1);
-            foreach (string unlock in product.Unlocks) PlayerPrefs.SetInt("palace.own." + unlock, 1);
+            foreach (string unlock in product.Unlocks)
+            {
+                if (PlayerPrefs.GetInt("palace.own." + unlock, 0) != 1) ItemReveal.Bought(FindItem(unlock)); // "Do you want to equip it?"
+                PlayerPrefs.SetInt("palace.own." + unlock, 1);
+            }
             if (product.Coins > 0) Cosmetics.AddCoins(product.Coins);
             WalletGuard.Resign(); // fingerprints the new unlocks and coins, and saves
             CloudProgress.MarkLocalChange(); // back the purchase up to the cloud too
@@ -101,6 +105,18 @@ namespace Palace
             Report(Loc.F("Thank you! {0} has been added.", Loc.T(product.Title)));
             NotifyChanged();
             return true;
+        }
+
+        private static CosmeticItem FindItem(string id)
+        {
+            var lib = CosmeticLibrary.Instance;
+            if (lib == null) return null;
+            foreach (CosmeticCategory c in System.Enum.GetValues(typeof(CosmeticCategory)))
+            {
+                var item = lib.Find(c, id);
+                if (item != null) return item;
+            }
+            return null;
         }
 
         public static void Report(string message) => Message?.Invoke(message);

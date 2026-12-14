@@ -212,7 +212,11 @@ namespace Palace
                 string reward = Loc.F("+{0} coins", coins);
                 // Profile pictures that unlock at this level (Customise > Picture).
                 for (int i = 0; i < AvatarArt.Count; i++)
-                    if (AvatarArt.Pictures[i].level == l) reward += "  " + Loc.F("New picture: {0}!", Loc.T(AvatarArt.Pictures[i].name));
+                    if (AvatarArt.Pictures[i].level == l)
+                    {
+                        reward += "  " + Loc.F("New picture: {0}!", Loc.T(AvatarArt.Pictures[i].name));
+                        ItemReveal.NewPicture(i); // back on the menu: "Do you want to equip it?"
+                    }
                 Earned(Loc.F("Level {0}!", l), reward);
             }
             Set(Stat.Level, after);

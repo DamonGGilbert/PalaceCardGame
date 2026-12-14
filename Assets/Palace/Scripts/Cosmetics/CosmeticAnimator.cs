@@ -15,17 +15,19 @@ namespace Palace
         private int shown = -1;
         private float offset;
 
-        /// <summary>Animate this image with the design, or stop (and show the still) when it doesn't move.</summary>
+        /// <summary>Animate this image with the design, or just watch over the still when it doesn't move.</summary>
         public static void Apply(Image image, object design)
         {
             if (image == null) return;
             var anim = image.GetComponent<CosmeticAnimator>();
             var art = design as IAnimatedArt;
-            if (art == null || art.FrameCount <= 1)
+            if (art == null)
             {
                 if (anim != null) anim.enabled = false;
                 return;
             }
+            // Still designs keep a (very cheap) watcher too: if the phone ever throws the drawn picture away, it's
+            // drawn again straight away instead of showing as a white box.
             if (anim == null) anim = image.gameObject.AddComponent<CosmeticAnimator>();
             anim.art = art;
             anim.image = image;
@@ -37,6 +39,13 @@ namespace Palace
         private void Update()
         {
             if (art == null || image == null) return;
+            if (art.FrameCount <= 1)
+            {
+                Sprite s = image.sprite;
+                if (s == null || s.texture == null) image.sprite = art.Frame(0); // thrown away: draw it again
+                return;
+            }
+            if (image.sprite == null || image.sprite.texture == null) shown = -1; // the same for a moving one
             int frame = UIMotion.Enabled ? (int)((Time.unscaledTime + offset) * art.FramesPerSecond) % art.FrameCount : 0;
             if (frame == shown) return;
             shown = frame;

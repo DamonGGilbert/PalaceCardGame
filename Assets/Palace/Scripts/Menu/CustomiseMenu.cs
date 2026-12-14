@@ -518,6 +518,8 @@ namespace Palace
             UIBuild.Image("Arrow", badge.transform, FxSprites.Chevron, UIKit.Gold, new Vector2(28f, 28f), new Vector2(3f, 0f)).raycastTarget = false;
         }
 
+        public void TestClosePreview() => ClosePreview();
+
         private void ClosePreview()
         {
             if (previewOverlay != null) Destroy(previewOverlay);
@@ -533,33 +535,42 @@ namespace Palace
         /// <summary>An item just won (prize wheel, mystery cards, rewards): show it as soon as the menu is up and nothing else is open.</summary>
         private void Update()
         {
+            if (previewOverlay != null && !previewOverlay.activeInHierarchy) ClosePreview(); // left open on a screen that's now hidden
             if (!ItemReveal.HasPending || previewOverlay != null || RevealParent == null || !RevealParent.gameObject.activeInHierarchy) return;
             if (RevealBlocked != null && RevealBlocked()) return;        // another pop-up is open: wait for it
             if (Time.unscaledTime - ItemReveal.WonAt < 1.2f) return; // let the result line show first
-            var item = ItemReveal.Take();
-            if (item != null) OpenPreview(item, true);
+            var entry = ItemReveal.Take();
+            if (entry == null) return;
+            if (entry.Value.Item != null) OpenPreview(entry.Value.Item, true, entry.Value.Bought);
+            else OpenPicturePrompt(entry.Value.Picture);
         }
 
         private void OpenPreview(CosmeticItem item) => OpenPreview(item, false);
 
-        /// <summary>The big preview. won = the "You won!" pop-up (over the whole menu, with an Equip button).</summary>
-        private void OpenPreview(CosmeticItem item, bool won)
+        // Over the Customise screen while it's open (the menu area would sit behind it), otherwise over the whole menu.
+        private Transform PromptParent => (screen != null && screen.activeInHierarchy) || RevealParent == null ? screen.transform : (Transform)RevealParent;
+
+        /// <summary>
+        /// The big preview. won = an item just gained (won, or bought when bought is true): the pop-up covers the
+        /// whole menu and asks "Do you want to equip it?".
+        /// </summary>
+        private void OpenPreview(CosmeticItem item, bool won, bool bought = false)
         {
             ClosePreview();
-            var shade = UIBuild.StretchImage("Preview", won ? RevealParent : screen.transform, null, new Color(0f, 0f, 0f, 0.78f));
+            var shade = UIBuild.StretchImage("Preview", won ? PromptParent : screen.transform, null, new Color(0f, 0f, 0f, 0.78f));
             shade.raycastTarget = true;
             shade.transform.SetAsLastSibling();
             previewOverlay = shade.gameObject;
-            var box = UIKit.Panel(shade.transform, new Vector2(1160f, 760f), Vector2.zero);
+            var box = UIKit.Panel(shade.transform, new Vector2(1160f, won ? 830f : 760f), Vector2.zero);
             box.raycastTarget = true; // taps inside the box don't count as "outside"
             Transform b = box.transform;
             CosmeticCategory itemCategory = ItemReveal.CategoryOf(item);
             if (won)
             {
                 AudioManager.Play(Sfx.Win, 0.6f);
-                UIKit.Label(b, Loc.F("You won a new {0}!", Loc.T(RewardBag.CategoryName(itemCategory))), 46f, new Vector2(1000f, 64f), new Vector2(0f, 322f),
+                UIKit.Label(b, Loc.F(bought ? "You bought a new {0}!" : "You won a new {0}!", Loc.T(RewardBag.CategoryName(itemCategory))), 46f, new Vector2(1000f, 64f), new Vector2(0f, 342f),
                     TextAlignmentOptions.Center, UIKit.Gold, true);
-                UIKit.Label(b, item.displayName, 36f, new Vector2(1000f, 50f), new Vector2(0f, 266f), TextAlignmentOptions.Center, UIKit.Text, true);
+                UIKit.Label(b, item.displayName, 36f, new Vector2(1000f, 50f), new Vector2(0f, 286f), TextAlignmentOptions.Center, UIKit.Text, true);
             }
             else UIKit.Label(b, item.displayName, 46f, new Vector2(1000f, 64f), new Vector2(0f, 322f), TextAlignmentOptions.Center, UIKit.Gold, true);
 
@@ -616,7 +627,8 @@ namespace Palace
             bool canReplay = replay != null && GameSettings.AnimationScale > 0f;
             if (won)
             {
-                // Equip it straight away, or keep what you have.
+                // Ask: equip it straight away, or keep what you have.
+                UIKit.Label(b, "Do you want to equip it?", 34f, new Vector2(1000f, 46f), new Vector2(0f, -290f), TextAlignmentOptions.Center, UIKit.Gold, true);
                 if (!animated)
                 {
                     // A soft gold glow behind the prize.
@@ -625,8 +637,8 @@ namespace Palace
                     glow.transform.SetAsFirstSibling();
                 }
                 float x = canReplay ? -300f : -150f;
-                if (canReplay) { UIKit.Button(b, "Play again", new Vector2(260f, 70f), new Vector2(x, -322f), () => replay(), false, 28f); x += 300f; }
-                UIKit.Button(b, "Equip", new Vector2(260f, 70f), new Vector2(x, -322f), () =>
+                if (canReplay) { UIKit.Button(b, "Play again", new Vector2(260f, 70f), new Vector2(x, -362f), () => replay(), false, 28f); x += 300f; }
+                UIKit.Button(b, "Equip it", new Vector2(260f, 70f), new Vector2(x, -362f), () =>
                 {
                     Cosmetics.Equip(itemCategory, item);
                     AudioManager.Play(Sfx.Select);
@@ -637,7 +649,7 @@ namespace Palace
                         message.text = Loc.F("{0} equipped.", Loc.T(item.displayName));
                     }
                 }, true, 28f);
-                UIKit.Button(b, "Close", new Vector2(260f, 70f), new Vector2(x + 300f, -322f), ClosePreview, false, 28f);
+                UIKit.Button(b, "Not now", new Vector2(260f, 70f), new Vector2(x + 300f, -362f), ClosePreview, false, 28f);
             }
             else if (canReplay)
             {
@@ -646,6 +658,41 @@ namespace Palace
             }
             else UIKit.Button(b, "Close", new Vector2(260f, 70f), new Vector2(0f, -322f), ClosePreview, true, 28f);
             // Tapping the dark area outside the box closes it too.
+            shade.gameObject.AddComponent<Button>().onClick.AddListener(ClosePreview);
+        }
+
+        /// <summary>A profile picture unlocked by levelling up: show it and ask whether to use it now.</summary>
+        private void OpenPicturePrompt(int index)
+        {
+            if (index < 0 || index >= AvatarArt.Count) return;
+            ClosePreview();
+            var shade = UIBuild.StretchImage("Preview", PromptParent, null, new Color(0f, 0f, 0f, 0.78f));
+            shade.raycastTarget = true;
+            shade.transform.SetAsLastSibling();
+            previewOverlay = shade.gameObject;
+            var box = UIKit.Panel(shade.transform, new Vector2(900f, 640f), Vector2.zero);
+            box.raycastTarget = true;
+            Transform b = box.transform;
+            AudioManager.Play(Sfx.Win, 0.6f);
+            UIKit.Label(b, "New picture unlocked!", 46f, new Vector2(820f, 64f), new Vector2(0f, 252f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            UIKit.Label(b, AvatarArt.Pictures[index].name, 36f, new Vector2(820f, 50f), new Vector2(0f, 196f), TextAlignmentOptions.Center, UIKit.Text, true);
+            var glow = UIBuild.Image("Glow", b, FxSprites.Dot, new Color(1f, 0.85f, 0.4f, 0.2f), new Vector2(520f, 360f), new Vector2(0f, 10f));
+            glow.raycastTarget = false;
+            UIBuild.Image("Picture", b, AvatarArt.Get(index), Color.white, new Vector2(260f, 260f), new Vector2(0f, 10f)).raycastTarget = false;
+            UIKit.Label(b, "Do you want to equip it?", 34f, new Vector2(820f, 46f), new Vector2(0f, -190f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            UIKit.Button(b, "Equip it", new Vector2(260f, 70f), new Vector2(-150f, -262f), () =>
+            {
+                GameSettings.Avatar = index;
+                GameSettings.Save();
+                AudioManager.Play(Sfx.Select);
+                ClosePreview();
+                if (screen != null && screen.activeSelf)
+                {
+                    Refresh();
+                    message.text = Loc.F("{0} equipped.", Loc.T(AvatarArt.Pictures[index].name));
+                }
+            }, true, 28f);
+            UIKit.Button(b, "Not now", new Vector2(260f, 70f), new Vector2(150f, -262f), ClosePreview, false, 28f);
             shade.gameObject.AddComponent<Button>().onClick.AddListener(ClosePreview);
         }
 
@@ -843,10 +890,9 @@ namespace Palace
                     message.text = Loc.F("You need {0} more coins for {1}.", Cosmetics.Amount(deal.Price - Cosmetics.Coins), Loc.T(item.displayName));
                     return;
                 }
-                AudioManager.Play(Sfx.Win, 0.7f);
-                Cosmetics.Equip(deal.Category, item);
                 message.text = Loc.F("Unlocked {0}!", Loc.T(item.displayName));
                 Refresh();
+                OpenPreview(item, true, true); // "Do you want to equip it?"
             }, affordable, 26f);
             if (!affordable) UIKit.SetButtonLabel(buy, Loc.F("{0} coins", Cosmetics.Amount(deal.Price)));
         }
@@ -944,10 +990,9 @@ namespace Palace
                 message.text = Loc.F("You need {0} more coins for {1}.", Cosmetics.Amount(Cosmetics.PriceOf(item) - Cosmetics.Coins), Loc.T(item.displayName));
                 return;
             }
-            AudioManager.Play(Sfx.Win, 0.7f);
-            Cosmetics.Equip(category, item);
             message.text = Loc.F("Unlocked {0}!", Loc.T(item.displayName));
             Refresh();
+            OpenPreview(item, true, true); // "Do you want to equip it?"
         }
     }
 }
