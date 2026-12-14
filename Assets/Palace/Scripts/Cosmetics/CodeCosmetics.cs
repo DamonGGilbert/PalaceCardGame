@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -28,7 +29,54 @@ namespace Palace
     {
         int FrameCount { get; }
         float FramesPerSecond { get; }
+        /// <summary>The frame, painted now if it isn't yet (can take a moment: use TryFrame where lots show at once).</summary>
         Sprite Frame(int index);
+        /// <summary>The frame if it's painted, otherwise null and it's painted in the background (urgent: nothing is showing yet).</summary>
+        Sprite TryFrame(int index, bool urgent);
+    }
+
+    /// <summary>The frames of a design painted in code, each painted the first time it's needed and then kept.</summary>
+    public sealed class DrawnFrames
+    {
+        private readonly Sprite[] sprites;
+        private readonly bool[] painting;
+        private readonly Func<float, Color32[]> paint;     // pure maths, safe on the painter threads
+        private readonly Func<Color32[], Sprite> make;     // the texture: main thread only
+
+        public DrawnFrames(int count, Func<float, Color32[]> paint, Func<Color32[], Sprite> make)
+        {
+            sprites = new Sprite[Mathf.Max(1, count)];
+            painting = new bool[sprites.Length];
+            this.paint = paint;
+            this.make = make;
+        }
+
+        private bool Ready(int i) => sprites[i] != null && sprites[i].texture != null; // the texture can be thrown away (see DrawnTextures)
+        private float At(int i) => i / (float)sprites.Length;
+
+        public Sprite Get(int index)
+        {
+            int i = Mathf.Clamp(index, 0, sprites.Length - 1);
+            if (!Ready(i)) sprites[i] = make(paint(At(i)));
+            return sprites[i];
+        }
+
+        public Sprite TryGet(int index, bool urgent)
+        {
+            int i = Mathf.Clamp(index, 0, sprites.Length - 1);
+            if (Ready(i)) return sprites[i];
+            if (!painting[i])
+            {
+                painting[i] = true;
+                float t = At(i);
+                ArtPainter.Queue(() => paint(t), px =>
+                {
+                    painting[i] = false;
+                    if (!Ready(i)) sprites[i] = make(px ?? paint(t)); // null: the painter failed, so paint it here
+                }, urgent);
+            }
+            return null;
+        }
     }
 
     /// <summary>A design: the motif, its three colours, the size of one repeat (pixels) and how it moves.</summary>
@@ -44,36 +92,30 @@ namespace Palace
     public sealed class CodeBack : BackSkin, IAnimatedArt
     {
         public ArtStyle style;
-        private Sprite[] frames;
+        private DrawnFrames frames;
+        private DrawnFrames Frames => frames ?? (frames = new DrawnFrames(FrameCount, t => CodeCosmetics.PaintBack(style, t), px => CodeCosmetics.MakeBack(px, id)));
 
         public override Sprite Back => Frame(0);
         public int FrameCount => CodeCosmetics.FrameCount(style.motion);
         public float FramesPerSecond => CodeCosmetics.Fps(style.motion);
 
-        public Sprite Frame(int index)
-        {
-            if (frames == null) frames = new Sprite[FrameCount];
-            index = Mathf.Clamp(index, 0, frames.Length - 1);
-            return frames[index] != null && frames[index].texture != null ? frames[index] : frames[index] = CodeCosmetics.DrawBack(style, index / (float)frames.Length, id);
-        }
+        public Sprite Frame(int index) => Frames.Get(index);
+        public Sprite TryFrame(int index, bool urgent) => Frames.TryGet(index, urgent);
     }
 
     /// <summary>A name banner painted in code, drawn the first time it's needed. Animated ones loop through frames.</summary>
     public sealed class CodeBanner : BannerSkin, IAnimatedArt
     {
         public ArtStyle style;
-        private Sprite[] frames;
+        private DrawnFrames frames;
+        private DrawnFrames Frames => frames ?? (frames = new DrawnFrames(FrameCount, t => CodeCosmetics.PaintBanner(style, t), px => CodeCosmetics.MakeBanner(px, id)));
 
         public override Sprite Plate => Frame(0);
         public int FrameCount => CodeCosmetics.FrameCount(style.motion);
         public float FramesPerSecond => CodeCosmetics.Fps(style.motion);
 
-        public Sprite Frame(int index)
-        {
-            if (frames == null) frames = new Sprite[FrameCount];
-            index = Mathf.Clamp(index, 0, frames.Length - 1);
-            return frames[index] != null && frames[index].texture != null ? frames[index] : frames[index] = CodeCosmetics.DrawBanner(style, index / (float)frames.Length, id);
-        }
+        public Sprite Frame(int index) => Frames.Get(index);
+        public Sprite TryFrame(int index, bool urgent) => Frames.TryGet(index, urgent);
     }
 
     /// <summary>
@@ -293,7 +335,11 @@ namespace Palace
         private static readonly Color GoldLine = new Color(0.84f, 0.67f, 0.30f);
 
         /// <summary>A card back: a cream border with rounded corners, a thin gold frame and the design inside.</summary>
-        public static Sprite DrawBack(ArtStyle s, float t, string name)
+        public static Sprite DrawBack(ArtStyle s, float t, string name) => MakeBack(PaintBack(s, t), name);
+        public static Sprite MakeBack(Color32[] px, string name) => Make(px, BackW, BackH, 100f, Vector4.zero, name);
+
+        /// <summary>The card back's pixels only (no texture), so it can be painted away from the main thread.</summary>
+        public static Color32[] PaintBack(ArtStyle s, float t)
         {
             var px = new Color32[BackW * BackH];
             float hw = BackW * 0.5f, hh = BackH * 0.5f;
@@ -313,11 +359,15 @@ namespace Palace
                     col.a = Mathf.Clamp01(0.5f - outer);
                     px[y * BackW + x] = col;
                 }
-            return Make(px, BackW, BackH, 100f, Vector4.zero, name);
+            return px;
         }
 
         /// <summary>A name banner: rounded, a gold rim, the design inside with a little light on top.</summary>
-        public static Sprite DrawBanner(ArtStyle s, float t, string name)
+        public static Sprite DrawBanner(ArtStyle s, float t, string name) => MakeBanner(PaintBanner(s, t), name);
+        public static Sprite MakeBanner(Color32[] px, string name) => Make(px, BannerW, BannerH, 150f, new Vector4(32f, 32f, 32f, 32f), name);
+
+        /// <summary>The banner's pixels only (no texture), so it can be painted away from the main thread.</summary>
+        public static Color32[] PaintBanner(ArtStyle s, float t)
         {
             var px = new Color32[BannerW * BannerH];
             float hw = BannerW * 0.5f, hh = BannerH * 0.5f;
@@ -342,7 +392,7 @@ namespace Palace
                     col.a = Mathf.Clamp01(0.5f - outer);
                     px[y * BannerW + x] = col;
                 }
-            return Make(px, BannerW, BannerH, 150f, new Vector4(32f, 32f, 32f, 32f), name);
+            return px;
         }
 
         private static Sprite Make(Color32[] px, int w, int h, float ppu, Vector4 border, string name)
@@ -409,7 +459,7 @@ namespace Palace
         }
 
         // Where the current frame is in its loop (0-1), for the designs that move inside themselves (smoke, sparks); -1 = still.
-        private static float loopT = -1f;
+        [System.ThreadStatic] private static float loopT; // one per painter thread (set at the start of every Design call)
         private static Vector2 LoopCircle(float radius) => loopT < 0f ? Vector2.zero
             : new Vector2(Mathf.Cos(loopT * Mathf.PI * 2f), Mathf.Sin(loopT * Mathf.PI * 2f)) * radius;
 

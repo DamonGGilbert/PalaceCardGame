@@ -265,7 +265,7 @@ namespace Palace
             bool automated = Array.IndexOf(runArgs, "-palace-autoplay") >= 0 || Array.IndexOf(runArgs, "-palace-net") >= 0 || Array.IndexOf(runArgs, "-palace-nametest") >= 0
                              || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0 || Array.IndexOf(runArgs, "-palace-shoptest") >= 0
                              || Array.IndexOf(runArgs, "-palace-strikeshots") >= 0 || Array.IndexOf(runArgs, "-palace-liveshots") >= 0
-                             || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0;
+                             || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0;
             firstRunTest = Array.IndexOf(runArgs, "-palace-firstrun") >= 0; // testing only: the first-launch order
             if (firstRunTest) AdConsent.TestAsk = true;
             bool backFromGame = GameLaunch.SplashShown;
@@ -303,6 +303,7 @@ namespace Palace
             }
             else if (Array.IndexOf(args, "-palace-menushots") >= 0) StartCoroutine(MenuShots());
             else if (Array.IndexOf(args, "-palace-strikeshots") >= 0) StartCoroutine(StrikeShots());
+            else if (Array.IndexOf(args, "-palace-custperf") >= 0) StartCoroutine(CustomisePerf());
             else if (Array.IndexOf(args, "-palace-liveshots") >= 0) StartCoroutine(LiveShots());
             else if (Array.IndexOf(args, "-palace-wheeltest") >= 0)
             {
@@ -1626,6 +1627,43 @@ namespace Palace
             TestShots.Capture(Path.Combine(dir, "friends.png"));
             yield return new WaitForSecondsRealtime(0.3f);
             for (int f = 0; f < 5; f++) Friends.Forget("sample" + f);
+            Application.Quit();
+        }
+
+        /// <summary>Testing only (-palace-custperf): how long each Customise tab takes to open, then how smooth it is
+        /// over the next 3 seconds while it scrolls to the bottom. Written to the log as [Perf] lines, then quits.</summary>
+        private IEnumerator CustomisePerf()
+        {
+            while (!mainPanel.activeSelf) yield return null;
+            yield return new WaitForSecondsRealtime(0.8f);
+            if (popup != null) ClosePopup();
+            var watch = new System.Diagnostics.Stopwatch();
+            watch.Start();
+            Show(customisePanel);
+            customise.Open();
+            Debug.Log("[Perf] open Customise " + watch.ElapsedMilliseconds + " ms");
+            for (int round = 0; round < 2; round++) // the second round is a tab you've already seen
+                foreach (CosmeticCategory cat in Enum.GetValues(typeof(CosmeticCategory)))
+                {
+                    yield return null;
+                    watch.Restart();
+                    customise.TestShow(cat, 1f);
+                    long build = watch.ElapsedMilliseconds;
+                    int frames = 0;
+                    float worst = 0f, start = Time.realtimeSinceStartup, last = start;
+                    while (Time.realtimeSinceStartup - start < 3f)
+                    {
+                        customise.TestScrollShop(1f - Mathf.Clamp01((Time.realtimeSinceStartup - start) / 2.5f));
+                        yield return null;
+                        float now = Time.realtimeSinceStartup;
+                        worst = Mathf.Max(worst, now - last);
+                        last = now;
+                        frames++;
+                    }
+                    Debug.Log("[Perf] round " + (round + 1) + " " + cat + ": build " + build + " ms, " + customise.TestShownCount + " items, "
+                              + Mathf.RoundToInt(frames / 3f) + " fps, worst frame " + Mathf.RoundToInt(worst * 1000f) + " ms");
+                }
+            Debug.Log("[Perf] done");
             Application.Quit();
         }
 

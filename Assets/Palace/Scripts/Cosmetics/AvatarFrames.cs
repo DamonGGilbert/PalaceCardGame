@@ -19,8 +19,31 @@ namespace Palace
         public bool glow;                 // a soft halo outside the ring (the animated ones)
 
         private Sprite sprite;
+        private bool painting;
+        private bool Ready => sprite != null && sprite.texture != null; // the texture can be thrown away (see DrawnTextures)
+
+        /// <summary>False for "No frame".</summary>
+        public bool HasRing => !(pattern == FramePattern.Solid && colour.a <= 0f);
+
         /// <summary>The ring itself (drawn the first time it's needed). Null for "No frame".</summary>
-        public Sprite Sprite => pattern == FramePattern.Solid && colour.a <= 0f ? null : sprite != null ? sprite : sprite = AvatarFrames.Draw(this);
+        public Sprite Sprite => !HasRing ? null : Ready ? sprite : sprite = AvatarFrames.Draw(this);
+
+        /// <summary>The ring if it's drawn; otherwise null and it's painted in the background (for screens showing lots at once).</summary>
+        public Sprite TrySprite()
+        {
+            if (!HasRing) return null;
+            if (Ready) return sprite;
+            if (!painting)
+            {
+                painting = true;
+                ArtPainter.Queue(() => AvatarFrames.Paint(this), px =>
+                {
+                    painting = false;
+                    if (!Ready) sprite = AvatarFrames.Make(this, px ?? AvatarFrames.Paint(this));
+                }, true);
+            }
+            return null;
+        }
     }
 
     /// <summary>
@@ -127,9 +150,11 @@ namespace Palace
         public const float Inner = 0.80f, Outer = 0.96f;   // the ring, as fractions of the half-size
 
         /// <summary>The ring drawn into a white-on-transparent texture with its own colours.</summary>
-        public static Sprite Draw(FrameSkin f)
+        public static Sprite Draw(FrameSkin f) => Make(f, Paint(f));
+
+        /// <summary>The ring's pixels only (no texture), so it can be painted away from the main thread.</summary>
+        public static Color32[] Paint(FrameSkin f)
         {
-            var tex = new Texture2D(Size, Size, TextureFormat.RGBA32, false) { name = f.id, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
             var px = new Color32[Size * Size];
             float half = Size * 0.5f;
             float r0 = half * Inner, r1 = half * Outer;
@@ -143,6 +168,12 @@ namespace Palace
                     col.a = Mathf.Clamp01(alpha);
                     px[y * Size + x] = col;
                 }
+            return px;
+        }
+
+        public static Sprite Make(FrameSkin f, Color32[] px)
+        {
+            var tex = new Texture2D(Size, Size, TextureFormat.RGBA32, false) { name = f.id, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
             tex.SetPixels32(px);
             tex.Apply();
             DrawnTextures.Track(tex); // restored if the phone wipes graphics memory

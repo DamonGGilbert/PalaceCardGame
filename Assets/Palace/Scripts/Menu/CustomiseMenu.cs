@@ -54,6 +54,7 @@ namespace Palace
         private TMP_InputField search;
         private string filter = "";
         private int shownCount;
+        public int TestShownCount => shownCount; // testing only
 
         // Show everything, only what you own, or only what you could still buy (bottom left of the item tabs).
         private enum OwnedFilter { All, Owned, NotOwned }
@@ -425,9 +426,9 @@ namespace Palace
                 }
                 case BannerSkin banner:
                 {
-                    var plate = UIBuild.Image("Banner", tile, banner.Plate, banner.tint, new Vector2(300f, 60f), centre);
+                    var plate = UIBuild.Image("Banner", tile, banner is IAnimatedArt ? null : banner.Plate, banner.tint, new Vector2(300f, 60f), centre);
                     plate.type = Image.Type.Sliced;
-                    CosmeticAnimator.Apply(plate, banner); // animated banners move here too
+                    CosmeticAnimator.Apply(plate, banner, true); // painted in the background (lots show at once); animated banners move here too
                     var name = UIBuild.Text("Name", plate.transform, GameSettings.PlayerName, 28f, banner.text, new Vector2(280f, 56f), Vector2.zero,
                         TextAlignmentOptions.Center, UIKit.Font, true, false);
                     if (banner.textOutline > 0f)
@@ -469,9 +470,10 @@ namespace Palace
                     if (pic != null) UIBuild.Image("Picture", face.transform, pic, Color.white, Vector2.one * size * 0.56f, Vector2.zero).preserveAspect = true;
                     else UIBuild.Text("Initial", face.transform, GameSettings.PlayerName.Substring(0, 1).ToUpperInvariant(), size * 0.3f, Color.white,
                         Vector2.one * size * 0.62f, Vector2.zero, TextAlignmentOptions.Center, UIKit.Font, true, false);
-                    if (frame.Sprite != null)
+                    if (frame.HasRing)
                     {
-                        var ring = UIBuild.Image("Frame", tile, frame.Sprite, Color.white, Vector2.one * size * 0.62f / AvatarFrames.Inner * 1.02f, centre);
+                        var ring = UIBuild.Image("Frame", tile, null, Color.white, Vector2.one * size * 0.62f / AvatarFrames.Inner * 1.02f, centre);
+                        PaintedImage.Show(ring, frame.TrySprite); // painted in the background (66 frames at once would freeze the screen)
                         FrameAnimator.Apply(ring, frame);
                     }
                     break;
@@ -482,9 +484,9 @@ namespace Palace
                 case BackSkin backSkin when backSkin.preview == null:
                 {
                     // Card backs drawn in code: the back itself (animated ones move here too).
-                    var img = UIBuild.Image("Back", tile, backSkin.Back, Color.white, new Vector2(107f, 150f), centre);
+                    var img = UIBuild.Image("Back", tile, backSkin is IAnimatedArt ? null : backSkin.Back, Color.white, new Vector2(107f, 150f), centre);
                     img.preserveAspect = true;
-                    CosmeticAnimator.Apply(img, backSkin);
+                    CosmeticAnimator.Apply(img, backSkin, true); // painted in the background (131 backs would freeze the screen)
                     break;
                 }
                 default:
