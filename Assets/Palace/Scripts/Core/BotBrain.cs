@@ -89,7 +89,7 @@ namespace Palace.Core
                 // Turn over another face-down card? Only a match (or a 3) is played; anything else goes into
                 // the hand. That's usually a bad gamble, so careful bots stop. Easy bots chance it more.
                 double chance = level == BotLevel.Easy ? 0.5 : level == BotLevel.Normal ? 0.2 : 0.05;
-                if (rng.NextDouble() < chance)
+                if (game.MustTurnOver(player) || rng.NextDouble() < chance) // on face-down cards there's no stopping
                 {
                     var down = Enumerable.Range(0, me.FaceDown.Length).Where(i => me.FaceDown[i].HasValue).ToList();
                     if (down.Count > 0) return new BotMove { Type = BotMoveType.PlayFaceDown, Slot = down[rng.Next(down.Count)] };

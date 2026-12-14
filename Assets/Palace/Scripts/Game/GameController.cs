@@ -82,6 +82,9 @@ namespace Palace
         private float toastUntil;
         private GameObject sevenPanel;
         private GameObject acePanel;
+        private GameObject aceRunPanel;  // an Ace picked up during a run: play it for the run, or keep it
+        private GameObject threeRunPanel; // the same for a 3
+        private int keptRunAceId = -1;   // an Ace the player chose to keep while other cards could still carry the run
         private RectTransform aceButtons;
         private TextMeshProUGUI aceTitle;
         private DirectionRing ring;
@@ -252,6 +255,10 @@ namespace Palace
                 busy = true;
                 StartCoroutine(PlayEvents(events));
             }
+
+            // Back in after the game ended (it finished while this phone was away): go straight to the results.
+            if (state.Phase == GamePhase.GameOver && resultsLayer == null && !events.Any(e => e.Type == GameEventType.GameOver))
+                StartCoroutine(ShowMissedResults());
         }
 
         private void OnClientLeft(ulong client)
@@ -580,6 +587,12 @@ namespace Palace
         private readonly Dictionary<int, int> lastTotals = new Dictionary<int, int>(); // cards each player had last refresh
 
         private void BuildTable()
+        {
+            BuildTableNow();
+            LoadingCover.TableReady(); // the table is up: the loading screen fades once the game runs smoothly
+        }
+
+        private void BuildTableNow()
         {
             lastTotals.Clear();
             int n = Game.State.Players.Count;
@@ -1377,6 +1390,8 @@ namespace Palace
         private const float TimeoutGrace = 1f;
 
         private int timerPlayer = -1;
+        /// <summary>Testing: whose turn timer is showing (-1: none).</summary>
+        public int TimerPlayer => timerPlayer;
         private float timerStart;
         private int timerShownSeconds = -1;
         private bool timerFired;
@@ -1575,9 +1590,44 @@ namespace Palace
             if (LocalCanPassSkip) Submit(new NetCommand { Type = NetCommandType.DeclineSkip });
         }
 
+        /// <summary>An Ace or a 3 in the hand during this player's run (picked up, or held) that could carry the run on.</summary>
+        private Card? RunAceOffer()
+        {
+            var s = Game?.State;
+            if (s == null || localPlayer < 0 || s.Phase != GamePhase.FaceDownRun || s.PendingPlayer != localPlayer) return null;
+            PlayerState me = s.Players[localPlayer];
+            if (me.ActiveSource != PlaySource.Hand) return null;
+            bool aces = Game.Rules.AceChoice && s.RunRank != Rank.Ace;     // an Ace carries the run as a copy
+            bool threes = Game.Rules.ThreeCopies && s.RunRank != Rank.Three; // so does a 3
+            foreach (var c in me.Hand)
+                if (c.Id != keptRunAceId && ((aces && c.Rank == Rank.Ace) || (threes && c.Rank == Rank.Three))) return c;
+            return null;
+        }
+
+        /// <summary>Testing: the play-it-or-keep-it question for a picked-up Ace is on screen.</summary>
+        public bool RunAceOfferShowing => (aceRunPanel != null && aceRunPanel.activeSelf) || (threeRunPanel != null && threeRunPanel.activeSelf);
+
+        private void OnPlayRunAce()
+        {
+            Card? ace = RunAceOffer();
+            if (!ace.HasValue) return;
+            var c = new NetCommand { Type = NetCommandType.PlayCards, Source = PlaySource.Hand };
+            c.CardIds.Add(ace.Value.Id);
+            Submit(c);
+        }
+
+        private void OnKeepRunAce()
+        {
+            Card? ace = RunAceOffer();
+            if (!ace.HasValue) return;
+            // Another card in the hand can still carry the run (a match just drawn): keep the Ace and let them carry on.
+            if (Game.State.Players[localPlayer].Hand.Exists(c => c.Rank == Game.State.RunRank)) { keptRunAceId = ace.Value.Id; return; }
+            Submit(new NetCommand { Type = NetCommandType.EndRun });
+        }
+
         private void OnEndRunPressed()
         {
-            if (LocalCanFlip) Submit(new NetCommand { Type = NetCommandType.EndRun });
+            if (LocalCanFlip && !Game.MustTurnOver(localPlayer)) Submit(new NetCommand { Type = NetCommandType.EndRun });
         }
 
         private void OnFaceDownTapped(int slot)
@@ -1791,13 +1841,16 @@ namespace Palace
             bool choosePickUp = myTurn && !mustPickUp && Game.CanPickUpByChoice(localPlayer) && !isTutorial;
             if (!choosePickUp && pickUpConfirmUntil > 0f) ResetPickUpConfirm();
             pickUpChoiceButton.gameObject.SetActive(choosePickUp);
-            endRunButton.gameObject.SetActive(LocalCanFlip); // face-down run: stop turning cards over
+            endRunButton.gameObject.SetActive(LocalCanFlip && !Game.MustTurnOver(localPlayer)); // a run from the hand or face-up row can be stopped (face-down ones can't)
             takeSkipButton.gameObject.SetActive(LocalCanPassSkip && selected.Count == 0); // an 8 is about to skip you: or pass it on
 
             bool myChoice = !busy && localPlayer >= 0 && s.PendingPlayer == localPlayer;
             sevenPanel.SetActive(myChoice && s.Phase == GamePhase.AwaitingSevenCall);
             speedButton.gameObject.SetActive(CanFastForward);
 
+            Card? runOffer = myChoice ? RunAceOffer() : null;
+            aceRunPanel.SetActive(runOffer.HasValue && runOffer.Value.Rank == Rank.Ace);
+            threeRunPanel.SetActive(runOffer.HasValue && runOffer.Value.Rank != Rank.Ace);
             bool showAce = myChoice && s.Phase == GamePhase.AwaitingAceChoice;
             if (showAce && !acePanel.activeSelf) BuildAceButtons();
             acePanel.SetActive(showAce);
@@ -1806,6 +1859,8 @@ namespace Palace
         private void HidePrompts()
         {
             sevenPanel.SetActive(false);
+            aceRunPanel.SetActive(false);
+            threeRunPanel.SetActive(false);
             acePanel.SetActive(false);
             playButton.gameObject.SetActive(false);
             pickUpButton.gameObject.SetActive(false);
@@ -1873,11 +1928,18 @@ namespace Palace
             if (busy) { statusText.text = ""; return; }
             if (s.Phase == GamePhase.FaceDownRun)
             {
+                Card? offered = RunAceOffer();
+                if (offered.HasValue)
+                {
+                    statusText.text = Loc.T(offered.Value.Rank == Rank.Ace ? "Play the Ace to keep the run going, or keep it for later?"
+                        : "Play the 3 to keep the run going, or keep it for later?");
+                    return;
+                }
                 PlaySource runFrom = s.Players[localPlayer].ActiveSource;
                 string rank = Card.RankToLabel(s.RunRank);
                 statusText.text = runFrom == PlaySource.Hand ? Loc.F("You drew a {0}! Play it to keep the run going, or END TURN", rank)
                     : runFrom == PlaySource.FaceUp ? Loc.F("Keep going? Play a face-up {0} (a 3 or an Ace joins too), or END TURN", rank)
-                    : Loc.F("Keep going? Turn over another face-down card (a {0} or a 3 plays too), or END TURN", rank);
+                    : Loc.F("Keep going: turn over another face-down card (a {0} or a 3 plays too)", rank);
                 // A pop-up the first moment it happens, so a matching card straight off the deck is never missed.
                 if (runFrom != PlaySource.FaceDown && runAlertTurn != s.TurnNumber)
                 {
@@ -2153,6 +2215,12 @@ namespace Palace
                     AudioManager.Play(Sfx.Burn);
                     Haptics.Buzz();
                     FxStyle burnStyle = FxOf(e.Player); // everyone burns in their own style
+                    fx.BurnFlare(table.DiscardPoint); // every burn, in any style: a fiery flash so it's unmistakable
+                    string burner = e.Player >= 0 && e.Player < Game.State.Players.Count ? Game.State.Players[e.Player].Name : "";
+                    bool goesAgain = e.Player >= 0 && e.Player < Game.State.Players.Count && !Game.State.Players[e.Player].IsFinished;
+                    // Just under the banner, on a panel so it reads clearly over the flying cards.
+                    table.Caption(!goesAgain ? Loc.T("The pile is burned!") : e.Player == localPlayer ? Loc.T("The pile is burned! You go again")
+                        : Loc.F("The pile is burned! {0} goes again", burner), centre + new Vector2(0f, -78f));
                     if (aceBurning)
                     {
                         // An Ace used as a burn gets the big version: its own banner, a burst and a heavier buzz.
@@ -2169,7 +2237,7 @@ namespace Palace
                     else if (burnStyle == FxStyle.Snow) table.Announce("SNOWSTORM!", new Color(0.85f, 0.95f, 1f), centre, 84f);
                     else if (burnStyle == FxStyle.Bats) table.Announce("BATS!", new Color(1f, 0.6f, 0.2f), centre, 84f);
                     else if (StrikeBurnWord(burnStyle, out string word, out Color wordColour)) table.Announce(word, wordColour, centre, 84f);
-                    else table.Announce("BURN!", new Color(1f, 0.55f, 0.15f), centre, 84f);
+                    else table.Announce("BURN!", new Color(1f, 0.5f, 0.12f), centre, 116f);
                     yield return fx.Burn(burning, table.DiscardPoint, table.PileCardScale, burnStyle);
                     break;
                 }
@@ -2458,9 +2526,18 @@ namespace Palace
             takeSkipButton = UIKit.Button(tableHud, "TAKE THE SKIP", new Vector2(300f, 84f), new Vector2(735f, -462f), OnTakeSkipPressed, false, 28f);
             takeSkipButton.gameObject.SetActive(false);
             readyButton = UIKit.Button(tableHud, "READY", new Vector2(300f, 84f), new Vector2(735f, -462f), OnReadyPressed, true, 32f);
+            // The corner action button pops in and glows while it waits, so it's never missed.
+            ActionButtonGlow.Add(playButton, new Color(1f, 0.82f, 0.35f));
+            ActionButtonGlow.Add(endRunButton, new Color(1f, 0.82f, 0.35f));
+            ActionButtonGlow.Add(pickUpButton, new Color(1f, 0.42f, 0.3f));
+            ActionButtonGlow.Add(takeSkipButton, new Color(0.55f, 0.85f, 1f));
 
             sevenPanel = BuildChoice("You played a 7. The next player must play...", "HIGHER", () => OnSevenCall(SevenCall.Higher),
                 "LOWER", () => OnSevenCall(SevenCall.Lower));
+            aceRunPanel = BuildChoice("You picked up an Ace! Play it now to keep the run going, or keep hold of it for later?",
+                "PLAY IT", OnPlayRunAce, "KEEP IT", OnKeepRunAce);
+            threeRunPanel = BuildChoice("You picked up a 3! Play it now to keep the run going, or keep hold of it for later?",
+                "PLAY IT", OnPlayRunAce, "KEEP IT", OnKeepRunAce);
             var ace = UIKit.Panel(tableHud, new Vector2(1000f, 320f), new Vector2(0f, 20f));
             aceTitle = UIKit.Label(ace.transform, "", 28f, new Vector2(940f, 50f),
                 new Vector2(0f, 115f), TextAlignmentOptions.Center, UIKit.Text, true);
@@ -2702,7 +2779,11 @@ namespace Palace
         private GameObject BuildChoice(string title, string a, Action onA, string b, Action onB)
         {
             var panel = UIKit.Panel(tableHud, new Vector2(720f, 240f), new Vector2(0f, 20f));
-            UIKit.Label(panel.transform, title, 28f, new Vector2(660f, 60f), new Vector2(0f, 64f), TextAlignmentOptions.Center, UIKit.Text, true);
+            var question = UIKit.Label(panel.transform, title, 28f, new Vector2(660f, 76f), new Vector2(0f, 60f), TextAlignmentOptions.Center, UIKit.Text, true);
+            question.textWrappingMode = TextWrappingModes.Normal;
+            question.enableAutoSizing = true;
+            question.fontSizeMin = 20f;
+            question.fontSizeMax = 28f;
             UIKit.Button(panel.transform, a, new Vector2(300f, 90f), new Vector2(-160f, -40f), onA, true, 30f);
             UIKit.Button(panel.transform, b, new Vector2(300f, 90f), new Vector2(160f, -40f), onB, true, 30f);
             panel.gameObject.SetActive(false);
@@ -2735,6 +2816,17 @@ namespace Palace
         {
             if (IsNetworked || isTutorial) return next;
             return () => InterstitialAds.ShowIfDue(next);
+        }
+
+        private IEnumerator ShowMissedResults()
+        {
+            while (busy) yield return null;
+            if (resultsLayer != null || Game == null || Game.State.Phase != GamePhase.GameOver) yield break;
+            Debug.Log("[Palace] the game ended while this phone was away: showing the results");
+            net.MatchOver = true;
+            RefreshAll();
+            ShowResults();
+            GameFinished?.Invoke(Game);
         }
 
         private void ShowResults()

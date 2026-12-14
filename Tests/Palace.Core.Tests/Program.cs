@@ -193,8 +193,8 @@ internal static class Program
             var fd = Table(2);
             fd.State.Players[0].FaceDown[0] = C(Rank.Four);
             fd.State.Players[0].FaceDown[1] = C(Rank.Eight);
-            fd.PlayFaceDown(0, 1);                   // the 8 (then the player may try for another 8)
-            var fr = fd.EndFaceDownRun(0);           // ...but stops
+            fd.PlayFaceDown(0, 1);                   // the 8 (then the player must try for another 8)
+            var fr = fd.PlayFaceDown(0, 0);          // ...a 4: it goes into the hand and the run ends
             Check(fr.Ok && fr.Events.Any(e => e.Type == GameEventType.PlayersSkipped) && fd.State.Current == 0,
                 "a face-down 8 in a 1v1 skips the other player");
             runsByDefault = false;
@@ -466,9 +466,10 @@ internal static class Program
             Check(g.State.Phase == GamePhase.FaceDownRun && g.State.ActingPlayer == 0, "after a face-down 9 the player may keep going");
             g.PlayFaceDown(0, 1);
             Check(g.State.Phase == GamePhase.FaceDownRun && g.State.PendingCount == 2, "a second 9 is played too");
-            var end = g.EndFaceDownRun(0);
-            Check(end.Ok && g.State.Phase == GamePhase.Playing && g.State.Current == 1 && g.State.Discard.Count(c => c.Rank == Rank.Nine) == 2,
-                "stopping passes play on, with both 9s on the pile");
+            Check(!g.EndFaceDownRun(0).Ok && g.State.Phase == GamePhase.FaceDownRun, "once face-down cards are being turned over, the player can't stop (no END TURN)");
+            var end = g.PlayFaceDown(0, 2);
+            Check(end.Ok && g.State.Phase == GamePhase.Playing && g.State.Current == 1 && g.State.Discard.Count(c => c.Rank == Rank.Nine) == 2 && me.Hand.Any(c => c.Rank == Rank.Four),
+                "the run ends when a card doesn't match: it goes into the hand and play passes on, with both 9s on the pile");
 
             var miss = Table(3);
             Pile(miss, Rank.Five);
@@ -484,9 +485,23 @@ internal static class Program
             tm.FaceDown[0] = C(Rank.Eight); tm.FaceDown[1] = C(Rank.Three); tm.FaceDown[2] = C(Rank.King);
             three.PlayFaceDown(0, 0);
             three.PlayFaceDown(0, 1);
-            var tr = three.EndFaceDownRun(0);
+            Check(three.State.Phase == GamePhase.FaceDownRun && tm.Hand.Exists(c => c.Rank == Rank.Three) && three.TopRunLength() == 1,
+                "a face-down 3 turned over in a run of 8s goes into the hand, and the player is asked: play it or keep it");
+            Check(!three.PlayFaceDown(0, 2).Ok, "while the 3 is waiting, no more face-down cards are turned over");
+            three.PlayCards(0, PlaySource.Hand, new List<int> { tm.Hand.First(c => c.Rank == Rank.Three).Id });
+            Check(!three.EndFaceDownRun(0).Ok, "after playing the 3, the player is back on face-down cards and must turn over the next");
+            var tr = three.PlayFaceDown(0, 2); // a King: into the hand, and the run (8 + 3) ends
             Check(tr.Events.Any(ev => ev.Type == GameEventType.PlayersSkipped && ev.Count == 2) && three.State.Current == 3,
-                "8 then a 3 (copying it) is two 8s: two players skipped");
+                "play it: 8 then a 3 (copying it) is two 8s: two players skipped");
+
+            var keep3 = Table(4);
+            var k3 = keep3.State.Players[0];
+            k3.FaceDown[0] = C(Rank.Eight); k3.FaceDown[1] = C(Rank.Three); k3.FaceDown[2] = C(Rank.King);
+            keep3.PlayFaceDown(0, 0);
+            keep3.PlayFaceDown(0, 1);
+            var k3r = keep3.EndFaceDownRun(0);
+            Check(k3r.Events.Any(ev => ev.Type == GameEventType.PlayersSkipped && ev.Count == 1) && keep3.State.Current == 2 && k3.Hand.Exists(c => c.Rank == Rank.Three),
+                "keep it (END TURN): the 3 stays in the hand and the single 8 skips one player");
 
             var burn = Table(3);
             Pile(burn, Rank.Nine, Rank.Nine);
@@ -622,10 +637,24 @@ internal static class Program
             chain.PlayCards(0, PlaySource.Hand, Ids(Give(chain, 0, Rank.Six)));
             chain.PlayCards(0, PlaySource.FaceUp, new List<int> { cUp.Id });
             Check(chain.State.Phase == GamePhase.FaceDownRun && cm.FaceUpCount == 0, "with the face-up row empty, the run carries on face down");
-            chain.PlayFaceDown(0, 0); // an Ace: kept in the hand for a burn (not the last card, and no four of a kind)
-            Check(chain.State.Phase == GamePhase.Playing && cm.Hand.Exists(c => c.Rank == Rank.Ace) && chain.TopRunLength() == 2,
-                "a face-down Ace turned over in a run of 6s goes into the hand, kept for a burn");
-            Check(chain.State.Current == 1 && chain.State.EffectiveTopRank == Rank.Six, "the next player must beat a 6");
+            chain.PlayFaceDown(0, 0); // an Ace (not the last card, and no four of a kind): the player chooses
+            Check(chain.State.Phase == GamePhase.FaceDownRun && chain.State.ActingPlayer == 0 && cm.Hand.Exists(c => c.Rank == Rank.Ace) && chain.TopRunLength() == 2,
+                "a face-down Ace turned over in a run of 6s goes into the hand, and the player is asked: play it or keep it");
+            Check(!chain.PlayFaceDown(0, 1).Ok, "while the Ace is waiting, no more face-down cards are turned over");
+            chain.EndFaceDownRun(0);
+            Check(chain.State.Current == 1 && chain.State.EffectiveTopRank == Rank.Six && cm.Hand.Exists(c => c.Rank == Rank.Ace),
+                "keep it (END TURN): the Ace stays in the hand and the next player must beat a 6");
+
+            var chainPlay = Table(3);
+            Pile(chainPlay, Rank.Four);
+            var cpm = chainPlay.State.Players[0];
+            cpm.FaceDown[0] = C(Rank.Ace); cpm.FaceDown[1] = C(Rank.King);
+            chainPlay.PlayCards(0, PlaySource.Hand, Ids(Give(chainPlay, 0, Rank.Six)));
+            chainPlay.PlayFaceDown(0, 0);
+            var offered = cpm.Hand.First(c => c.Rank == Rank.Ace);
+            var playIt = chainPlay.PlayCards(0, PlaySource.Hand, new List<int> { offered.Id });
+            Check(playIt.Ok && chainPlay.TopRunLength() == 2 && chainPlay.State.Phase == GamePhase.FaceDownRun && cpm.Hand.Count == 0,
+                "play it: the Ace joins the run of 6s and the player can turn over the next face-down card");
 
             // ...but an Ace that makes four of a kind still joins (and burns).
             var quadAce = Table(3);
@@ -786,8 +815,26 @@ internal static class Program
             Pile(qa, Rank.Jack, Rank.Jack);
             qa.State.DrawPile.Add(C(Rank.Ace));
             qa.PlayCards(0, PlaySource.Hand, Ids(Give(qa, 0, Rank.Jack, Rank.Six, Rank.King).Take(1)));
+            Check(qa.State.Phase == GamePhase.FaceDownRun && qa.State.ActingPlayer == 0 && qa.State.Players[0].Hand.Any(c => c.Rank == Rank.Ace),
+                "a drawn Ace: the player is asked whether to play it for the run or keep it");
+            qa.EndFaceDownRun(0);
             Check(qa.State.Phase == GamePhase.Playing && qa.State.Current == 1 && qa.State.Players[0].Hand.Any(c => c.Rank == Rank.Ace),
-                "a drawn Ace doesn't start a run: it stays in the hand (to burn with later)");
+                "keep it: the Ace stays in the hand (to burn with later) and play passes on");
+
+            var qp = Table(3);
+            Pile(qp, Rank.Jack, Rank.Jack);
+            qp.State.DrawPile.Add(C(Rank.Ace));
+            qp.PlayCards(0, PlaySource.Hand, Ids(Give(qp, 0, Rank.Jack, Rank.Six, Rank.King).Take(1)));
+            var drawnAce = qp.State.Players[0].Hand.First(c => c.Rank == Rank.Ace);
+            var qpPlay = qp.PlayCards(0, PlaySource.Hand, new List<int> { drawnAce.Id });
+            Check(qpPlay.Ok && qp.State.Discard.Count == 0 && qp.State.Current == 0,
+                "play it: the drawn Ace makes four Jacks, which burns the pile, and the player goes again");
+
+            var plainDraw = Table(3);
+            Pile(plainDraw, Rank.Four);
+            plainDraw.State.DrawPile.Add(C(Rank.Three));
+            plainDraw.PlayCards(0, PlaySource.Hand, Ids(Give(plainDraw, 0, Rank.Five, Rank.Six, Rank.King).Take(1)));
+            Check(plainDraw.State.Phase == GamePhase.Playing && plainDraw.State.Current == 1, "a drawn 3 still doesn't start a run");
 
             // A face-down 7: call higher / lower first, then turn over more 7s.
             var seven = Table(3);
@@ -798,7 +845,7 @@ internal static class Program
             seven.DeclareSeven(0, SevenCall.Lower);
             Check(seven.State.Phase == GamePhase.FaceDownRun, "then the player may turn over more");
             seven.PlayFaceDown(0, 1);
-            var s7end = seven.EndFaceDownRun(0);
+            var s7end = seven.PlayFaceDown(0, 2); // a King: into the hand, and the run ends
             Check(s7end.Ok && seven.State.Phase == GamePhase.Playing && seven.State.Current == 1 && seven.ActiveSeven == SevenCall.Lower
                   && seven.State.Discard.Count(c => c.Rank == Rank.Seven) == 2 && !s7end.Events.Any(ev => ev.Type == GameEventType.SevenCallNeeded),
                 "ending the run keeps the call (LOWER) without asking again");

@@ -250,6 +250,7 @@ namespace Palace.Core
             if (inRun && player != State.PendingPlayer) return CommandResult.Fail("It isn't your turn");
             if (!inRun && State.Phase != GamePhase.Playing) return CommandResult.Fail("Waiting for a choice to be made");
             if (!inRun && player != State.Current) return CommandResult.Fail("It isn't your turn");
+            if (!inRun) State.RunTurnedOver = false; // a fresh play from the hand or face-up row
             if (source == PlaySource.FaceDown) return CommandResult.Fail("Face-down cards are turned over one at a time");
             if (cardIds == null || cardIds.Count == 0) return CommandResult.Fail("Select a card first");
 
@@ -377,7 +378,7 @@ namespace Palace.Core
                 Cards = ordered, Slots = orderedSlots
             });
             bool four = Rules.FourOfAKindBurns && TopRunLength() >= 4;
-            if (!four && source == PlaySource.Hand) Replenish(result, player); // draw back up: another match carries on
+            if (!four && source == PlaySource.Hand) OfferDrawnAce(Replenish(result, player), State.RunRank); // draw back up: another match (or an Ace) carries on
             if (four || !CanContinueRun(p, State.RunRank)) return FinishRun(result, player);
             return result; // still their go: more cards, or stop
         }
@@ -391,7 +392,7 @@ namespace Palace.Core
         public bool CanContinueRun(PlayerState p, Rank rank)
         {
             if (!Rules.FaceDownRuns) return false;
-            if (p.Hand.Count > 0) return p.Hand.Exists(c => c.Rank == rank); // the card just drawn matches (3s and Aces are kept for later)
+            if (p.Hand.Count > 0) return p.Hand.Exists(c => c.Rank == rank || (c.Id == offeredAceId)); // the card just drawn matches, or an Ace / 3 just picked up (the player chooses)
             if (State.DrawPile.Count > 0) return false;
             if (p.FaceUpCount > 0)
             {
@@ -426,6 +427,7 @@ namespace Palace.Core
             if (!inRun && player != State.Current) return CommandResult.Fail("It isn't your turn");
             PlayerState p = State.Players[player];
             if (p.ActiveSource != PlaySource.FaceDown) return CommandResult.Fail("Play your other cards first");
+            State.RunTurnedOver = true; // from now on this run can't be stopped
             if (slot < 0 || slot >= p.FaceDown.Length || !p.FaceDown[slot].HasValue) return CommandResult.Fail("No card there");
 
             Card card = p.FaceDown[slot].Value;
@@ -470,10 +472,23 @@ namespace Palace.Core
         }
 
         /// <summary>Face-down run: stop turning cards over. What was played so far counts as one play.</summary>
+        /// <summary>
+        /// A run on face-down cards can't be stopped: once a player is turning over their face-down cards they keep
+        /// going until one doesn't match (it goes into the hand), four of a kind burns, or they run out. (An Ace or a 3
+        /// just picked up waits in the hand, so they can still choose to keep it, which ends the run.)
+        /// </summary>
+        public bool MustTurnOver(int player)
+        {
+            if (State.Phase != GamePhase.FaceDownRun || player != State.PendingPlayer) return false;
+            PlayerState p = State.Players[player];
+            return State.RunTurnedOver && p.ActiveSource == PlaySource.FaceDown && p.FaceDownCount > 0;
+        }
+
         public CommandResult EndFaceDownRun(int player)
         {
             if (State.Phase != GamePhase.FaceDownRun || player != State.PendingPlayer)
                 return CommandResult.Fail("There's nothing to finish");
+            if (MustTurnOver(player)) return CommandResult.Fail("Turn over another face-down card");
             return FinishRun(new CommandResult { Ok = true }, player);
         }
 
@@ -490,8 +505,10 @@ namespace Palace.Core
             List<Card> drawn = source == PlaySource.Hand && State.DrawPile.Count > 0 ? Replenish(result, player) : null;
             if (source == PlaySource.Hand && p.Hand.Count > 0)
             {
-                // Only a drawn card of the same value: a drawn 3 or Ace stays in the hand for later (an Ace is a burn).
-                if (drawn == null || !drawn.Exists(c => c.Rank == counts)) return false;
+                // A drawn card of the same value carries it on. A drawn Ace: the player is asked whether to play it for the
+                // run or keep hold of it (a drawn 3 stays in the hand for later).
+                OfferDrawnAce(drawn, counts);
+                if (drawn == null || !drawn.Exists(c => c.Rank == counts || c.Id == offeredAceId)) return false;
             }
             else if (!CanContinueRun(p, counts)) return false;
             if (source == PlaySource.FaceUp && p.FaceUpCount > 0) return false;                      // matching face-up cards could have gone down together
@@ -515,6 +532,17 @@ namespace Palace.Core
         }
 
         private bool runCopyOnly; // host only: the run so far is only 3s copying the card below (e.g. an Ace's value)
+        private int offeredAceId = -1; // host only: an Ace (or a face-down 3) picked up during this run, which the player may play for the run or keep
+
+        /// <summary>An Ace just drawn during a run of another rank: offered to the player (play it for the run, or keep it).</summary>
+        private void OfferDrawnAce(List<Card> drawn, Rank runRank)
+        {
+            offeredAceId = -1;
+            if (drawn == null || runRank == Rank.Ace) return;
+            int i = drawn.FindIndex(c => IsWildAceCandidate(c));
+            if (i >= 0) offeredAceId = drawn[i].Id;
+        }
+
         private bool runAfterChoice; // host only: a 7 / Ace was played onto face-down cards; once it's decided, a run may start
         private bool runChoiceMade;  // host only: this run's 7 call / Ace value was already decided, so ending it asks nothing
 
@@ -542,12 +570,22 @@ namespace Palace.Core
         {
             PlayerState p = State.Players[player];
             bool matches = CarriesRun(card, State.RunRank);
-            // An Ace turned over in a run of another rank is worth more kept (it can burn next turn): it goes into the
-            // hand, unless it would complete four of a kind (a burn straight away anyway) or it's the player's last
-            // card (playing it finishes them).
-            if (matches && card.Rank == Rank.Ace && State.RunRank != Rank.Ace
+            // An Ace or a 3 turned over in a run of another rank may be worth more kept (an Ace can burn, a 3 copies), so
+            // the player chooses: it goes into the hand and the run stays open (play it to keep going, or END TURN to keep
+            // it). It's played straight away if it completes four of a kind (a burn anyway) or it's their last card.
+            bool offerable = (card.Rank == Rank.Ace && State.RunRank != Rank.Ace) || (IsCopy(card) && State.RunRank != Rank.Three);
+            if (matches && offerable
                 && !(Rules.FourOfAKindBurns && TopRunLength() + 1 >= 4) && p.TotalCards > 0)
-                matches = false;
+            {
+                p.Hand.Add(card);
+                offeredAceId = card.Id;
+                result.Events.Add(new GameEvent
+                {
+                    Type = GameEventType.FaceDownTaken, Player = player, Source = PlaySource.FaceDown,
+                    Cards = new List<Card> { card }, Slots = new List<int> { slot }
+                });
+                return result; // still their go
+            }
             if (!matches)
             {
                 // Not part of the run: it goes into the hand, and the run so far is played as it stands.
@@ -576,6 +614,8 @@ namespace Palace.Core
 
         private CommandResult FinishRun(CommandResult result, int player)
         {
+            offeredAceId = -1;
+            State.RunTurnedOver = false;
             State.Phase = GamePhase.Playing;
             State.PendingPlayer = -1;
             if (runChoiceMade)

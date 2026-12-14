@@ -123,6 +123,7 @@ namespace Palace
             EnsureBuilt();
             nameText.overflowMode = TextOverflowModes.Ellipsis; // long names end in "…" instead of spilling over
             nameText.text = playerName;
+            FitNameBacking();
             avatarInitial.text = string.IsNullOrEmpty(playerName) ? "?" : playerName.Substring(0, 1).ToUpperInvariant();
             avatar.color = tableTheme != null ? tableTheme.GetAvatarColor(avatarIndex) : Color.gray;
         }
@@ -146,13 +147,14 @@ namespace Palace
 
         // ------------------------------------------------------------------ multiplayer turn timer
 
-        private Image timerTrack, timerRing, timerShade;
+        private Image timerTrack, timerRing, timerShade, timerInner;
+        private static readonly Color TimerInnerColour = new Color(0.1f, 0.07f, 0.04f, 0.96f);
         private TextMeshProUGUI timerText;
         private int timerSeconds = -1;
 
         /// <summary>
-        /// The countdown round this player's picture: a ring that empties (green, then amber, then red)
-        /// with the seconds left over the picture. fraction &lt; 0 hides it.
+        /// The countdown round this player's picture: a ring that empties (green, then amber, then red), with the
+        /// seconds left in a small badge just above the picture. fraction &lt; 0 hides it.
         /// </summary>
         public void SetTimer(float fraction, int seconds)
         {
@@ -169,23 +171,28 @@ namespace Palace
                 timerRing.fillMethod = Image.FillMethod.Radial360;
                 timerRing.fillOrigin = (int)Image.Origin360.Top;
                 timerRing.fillClockwise = false;
-                timerShade = UIBuild.Image("TimerShade", avatar.transform, tableTheme != null ? tableTheme.circle : FxSprites.Dot,
-                    new Color(0f, 0f, 0f, 0.62f), new Vector2(68f, 68f), Vector2.zero);
-                timerText = UIBuild.Text("TimerText", timerShade.transform, "", 42f, Color.white, new Vector2(68f, 68f), Vector2.zero,
-                    TextAlignmentOptions.Center, tableTheme != null ? tableTheme.font : null, true, false);
-                timerText.outlineWidth = 0.2f;
-                timerText.outlineColor = new Color32(0, 0, 0, 220);
-                foreach (var img in new[] { timerTrack, timerRing })
+                // The seconds sit in a small gold-edged badge just above the picture, clear of the name and the level badge.
+                float size = avatar.rectTransform.sizeDelta.y;
+                timerShade = UIBuild.Image("TimerBadge", parent, UIKit.CircleSprite, UIKit.Gold, new Vector2(70f, 40f), Vector2.zero);
+                timerInner = UIBuild.Image("Inner", timerShade.transform, UIKit.CircleSprite, TimerInnerColour, new Vector2(64f, 34f), Vector2.zero);
+                timerText = UIBuild.Text("TimerText", timerShade.transform, "", 26f, Color.white, new Vector2(60f, 34f), Vector2.zero,
+                    TextAlignmentOptions.Center, tableTheme != null ? tableTheme.font : UIKit.Font, true, false);
+                timerText.enableAutoSizing = true;
+                timerText.fontSizeMin = 14f;
+                timerText.fontSizeMax = 26f;
+                foreach (var img in new[] { timerTrack, timerRing, timerShade })
                 {
                     var r = img.rectTransform;
                     r.anchorMin = r.anchorMax = avatar.rectTransform.anchorMin;
                     r.anchoredPosition = at;
                 }
+                timerShade.rectTransform.anchoredPosition = at + new Vector2(0f, size * 0.5f + 34f);
             }
             timerTrack.gameObject.SetActive(show);
             timerRing.gameObject.SetActive(show);
             timerShade.gameObject.SetActive(show);
             if (!show) return;
+            timerShade.transform.SetAsLastSibling();
 
             fraction = Mathf.Clamp01(fraction);
             timerRing.fillAmount = fraction;
@@ -195,14 +202,15 @@ namespace Palace
             timerRing.color = hurry ? red : Color.Lerp(amber, green, fraction);
             if (seconds != timerSeconds) { timerSeconds = seconds; timerText.text = seconds.ToString(); } // once a second, not every frame
             timerText.color = hurry ? new Color(1f, 0.42f, 0.36f) : Color.white;
-            timerShade.color = hurry ? new Color(0.35f, 0.02f, 0.02f, 0.75f) : new Color(0f, 0f, 0f, 0.62f);
+            timerShade.color = hurry ? red : UIKit.Gold;
+            timerInner.color = hurry ? new Color(0.35f, 0.04f, 0.03f, 0.97f) : TimerInnerColour;
             float beat = hurry && UIMotion.Enabled ? Mathf.Pow(Mathf.Abs(Mathf.Sin(Time.unscaledTime * Mathf.PI)), 6f) : 0f; // once a second
             Vector3 scale = Vector3.one * (1f + 0.09f * beat);
             timerRing.rectTransform.localScale = timerTrack.rectTransform.localScale = scale;
             timerShade.rectTransform.localScale = Vector3.one * (1f + 0.12f * beat);
         }
 
-        private const float TimerSize = 128f;   // round the picture and its frame
+        private const float TimerSize = 84f;    // a thin ring hugging the picture and its frame
         private const int RedSeconds = 10;
 
         public void SetTurn(bool value)
@@ -224,6 +232,52 @@ namespace Palace
         }
 
         // ------------------------------------------------------------------ cosmetics (your own seat)
+
+        private Image nameBacking;
+
+        /// <summary>Sizes the dark strip to the name itself (not the whole space it may use).</summary>
+        private float fittedRoom = -1f, fittedSize;
+        private string fittedText;
+
+        // The seat's size, the name and its lettering can all change after it's built: keep the strip fitted.
+        private void LateUpdate()
+        {
+            if (nameText == null) return;
+            if (nameBacking == null) FitNameBacking();
+            if (fittedText != nameText.text || Mathf.Abs(fittedRoom - nameText.rectTransform.rect.width) > 0.5f || fittedSize != nameText.fontSize)
+                FitNameBacking();
+        }
+
+        private void FitNameBacking()
+        {
+            if (nameText == null) return;
+            if (nameBacking == null)
+            {
+                // A dark rounded pill behind the name, so it reads clearly on even the busiest banner. Made here (not
+                // when the seat is built) because the table's seats can come ready-made in the scene.
+                nameBacking = UIBuild.Image("NameBacking", nameText.transform.parent, FxSprites.Bubble, new Color(0.03f, 0.02f, 0.02f, 0.62f), Vector2.zero, Vector2.zero);
+                nameBacking.type = Image.Type.Sliced;
+                nameBacking.pixelsPerUnitMultiplier = 1.5f;
+                nameBacking.raycastTarget = false;
+                fittedRoom = -1f;
+            }
+            var rt = nameBacking.rectTransform;
+            var nameRt = nameText.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 0.5f);
+            rt.pivot = new Vector2(0f, 0.5f);
+            float room = nameRt.rect.width;
+            fittedRoom = room;
+            fittedText = nameText.text;
+            fittedSize = nameText.fontSize;
+            if (room < 1f) return; // not laid out yet: LateUpdate tries again
+            nameText.ForceMeshUpdate();
+            float width = Mathf.Min(room, Mathf.Max(nameText.GetRenderedValues(true).x, 0f)) + 20f;
+            if (string.IsNullOrEmpty(nameText.text)) width = 0f;
+            rt.sizeDelta = new Vector2(width, Mathf.Max(28f, nameText.fontSize + 8f));
+            rt.anchoredPosition = new Vector2(nameRt.offsetMin.x - 8f, 0f); // starts just right of the picture
+            int nameAt = nameText.transform.GetSiblingIndex();
+            if (nameBacking.transform.GetSiblingIndex() > nameAt) nameBacking.transform.SetSiblingIndex(nameAt); // behind the name (only ever moved back)
+        }
 
         private BannerSkin banner;
         private NameStyle nameStyle;
@@ -340,6 +394,7 @@ namespace Palace
             float size = defaultNameSize * (custom ? skin.sizeScale : 1f);
             nameText.fontSize = size;
             if (nameText.enableAutoSizing) nameText.fontSizeMax = size;
+            FitNameBacking();
         }
 
         /// <summary>The name's outline: the name style's if it has one, otherwise the banner's.</summary>
@@ -488,6 +543,7 @@ namespace Palace
             EnsureHandStack();
             handStack.gameObject.SetActive(visible);
             nameText.rectTransform.offsetMax = new Vector2(visible ? -144f : -14f, 0f);
+            FitNameBacking();
         }
 
         private System.Collections.IEnumerator PopCount()
@@ -632,6 +688,7 @@ namespace Palace
             nameRt.anchorMax = new Vector2(1f, 1f);
             nameRt.offsetMin = new Vector2(52f, 0f);
             nameRt.offsetMax = new Vector2(-84f, 0f);
+            FitNameBacking();
 
             handBadge = UIBuild.Rect("HandBadge", plate.transform, new Vector2(80f, 44f), Vector2.zero);
             SetAnchor(handBadge, right, new Vector2(-42f, 0f));

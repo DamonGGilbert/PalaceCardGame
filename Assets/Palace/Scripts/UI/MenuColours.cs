@@ -77,7 +77,8 @@ namespace Palace
                 name = src.texture.name + "_menu_" + target, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear
             };
             tex.SetPixels32(output);
-            tex.Apply(false, true);
+            tex.Apply(false, false);
+            DrawnTextures.Track(tex); // restored if the phone wipes graphics memory
             Vector2 pivot = new Vector2(src.pivot.x / src.rect.width, src.pivot.y / src.rect.height);
             return Sprite.Create(tex, new Rect(0, 0, w, h), pivot, src.pixelsPerUnit, 0, SpriteMeshType.FullRect, src.border);
         }

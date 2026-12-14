@@ -378,6 +378,7 @@ namespace Palace
             Add("Keep going? Turn over another face-down card (a {0} or a 3 plays too), or END TURN",
                 "Dalej? Odkryj kolejną zakrytą kartę ({0} lub 3 też się zagrywa) albo ZAKOŃCZ TURĘ",
                 "¿Sigues? Gira otra carta boca abajo (un {0} o un 3 también se juega), o TERMINAR TURNO");
+            Add("Keep going: turn over another face-down card (a {0} or a 3 plays too)", "Graj dalej: odkryj kolejną zakrytą kartę ({0} lub 3 też się zagrywa)", "Sigue: gira otra carta boca abajo (un {0} o un 3 también se juega)");
             Add("1 SPIN READY", "1 OBRÓT GOTOWY", "1 GIRO LISTO");
             Add("{0} SPINS READY", "{0} OBROTY GOTOWE", "{0} GIROS LISTOS");
             Add("Your table also shows behind the main menu.", "Twój stół widać też za menu głównym.", "Tu mesa también se ve detrás del menú principal.");
@@ -679,6 +680,51 @@ namespace Palace
             Add("{0}'s turn", "Tura: {0}", "Turno de {0}");
             Add("Call HIGHER or LOWER for the next player", "Wybierz WYŻEJ lub NIŻEJ dla następnego gracza", "Elige MAYOR o MENOR para el siguiente jugador");
             Add("Choose what your Ace counts as", "Wybierz, jako co liczy się Twój As", "Elige cuánto vale tu As");
+            Add("You picked up an Ace! Play it now to keep the run going, or keep hold of it for later?",
+                "Masz Asa! Zagrasz go teraz, żeby kontynuować serię, czy zachowasz go na później?",
+                "¡Has cogido un As! ¿Lo juegas ahora para seguir la racha o te lo guardas para más tarde?");
+            Add("PLAY IT", "ZAGRAJ GO", "JUGARLO");
+            Add("KEEP IT", "ZACHOWAJ", "GUARDARLO");
+            Add("White", "Biały", "Blanco");
+            Add("Sky", "Niebo", "Cielo");
+            // New pictures
+            Add("Snowflake", "Płatek śniegu", "Copo de nieve");
+            Add("Leaf", "Liść", "Hoja");
+            Add("Fish", "Rybka", "Pez");
+            Add("Ice Cream", "Lody", "Helado");
+            Add("Mushroom", "Grzybek", "Seta");
+            Add("Dice", "Kostka", "Dado");
+            Add("Anchor", "Kotwica", "Ancla");
+            Add("Owl", "Sowa", "Búho");
+            Add("Pizza", "Pizza", "Pizza");
+            Add("Bee", "Pszczoła", "Abeja");
+            Add("Duck", "Kaczuszka", "Patito");
+            Add("Wizard Hat", "Kapelusz czarodzieja", "Sombrero de mago");
+            // New frames
+            Add("Copper", "Miedź", "Cobre");
+            Add("Lilac", "Liliowy", "Lila");
+            Add("Coral", "Koral", "Coral");
+            Add("Sweethearts", "Serduszka", "Corazoncitos");
+            Add("Golden Hearts", "Złote serca", "Corazones dorados");
+            Add("Starry", "Gwiaździsty", "Estrellado");
+            Add("Silver Stars", "Srebrne gwiazdy", "Estrellas plateadas");
+            Add("Chequered Flag", "Flaga w kratkę", "Bandera a cuadros");
+            Add("Picnic", "Piknik", "Pícnic");
+            Add("Sailor's Rope", "Lina żeglarska", "Cuerda marinera");
+            Add("Golden Rope", "Złota lina", "Cuerda dorada");
+            Add("Berry", "Jagoda", "Baya");
+            Add("Lagoon", "Laguna", "Laguna");
+            Add("Caution", "Uwaga", "Precaución");
+            Add("Storm", "Burza", "Tormenta");
+            Add("Love Pulse", "Puls miłości", "Pulso de amor");
+            Add("Starlight", "Blask gwiazd", "Luz de estrellas");
+            Add("Getting the table ready…", "Przygotowujemy stół…", "Preparando la mesa…");
+            Add("Shuffling the cards", "Tasujemy karty", "Barajando las cartas");
+            Add("Play the Ace to keep the run going, or keep it for later?", "Zagrasz Asa, żeby kontynuować serię, czy zachowasz go na później?", "¿Juegas el As para seguir la racha o lo guardas para más tarde?");
+            Add("You picked up a 3! Play it now to keep the run going, or keep hold of it for later?",
+                "Masz trójkę! Zagrasz ją teraz, żeby kontynuować serię, czy zachowasz na później?",
+                "¡Has cogido un 3! ¿Lo juegas ahora para seguir la racha o te lo guardas para más tarde?");
+            Add("Play the 3 to keep the run going, or keep it for later?", "Zagrasz trójkę, żeby kontynuować serię, czy zachowasz ją na później?", "¿Juegas el 3 para seguir la racha o lo guardas para más tarde?");
             Add("No card can be played. Pick up the pile.", "Nie możesz zagrać żadnej karty. Weź stos.", "No puedes jugar ninguna carta. Recoge el montón.");
             Add("Your turn: tap a face-down card", "Twoja tura: dotknij zakrytej karty", "Tu turno: toca una carta boca abajo");
             Add("Your turn: play a face-up card ({0})", "Twoja tura: zagraj odkrytą kartę ({0})", "Tu turno: juega una carta boca arriba ({0})");
@@ -692,6 +738,9 @@ namespace Palace
 
             // announcements
             Add("BURN!", "SPALONE!", "¡QUEMADO!");
+            Add("The pile is burned!", "Stos spalony!", "¡Montón quemado!");
+            Add("The pile is burned! You go again", "Stos spalony! Grasz jeszcze raz", "¡Montón quemado! Vuelves a jugar");
+            Add("The pile is burned! {0} goes again", "Stos spalony! {0} gra jeszcze raz", "¡Montón quemado! {0} vuelve a jugar");
             Add("SPLASH!", "PLUSK!", "¡SPLASH!");
             Add("OVERLOAD!", "PRZECIĄŻENIE!", "¡SOBRECARGA!");
             Add("INFERNO!", "PIEKŁO!", "¡INFIERNO!");
@@ -865,9 +914,9 @@ namespace Palace
             Add("A 3 copies the card underneath it. Put a 3 on an 8 and it skips like an 8; put it on a Queen and it reverses. You can also add 3s to a set: 9, 9 and 3 count as three 9s. A 3 goes on anything, except after HIGHER on a 7.",
                 "3 kopiuje kartę pod sobą. Połóż 3 na 8, a pominie gracza jak 8; połóż ją na Damie, a zmieni kierunek. Możesz też dołożyć 3 do zestawu: 9, 9 i 3 liczą się jak trzy 9. 3 można położyć na wszystko, oprócz sytuacji po WYŻEJ na 7.",
                 "Un 3 copia la carta que tiene debajo. Pon un 3 sobre un 8 y salta como un 8; ponlo sobre una Reina y cambia el sentido. También puedes añadir 3 a un grupo: 9, 9 y 3 cuentan como tres 9. Un 3 va sobre cualquier carta, salvo después de MAYOR en un 7.");
-            Add("You can keep going! Play another card with the same number: one you just drew, one of your face-up cards, or turn over a face-down card. A 3 or an Ace counts as a match too. If a face-down card doesn't match, it goes into your hand. When you're done, press END TURN.",
-                "Możesz grać dalej! Zagraj kolejną kartę z tą samą liczbą: właśnie dobraną, jedną z odkrytych kart albo odkryj kartę zakrytą. 3 lub As też pasują. Jeśli zakryta karta nie pasuje, trafia do twojej ręki. Gdy skończysz, naciśnij KONIEC TURY.",
-                "¡Puedes seguir! Juega otra carta con el mismo número: una que acabes de robar, una de tus cartas boca arriba, o gira una carta boca abajo. Un 3 o un As también valen. Si una carta boca abajo no coincide, va a tu mano. Cuando termines, pulsa TERMINAR TURNO.");
+            Add("You can keep going! Play another card with the same number: one you just drew, one of your face-up cards, or turn over a face-down card. A 3 or an Ace counts as a match too. If a face-down card doesn't match, it goes into your hand. When you're done, press END TURN. Once you're turning over face-down cards, though, you must keep going until one doesn't match.",
+                "Możesz grać dalej! Zagraj kolejną kartę z tą samą liczbą: właśnie dobraną, jedną z odkrytych kart albo odkryj kartę zakrytą. 3 lub As też pasują. Jeśli zakryta karta nie pasuje, trafia do twojej ręki. Gdy skończysz, naciśnij KONIEC TURY. Ale gdy odkrywasz zakryte karty, musisz grać dalej, aż któraś nie będzie pasować.",
+                "¡Puedes seguir! Juega otra carta con el mismo número: una que acabes de robar, una de tus cartas boca arriba, o gira una carta boca abajo. Un 3 o un As también valen. Si una carta boca abajo no coincide, va a tu mano. Cuando termines, pulsa TERMINAR TURNO. Pero si estás girando cartas boca abajo, debes seguir hasta que una no coincida.");
             Add("An 8 makes the next player miss their turn. Play two 8s together and the next two players miss a turn. With only two players left, an 8 means you go again.",
                 "8 sprawia, że następny gracz traci turę. Zagraj dwie 8 naraz, a dwóch kolejnych graczy straci turę. Gdy zostało tylko dwóch graczy, 8 oznacza, że grasz jeszcze raz.",
                 "Un 8 hace que el siguiente jugador pierda su turno. Juega dos 8 juntos y los dos siguientes jugadores pierden su turno. Si solo quedan dos jugadores, un 8 significa que vuelves a jugar.");

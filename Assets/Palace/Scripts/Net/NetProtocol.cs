@@ -109,7 +109,7 @@ namespace Palace.Net
         /// (message layout, rules, anything both sides must agree on). The host turns away a mismatch
         /// with a message saying who needs to update.
         /// </summary>
-        public const int ProtocolVersion = 11; // 3: card powers, 3 copy, face-down runs; 4: avatar frames in the look; 5: Aces in sets, face-up runs, card backs in the look; 6: pick up any time; 7: Wi-Fi room codes; 8: levels in the look; 9: player id and weekly points (friends); 10: passing 8s on; 11: more reaction phrases, skips that anyone in line can pass on, speeding up the computers once everyone has finished, weekly wins and Shedheads in the look
+        public const int ProtocolVersion = 12; // 3: card powers, 3 copy, face-down runs; 4: avatar frames in the look; 5: Aces in sets, face-up runs, card backs in the look; 6: pick up any time; 7: Wi-Fi room codes; 8: levels in the look; 9: player id and weekly points (friends); 10: passing 8s on; 11: more reaction phrases, skips that anyone in line can pass on, speeding up the computers once everyone has finished, weekly wins and Shedheads in the look; 12: no stopping a run once face-down cards are being turned over
         /// <summary>Testing only (-palace-fake-version): pretend to be another version.</summary>
         public static int VersionOverride = -1;
 
@@ -341,6 +341,7 @@ namespace Palace.Net
             w.Write(s.PendingAceBurnAllowed);
             w.Write((byte)s.RunRank);
             WriteInts(w, new List<int>(s.WildAces));   // Aces played in a set, which copy the card below
+            w.Write(s.RunTurnedOver);
         }
 
         private static GameState ReadState(BinaryReader r)
@@ -378,6 +379,7 @@ namespace Palace.Net
             s.PendingAceBurnAllowed = r.ReadBoolean();
             s.RunRank = (Rank)r.ReadByte();
             foreach (int id in ReadInts(r)) s.WildAces.Add(id);
+            s.RunTurnedOver = r.ReadBoolean();
             return s;
         }
 

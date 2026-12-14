@@ -165,6 +165,23 @@ namespace Palace
                 runShotTaken = true;
                 StartCoroutine(HoldAndShot("facedown_run", 0.6f));
             }
+            if (!loadingShotTaken && LoadingCover.Showing && !string.IsNullOrEmpty(shotsDir))
+            {
+                loadingShotTaken = true;
+                Shot("loading");
+            }
+            // Network games: the turn timer round a player's picture, early (green) and in the last seconds (red).
+            if (!timerShotTaken && !string.IsNullOrEmpty(shotsDir) && controller.TimerPlayer == controller.LocalPlayerIndex && controller.TimerPlayer >= 0 && !controller.IsBusy)
+            {
+                timerShotTaken = true;
+                StartCoroutine(TimerShots());
+            }
+            if (!aceRunShotTaken && controller.RunAceOfferShowing)
+            {
+                aceRunShotTaken = true;
+                Debug.Log("[AutoPlay] an Ace picked up in a run: play it or keep it");
+                StartCoroutine(HoldAndShot("ace_run_offer", 0.6f));
+            }
             if (!threeShotTaken && game.State.TopRank == Rank.Three && game.State.CopiedTopRank.HasValue && game.State.CopiedTopRank != Rank.Three
                 && game.State.Phase == GamePhase.Playing && !controller.IsBusy)
             {
@@ -192,7 +209,18 @@ namespace Palace
 
         // ------------------------------------------------------------------ new rules
 
-        private bool runShotTaken, threeShotTaken;
+        private bool runShotTaken, threeShotTaken, aceRunShotTaken, timerShotTaken, loadingShotTaken;
+
+        private IEnumerator TimerShots()
+        {
+            controller.HoldAutoPlay = true;
+            yield return new WaitForSecondsRealtime(2f);
+            Shot("turn_timer");
+            yield return new WaitForSecondsRealtime(GameController.TurnSeconds - 8f);
+            Shot("turn_timer_hurry");
+            Debug.Log("[AutoPlay] turn timer screenshots taken");
+            controller.HoldAutoPlay = false;
+        }
         private int missedFlipShots;
 
         private IEnumerator HoldAndShot(string name, float wait)
@@ -495,9 +523,21 @@ namespace Palace
             Debug.Log("[AutoPlay] screenshot " + path);
         }
 
+        private bool quitting;
+
         private void Quit()
         {
+            if (quitting) return;
+            quitting = true;
             Debug.Log($"[AutoPlay] DONE games={gamesPlayed} errors={errors}");
+            int linger = IntArg(Environment.GetCommandLineArgs(), "-palace-linger", 0); // network tests: stay open a while, like a host on the results screen
+            if (linger > 0) StartCoroutine(QuitAfter(linger));
+            else Application.Quit(errors == 0 ? 0 : 1);
+        }
+
+        private System.Collections.IEnumerator QuitAfter(int seconds)
+        {
+            yield return new WaitForSecondsRealtime(seconds);
             Application.Quit(errors == 0 ? 0 : 1);
         }
 

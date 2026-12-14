@@ -95,6 +95,10 @@ namespace Palace.Core
         /// <summary>Runs: the rank being run (a 3 or an Ace matches it too). Only meaningful in FaceDownRun.</summary>
         public Rank RunRank;
 
+        /// <summary>Runs: a face-down card has been turned over in this run, so the player can't stop now (they keep turning
+        /// cards over until one doesn't match).</summary>
+        public bool RunTurnedOver;
+
         /// <summary>
         /// Passing an 8 on (AwaitingSkipResponse): who the skips count from, and whether they've been passed on
         /// already (then they skip the players after the passer, never the passer). PendingCount holds the skips.

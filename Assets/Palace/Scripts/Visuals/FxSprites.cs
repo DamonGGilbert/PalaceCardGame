@@ -208,6 +208,7 @@ namespace Palace
                     }
                 tex.SetPixels32(pixels);
                 tex.Apply();
+                DrawnTextures.Track(tex); // restored if the phone wipes graphics memory
                 bubble = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect,
                     new Vector4(radius + 2f, radius + 2f, radius + 2f, radius + 2f));
                 return bubble;
@@ -228,6 +229,7 @@ namespace Palace
                     pixels[y * size + x] = new Color32(255, 255, 255, (byte)(alpha(x + 0.5f, y + 0.5f) * 255f));
             tex.SetPixels32(pixels);
             tex.Apply();
+            DrawnTextures.Track(tex); // restored if the phone wipes graphics memory
             return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
         }
     }

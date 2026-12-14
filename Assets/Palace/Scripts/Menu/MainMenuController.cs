@@ -315,7 +315,7 @@ namespace Palace
             else if (Array.IndexOf(args, "-palace-nametest") >= 0) StartCoroutine(NameTest());
             else if (Array.IndexOf(args, "-palace-wallettest") >= 0) StartCoroutine(WalletTest());
             else if (Array.IndexOf(args, "-palace-shoptest") >= 0) StartCoroutine(ShopTest());
-            else if (Array.IndexOf(args, "-palace-autoplay") >= 0 && netArg < 0) SceneManager.LoadScene(GameLaunch.GameScene);
+            else if (Array.IndexOf(args, "-palace-autoplay") >= 0 && netArg < 0) GameLaunch.LoadGame();
         }
 
         private void Show(GameObject panel)
@@ -597,7 +597,7 @@ namespace Palace
             GameLaunch.SwapMode = GameSettings.SwapMode;
             GameLaunch.Rules = GameModes.BuildRules();
             GameLaunch.Tutorial = true;
-            SceneManager.LoadScene(GameLaunch.GameScene);
+            GameLaunch.LoadGame();
         }
 
         // ------------------------------------------------------------------ splash
@@ -1030,7 +1030,7 @@ namespace Palace
             GameLaunch.Tutorial = false;
             GameLaunch.SpectateOnly = false;
             GameLaunch.Seed = 0;
-            SceneManager.LoadScene(GameLaunch.GameScene);
+            GameLaunch.LoadGame();
         }
 
         // ------------------------------------------------------------------ multiplayer
@@ -1733,6 +1733,28 @@ namespace Palace
                 yield return new WaitForSecondsRealtime(0.3f);
             }
 
+            // The Banner and Name style tabs (the banners drawn in code, the free name colours).
+            Show(customisePanel);
+            customise.Open();
+            foreach (var cat in new[] { CosmeticCategory.Banner, CosmeticCategory.NameStyle })
+            {
+                customise.TestShow(cat, 1f);
+                yield return new WaitForSecondsRealtime(0.8f);
+                TestShots.Capture(Path.Combine(dir, "menu_customise_" + cat + ".png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
+            foreach (var (cat, scrollTo) in new[] { (CosmeticCategory.Frame, 0.55f), (CosmeticCategory.Frame, 0.35f) })
+            {
+                customise.TestShow(cat, scrollTo);
+                yield return new WaitForSecondsRealtime(0.8f);
+                TestShots.Capture(Path.Combine(dir, "menu_customise_newframes_" + scrollTo + ".png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
+            customise.TestShowPictures(0f);
+            yield return new WaitForSecondsRealtime(0.8f);
+            TestShots.Capture(Path.Combine(dir, "menu_customise_pictures_end.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+
             Show(customisePanel);
             customise.OpenShop();
             yield return new WaitForSecondsRealtime(0.5f);
@@ -2030,7 +2052,7 @@ namespace Palace
             yield return new WaitForSecondsRealtime(0.3f);
             ClosePopup();
 
-            if (Array.IndexOf(args, "-palace-autoplay") >= 0) SceneManager.LoadScene(GameLaunch.GameScene);
+            if (Array.IndexOf(args, "-palace-autoplay") >= 0) GameLaunch.LoadGame();
             else Application.Quit();
         }
     }

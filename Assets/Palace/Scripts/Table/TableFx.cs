@@ -392,6 +392,35 @@ namespace Palace
         /// An Ace used as a burn: a big flash on the pile, shockwave rings and a burst of the burner's particles
         /// flying outwards (a fireball for the Classic fire style). Plays alongside the normal burn.
         /// </summary>
+        /// <summary>
+        /// Every burn, whatever style the player uses: a fiery flash over the pile and flames licking upwards, so a
+        /// burn can never be mistaken for an ordinary play.
+        /// </summary>
+        public void BurnFlare(Vector2 at)
+        {
+            if (Enabled) StartCoroutine(BurnFlareRoutine(at));
+        }
+
+        private IEnumerator BurnFlareRoutine(Vector2 at)
+        {
+            Ripple(at, new Color(1f, 0.5f, 0.1f, 0.95f));
+            Ripple(at, new Color(1f, 0.85f, 0.45f, 0.75f), 0.1f);
+            for (int i = 0; i < 48; i++)
+            {
+                Vector2 from = at + new Vector2(Random.Range(-115f, 115f), Random.Range(-130f, 30f));
+                Vector2 up = new Vector2(Random.Range(-45f, 45f), Random.Range(240f, 520f));
+                Color hot = new Color(1f, Random.Range(0.55f, 0.9f), Random.Range(0.1f, 0.3f), 1f);
+                Emit(from, FxSprites.Dot, up, Random.Range(0.45f, 0.95f), Random.Range(26f, 62f), hot, new Color(0.85f, 0.12f, 0.04f, 0f), 60f, 0f, 50f);
+            }
+            var flash = UIBuild.Image("BurnFlash", Layer, FxSprites.Dot, new Color(1f, 0.6f, 0.15f, 0.85f), new Vector2(320f, 400f), at);
+            yield return Tween.Run(Mathf.Max(0.35f, Tween.Scaled(0.6f)), t =>
+            {
+                flash.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.5f, 2.3f, t);
+                flash.color = new Color(1f, 0.6f, 0.15f, 0.85f * (1f - t));
+            });
+            Destroy(flash.gameObject);
+        }
+
         public void AceBurnBurst(Vector2 at, FxStyle style)
         {
             if (Enabled) StartCoroutine(AceBurnRoutine(at, style));

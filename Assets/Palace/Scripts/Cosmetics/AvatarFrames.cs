@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Palace
 {
     /// <summary>How a frame is drawn.</summary>
-    public enum FramePattern { Solid, Double, Dotted, Dashed, Gradient, Rainbow, Studs, Laurel, Rift, Eyes, Hazard, Bolt, Waves }
+    public enum FramePattern { Solid, Double, Dotted, Dashed, Gradient, Rainbow, Studs, Laurel, Rift, Eyes, Hazard, Bolt, Waves, Hearts, Stars, Checker, Rope }
 
     /// <summary>How a frame moves (most don't).</summary>
     public enum FrameAnimation { None, Pulse, Spin, Sparkle, Flicker, Shimmer }
@@ -84,6 +84,25 @@ namespace Palace
                 // The violet set and the all-seeing set
                 F("frame_violet_rift", "Violet Dominion", 650, FramePattern.Rift, C(0x1A0830), C(0xB27BFF), FrameAnimation.Pulse, true),
                 F("frame_thousand_eyes", "Thousand Eyes", 700, FramePattern.Eyes, C(0x0C0608), C(0xE01E2E), FrameAnimation.Flicker, true),
+                // More rings: hearts, stars, chequers, rope and new colours
+                F("frame_copper", "Copper", 30, FramePattern.Solid, C(0xE08A5A), C(0x8E4A26)),
+                F("frame_mint", "Mint", 30, FramePattern.Solid, C(0x8FF0C0), C(0x3AA87A)),
+                F("frame_lilac", "Lilac", 30, FramePattern.Solid, C(0xD6B4FF), C(0x8A64C8)),
+                F("frame_coral", "Coral", 30, FramePattern.Solid, C(0xFF8A7A), C(0xC24A3E)),
+                F("frame_sweethearts", "Sweethearts", 80, FramePattern.Hearts, C(0xFF5C8A), C(0xFFC2D4)),
+                F("frame_gold_hearts", "Golden Hearts", 90, FramePattern.Hearts, C(0xF3C64B), C(0xB07D18)),
+                F("frame_starry", "Starry", 80, FramePattern.Stars, C(0xFFE36A), C(0x2A3F8E)),
+                F("frame_silver_stars", "Silver Stars", 80, FramePattern.Stars, C(0xEEF2F8), C(0x6A7486)),
+                F("frame_chequered", "Chequered Flag", 70, FramePattern.Checker, C(0xF4F4F4), C(0x1A1A1A)),
+                F("frame_picnic", "Picnic", 70, FramePattern.Checker, C(0xE0314B), C(0xFFF4EE)),
+                F("frame_rope", "Sailor's Rope", 60, FramePattern.Rope, C(0xD9B47A), C(0x7A5426)),
+                F("frame_golden_rope", "Golden Rope", 90, FramePattern.Rope, C(0xFFE07A), C(0xA8741A)),
+                F("frame_berry", "Berry", 80, FramePattern.Gradient, C(0xC2306A), C(0x6A1FA8)),
+                F("frame_lagoon", "Lagoon", 80, FramePattern.Waves, C(0x1F7FA8), C(0xF3C64B)),
+                F("frame_caution", "Caution", 70, FramePattern.Hazard, C(0xFFD23A), C(0x1A1A1A)),
+                F("frame_storm", "Storm", 90, FramePattern.Bolt, C(0x1E2A4A), C(0x8FD8FF)),
+                F("frame_love_pulse", "Love Pulse", 350, FramePattern.Hearts, C(0xFF4D7A), C(0xFFB3C8), FrameAnimation.Pulse, true),
+                F("frame_starlight", "Starlight", 400, FramePattern.Stars, C(0xFFF2A8), C(0x6FC8FF), FrameAnimation.Sparkle, true),
                 // Seasonal event rewards (earned during the event, never sold)
                 Ev(F("frame_event_winter", "Holly Wreath", 1, FramePattern.Laurel, C(0xD7263D), C(0x1E8A3A), FrameAnimation.Sparkle, true)),
                 Ev(F("frame_event_newyear", "Countdown", 1, FramePattern.Double, C(0xFFE07A), C(0xC8911E), FrameAnimation.Sparkle, true)),
@@ -126,6 +145,7 @@ namespace Palace
                 }
             tex.SetPixels32(px);
             tex.Apply();
+            DrawnTextures.Track(tex); // restored if the phone wipes graphics memory
             return Sprite.Create(tex, new Rect(0, 0, Size, Size), new Vector2(0.5f, 0.5f), 100f);
         }
 
@@ -268,6 +288,54 @@ namespace Palace
                     baseCol = Color.Lerp(f.colour, f.colour * 1.6f, t);
                     baseCol = Color.Lerp(baseCol, f.colour2, Mathf.Exp(-d * 0.45f));
                     baseCol = Color.Lerp(baseCol, Color.white, Mathf.Clamp01(1.4f - d));
+                    break;
+                }
+                case FramePattern.Hearts:
+                case FramePattern.Stars:
+                {
+                    // A thin ring with little hearts or stars set round it.
+                    int count = f.pattern == FramePattern.Hearts ? 10 : 12;
+                    float seg = ang * count, frac = seg - Mathf.Floor(seg);
+                    float along = (frac - 0.5f) * (2f * Mathf.PI * mid / count);   // pixels along the ring from the shape's centre
+                    float radial = r - (mid - 1.5f);                                 // pixels outwards (a touch inside, so the tips aren't clipped)
+                    float size = f.pattern == FramePattern.Hearts ? width * 1.0f : width * 1.15f;
+                    float shape;
+                    if (f.pattern == FramePattern.Hearts)
+                    {
+                        // The classic heart curve, its point towards the middle of the picture.
+                        float hx = along / size, hy = radial / size - 0.1f;          // lobes outwards, point inwards
+                        float q = hx * hx + hy * hy - 1f;
+                        shape = Mathf.Clamp01((hx * hx * hy * hy * hy - q * q * q) * 6f + 0.5f);
+                    }
+                    else
+                    {
+                        // A five-pointed star.
+                        float a = Mathf.Atan2(along, radial);
+                        float d = Mathf.Sqrt(along * along + radial * radial);
+                        float spike = Mathf.Cos(5f * a);
+                        float edge = size * (0.55f + 0.4f * Mathf.Max(0f, spike) * Mathf.Max(0f, spike));
+                        shape = Mathf.Clamp01(edge - d + 0.7f);
+                    }
+                    float thin = Mathf.Clamp01(width * 0.35f + 0.6f - Mathf.Abs(radial));
+                    alpha = Mathf.Max(thin, shape);
+                    baseCol = shape > thin ? Color.Lerp(f.colour, Color.white, 0.2f * Mathf.Clamp01(-radial / size + 0.5f)) : f.colour2;
+                    break;
+                }
+                case FramePattern.Checker:
+                {
+                    // Two rows of squares, like a chequered flag.
+                    int col = Mathf.FloorToInt(ang * 28f);
+                    int row = t < 0.5f ? 0 : 1;
+                    baseCol = (col + row) % 2 == 0 ? f.colour : f.colour2;
+                    break;
+                }
+                case FramePattern.Rope:
+                {
+                    // A twisted rope: diagonal strands with dark grooves between them.
+                    float strand = Mathf.Repeat(ang * 30f + t * 1.1f, 1f);
+                    float groove = Mathf.Abs(strand - 0.5f) * 2f;                    // 0 in the middle of a strand, 1 at the groove
+                    baseCol = Color.Lerp(f.colour, f.colour2, groove * groove);
+                    baseCol = Color.Lerp(baseCol, Color.white, Mathf.Clamp01(0.35f - Mathf.Abs(t - 0.35f)) * 0.6f);
                     break;
                 }
             }

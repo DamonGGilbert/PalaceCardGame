@@ -174,8 +174,22 @@ namespace Palace
             ("win_bubbles", "Bubbles", 350, CelebrationStyle.Bubbles)
         };
 
+        private static readonly (string id, string name, Color face)[] FreeNameColours =
+        {
+            ("name_col_white", "White", new Color(1f, 1f, 1f)),
+            ("name_col_yellow", "Sunshine", new Color(1f, 0.9f, 0.3f)),
+            ("name_col_sky", "Sky", new Color(0.5f, 0.85f, 1f)),
+            ("name_col_mint", "Mint", new Color(0.55f, 1f, 0.6f)),
+            ("name_col_pink", "Rose", new Color(1f, 0.6f, 0.8f)),
+        };
+
         private void AddBuiltIns()
         {
+            // Free name colours, each with a dark edge so it reads on any banner.
+            int at = Mathf.Min(1, nameStyles.Count); // straight after "Plain"
+            foreach (var (id, label, face) in FreeNameColours)
+                if (!nameStyles.Exists(n => n.id == id))
+                    nameStyles.Insert(at++, new NameStyle { id = id, displayName = label, price = 0, face = face, outline = new Color(0.05f, 0.03f, 0.02f, 1f), outlineWidth = 0.24f });
             if (!fonts.Exists(f => f.id == "font_default")) // the game's own font, free (the name fonts come from Generate Art)
                 fonts.Insert(0, new FontSkin { id = "font_default", displayName = "Classic", price = 0, font = null });
             // The old Supporter Pack items are now ordinary (expensive) coin items, even in a library

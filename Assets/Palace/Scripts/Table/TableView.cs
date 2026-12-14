@@ -281,6 +281,32 @@ namespace Palace
             StartCoroutine(AnnounceRoutine(text));
         }
 
+        /// <summary>A short line on a small wooden panel (e.g. under "BURN!"), on top of the cards and effects, so it
+        /// stays readable whatever is flying past. Fire and forget.</summary>
+        public void Caption(string message, Vector2 position, float size = 30f)
+        {
+            var panel = UIKit.Panel(FxRoot, new Vector2(720f, 60f), position);
+            var text = UIBuild.Text("Caption", panel.transform, message, size, Color.white, new Vector2(680f, 52f), Vector2.zero,
+                TextAlignmentOptions.Center, tableTheme != null ? tableTheme.font : null, true);
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 18f;
+            text.fontSizeMax = size;
+            var group = panel.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            group.interactable = false;
+            StartCoroutine(CaptionRoutine(panel.gameObject, group));
+        }
+
+        private System.Collections.IEnumerator CaptionRoutine(GameObject panel, CanvasGroup group)
+        {
+            // Kept in front the whole time: the burning cards are made after it and would otherwise fly over the words.
+            var front = panel.transform;
+            yield return Tween.Run(Mathf.Max(0.1f, Tween.Scaled(0.15f)), t => { group.alpha = t; front.SetAsLastSibling(); });
+            yield return Tween.Run(Mathf.Max(1.1f, Tween.Scaled(1.4f)), t => front.SetAsLastSibling());
+            yield return Tween.Run(Mathf.Max(0.15f, Tween.Scaled(0.3f)), t => { group.alpha = 1f - t; front.SetAsLastSibling(); });
+            Destroy(panel);
+        }
+
         private System.Collections.IEnumerator AnnounceRoutine(TextMeshProUGUI text)
         {
             var rt = text.rectTransform;

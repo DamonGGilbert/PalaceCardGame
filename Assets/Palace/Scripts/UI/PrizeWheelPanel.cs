@@ -329,6 +329,7 @@ namespace Palace
                 }
             tex.SetPixels32(px);
             tex.Apply();
+            DrawnTextures.Track(tex); // restored if the phone wipes graphics memory
             return tex;
         }
 
@@ -363,6 +364,7 @@ namespace Palace
                 }
             tex.SetPixels32(px);
             tex.Apply();
+            DrawnTextures.Track(tex); // restored if the phone wipes graphics memory
             return pointerSprite = Sprite.Create(tex, new Rect(0, 0, W, H), new Vector2(0.5f, 0.5f), 100f);
         }
     }

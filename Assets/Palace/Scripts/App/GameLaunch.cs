@@ -9,6 +9,13 @@ namespace Palace
         public const string MainMenuScene = "MainMenu";
         public const string GameScene = "Game";
 
+        /// <summary>Opens the game: a loading screen goes up first and stays until the table is ready and running smoothly.</summary>
+        public static void LoadGame()
+        {
+            LoadingCover.Show();
+            UnityEngine.SceneManagement.SceneManager.LoadScene(GameScene);
+        }
+
         public static string PlayerName = "You";
         public static int BotCount = 3;
         public static bool SpectateOnly;   // every seat is a bot (used for testing / "watch a game")

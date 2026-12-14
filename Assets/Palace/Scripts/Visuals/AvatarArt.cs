@@ -46,7 +46,20 @@ namespace Palace
             ("Gem", 30, new Color(0.10f, 0.50f, 0.55f)),
             ("Heart Eyes", 32, new Color(0.95f, 0.50f, 0.65f)),
             ("Cool Shades", 35, new Color(0.95f, 0.55f, 0.20f)),
-            ("Trophy", 40, new Color(0.60f, 0.12f, 0.18f))
+            ("Trophy", 40, new Color(0.60f, 0.12f, 0.18f)),
+            // More level rewards, filling the gaps up to level 50.
+            ("Snowflake", 21, new Color(0.20f, 0.42f, 0.70f)),
+            ("Leaf", 23, new Color(0.88f, 0.72f, 0.40f)),
+            ("Fish", 25, new Color(0.18f, 0.50f, 0.72f)),
+            ("Ice Cream", 27, new Color(0.55f, 0.85f, 0.88f)),
+            ("Mushroom", 29, new Color(0.40f, 0.62f, 0.36f)),
+            ("Dice", 31, new Color(0.14f, 0.46f, 0.30f)),
+            ("Anchor", 33, new Color(0.12f, 0.24f, 0.46f)),
+            ("Owl", 34, new Color(0.16f, 0.18f, 0.36f)),
+            ("Pizza", 36, new Color(0.62f, 0.20f, 0.16f)),
+            ("Bee", 38, new Color(0.50f, 0.78f, 0.95f)),
+            ("Duck", 45, new Color(0.35f, 0.68f, 0.90f)),
+            ("Wizard Hat", 50, new Color(0.12f, 0.10f, 0.26f))
         };
 
         public static int Count => Pictures.Length;
@@ -67,6 +80,7 @@ namespace Palace
                     pixels[y * N + x] = Paint(index, (x + 0.5f) / N * 2f - 1f, (y + 0.5f) / N * 2f - 1f);
             tex.SetPixels(pixels);
             tex.Apply(false, false); // keep a copy in memory: Android can wipe graphics memory when the game is paused (an ad, switching apps) and restores from it
+            DrawnTextures.Track(tex); // restored if the phone wipes graphics memory
             return cache[index] = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), 100f);
         }
 
@@ -387,6 +401,152 @@ namespace Palace
                     Layer(ref c, Dark, Segment(p, new Vector2(-0.56f, 0.16f), new Vector2(0.56f, 0.16f)) - 0.03f);
                     Layer(ref c, new Color(1f, 1f, 1f, 0.5f), Segment(p, new Vector2(-0.32f, 0.16f), new Vector2(-0.24f, 0.08f)) - 0.02f);
                     Layer(ref c, new Color(0.36f, 0.2f, 0.06f), Arc(p, new Vector2(0.04f, -0.18f), 0.22f, 210f, 320f) - 0.04f);
+                    break;
+                }
+                case 33: // snowflake
+                {
+                    float d = Circle(p, Vector2.zero, 0.09f);
+                    for (int i = 0; i < 6; i++)
+                    {
+                        Vector2 dir = Rotate(Vector2.up, i * 60f);
+                        d = Mathf.Min(d, Segment(p, Vector2.zero, dir * 0.64f) - 0.045f);
+                        foreach (float side in new[] { 40f, -40f })
+                        {
+                            d = Mathf.Min(d, Segment(p, dir * 0.36f, dir * 0.36f + Rotate(dir, side) * 0.18f) - 0.035f);
+                            d = Mathf.Min(d, Segment(p, dir * 0.52f, dir * 0.52f + Rotate(dir, side) * 0.12f) - 0.03f);
+                        }
+                    }
+                    Layer(ref c, White, d);
+                    break;
+                }
+                case 34: // leaf
+                {
+                    Vector2 r = Rotate(p, -35f);
+                    Layer(ref c, new Color(0.45f, 0.28f, 0.1f), Segment(r, new Vector2(0f, -0.5f), new Vector2(0f, -0.78f)) - 0.035f);
+                    float leaf = Mathf.Max(Circle(r, new Vector2(0.42f, 0f), 0.72f), Circle(r, new Vector2(-0.42f, 0f), 0.72f));
+                    Layer(ref c, new Color(0.88f, 0.42f, 0.12f), leaf);
+                    Layer(ref c, new Color(0.62f, 0.24f, 0.06f), Segment(r, new Vector2(0f, -0.56f), new Vector2(0f, 0.5f)) - 0.02f);
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float y = -0.3f + i * 0.24f;
+                        Layer(ref c, new Color(0.62f, 0.24f, 0.06f), Mathf.Max(leaf + 0.06f, Mathf.Min(
+                            Segment(r, new Vector2(0f, y), new Vector2(0.2f, y + 0.16f)), Segment(r, new Vector2(0f, y), new Vector2(-0.2f, y + 0.16f))) - 0.015f));
+                    }
+                    break;
+                }
+                case 35: // fish
+                {
+                    var orange = new Color(1f, 0.55f, 0.15f);
+                    Layer(ref c, orange, Polygon(p, new[] { new Vector2(0.28f, 0f), new Vector2(0.64f, 0.28f), new Vector2(0.58f, 0f), new Vector2(0.64f, -0.28f) }));
+                    Layer(ref c, orange, Ellipse(p, new Vector2(-0.08f, 0f), 0.44f, 0.3f));
+                    Layer(ref c, new Color(1f, 0.75f, 0.35f), Polygon(p, new[] { new Vector2(-0.1f, 0.26f), new Vector2(0.14f, 0.42f), new Vector2(0.18f, 0.2f) }));
+                    Layer(ref c, White, Mathf.Max(Ellipse(p, new Vector2(-0.08f, 0f), 0.44f, 0.3f), Mathf.Abs(p.x - 0.02f) - 0.05f));
+                    Layer(ref c, White, Circle(p, new Vector2(-0.3f, 0.07f), 0.08f));
+                    Layer(ref c, Dark, Circle(p, new Vector2(-0.32f, 0.07f), 0.045f));
+                    Layer(ref c, White, Circle(p, new Vector2(-0.6f, 0.36f), 0.05f));
+                    Layer(ref c, White, Circle(p, new Vector2(-0.52f, 0.52f), 0.035f));
+                    break;
+                }
+                case 36: // ice cream cone
+                {
+                    float cone = Polygon(p, new[] { new Vector2(-0.27f, 0.02f), new Vector2(0.27f, 0.02f), new Vector2(0f, -0.72f) });
+                    Layer(ref c, new Color(0.88f, 0.62f, 0.32f), cone);
+                    var line = new Color(0.7f, 0.45f, 0.2f);
+                    Layer(ref c, line, Mathf.Max(cone, Segment(p, new Vector2(-0.2f, -0.02f), new Vector2(0.12f, -0.4f)) - 0.015f));
+                    Layer(ref c, line, Mathf.Max(cone, Segment(p, new Vector2(0.2f, -0.02f), new Vector2(-0.12f, -0.4f)) - 0.015f));
+                    Layer(ref c, new Color(1f, 0.72f, 0.8f), Mathf.Min(Circle(p, new Vector2(0f, 0.24f), 0.3f), Box(p - new Vector2(0f, 0.04f), new Vector2(0.32f, 0.06f), 0.05f)));
+                    Layer(ref c, new Color(1f, 0.85f, 0.9f), Circle(p, new Vector2(-0.1f, 0.34f), 0.08f));
+                    Layer(ref c, new Color(0.88f, 0.12f, 0.2f), Circle(p, new Vector2(0.04f, 0.6f), 0.09f));
+                    break;
+                }
+                case 37: // mushroom
+                {
+                    Layer(ref c, new Color(0.98f, 0.92f, 0.8f), Box(p - new Vector2(0f, -0.3f), new Vector2(0.17f, 0.3f), 0.1f));
+                    float cap = Mathf.Max(Ellipse(p, new Vector2(0f, 0f), 0.62f, 0.56f), -p.y);
+                    Layer(ref c, new Color(0.88f, 0.16f, 0.16f), cap);
+                    foreach (var spot in new[] { new Vector3(-0.3f, 0.18f, 0.1f), new Vector3(0.08f, 0.38f, 0.12f), new Vector3(0.36f, 0.14f, 0.08f), new Vector3(-0.08f, 0.1f, 0.06f) })
+                        Layer(ref c, White, Mathf.Max(cap, Circle(p, new Vector2(spot.x, spot.y), spot.z)));
+                    break;
+                }
+                case 38: // dice
+                {
+                    Vector2 r = Rotate(p, 12f);
+                    Layer(ref c, White, Box(r, new Vector2(0.44f, 0.44f), 0.12f));
+                    foreach (var pip in new[] { Vector2.zero, new Vector2(-0.22f, 0.22f), new Vector2(0.22f, 0.22f), new Vector2(-0.22f, -0.22f), new Vector2(0.22f, -0.22f) })
+                        Layer(ref c, Dark, Circle(r, pip, 0.075f));
+                    break;
+                }
+                case 39: // anchor
+                {
+                    float d = Mathf.Abs(Circle(p, new Vector2(0f, 0.5f), 0.11f)) - 0.035f;
+                    d = Mathf.Min(d, Segment(p, new Vector2(0f, 0.38f), new Vector2(0f, -0.56f)) - 0.05f);
+                    d = Mathf.Min(d, Segment(p, new Vector2(-0.24f, 0.24f), new Vector2(0.24f, 0.24f)) - 0.045f);
+                    d = Mathf.Min(d, Arc(p, new Vector2(0f, -0.1f), 0.44f, 200f, 340f) - 0.05f);
+                    d = Mathf.Min(d, Polygon(p, new[] { new Vector2(-0.5f, -0.1f), new Vector2(-0.3f, -0.18f), new Vector2(-0.5f, -0.34f) }));
+                    d = Mathf.Min(d, Polygon(p, new[] { new Vector2(0.5f, -0.1f), new Vector2(0.3f, -0.18f), new Vector2(0.5f, -0.34f) }));
+                    Layer(ref c, Gold, d);
+                    break;
+                }
+                case 40: // owl
+                {
+                    var brown = new Color(0.58f, 0.4f, 0.24f);
+                    Layer(ref c, brown, Polygon(p, new[] { new Vector2(-0.4f, 0.28f), new Vector2(-0.34f, 0.62f), new Vector2(-0.14f, 0.38f) }));
+                    Layer(ref c, brown, Polygon(p, new[] { new Vector2(0.4f, 0.28f), new Vector2(0.34f, 0.62f), new Vector2(0.14f, 0.38f) }));
+                    Layer(ref c, brown, Ellipse(p, new Vector2(0f, -0.06f), 0.46f, 0.56f));
+                    Layer(ref c, new Color(0.86f, 0.74f, 0.55f), Ellipse(p, new Vector2(0f, -0.28f), 0.28f, 0.28f));
+                    foreach (float x in new[] { -0.19f, 0.19f })
+                    {
+                        Layer(ref c, White, Circle(p, new Vector2(x, 0.16f), 0.17f));
+                        Layer(ref c, Dark, Circle(p, new Vector2(x, 0.16f), 0.08f));
+                        Layer(ref c, White, Circle(p, new Vector2(x + 0.03f, 0.19f), 0.025f));
+                    }
+                    Layer(ref c, new Color(1f, 0.65f, 0.15f), Polygon(p, new[] { new Vector2(-0.07f, 0.02f), new Vector2(0.07f, 0.02f), new Vector2(0f, -0.12f) }));
+                    break;
+                }
+                case 41: // pizza slice
+                {
+                    float slice = Polygon(p, new[] { new Vector2(0f, -0.64f), new Vector2(-0.5f, 0.36f), new Vector2(0.5f, 0.36f) });
+                    Layer(ref c, new Color(1f, 0.85f, 0.35f), slice);
+                    Layer(ref c, new Color(0.82f, 0.5f, 0.2f), Box(p - new Vector2(0f, 0.42f), new Vector2(0.56f, 0.09f), 0.09f));
+                    foreach (var dot in new[] { new Vector3(0f, 0.08f, 0.1f), new Vector3(-0.2f, 0.24f, 0.08f), new Vector3(0.2f, 0.22f, 0.08f), new Vector3(0f, -0.3f, 0.07f) })
+                        Layer(ref c, new Color(0.82f, 0.18f, 0.16f), Mathf.Max(slice, Circle(p, new Vector2(dot.x, dot.y), dot.z)));
+                    break;
+                }
+                case 42: // bee
+                {
+                    var wing = new Color(1f, 1f, 1f, 0.85f);
+                    Layer(ref c, wing, Ellipse(Rotate(p - new Vector2(-0.08f, 0.3f), 25f), Vector2.zero, 0.15f, 0.24f));
+                    Layer(ref c, wing, Ellipse(Rotate(p - new Vector2(0.14f, 0.3f), -25f), Vector2.zero, 0.15f, 0.24f));
+                    float body = Ellipse(p, new Vector2(0.04f, -0.08f), 0.44f, 0.3f);
+                    Layer(ref c, new Color(1f, 0.82f, 0.15f), body);
+                    Layer(ref c, Dark, Mathf.Max(body, Mathf.Abs(p.x - 0.1f) - 0.07f));
+                    Layer(ref c, Dark, Mathf.Max(body, Mathf.Abs(p.x + 0.14f) - 0.06f));
+                    Layer(ref c, Dark, Polygon(p, new[] { new Vector2(0.44f, -0.02f), new Vector2(0.6f, -0.1f), new Vector2(0.44f, -0.16f) }));
+                    Layer(ref c, Dark, Circle(p, new Vector2(-0.46f, -0.04f), 0.17f));
+                    Layer(ref c, White, Circle(p, new Vector2(-0.51f, 0f), 0.04f));
+                    break;
+                }
+                case 43: // rubber duck
+                {
+                    var yellow = new Color(1f, 0.84f, 0.2f);
+                    Layer(ref c, yellow, Ellipse(p, new Vector2(0.06f, -0.26f), 0.52f, 0.3f));
+                    Layer(ref c, yellow, Circle(p, new Vector2(-0.16f, 0.2f), 0.27f));
+                    Layer(ref c, new Color(0.95f, 0.7f, 0.1f), Ellipse(p, new Vector2(0.16f, -0.2f), 0.22f, 0.12f));
+                    Layer(ref c, new Color(1f, 0.5f, 0.12f), Ellipse(p, new Vector2(-0.48f, 0.14f), 0.16f, 0.07f));
+                    Layer(ref c, Dark, Circle(p, new Vector2(-0.22f, 0.27f), 0.05f));
+                    Layer(ref c, White, Circle(p, new Vector2(-0.21f, 0.29f), 0.015f));
+                    break;
+                }
+                case 44: // wizard hat
+                {
+                    var purple = new Color(0.45f, 0.28f, 0.82f);
+                    float cone = Polygon(p, new[] { new Vector2(-0.34f, -0.3f), new Vector2(0.34f, -0.3f), new Vector2(0.12f, 0.66f) });
+                    Layer(ref c, purple, cone);
+                    Layer(ref c, Gold, Mathf.Max(cone, Mathf.Abs(p.y + 0.18f) - 0.06f));
+                    Layer(ref c, new Color(0.32f, 0.18f, 0.62f), Ellipse(p, new Vector2(0f, -0.34f), 0.62f, 0.12f));
+                    Layer(ref c, Gold, Polygon((p - new Vector2(0.04f, 0.18f)) / 0.11f, Star) * 0.11f);
+                    Layer(ref c, White, Polygon((p - new Vector2(-0.48f, 0.42f)) / 0.07f, Star) * 0.07f);
+                    Layer(ref c, White, Circle(p, new Vector2(0.5f, 0.3f), 0.035f));
                     break;
                 }
                 default: // trophy
