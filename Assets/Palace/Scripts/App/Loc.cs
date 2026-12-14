@@ -765,6 +765,53 @@ namespace Palace
             Add("Lv {0}", "Poz. {0}", "Nv {0}");
             // Friends and the weekly leaderboard
             Add("Friends", "Znajomi", "Amigos");
+            // Crews
+            Add("Crew", "Ekipa", "Grupo");
+            Add("Crews", "Ekipy", "Grupos");
+            Add("Crew {0}", "Ekipa {0}", "Grupo {0}");
+            Add("Give your Crew a name.", "Nadaj ekipie nazwę.", "Ponle un nombre a tu grupo.");
+            Add("The tag needs {0} to {1} letters or numbers.", "Skrót musi mieć od {0} do {1} liter lub cyfr.", "La etiqueta necesita de {0} a {1} letras o números.");
+            Add("That doesn't look like a Crew code. It looks like ACE-7K3M9Q.", "To nie wygląda na kod ekipy. Kod wygląda tak: ACE-7K3M9Q.", "Eso no parece un código de grupo. Es así: ACE-7K3M9Q.");
+            Add("You're already in this Crew.", "Już jesteś w tej ekipie.", "Ya estás en este grupo.");
+            Add("Crew streak: {0} days in a row!", "Seria ekipy: {0} dni z rzędu!", "Racha del grupo: ¡{0} días seguidos!");
+            Add("Crew goal complete! +{0} free wheel spins", "Cel ekipy osiągnięty! +{0} darmowe obroty koła", "¡Objetivo del grupo cumplido! +{0} giros gratis de la ruleta");
+            Add("Crew goal: {0} / {1} games together this week", "Cel ekipy: {0} / {1} wspólnych gier w tym tygodniu", "Objetivo del grupo: {0} / {1} partidas juntos esta semana");
+            Add("Crew battle won! [{0}] beat {1}", "Bitwa ekip wygrana! [{0}] pokonali {1}", "¡Batalla de grupos ganada! [{0}] venció a {1}");
+            Add("Crew battle: [{0}] beat [{1}] this time", "Bitwa ekip: tym razem [{0}] pokonali [{1}]", "Batalla de grupos: esta vez [{0}] venció a [{1}]");
+            Add("Crew bonus: +{0}% coins and XP (1 Crewmate)", "Bonus ekipy: +{0}% monet i XP (1 osoba z ekipy)", "Bonus de grupo: +{0}% de monedas y XP (1 compañero)");
+            Add("Crew bonus: +{0}% coins and XP ({1} Crewmates)", "Bonus ekipy: +{0}% monet i XP (osoby z ekipy: {1})", "Bonus de grupo: +{0}% de monedas y XP ({1} compañeros)");
+            Add("Team up with your friends! Play online together for bonus coins and XP: +{0}% with one Crewmate, +{1}% with two or more.", "Połącz siły ze znajomymi! Grajcie razem online, by dostać więcej monet i XP: +{0}% z jedną osobą z ekipy, +{1}% z dwiema lub więcej.", "¡Únete a tus amigos! Jugad juntos en línea para ganar más monedas y XP: +{0}% con un compañero, +{1}% con dos o más.");
+            Add("Every week: a Crew goal ({0} games together for {1} free wheel spins), a Crew streak, Crew battles and a Crew leaderboard.", "Co tydzień: cel ekipy ({0} wspólnych gier za {1} darmowe obroty koła), seria ekipy, bitwy ekip i ranking ekip.", "Cada semana: un objetivo de grupo ({0} partidas juntos por {1} giros gratis), una racha de grupo, batallas de grupos y una clasificación de grupos.");
+            Add("Start a Crew", "Załóż ekipę", "Crea un grupo");
+            Add("Crew name", "Nazwa ekipy", "Nombre del grupo");
+            Add("Tag (2-4)", "Skrót (2-4)", "Etiqueta (2-4)");
+            Add("Colour", "Kolor", "Color");
+            Add("Create Crew", "Załóż ekipę", "Crear grupo");
+            Add("Join a friend's Crew", "Dołącz do ekipy znajomego", "Únete al grupo de un amigo");
+            Add("There's no Crew code to paste. Copy the code from your friend's message first.", "Nie ma kodu ekipy do wklejenia. Najpierw skopiuj kod z wiadomości od znajomego.", "No hay ningún código de grupo para pegar. Copia primero el código del mensaje de tu amigo.");
+            Add("Your friends' Crews", "Ekipy twoich znajomych", "Grupos de tus amigos");
+            Add("No server needed: your Crew is shared with the people you play online.", "Bez serwera: twoja ekipa jest widoczna dla osób, z którymi grasz online.", "Sin servidor: tu grupo se comparte con las personas con las que juegas en línea.");
+            Add("Crew code: {0}", "Kod ekipy: {0}", "Código del grupo: {0}");
+            Add("Share", "Udostępnij", "Compartir");
+            Add("Join my Shedhead Crew \"{0}\"! Open Progress > Crew and enter the code {1}", "Dołącz do mojej ekipy w Shedhead „{0}”! Otwórz Postępy > Ekipa i wpisz kod {1}", "¡Únete a mi grupo de Shedhead \"{0}\"! Abre Progreso > Grupo e introduce el código {1}");
+            Add("Join my Crew", "Dołącz do mojej ekipy", "Únete a mi grupo");
+            Add("Sure? Tap again", "Na pewno? Dotknij ponownie", "¿Seguro? Toca otra vez");
+            Add("Crew points", "Punkty ekipy", "Puntos del grupo");
+            Add("Crew goal", "Cel ekipy", "Objetivo del grupo");
+            Add("games together: {0} free spins", "wspólne gry: {0} darmowe obroty", "partidas juntos: {0} giros gratis");
+            Add("Crew streak", "Seria ekipy", "Racha del grupo");
+            Add("{0} day", "{0} dzień", "{0} día");
+            Add("{0} days", "{0} dni", "{0} días");
+            Add("playing together", "wspólnej gry", "jugando juntos");
+            Add("Crew battles", "Bitwy ekip", "Batallas de grupos");
+            Add("won this week", "wygrane w tym tygodniu", "ganadas esta semana");
+            Add("Play online with your Crew: +{0}% coins and XP with one Crewmate, +{1}% with two or more.", "Graj online ze swoją ekipą: +{0}% monet i XP z jedną osobą z ekipy, +{1}% z dwiema lub więcej.", "Juega en línea con tu grupo: +{0}% de monedas y XP con un compañero, +{1}% con dos o más.");
+            Add("Crewmates", "Członkowie ekipy", "Compañeros de grupo");
+            Add("No Crewmates yet. Share your code, then play an online game together and they'll appear here.", "Nie ma jeszcze nikogo w ekipie. Udostępnij kod i zagrajcie razem online, a pojawią się tutaj.", "Aún no tienes compañeros. Comparte tu código y jugad una partida en línea juntos: aparecerán aquí.");
+            Add("Crew leaderboard this week", "Ranking ekip w tym tygodniu", "Clasificación de grupos esta semana");
+            Add("Crewmates' points update whenever you play together.", "Punkty członków ekipy aktualizują się, gdy gracie razem.", "Los puntos de tus compañeros se actualizan cada vez que jugáis juntos.");
+            Add("{0} member", "{0} członek", "{0} miembro");
+            Add("{0} members", "członkowie: {0}", "{0} miembros");
             Add("This week's leaderboard", "Ranking tego tygodnia", "Clasificación de esta semana");
             Add("1st place 10 points, escaping (not last) 5, playing 1. New week in {0}d {1}h.",
                 "1. miejsce 10 pkt, ucieczka (nie ostatni) 5, gra 1. Nowy tydzień za {0} d {1} h.",

@@ -36,6 +36,9 @@ namespace Palace.Net
         public string PlayerId = "";
         public int WeekPoints, WeekId;
         public int WeekWins, WeekShedheads; // this week: games won, and times the Shedhead (last), for the leaderboard rivalries
+        // Their Crew (App/Crew.cs): its id, tag, name and colour, so everyone sees the tag and Crewmates find each other.
+        public string CrewId = "", CrewTag = "", CrewName = "";
+        public int CrewColour;
         // Host only (never sent): the device's rejoin token, and whether it dropped out mid-game.
         public string Token = "";
         public bool Dropped;
@@ -49,6 +52,7 @@ namespace Palace.Net
             w.Write(WeekId);
             w.Write((short)Math.Max(0, Math.Min(WeekWins, 9999)));
             w.Write((short)Math.Max(0, Math.Min(WeekShedheads, 9999)));
+            w.Write(CrewId ?? ""); w.Write(CrewTag ?? ""); w.Write(CrewName ?? ""); w.Write((byte)Math.Max(0, Math.Min(CrewColour, 255)));
         }
 
         public void ReadLook(BinaryReader r)
@@ -61,6 +65,7 @@ namespace Palace.Net
             WeekId = r.ReadInt32();
             WeekWins = Math.Max(0, (int)r.ReadInt16());
             WeekShedheads = Math.Max(0, (int)r.ReadInt16());
+            CrewId = Clip(r.ReadString()); CrewTag = Clip(r.ReadString()); CrewName = Clip(r.ReadString()); CrewColour = r.ReadByte();
         }
 
         private static string Clip(string id) => id != null && id.Length <= 48 ? id : "";
@@ -109,7 +114,7 @@ namespace Palace.Net
         /// (message layout, rules, anything both sides must agree on). The host turns away a mismatch
         /// with a message saying who needs to update.
         /// </summary>
-        public const int ProtocolVersion = 12; // 3: card powers, 3 copy, face-down runs; 4: avatar frames in the look; 5: Aces in sets, face-up runs, card backs in the look; 6: pick up any time; 7: Wi-Fi room codes; 8: levels in the look; 9: player id and weekly points (friends); 10: passing 8s on; 11: more reaction phrases, skips that anyone in line can pass on, speeding up the computers once everyone has finished, weekly wins and Shedheads in the look; 12: no stopping a run once face-down cards are being turned over
+        public const int ProtocolVersion = 13; // 3: card powers, 3 copy, face-down runs; 4: avatar frames in the look; 5: Aces in sets, face-up runs, card backs in the look; 6: pick up any time; 7: Wi-Fi room codes; 8: levels in the look; 9: player id and weekly points (friends); 10: passing 8s on; 11: more reaction phrases, skips that anyone in line can pass on, speeding up the computers once everyone has finished, weekly wins and Shedheads in the look; 12: no stopping a run once face-down cards are being turned over; 13: Crews in the look
         /// <summary>Testing only (-palace-fake-version): pretend to be another version.</summary>
         public static int VersionOverride = -1;
 

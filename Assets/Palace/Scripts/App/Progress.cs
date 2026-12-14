@@ -348,7 +348,7 @@ namespace Palace
         /// The local player finished in <paramref name="position"/> of <paramref name="players"/>.
         /// botLevel is -1 for multiplayer games.
         /// </summary>
-        public static Report FinishGame(int position, int players, int botLevel, bool multiplayer, bool tutorial)
+        public static Report FinishGame(int position, int players, int botLevel, bool multiplayer, bool tutorial, int bonusPercent = 0)
         {
             var report = new Report();
             int xpBefore = TotalXp - gameXp; // XP already earned this game (mid-game level-ups) is shown as part of it
@@ -397,6 +397,7 @@ namespace Palace
             // XP: everyone gets some, more for finishing higher.
             int xp = tutorial ? TutorialXp : 20 + Mathf.RoundToInt(30f * (players - position) / Mathf.Max(1, players - 1));
             if (won && Get(Stat.WinStreak) >= 2) xp += 10; // streak bonus
+            if (bonusPercent > 0) xp += Mathf.RoundToInt(xp * bonusPercent / 100f); // playing with your Crew
             AddXp(xp);
 
             CheckAchievements();

@@ -390,6 +390,7 @@ namespace Palace
             public FrameSkin Frame;
             public BackSkin Back;     // shown on their face-down table cards (null = the default back)
             public int Level;         // the badge on their picture (0 = none)
+            public string CrewPrefix = ""; // their Crew tag in its colour before the name, e.g. "[ACE] " (empty = no Crew)
         }
 
         private readonly List<PlayerLook> looks = new List<PlayerLook>();
@@ -412,6 +413,7 @@ namespace Palace
                     Banner = Cosmetics.Banner, NameStyle = Cosmetics.NameStyle, Font = Cosmetics.Font, Effect = Cosmetics.EffectStyle,
                     Celebration = Cosmetics.Celebration != null ? Cosmetics.Celebration.style : CelebrationStyle.Confetti
                     , Frame = Cosmetics.Frame, Back = Cosmetics.Back, Level = Progress.Level
+                    , CrewPrefix = Crew.MyTagPrefix
                 } : new PlayerLook();
             }
 
@@ -430,6 +432,7 @@ namespace Palace
                     , Frame = lib.Find(CosmeticCategory.Frame, seat.Frame) as FrameSkin
                     , Back = lib.Find(CosmeticCategory.CardBack, seat.Back) as BackSkin
                     , Level = seat.Level
+                    , CrewPrefix = Crew.TagPrefix(seat.CrewTag, seat.CrewColour)
                 };
             }
 
@@ -617,6 +620,7 @@ namespace Palace
                 seats[k].ApplyFrame(look.Frame);
                 seats[k].ApplyBack(look.Back);
                 seats[k].ApplyLevel(look.Level);
+                seats[k].ApplyCrewTag(look.CrewPrefix);
             }
             for (int k = 0; k < HouseRules.TableCards; k++)
             {
@@ -2833,8 +2837,11 @@ namespace Palace
             GameFinished?.Invoke(Game);
         }
 
+        private int crewBonus; // percent extra coins and XP this game for playing with Crewmates
+
         private void ShowResults()
         {
+            crewBonus = 0;
             GameState s = Game.State;
             int n = s.Players.Count;
             resultsLayer = UIKit.Layer(hudRoot, "Results", UIKit.Scrim);
@@ -2846,7 +2853,8 @@ namespace Palace
             if (showProgress)
             {
                 int position = s.Players[localPlayer].FinishPosition;
-                Progress.Report report = Progress.FinishGame(position, n, IsNetworked ? -1 : (int)botLevel, IsNetworked, isTutorial);
+                crewBonus = IsNetworked && !isTutorial ? Crew.BonusPercent(Crew.CrewmatesIn(net.Seats)) : 0; // extra coins and XP with Crewmates
+                Progress.Report report = Progress.FinishGame(position, n, IsNetworked ? -1 : (int)botLevel, IsNetworked, isTutorial, crewBonus);
                 if (!IsNetworked && !isTutorial) InterstitialAds.SinglePlayerGameFinished(); // counts towards the after-match ad
                 if (!isTutorial)
                 {
@@ -2865,6 +2873,15 @@ namespace Palace
                         Friends.GameFinished(Enumerable.Range(0, Mathf.Min(n, net.Seats.Count))
                             .Where(i => !net.Seats[i].IsBot)
                             .Select(i => (net.Seats[i].PlayerId, s.Players[i].FinishPosition)), n, position);
+                    if (IsNetworked)
+                    {
+                        int mates = Crew.CrewmatesIn(net.Seats);
+                        if (crewBonus > 0)
+                            report.Lines.Insert(0, Loc.F(mates == 1 ? "Crew bonus: +{0}% coins and XP (1 Crewmate)" : "Crew bonus: +{0}% coins and XP ({1} Crewmates)", crewBonus, mates));
+                        var crewLines = Crew.GameFinished(net.Seats, Enumerable.Range(0, Mathf.Min(n, net.Seats.Count)).Select(i => s.Players[i].FinishPosition).ToList());
+                        report.Lines.AddRange(crewLines);
+                        Debug.Log("[Crew] " + mates + " Crewmates at the table, bonus " + crewBonus + "%" + (crewLines.Count > 0 ? ": " + string.Join(" | ", crewLines) : ""));
+                    }
                 }
                 if (isTutorial)
                 {
@@ -2885,6 +2902,7 @@ namespace Palace
             {
                 // Coins for finishing, spent on the Customise screen.
                 int reward = Cosmetics.RewardFor(s.Players[localPlayer].FinishPosition, n);
+                if (crewBonus > 0) reward += Mathf.RoundToInt(reward * crewBonus / 100f); // playing with your Crew
                 Cosmetics.AddCoins(reward);
                 subtitle += "     " + Loc.F("+{0} coins  (you have {1})", reward, Cosmetics.Coins);
             }

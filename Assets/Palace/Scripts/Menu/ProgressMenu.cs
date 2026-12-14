@@ -13,7 +13,7 @@ namespace Palace
     /// </summary>
     public class ProgressMenu : MonoBehaviour
     {
-        private static readonly string[] TabNames = { "Daily", "Achievements", "Stats", "Friends" };
+        private static readonly string[] TabNames = { "Daily", "Achievements", "Stats", "Friends", "Crew" };
 
         private RectTransform content;
         private TextMeshProUGUI levelLabel, xpLabel;
@@ -33,7 +33,7 @@ namespace Palace
             xpLabel = UIKit.Label(p, "", 22f, new Vector2(300f, 34f), new Vector2(340f, 400f), TextAlignmentOptions.Right, UIKit.Muted);
             xpFill = Bar(p, new Vector2(240f, 18f), new Vector2(580f, 420f));
 
-            tabButtons = UIKit.Segmented(p, TabNames, 0, new Vector2(1100f, 64f), new Vector2(0f, 330f), i =>
+            tabButtons = UIKit.Segmented(p, TabNames, 0, new Vector2(1240f, 64f), new Vector2(0f, 330f), i =>
             {
                 tab = i;
                 Refresh();
@@ -55,12 +55,14 @@ namespace Palace
             UIKit.Button(p, "Back", new Vector2(220f, 70f), new Vector2(0f, -435f), () => onBack());
             Progress.Changed += OnChanged;
             Friends.Changed += OnChanged;
+            Crew.Changed += OnChanged;
         }
 
         private void OnDestroy()
         {
             Progress.Changed -= OnChanged;
             Friends.Changed -= OnChanged;
+            Crew.Changed -= OnChanged;
         }
 
         private void OnChanged()
@@ -72,13 +74,21 @@ namespace Palace
 
         private Button[] tabButtons;
 
-        /// <summary>Open on one tab (0 Daily, 1 Achievements, 2 Stats, 3 Friends), e.g. from the main menu's Friends button.</summary>
+        /// <summary>Open on one tab (0 Daily, 1 Achievements, 2 Stats, 3 Friends, 4 Crew), e.g. from the main menu's Friends button.</summary>
         public void OpenTab(int index)
         {
             tab = index;
             if (tabButtons != null)
                 for (int b = 0; b < tabButtons.Length; b++) UIKit.SetButtonStyle(tabButtons[b], b == index);
             Refresh();
+        }
+
+        /// <summary>Testing only: scroll the list (1 = top, 0 = bottom).</summary>
+        public void TestScroll(float to)
+        {
+            var scroll = content.GetComponentInParent<ScrollRect>();
+            Canvas.ForceUpdateCanvases();
+            if (scroll != null) scroll.verticalNormalizedPosition = to;
         }
 
         /// <summary>Testing only: show one tab for a screenshot.</summary>
@@ -101,7 +111,7 @@ namespace Palace
             xpLabel.text = Loc.F("{0} / {1} XP", into, needed);
             SetBar(xpFill, 240f, into / (float)needed);
 
-            float h = tab == 0 ? BuildDaily() : tab == 1 ? BuildAchievements() : tab == 2 ? BuildStats() : BuildFriends();
+            float h = tab == 0 ? BuildDaily() : tab == 1 ? BuildAchievements() : tab == 2 ? BuildStats() : tab == 3 ? BuildFriends() : BuildCrew();
             content.sizeDelta = new Vector2(1420f, Mathf.Max(660f, h));
         }
 
@@ -495,6 +505,223 @@ namespace Palace
             if (facts.Count == 0) return Loc.T("Play a few games and your fun facts will appear here.");
             int pick = DateTime.Today.DayOfYear + S(Progress.Stat.GamesPlayed);
             return facts[pick % facts.Count];
+        }
+
+        // ------------------------------------------------------------------ Crew
+
+        private string crewNameDraft = "", crewTagDraft = "", crewCodeDraft = "", crewNote = "";
+        private int crewColourDraft;
+        private bool leaveArmed; // "Leave Crew" needs a second tap
+
+        private float BuildCrew()
+        {
+            float y = -20f;
+            if (!Crew.InCrew)
+            {
+                Text(Loc.T("Crews"), 34f, UIKit.Gold, new Vector2(0f, y - 22f), true);
+                Text(Loc.F("Team up with your friends! Play online together for bonus coins and XP: +{0}% with one Crewmate, +{1}% with two or more.", Crew.BonusOne, Crew.BonusMore),
+                    24f, UIKit.Text, new Vector2(0f, y - 70f));
+                Text(Loc.F("Every week: a Crew goal ({0} games together for {1} free wheel spins), a Crew streak, Crew battles and a Crew leaderboard.", Crew.GoalGames, Crew.GoalSpins),
+                    22f, UIKit.Muted, new Vector2(0f, y - 112f));
+                y -= 150f;
+
+                // Start a Crew: a name, a short tag and a colour.
+                var make = UIKit.Panel(content, new Vector2(1240f, 250f), new Vector2(0f, y - 125f), new Color(0f, 0f, 0f, 0.35f));
+                Pin(make.rectTransform);
+                Transform m = make.transform;
+                UIKit.Label(m, "Start a Crew", 30f, new Vector2(1100f, 44f), new Vector2(0f, 92f), TextAlignmentOptions.Left, UIKit.Gold, true);
+                UIKit.Input(m, new Vector2(520f, 64f), new Vector2(-300f, 26f), crewNameDraft, Loc.T("Crew name"), Crew.NameMax, v => crewNameDraft = v);
+                var tagInput = UIKit.Input(m, new Vector2(220f, 64f), new Vector2(110f, 26f), crewTagDraft, Loc.T("Tag (2-4)"), Crew.TagMax, v => crewTagDraft = Crew.CleanTag(v));
+                tagInput.onValueChanged.AddListener(v =>
+                {
+                    string clean = Crew.CleanTag(v);
+                    if (clean != v) tagInput.SetTextWithoutNotify(clean);
+                });
+                UIKit.Label(m, "Colour", 24f, new Vector2(140f, 40f), new Vector2(-490f, -62f), TextAlignmentOptions.Left, UIKit.Muted, true);
+                for (int c = 0; c < Crew.Colours.Length; c++)
+                {
+                    int colour = c;
+                    var dot = UIBuild.Image("Colour", m, UIKit.CircleSprite, Crew.Colours[c], new Vector2(48f, 48f), new Vector2(-370f + c * 64f, -62f));
+                    dot.raycastTarget = true;
+                    if (c == crewColourDraft)
+                        UIBuild.Image("Picked", dot.transform, FxSprites.Ring, Color.white, new Vector2(64f, 64f), Vector2.zero).raycastTarget = false;
+                    var pick = dot.gameObject.AddComponent<Button>();
+                    pick.targetGraphic = dot;
+                    pick.onClick.AddListener(() => { crewColourDraft = colour; AudioManager.Play(Sfx.Select, 0.6f); Refresh(); });
+                }
+                UIKit.Button(m, "Create Crew", new Vector2(280f, 72f), new Vector2(440f, -40f), () =>
+                {
+                    string problem = Crew.Create(crewNameDraft, crewTagDraft, crewColourDraft);
+                    crewNote = problem ?? "";
+                    if (problem == null) { AudioManager.Play(Sfx.Win, 0.6f); crewNameDraft = crewTagDraft = ""; }
+                    Refresh();
+                }, true, 28f);
+                y -= 266f;
+
+                // Join with a code from a friend.
+                var join = UIKit.Panel(content, new Vector2(1240f, 170f), new Vector2(0f, y - 85f), new Color(0f, 0f, 0f, 0.35f));
+                Pin(join.rectTransform);
+                Transform j = join.transform;
+                UIKit.Label(j, "Join a friend's Crew", 30f, new Vector2(1100f, 44f), new Vector2(0f, 52f), TextAlignmentOptions.Left, UIKit.Gold, true);
+                var codeInput = UIKit.Input(j, new Vector2(440f, 64f), new Vector2(-330f, -22f), crewCodeDraft, "ACE-7K3M9Q", 12, v => crewCodeDraft = v);
+                UIKit.Button(j, "Paste", new Vector2(160f, 60f), new Vector2(-10f, -22f), () =>
+                {
+                    string code = Crew.PasteCode();
+                    if (code == null) { crewNote = Loc.T("There's no Crew code to paste. Copy the code from your friend's message first."); Refresh(); return; }
+                    crewCodeDraft = code;
+                    codeInput.SetTextWithoutNotify(code);
+                }, false, 24f);
+                UIKit.Button(j, "Join", new Vector2(220f, 64f), new Vector2(200f, -22f), () =>
+                {
+                    string problem = Crew.Join(codeInput.text);
+                    crewNote = problem ?? "";
+                    if (problem == null) { AudioManager.Play(Sfx.Win, 0.6f); crewCodeDraft = ""; }
+                    Refresh();
+                }, true, 26f);
+                y -= 186f;
+
+                if (!string.IsNullOrEmpty(crewNote))
+                {
+                    Text(crewNote, 24f, new Color(1f, 0.6f, 0.5f), new Vector2(0f, y - 20f));
+                    y -= 50f;
+                }
+
+                // The Crews your friends are in: join one with a tap.
+                var met = Crew.Leaderboard();
+                if (met.Count > 0)
+                {
+                    Text(Loc.T("Your friends' Crews"), 28f, UIKit.Gold, new Vector2(0f, y - 24f), true);
+                    y -= 60f;
+                    foreach (var c in met)
+                    {
+                        var row = CrewRow(c.tag, c.name, c.colour, c.members, c.points, null, y);
+                        string id = c.id;
+                        UIKit.Button(row, "Join", new Vector2(160f, 54f), new Vector2(535f, 0f), () =>
+                        {
+                            Crew.JoinFriendsCrew(Friends.All.FirstOrDefault(f => f.crewId == id));
+                            AudioManager.Play(Sfx.Win, 0.6f);
+                        }, false, 22f);
+                        y -= 92f;
+                    }
+                }
+                Text(Loc.T("No server needed: your Crew is shared with the people you play online."), 20f, UIKit.Muted, new Vector2(0f, y - 30f));
+                return -(y - 80f);
+            }
+
+            // In a Crew: the badge, the code to share, this week's numbers, the Crewmates and the Crew leaderboard.
+            crewNote = "";
+            var head = UIKit.Panel(content, new Vector2(1240f, 150f), new Vector2(0f, y - 75f), new Color(0f, 0f, 0f, 0.35f));
+            Pin(head.rectTransform);
+            Transform h = head.transform;
+            var title = UIKit.Label(h, "<color=#" + ColorUtility.ToHtmlStringRGB(Crew.Colour) + ">[" + Crew.Tag + "]</color> " + Crew.DisplayName, 40f,
+                new Vector2(700f, 56f), new Vector2(-250f, 28f), TextAlignmentOptions.Left, UIKit.Text, true);
+            title.textWrappingMode = TextWrappingModes.NoWrap;
+            title.overflowMode = TextOverflowModes.Ellipsis;
+            UIKit.Label(h, Loc.F("Crew code: {0}", Crew.Code), 26f, new Vector2(700f, 40f), new Vector2(-250f, -30f), TextAlignmentOptions.Left, UIKit.Muted, true);
+            UIKit.Button(h, "Copy", new Vector2(150f, 56f), new Vector2(230f, 0f), () =>
+            {
+                NativeShare.Copy(Crew.Code);
+                AudioManager.Play(Sfx.Select, 0.7f);
+            }, false, 22f);
+            UIKit.Button(h, "Share", new Vector2(150f, 56f), new Vector2(395f, 0f), () =>
+                NativeShare.Share(Loc.F("Join my Shedhead Crew \"{0}\"! Open Progress > Crew and enter the code {1}", Crew.DisplayName, Crew.Code), Loc.T("Join my Crew")),
+                true, 22f);
+            var leave = UIKit.Button(h, leaveArmed ? Loc.T("Sure? Tap again") : Loc.T("Leave"), new Vector2(150f, 56f), new Vector2(545f, 0f), () =>
+            {
+                if (!leaveArmed) { leaveArmed = true; Refresh(); return; }
+                leaveArmed = false;
+                Crew.Leave();
+            }, false, leaveArmed ? 16f : 22f);
+            ((Image)leave.targetGraphic).color = new Color(0.5f, 0.17f, 0.13f, 0.95f);
+            y -= 166f;
+
+            // This week, in four boxes.
+            int games = Crew.GamesThisWeek;
+            StatBox(Loc.T("Crew points"), Crew.PointsThisWeek.ToString("N0"), Loc.T("this week"), -465f, y);
+            var goal = StatBox(Loc.T("Crew goal"), Crew.GoalClaimed ? Loc.T("Done!") : Loc.F("{0} / {1}", Mathf.Min(games, Crew.GoalGames), Crew.GoalGames),
+                Loc.F("games together: {0} free spins", Crew.GoalSpins), -155f, y);
+            SetBar(Bar(goal, new Vector2(240f, 14f), new Vector2(0f, -58f)), 240f, Crew.GoalClaimed ? 1f : games / (float)Crew.GoalGames);
+            StatBox(Loc.T("Crew streak"), Loc.F(Crew.Streak == 1 ? "{0} day" : "{0} days", Crew.Streak), Loc.T("playing together"), 155f, y);
+            StatBox(Loc.T("Crew battles"), Crew.BattlesWonThisWeek.ToString(), Loc.T("won this week"), 465f, y);
+            y -= 170f;
+            Text(Loc.F("Play online with your Crew: +{0}% coins and XP with one Crewmate, +{1}% with two or more.", Crew.BonusOne, Crew.BonusMore),
+                22f, UIKit.Muted, new Vector2(0f, y - 16f));
+            y -= 50f;
+
+            // The Crewmates, best this week first.
+            Text(Loc.T("Crewmates"), 30f, UIKit.Gold, new Vector2(0f, y - 22f), true);
+            y -= 56f;
+            var mates = new List<(string name, int avatar, string frame, int level, int points, bool me)>
+            {
+                (GameSettings.PlayerName, GameSettings.AvatarIfUnlocked, Cosmetics.WornId(CosmeticCategory.Frame), Progress.Level, Friends.MyWeekPoints, true)
+            };
+            foreach (var f in Crew.Members) mates.Add((f.name, f.avatar, f.frame, f.level, Friends.PointsThisWeek(f), false));
+            foreach (var r in mates.OrderByDescending(r => r.points).ThenBy(r => r.me ? 0 : 1))
+            {
+                var card = UIKit.Panel(content, new Vector2(1240f, 84f), new Vector2(0f, y - 42f),
+                    r.me ? new Color(0.36f, 0.28f, 0.1f, 0.95f) : new Color(0f, 0f, 0f, 0.35f));
+                Pin(card.rectTransform);
+                Transform t = card.transform;
+                Avatar(t, r.avatar, r.frame, r.name, new Vector2(-560f, 0f));
+                UIKit.Label(t, (r.name ?? "?") + (r.me ? "  " + Loc.T("(you)") : ""), 28f, new Vector2(520f, 44f), new Vector2(-220f, 0f),
+                    TextAlignmentOptions.Left, r.me ? UIKit.Gold : UIKit.Text, true).textWrappingMode = TextWrappingModes.NoWrap;
+                if (r.level > 0) UIKit.Label(t, Loc.F("Lv {0}", r.level), 24f, new Vector2(130f, 40f), new Vector2(150f, 0f), TextAlignmentOptions.Center, UIKit.Muted, true);
+                UIKit.Label(t, Loc.F("{0} pts", r.points.ToString("N0")), 30f, new Vector2(240f, 50f), new Vector2(470f, 0f), TextAlignmentOptions.Right, UIKit.Gold, true);
+                y -= 94f;
+            }
+            if (mates.Count == 1)
+            {
+                Text(Loc.T("No Crewmates yet. Share your code, then play an online game together and they'll appear here."), 22f, UIKit.Muted, new Vector2(0f, y - 20f));
+                y -= 50f;
+            }
+
+            // Every Crew you know of, ranked by this week's points.
+            var board = Crew.Leaderboard();
+            if (board.Count > 1)
+            {
+                y -= 10f;
+                Text(Loc.T("Crew leaderboard this week"), 30f, UIKit.Gold, new Vector2(0f, y - 22f), true);
+                y -= 56f;
+                for (int i = 0; i < board.Count; i++)
+                {
+                    var c = board[i];
+                    CrewRow(c.tag, c.name, c.colour, c.members, c.points, "#" + (i + 1), y, c.mine);
+                    y -= 92f;
+                }
+            }
+            Text(Loc.T("Crewmates' points update whenever you play together."), 20f, UIKit.Muted, new Vector2(0f, y - 30f));
+            return -(y - 80f);
+        }
+
+        /// <summary>One small box of the Crew's week: a heading, a big number and a note under it. Returns the box.</summary>
+        private Transform StatBox(string heading, string value, string note, float x, float y)
+        {
+            var box = UIKit.Panel(content, new Vector2(290f, 150f), new Vector2(x, y - 75f), new Color(0f, 0f, 0f, 0.35f));
+            Pin(box.rectTransform);
+            Transform t = box.transform;
+            UIKit.Label(t, heading, 22f, new Vector2(270f, 32f), new Vector2(0f, 50f), TextAlignmentOptions.Center, UIKit.Muted, true);
+            UIKit.Label(t, value, 38f, new Vector2(270f, 50f), new Vector2(0f, 8f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            var n = UIKit.Label(t, note, 17f, new Vector2(270f, 26f), new Vector2(0f, -32f), TextAlignmentOptions.Center, UIKit.Muted);
+            n.enableAutoSizing = true;
+            n.fontSizeMin = 12f;
+            n.fontSizeMax = 17f;
+            return t;
+        }
+
+        /// <summary>A Crew on a list: its rank (if any), tag and name, how many members you know of, and its points.</summary>
+        private Transform CrewRow(string tag, string name, int colour, int members, int points, string rank, float y, bool mine = false)
+        {
+            var card = UIKit.Panel(content, new Vector2(1240f, 80f), new Vector2(0f, y - 40f),
+                mine ? new Color(0.36f, 0.28f, 0.1f, 0.95f) : new Color(0f, 0f, 0f, 0.35f));
+            Pin(card.rectTransform);
+            Transform t = card.transform;
+            if (rank != null) UIKit.Label(t, rank, 30f, new Vector2(90f, 50f), new Vector2(-560f, 0f), TextAlignmentOptions.Center, UIKit.Muted, true);
+            var label = UIKit.Label(t, Crew.TagPrefix(tag, colour) + name, 28f, new Vector2(560f, 44f), new Vector2(-220f, 0f), TextAlignmentOptions.Left, mine ? UIKit.Gold : UIKit.Text, true);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            UIKit.Label(t, Loc.F(members == 1 ? "{0} member" : "{0} members", members), 22f, new Vector2(200f, 40f), new Vector2(170f, 0f), TextAlignmentOptions.Center, UIKit.Muted);
+            UIKit.Label(t, Loc.F("{0} pts", points.ToString("N0")), 28f, new Vector2(200f, 44f), new Vector2(rank != null ? 470f : 350f, 0f), TextAlignmentOptions.Right, UIKit.Gold, true);
+            return t;
         }
 
         // ------------------------------------------------------------------ helpers

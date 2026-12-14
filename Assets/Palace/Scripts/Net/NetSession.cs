@@ -485,7 +485,7 @@ namespace Palace.Net
             WeekId = Friends.WeekId,
             WeekWins = Friends.MyWeekWins,
             WeekShedheads = Friends.MyWeekShedheads
-        };
+        }.WithCrew();
 
         /// <summary>Host: a computer player's reaction, shown on every device.</summary>
         public void SendBotReaction(int player, int index)

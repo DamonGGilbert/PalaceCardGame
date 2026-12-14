@@ -2058,6 +2058,25 @@ namespace Palace
             yield return new WaitForSecondsRealtime(0.4f);
             TestShots.Capture(Path.Combine(dir, "menu_progress_3_favourites.png"));
             yield return new WaitForSecondsRealtime(0.3f);
+            // The Crew tab: no Crew, in a Crew (with sample Crewmates and another Crew), then the friends' Crews to join.
+            progressMenu.TestShow(4);
+            yield return new WaitForSecondsRealtime(0.4f);
+            TestShots.Capture(Path.Combine(dir, "menu_progress_4_none.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            Crew.AddSampleCrewForTesting();
+            progressMenu.TestShow(4);
+            yield return new WaitForSecondsRealtime(0.4f);
+            TestShots.Capture(Path.Combine(dir, "menu_progress_4.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            progressMenu.TestScroll(0f);
+            yield return new WaitForSecondsRealtime(0.4f);
+            TestShots.Capture(Path.Combine(dir, "menu_progress_4_end.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            Crew.Leave();
+            progressMenu.TestShow(4);
+            yield return new WaitForSecondsRealtime(0.4f);
+            TestShots.Capture(Path.Combine(dir, "menu_progress_4_join.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
             progressMenu.TestShow(3, false);
             for (int f = 0; f < 5; f++) Friends.Forget("sample" + f);
             Show(mainPanel);

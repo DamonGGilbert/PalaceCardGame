@@ -341,7 +341,7 @@ namespace Palace
                 bool me = i == net.LocalPlayerIndex;
                 string tag = (s.Level > 0 ? "  <color=#F2C24D><size=80%>" + Loc.F("Lv {0}", s.Level) + "</size></color>" : "")
                              + (i == 0 ? "  " + Loc.T("(host)") : "");
-                UIKit.Label(seatList, (i + 1) + ".  " + s.Name + tag + (me ? "  - " + Loc.T("you") : ""), 28f, new Vector2(700f, 46f),
+                UIKit.Label(seatList, (i + 1) + ".  " + (s.IsBot ? "" : Crew.TagPrefix(s.CrewTag, s.CrewColour)) + s.Name + tag + (me ? "  - " + Loc.T("you") : ""), 28f, new Vector2(700f, 46f),
                     new Vector2(-130f, y), TextAlignmentOptions.Left, me ? UIKit.Gold : UIKit.Text, me);
                 UIKit.Label(seatList, s.IsBot ? "computer" : (s.Ready ? "ready" : "not ready"), 26f, new Vector2(240f, 46f),
                     new Vector2(370f, y), TextAlignmentOptions.Right, s.Ready ? new Color(0.6f, 1f, 0.65f) : new Color(1f, 0.7f, 0.5f));

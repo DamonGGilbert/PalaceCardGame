@@ -118,9 +118,20 @@ namespace Palace
         // Public display API
         // ------------------------------------------------------------------
 
+        private string plainName = "";
+
+        /// <summary>Their Crew tag (in its colour) before the name, e.g. "[ACE] Mia". Empty = no Crew.</summary>
+        public void ApplyCrewTag(string prefix)
+        {
+            EnsureBuilt();
+            nameText.text = (prefix ?? "") + plainName;
+            FitNameBacking();
+        }
+
         public void SetPlayer(string playerName, int avatarIndex)
         {
             EnsureBuilt();
+            plainName = playerName;
             nameText.overflowMode = TextOverflowModes.Ellipsis; // long names end in "…" instead of spilling over
             nameText.text = playerName;
             FitNameBacking();

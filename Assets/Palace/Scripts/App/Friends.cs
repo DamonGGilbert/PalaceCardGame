@@ -37,6 +37,8 @@ namespace Palace
             public int streak;                     // head-to-head run: +3 = you finished above them 3 games running, -2 = they did twice
             public long lastSeenDay;   // days since 1 Jan 2000 (local time)
             public bool favourite;     // starred on the Friends tab: never forgotten, and can be shown on their own
+            public string crewId = "", crewTag = "", crewName = ""; // their Crew the last time you played (empty = none)
+            public int crewColour;
         }
 
         [Serializable]
@@ -202,7 +204,7 @@ namespace Palace
             Changed?.Invoke();
         }
 
-        private static long Today => (long)(DateTime.Now.Date - new DateTime(2000, 1, 1)).TotalDays;
+        public static long Today => (long)(DateTime.Now.Date - new DateTime(2000, 1, 1)).TotalDays;
 
         /// <summary>Everyone remembered, most recently played first.</summary>
         public static IReadOnlyList<Friend> All => Data.friends.OrderByDescending(f => f.lastSeenDay).ToList();
@@ -241,6 +243,7 @@ namespace Palace
                 f.avatar = s.Avatar;
                 f.frame = s.Frame;
                 if (s.Level > 0) f.level = s.Level;
+                f.crewId = s.CrewId ?? ""; f.crewTag = s.CrewTag ?? ""; f.crewName = s.CrewName ?? ""; f.crewColour = s.CrewColour;
                 // Their own phone's count is the truth: take it (it's this week's, or they have none yet this week).
                 if (s.WeekId == WeekId) { f.points = s.WeekPoints; f.wins = s.WeekWins; f.shedheads = s.WeekShedheads; f.week = WeekId; }
                 else NewWeek(f);
@@ -248,6 +251,7 @@ namespace Palace
                 changed = true;
                 Debug.Log("[Friends] met " + f.name + " (lv " + f.level + ", " + f.points + " pts this week)");
             }
+            Crew.Met(seats); // joined a Crew by code? Its name and colour come from the first Crewmate you play
             if (changed) Save();
         }
 
@@ -300,6 +304,18 @@ namespace Palace
         }
 
         /// <summary>Testing only: put some friends in the list for screenshots.</summary>
+        /// <summary>Testing only: put the first two sample friends in your Crew and the next two in another.</summary>
+        public static void SetCrewForTesting(string id, string tag, string name, int colour, string otherId, string otherTag, string otherName, int otherColour)
+        {
+            for (int i = 0; i < Data.friends.Count && i < 4; i++)
+            {
+                var f = Data.friends[i];
+                bool mine = i < 2;
+                f.crewId = mine ? id : otherId; f.crewTag = mine ? tag : otherTag; f.crewName = mine ? name : otherName; f.crewColour = mine ? colour : otherColour;
+            }
+            Save();
+        }
+
         public static void AddSampleFriendsForTesting()
         {
             var names = new[] { "Mia", "Alfie", "Priya", "Oscar", "Zara" };
