@@ -15,19 +15,22 @@ namespace Palace
     {
         private const float CardW = 190f, CardH = 266f, SlotGap = 360f;
 
+        private CardTheme cardTheme;
         private Transform box;
         private RectTransform slotsRoot, chooser;
         private TextMeshProUGUI subtitle, result;
         private readonly TextMeshProUGUI[] timers = new TextMeshProUGUI[MysteryCards.MaxSlots];
         private readonly (bool shown, Card card)[] revealed = new (bool, Card)[MysteryCards.MaxSlots];
 
-        public static MysteryCardsPanel Open(Transform parent)
+        /// <param name="cards">The card look to turn cards over with (the deck chosen in Customise).</param>
+        public static MysteryCardsPanel Open(Transform parent, CardTheme cards)
         {
             var canvas = parent.GetComponentInParent<Canvas>();
             var root = canvas != null ? canvas.rootCanvas.transform : parent;
             var layer = UIKit.Layer(root, "MysteryCards", UIKit.Scrim);
             layer.SetAsLastSibling();
             var panel = layer.gameObject.AddComponent<MysteryCardsPanel>();
+            panel.cardTheme = cards;
             panel.Build(layer);
             return panel;
         }
@@ -138,15 +141,17 @@ namespace Palace
             return img;
         }
 
-        /// <summary>A turned-over card: big value and suit on a white card, plus what it gave.</summary>
+        /// <summary>A turned-over card, exactly as it looks in a game with the player's chosen cards, plus what it gave.</summary>
         private void Face(Transform parent, Card card, Vector2 pos)
         {
-            var face = UIBuild.Image("Face", parent, UIKit.PanelSprite, new Color(0.98f, 0.96f, 0.92f), new Vector2(CardW, CardH), pos);
-            face.type = Image.Type.Sliced;
-            Color ink = card.IsRed ? new Color(0.78f, 0.1f, 0.12f) : new Color(0.1f, 0.1f, 0.12f);
-            UIBuild.Text("Rank", face.transform, card.RankLabel, 90f, ink, new Vector2(CardW, 110f), new Vector2(0f, 30f), TextAlignmentOptions.Center, UIKit.Font, true, false);
-            UIBuild.Text("Suit", face.transform, Card.SuitToSymbol(card.Suit).ToString(), 64f, ink, new Vector2(CardW, 80f), new Vector2(0f, -70f), TextAlignmentOptions.Center, null, true, false);
-            UIBuild.Text("Corner", face.transform, card.ToString(), 26f, ink, new Vector2(80f, 34f), new Vector2(-CardW * 0.5f + 40f, CardH * 0.5f - 22f), TextAlignmentOptions.Center, null, true, false);
+            CardView face = CardFactory.Spawn(null, cardTheme, parent);
+            face.SetInteractable(false);
+            face.ShowCard(card, true);
+            var rt = (RectTransform)face.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = pos;
+            rt.localScale = Vector3.one * (CardH / CardView.Height);
+            foreach (var g in face.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
             UIKit.Label(parent, MysteryCards.PrizeFor(card.Rank), 22f, new Vector2(300f, 60f), new Vector2(0f, -170f), TextAlignmentOptions.Center, UIKit.Gold, true)
                 .textWrappingMode = TextWrappingModes.Normal;
         }
@@ -201,6 +206,13 @@ namespace Palace
         {
             if (chooser != null) Destroy(chooser.gameObject);
             chooser = null;
+        }
+
+        /// <summary>Testing only: show a card turned over in the first slot (no prize is paid).</summary>
+        public void TestShowFace(Card card)
+        {
+            revealed[0] = (true, card);
+            Rebuild();
         }
 
         /// <summary>Testing only: open the card chooser.</summary>

@@ -390,7 +390,6 @@ namespace Palace
             public FrameSkin Frame;
             public BackSkin Back;     // shown on their face-down table cards (null = the default back)
             public int Level;         // the badge on their picture (0 = none)
-            public string CrewPrefix = ""; // their Crew tag in its colour before the name, e.g. "[ACE] " (empty = no Crew)
         }
 
         private readonly List<PlayerLook> looks = new List<PlayerLook>();
@@ -413,7 +412,6 @@ namespace Palace
                     Banner = Cosmetics.Banner, NameStyle = Cosmetics.NameStyle, Font = Cosmetics.Font, Effect = Cosmetics.EffectStyle,
                     Celebration = Cosmetics.Celebration != null ? Cosmetics.Celebration.style : CelebrationStyle.Confetti
                     , Frame = Cosmetics.Frame, Back = Cosmetics.Back, Level = Progress.Level
-                    , CrewPrefix = Crew.MyTagPrefix
                 } : new PlayerLook();
             }
 
@@ -432,7 +430,6 @@ namespace Palace
                     , Frame = lib.Find(CosmeticCategory.Frame, seat.Frame) as FrameSkin
                     , Back = lib.Find(CosmeticCategory.CardBack, seat.Back) as BackSkin
                     , Level = seat.Level
-                    , CrewPrefix = Crew.TagPrefix(seat.CrewTag, seat.CrewColour)
                 };
             }
 
@@ -621,7 +618,6 @@ namespace Palace
                 seats[k].ApplyFrame(look.Frame);
                 seats[k].ApplyBack(look.Back);
                 seats[k].ApplyLevel(look.Level);
-                seats[k].ApplyCrewTag(look.CrewPrefix);
             }
             for (int k = 0; k < HouseRules.TableCards; k++)
             {

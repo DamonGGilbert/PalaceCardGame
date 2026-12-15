@@ -118,20 +118,9 @@ namespace Palace
         // Public display API
         // ------------------------------------------------------------------
 
-        private string plainName = "";
-
-        /// <summary>Their Crew tag (in its colour) before the name, e.g. "[ACE] Mia". Empty = no Crew.</summary>
-        public void ApplyCrewTag(string prefix)
-        {
-            EnsureBuilt();
-            nameText.text = (prefix ?? "") + plainName;
-            FitNameBacking();
-        }
-
         public void SetPlayer(string playerName, int avatarIndex)
         {
             EnsureBuilt();
-            plainName = playerName;
             nameText.overflowMode = TextOverflowModes.Ellipsis; // long names end in "…" instead of spilling over
             nameText.text = playerName;
             FitNameBacking();
@@ -384,7 +373,8 @@ namespace Palace
 
         /// <summary>Your name lettering from the Customise screen.</summary>
         private TMPro.TMP_FontAsset defaultNameFont;
-        private float defaultNameSize;
+        private const float NameSize = 29f, NameSizeMin = 17f; // long names shrink to fit before they're cut short
+        private const float PlateHeight = 50f;
 
         /// <summary>A name font from the Customise screen (null or the default puts the game font back).</summary>
         public void ApplyFont(FontSkin skin)
@@ -393,7 +383,6 @@ namespace Palace
             if (defaultNameFont == null)
             {
                 defaultNameFont = nameText.font;
-                defaultNameSize = nameText.fontSize;
             }
             bool custom = skin != null && skin.font != null;
             nameText.font = custom ? skin.font : defaultNameFont;
@@ -402,9 +391,11 @@ namespace Palace
             // in garbled shapes. Go back to the new font's own material, then put the outline back.
             if (nameText.font != null) nameText.fontSharedMaterial = nameText.font.material;
             ReapplyOutline();
-            float size = defaultNameSize * (custom ? skin.sizeScale : 1f);
+            float size = NameSize * (custom ? skin.sizeScale : 1f);
             nameText.fontSize = size;
-            if (nameText.enableAutoSizing) nameText.fontSizeMax = size;
+            nameText.enableAutoSizing = true;
+            nameText.fontSizeMin = NameSizeMin;
+            nameText.fontSizeMax = size;
             FitNameBacking();
         }
 
@@ -621,19 +612,20 @@ namespace Palace
             {
                 case PlateSide.Below:
                     cardsBlock.anchoredPosition = new Vector2(0f, StackedSize.y * 0.5f - BlockSize.y * 0.5f);
-                    plateRt.sizeDelta = new Vector2(StackedSize.x, 44f);
+                    plateRt.sizeDelta = new Vector2(StackedSize.x, PlateHeight);
                     plateRt.anchoredPosition = new Vector2(0f, -StackedSize.y * 0.5f + 22f);
                     break;
                 case PlateSide.Above:
                     cardsBlock.anchoredPosition = new Vector2(0f, -StackedSize.y * 0.5f + BlockSize.y * 0.5f);
-                    plateRt.sizeDelta = new Vector2(StackedSize.x, 44f);
+                    plateRt.sizeDelta = new Vector2(StackedSize.x, PlateHeight);
                     plateRt.anchoredPosition = new Vector2(0f, StackedSize.y * 0.5f - 22f);
                     break;
                 default:
                     // Name plate on the left, the two rows of cards to its right.
                     cardsBlock.anchoredPosition = new Vector2(SideBySideSize.x * 0.5f - BlockSize.x * 0.5f - 8f, 0f);
-                    plateRt.sizeDelta = new Vector2(230f, 44f);
-                    plateRt.anchoredPosition = new Vector2(-SideBySideSize.x * 0.5f + 115f, 0f);
+                    // (It grows to the left, so it never touches the cards.)
+                    plateRt.sizeDelta = new Vector2(270f, PlateHeight);
+                    plateRt.anchoredPosition = new Vector2(-SideBySideSize.x * 0.5f + 95f, 0f);
                     break;
             }
 

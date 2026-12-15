@@ -31,7 +31,7 @@ namespace Palace
             StreakKey = "palace.crew.streak", LastDayKey = "palace.crew.lastday";
         private const string IdLetters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O or 1/I to mix up
 
-        /// <summary>The Crew colours (the tag is shown in it at the table).</summary>
+        /// <summary>The Crew colours (the tag is shown in it in the game room and on the Crew tab).</summary>
         public static readonly Color[] Colours =
         {
             new Color(1f, 0.8f, 0.3f),  new Color(1f, 0.42f, 0.38f), new Color(1f, 0.6f, 0.25f), new Color(0.5f, 0.9f, 0.45f),
@@ -169,7 +169,6 @@ namespace Palace
             return "<color=#" + ColorUtility.ToHtmlStringRGB(Colours[Mathf.Clamp(colour, 0, Colours.Length - 1)]) + ">[" + tag + "]</color> ";
         }
 
-        public static string MyTagPrefix => InCrew ? TagPrefix(Tag, ColourIndex) : "";
 
         // ------------------------------------------------------------------ this week
 

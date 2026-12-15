@@ -872,7 +872,7 @@ namespace Palace
             StartCoroutine(WheelClock());
 
             // Mystery cards, under the wheel: a card-back button with a badge when a pick or a card is waiting.
-            var mystery = UIKit.Button(p, "Mystery cards", new Vector2(240f, 70f), Vector2.zero, () => MysteryCardsPanel.Open(root), false, 23f);
+            var mystery = UIKit.Button(p, "Mystery cards", new Vector2(240f, 70f), Vector2.zero, () => MysteryCardsPanel.Open(root, cardTheme), false, 23f);
             var mrt = (RectTransform)mystery.transform;
             mrt.anchorMin = mrt.anchorMax = new Vector2(1f, 1f);
             mrt.anchoredPosition = new Vector2(-160f, -362f);
@@ -1944,10 +1944,18 @@ namespace Palace
             yield return new WaitForSecondsRealtime(0.4f);
             TestShots.Capture(Path.Combine(dir, "menu_main_badges.png"));
             yield return new WaitForSecondsRealtime(0.3f);
-            var mystery = MysteryCardsPanel.Open(root);
+            var mystery = MysteryCardsPanel.Open(root, cardTheme);
             yield return new WaitForSecondsRealtime(0.7f);
             TestShots.Capture(Path.Combine(dir, "menu_mystery.png"));
             yield return new WaitForSecondsRealtime(0.3f);
+            // Turned over with a different deck chosen: the card must look like that deck.
+            var chosenDeck = cardTheme.deckSkin;
+            cardTheme.deckSkin = CosmeticLibrary.Instance.Items(CosmeticCategory.Deck).OfType<DeckSkin>().LastOrDefault();
+            mystery.TestShowFace(new Card(-1, Rank.King, Suit.Clubs));
+            yield return new WaitForSecondsRealtime(0.4f);
+            TestShots.Capture(Path.Combine(dir, "menu_mystery_face.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            cardTheme.deckSkin = chosenDeck;
             MysteryCards.FreeSlotForTesting(1);
             yield return new WaitForSecondsRealtime(0.3f);
             mystery.TestOpenChooser();
