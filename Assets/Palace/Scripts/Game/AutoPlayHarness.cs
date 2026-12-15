@@ -176,6 +176,13 @@ namespace Palace
                 timerShotTaken = true;
                 StartCoroutine(TimerShots());
             }
+            // Your go with the choice to pick up: the corner button.
+            if (!pickUpShotTaken && !controller.IsBusy && !string.IsNullOrEmpty(shotsDir) && controller.LocalPlayerIndex >= 0 && game.State.Discard.Count > 1
+                && game.CanPickUpByChoice(controller.LocalPlayerIndex) && !game.MustPickUp(controller.LocalPlayerIndex))
+            {
+                pickUpShotTaken = true;
+                StartCoroutine(HoldAndShot("pick_up_choice", 1.6f));
+            }
             if (!aceRunShotTaken && controller.RunAceOfferShowing)
             {
                 aceRunShotTaken = true;
@@ -222,6 +229,8 @@ namespace Palace
             controller.HoldAutoPlay = false;
         }
         private int missedFlipShots;
+
+        private bool pickUpShotTaken;
 
         private IEnumerator HoldAndShot(string name, float wait)
         {

@@ -72,7 +72,7 @@ namespace Palace
         private RectTransform tableHud;
         private Button playButton;
         private Button pickUpButton, endRunButton;
-        private Button pickUpChoiceButton;   // Pick up any time: beside the pile, tap twice
+        private Button pickUpChoiceButton;   // Pick up any time: the corner button, tap twice
         private Button takeSkipButton;       // 8s passed on: don't pass it, take the skip
         private float pickUpConfirmUntil;    // after the first tap, a second tap before this picks up
         private bool aceBurning;             // an Ace was just used as a burn: the next burn plays the big Ace version
@@ -1841,7 +1841,7 @@ namespace Palace
             pickUpButton.gameObject.SetActive(mustPickUp);
             bool choosePickUp = myTurn && !mustPickUp && Game.CanPickUpByChoice(localPlayer) && !isTutorial;
             if (!choosePickUp && pickUpConfirmUntil > 0f) ResetPickUpConfirm();
-            pickUpChoiceButton.gameObject.SetActive(choosePickUp);
+            pickUpChoiceButton.gameObject.SetActive(choosePickUp && selected.Count == 0); // PLAY is there instead once a card is selected
             endRunButton.gameObject.SetActive(LocalCanFlip && !Game.MustTurnOver(localPlayer)); // a run from the hand or face-up row can be stopped (face-down ones can't)
             takeSkipButton.gameObject.SetActive(LocalCanPassSkip && selected.Count == 0); // an 8 is about to skip you: or pass it on
 
@@ -1852,6 +1852,14 @@ namespace Palace
             Card? runOffer = myChoice ? RunAceOffer() : null;
             aceRunPanel.SetActive(runOffer.HasValue && runOffer.Value.Rank == Rank.Ace);
             threeRunPanel.SetActive(runOffer.HasValue && runOffer.Value.Rank != Rank.Ace);
+            if (runOffer.HasValue)
+            {
+                bool isAce = runOffer.Value.Rank == Rank.Ace;
+                string question = s.Players[localPlayer].TotalCards == 1
+                    ? (isAce ? "It's an Ace, and it's your last card! Play it now to finish, or keep hold of it?" : "It's a 3, and it's your last card! Play it now to finish, or keep hold of it?")
+                    : (isAce ? RunAceQuestion : RunThreeQuestion);
+                (isAce ? aceRunPanel : threeRunPanel).GetComponentInChildren<TextMeshProUGUI>().text = Loc.T(question);
+            }
             bool showAce = myChoice && s.Phase == GamePhase.AwaitingAceChoice;
             if (showAce && !acePanel.activeSelf) BuildAceButtons();
             acePanel.SetActive(showAce);
@@ -1960,7 +1968,8 @@ namespace Palace
             else if (Game.MustPickUp(localPlayer)) statusText.text = Loc.T("No card can be played. Pick up the pile.");
             else if (me.ActiveSource == PlaySource.FaceDown) statusText.text = Loc.T("Your turn: tap a face-down card");
             else if (me.ActiveSource == PlaySource.FaceUp) statusText.text = Loc.F("Your turn: play a face-up card ({0})", need);
-            else statusText.text = Loc.F("Your turn: play {0}", need);
+            else statusText.text = Game.CanPickUpByChoice(localPlayer) ? Loc.F("Your turn: play {0}, or pick up the pile", need)
+                : Loc.F("Your turn: play {0}", need);
         }
 
         private void Toast(string message)
@@ -2510,6 +2519,9 @@ namespace Palace
         // HUD
         // ==================================================================
 
+        private const string RunAceQuestion = "You picked up an Ace! Play it now to keep the run going, or keep hold of it for later?";
+        private const string RunThreeQuestion = "You picked up a 3! Play it now to keep the run going, or keep hold of it for later?";
+
         private void BuildHud()
         {
             // Buttons and prompts that belong to the table area (fixed 1920x1080 space).
@@ -2537,9 +2549,9 @@ namespace Palace
 
             sevenPanel = BuildChoice("You played a 7. The next player must play...", "HIGHER", () => OnSevenCall(SevenCall.Higher),
                 "LOWER", () => OnSevenCall(SevenCall.Lower));
-            aceRunPanel = BuildChoice("You picked up an Ace! Play it now to keep the run going, or keep hold of it for later?",
+            aceRunPanel = BuildChoice(RunAceQuestion,
                 "PLAY IT", OnPlayRunAce, "KEEP IT", OnKeepRunAce);
-            threeRunPanel = BuildChoice("You picked up a 3! Play it now to keep the run going, or keep hold of it for later?",
+            threeRunPanel = BuildChoice(RunThreeQuestion,
                 "PLAY IT", OnPlayRunAce, "KEEP IT", OnKeepRunAce);
             var ace = UIKit.Panel(tableHud, new Vector2(1000f, 320f), new Vector2(0f, 20f));
             aceTitle = UIKit.Label(ace.transform, "", 28f, new Vector2(940f, 50f),
@@ -2556,8 +2568,9 @@ namespace Palace
             Vector2 viewPile = table.DiscardPoint + new Vector2(CardView.Width * 0.5f * table.PileCardScale + 82f, 0f);
             viewPile.x = Mathf.Max(viewPile.x, 445f); // clear of the question pop-ups (720 wide), so it can still be tapped while one is up
             UIKit.Button(tableHud, "View pile", new Vector2(140f, 52f), viewPile, OpenPileViewer, false, 22f);
-            // Pick up any time: just under "View pile", shown on your turn when you could play but may pick up instead.
-            pickUpChoiceButton = UIKit.Button(tableHud, "Pick up pile", new Vector2(170f, 56f), viewPile + new Vector2(0f, -64f), OnPickUpByChoicePressed, false, 22f);
+            // Pick up any time: in the corner where the other action buttons go (it was a small one by the pile that people
+            // missed). Shown on your turn when you could play but may pick up instead; PLAY takes its place once a card is selected.
+            pickUpChoiceButton = UIKit.Button(tableHud, "Pick up pile", new Vector2(300f, 84f), new Vector2(735f, -462f), OnPickUpByChoicePressed, false, 30f);
             ((Image)pickUpChoiceButton.targetGraphic).color = new Color(0.5f, 0.17f, 0.13f, 0.95f);
             pickUpChoiceButton.gameObject.SetActive(false);
             // The choice panels (HIGHER / LOWER, the Ace) sit over the pile: keep them on top so their buttons get the tap.

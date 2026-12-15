@@ -80,6 +80,7 @@ namespace Palace.Core
                 if (level != BotLevel.Easy && game.Rules.FourOfAKindBurns && extra.Count > 0
                     && game.TopRunLength() + same.Count + extra.Count >= 4)
                     same.AddRange(extra);
+                else if (extra.Count > 0 && same.Count + extra.Count == me.TotalCards) same.AddRange(extra); // their last card(s): play them and go out
                 if (same.Count > 0) return new BotMove { Type = BotMoveType.PlayCards, Source = source, CardIds = same.Select(c => c.Id).ToList() };
                 return new BotMove { Type = BotMoveType.EndRun };
             }

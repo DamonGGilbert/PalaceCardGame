@@ -572,11 +572,10 @@ namespace Palace.Core
             PlayerState p = State.Players[player];
             bool matches = CarriesRun(card, State.RunRank);
             // An Ace or a 3 turned over in a run of another rank may be worth more kept (an Ace can burn, a 3 copies), so
-            // the player chooses: it goes into the hand and the run stays open (play it to keep going, or END TURN to keep
-            // it). It's played straight away if it completes four of a kind (a burn anyway) or it's their last card.
+            // the player always chooses, even with their last card: it goes into the hand and the run stays open (play it to
+            // keep going, or END TURN to keep it). The game never plays it for them.
             bool offerable = (card.Rank == Rank.Ace && State.RunRank != Rank.Ace) || (IsCopy(card) && State.RunRank != Rank.Three);
-            if (matches && offerable
-                && !(Rules.FourOfAKindBurns && TopRunLength() + 1 >= 4) && p.TotalCards > 0)
+            if (matches && offerable)
             {
                 p.Hand.Add(card);
                 offeredAceId = card.Id;

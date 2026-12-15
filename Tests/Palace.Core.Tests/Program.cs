@@ -742,8 +742,38 @@ internal static class Program
             quadP.FaceDown[0] = C(Rank.Ace); quadP.FaceDown[1] = C(Rank.King);
             quadAce.PlayCards(0, PlaySource.Hand, Ids(Give(quadAce, 0, Rank.Six)));
             quadAce.PlayFaceDown(0, 0);
-            Check(quadAce.State.Discard.Count == 0 && !quadP.Hand.Exists(c => c.Rank == Rank.Ace),
-                "a face-down Ace that makes four of a kind joins the run and burns the pile");
+            Check(quadAce.State.Phase == GamePhase.FaceDownRun && quadP.Hand.Exists(c => c.Rank == Rank.Ace),
+                "a face-down Ace that would make four of a kind is offered too, never played for you");
+            quadAce.PlayCards(0, PlaySource.Hand, quadP.Hand.Select(c => c.Id).ToList());
+            Check(quadAce.State.Discard.Count == 0 && quadAce.State.Current == 0, "play it: four of a kind burns the pile and they go again");
+
+            // The player's report: a Queen, then an Ace as the very last card was played (and won) without asking.
+            foreach (Rank lastRank in new[] { Rank.Ace, Rank.Three })
+            {
+                PalaceGame LastCard()
+                {
+                    var g = Table(3);
+                    var p = g.State.Players[0];
+                    p.FaceDown[0] = C(Rank.Queen); p.FaceDown[1] = C(lastRank); p.FaceDown[2] = null;
+                    g.PlayFaceDown(0, 0);
+                    g.PlayFaceDown(0, 1);
+                    return g;
+                }
+                var ask = LastCard();
+                Check(ask.State.Phase == GamePhase.FaceDownRun && ask.State.ActingPlayer == 0 && !ask.State.Players[0].IsFinished && ask.State.Players[0].Hand.Count == 1,
+                    lastRank + " as the last card: the player is asked, it isn't played for them");
+                ask.PlayCards(0, PlaySource.Hand, ask.State.Players[0].Hand.Select(c => c.Id).ToList());
+                Check(ask.State.Players[0].IsFinished, lastRank + " as the last card: play it and they're out");
+                var keepLast = LastCard();
+                Check(keepLast.EndFaceDownRun(0).Ok && !keepLast.State.Players[0].IsFinished && keepLast.State.Players[0].Hand.Count == 1 && keepLast.State.Current != 0,
+                    lastRank + " as the last card: keep it and play passes on");
+                foreach (BotLevel lv in new[] { BotLevel.Easy, BotLevel.Normal, BotLevel.Hard })
+                {
+                    var botLast = LastCard();
+                    BotBrain.Execute(botLast, 0, BotBrain.Decide(botLast, 0, new Random(1), lv));
+                    Check(botLast.State.Players[0].IsFinished, lv + " bot plays a " + lastRank + " that is its last card and goes out");
+                }
+            }
 
             Section("8s can be passed on (house rule)");
             {
@@ -886,7 +916,9 @@ internal static class Program
             Check(lastTwo.State.Phase == GamePhase.FaceDownRun && lastTwo.State.ActingPlayer == 0,
                 "a 2 as the last hand card (no face-up cards): the player may turn over their face-down card");
             lastTwo.PlayFaceDown(0, 0);
-            Check(lt.IsFinished, "the face-down Ace joins the 2s and the player is out");
+            Check(!lt.IsFinished && lt.Hand.Count == 1, "the face-down Ace is offered, not played for them");
+            lastTwo.PlayCards(0, PlaySource.Hand, lt.Hand.Select(c => c.Id).ToList());
+            Check(lt.IsFinished, "play it: the face-down Ace joins the 2s and the player is out");
 
             // The bug report: a card, then an Ace drawn (which would make four of a kind): the Ace is kept for later,
             // no run prompt.
