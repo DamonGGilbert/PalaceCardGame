@@ -2782,6 +2782,28 @@ namespace Palace
                 Rank value = values[i];
                 UIKit.Button(aceButtons, Card.RankToLabel(value), new Vector2(step - 10f, height),
                     new Vector2((i - (n - 1) * 0.5f) * step, y), () => OnAceChoice(false, value), true, fontSize);
+                // The Ace gets that card's power too, so say what it does.
+                string power = AcePower(value);
+                if (power == null) continue;
+                var caption = UIKit.Label(aceButtons, power, 17f, new Vector2(step - 4f, 24f),
+                    new Vector2((i - (n - 1) * 0.5f) * step, y - height * 0.5f - 14f), TextAlignmentOptions.Center, UIKit.Gold, false);
+                caption.enableAutoSizing = true;
+                caption.fontSizeMin = 9f;
+                caption.fontSizeMax = 17f;
+            }
+        }
+
+        /// <summary>What an Ace does when it stands for this value (null: nothing special, or that power is switched off).</summary>
+        private string AcePower(Rank value)
+        {
+            HouseRules rules = Game.Rules;
+            switch (value)
+            {
+                case Rank.Two: return rules.TwoResets ? "RESET" : null;
+                case Rank.Seven: return rules.SevenHigherLower ? "HIGH / LOW" : null;
+                case Rank.Eight: return rules.EightSkips ? "SKIP" : null;
+                case Rank.Queen: return rules.QueenReverses ? "REVERSE" : null;
+                default: return null;
             }
         }
 

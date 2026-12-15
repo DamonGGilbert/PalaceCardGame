@@ -384,7 +384,7 @@ namespace Palace
                 case GameEventType.SevenDeclared: EffectShot("fx_seven", 0.3f); break;
                 case GameEventType.DirectionReversed: EffectShot("fx_reverse", 0.2f); break;
                 case GameEventType.AceChoiceNeeded:
-                    if (e.Player == 0 && effectShots.Add("fx_ace_picker")) StartCoroutine(AcePickerShot());
+                    if (e.Player == 0 && controller.Game.State.PendingAceValues.Count >= 6 && effectShots.Add("fx_ace_picker")) StartCoroutine(AcePickerShot());
                     break;
             }
         }

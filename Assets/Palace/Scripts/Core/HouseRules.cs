@@ -76,7 +76,7 @@ namespace Palace.Core
         /// <summary>A Queen reverses the direction of play.</summary>
         public bool QueenReverses = true;
 
-        /// <summary>An Ace stands for any value the player picks (equal or higher), or burns like a 10.</summary>
+        /// <summary>An Ace stands for any value the player picks (equal or higher) and has that card's power, or burns like a 10.</summary>
         public bool AceChoice = true;
 
         /// <summary>

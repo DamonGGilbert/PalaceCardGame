@@ -330,17 +330,34 @@ namespace Palace.Core
                 {
                     // Burning whenever allowed wins the most games in testing (the pile is gone and you go again).
                     burn = s.PendingAceBurnAllowed;
-                    value = values.Count > 0 ? values.Max() : Rank.Ace;
+                    value = AceValueFor(game, player, values);
                     break;
                 }
 
                 default:
                     // Usually burns (like most players would); otherwise as hard as possible for the next player.
                     burn = s.PendingAceBurnAllowed && (values.Count == 0 || s.Discard.Count >= 4 || rng.NextDouble() < 0.85);
-                    value = values.Count > 0 ? values.Max() : Rank.Ace;
+                    value = AceValueFor(game, player, values);
                     break;
             }
             return new BotMove { Type = BotMoveType.ChooseAce, Burn = burn, AceValue = value };
+        }
+
+        /// <summary>
+        /// As high as possible, unless the next player is about to go out: then skip them with the Ace as an 8, or turn play
+        /// away with it as a Queen.
+        /// </summary>
+        private static Rank AceValueFor(PalaceGame game, int player, List<Rank> values)
+        {
+            if (values.Count == 0) return Rank.Ace;
+            GameState s = game.State;
+            if (AboutToFinish(s.Players[game.NextActiveFrom(player)]))
+            {
+                if (game.Rules.EightSkips && values.Contains(Rank.Eight)) return Rank.Eight;
+                if (game.Rules.QueenReverses && values.Contains(Rank.Queen) && s.ActivePlayerCount > 2
+                    && !AboutToFinish(s.Players[PreviousActive(game, player)])) return Rank.Queen;
+            }
+            return values.Max();
         }
 
         // ------------------------------------------------------------------ sevens

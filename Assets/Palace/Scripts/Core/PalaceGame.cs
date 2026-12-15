@@ -163,8 +163,8 @@ namespace Palace.Core
             return options;
         }
 
-        /// <summary>The 7 restriction currently in force (only while that 7 is on top).</summary>
-        public SevenCall ActiveSeven => State.CopiedTopRank == Rank.Seven ? State.ActiveSeven : SevenCall.None;
+        /// <summary>The 7 restriction currently in force (only while that 7, or an Ace played as a 7, is on top).</summary>
+        public SevenCall ActiveSeven => State.EffectiveTopRank == Rank.Seven ? State.ActiveSeven : SevenCall.None;
 
         public bool HasLegalPlay(int player)
         {
@@ -549,7 +549,8 @@ namespace Palace.Core
         /// <summary>Would this play stop to ask the player something (a 7's higher / lower, an Ace's value)?</summary>
         private bool NeedsChoice(Rank counts, List<Rank> aceValues, bool copyOnly) =>
             (counts == Rank.Seven && Rules.SevenHigherLower)
-            || (counts == Rank.Ace && Rules.AceChoice && !copyOnly && aceValues.Count > 0);
+            || (counts == Rank.Ace && Rules.AceChoice && !copyOnly && aceValues.Count > 0)
+            || (counts == Rank.Ace && copyOnly && State.AceValue == Rank.Seven && Rules.SevenHigherLower);
 
         /// <summary>After a 7 call / Ace choice on face-down cards: start the run (the decision already stands).</summary>
         private bool StartRunAfterChoice(int player, Rank rank, int count)
@@ -627,6 +628,8 @@ namespace Palace.Core
                 CheckFinished(result, player);
                 if (CheckGameOver(result)) return result;
                 if (Rules.FourOfAKindBurns && TopRunLength() >= 4) ApplyEffects(result, player, State.RunRank, State.PendingCount, true);
+                else if (State.RunRank == Rank.Ace && State.AceValue.HasValue && State.AceValue != Rank.Seven)
+                    ApplyAceValue(result, player, State.AceValue.Value, State.PendingCount); // the whole run has the power (two Aces as 8s skip two)
                 else SetTurn(result, NextActiveFrom(player));
                 return result;
             }
@@ -763,14 +766,15 @@ namespace Palace.Core
             State.Phase = GamePhase.Playing;
             State.PendingPlayer = -1;
             result.Events.Add(new GameEvent { Type = GameEventType.SevenDeclared, Player = player, Call = call });
-            if (run && StartRunAfterChoice(player, Rank.Seven, State.PendingCount)) return result; // now they may turn over more 7s
+            if (run && StartRunAfterChoice(player, State.CopiedTopRank ?? Rank.Seven, State.PendingCount)) return result; // now they may turn over more 7s (or Aces, after an Ace as a 7)
             SetTurn(result, NextActiveFrom(player));
             return result;
         }
 
         /// <summary>
-        /// After playing an Ace: burn the pile (Ace as a 10), or keep it as a high card standing
-        /// for <paramref name="value"/>, which must be one of State.PendingAceValues.
+        /// After playing an Ace: burn the pile (Ace as a 10), or keep it standing for <paramref name="value"/>,
+        /// which must be one of State.PendingAceValues. It has that card's power too: as an 8 it skips, as a Queen
+        /// it reverses, as a 7 the player then calls HIGHER or LOWER, and as a 2 it resets.
         /// </summary>
         public CommandResult ChooseAce(int player, bool burn, Rank value = Rank.Ace)
         {
@@ -786,19 +790,41 @@ namespace Palace.Core
             State.Phase = GamePhase.Playing;
             State.PendingPlayer = -1;
             result.Events.Add(new GameEvent { Type = GameEventType.AceChosen, Player = player, Burn = burn, AceValue = value });
-            if (run && !burn)
-            {
-                // Played onto face-down cards: the value stands, and now they may turn over more Aces (or 3s).
-                State.ActiveSeven = SevenCall.None;
-                State.AceValue = value;
-                int count = State.PendingCount;
-                State.PendingAceValues.Clear();
-                if (StartRunAfterChoice(player, Rank.Ace, count)) return result;
-            }
-            ApplyEffects(result, player, Rank.Ace, State.PendingCount, burn);
-            if (!burn) State.AceValue = value;
             State.PendingAceValues.Clear();
+            int count = State.PendingCount;
+            if (burn)
+            {
+                ApplyEffects(result, player, Rank.Ace, count, true);
+                return result;
+            }
+            State.ActiveSeven = SevenCall.None;
+            State.AceValue = value;
+            if (run && value == Rank.Seven && Rules.SevenHigherLower) runAfterChoice = true; // call it first, then the run (see DeclareSeven)
+            // Played onto face-down cards: the value stands, and now they may turn over more Aces (or 3s).
+            else if (run && StartRunAfterChoice(player, Rank.Ace, count)) return result;
+            ApplyAceValue(result, player, value, count);
             return result;
+        }
+
+        /// <summary>An Ace standing for a value does what that card does. The Ace keeps the value while it's on the pile.</summary>
+        private void ApplyAceValue(CommandResult result, int player, Rank value, int count)
+        {
+            if (value == Rank.Seven && Rules.SevenHigherLower)
+            {
+                State.AceValue = value;
+                AskForSevenCall(result, player, count);
+                return;
+            }
+            ApplyEffects(result, player, value, count, false);
+            State.AceValue = value;
+        }
+
+        private void AskForSevenCall(CommandResult result, int player, int count)
+        {
+            State.Phase = GamePhase.AwaitingSevenCall;
+            State.PendingPlayer = player;
+            State.PendingCount = count;
+            result.Events.Add(new GameEvent { Type = GameEventType.SevenCallNeeded, Player = player });
         }
 
         // ==================================================================
@@ -817,18 +843,15 @@ namespace Palace.Core
 
             if (copyOnly && rank == Rank.Ace && !fourOfAKind)
             {
-                Rank? value = State.AceValue; // the 3 is the same Ace again: same value, no new choice
-                ApplyEffects(result, player, rank, count, false);
-                State.AceValue = value;
+                // The 3 is the same Ace again: same value and power, no new choice (on an Ace as an 8 it skips).
+                if (State.AceValue.HasValue) ApplyAceValue(result, player, State.AceValue.Value, count);
+                else ApplyEffects(result, player, rank, count, false);
                 return;
             }
 
             if (rank == Rank.Seven && Rules.SevenHigherLower && !fourOfAKind)
             {
-                State.Phase = GamePhase.AwaitingSevenCall;
-                State.PendingPlayer = player;
-                State.PendingCount = count;
-                result.Events.Add(new GameEvent { Type = GameEventType.SevenCallNeeded, Player = player });
+                AskForSevenCall(result, player, count);
                 return;
             }
 
@@ -1027,7 +1050,7 @@ namespace Palace.Core
             State.Phase = GamePhase.Playing;
             State.PendingPlayer = -1;
             State.ActiveSeven = SevenCall.None;
-            State.AceValue = null;
+            State.AceValue = State.CopiedTopRank == Rank.Ace ? Rank.Eight : (Rank?)null; // an Ace passing on an Ace-as-8 is an 8 too
 
             var result = new CommandResult { Ok = true };
             result.Events.Add(new GameEvent { Type = GameEventType.CardsPlayed, Player = player, Source = source, Cards = cards, Slots = slots });

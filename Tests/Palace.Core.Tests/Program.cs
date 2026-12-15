@@ -257,10 +257,89 @@ internal static class Program
             Check(g.State.PendingAceBurnAllowed, "burning is also offered");
             Check(!g.ChooseAce(0, false, Rank.Nine).Ok, "choosing 9 on a Jack is rejected");
             Check(g.ChooseAce(0, false, Rank.Queen).Ok, "choosing Queen is accepted");
-            Check(g.State.Current == 1 && g.State.Direction == 1, "turn passes; the Ace-as-Queen does NOT reverse");
+            Check(g.State.Current == 2 && g.State.Direction == -1, "the Ace-as-Queen reverses, like a Queen");
             Check(!g.CheckRank(Rank.Jack).Legal && g.CheckRank(Rank.Queen).Legal && g.CheckRank(Rank.King).Legal,
                 "next player must play a Queen or higher");
             Check(g.Requirement() == "Q or higher", "requirement text shows the Ace's value");
+        }
+
+        Section("Ace gets the power of the card it stands for");
+        {
+            // Plays an Ace from player 1's hand on a 4-player table and chooses its value.
+            PalaceGame AceAs(Rank value, HouseRules rules = null, int aces = 1, int players = 4)
+            {
+                var t = Table(players, 0, rules ?? NoRuns);
+                t.PlayCards(0, PlaySource.Hand, Ids(Give(t, 0, Enumerable.Repeat(Rank.Ace, aces).ToArray())));
+                Check(t.ChooseAce(0, false, value).Ok, $"{aces} Ace(s) as {value}");
+                return t;
+            }
+
+            var eight = AceAs(Rank.Eight);
+            Check(eight.State.Current == 2 && eight.State.EffectiveTopRank == Rank.Eight && !eight.CheckRank(Rank.Six).Legal, "as an 8: skips one, and the next must beat an 8");
+            Check(AceAs(Rank.Eight, null, 2).State.Current == 3, "two Aces as 8s skip two");
+            Check(AceAs(Rank.Eight, null, 1, 2).State.Current == 0, "in a 1v1 an Ace as an 8 means you go again");
+            Check(AceAs(Rank.Queen, null, 2).State.Direction == 1, "two Aces as Queens: no change of direction");
+
+            var seven = AceAs(Rank.Seven);
+            Check(seven.State.Phase == GamePhase.AwaitingSevenCall && seven.State.PendingPlayer == 0, "as a 7: the player calls HIGHER or LOWER");
+            seven.DeclareSeven(0, SevenCall.Lower);
+            Check(seven.State.Current == 1 && seven.ActiveSeven == SevenCall.Lower && seven.CheckRank(Rank.Five).Legal && !seven.CheckRank(Rank.King).Legal,
+                "...and the next player has to follow the call");
+            seven.PlayCards(1, PlaySource.Hand, Ids(Give(seven, 1, Rank.Five)));
+            Check(seven.ActiveSeven == SevenCall.None && seven.State.Current == 2 && seven.CheckRank(Rank.King).Legal, "the call is over once it's been answered");
+
+            var two = Table(4, 0, NoRuns);
+            var tr2 = two.PlayCards(0, PlaySource.Hand, Ids(Give(two, 0, Rank.Ace)));
+            tr2 = two.ChooseAce(0, false, Rank.Two);
+            Check(tr2.Events.Any(e => e.Type == GameEventType.Reset) && two.CheckRank(Rank.Four).Legal, "as a 2: resets the pile");
+            Check(AceAs(Rank.King).State.Current == 1, "as a King: no power, play just moves on");
+
+            // A 3 on top copies the power as well.
+            var copy8 = AceAs(Rank.Eight);
+            copy8.PlayCards(2, PlaySource.Hand, Ids(Give(copy8, 2, Rank.Three)));
+            Check(copy8.State.Current == 0 && copy8.State.EffectiveTopRank == Rank.Eight, "a 3 on an Ace-as-8 skips too");
+            var copy7 = AceAs(Rank.Seven);
+            copy7.DeclareSeven(0, SevenCall.Lower);
+            copy7.PlayCards(1, PlaySource.Hand, Ids(Give(copy7, 1, Rank.Three)));
+            Check(copy7.State.Phase == GamePhase.AwaitingSevenCall && copy7.State.PendingPlayer == 1, "a 3 on an Ace-as-7 calls again");
+
+            // Passing an Ace-as-8's skip on with another Ace: it's an 8 too.
+            var pass = Table(4, 0, NoRuns);
+            var passer = Give(pass, 1, Rank.Ace);
+            pass.PlayCards(0, PlaySource.Hand, Ids(Give(pass, 0, Rank.Ace)));
+            pass.ChooseAce(0, false, Rank.Eight);
+            Check(pass.State.Phase == GamePhase.AwaitingSkipResponse && pass.State.PendingPlayer == 1, "an Ace-as-8's skip can be passed on");
+            Check(pass.PlayCards(1, PlaySource.Hand, Ids(passer)).Ok && pass.State.Current == 0 && pass.State.EffectiveTopRank == Rank.Eight,
+                "passed on with an Ace: the next two are skipped, and the top card is still an 8");
+
+            // Powers that are switched off stay off.
+            var off = new HouseRules { FaceDownRuns = false, EightSkips = false, QueenReverses = false, SevenHigherLower = false };
+            Check(AceAs(Rank.Eight, off).State.Current == 1 && AceAs(Rank.Queen, off).State.Direction == 1
+                  && AceAs(Rank.Seven, off).State.Phase == GamePhase.Playing, "a switched-off power stays off for an Ace");
+
+            // Face-down runs: the value (and a 7's call) first, then the run, then the power for all of it.
+            runsByDefault = true;
+            PalaceGame RunAce(Rank value)
+            {
+                var t = Table(4);
+                var me = t.State.Players[0];
+                me.FaceDown[0] = C(Rank.Ace); me.FaceDown[1] = C(Rank.Ace); me.FaceDown[2] = C(Rank.Four);
+                t.PlayFaceDown(0, 0);
+                t.ChooseAce(0, false, value);
+                return t;
+            }
+            var run8 = RunAce(Rank.Eight);
+            Check(run8.State.Phase == GamePhase.FaceDownRun, "a face-down Ace as an 8 carries on with the run first");
+            run8.PlayFaceDown(0, 1);
+            run8.PlayFaceDown(0, 2);
+            Check(run8.State.Current == 3 && run8.State.EffectiveTopRank == Rank.Eight, "...and two Aces as 8s then skip two");
+            var run7 = RunAce(Rank.Seven);
+            Check(run7.State.Phase == GamePhase.AwaitingSevenCall, "a face-down Ace as a 7 asks for the call before the run");
+            run7.DeclareSeven(0, SevenCall.Higher);
+            Check(run7.State.Phase == GamePhase.FaceDownRun, "...then the run carries on");
+            run7.PlayFaceDown(0, 2);
+            Check(run7.State.Current == 1 && run7.ActiveSeven == SevenCall.Higher, "...and the call stands for the next player");
+            runsByDefault = false;
         }
 
         Section("Ace on an empty pile can stand for any value except 10");

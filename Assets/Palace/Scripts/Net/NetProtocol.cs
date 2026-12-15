@@ -114,7 +114,7 @@ namespace Palace.Net
         /// (message layout, rules, anything both sides must agree on). The host turns away a mismatch
         /// with a message saying who needs to update.
         /// </summary>
-        public const int ProtocolVersion = 13; // 3: card powers, 3 copy, face-down runs; 4: avatar frames in the look; 5: Aces in sets, face-up runs, card backs in the look; 6: pick up any time; 7: Wi-Fi room codes; 8: levels in the look; 9: player id and weekly points (friends); 10: passing 8s on; 11: more reaction phrases, skips that anyone in line can pass on, speeding up the computers once everyone has finished, weekly wins and Shedheads in the look; 12: no stopping a run once face-down cards are being turned over; 13: Crews in the look
+        public const int ProtocolVersion = 14; // 3: card powers, 3 copy, face-down runs; 4: avatar frames in the look; 5: Aces in sets, face-up runs, card backs in the look; 6: pick up any time; 7: Wi-Fi room codes; 8: levels in the look; 9: player id and weekly points (friends); 10: passing 8s on; 11: more reaction phrases, skips that anyone in line can pass on, speeding up the computers once everyone has finished, weekly wins and Shedheads in the look; 12: no stopping a run once face-down cards are being turned over; 13: Crews in the look; 14: an Ace has the power of the card it stands for
         /// <summary>Testing only (-palace-fake-version): pretend to be another version.</summary>
         public static int VersionOverride = -1;
 

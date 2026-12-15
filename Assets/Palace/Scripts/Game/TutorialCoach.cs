@@ -53,7 +53,7 @@ namespace Palace
                 case "facedownrun": return "You can keep going! Play another card with the same number: one you just drew, one of your face-up cards, or turn over a face-down card. A 3 or an Ace counts as a match too. If a face-down card doesn't match, it goes into your hand. When you're done, press END TURN. Once you're down to your face-down cards, though, there's no END TURN: you must keep turning them over until one doesn't match.";
                 case "ten": return "A 10 burns the pile: those cards are out of the game, and whoever played the 10 goes again. A 10 can go on anything, except after LOWER on a 7.";
                 case "queen": return "A Queen changes the direction of play. The arrows around the table show which way it's going.";
-                case "ace": return "An Ace is the highest card, and you choose what it counts as: any number the same as or higher than the top card. Or choose 10 to burn the pile.";
+                case "ace": return "An Ace is the highest card, and you choose what it counts as: any number the same as or higher than the top card. It gets that card's power too! Or choose 10 to burn the pile.";
                 case "pickup": return "None of your cards can go on the pile, so you have to pick up the whole pile. Press PICK UP PILE. Don't worry, it happens to everyone!";
                 case "faceup": return "Your hand is empty and the deck has run out, so now you play your face-up cards. The rules are the same as before.";
                 case "pickupfaceup": return "None of your face-up cards can go on the pile. Tap the one you want to take into your hand, and you pick up the whole pile with it.";

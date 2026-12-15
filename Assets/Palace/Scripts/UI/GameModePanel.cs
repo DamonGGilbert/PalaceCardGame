@@ -20,7 +20,7 @@ namespace Palace
             "8: skips the next player. In a 1v1 that means you go again. 8s can be passed on: if an 8 is about to skip you, play an 8 of your own (or an Ace, as an 8) and the skips land on the players after you.\n" +
             "10: goes on anything and burns the pile; you go again.\n" +
             "Queen: reverses the direction of play.\n" +
-            "Ace: counts as any value you pick (equal or higher), or burns like a 10. Played with other cards it counts as their rank (J J A is three Jacks).\n" +
+            "Ace: counts as any value you pick (equal or higher), with that card's power, or burns like a 10. Played with other cards it counts as their rank (J J A is three Jacks).\n" +
             "Four of a kind: four of the same rank in a row burn the pile.\n" +
             "Runs: when your hand runs out, carry on with face-up cards of the same rank; after your last face-up card (or a face-down one), turn over another. The same rank (or a 3) is played too; anything else goes into your hand (an Ace is kept for a burn, unless it makes four of a kind).\n" +
             "Pick up any time: on your turn you may pick up the pile instead of playing, while you have cards in your hand.\n\n" +
