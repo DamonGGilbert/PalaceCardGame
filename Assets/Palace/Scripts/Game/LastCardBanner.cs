@@ -24,6 +24,14 @@ namespace Palace
         private static GameObject current; // the banner on screen (null once it's gone, even if a coroutine was killed)
         private static int generation;     // goes up when a winner or Shedhead banner takes over
 
+        /// <summary>Takes down any banner straight away (a new game is starting, which stops the banner's own animation).</summary>
+        public static void Clear()
+        {
+            generation++; // drops queued ones too
+            if (current != null) UnityEngine.Object.Destroy(current);
+            current = null;
+        }
+
         /// <summary>The LAST CARD banner. Gold for you, red for everyone else.</summary>
         public static IEnumerator Play(RectTransform parent, string playerName, bool isYou)
         {

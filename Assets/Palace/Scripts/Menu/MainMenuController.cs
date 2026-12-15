@@ -851,7 +851,7 @@ namespace Palace
             wheelGlow = glow.gameObject;
             var wdot = UIBuild.Image("SpinsLeft", wrt, FxSprites.Bubble, new Color(0.82f, 0.16f, 0.12f, 1f), new Vector2(190f, 52f), new Vector2(0f, -wheelSize * 0.5f - 34f));
             wdot.type = Image.Type.Sliced;
-            wdot.raycastTarget = false;
+            wdot.raycastTarget = true; // tapping the red pill opens the wheel too (the tap passes up to wheelButton)
             wheelBadge = wdot.gameObject;
             var pulse = wdot.gameObject.AddComponent<Pulse>();
             pulse.Amount = 0.08f;

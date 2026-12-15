@@ -1349,6 +1349,8 @@ internal static class Program
         double normalVsEasy = Rate(BotLevel.Normal, BotLevel.Easy, 2, 3000);
         double hardVsNormal4 = Rate(BotLevel.Hard, BotLevel.Normal, 4, 3000);
         double easyVsHard6 = Rate(BotLevel.Easy, BotLevel.Hard, 6, 1000);
+        double normalVsEasy4 = Rate(BotLevel.Normal, BotLevel.Easy, 4, 3000);
+        Console.WriteLine($"  4 players, Normal against 3 Easy: Normal wins {normalVsEasy4:P0} (fair share 25%)");
         Console.WriteLine($"  1 v 1 win rate: Hard v Easy {hardVsEasy:P0}, Hard v Normal {hardVsNormal:P0}, Normal v Easy {normalVsEasy:P0}");
         Console.WriteLine($"  4 players, Hard against 3 Normal: Hard wins {hardVsNormal4:P0} (fair share 25%)");
         Console.WriteLine($"  6 players, Easy against 5 Hard: Easy wins {easyVsHard6:P0} (fair share 17%)");

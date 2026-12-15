@@ -25,7 +25,7 @@ namespace Palace.Core
     /// own hand, everyone's face-up cards and the pile, which anyone can look through), and every
     /// move goes through the same rules engine as a human's, so bots can't cheat.
     ///
-    ///  Easy:   often plays a random legal card and wastes its 2s, 10s and Aces.
+    ///  Easy:   a beginner. Mostly plays any legal card (wasting its best ones), splits up sets, never swaps and burns less.
     ///  Normal: plays its cheapest card and saves the special cards (the original bot).
     ///  Hard:   saves special cards for when it needs them, plays every copy of a card to empty
     ///          its hand faster, skips or reverses away from a player who is about to finish,
@@ -48,19 +48,19 @@ namespace Palace.Core
             if (s.Phase == GamePhase.AwaitingSkipResponse)
             {
                 // Pass an 8's skip on with every 8 we can play (more skips land on the others). Hard bots always do;
-                // Normal bots usually; Easy bots about half the time.
+                // Normal bots usually; Easy bots rarely notice they can.
                 PlayerState self = s.Players[player];
                 var eights = self.ActiveSource == PlaySource.Hand
                     ? self.Hand.Where(c => c.Rank == Rank.Eight).ToList()
                     : self.FaceUp.Where(c => c.HasValue && c.Value.Rank == Rank.Eight).Select(c => c.Value).ToList();
-                double chance = level == BotLevel.Hard ? 1.0 : level == BotLevel.Normal ? 0.85 : 0.5;
+                double chance = level == BotLevel.Hard ? 1.0 : level == BotLevel.Normal ? 0.85 : 0.25;
                 if (eights.Count > 0 && rng.NextDouble() < chance)
                     return new BotMove { Type = BotMoveType.PlayCards, Source = self.ActiveSource, CardIds = eights.Select(c => c.Id).ToList() };
                 // No 8: an Ace can pass it on too (as an 8), but it's usually worth more kept for a burn.
                 var aces = self.ActiveSource == PlaySource.Hand
                     ? self.Hand.Where(c => c.Rank == Rank.Ace).ToList()
                     : self.FaceUp.Where(c => c.HasValue && c.Value.Rank == Rank.Ace).Select(c => c.Value).ToList();
-                double aceChance = level == BotLevel.Hard ? 0.5 : level == BotLevel.Normal ? 0.4 : 0.3;
+                double aceChance = level == BotLevel.Hard ? 0.5 : level == BotLevel.Normal ? 0.4 : 0.0;
                 if (eights.Count == 0 && aces.Count > 0 && game.Rules.AceChoice && rng.NextDouble() < aceChance)
                     return new BotMove { Type = BotMoveType.PlayCards, Source = self.ActiveSource, CardIds = new List<int> { aces[0].Id } };
                 return new BotMove { Type = BotMoveType.DeclineSkip };
@@ -133,10 +133,12 @@ namespace Palace.Core
             switch (level)
             {
                 case BotLevel.Easy:
-                    // Plays without much thought: often any legal card, and often just one of a set.
-                    best = rng.NextDouble() < 0.5 ? ranks[rng.Next(ranks.Count)] : ranks[0];
+                    // Plays like a beginner: mostly any legal card (best ones included, so they are gone when it needs them),
+                    // very occasionally the sensible cheapest one, and usually just one of a set.
+                    // In a very long game it plays more sensibly, so the game comes to an end.
+                    best = rng.NextDouble() < (s.TurnNumber > 200 ? 0.5 : 0.95) ? ranks[rng.Next(ranks.Count)] : ranks[0];
                     ids = available.Where(c => c.Rank == best).Select(c => c.Id).ToList();
-                    if (ids.Count > 1 && rng.NextDouble() < 0.6) ids = ids.Take(1).ToList();
+                    if (ids.Count > 1 && rng.NextDouble() < 0.8) ids = ids.Take(1).ToList();
                     break;
 
                 case BotLevel.Hard:
@@ -181,7 +183,7 @@ namespace Palace.Core
         public static List<(int handCardId, int faceUpSlot)> DecideSwaps(PlayerState p, BotLevel level, Random rng)
         {
             var swaps = new List<(int, int)>();
-            if (level == BotLevel.Easy && rng.NextDouble() < 0.6) return swaps;
+            if (level == BotLevel.Easy) return swaps; // beginners keep the cards they were dealt
 
             var hand = new List<Card>(p.Hand);
             var up = (Card?[])p.FaceUp.Clone();
@@ -320,7 +322,7 @@ namespace Palace.Core
                 // Every level makes the Ace as high as it can when it doesn't burn: a random low value looked like
                 // the bot knew what the next player was holding (it never does).
                 case BotLevel.Easy:
-                    burn = s.PendingAceBurnAllowed && (values.Count == 0 || rng.NextDouble() < 0.5);
+                    burn = s.PendingAceBurnAllowed && (values.Count == 0 || rng.NextDouble() < 0.3);
                     value = values.Count > 0 ? values.Max() : Rank.Ace;
                     break;
 

@@ -496,6 +496,7 @@ namespace Palace
         private void ResetTable()
         {
             StopAllCoroutines();
+            ClearBanners();
             SetSpeed(0);
             busy = false;
             paused = false;
@@ -3000,6 +3001,20 @@ namespace Palace
 
         private readonly Queue<(string head, string detail)> celebrations = new Queue<(string, string)>();
         private bool celebrating;
+        private GameObject celebrationBanner; // the one showing now
+
+        /// <summary>
+        /// A new game stops every animation, including the ones that slide banners away, so take any banner down here
+        /// (otherwise it stays on screen for the whole next game). Unlocks still waiting their turn show in the new game.
+        /// </summary>
+        private void ClearBanners()
+        {
+            LastCardBanner.Clear();
+            if (celebrationBanner != null) Destroy(celebrationBanner);
+            celebrationBanner = null;
+            celebrating = false;
+            if (celebrations.Count > 0) StartCoroutine(ShowCelebrations());
+        }
 
         private void OnCelebrate(string head, string detail)
         {
@@ -3016,6 +3031,7 @@ namespace Palace
             {
                 var (head, detail) = celebrations.Dequeue();
                 var banner = UIKit.Panel(hudRoot, new Vector2(820f, 104f), Vector2.zero, new Color(0.10f, 0.07f, 0.03f, 0.96f));
+                celebrationBanner = banner.gameObject;
                 var rt = banner.rectTransform;
                 rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
                 banner.raycastTarget = false;
