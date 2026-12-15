@@ -223,6 +223,10 @@ namespace Palace
             }
 
             // Card backs and banners drawn in code (cute, girly, cool and classic designs; the animated ones are dear).
+            // When Unity reloads its scripts (after a code change, in the editor only) it keeps these lists but turns the
+            // code designs into plain entries with no picture, which showed as white banners: swap those for the real ones.
+            backs.RemoveAll(x => !(x is CodeBack) && CodeCosmetics.Backs.Exists(b => b.id == x.id));
+            banners.RemoveAll(x => !(x is CodeBanner) && CodeCosmetics.Banners.Exists(b => b.id == x.id));
             foreach (var b in CodeCosmetics.Backs)
                 if (!backs.Exists(x => x.id == b.id)) backs.Add(b);
             foreach (var b in CodeCosmetics.Banners)

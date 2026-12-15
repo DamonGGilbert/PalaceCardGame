@@ -2515,8 +2515,9 @@ namespace Palace
             // Buttons and prompts that belong to the table area (fixed 1920x1080 space).
             tableHud = UIBuild.Stretch("GameHud", table.transform);
 
-            statusText = UIKit.Label(tableHud, "", 26f, new Vector2(440f, 70f), new Vector2(735f, -372f), TextAlignmentOptions.Center, null, true);
+            statusText = UIKit.Label(tableHud, "", 30f, new Vector2(410f, 84f), new Vector2(733f, -358f), TextAlignmentOptions.Center, null, true);
             statusText.textWrappingMode = TextWrappingModes.Normal;
+            TextBacking.Add(statusText);
 
             playButton = UIKit.Button(tableHud, "PLAY", new Vector2(300f, 84f), new Vector2(735f, -462f), OnPlayPressed, true, 32f);
             pickUpButton = UIKit.Button(tableHud, "PICK UP PILE", new Vector2(300f, 84f), new Vector2(735f, -462f), OnPickUpPressed, false, 30f);

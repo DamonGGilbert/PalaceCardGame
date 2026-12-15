@@ -255,7 +255,7 @@ namespace Palace
             {
                 // A dark rounded pill behind the name, so it reads clearly on even the busiest banner. Made here (not
                 // when the seat is built) because the table's seats can come ready-made in the scene.
-                nameBacking = UIBuild.Image("NameBacking", nameText.transform.parent, FxSprites.Bubble, new Color(0.03f, 0.02f, 0.02f, 0.62f), Vector2.zero, Vector2.zero);
+                nameBacking = UIBuild.Image("NameBacking", nameText.transform.parent, FxSprites.Bubble, TextBacking.Dark, Vector2.zero, Vector2.zero);
                 nameBacking.type = Image.Type.Sliced;
                 nameBacking.pixelsPerUnitMultiplier = 1.5f;
                 nameBacking.raycastTarget = false;
@@ -357,8 +357,8 @@ namespace Palace
         public void ApplyBanner(BannerSkin skin)
         {
             EnsureBuilt();
+            if (skin == null || skin.Plate == null) return; // no picture: keep the plain dark plate (never a white one)
             banner = skin;
-            if (skin == null || skin.Plate == null) return;
             plate.sprite = skin.Plate;
             CosmeticAnimator.Apply(plate, skin); // animated banners shimmer, twinkle or pulse
             plate.type = Image.Type.Sliced;

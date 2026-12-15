@@ -138,6 +138,8 @@ namespace Palace
                 label.rectTransform.anchoredPosition = new Vector2(p.x, PileLabelY);
                 label.fontSize = large ? 32f : 28f; // bigger after play-testing: the counts were hard to read
                 label.rectTransform.sizeDelta = new Vector2(250f, 40f);
+                if (tableTheme != null) label.color = tableTheme.textColor;
+                if (Application.isPlaying) TextBacking.Add(label);
             }
 
             if (handRoot != null)
@@ -236,10 +238,10 @@ namespace Palace
             EnsureBuilt();
             if (directionText == null)
             {
-                directionText = UIBuild.Text("Direction", centerRoot, "", 22f,
-                    tableTheme != null ? tableTheme.mutedTextColor : Color.white, new Vector2(320f, 30f),
+                directionText = UIBuild.Text("Direction", centerRoot, "", 24f,
+                    tableTheme != null ? tableTheme.textColor : Color.white, new Vector2(320f, 30f),
                     new Vector2(0f, InfoLineY), TextAlignmentOptions.Center, tableTheme != null ? tableTheme.font : null, true);
-                if (GameSettings.LargeText) directionText.fontSize = 26f;
+                TextBacking.Add(directionText);
             }
             directionText.text = Loc.T(direction >= 0 ? "Play goes clockwise" : "Play goes anticlockwise");
             directionText.gameObject.SetActive(effectBadge == null || !effectBadge.gameObject.activeSelf);
