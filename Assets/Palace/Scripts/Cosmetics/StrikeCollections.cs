@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The Strike range: twelve themed collections (tactical, neon, explosive, healing, stealth, the mermaid, the cowboy...), each with a matching table.
+    // The Strike range: thirteen themed collections (tactical, neon, explosive, healing, stealth, the mermaid, the cowboy, music...), each with a matching table.
     public static class StrikeCollections
     {
         // Prices before Cosmetics.PriceMultiplier (x10): 5,000 to 20,000 coins in the game.
@@ -191,6 +191,19 @@ namespace Palace
                 nameFace = C(0xFFCF70), nameOutline = C(0x4A230C), nameOutlineWidth = 0.32f,
                 framePattern = FramePattern.Rope, frameAnim = FrameAnimation.Spin, frameA = C(0xE6B878), frameB = C(0x6A3C18),
                 burn = FxStyle.Stampede, burnName = "Stampede", win = CelebrationStyle.Hoedown, winName = "Hoedown"
+            },
+            new Set
+            {
+                // A treble clef on stage over a dancing equaliser, with a piano-key banner and a sheet-music card face.
+                key = "encore", name = "Encore",
+                back = S(Motif.Melody, 0x140A32, 0xD6339A, 0xFFD667, 100, ArtMotion.Tide),
+                banner = S(Motif.Keyboard, 0x1A0C40, 0xB42C8C, 0xFFD667, 40, ArtMotion.Shimmer),
+                felt = S(Motif.Melody, 0x160B38, 0xC82E90, 0xFFD060, 300),
+                paper = 0xF8F1E2, shade = 0xE4D7C2, edge = 0x6A2A8A, ink = 0x3E1C70,
+                red = new Color(0.78f, 0.05f, 0.34f), black = new Color(0.13f, 0.08f, 0.32f),
+                nameFace = C(0xFFB0E0), nameOutline = C(0x3A0E5A), nameOutlineWidth = 0.32f,
+                framePattern = FramePattern.Vinyl, frameAnim = FrameAnimation.Spin, frameA = C(0x1C1436), frameB = C(0xFFD667),
+                burn = FxStyle.Crescendo, burnName = "Crescendo", win = CelebrationStyle.Melody, winName = "Victory Melody"
             }
         };
     }

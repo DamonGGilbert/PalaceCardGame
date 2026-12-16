@@ -33,22 +33,22 @@ namespace Palace
         }
 
         // The WINNER banner, for the first player out. Gold, bigger, with a couple of proud pulses.
-        public static IEnumerator PlayWin(RectTransform parent, string playerName, bool isYou) =>
-            TakeOver(parent, playerName, isYou, Kind.Win);
+        public static IEnumerator PlayWin(RectTransform parent, string playerName, bool isYou, bool hasOwnTune = false) =>
+            TakeOver(parent, playerName, isYou, Kind.Win, hasOwnTune);
 
         // The SHEDHEAD banner, for the player left holding cards. Purple; the title drops in and droops.
         public static IEnumerator PlayShedhead(RectTransform parent, string playerName, bool isYou) =>
             TakeOver(parent, playerName, isYou, Kind.Shedhead);
 
-        private static IEnumerator TakeOver(RectTransform parent, string playerName, bool isYou, Kind kind)
+        private static IEnumerator TakeOver(RectTransform parent, string playerName, bool isYou, Kind kind, bool hasOwnTune = false)
         {
             int token = ++generation; // cuts short whatever is showing
             while (current != null) yield return null;
             if (token != generation) yield break;
-            yield return Run(parent, playerName, isYou, kind, token);
+            yield return Run(parent, playerName, isYou, kind, token, hasOwnTune);
         }
 
-        private static IEnumerator Run(RectTransform parent, string playerName, bool isYou, Kind kind, int token)
+        private static IEnumerator Run(RectTransform parent, string playerName, bool isYou, Kind kind, int token, bool hasOwnTune = false)
         {
             if (parent == null) yield break;
             bool win = kind == Kind.Win, shed = kind == Kind.Shedhead, big = win || shed;
@@ -132,8 +132,8 @@ namespace Palace
                     // 3. The title slams in from big to normal, with a short shake on landing.
                     if (!cut())
                     {
-                        if (win) AudioManager.Play(Sfx.Win, 0.85f);
-                        else AudioManager.Play(Sfx.Burn, 0.6f);
+                        if (win && !hasOwnTune) AudioManager.Play(Sfx.Win, 0.85f);
+                        else if (!win) AudioManager.Play(Sfx.Burn, 0.6f);
                         yield return Step(Tween.Run(0.24f, t =>
                         {
                             title.alpha = Mathf.Clamp01(t * 2f);

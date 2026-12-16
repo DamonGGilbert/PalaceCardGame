@@ -9,18 +9,18 @@ using UnityEngine;
 
 namespace Palace.Net
 {
-    // Random online games: joins an open room near you (by ping to Unity's relay regions), or opens one and waits for people.
+    // Random online games: host one that anyone can join, or join one that's open (nearest first, by ping to Unity's relay regions).
     public partial class NetSession
     {
         public const int RandomPlayers = 4;
-        private const float StartAfter = 15f, FullStartAfter = 3f, WidenAfter = 20f, JoinWait = 10f;
+        private const float StartAfter = 30f, FullStartAfter = 3f, WidenAfter = 20f, JoinWait = 10f;
         private const string RegionKey = "region", VersionKey = "version", AnyRegion = "any";
 
-        // This room came from "Play a random game": standard rules, everyone ready, starts by itself.
+        // This room is a random game: standard rules, everyone ready, starts by itself.
         public bool IsRandom { get; private set; }
         // Looking for a room to join (or moving to a better one).
         public bool FindingRandom { get; private set; }
-        // Host: seconds until the game starts by itself (-1 while waiting for a second person).
+        // Seconds until the game starts by itself (-1 while waiting for a second person). Guests get it from the host.
         public int StartsIn => startsAt < 0f ? -1 : Mathf.Max(0, Mathf.CeilToInt(startsAt - Time.realtimeSinceStartup));
         public int RoomLimit => IsRandom ? RandomPlayers : MaxPlayers;
         public HouseRules RoomRules => IsRandom ? new HouseRules() : GameModes.BuildRules();
@@ -29,22 +29,27 @@ namespace Palace.Net
         private readonly HashSet<string> badRooms = new HashSet<string>(); // rooms that couldn't be joined, and our own old ones
         private List<string> nearby;             // region names, nearest first
         private float startsAt = -1f, aloneSince, nextLook;
-        private bool looking, turnedAway;
+        private bool looking, turnedAway, joinOnly;
 
         private bool Widened => Time.realtimeSinceStartup - aloneSince > WidenAfter; // nobody near after a while: anywhere will do
 
-        public Task<bool> PlayRandom(string name)
+        public Task<bool> HostRandom(string name) => Begin(name, look: false, open: true);
+        public Task<bool> JoinRandom(string name) => Begin(name, look: true, open: false);
+
+        private Task<bool> Begin(string name, bool look, bool open)
         {
             aloneSince = Time.realtimeSinceStartup;
-            return FindOrOpen(name);
+            return FindOrOpen(name, look, open);
         }
 
-        private async Task<bool> FindOrOpen(string name)
+        // look: search for an open room first. open: make one if there's none to join.
+        private async Task<bool> FindOrOpen(string name, bool look, bool open)
         {
             Reset();
             playerName = name;
             CurrentMode = Mode.Online;
             IsRandom = FindingRandom = true;
+            joinOnly = !open;
             int gen = generation;
             try
             {
@@ -53,13 +58,25 @@ namespace Palace.Net
                 if (gen != generation) return false;
                 nearby ??= await NearbyRegions();
                 if (gen != generation) return false;
-                for (int tries = 0; tries < 4; tries++)
+                int rounds = !look ? 0 : open ? 1 : 3; // someone who only wants to join looks a few times, in case one opens
+                for (int round = 0; round < rounds; round++)
                 {
-                    var room = await FindRoom(null);
-                    if (gen != generation) return false;
-                    if (room == null) break;
-                    if (await TryJoin(room.Id, gen)) return true;
-                    if (gen != generation) return false;
+                    if (round > 0) await Task.Delay(3000);
+                    for (int tries = 0; tries < 4; tries++)
+                    {
+                        if (gen != generation) return false;
+                        var room = await FindRoom(null);
+                        if (gen != generation) return false;
+                        if (room == null) break;
+                        if (await TryJoin(room.Id, gen)) return true;
+                    }
+                }
+                if (gen != generation) return false;
+                if (!open)
+                {
+                    Leave(false);
+                    LastError = "No random games are open right now. Host one, and someone can join you.";
+                    return false;
                 }
                 IsHost = true;
                 var made = await MultiplayerService.Instance.CreateSessionAsync(RoomOptions());
@@ -122,7 +139,7 @@ namespace Palace.Net
             if (found.Sessions == null) return null;
             var ours = ourRoom == null ? null : found.Sessions.FirstOrDefault(i => i.Id == ourRoom);
             if (ourRoom != null && ours == null) return null;
-            bool anywhere = Widened || nearby == null || nearby.Count == 0;
+            bool anywhere = joinOnly || Widened || nearby == null || nearby.Count == 0;
             return found.Sessions
                 .Where(i => i.Id != ourRoom && !badRooms.Contains(i.Id) && (ours == null || OlderThan(i, ours)) && (anywhere || Rank(i) < 99))
                 .OrderBy(Rank).ThenBy(i => i.Created).FirstOrDefault();
@@ -174,12 +191,19 @@ namespace Palace.Net
             foreach (var s in Seats) if (!s.IsBot) people++;
             if (people >= 2)
             {
-                if (startsAt < 0f) startsAt = now + StartAfter;
+                float was = startsAt;
+                if (startsAt < 0f) { startsAt = now + StartAfter; Debug.Log("[Palace] net: someone joined, starting in " + StartsIn); }
                 if (Seats.Count >= RoomLimit) startsAt = Mathf.Min(startsAt, now + FullStartAfter);
+                if (startsAt != was) BroadcastLobby(); // everyone sees the same countdown
                 if (now >= startsAt) StartGame();
                 return;
             }
-            startsAt = -1f;
+            if (startsAt >= 0f) // only one person left: the timer comes off until someone else joins
+            {
+                startsAt = -1f;
+                Debug.Log("[Palace] net: everyone else left, countdown off");
+                BroadcastLobby();
+            }
             if (Seats.Count == 1 && !looking && now >= nextLook) MoveToOlderRoom();
         }
 
@@ -196,7 +220,7 @@ namespace Palace.Net
                 badRooms.Add(session.Id);
                 string name = playerName;
                 Leave(false);
-                var moving = FindOrOpen(name);
+                var moving = FindOrOpen(name, look: true, open: true);
                 LobbyChanged?.Invoke();
                 if (!await moving && LastError != null) Disconnected?.Invoke(LastError);
                 else LobbyChanged?.Invoke();

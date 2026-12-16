@@ -131,7 +131,7 @@ namespace Palace.Net
         public static byte[] Speed(int index) => Build(MsgType.Speed, w => w.Write((byte)Math.Max(0, Math.Min(index, 2))));
         public static byte[] Rejoined(int player) => Build(MsgType.Rejoined, w => w.Write(player));
 
-        public static byte[] Lobby(IReadOnlyList<LobbySeat> seats, HouseRules mode = null) => Build(MsgType.Lobby, w =>
+        public static byte[] Lobby(IReadOnlyList<LobbySeat> seats, HouseRules mode = null, int startsIn = -1) => Build(MsgType.Lobby, w =>
         {
             w.Write(seats.Count);
             foreach (var s in seats)
@@ -144,7 +144,11 @@ namespace Palace.Net
                 s.WriteLook(w);
             }
             WriteMode(w, mode ?? new HouseRules());
+            w.Write((short)startsIn);
         });
+
+        // Random games: seconds until the game starts, sent after the mode (-1 if it isn't counting down).
+        public static int ReadStartsIn(BinaryReader r) => r.BaseStream.Position + 2 <= r.BaseStream.Length ? r.ReadInt16() : -1;
 
         // The host's game mode, sent after the seats (older versions simply stop reading before it).
         private static void WriteMode(BinaryWriter w, HouseRules r)

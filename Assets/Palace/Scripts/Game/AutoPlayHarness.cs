@@ -13,6 +13,8 @@ namespace Palace
     public class AutoPlayHarness : MonoBehaviour
     {
         public static bool Active { get; private set; }
+        // "-palace-chatty": computer players talk during a test game too, for pictures.
+        public static bool Chatty => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-palace-chatty") >= 0;
 
         // "-palace-netagain" (network tests): after the game, both copies go back to the main menu and play a second online game.
         public static int AgainRound;
@@ -38,6 +40,7 @@ namespace Palace
             GameLaunch.BotLevel = Mathf.Clamp(IntArg(args, "-palace-botlevel", 1), 0, 2);
             GameLaunch.Tutorial = Array.IndexOf(args, "-palace-tutorial") >= 0; // the guided game, tips auto-dismissed
             GameLaunch.SwapMode = Array.IndexOf(args, "-palace-swap") >= 0;    // the optional swap-before-play mode
+            GameLaunch.Boss = Array.IndexOf(args, "-palace-boss") >= 0; // the secret boss
             if (Array.IndexOf(args, "-palace-duel") >= 0) { DailyGames.ResetForTesting(); DailyGames.StartDuel(); } // the daily Quick Duel
             GameSettings.AnimationOverride = GameSettings.AnimationSpeed.Fast; // not saved to the player's settings
 
@@ -62,6 +65,7 @@ namespace Palace
             };
             Application.logMessageReceived += harness.OnLog;
             if (FrameStats.Wanted) { GameLaunch.Seed = 4242; harness.stats = FrameStats.Begin("table"); } // the same game every time, to compare
+            if (GameLaunch.Boss && !string.IsNullOrEmpty(harness.shotsDir)) BossFight.IntroShown = () => harness.EffectShot("boss_intro", 0.8f);
             Debug.Log($"[AutoPlay] starting {games} games with {GameLaunch.BotCount + 1} players");
         }
 
@@ -377,13 +381,30 @@ namespace Palace
             if (string.IsNullOrEmpty(shotsDir) || clean) return;
             switch (e.Type)
             {
-                case GameEventType.PileBurned: EffectShot("fx_burn", 0.55f); break;
+                case GameEventType.GameStarted: if (Chatty) StartCoroutine(ChattyShots()); break;
+                case GameEventType.PileBurned: EffectShot("fx_burn", 0.55f); EffectShot("fx_burn_later", 1.1f); break;
+                case GameEventType.PlayerFinished:
+                    if (e.Position == 1) for (int i = 0; i < 4; i++) EffectShot("fx_win_" + i, 0.6f + i * 0.8f);
+                    break;
                 case GameEventType.PlayersSkipped: EffectShot("fx_skip", 0.3f); break;
                 case GameEventType.SevenDeclared: EffectShot("fx_seven", 0.3f); break;
                 case GameEventType.DirectionReversed: EffectShot("fx_reverse", 0.2f); break;
                 case GameEventType.AceChoiceNeeded:
                     if (e.Player == 0 && controller.Game.State.PendingAceValues.Count >= 6 && effectShots.Add("fx_ace_picker")) StartCoroutine(AcePickerShot());
                     break;
+            }
+        }
+
+        // With -palace-chatty: a picture every 4 seconds, to see the speech bubbles.
+        private IEnumerator ChattyShots()
+        {
+            if (GameLaunch.Boss) { yield return new WaitForSecondsRealtime(0.5f); Shot("boss_deal"); }
+                        yield return new WaitForSecondsRealtime(9f);
+            if (controller != null) yield return controller.TestSecrets(Shot);
+            for (int i = 0; i < 24; i++)
+            {
+                yield return new WaitForSecondsRealtime(4f);
+                Shot("chat_" + i.ToString("00"));
             }
         }
 

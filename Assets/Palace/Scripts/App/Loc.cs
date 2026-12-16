@@ -694,6 +694,10 @@ namespace Palace
             Add("Horseshoe", "Podkowa", "Herradura");
             Add("Cactus", "Kaktus", "Cactus");
             Add("Sheriff Star", "Gwiazda szeryfa", "Estrella de sheriff");
+            Add("Headphones", "Słuchawki", "Auriculares");
+            Add("Vinyl Record", "Płyta winylowa", "Disco de vinilo");
+            Add("Guitar", "Gitara", "Guitarra");
+            Add("Treble Clef", "Klucz wiolinowy", "Clave de sol");
             // New frames
             Add("Copper", "Miedź", "Cobre");
             Add("Lilac", "Liliowy", "Lila");
@@ -742,6 +746,7 @@ namespace Palace
             Add("The pile is burned! {0} goes again", "Stos spalony! {0} gra jeszcze raz", "¡Montón quemado! {0} vuelve a jugar");
             Add("SPLASH!", "PLUSK!", "¡SPLASH!");
             Add("YEEHAW!", "JIHAA!", "¡YIJA!");
+            Add("CRESCENDO!", "CRESCENDO!", "¡CRESCENDO!");
             Add("OVERLOAD!", "PRZECIĄŻENIE!", "¡SOBRECARGA!");
             Add("INFERNO!", "PIEKŁO!", "¡INFIERNO!");
             Add("STRIKE!", "UDERZENIE!", "¡GOLPE!");
@@ -1207,6 +1212,28 @@ namespace Palace
             Add("Hehe, oops!", "Hehe, ups!", "¡Jeje, ups!");
             Add("My turn to shine!", "Teraz moja kolej!", "¡Ahora me toca brillar!");
             Add("What a save!", "Ale obrona!", "¡Menuda salvada!");
+            Add("Nice shot!", "Niezły strzał!", "¡Buen tiro!");
+            Add("Secret found! New picture: {0}", "Znaleziono sekret! Nowy obrazek: {0}", "¡Secreto encontrado! Nueva imagen: {0}");
+            Add("Secret picture found!", "Znaleziono tajny obrazek!", "¡Imagen secreta encontrada!");
+            Add("Secrets found: {0} of {1}", "Znalezione sekrety: {0} z {1}", "Secretos encontrados: {0} de {1}");
+            Add("The title is hiding something", "Tytuł coś ukrywa", "El título esconde algo");
+            Add("Someone gets loud near the finish", "Ktoś hałasuje tuż przed metą", "Alguien hace ruido cerca de la meta");
+            Add("VROOOOM! Nobody stops the van!", "BRUUUM! Nikt nie zatrzyma vana!", "¡BRUUUM! ¡Nadie para la furgoneta!");
+            Add("Someone hates being poked", "Ktoś nie lubi szturchania", "Alguien odia que lo toquen");
+            Add("Golden Goose", "Złota Gęś", "Ganso de Oro");
+            Add("Complete every achievement", "Zdobądź wszystkie osiągnięcia", "Completa todos los logros");
+            Add("SOMETHING HAS OPENED ITS EYES", "COŚ OTWORZYŁO OCZY", "ALGO HA ABIERTO LOS OJOS");
+            Add("Complete every achievement and something will open its eyes.", "Zdobądź wszystkie osiągnięcia, a coś otworzy oczy.", "Completa todos los logros y algo abrirá los ojos.");
+            Add("Something is watching you from the main menu.", "Coś obserwuje cię z menu głównego.", "Algo te observa desde el menú principal.");
+            Add("There is no table here…", "Tu nie ma stołu…", "Aquí no hay mesa…");
+            Add("YOU HAVE BEEN SEEN", "WIDZĄ CIĘ", "TE HAN VISTO");
+            Add("Made this game. Has already seen how it ends.", "Twórca tej gry. Już zna zakończenie.", "Creó este juego. Ya ha visto el final.");
+            Add("You and everyone else against SShedhead. Get rid of your cards first to win.", "Ty i wszyscy inni przeciwko SShedhead. Pozbądź się kart wcześniej, by wygrać.", "Tú y todos los demás contra SShedhead. Quédate sin cartas antes para ganar.");
+            Add("SShedhead defeated!", "SShedhead pokonany!", "¡SShedhead ha caído!");
+            Add("You beat SShedhead!", "Pokonujesz SShedhead!", "¡Has vencido a SShedhead!");
+            Add("SShedhead saw it coming", "SShedhead to przewidział", "SShedhead lo vio venir");
+            Add("Golden Van", "Złoty Van", "Furgoneta de Oro");
+            foreach (var c in Characters.All) foreach (var (en, pl, es) in c.Lines) Add(en, pl, es); // what the computer characters say
             Add("Lucky escape!", "Ale się udało!", "¡Por los pelos!");
             Add("Plot twist!", "Zwrot akcji!", "¡Giro inesperado!");
             Add("Not again!", "Znowu?!", "¡Otra vez no!");
@@ -1701,6 +1728,9 @@ namespace Palace
             Add("Wild West", "Dziki Zachód", "Salvaje Oeste");
             Add("Stampede", "Stado w pędzie", "Estampida");
             Add("Hoedown", "Potańcówka", "Fiesta vaquera");
+            Add("Encore", "Bis", "Bis");
+            Add("Crescendo", "Crescendo", "Crescendo");
+            Add("Victory Melody", "Melodia zwycięstwa", "Melodía de la victoria");
             // Daily games, random online games and adding friends
             Add("Daily games", "Gry dnia", "Juegos diarios");
             Add("New games in {0}h {1}m", "Nowe gry za {0} godz. {1} min", "Juegos nuevos en {0} h {1} min");
@@ -1730,15 +1760,21 @@ namespace Palace
             Add("Win again tomorrow to start a streak bonus.", "Wygraj też jutro, aby zacząć serię z premią.", "Gana también mañana para empezar una racha con premio.");
             Add("Come back tomorrow for another go.", "Wróć jutro po kolejną próbę.", "Vuelve mañana para intentarlo otra vez.");
             Add("Next duel for coins in {0}h {1}m", "Następny pojedynek o monety za {0} godz. {1} min", "Próximo duelo por monedas en {0} h {1} min");
-            Add("Play people near you, or host a game and share the join code with friends.",
-                "Graj z ludźmi w pobliżu albo stwórz grę i wyślij kod znajomym.",
-                "Juega con gente cercana, o crea una partida y comparte el código con tus amigos.");
+            Add("Play with friends", "Graj ze znajomymi", "Juega con amigos");
+            Add("Share a join code. You start whenever you're ready.", "Wyślij kod dołączenia. Zaczynasz, kiedy chcesz.", "Comparte un código. Empiezas cuando quieras.");
+            Add("Play with anyone. It starts 30 seconds after someone joins.", "Graj z kimkolwiek. Start 30 sekund po dołączeniu gracza.", "Con cualquiera. Empieza 30 s después de unirse alguien.");
+            Add("Host a random game", "Stwórz losową grę", "Crear partida aleatoria");
+            Add("Join a random game", "Dołącz do losowej gry", "Unirse a una aleatoria");
+            Add("Opening a random game...", "Otwieranie losowej gry...", "Abriendo una partida aleatoria...");
+            Add("Looking for a random game to join...", "Szukanie losowej gry...", "Buscando una partida aleatoria...");
+            Add("No random games are open right now. Host one, and someone can join you.",
+                "Nie ma teraz otwartych losowych gier. Stwórz własną, a ktoś może dołączyć.",
+                "Ahora no hay partidas aleatorias abiertas. Crea una y alguien podrá unirse.");
             Add("Play a random game", "Zagraj losową grę", "Partida aleatoria");
             Add("Random game", "Losowa gra", "Partida aleatoria");
-            Add("Looking for players near you...", "Szukanie graczy w pobliżu...", "Buscando jugadores cerca...");
-            Add("Looking for players near you... You can add computer players and start any time.",
-                "Szukanie graczy w pobliżu... Możesz dodać graczy komputerowych i zacząć w każdej chwili.",
-                "Buscando jugadores cerca... Puedes añadir jugadores del ordenador y empezar cuando quieras.");
+            Add("Waiting for someone to join... You can add computer players and start any time.",
+                "Czekanie, aż ktoś dołączy... Możesz dodać graczy komputerowych i zacząć w każdej chwili.",
+                "Esperando a que alguien se una... Puedes añadir jugadores del ordenador y empezar cuando quieras.");
             Add("Found a game! Joining...", "Znaleziono grę! Dołączanie...", "¡Partida encontrada! Uniéndose...");
             Add("The game starts in a few seconds...", "Gra zacznie się za kilka sekund...", "La partida empieza en unos segundos...");
             Add("Starting in {0}...", "Start za {0}...", "Empieza en {0}...");

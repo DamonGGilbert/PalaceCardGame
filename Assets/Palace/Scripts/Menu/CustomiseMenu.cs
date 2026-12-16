@@ -134,6 +134,10 @@ namespace Palace
             ? Loc.T("Your table also shows behind the main menu.")
             : Loc.T("Win games to earn coins: 1st place pays 50, and every finish earns something.");
 
+        // Where an item sits in its tab: things you can buy first, then event rewards, then the country flags.
+        private static int ShelfOf(CosmeticItem item) =>
+            item.id.Contains("_flag_") ? 2 : item.storeOnly || SeasonalEvents.IsEventItem(item.id) ? 1 : 0;
+
         private bool ShowForOwnership(CosmeticItem item) =>
             owned == OwnedFilter.All || Cosmetics.Owns(item) == (owned == OwnedFilter.Owned);
 
@@ -285,7 +289,8 @@ namespace Palace
             if (ownedBar != null) ownedBar.SetActive(true);
             if (ownedButtons != null)
                 for (int b = 0; b < ownedButtons.Length; b++) UIKit.SetButtonStyle(ownedButtons[b], b == (int)owned);
-            var items = lib.Items(category).Where(Matches).Where(ShowForOwnership).Where(x => TestIdFilter == null || x.id.Contains(TestIdFilter)).ToList();
+            var items = lib.Items(category).Where(Matches).Where(ShowForOwnership).Where(x => TestIdFilter == null || x.id.Contains(TestIdFilter))
+                .OrderBy(ShelfOf).ThenBy(Cosmetics.PriceOf).ToList(); // the same price keeps the usual order
             LayoutGrid(items.Count);
             for (int i = 0; i < items.Count; i++) BuildTile(items[i], SlotPosition(i));
             shownCount = items.Count;
@@ -296,17 +301,19 @@ namespace Palace
         // Your initial, then every picture. Locked ones show the level that unlocks them.
         private void BuildPictures()
         {
-            int count = AvatarArt.Count + 1;
+            int count = AvatarArt.Count + 1 + Secrets.Count;
             LayoutGrid(count);
             int chosen = GameSettings.AvatarIfUnlocked;
             int level = Progress.Level;
             // In the order they unlock (pictures added later fill in between the earlier levels).
             var order = new List<int> { -1 };
             order.AddRange(Enumerable.Range(0, AvatarArt.Count).OrderBy(n => AvatarArt.Pictures[n].level).ThenBy(n => n));
+            order.AddRange(Enumerable.Range(Secrets.FirstPicture, Secrets.Count)); // the secret ones last
             foreach (int i in order)
             {
                 int index = i;
                 bool unlocked = i < 0 || AvatarArt.Unlocked(i);
+                bool hidden = AvatarArt.IsSecret(i) && !unlocked;
                 bool using_ = chosen == i;
                 var tile = UIKit.Panel(grid, new Vector2(350f, 300f), SlotPosition(order.IndexOf(i)),
                     using_ ? new Color(1f, 0.92f, 0.7f, 1f) : new Color(0.75f, 0.72f, 0.68f, 1f));
@@ -321,11 +328,12 @@ namespace Palace
                 }
                 else
                 {
-                    var img = UIBuild.Image("Picture", t, AvatarArt.Get(i), unlocked ? Color.white : new Color(0.35f, 0.35f, 0.35f, 0.9f), new Vector2(150f, 150f), new Vector2(0f, 40f));
+                    var img = UIBuild.Image("Picture", t, AvatarArt.Get(i), unlocked ? Color.white : hidden ? new Color(0f, 0f, 0f, 0.8f) : new Color(0.35f, 0.35f, 0.35f, 0.9f), new Vector2(150f, 150f), new Vector2(0f, 40f));
                     img.preserveAspect = true;
+                    if (hidden) UIKit.Label(t, "?", 90f, new Vector2(150f, 150f), new Vector2(0f, 40f), TextAlignmentOptions.Center, UIKit.Gold, true);
                 }
 
-                string name = i < 0 ? "Your initial" : AvatarArt.Pictures[i].name;
+                string name = i < 0 ? "Your initial" : hidden ? "???" : AvatarArt.NameOf(i);
                 UIKit.Label(t, name, 26f, new Vector2(330f, 40f), new Vector2(0f, -60f), TextAlignmentOptions.Center, UIKit.Text, true);
                 if (using_)
                     UIKit.Label(t, "Equipped", 26f, new Vector2(300f, 56f), new Vector2(0f, -112f), TextAlignmentOptions.Center, UIKit.Gold, true);
@@ -337,11 +345,14 @@ namespace Palace
                         AudioManager.Play(Sfx.Select, 0.7f);
                         Refresh();
                     }, true, 26f);
+                else if (hidden)
+                    UIKit.Label(t, Secrets.HintOf(i - Secrets.FirstPicture), 22f, new Vector2(320f, 56f), new Vector2(0f, -112f),
+                        TextAlignmentOptions.Center, UIKit.Muted, true);
                 else
                     UIKit.Label(t, Loc.F("Unlocks at level {0}", AvatarArt.Pictures[i].level), 24f, new Vector2(320f, 56f), new Vector2(0f, -112f),
                         TextAlignmentOptions.Center, UIKit.Muted, true);
             }
-            message.text = Loc.F("You're level {0}. Play games to level up and unlock more pictures.", level);
+            message.text = Loc.F("You're level {0}. Play games to level up and unlock more pictures.", level) + "  " + Loc.F("Secrets found: {0} of {1}", Secrets.FoundCount, Secrets.Count);
         }
 
         private void BuildTile(CosmeticItem item, Vector2 pos)
@@ -587,12 +598,12 @@ namespace Palace
                             new Card(9001, Rank.Seven, Suit.Spades), new Card(9002, Rank.Queen, Suit.Hearts),
                             new Card(9003, Rank.Ten, Suit.Hearts), new Card(9004, Rank.Ten, Suit.Spades)
                         };
-                        AudioManager.Play(Sfx.Burn);
+                        AudioManager.Play(Sfx.Burn, effect.style == FxStyle.Crescendo ? 0.35f : 1f);
                         yield return fx.Burn(cards, new Vector2(0f, -60f), 1.3f, effect.style);
                     }
                     else if (item is CelebrationSkin win)
                     {
-                        AudioManager.Play(Sfx.Win, 0.6f);
+                        if (win.style != CelebrationStyle.Melody) AudioManager.Play(Sfx.Win, 0.6f); // the melody is its own sound
                         fx.Celebrate(new Vector2(0f, -170f), win.style);
                     }
                 }
@@ -658,7 +669,7 @@ namespace Palace
         // A profile picture unlocked by levelling up: show it and ask whether to use it now.
         private void OpenPicturePrompt(int index)
         {
-            if (index < 0 || index >= AvatarArt.Count) return;
+            if (!AvatarArt.Exists(index)) return;
             ClosePreview();
             var shade = UIBuild.StretchImage("Preview", PromptParent, null, new Color(0f, 0f, 0f, 0.78f));
             shade.raycastTarget = true;
@@ -668,8 +679,8 @@ namespace Palace
             box.raycastTarget = true;
             Transform b = box.transform;
             AudioManager.Play(Sfx.Win, 0.6f);
-            UIKit.Label(b, "New picture unlocked!", 46f, new Vector2(820f, 64f), new Vector2(0f, 252f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            UIKit.Label(b, AvatarArt.Pictures[index].name, 36f, new Vector2(820f, 50f), new Vector2(0f, 196f), TextAlignmentOptions.Center, UIKit.Text, true);
+            UIKit.Label(b, AvatarArt.IsSecret(index) ? "Secret picture found!" : "New picture unlocked!", 46f, new Vector2(820f, 64f), new Vector2(0f, 252f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            UIKit.Label(b, AvatarArt.NameOf(index), 36f, new Vector2(820f, 50f), new Vector2(0f, 196f), TextAlignmentOptions.Center, UIKit.Text, true);
             var glow = UIBuild.Image("Glow", b, FxSprites.Dot, new Color(1f, 0.85f, 0.4f, 0.2f), new Vector2(520f, 360f), new Vector2(0f, 10f));
             glow.raycastTarget = false;
             UIBuild.Image("Picture", b, AvatarArt.Get(index), Color.white, new Vector2(260f, 260f), new Vector2(0f, 10f)).raycastTarget = false;
@@ -683,7 +694,7 @@ namespace Palace
                 if (screen != null && screen.activeSelf)
                 {
                     Refresh();
-                    message.text = Loc.F("{0} equipped.", Loc.T(AvatarArt.Pictures[index].name));
+                    message.text = Loc.F("{0} equipped.", Loc.T(AvatarArt.NameOf(index)));
                 }
             }, true, 28f);
             UIKit.Button(b, "Not now", new Vector2(260f, 70f), new Vector2(150f, -262f), ClosePreview, false, 28f);
@@ -708,7 +719,7 @@ namespace Palace
                 var p = UIBuild.Image("P", box.transform, sprite, c,
                     sprite == null ? new Vector2(size, size * 0.55f) : new Vector2(size, size),
                     new Vector2((float)rng.NextDouble() * 240f - 120f, -40f + k * 100f));
-                p.rectTransform.localEulerAngles = new Vector3(0f, 0f, sprite == FxSprites.Dot || sprite == FxSprites.Streak ? 0f : rng.Next(360));
+                p.rectTransform.localEulerAngles = new Vector3(0f, 0f, sprite == FxSprites.Dot || sprite == FxSprites.Streak ? 0f : FxSprites.IsNote(sprite) ? rng.Next(-14, 15) : rng.Next(360));
             }
         }
 
@@ -722,7 +733,7 @@ namespace Palace
             Image Dot(Sprite s, Color c, float size, Vector2 at, float aspect = 1f)
             {
                 var img = UIBuild.Image("P", box.transform, s, c, new Vector2(size, size * aspect), at);
-                img.rectTransform.localEulerAngles = new Vector3(0f, 0f, s == FxSprites.Dot ? 0f : rng.Next(360));
+                img.rectTransform.localEulerAngles = new Vector3(0f, 0f, s == FxSprites.Dot ? 0f : FxSprites.IsNote(s) ? rng.Next(-14, 15) : rng.Next(360));
                 return img;
             }
             switch (style)
@@ -794,6 +805,7 @@ namespace Palace
                 case CelebrationStyle.SmokeBomb: return (FxSprites.Puff, new Color(0.35f, 0.32f, 0.6f), new Color(0.75f, 0.75f, 0.95f), 60f, false);
                 case CelebrationStyle.PearlTide: return (FxSprites.Dot, new Color(0.97f, 0.96f, 0.92f), new Color(0.95f, 0.78f, 0.3f), 20f, true);
                 case CelebrationStyle.Hoedown: return (FxSprites.Horseshoe, new Color(0.86f, 0.88f, 0.94f), new Color(1f, 0.82f, 0.38f), 34f, false);
+                case CelebrationStyle.Melody: return (FxSprites.Note(1), new Color(0.35f, 0.92f, 1f), new Color(1f, 0.5f, 0.8f), 40f, false);
                 default: return (FxSprites.Streak, Color.white, new Color(0.35f, 0.9f, 0.85f), 70f, false);
             }
         }

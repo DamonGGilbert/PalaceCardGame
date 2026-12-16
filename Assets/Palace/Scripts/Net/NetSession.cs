@@ -303,12 +303,15 @@ namespace Palace.Net
             Reconnecting = false;
             StopAllCoroutines();
             Discovery.Stop();
-            if (net != null && net.IsListening) net.Shutdown();
+            if (net != null && net.IsListening) { shutDownOnPurpose = true; net.Shutdown(); }
             var s = session;
             session = null;
             if (s != null) leaving = LeaveQuietly(s);
             Reset();
         }
+
+        // We closed the connection ourselves: the "disconnected" that arrives a moment later isn't a problem to report.
+        private bool shutDownOnPurpose;
 
         // Bumped every time we leave, so a join or reopen still running in the background knows it's no longer wanted.
         private int generation;
@@ -324,7 +327,7 @@ namespace Palace.Net
         private async Task ClearOldGames()
         {
             try { await leaving; } catch (Exception) { }
-            if (net != null && net.IsListening && !net.ShutdownInProgress) net.Shutdown();
+            if (net != null && net.IsListening && !net.ShutdownInProgress) { shutDownOnPurpose = true; net.Shutdown(); }
             float until = Time.realtimeSinceStartup + 5f;
             while (net != null && net.ShutdownInProgress && Time.realtimeSinceStartup < until) await Task.Yield();
             var old = new List<ISession>(MultiplayerService.Instance.Sessions.Values);
@@ -373,7 +376,9 @@ namespace Palace.Net
             if (!IsHost || InGame || Seats.Count >= RoomLimit) return;
             var taken = new List<string>();
             foreach (var s in Seats) taken.Add(s.Name);
-            Seats.Add(new LobbySeat { Name = BotNames.PickOne(nameRng, taken), IsBot = true, Ready = true }); // the lobby labels it "computer"
+            string[] name = { BotNames.PickOne(nameRng, taken) };
+            if (nameRng.NextDouble() < 0.6) Characters.Mix(name, nameRng, taken);
+            Seats.Add(new LobbySeat { Name = name[0], IsBot = true, Ready = true }); // the lobby labels it "computer"
             BroadcastLobby();
         }
 
@@ -421,7 +426,7 @@ namespace Palace.Net
         private void BroadcastLobby()
         {
             if (!IsHost) return;
-            byte[] data = NetProtocol.Lobby(Seats, RoomRules);
+            byte[] data = NetProtocol.Lobby(Seats, RoomRules, StartsIn);
             foreach (var s in Seats)
                 if (!s.IsBot && s.ClientId != net.LocalClientId) SendTo(s.ClientId, data);
             if (CurrentMode == Mode.Lan) Discovery.UpdateAnnouncement(playerName, LanPort, Seats.Count);
@@ -530,6 +535,7 @@ namespace Palace.Net
 
         private void RegisterHandler()
         {
+            shutDownOnPurpose = false;
             net.CustomMessagingManager.RegisterNamedMessageHandler(Channel, OnMessage);
         }
 
@@ -615,7 +621,7 @@ namespace Palace.Net
                         look.Token = token ?? "";
                         look.Name = name;
                         look.Ready = IsRandom; // random games start by themselves
-                        look.Avatar = picture >= 0 && picture < AvatarArt.Count ? picture : -1;
+                        look.Avatar = AvatarArt.Exists(picture) ? picture : -1;
                         Seats.Add(look);
                     }
                     BroadcastLobby();
@@ -680,6 +686,8 @@ namespace Palace.Net
                     Seats.Clear();
                     Seats.AddRange(NetProtocol.ReadLobby(r));
                     HostRules = NetProtocol.ReadMode(r);
+                    int startsIn = NetProtocol.ReadStartsIn(r);
+                    startsAt = startsIn < 0 ? -1f : Time.realtimeSinceStartup + startsIn;
                     LocalPlayerIndex = PlayerIndexOf(net.LocalClientId);
                     Connected = true;
                     Friends.MeetAll(Seats, !IsRandom); // remember the people in the room (and their points this week)
@@ -711,7 +719,7 @@ namespace Palace.Net
                 {
                     int player = r.ReadInt32();
                     int index = r.ReadByte();
-                    if (index < Reactions.Count) ReactionReceived?.Invoke(player, index);
+                    if (index < Reactions.Total) ReactionReceived?.Invoke(player, index);
                     break;
                 }
                 case MsgType.Rematch:
@@ -747,6 +755,7 @@ namespace Palace.Net
 
         private void OnClientDisconnected(ulong clientId)
         {
+            if (shutDownOnPurpose) return;
             Debug.Log("[Palace] net: " + (clientId == net.LocalClientId ? "this device" : "client " + clientId) + " disconnected (host=" + IsHost + ", in game=" + InGame
                       + (string.IsNullOrEmpty(net.DisconnectReason) ? "" : ", reason: " + net.DisconnectReason) + ")");
             if (IsHost)

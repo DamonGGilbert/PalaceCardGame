@@ -144,6 +144,23 @@ namespace Palace
             return Mathf.Clamp01(0.5f - shoe);
         });
 
+        private static readonly Sprite[] notes = new Sprite[3];
+        private static Sprite clef;
+
+        // Music notes (the Encore set): 0 a quarter note, 1 an eighth note, 2 a beamed pair.
+        public static Sprite Note(int kind)
+        {
+            int k = Mathf.Clamp(kind, 0, 2);
+            return notes[k] != null ? notes[k] : notes[k] = MakeAlpha("fx_note_" + k, 96, (x, y) =>
+                Mathf.Clamp01(0.5f - MusicArt.Note(new Vector2(x / 48f - 1f, y / 48f - 1f), k) * 48f));
+        }
+
+        public static bool IsNote(Sprite s) => s != null && (s == notes[0] || s == notes[1] || s == notes[2]);
+
+        // A treble clef, 8 stave spaces tall with the G line 3 spaces up.
+        public static Sprite TrebleClef => clef != null ? clef : clef = MakeAlpha("fx_clef", 160, (x, y) =>
+            Mathf.Clamp01(0.5f - MusicArt.Clef(new Vector2((x - 80f) / 20f, y / 20f - 3f)) * 20f));
+
         private static Sprite star;
 
         // A solid five-pointed star (favourite friends).

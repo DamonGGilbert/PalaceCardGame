@@ -19,7 +19,8 @@ namespace Palace
         // The Strike range (ten collections, see BuildBacks)
         Carbon, Shards, Hazard, Bombs, Splats, Leaves, Smoke, Wind,
         Mermaid, TailScales,                 // Syrenka (the mermaid collection)
-        Cowboy, Rodeo                        // Wild West (the cowboy collection)
+        Cowboy, Rodeo,                       // Wild West (the cowboy collection)
+        Melody, Keyboard                     // Encore (the music collection)
     }
 
     // How an animated design moves (the animated ones are the expensive ones).
@@ -1030,6 +1031,8 @@ namespace Palace
                     return Mermaid(s, q, cell);
                 case Motif.Cowboy: return Cowboy(s, q, cell);
                 case Motif.Rodeo: return Rodeo(s, q, cell, v);
+                case Motif.Melody: return Melody(s, q, cell);
+                case Motif.Keyboard: return Keyboard(s, q, cell, u, v);
                 case Motif.TailScales:
                 {
                     // Mermaid-tail scales: rounded scales with gold rims, a sheen of colour rolling across them and a few glints.
@@ -1374,6 +1377,128 @@ namespace Palace
             float row = Mathf.Abs(Mathf.Abs(v - 0.5f) - 0.4f) * 96f;
             float stitch = Mathf.Max(row - 1.3f, (Mathf.Abs(Frac(q.x * cell / 12f) - 0.5f) - 0.3f) * 12f);
             return Color.Lerp(col, Color.Lerp(c, Color.white, 0.45f), Cover(stitch) * 0.9f);
+        }
+
+        // Encore: a treble clef on stage, with notes riding the stave over a dancing equaliser and a piano (a seamless loop when animated)
+        private static Color Melody(ArtStyle s, Vector2 l, float cell)
+        {
+            Color a = s.a, b = s.b, c = s.c;
+            float T = loopT < 0f ? 0f : loopT;
+            float w = T * Mathf.PI * 2f;
+            const float keysTop = -0.9f, space = 0.2f;
+
+            // The dark stage, warm light from below and two swaying spotlights.
+            float up = Mathf.Clamp01((l.y - keysTop) / 2.2f);
+            Color col = Color.Lerp(Color.Lerp(a, b, 0.42f), a, Smooth(0f, 0.75f, up));
+            for (int i = 0; i < 3; i++)
+            {
+                float from = -0.75f + i * 0.75f + Mathf.Floor(l.x / 2.25f + 0.5f) * 2.25f;
+                Vector2 p = l - new Vector2(from, 1.55f);
+                float lean = (1 - i) * 0.32f + 0.14f * Mathf.Sin(w + i * 2.1f);
+                float beam = Mathf.Abs(p.x + p.y * lean) / (0.06f - p.y * 0.13f);
+                Color light = i == 0 ? MusicArt.Colours[0] : i == 1 ? c : MusicArt.Colours[1];
+                col += light * (0.2f * Mathf.Exp(-beam * beam * 1.4f) * Smooth(-2.4f, 0.2f, p.y));
+            }
+            col += Sparkles(l * 2.6f + new Vector2(0.4f, 0.7f), Color.white, 0.3f, 0.08f, loopT < 0f ? 0f : T) * Smooth(0.1f, 0.6f, up);
+
+            // The equaliser: lit blocks, each bar dancing to its own beat.
+            {
+                const float wide = 0.115f, tall = 0.052f;
+                int bar = Mathf.FloorToInt(l.x / wide);
+                float bx = (Frac(l.x / wide) - 0.5f) * wide, h = Hash(bar + 41, 7);
+                float level = 0.1f + 0.34f * (0.5f + 0.5f * Mathf.Sin(w * (1 + (bar & 1)) + h * 6.28f)) * (0.55f + 0.45f * Hash(bar + 3, 19));
+                float by = l.y - keysTop;
+                int block = Mathf.FloorToInt(by / tall);
+                if (by > 0f && (block + 0.5f) * tall < level)
+                {
+                    float d = Box(new Vector2(bx, (Frac(by / tall) - 0.5f) * tall), new Vector2(wide * 0.38f, tall * 0.34f), 0.008f);
+                    Color lit = Color.Lerp(MusicArt.Colours[0], b, Mathf.Clamp01(block * tall / 0.4f));
+                    col = Color.Lerp(col, lit, Cover(d * cell) * 0.8f);
+                }
+            }
+
+            // The stave flows across, with notes riding along it.
+            float Wave(float x) => 0.055f * Mathf.Sin(x * 2.1f + w);
+            float gLine = -0.04f;
+            float sy = l.y - gLine - Wave(l.x);
+            for (int i = -1; i <= 3; i++)
+                col = Color.Lerp(col, Color.Lerp(c, Color.white, 0.35f), Cover((Mathf.Abs(sy - i * space) - 0.006f) * cell) * 0.7f);
+            {
+                const float gap = 0.6f;
+                float nx = l.x + T * gap * 2f + 0.28f;
+                int n = Mathf.FloorToInt(nx / gap);
+                for (int k = 0; k < 2; k++)
+                {
+                    if (n == 0 && loopT < 0f) { n += Frac(nx / gap) < 0.5f ? -1 : 1; continue; } // still pictures keep the middle clear for the clef
+                    int kind = ((n & 1) + 2) % 2;
+                    float place = kind == 0 ? 1.5f : 0.5f;
+                    float centre = (n + 0.5f) * gap - T * gap * 2f - 0.28f;
+                    Vector2 p = (l - new Vector2(centre, gLine + Wave(centre) + place * space + 0.62f * 0.45f)) / 0.45f;
+                    float d = MusicArt.Note(p, kind == 0 ? 1 : 2) * 0.45f;
+                    Color ink = kind == 0 ? MusicArt.Colours[0] : MusicArt.Colours[1];
+                    col += ink * (0.22f * Mathf.Exp(-Mathf.Max(0f, d) * 16f));
+                    col = Part(col, d, Color.Lerp(ink, Color.white, 0.2f), a, cell);
+                    n += Frac(nx / gap) < 0.5f ? -1 : 1;
+                }
+            }
+
+            // The golden clef, glowing in the middle.
+            {
+                Vector2 p = new Vector2(l.x + 0.01f, l.y - gLine - Wave(0f)) / space;
+                if (Mathf.Abs(p.x) < 4.5f && p.y > -5f && p.y < 7.5f)
+                {
+                    float d = MusicArt.Clef(p) * space;
+                    col += c * ((0.34f + 0.12f * Mathf.Sin(w)) * Mathf.Exp(-Mathf.Max(0f, d) * 7f));
+                    Color gold = Color.Lerp(Color.Lerp(b, c, 0.75f), Color.Lerp(c, Color.white, 0.55f), Mathf.Clamp01(0.5f + p.y * 0.1f - p.x * 0.16f));
+                    col = Color.Lerp(col, a * 0.5f, Cover((d - 0.022f) * cell) * 0.85f);
+                    col = Color.Lerp(col, gold, Cover(d * cell));
+                }
+            }
+
+            if (l.y < keysTop + 0.02f) col = PianoKeys(col, l.x, l.y - keysTop, 0.165f, 0.5f, a, b, cell, w);
+            return col;
+        }
+
+        // A run of piano keys hanging down from y = 0, with a couple lit up as if they're being played.
+        private static Color PianoKeys(Color col, float x, float y, float wide, float length, Color dark, Color lit, float cell, float w)
+        {
+            int key = Mathf.FloorToInt(x / wide);
+            float kx = (Frac(x / wide) - 0.5f) * wide;
+            float glow = Mathf.Pow(0.5f + 0.5f * Mathf.Sin(w + Hash(key + 13, 5) * 6.28f), 6f) * (Hash(key + 2, 31) < 0.45f ? 1f : 0f);
+            Color white = Color.Lerp(new Color(0.97f, 0.95f, 0.92f), new Color(0.78f, 0.75f, 0.8f), Mathf.Clamp01(-y / length));
+            white = Color.Lerp(white, Color.Lerp(MusicArt.Colours[((key % 6) + 6) % 6], Color.white, 0.2f), glow * 0.85f);
+            col = Color.Lerp(col, dark * 0.55f, Cover(y * cell));
+            col = Color.Lerp(col, white, Cover(Mathf.Max(y + 0.035f, Mathf.Abs(kx) - wide * 0.5f + 0.008f) * cell));
+            // Black keys sit between the whites, missing after every third and seventh.
+            int edge = Mathf.FloorToInt(x / wide + 0.5f), note = ((edge % 7) + 7) % 7;
+            if (note != 0 && note != 3)
+            {
+                float bx = x - edge * wide;
+                float d = Mathf.Max(Mathf.Abs(bx) - wide * 0.3f, Mathf.Max(y + 0.035f, -y - length * 0.55f));
+                Color black = Color.Lerp(new Color(0.07f, 0.05f, 0.1f), new Color(0.32f, 0.28f, 0.4f), Cover((Mathf.Abs(bx + wide * 0.08f) - wide * 0.08f) * cell) * 0.6f);
+                col = Color.Lerp(col, black, Cover(d * cell));
+            }
+            // A glowing strip where the keys meet the stage.
+            return Color.Lerp(col, Color.Lerp(lit, Color.white, 0.3f), Cover((Mathf.Abs(y + 0.018f) - 0.012f) * cell));
+        }
+
+        // Encore's banner: a stave of little notes over a piano keyboard, dark behind the name.
+        private static Color Keyboard(ArtStyle s, Vector2 q, float cell, float u, float v)
+        {
+            Color a = s.a, b = s.b, c = s.c;
+            Color col = Color.Lerp(Color.Lerp(a, b, 0.5f), a, Smooth(0.2f, 0.9f, v));
+            col = Color.Lerp(col, Color.Lerp(a, b, 0.75f), Mathf.Pow(Mathf.Abs(u - 0.5f) * 2f, 2f) * 0.5f);
+            float staff = (v - 0.62f) * 96f - 4f * Mathf.Sin(u * 9f);
+            for (int i = -2; i <= 2; i++) col = Color.Lerp(col, c, Cover(Mathf.Abs(staff - i * 9f) - 0.35f) * 0.5f);
+            float gap = 46f / cell;
+            int n = Mathf.FloorToInt(q.x / gap);
+            float centre = (n + 0.5f) * gap;
+            float lift = (0.62f * 96f - 48f + 4f * Mathf.Sin(((centre * cell) / 384f + 0.5f) * 9f) + (((n * 5) % 4 + 4) % 4 - 1.5f) * 6f) / cell;
+            Vector2 p = new Vector2((q.x - centre) * cell, (q.y - lift) * cell) / 17f;
+            float d = MusicArt.Note(p, ((n % 3) + 3) % 3) * 17f;
+            col = Color.Lerp(col, Color.Lerp(MusicArt.Colours[((n % 6) + 6) % 6], a, 0.12f), Cover(d) * 0.9f);
+            float ky = (v - 0.27f) * 96f / cell;
+            return ky < 0.05f ? PianoKeys(col, q.x, ky, 15f / cell, 28f / cell, a, c, cell, 0f) : col;
         }
 
         // Paints one part of a figure: its fill, then a fine dark edge so overlapping parts stay readable.

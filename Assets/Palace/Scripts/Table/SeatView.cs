@@ -137,6 +137,63 @@ namespace Palace
             avatarInitial.gameObject.SetActive(sprite == null);
         }
 
+        // Where the portrait is, so a speech bubble can sit next to it.
+        public Vector3 PortraitPosition { get { EnsureBuilt(); return avatar.transform.position; } }
+        public bool PlateIsBelow => plateSide == PlateSide.Below;
+
+        // Tapping the portrait (Secrets). Off until someone listens.
+        public void OnPoke(System.Action poked)
+        {
+            EnsureBuilt();
+            var area = UIBuild.Image("PokeArea", avatar.transform, null, new Color(0f, 0f, 0f, 0.001f), new Vector2(92f, 78f), Vector2.zero);
+            area.raycastTarget = true;
+            var b = area.gameObject.AddComponent<Button>();
+            b.transition = Selectable.Transition.None;
+            b.onClick.AddListener(() => poked());
+        }
+
+        // The portrait moves in its own way when a character talks or gets poked.
+        private Coroutine wobbling;
+        public void MovePortrait(Wobble kind)
+        {
+            if (picture == null || !picture.gameObject.activeInHierarchy || !UIMotion.Enabled) return;
+            if (wobbling != null) StopCoroutine(wobbling);
+            wobbling = StartCoroutine(Wobbling(kind));
+        }
+
+        private System.Collections.IEnumerator Wobbling(Wobble kind)
+        {
+            var rt = picture.rectTransform;
+            float seconds = kind == Wobble.Float ? 2.2f : kind == Wobble.Spin ? 1.1f : 0.8f;
+            yield return Tween.Run(seconds, t =>
+            {
+                if (rt == null) return;
+                float fade = 1f - t, wave = Mathf.Sin(t * Mathf.PI * 2f), x = 0f, y = 0f, turn = 0f, scale = 1f;
+                switch (kind)
+                {
+                    case Wobble.Rumble: x = Mathf.Sin(t * 70f) * 3f * fade; y = Mathf.Abs(Mathf.Sin(t * 25f)) * 5f * fade; break;
+                    case Wobble.Nod: y = -Mathf.Abs(wave) * 5f; turn = wave * 8f; break;
+                    case Wobble.Lunge: x = Mathf.Abs(Mathf.Sin(t * Mathf.PI * 3f)) * 14f; turn = -x * 1.2f; break;
+                    case Wobble.Shake: turn = Mathf.Sin(t * 28f) * 16f * fade; break;
+                    case Wobble.Grow: scale = 1f + 0.45f * Mathf.Sin(t * Mathf.PI); break;
+                    case Wobble.Jitter: x = Mathf.Sin(t * 95f) * 4f; y = Mathf.Cos(t * 83f) * 4f; break;
+                    case Wobble.Sway: x = wave * 8f; turn = -wave * 18f; break;
+                    case Wobble.Spin: turn = -720f * Tween.EaseInOut(t); scale = 1f + 0.2f * Mathf.Sin(t * Mathf.PI); break;
+                    case Wobble.Float: y = Mathf.Sin(t * Mathf.PI) * 12f; break;
+                    case Wobble.Sulk: y = -Mathf.Sin(t * Mathf.PI) * 7f; scale = 1f - 0.14f * Mathf.Sin(t * Mathf.PI); break;
+                    case Wobble.Click: turn = Mathf.Floor(t * 4f) * 90f; break;
+                    default: y = Mathf.Abs(Mathf.Sin(t * Mathf.PI * 3f)) * 12f * fade; break;
+                }
+                rt.anchoredPosition = new Vector2(x, y);
+                rt.localEulerAngles = new Vector3(0f, 0f, turn);
+                rt.localScale = Vector3.one * scale;
+            }, t => t);
+            if (rt == null) yield break;
+            rt.anchoredPosition = Vector2.zero;
+            rt.localEulerAngles = Vector3.zero;
+            rt.localScale = Vector3.one;
+        }
+
         // multiplayer turn timer
 
         private Image timerTrack, timerRing, timerShade, timerInner;

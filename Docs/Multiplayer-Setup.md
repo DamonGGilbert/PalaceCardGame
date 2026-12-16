@@ -5,10 +5,10 @@
   If one doesn't show, type the host's address. The host's room screen shows it, e.g. `192.168.1.20`.
 - **Online:** the host taps **Host a game** under *Online* and reads out the join code. Friends tap
   **Join with a code**. This uses Unity Lobby and Relay, so nobody needs to change router settings.
-- **Random games:** **Play a random game** measures the ping to Unity's relay regions, joins an open room in a nearby
-  region, or opens one and waits. After 20 seconds alone it accepts a room anywhere. Up to 4 players, standard rules,
-  and the game starts 15 seconds after a second person arrives. It uses the same Lobby and Relay services: no new setup.
-  Test: run two copies with `-palace-net random -palace-autoplay 1` and different `-palace-profile` names.
+- **Random games:** under **Play a random game**, **Host a random game** opens a room in the relay region with the
+  best ping, and **Join a random game** finds an open one, nearest first. Up to 4 players, standard rules,
+  and the game starts 30 seconds after a second person arrives (3 seconds once it's full). It uses the same Lobby and Relay services: no new setup.
+  Test: run one copy with `-palace-net random-host -palace-autoplay 1` and one with `random-join`, and different `-palace-profile` names.
 - **Who's in charge:** the host's device runs the rules. Other devices send their moves and only ever
   receive their own cards, plus what everyone can see (face-up cards, the pile and hand sizes).
   Hidden cards are never sent to the wrong device.

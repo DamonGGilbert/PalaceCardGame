@@ -185,6 +185,12 @@ namespace Palace
                     Hot = new Color(1f, 0.86f, 0.5f, 1f), Cool = new Color(0.6f, 0.34f, 0.14f, 0f), Sprite = FxSprites.Horseshoe,
                     SpeedX = new Vector2(-230f, 230f), SpeedY = new Vector2(160f, 380f), Life = new Vector2(0.7f, 1.2f), Size = new Vector2(22f, 40f), Gravity = -480f, Wobble = 0f, Spin = 300f
                 };
+                case FxStyle.Crescendo: return new Look // Encore: the cards turn into music notes
+                {
+                    Edge = new Color(1f, 0.5f, 0.85f, 0.95f), Ripple = new Color(0.4f, 0.92f, 1f, 0.95f), Hot = Color.white, Cool = Color.white,
+                    Sprite = FxSprites.Note(1), Rainbow = true,
+                    SpeedX = new Vector2(-90f, 90f), SpeedY = new Vector2(90f, 230f), Life = new Vector2(0.8f, 1.4f), Size = new Vector2(30f, 54f), Gravity = 30f, Wobble = 110f, Spin = 40f
+                };
                 case FxStyle.Shadow: return new Look
                 {
                     Edge = new Color(0.5f, 0.25f, 0.7f, 0.9f), Ripple = new Color(0.35f, 0.15f, 0.5f, 0.9f),
@@ -352,6 +358,12 @@ namespace Palace
             Ripple(pile + new Vector2(0f, 50f), look.Ripple);
             if (style == FxStyle.Lightning) Ripple(pile + new Vector2(0f, 50f), new Color(1f, 1f, 1f, 0.8f), 0.08f);
 
+            if (style == FxStyle.Crescendo)
+            {
+                yield return TurnIntoNotes(look, holders, w, h);
+                yield break;
+            }
+
             // 2. Burn from the bottom up
             var flames = new List<Image>();
             foreach (var _ in holders)
@@ -387,6 +399,67 @@ namespace Palace
             foreach (var holder in holders) Destroy(holder.gameObject);
             foreach (var flame in flames) Destroy(flame.gameObject);
         }
+
+        // The Encore burn: one after another the cards flip over into big bright notes, playing a rising chord, then dance off the table.
+        private IEnumerator TurnIntoNotes(Look look, List<RectTransform> holders, float w, float h)
+        {
+            int n = holders.Count;
+            var notes = new List<Image>();
+            for (int i = 0; i < n; i++)
+            {
+                Color c = MusicArt.Colours[i % MusicArt.Colours.Length];
+                var note = UIBuild.Image("CardNote", Layer, FxSprites.Note(i % 3 == 2 ? 2 : 1), c, Vector2.one * (h * 0.78f), holders[i].anchoredPosition - new Vector2(0f, h * 0.5f));
+                note.raycastTarget = false;
+                var shadow = note.gameObject.AddComponent<Shadow>();
+                shadow.effectColor = new Color(0.08f, 0.03f, 0.2f, 0.8f);
+                shadow.effectDistance = new Vector2(3f, -4f);
+                note.gameObject.SetActive(false);
+                notes.Add(note);
+            }
+
+            float duration = Mathf.Max(0.95f, Tween.Scaled(1.45f));
+            const float spread = 0.42f, flip = 0.2f, leave = 0.76f; // parts of the whole: the cards turning one by one, each flip, then all leaving
+            var turned = new bool[n];
+            float time = 0f;
+            while (time < duration)
+            {
+                time += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(time / duration);
+                for (int i = 0; i < n; i++)
+                {
+                    if (notes[i] == null || holders[i] == null) yield break; // a new game cleared the table
+                    float k = (t - (n > 1 ? spread * i / (n - 1) : 0f)) / flip;                    // this card's own flip, 0 to 1
+                    holders[i].localScale = new Vector3(Mathf.Clamp01(1f - k * 2f), 1f + 0.12f * Mathf.Clamp01(k * 2f), 1f);
+                    if (k < 0.5f) continue;
+
+                    Vector2 home = holders[i].anchoredPosition - new Vector2(0f, h * 0.5f);
+                    if (!turned[i])
+                    {
+                        turned[i] = true;
+                        notes[i].gameObject.SetActive(true);
+                        AudioManager.PlayNote(Chord[i % Chord.Length], Mathf.Lerp(0.4f, 0.85f, i / 5f)); // louder and higher each time
+                        for (int s = 0; s < 5; s++) Spawn(look, home + new Vector2(Random.Range(-w * 0.4f, w * 0.4f), Random.Range(-h * 0.3f, h * 0.2f)));
+                        Emit(home, FxSprites.Ring, Vector2.zero, 0.45f, h * 1.1f, new Color(1f, 1f, 1f, 0.6f), new Color(notes[i].color.r, notes[i].color.g, notes[i].color.b, 0f), 0f, 0f, 0f);
+                    }
+                    float pop = UIMotion.BackOut(Mathf.Clamp01((k - 0.5f) * 2f));
+                    float go = Mathf.Clamp01((t - leave) / (1f - leave));
+                    float beat = Mathf.Sin(time * 13f + i * 0.9f);                                       // dancing on the spot
+                    var rt = notes[i].rectTransform;
+                    rt.localScale = new Vector3(pop * (1f - go * 0.5f), Mathf.Max(0.01f, 1f + 0.06f * beat) * (1f - go * 0.5f), 1f);
+                    rt.localEulerAngles = new Vector3(0f, 0f, 8f * beat);
+                    rt.anchoredPosition = home + new Vector2(Mathf.Sin(go * 5f + i) * 40f * go, 9f * Mathf.Abs(beat) + 260f * go * go);
+                    Color c = notes[i].color;
+                    c.a = 1f - go * go;
+                    notes[i].color = c;
+                    if (go > 0f && Random.value < 0.12f) Spawn(look, rt.anchoredPosition + Random.insideUnitCircle * (h * 0.4f));
+                }
+                yield return null;
+            }
+            foreach (var holder in holders) if (holder != null) Destroy(holder.gameObject);
+            foreach (var note in notes) if (note != null) Destroy(note.gameObject);
+        }
+
+        private static readonly int[] Chord = { -12, -5, 0, 4, 7, 12 };
 
         // An Ace used as a burn: a big flash on the pile, shockwave rings and a burst of the burner's particles flying outwards.
         public void BurnFlare(Vector2 at)
@@ -726,6 +799,10 @@ namespace Palace
                     }
                     break;
 
+                case CelebrationStyle.Melody:
+                    yield return PlayMelody(at);
+                    break;
+
                 default: // confetti
                     for (int i = 0; i < 130; i++)
                     {
@@ -738,19 +815,113 @@ namespace Palace
             }
         }
 
+        // The Encore win: a stave unrolls by the winner, the tune plays with each note landing on it, then they all leap off in a shower of music.
+        private IEnumerator PlayMelody(Vector2 at)
+        {
+            const float width = 800f, space = 20f, eighth = 0.145f, noteSize = 92f;
+            // In a game: above or below the big WINS banner, so neither covers the other. In the small preview: just above the middle.
+            Rect area = Layer.rect;
+            bool fullTable = area.height > 800f;
+            Vector2 centre = fullTable ? new Vector2(Mathf.Clamp(at.x, -200f, 200f), at.y > -150f ? 285f : -205f)
+                : new Vector2(at.x, Mathf.Min(at.y + 170f, area.yMax - 170f));
+
+            RectTransform root = UIBuild.Rect("Melody", Layer, new Vector2(width, 240f), centre);
+            var group = root.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            var back = UIBuild.Image("Back", root, UIKit.PanelSprite, new Color(0.07f, 0.035f, 0.17f, 0.8f), new Vector2(width + 40f, 250f), new Vector2(0f, 22f));
+            back.type = Image.Type.Sliced;
+            float bottom = -2f * space, left = -width * 0.5f;
+            var lines = new List<RectTransform>();
+            for (int i = 0; i < 5; i++)
+            {
+                var line = UIBuild.Image("Line", root, null, new Color(1f, 0.9f, 0.66f, 0.85f), new Vector2(width, 2.5f), new Vector2(left, bottom + i * space)).rectTransform;
+                line.pivot = new Vector2(0f, 0.5f);
+                line.anchoredPosition = new Vector2(left, bottom + i * space);
+                lines.Add(line);
+            }
+            var clef = UIBuild.Image("Clef", root, FxSprites.TrebleClef, new Color(1f, 0.83f, 0.36f), Vector2.one * (space * 8f), new Vector2(left + 46f, bottom + space * 2f)).rectTransform;
+            Ripple(at, new Color(0.4f, 0.92f, 1f, 0.9f));
+            yield return Tween.Run(0.28f, t =>
+            {
+                if (root == null) return;
+                group.alpha = t;
+                foreach (var line in lines) line.localScale = new Vector3(t, 1f, 1f);
+                clef.localScale = Vector3.one * Mathf.LerpUnclamped(0.3f, 1f, UIMotion.BackOut(t));
+            }, x => x);
+
+            var tune = MusicArt.Tune;
+            var notes = new List<RectTransform>();
+            var homes = new List<Vector2>();
+            float played = 0f, next = 0f, born = Time.unscaledTime;
+            var landed = new List<float>();
+            float total = 0f;
+            foreach (var (_, length, _) in tune) total += length * eighth;
+            while (root != null && played < total)
+            {
+                played = Time.unscaledTime - born;
+                while (notes.Count < tune.Length && played >= next)
+                {
+                    int i = notes.Count;
+                    var (semitone, length, step) = tune[i];
+                    AudioManager.PlayNote(semitone, 0.85f);
+                    if (length > 1 || i == 1) AudioManager.PlayNote(i == tune.Length - 1 ? -12 : semitone - 12, 0.4f); // a soft low note under the long ones
+                    if (i == tune.Length - 1) { AudioManager.PlayNote(4, 0.45f); AudioManager.PlayNote(7, 0.45f); }        // and a full chord to finish
+                    Color c = MusicArt.Colours[i % MusicArt.Colours.Length];
+                    Vector2 head = new Vector2(left + 128f + i * (width - 178f) / (tune.Length - 1), bottom + step * space * 0.5f);
+                    for (int ledger = 10; ledger <= step; ledger += 2)
+                        UIBuild.Image("Ledger", root, null, new Color(1f, 0.9f, 0.66f, 0.85f), new Vector2(40f, 2.5f), new Vector2(head.x, bottom + ledger * space * 0.5f));
+                    Vector2 home = head + new Vector2(0.16f, 0.62f) * (noteSize * 0.5f);
+                    var note = UIBuild.Image("Note", root, FxSprites.Note(length > 1 ? 0 : 1), c, Vector2.one * noteSize, home);
+                    note.rectTransform.localScale = Vector3.zero;
+                    notes.Add(note.rectTransform);
+                    homes.Add(home);
+                    landed.Add(next);
+                    next += length * eighth;
+                    for (int s = 0; s < 4; s++)
+                        Emit(centre + head, s == 0 ? FxSprites.Sparkle : FxSprites.Note(Random.Range(0, 3)), new Vector2(Random.Range(-110f, 110f), Random.Range(120f, 280f)), Random.Range(0.7f, 1.2f),
+                            s == 0 ? 60f : Random.Range(26f, 42f), Color.Lerp(c, Color.white, 0.3f), new Color(c.r, c.g, c.b, 0f), -60f, Random.Range(-60f, 60f), 60f);
+                }
+                for (int i = 0; i < notes.Count; i++)
+                {
+                    float age = played - landed[i];
+                    notes[i].localScale = Vector3.one * UIMotion.BackOut(Mathf.Clamp01(age / 0.16f));
+                    notes[i].anchoredPosition = homes[i] + new Vector2(0f, 7f * Mathf.Exp(-age * 2f) * Mathf.Abs(Mathf.Sin(age * 12f)));
+                }
+                yield return null;
+            }
+            if (root == null) yield break; // a new game cleared the table
+
+            // The finale: every note leaps off the stave and a shower of them rises round the winner.
+            for (int i = 0; i < 60; i++)
+            {
+                Color c = MusicArt.Colours[i % MusicArt.Colours.Length];
+                Emit(centre + new Vector2(Random.Range(-width * 0.5f, width * 0.5f), Random.Range(-60f, 60f)), i % 5 == 0 ? FxSprites.Sparkle : FxSprites.Note(i % 3),
+                    new Vector2(Random.Range(-140f, 140f), Random.Range(120f, 420f)), Random.Range(1.1f, 1.9f), Random.Range(34f, 64f), c, new Color(c.r, c.g, c.b, 0f), -190f, Random.Range(-90f, 90f), 60f);
+            }
+            yield return Tween.Run(0.6f, t =>
+            {
+                if (root == null) return;
+                group.alpha = 1f - t * t;
+                for (int i = 0; i < notes.Count; i++)
+                    notes[i].anchoredPosition = homes[i] + new Vector2(0f, 190f * Mathf.Clamp01(t * 1.4f - 0.4f * i / notes.Count));
+            }, x => x);
+            if (root != null) Destroy(root.gameObject);
+        }
+
         // particles
 
         private void Spawn(Look look, Vector2 at)
         {
             Color hot = look.Hot, cool = look.Cool;
+            Sprite sprite = FxSprites.IsNote(look.Sprite) ? FxSprites.Note(Random.Range(0, 3)) : look.Sprite; // a mix of notes
             if (look.Rainbow)
             {
                 hot = Bright[Random.Range(0, Bright.Length)];
                 cool = new Color(hot.r, hot.g, hot.b, 0f);
             }
-            Emit(at, look.Sprite, new Vector2(Random.Range(look.SpeedX.x, look.SpeedX.y), Random.Range(look.SpeedY.x, look.SpeedY.y)),
+            Emit(at, sprite, new Vector2(Random.Range(look.SpeedX.x, look.SpeedX.y), Random.Range(look.SpeedY.x, look.SpeedY.y)),
                 Random.Range(look.Life.x, look.Life.y), Random.Range(look.Size.x, look.Size.y), hot, cool, look.Gravity,
-                look.Spin > 0f ? Random.Range(-look.Spin, look.Spin) : 0f, look.Wobble, look.Rainbow ? 0.55f : 1f);
+                look.Spin > 0f ? Random.Range(-look.Spin, look.Spin) : 0f, look.Wobble, look.Rainbow && sprite == null ? 0.55f : 1f);
         }
 
         private void Emit(Vector2 at, Sprite sprite, Vector2 velocity, float life, float size, Color hot, Color cool,
@@ -769,7 +940,8 @@ namespace Palace
             var rt = p.Image.rectTransform;
             rt.SetAsLastSibling();
             rt.anchoredPosition = at;
-            rt.localEulerAngles = new Vector3(0f, 0f, sprite == FxSprites.Dot || sprite == FxSprites.Eye || sprite == FxSprites.Bat || sprite == FxSprites.Streak ? 0f : Random.Range(0f, 360f)); // eyes and bats stay upright, streaks stay level
+            rt.localEulerAngles = new Vector3(0f, 0f, sprite == FxSprites.Dot || sprite == FxSprites.Eye || sprite == FxSprites.Bat || sprite == FxSprites.Streak ? 0f
+                : FxSprites.IsNote(sprite) ? Random.Range(-14f, 14f) : Random.Range(0f, 360f)); // eyes, bats and notes stay upright, streaks stay level
             p.Velocity = velocity;
             p.MaxLife = p.Life = life;
             p.Size = size;

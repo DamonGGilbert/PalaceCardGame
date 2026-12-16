@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    public enum Sfx { CardPlay, CardDraw, Reveal, PickUp, Burn, Skip, Reverse, Reset, Win, Select, Button, YourTurn, EventStart }
+    public enum Sfx { CardPlay, CardDraw, Reveal, PickUp, Burn, Skip, Reverse, Reset, Win, Select, Button, YourTurn, EventStart, Note, Honk, Horn, Boing, Dread }
 
     // Plays sound effects (the game has no background music).
     public class AudioManager : MonoBehaviour
@@ -14,7 +14,9 @@ namespace Palace
         private static AudioManager instance;
         private readonly Dictionary<Sfx, AudioClip> clips = new Dictionary<Sfx, AudioClip>();
         private AudioSource[] sfxSources;
+        private AudioSource[] noteSources; // their own, so a new note never bends one that's still ringing
         private int nextSource;
+        private int nextNote;
 
         public static AudioManager Instance
         {
@@ -42,6 +44,17 @@ namespace Palace
             src.PlayOneShot(clip, volume * GameSettings.SfxVolume);
         }
 
+        // A musical note: semitones above (or below) the C it's tuned to.
+        public static void PlayNote(int semitone, float volume = 1f)
+        {
+            if (Application.isBatchMode) return;
+            AudioManager a = Instance;
+            AudioSource src = a.noteSources[a.nextNote];
+            a.nextNote = (a.nextNote + 1) % a.noteSources.Length;
+            src.pitch = Mathf.Pow(2f, semitone / 12f);
+            src.PlayOneShot(a.clips[Sfx.Note], volume * GameSettings.SfxVolume);
+        }
+
         private void Init()
         {
             sfxSources = new AudioSource[4];
@@ -49,6 +62,13 @@ namespace Palace
             {
                 sfxSources[i] = gameObject.AddComponent<AudioSource>();
                 sfxSources[i].playOnAwake = false;
+            }
+
+            noteSources = new AudioSource[10];
+            for (int i = 0; i < noteSources.Length; i++)
+            {
+                noteSources[i] = gameObject.AddComponent<AudioSource>();
+                noteSources[i].playOnAwake = false;
             }
 
             var rnd = new System.Random(42);
@@ -104,7 +124,34 @@ namespace Palace
                 for (int k = 0; k < 6; k++) v += Blip(t, 0.42f + k * 0.07f, 0.12f, 2637f + 330f * (k % 3)) * 0.22f; // twinkles
                 return v;
             });
-
+            // Two goose honks: a nasal buzz that cracks upwards.
+            clips[Sfx.Honk] = Make("honk", 0.5f, (t, i) => Honk(t, 0f, 0.17f, 290f) + Honk(t, 0.23f, 0.24f, 330f));
+            // Beep beep! A cheerful two-tone van horn.
+            clips[Sfx.Horn] = Make("horn", 0.55f, (t, i) =>
+            {
+                float env = Mathf.Clamp01(t / 0.01f) * Mathf.Clamp01((0.16f - t) / 0.02f);
+                if (t > 0.22f) env = Mathf.Clamp01((t - 0.22f) / 0.01f) * Mathf.Clamp01((0.52f - t) / 0.03f);
+                float v = 0f;
+                foreach (float f in new[] { 370f, 466f })
+                    for (int h = 1; h <= 5; h += 2) v += Mathf.Sin(Tau * f * h * t) / h;
+                return v * env * 0.16f;
+            });
+            // Something enormous waking up: a low, beating drone that swells, with a slow heartbeat.
+            clips[Sfx.Dread] = Make("dread", 4.2f, (t, i) =>
+            {
+                float swell = Mathf.Clamp01(t / 2.2f) * Mathf.Clamp01((4.2f - t) / 1.2f);
+                float drone = Mathf.Sin(Tau * 55f * t) + 0.8f * Mathf.Sin(Tau * 58.3f * t) + 0.5f * Mathf.Sin(Tau * 82.4f * t) + 0.35f * Mathf.Sin(Tau * 116.5f * t) + 0.2f * Mathf.Sin(Tau * 233f * t);
+                float beat = t % 1.05f, thump = Mathf.Sin(Tau * (70f - 28f * beat) * beat) * Mathf.Exp(-beat * 9f);
+                return drone * swell * 0.14f + thump * 0.4f + Noise(rnd, 0.04f) * swell * 0.35f;
+            });
+            clips[Sfx.Boing] = Make("boing", 0.4f, (t, i) => Mathf.Sin(Tau * (190f * t + 9f * Mathf.Sin(Tau * 7f * t) * Mathf.Exp(-t * 5f))) * Mathf.Exp(-t * 8f) * Mathf.Clamp01(t / 0.004f) * 0.5f);
+            // One warm, bell-like piano note (C), played at different pitches for tunes.
+            clips[Sfx.Note] = Make("note", 1.3f, (t, i) =>
+            {
+                float w = Tau * 523.25f * t;
+                return (Mathf.Sin(w) * Mathf.Exp(-t * 3.2f) + 0.42f * Mathf.Sin(w * 2f) * Mathf.Exp(-t * 4.5f) + 0.18f * Mathf.Sin(w * 3f) * Mathf.Exp(-t * 7f)
+                        + 0.1f * Mathf.Sin(w * 5f) * Mathf.Exp(-t * 14f)) * Mathf.Clamp01(t / 0.004f) * 0.3f;
+            });
         }
 
         // synthesis helpers
@@ -123,6 +170,15 @@ namespace Palace
         {
             float x = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / length));
             return x * x;
+        }
+
+        private static float Honk(float t, float start, float length, float freq)
+        {
+            float lt = t - start;
+            if (lt < 0f || lt > length) return 0f;
+            float bend = freq * (1f + 0.28f * Mathf.Sin(Mathf.PI * lt / length)), v = 0f;
+            for (int h = 1; h <= 9; h++) v += Mathf.Sin(Tau * bend * h * lt) * (h >= 3 && h <= 5 ? 1f : 0.4f) / Mathf.Sqrt(h);
+            return v * Mathf.Clamp01(lt / 0.012f) * Mathf.Clamp01((length - lt) / 0.05f) * 0.11f;
         }
 
         private static float Blip(float t, float start, float length, float freq)

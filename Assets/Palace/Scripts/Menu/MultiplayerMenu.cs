@@ -62,29 +62,37 @@ namespace Palace
 
         private void BuildHome()
         {
-            Transform p = Panel("Multiplayer", new Vector2(1100f, 760f), out home);
+            Transform p = Panel("Multiplayer", new Vector2(1280f, 780f), out home);
 
-            UIKit.Label(p, "Your name", 28f, new Vector2(260f, 50f), new Vector2(-300f, 230f), TextAlignmentOptions.Left, UIKit.Muted, true);
-            UIKit.NameInput(p, new Vector2(420f, 64f), new Vector2(110f, 230f));
+            UIKit.Label(p, "Your name", 28f, new Vector2(260f, 50f), new Vector2(-230f, 232f), TextAlignmentOptions.Right, UIKit.Muted, true);
+            UIKit.NameInput(p, new Vector2(420f, 64f), new Vector2(130f, 232f));
 
-            // Online with a join code is the one way to play friends.
-            var onlineInfo = UIKit.Label(p, "Play people near you, or host a game and share the join code with friends.", 24f,
-                new Vector2(900f, 70f), new Vector2(0f, 155f), TextAlignmentOptions.Center, UIKit.Muted);
-            onlineInfo.textWrappingMode = TextWrappingModes.Normal;
+            // Left, the main way to play: friends, with a join code. Right: anyone, with a random game.
+            const float left = -305f, right = 305f;
+            UIBuild.Image("Divider", p, null, new Color(1f, 1f, 1f, 0.14f), new Vector2(3f, 350f), new Vector2(0f, 0f)).raycastTarget = false;
+            void Side(string title, string info, float x, Color colour)
+            {
+                UIKit.Label(p, title, 36f, new Vector2(560f, 50f), new Vector2(x, 152f), TextAlignmentOptions.Center, colour, true);
+                var label = UIKit.Label(p, info, 22f, new Vector2(540f, 64f), new Vector2(x, 98f), TextAlignmentOptions.Center, UIKit.Muted);
+                label.textWrappingMode = TextWrappingModes.Normal;
+            }
+            Side("Play with friends", "Share a join code. You start whenever you're ready.", left, UIKit.Gold);
+            Side("Play a random game", "Play with anyone. It starts 30 seconds after someone joins.", right, UIKit.Text);
             homeButtons = new[]
             {
-                UIKit.Button(p, "Play a random game", new Vector2(460f, 90f), new Vector2(0f, 70f), PlayRandom, true),
-                UIKit.Button(p, "Host a game", new Vector2(460f, 80f), new Vector2(0f, -32f), HostOnline),
-                UIKit.Button(p, "Join with a code", new Vector2(460f, 80f), new Vector2(0f, -126f), () =>
+                UIKit.Button(p, "Host a game", new Vector2(480f, 96f), new Vector2(left, 8f), HostOnline, true, 34f),
+                UIKit.Button(p, "Join with a code", new Vector2(480f, 96f), new Vector2(left, -104f), () =>
                 {
                     ShowOnly(joinOnline);
                     joinOnlineStatus.text = "";
-                })
+                }, true, 34f),
+                UIKit.Button(p, "Host a random game", new Vector2(440f, 78f), new Vector2(right, 8f), HostRandom),
+                UIKit.Button(p, "Join a random game", new Vector2(440f, 78f), new Vector2(right, -96f), JoinRandom)
             };
 
-            homeMessage = UIKit.Label(p, "", 24f, new Vector2(1000f, 70f), new Vector2(0f, -212f), TextAlignmentOptions.Center, new Color(1f, 0.65f, 0.55f));
+            homeMessage = UIKit.Label(p, "", 24f, new Vector2(1160f, 70f), new Vector2(0f, -222f), TextAlignmentOptions.Center, new Color(1f, 0.65f, 0.55f));
             homeMessage.textWrappingMode = TextWrappingModes.Normal;
-            UIKit.Button(p, "Back", new Vector2(220f, 70f), new Vector2(0f, -300f), () =>
+            UIKit.Button(p, "Back", new Vector2(220f, 70f), new Vector2(0f, -312f), () =>
             {
                 if (connecting && NetSession.Instance != null) NetSession.Instance.Leave(false); // changed your mind while it was connecting
                 HideAll();
@@ -192,7 +200,8 @@ namespace Palace
         }
 
         private void HostOnline() => Connect("Creating an online game...", () => Net.HostOnline(GameSettings.PlayerName));
-        private void PlayRandom() => Connect("Looking for players near you...", () => Net.PlayRandom(GameSettings.PlayerName));
+        private void HostRandom() => Connect("Opening a random game...", () => Net.HostRandom(GameSettings.PlayerName));
+        private void JoinRandom() => Connect("Looking for a random game to join...", () => Net.JoinRandom(GameSettings.PlayerName));
 
         private async void Connect(string message, Func<System.Threading.Tasks.Task<bool>> start)
         {
@@ -392,9 +401,9 @@ namespace Palace
 
         private static string RandomStatus(NetSession net) =>
             net.FindingRandom ? Loc.T("Found a game! Joining...")
-            : !net.IsHost ? Loc.T("The game starts in a few seconds...")
             : net.StartsIn >= 0 ? Loc.F("Starting in {0}...", net.StartsIn)
-            : Loc.T("Looking for players near you... You can add computer players and start any time.");
+            : !net.IsHost ? Loc.T("The game starts in a few seconds...")
+            : Loc.T("Waiting for someone to join... You can add computer players and start any time.");
 
         private Transform Panel(string title, Vector2 size, out GameObject screen)
         {
@@ -470,13 +479,49 @@ namespace Palace
                 }
                 yield break;
             }
-            if (role == "random") // two copies started together: they should find each other, and the game starts by itself
+            if (role == "random-leave") // nobody to join, then host and leave again: the screen shouldn't show a connection error
             {
-                var finding = Net.PlayRandom("Player " + UnityEngine.Random.Range(1, 99));
+                var alone = Net.JoinRandom("Guest");
+                while (!alone.IsCompleted) yield return null;
+                Debug.Log("[NetTest] joined with nothing open: " + alone.Result + " (" + Net.LastError + ")");
+                var hosting = Net.HostRandom("Host");
+                while (!hosting.IsCompleted) yield return null;
+                EnterRoom();
+                yield return new WaitForSecondsRealtime(2f);
+                Net.Leave();
+                Open();
+                yield return new WaitForSecondsRealtime(4f);
+                Debug.Log("[NetTest] after leaving the room, the screen says: '" + homeMessage.text + "'");
+                Application.Quit();
+                yield break;
+            }
+            if (role == "random-host" || role == "random-join") // one hosts and the other finds it, and the game starts by itself
+            {
+                if (role == "random-join") yield return new WaitForSecondsRealtime(8f); // let the other one open its room
+                var finding = role == "random-host" ? Net.HostRandom("Host") : Net.JoinRandom("Guest");
                 while (!finding.IsCompleted) yield return null;
                 if (!finding.Result) { Debug.Log("[NetTest] random game failed: " + Net.LastError); yield break; }
                 EnterRoom();
                 Debug.Log("[NetTest] in a random room as " + (Net.IsHost ? "host" : "guest"));
+                if (role == "random-join" && System.Array.IndexOf(args, "-palace-joinagain") >= 0) // leave after a few seconds, then come back
+                {
+                    yield return new WaitForSecondsRealtime(6f);
+                    Net.Leave();
+                    Open();
+                    Debug.Log("[NetTest] left the random room");
+                    yield return new WaitForSecondsRealtime(6f);
+                    var again = Net.JoinRandom("Guest");
+                    while (!again.IsCompleted) yield return null;
+                    if (!again.Result) { Debug.Log("[NetTest] joining again failed: " + Net.LastError); yield break; }
+                    EnterRoom();
+                    Debug.Log("[NetTest] joined the random room again");
+                }
+                int shot = System.Array.IndexOf(args, "-palace-roomshot");
+                while (Net.StartsIn < 0) yield return null;
+                Debug.Log("[NetTest] countdown showing " + Net.StartsIn);
+                yield return new WaitForSecondsRealtime(3f);
+                if (shot >= 0 && shot + 1 < args.Length) TestShots.Capture(args[shot + 1]);
+                Debug.Log("[NetTest] countdown now " + Net.StartsIn);
                 yield break;
             }
             if (role == "host")

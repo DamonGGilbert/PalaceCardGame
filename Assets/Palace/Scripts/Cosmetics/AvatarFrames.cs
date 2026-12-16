@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Palace
 {
     // How a frame is drawn.
-    public enum FramePattern { Solid, Double, Dotted, Dashed, Gradient, Rainbow, Studs, Laurel, Rift, Eyes, Hazard, Bolt, Waves, Hearts, Stars, Checker, Rope }
+    public enum FramePattern { Solid, Double, Dotted, Dashed, Gradient, Rainbow, Studs, Laurel, Rift, Eyes, Hazard, Bolt, Waves, Hearts, Stars, Checker, Rope, Vinyl }
 
     // How a frame moves (most don't).
     public enum FrameAnimation { None, Pulse, Spin, Sparkle, Flicker, Shimmer }
@@ -354,6 +354,25 @@ namespace Palace
                     int col = Mathf.FloorToInt(ang * 28f);
                     int row = t < 0.5f ? 0 : 1;
                     baseCol = (col + row) % 2 == 0 ? f.colour : f.colour2;
+                    break;
+                }
+                case FramePattern.Vinyl:
+                {
+                    // A record: fine grooves with two wedges of light across them, and gold notes set round it.
+                    float groove = 0.5f + 0.5f * Mathf.Sin(r * 2.6f);
+                    float shine = Mathf.Pow(Mathf.Abs(Mathf.Cos(ang * Mathf.PI * 2f - 0.7f)), 10f);
+                    baseCol = Color.Lerp(f.colour * 0.8f, f.colour * 1.9f, groove * 0.5f);
+                    baseCol = Color.Lerp(baseCol, new Color(0.8f, 0.76f, 1f), shine * (0.25f + 0.35f * groove));
+                    const int count = 8;
+                    float seg = ang * count, frac = seg - Mathf.Floor(seg);
+                    var p = new Vector2((frac - 0.5f) * (2f * Mathf.PI * mid / count), r - mid) / (width * 1.35f);
+                    float note = MusicArt.Note(p, Mathf.FloorToInt(seg) % 2 + 1) * width * 1.35f;
+                    baseCol = Color.Lerp(baseCol, f.colour * 0.5f, Mathf.Clamp01(1.6f - note) * 0.8f);
+                    float ink = Mathf.Clamp01(0.5f - note);
+                    baseCol = Color.Lerp(baseCol, f.colour2, ink);
+                    alpha = Mathf.Max(band, ink);
+                    float rim = Mathf.Min(r - r0, r1 - r);
+                    if (rim < 1.5f && ink < 0.5f) baseCol = Color.Lerp(f.colour2, baseCol, Mathf.Clamp01(rim / 1.5f));
                     break;
                 }
                 case FramePattern.Rope:

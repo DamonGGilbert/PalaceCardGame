@@ -1703,7 +1703,13 @@ internal static class Program
         var mode = Palace.Net.NetProtocol.ReadMode(r);
         Check(mode != null && mode.DeckCount == 2 && mode.HandCards == 4 && !mode.FourOfAKindBurns && mode.SwapBeforePlay,
             "the host's game mode reaches every phone in the room");
-        var old = new BinaryReader(new MemoryStream(lobby, 1, lobby.Length - 1 - 5));
+        Check(Palace.Net.NetProtocol.ReadStartsIn(r) == -1, "a room that isn't counting down says so");
+        lobby = Palace.Net.NetProtocol.Lobby(seats, new HouseRules(), 30);
+        var counting = new BinaryReader(new MemoryStream(lobby, 1, lobby.Length - 1));
+        Palace.Net.NetProtocol.ReadLobby(counting);
+        Palace.Net.NetProtocol.ReadMode(counting);
+        Check(Palace.Net.NetProtocol.ReadStartsIn(counting) == 30, "a random game's countdown reaches every phone in the room");
+        var old = new BinaryReader(new MemoryStream(lobby, 1, lobby.Length - 1 - 11)); // without the mode (9 bytes) and the countdown (2)
         Palace.Net.NetProtocol.ReadLobby(old);
         Check(Palace.Net.NetProtocol.ReadMode(old) == null, "a room from an older version (no mode sent) is treated as Classic");
     }

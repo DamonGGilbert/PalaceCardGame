@@ -13,7 +13,7 @@ namespace Palace
         Classic, Water, Neon, Frost, GoldRush, Galaxy, Toxic, Confetti, Lightning, Shadow, Rift, Eyes, Snow, Bats,
         // The Strike range (StrikeCollections)
         Overload, Inferno, CarbonStrike, Frostbite, Biohazard, Thunderstrike, Kaboom, Sanctuary, ShadowVeil, Gale,
-        TidalWave, Stampede
+        TidalWave, Stampede, Crescendo
     }
 
     // What plays when a player wins the round.
@@ -22,7 +22,7 @@ namespace Palace
         Confetti, Fireworks, CoinShower, Starburst, Bubbles,
         // The Strike range (StrikeCollections)
         NeonSurge, Firestorm, CheckeredFlag, Blizzard, ToxicBloom, Thunderclap, PaintBomb, HealingBloom, SmokeBomb, GaleForce,
-        PearlTide, Hoedown
+        PearlTide, Hoedown, Melody
     }
 
     [Serializable]

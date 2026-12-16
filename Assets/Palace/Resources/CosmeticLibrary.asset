@@ -383,6 +383,16 @@ MonoBehaviour:
     tablePath: Tables/strike_table_frontier
     animatedWater: 0
     life: 0
+  - id: table_strike_encore
+    displayName: Encore
+    price: 1500
+    preview: {fileID: 21300000, guid: e76f34d717d47af4ba0483bee2b9de02, type: 3}
+    storeOnly: 0
+    premium: 1
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_encore
+    animatedWater: 0
+    life: 0
   - id: table_flag_england
     displayName: England
     price: 250
@@ -1252,6 +1262,22 @@ MonoBehaviour:
     king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
     red: {r: 0.62, g: 0.09, b: 0.05, a: 1}
     black: {r: 0.17, g: 0.1, b: 0.05, a: 1}
+  - id: deck_strike_encore
+    displayName: Encore
+    price: 700
+    preview: {fileID: 21300000, guid: 7beb89f55cc8d6a44a8c53eb48e1f608, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: 7beb89f55cc8d6a44a8c53eb48e1f608, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 0.78, g: 0.05, b: 0.34, a: 1}
+    black: {r: 0.13, g: 0.08, b: 0.32, a: 1}
   backs:
   - id: back_oxblood
     displayName: Oxblood Rosette

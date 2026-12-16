@@ -57,7 +57,7 @@ namespace Palace
                 cover.cards[i] = card.rectTransform;
             }
 
-            var title = UIBuild.Text("Title", go.transform, Loc.T("Getting the table ready…"), 56f, UIKit.Gold, new Vector2(1400f, 90f),
+            var title = UIBuild.Text("Title", go.transform, Loc.T(GameLaunch.Boss ? "There is no table here…" : "Getting the table ready…"), 56f, UIKit.Gold, new Vector2(1400f, 90f),
                 new Vector2(0f, -40f), TextAlignmentOptions.Center, UIKit.Font, true);
             title.raycastTarget = false;
             cover.line = UIBuild.Text("Line", go.transform, "", 30f, UIKit.Muted, new Vector2(1000f, 50f), new Vector2(0f, -110f),

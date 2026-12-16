@@ -416,6 +416,17 @@ namespace Palace
 
             if (!Game.State.Players[player].IsBot) return new PlayerLook();
 
+            // A character always wears their own things.
+            if (Characters.Find(Game.State.Players[player].Name) is Character who)
+                return new PlayerLook
+                {
+                    Banner = lib.Find(CosmeticCategory.Banner, who.Banner) as BannerSkin,
+                    NameStyle = lib.Find(CosmeticCategory.NameStyle, who.NameStyle) as NameStyle,
+                    Effect = who.Burn, Celebration = who.Win, Level = who.Level,
+                    Frame = lib.Find(CosmeticCategory.Frame, who.Frame) as FrameSkin,
+                    Back = lib.Find(CosmeticCategory.CardBack, who.Back) as BackSkin
+                };
+
             // A computer player: the same look every game (seeded by its name), about half of it premium.
             int seed = 17;
             foreach (char ch in Game.State.Players[player].Name) seed = seed * 31 + ch;
@@ -451,6 +462,15 @@ namespace Palace
 
         // Computer players each have their own profile picture: cat, ghost, flame, moon, sun, clover...
         private static readonly int[] BotPictures = { 10, 11, 6, 8, 9, 12, 7, 13, 2, 17, 18, 19, 21, 27, 16, 20 };
+
+        // The computer characters have portraits of their own; everyone else has one of the profile pictures.
+        private Sprite PortraitOf(int player)
+        {
+            var character = CharacterAt(player);
+            return character != null ? CharacterArt.Get(character.Picture) : AvatarArt.Get(PictureOf(player));
+        }
+        private Character CharacterAt(int player) => IsComputer(player) ? Characters.Find(Game.State.Players[player].Name) : null;
+        private bool IsComputer(int player) => IsNetworked && player < net.Seats.Count ? net.Seats[player].IsBot : Game.State.Players[player].IsBot;
 
         // A player's profile picture (AvatarArt index), or -1 for their initial.
         private int PictureOf(int player)
@@ -508,6 +528,8 @@ namespace Palace
             var isBot = new List<bool>();
             remoteClients.Clear();
             takenOver.Clear();
+            isBoss = false;
+            vanWasOut = false;
 
             if (IsNetHost)
             {
@@ -525,7 +547,9 @@ namespace Palace
             {
                 int bots = Mathf.Clamp(GameLaunch.BotCount, 1, 9);
                 // Different computer names every game (never the same as yours).
-                string[] botNames = BotNames.Pick(bots, new System.Random(GameLaunch.Seed != 0 ? GameLaunch.Seed : Environment.TickCount), GameLaunch.PlayerName);
+                var nameRng = new System.Random(GameLaunch.Seed != 0 ? GameLaunch.Seed : Environment.TickCount);
+                string[] botNames = BotNames.Pick(bots, nameRng, GameLaunch.PlayerName);
+                Characters.Mix(botNames, nameRng, new[] { GameLaunch.PlayerName });
                 names.Add(GameLaunch.SpectateOnly ? "Bot" : GameLaunch.PlayerName);
                 isBot.Add(GameLaunch.SpectateOnly);
                 for (int i = 0; i < bots; i++)
@@ -534,10 +558,20 @@ namespace Palace
                     isBot.Add(true);
                 }
                 localPlayer = GameLaunch.SpectateOnly ? -1 : 0;
+                isBoss = GameLaunch.Boss && !GameLaunch.SpectateOnly;
+                if (isBoss)
+                {
+                    // You, four characters on your side (two each way round the table) and the boss opposite you.
+                    names.RemoveRange(1, names.Count - 1);
+                    isBot.RemoveRange(1, isBot.Count - 1);
+                    names.AddRange(Characters.PickCast(BossFight.Allies, nameRng));
+                    names.Insert(1 + BossFight.Allies / 2, Characters.Boss.Name);
+                    while (isBot.Count < names.Count) isBot.Add(true);
+                }
             }
 
             int seed = GameLaunch.Seed != 0 ? GameLaunch.Seed : Environment.TickCount;
-            bool tutorial = GameLaunch.Tutorial && !IsNetworked && !GameLaunch.SpectateOnly;
+            bool tutorial = GameLaunch.Tutorial && !IsNetworked && !GameLaunch.SpectateOnly && !isBoss;
             if (tutorial)
             {
                 // The guided first game: you and two easy computer players, with a coach.
@@ -549,9 +583,9 @@ namespace Palace
             else
             {
                 // The game mode: your Single Player choice, or the host's setting online.
-                HouseRules rules = IsNetHost ? net.RoomRules : (GameLaunch.Rules ?? new HouseRules());
-                if (!IsNetHost) rules.SwapBeforePlay = GameLaunch.SwapMode && !GameLaunch.SpectateOnly;
-                isDuel = GameLaunch.Duel && !IsNetworked && rules.Duel;
+                HouseRules rules = IsNetHost ? net.RoomRules : isBoss ? new HouseRules() : (GameLaunch.Rules ?? new HouseRules()); // the boss plays by the normal rules
+                if (!IsNetHost) rules.SwapBeforePlay = GameLaunch.SwapMode && !GameLaunch.SpectateOnly && !isBoss;
+                isDuel = GameLaunch.Duel && !IsNetworked && rules.Duel && !isBoss;
                 Game = PalaceGame.Create(names, isBot, rules, seed, null, isDuel ? 0 : -1); // you start a duel
                 botLevel = IsNetworked ? BotLevel.Normal : (BotLevel)Mathf.Clamp(GameLaunch.BotLevel, 0, 2);
             }
@@ -566,7 +600,19 @@ namespace Palace
             shownDeck = Game.State.TotalCards;
             if (isDuel) { shownPile.AddRange(Game.State.Discard); shownDeck -= shownPile.Count; } // the starter card
             if (IsNetHost) Broadcast(Game.StartEvents);
-            StartCoroutine(DealThenPlay(Game.StartEvents));
+            if (isBoss) table.EnterVoid();
+            StartCoroutine(isBoss ? MeetTheBoss(Game.StartEvents) : DealThenPlay(Game.StartEvents));
+        }
+
+        private bool isBoss; // the secret fight against SShedhead (BossFight)
+        private int BossSeat => isBoss ? Game.State.Players.FindIndex(p => p.Name == Characters.Boss.Name) : -1;
+        public bool BossBeaten => isBoss && Game.State.Players[localPlayer].FinishPosition < Game.State.Players[BossSeat].FinishPosition;
+
+        private IEnumerator MeetTheBoss(IReadOnlyList<GameEvent> startEvents)
+        {
+            busy = true;
+            yield return BossFight.Intro((RectTransform)hudRoot);
+            yield return DealThenPlay(startEvents);
         }
 
         // Seats in this screen's order (you at the bottom) plus your card taps and drags.
@@ -589,7 +635,9 @@ namespace Palace
             for (int k = 0; k < n; k++)
             {
                 seats[k].SetPlayer(seatNames[k], PlayerAtSeat(k)); // same colours on every device
-                seats[k].SetPicture(AvatarArt.Get(PictureOf(PlayerAtSeat(k))));
+                int at = PlayerAtSeat(k);
+                seats[k].SetPicture(PortraitOf(at));
+                if (CharacterAt(at) != null) seats[k].OnPoke(() => Poke(at));
             }
             // Everyone's look: your Customise choices, your friends' choices online, and a random mix for computers.
             looks.Clear();
@@ -742,6 +790,7 @@ namespace Palace
                 case FxStyle.Gale: word = "WHOOSH!"; colour = new Color(0.6f, 1f, 0.95f); return true;
                 case FxStyle.TidalWave: word = "SPLASH!"; colour = new Color(0.55f, 0.95f, 1f); return true;
                 case FxStyle.Stampede: word = "YEEHAW!"; colour = new Color(1f, 0.82f, 0.42f); return true;
+                case FxStyle.Crescendo: word = "CRESCENDO!"; colour = new Color(1f, 0.62f, 0.88f); return true;
                 default: word = null; colour = Color.white; return false;
             }
         }
@@ -762,6 +811,7 @@ namespace Palace
         // How well the computer plays a seat: real computer players at the chosen level; someone who lost connection gets an Easy stand-in.
         private BotLevel LevelFor(int player)
         {
+            if (isBoss) return player == BossSeat ? BotLevel.Hard : BotLevel.Normal; // a strong player, but a fair one: no peeking
             if (Game.State.Players[player].IsBot) return botLevel;
             return takenOver.Contains(player) ? BotLevel.Easy : BotLevel.Normal;
         }
@@ -904,9 +954,9 @@ namespace Palace
             y -= ((emojis + perRow - 1) / perRow) * 114f + 12f;
             for (int i = 0; i < Reactions.Phrases.Length; i++)
             {
-                int index = i;
+                int index = Reactions.PanelOrder[i];
                 int col = i % 3, row = i / 3;
-                var b = UIKit.Button(content, Reactions.Phrases[i], new Vector2(260f, 72f), new Vector2((col - 1) * 272f, y - 36f - row * 84f),
+                var b = UIKit.Button(content, Reactions.Phrases[index], new Vector2(260f, 72f), new Vector2((col - 1) * 272f, y - 36f - row * 84f),
                     () => SendReaction(index), false, 24f);
                 Pin(b.transform);
             }
@@ -942,6 +992,7 @@ namespace Palace
                 return;
             }
             ShowReaction(localPlayer, index);
+            if (AnswerWithQuirk(localPlayer, index)) return;
             // A computer player might answer, kindly.
             int reply = Reactions.BotReply(index, botRng);
             if (reply >= 0) StartCoroutine(BotReplyLater(reply));
@@ -952,40 +1003,194 @@ namespace Palace
             yield return new WaitForSecondsRealtime(UnityEngine.Random.Range(0.8f, 1.6f));
             if (Game == null) yield break;
             var bots = Game.State.Players.Where(p => p.IsBot).ToList();
-            if (bots.Count > 0) ShowReaction(bots[botRng.Next(bots.Count)].Index, index);
+            if (bots.Count == 0) yield break;
+            var bot = bots[botRng.Next(bots.Count)];
+            ShowReaction(bot.Index, InCharacter(bot.Index, index));
         }
 
         private void OnNetReaction(int player, int index)
         {
             if (this == null || Game == null || player < 0 || player >= Game.State.Players.Count) return;
             ShowReaction(player, index);
+            if (IsNetHost && !IsComputer(player)) AnswerWithQuirk(player, index);
         }
 
         // Computer players react now and then to what happens (host / single player only).
         private void MaybeBotReaction(GameEvent e)
         {
-            if (IsNetClient || isTutorial || AutoPlayHarness.Active || Time.unscaledTime < botReactAt) return;
-            var (who, index) = Reactions.BotReaction(e, Game.State, botRng);
+            if (e.Type == GameEventType.GameStarted) helloAt = Time.unscaledTime + 2.5f;
+            if (IsNetClient || isTutorial || (AutoPlayHarness.Active && !AutoPlayHarness.Chatty)) return;
+            if (VanTime(e)) return;
+            bool bigMoment = e.Type == GameEventType.PlayerFinished; // winning or losing is always worth a word
+            if (!bigMoment && Time.unscaledTime < botReactAt) return;
+            var (who, index) = SayHello(e);
+            if (index < 0) (who, index) = Reactions.CharacterLine(e, Game.State, botRng);
+            if (index < 0)
+            {
+                var (player, character) = Reactions.QuirkFor(e, Game.State, botRng);
+                if (character != null) { StartQuirk(player, character, -1); return; }
+                (who, index) = Reactions.BotReaction(e, Game.State, botRng);
+                if (index >= 0) index = InCharacter(who, index);
+            }
             if (index < 0) return;
             botReactAt = Time.unscaledTime + 4f;
-            if (IsNetHost) net.SendBotReaction(who, index);
-            else ShowReaction(who, index);
+            BotSays(who, index);
+        }
+
+        private void BotSays(int player, int index)
+        {
+            if (IsNetHost) net.SendBotReaction(player, index);
+            else ShowReaction(player, index);
+        }
+
+        // Characters stick to their own way of talking; everyone else says it as it is.
+        private int InCharacter(int player, int index)
+        {
+            var c = CharacterAt(player);
+            return c == null ? index : Characters.Say(c, quirkTurn++, index);
+        }
+
+        private int quirkTurn;
+
+        private void StartQuirk(int player, Character c, int heard)
+        {
+            botReactAt = Time.unscaledTime + 4.5f + c.Delay + c.Burst * 0.7f;
+            StartCoroutine(Quirk(player, c, heard));
+        }
+
+        // The quirk itself: some say it once, some can't stop.
+        private IEnumerator Quirk(int player, Character c, int heard)
+        {
+            yield return new WaitForSecondsRealtime(c.Delay);
+            int times = c.Burst > 1 ? 1 + botRng.Next(c.Burst) : 1;
+            for (int i = 0; i < times; i++)
+            {
+                if (Game == null || player >= Game.State.Players.Count) yield break;
+                BotSays(player, Characters.Say(c, quirkTurn++, heard));
+                yield return new WaitForSecondsRealtime(0.75f);
+            }
+        }
+
+        // Someone said something: a character who can't resist answering does (host / single player only). True if one did.
+        private bool AnswerWithQuirk(int speaker, int index)
+        {
+            if (isTutorial) return false;
+            foreach (var p in Game.State.Players.OrderBy(_ => botRng.Next()))
+            {
+                var c = p.Index == speaker ? null : CharacterAt(p.Index);
+                if (c == null || (c.Triggers & When.SomeoneTalks) == 0 || botRng.NextDouble() > c.Chance) continue;
+                StartQuirk(p.Index, c, index);
+                return true;
+            }
+            return false;
+        }
+
+        // Easter eggs (Secrets)
+
+        private readonly Dictionary<int, (int count, float at)> pokes = new Dictionary<int, (int, float)>();
+
+        // Tapping a character's portrait: they put up with it for a while, then they've had enough.
+        private void Poke(int player)
+        {
+            var c = Game == null ? null : CharacterAt(player);
+            if (c == null) return;
+            pokes.TryGetValue(player, out var last);
+            int count = Time.unscaledTime - last.at < 4f ? last.count + 1 : 1;
+            pokes[player] = (count, Time.unscaledTime);
+            SeatFor(player).MovePortrait(c.Moves);
+            AudioManager.Play(Sfx.Boing, 0.5f);
+            if (count == 3) ShowReaction(player, Characters.LineIndex(c, Moment.Poked));
+            if (count < Secrets.PokesNeeded) return;
+            pokes[player] = (0, 0f);
+            int secret = Array.IndexOf(CharacterArt.Names, c.Picture);
+            bool first = c != Characters.Boss && Secrets.Find(secret); // the boss has to be beaten
+            ShowReaction(player, Characters.LineIndex(c, Moment.Poked));
+            SeatFor(player).MovePortrait(Wobble.Spin);
+            if (first) SecretFound(secret);
+        }
+
+        // Test games only: poke a character until they snap, then bring the van out. The secrets found are forgotten again.
+        public IEnumerator TestSecrets(Action<string> shot)
+        {
+            int before = Secrets.Bits;
+            Secrets.Testing = true;
+            PlayerPrefs.DeleteKey("palace.secrets");
+            int who = Game.State.Players.Select(p => p.Index).FirstOrDefault(i => CharacterAt(i) != null);
+            for (int i = 0; i < Secrets.PokesNeeded; i++)
+            {
+                Poke(who);
+                yield return new WaitForSecondsRealtime(0.4f);
+            }
+            shot("secret_poked");
+            ShowReaction(who, Characters.VanIndex);
+            yield return new WaitForSecondsRealtime(1.2f);
+            shot("secret_van");
+            Debug.Log("[Secrets] found in the test game: " + Secrets.FoundCount + " (should be 2)");
+            PlayerPrefs.SetInt("palace.secrets", before);
+            while (ItemReveal.Take() != null) { }
+        }
+
+        private void SecretFound(int secret)
+        {
+            AudioManager.Play(Sfx.Win, 0.5f);
+            Toast(Loc.F("Secret found! New picture: {0}", Loc.T(Secrets.NameOf(secret))));
+        }
+
+        private bool vanWasOut; // once a game at most
+
+        // Big Van Stan, down to his last card or two: now and then he can't hold it in any longer and the van comes out.
+        private bool VanTime(GameEvent e)
+        {
+            if (vanWasOut || e.Type != GameEventType.CardsPlayed || CharacterAt(e.Player) != Characters.Stan) return false;
+            PlayerState stan = Game.State.Players[e.Player];
+            int left = stan.TotalCards;
+            if (left < 1 || left > 2 || botRng.NextDouble() > 0.25) return false;
+            vanWasOut = true;
+            botReactAt = Time.unscaledTime + 6f;
+            BotSays(e.Player, Characters.VanIndex);
+            return true;
+        }
+
+        // The van drives straight over the table, and whoever was there to see it gets the golden one as a picture.
+        private void BringOutTheVan()
+        {
+            StartCoroutine(RunAcross.Van((RectTransform)hudRoot));
+            if (localPlayer >= 0 && Secrets.Find(Secrets.GoldenVan)) SecretFound(Secrets.GoldenVan);
+        }
+
+        private float helloAt;
+
+        // One of the characters says hello soon after the game starts (the boss always does, when they're there).
+        private (int, int) SayHello(GameEvent e)
+        {
+            if (helloAt <= 0f || Time.unscaledTime < helloAt || e.Type != GameEventType.TurnChanged) return (-1, -1);
+            helloAt = 0f;
+            var cast = Game.State.Players.Where(p => p.IsBot && Characters.Find(p.Name) != null).ToList();
+            if (cast.Count == 0) return (-1, -1);
+            var one = isBoss ? Game.State.Players[BossSeat] : cast[botRng.Next(cast.Count)];
+            return (one.Index, Characters.LineIndex(Characters.Find(one.Name), Moment.Hello));
         }
 
         // A speech bubble over the player's seat for a few seconds.
         private void ShowReaction(int player, int index)
         {
-            if (!GameSettings.ShowReactions || index < 0 || index >= Reactions.Count) return;
+            if (!GameSettings.ShowReactions || index < 0 || index >= Reactions.Total) return;
+            if (index == Characters.VanIndex) BringOutTheVan();
             if (bubbles.TryGetValue(player, out var old) && old != null) Destroy(old);
 
             Vector2 seat = SeatPointFor(player);
-            Vector2 at = seat + new Vector2(0f, seat.y > 200f ? -150f : 130f); // below seats at the top, above the rest
-            at.x = Mathf.Clamp(at.x, -760f, 760f);
+            bool line = index >= Reactions.Count; // a character's own line: a wider bubble
+            SeatView view = SeatFor(player);
+            // Right by the portrait and clear of the name: above the name plate, or below it when the plate is under the cards. Seats at the very top: below their cards.
+            Vector2 plate = tableHud.InverseTransformPoint(view.PortraitPosition);
+            Vector2 at = seat.y > 330f ? seat + new Vector2(0f, -150f) : new Vector2(seat.x, plate.y + (view.PlateIsBelow && player != localPlayer ? -92f : 92f));
+            if (player == localPlayer) at.x = plate.x + 100f;
+            at.x = Mathf.Clamp(at.x, line ? -720f : -760f, line ? 720f : 760f);
             at.y = Mathf.Clamp(at.y, -420f, 440f);
 
-            bool emoji = Reactions.IsEmoji(index);
+            bool emoji = !line && Reactions.IsEmoji(index);
             // A light cream speech bubble with a dark outline: readable on every table, dark or light.
-            Vector2 size = emoji ? new Vector2(130f, 120f) : new Vector2(330f, 82f);
+            Vector2 size = emoji ? new Vector2(130f, 120f) : line ? new Vector2(430f, 96f) : new Vector2(330f, 82f);
             var outline = UIBuild.Image("Bubble", tableHud, FxSprites.Bubble, new Color(0.16f, 0.10f, 0.04f, 0.9f), size + new Vector2(6f, 6f), at);
             outline.type = Image.Type.Sliced;
             outline.raycastTarget = false;
@@ -999,20 +1204,24 @@ namespace Palace
             }
             else
             {
-                var text = UIKit.Label(bubble.transform, Reactions.Phrases[index], 28f, new Vector2(310f, 70f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Ink, true);
+                var text = UIKit.Label(bubble.transform, line ? Characters.Line(index) : Reactions.Phrases[index], line ? 27f : 28f, size - new Vector2(24f, 12f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Ink, true);
+                if (line) text.textWrappingMode = TextWrappingModes.Normal;
                 text.raycastTarget = false;
             }
             bubbles[player] = outline.gameObject;
-            AudioManager.Play(Sfx.Select, 0.5f);
-            StartCoroutine(BubbleLife(outline.rectTransform));
+            var talker = CharacterAt(player);
+            if (talker != null) view.MovePortrait(talker.Moves);
+            if (talker?.Voice != null) AudioManager.Play(talker.Voice.Value, 0.35f);
+            else AudioManager.Play(Sfx.Select, 0.5f);
+            StartCoroutine(BubbleLife(outline.rectTransform, line ? 3.4f : 2.6f));
         }
 
-        private IEnumerator BubbleLife(RectTransform rt)
+        private IEnumerator BubbleLife(RectTransform rt, float seconds)
         {
             var group = rt.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
             yield return Tween.Run(0.18f, t => rt.localScale = Vector3.one * Mathf.Lerp(0.6f, 1f, t));
-            yield return new WaitForSecondsRealtime(2.6f);
+            yield return new WaitForSecondsRealtime(seconds);
             if (rt == null) yield break;
             yield return Tween.Fade(group, 1f, 0f, 0.3f);
             if (rt != null) Destroy(rt.gameObject);
@@ -2070,6 +2279,11 @@ namespace Palace
             }
             cardLog?.Add(e, s, localPlayer); // the card log (single player and online alike)
             coach?.OnEvent(e);
+            if (isBoss && table.Void != null)
+            {
+                if (e.Type == GameEventType.TurnChanged) table.Void.LookAt(SeatPointFor(e.Player)); // every eye on whoever's turn it is
+                if (e.Type == GameEventType.PileBurned || e.Type == GameEventType.PlayerFinished) table.Void.Startle();
+            }
             MaybeBotReaction(e);
             string who = e.Player >= 0 && e.Player < s.Players.Count ? s.Players[e.Player].Name : "";
             Vector2 centre = table.DiscardPoint + new Vector2(-120f, 210f); // above the "Next:" banner, below the top seats
@@ -2178,9 +2392,9 @@ namespace Palace
                     var burning = shownPile.Skip(Mathf.Max(0, shownPile.Count - 6)).ToList();
                     shownPile.Clear();
                     table.SetDiscardPile(shownPile);
-                    AudioManager.Play(Sfx.Burn);
                     Haptics.Buzz();
                     FxStyle burnStyle = FxOf(e.Player); // everyone burns in their own style
+                    AudioManager.Play(Sfx.Burn, burnStyle == FxStyle.Crescendo ? 0.35f : 1f); // quieter under the Encore chord
                     fx.BurnFlare(table.DiscardPoint); // every burn, in any style: a fiery flash so it's unmistakable
                     string burner = e.Player >= 0 && e.Player < Game.State.Players.Count ? Game.State.Players[e.Player].Name : "";
                     bool goesAgain = e.Player >= 0 && e.Player < Game.State.Players.Count && !Game.State.Players[e.Player].IsFinished;
@@ -2283,7 +2497,8 @@ namespace Palace
                         // The winner gets the big sweep-across banner (it plays its own sound) and their celebration.
                         fx.Celebrate(SeatPointFor(e.Player) + new Vector2(0f, 40f), CelebrationOf(e.Player));
                         RefreshAll();
-                        yield return LastCardBanner.PlayWin(hudRoot, s.Players[e.Player].Name, e.Player == localPlayer);
+                        yield return LastCardBanner.PlayWin(hudRoot, s.Players[e.Player].Name, e.Player == localPlayer,
+                            CelebrationOf(e.Player) == CelebrationStyle.Melody && GameSettings.AnimationScale > 0f); // the melody is the win sound
                         break;
                     }
                     bool last = e.Position == s.Players.Count;
@@ -2883,8 +3098,10 @@ namespace Palace
                 BuildProgressPanel(report, Mathf.Max(height, 460f));
             }
 
+            if (BossBeaten && Secrets.Find(Secrets.Boss)) OnCelebrate(Loc.T("SShedhead defeated!"), Loc.F("New picture: {0}!", Characters.Boss.Name));
             int winner = s.FinishOrder[0];
             string title = isTutorial ? Loc.T("Guided game complete!")
+                : isBoss ? Loc.T(BossBeaten ? "You beat SShedhead!" : "SShedhead saw it coming")
                 : winner == localPlayer ? Loc.T("You win!") : Loc.F("{0} wins!", s.Players[winner].Name);
             UIKit.Label(panel.transform, title, 60f, new Vector2(700f, 80f), new Vector2(0f, top - 60f), TextAlignmentOptions.Center, UIKit.Gold, true);
             string subtitle = Loc.F("{0} players", n);

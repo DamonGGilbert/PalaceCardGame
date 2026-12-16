@@ -59,29 +59,45 @@ namespace Palace
             ("Cowboy Hat", 1, new Color(0.78f, 0.40f, 0.18f)),
             ("Horseshoe", 7, new Color(0.42f, 0.16f, 0.10f)),
             ("Cactus", 15, new Color(0.93f, 0.62f, 0.30f)),
-            ("Sheriff Star", 26, new Color(0.20f, 0.26f, 0.40f))
+            ("Sheriff Star", 26, new Color(0.20f, 0.26f, 0.40f)),
+            // The music pictures, to go with the Encore set (the headphones are free for everyone).
+            ("Headphones", 1, new Color(0.44f, 0.18f, 0.62f)),
+            ("Vinyl Record", 9, new Color(0.88f, 0.34f, 0.52f)),
+            ("Guitar", 18, new Color(0.12f, 0.42f, 0.50f)),
+            ("Treble Clef", 30, new Color(0.14f, 0.09f, 0.32f))
         };
 
         public static int Count => Pictures.Length;
 
-        public static bool Unlocked(int index) => index >= 0 && index < Count && Progress.Level >= Pictures[index].level;
+        // A picture that exists: one unlocked by level, or a secret one (Secrets), numbered from Secrets.FirstPicture.
+        public static bool Exists(int index) => index >= 0 && index < Count || IsSecret(index);
+        public static bool IsSecret(int index) => index >= Secrets.FirstPicture && index < Secrets.FirstPicture + Secrets.Count;
+        public static bool Unlocked(int index) => IsSecret(index) ? Secrets.Found(index - Secrets.FirstPicture) : Exists(index) && Progress.Level >= Pictures[index].level;
+        public static string NameOf(int index) => IsSecret(index) ? Secrets.NameOf(index - Secrets.FirstPicture) : Pictures[index].name;
 
         private const int N = 128;
         private static readonly Sprite[] cache = new Sprite[Pictures.Length];
 
         public static Sprite Get(int index)
         {
+            if (index >= Secrets.FirstPicture) return CharacterArt.Get(index - Secrets.FirstPicture);
             if (index < 0 || index >= Count) return null;
             if (cache[index] != null) return cache[index];
-            var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, name = "avatar_" + index };
-            var pixels = new Color[N * N];
-            for (int y = 0; y < N; y++)
-                for (int x = 0; x < N; x++)
-                    pixels[y * N + x] = Paint(index, (x + 0.5f) / N * 2f - 1f, (y + 0.5f) / N * 2f - 1f);
+            return cache[index] = Make("avatar_" + index, (u, v) => Paint(index, u, v));
+        }
+
+        // A round picture painted pixel by pixel; u and v run from -1 to 1. Also used for the computer characters (CharacterArt).
+        public static Sprite Make(string name, System.Func<float, float, Color> paint, int size = N)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, name = name };
+            var pixels = new Color[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                    pixels[y * size + x] = paint((x + 0.5f) / size * 2f - 1f, (y + 0.5f) / size * 2f - 1f);
             tex.SetPixels(pixels);
             tex.Apply(false, false); // keep a copy in memory: Android can wipe graphics memory when the game is paused (an ad, switching apps) and restores from it
             DrawnTextures.Track(tex); // restored if the phone wipes graphics memory
-            return cache[index] = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), 100f);
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
         }
 
         private static readonly Color White = new Color(0.98f, 0.96f, 0.90f);
@@ -599,6 +615,53 @@ namespace Palace
                     Layer(ref c, Color.Lerp(Gold, White, Mathf.Clamp01(p.y * 0.6f + 0.2f)), star);
                     Layer(ref c, new Color(0.62f, 0.42f, 0.10f), Mathf.Abs(Circle(p, Vector2.zero, 0.25f)) - 0.025f);
                     Layer(ref c, new Color(0.62f, 0.42f, 0.10f), Mathf.Min(Heart(new Vector2(p.x, -(p.y - 0.15f)) / 0.24f) * 0.24f, Polygon(p, new[] { new Vector2(0f, 0f), new Vector2(0.06f, -0.15f), new Vector2(-0.06f, -0.15f) })));
+                    break;
+                }
+                case 49: // headphones
+                {
+                    var pink = new Color(1f, 0.45f, 0.70f);
+                    Layer(ref c, White, Arc(p, new Vector2(0f, -0.02f), 0.5f, 0f, 180f) - 0.07f);
+                    foreach (float side in new[] { -1f, 1f })
+                    {
+                        Layer(ref c, White, Segment(p, new Vector2(side * 0.5f, 0f), new Vector2(side * 0.5f, -0.2f)) - 0.06f);
+                        Layer(ref c, pink * 0.72f, Box(p - new Vector2(side * 0.4f, -0.24f), new Vector2(0.08f, 0.25f), 0.07f));
+                        Layer(ref c, pink, Box(p - new Vector2(side * 0.54f, -0.24f), new Vector2(0.11f, 0.22f), 0.09f));
+                    }
+                    Layer(ref c, Gold, MusicArt.Note((p - new Vector2(0f, -0.2f)) / 0.27f, 2) * 0.27f);
+                    break;
+                }
+                case 50: // a record with a gold label
+                {
+                    float r = p.magnitude, turn = Mathf.Atan2(p.y, p.x);
+                    float shine = Mathf.Pow(Mathf.Abs(Mathf.Cos(turn - 0.8f)), 12f);
+                    Color disc = Color.Lerp(Dark, Dark * 2.1f, 0.5f + 0.5f * Mathf.Sin(r * 95f));
+                    Layer(ref c, Color.Lerp(disc, White, shine * 0.4f), r - 0.7f);
+                    Layer(ref c, Gold, r - 0.26f);
+                    Layer(ref c, new Color(0.88f, 0.34f, 0.52f), Mathf.Abs(r - 0.18f) - 0.02f);
+                    Layer(ref c, Dark, r - 0.05f);
+                    break;
+                }
+                case 51: // guitar
+                {
+                    Vector2 q = Rotate(p, -38f);
+                    var wood = new Color(0.90f, 0.52f, 0.18f);
+                    float body = Mathf.Min(Circle(q, new Vector2(0f, -0.36f), 0.29f), Circle(q, new Vector2(0f, -0.02f), 0.21f));
+                    body = Mathf.Min(body, Box(q - new Vector2(0f, -0.18f), new Vector2(0.17f, 0.14f), 0.04f));
+                    Layer(ref c, new Color(0.45f, 0.22f, 0.08f), body - 0.04f);
+                    Layer(ref c, Color.Lerp(wood, Gold, Mathf.Clamp01(q.y + 0.4f)), body);
+                    Layer(ref c, new Color(0.32f, 0.17f, 0.08f), Box(q - new Vector2(0f, 0.32f), new Vector2(0.055f, 0.36f), 0.01f));
+                    Layer(ref c, new Color(0.45f, 0.22f, 0.08f), Box(q - new Vector2(0f, 0.73f), new Vector2(0.1f, 0.1f), 0.03f));
+                    Layer(ref c, new Color(0.20f, 0.10f, 0.05f), Circle(q, new Vector2(0f, -0.1f), 0.1f));
+                    Layer(ref c, new Color(0.45f, 0.22f, 0.08f), Box(q - new Vector2(0f, -0.45f), new Vector2(0.13f, 0.03f), 0.01f));
+                    for (int i = -1; i <= 1; i++) Layer(ref c, White, Segment(q, new Vector2(i * 0.028f, -0.45f), new Vector2(i * 0.028f, 0.7f)) - 0.004f);
+                    break;
+                }
+                case 52: // treble clef on its stave
+                {
+                    for (int i = -1; i <= 3; i++) Layer(ref c, new Color(0.62f, 0.50f, 0.88f), Mathf.Max(Mathf.Abs(p.y + 0.18f - i * 0.17f) - 0.012f, Circle(p, Vector2.zero, 0.88f)));
+                    float clef = MusicArt.Clef((p - new Vector2(0.02f, -0.18f)) / 0.17f) * 0.17f;
+                    Layer(ref c, new Color(0.14f, 0.09f, 0.32f), clef - 0.035f);
+                    Layer(ref c, Color.Lerp(Gold, White, Mathf.Clamp01(p.y * 0.7f + 0.2f)), clef);
                     break;
                 }
                 default: // trophy

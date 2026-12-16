@@ -194,3 +194,17 @@
       keywords, screenshots, rating answers), `Docs/Release-Checklist.md` (everything left, in order, with costs)
 - [ ] **Blockers found:** In App Purchasing package not installed (shop unavailable in release builds); no ad network
       connected (release builds have no ads); Android/iOS build modules not installed; app id still the template's
+
+## Characters and secrets ✅ (code)
+- [x] 12 computer characters (App/Characters.cs): each has a portrait (Visuals/CharacterArt.cs), a look they always wear, lines in
+      English, Polish and Spanish, and a quirk (what sets them off, what they say, how often). Looks and talk only: they play like
+      any other computer player. About half of a table's computer players are characters. Settings → Display → Reactions Off hides it all
+- [x] Easter eggs (App/Secrets.cs), each unlocking a secret profile picture: tap a character's portrait 5 times, tap the menu
+      title 7 times, or be at the table when Big Van Stan brings his van out (only with 1 or 2 cards left, 1 time in 4, once a game).
+      No coins. Kept in the cloud save
+- [x] Secret boss (Game/BossFight.cs, Visuals/WatchingVoid.cs): once every achievement is unlocked, an eye opens on the main menu. Tap it and
+      you face SShedhead in a void of floating eyes, with four characters on your side. Normal rules; the boss plays at Hard and
+      never peeks. Finish before SShedhead to unlock their picture. `-palace-autoplay 1 -palace-boss` tests it
+- [x] To add a character: add them to Characters.All (before the boss, who stays last) and a drawing at the END of
+      CharacterArt.Names (its order is what saves and online games use for the secret pictures)
+- [x] Test games: `-palace-chatty` lets the computer players talk and tries the secrets

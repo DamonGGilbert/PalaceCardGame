@@ -188,6 +188,17 @@ namespace Palace
             foreach (var card in GetComponentsInChildren<CardView>(true)) card.Theme = cardTheme; // new deck / back
         }
 
+        // The secret boss: no table at all, only the void and its eyes.
+        public WatchingVoid Void { get; private set; }
+        public void EnterVoid()
+        {
+            EnsureBuilt();
+            tableImage.enabled = false;
+            if (water != null) water.gameObject.SetActive(false);
+            if (lifeFx != null) lifeFx.gameObject.SetActive(false);
+            if (Void == null) Void = WatchingVoid.Create(transform, tableImage.transform.GetSiblingIndex() + 1, 1.5f);
+        }
+
         public Vector2 TableCenter => tableCenter;
         public int FeltSiblingIndex => tableImage.transform.GetSiblingIndex();
 
