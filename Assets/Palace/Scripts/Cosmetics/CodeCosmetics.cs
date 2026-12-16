@@ -119,7 +119,7 @@ namespace Palace
         public Sprite TryFrame(int index, bool urgent) => Frames.TryGet(index, urgent);
     }
 
-    // Card backs and banners drawn entirely in code (no image files): cute, girly, cool and classic designs at low prices.
+    // Card backs and banners drawn entirely in code (no image files): cute, girly, cool and classic designs at the lowest prices.
     public static class CodeCosmetics
     {
         private static List<BackSkin> backs;
@@ -153,33 +153,33 @@ namespace Palace
         {
             return new List<BackSkin>
             {
-                // Classic and cool (150-300 coins)
-                B("cb_navy_stripes", "Navy Stripes", 15, S(Motif.Stripes, 0x1E2F5C, 0x2F4C8F, 0xFFFFFF, 26)),
-                B("cb_red_checks", "Red Checks", 15, S(Motif.Checks, 0xB32630, 0xE8E2D4, 0xFFFFFF, 22)),
-                B("cb_chevron", "Chevron", 15, S(Motif.Chevrons, 0x2A6F6B, 0xE9DFC8, 0xFFFFFF, 30)),
-                B("cb_argyle", "Argyle", 20, S(Motif.Argyle, 0x245A3A, 0x3E8A5A, 0xE9DFC8, 36)),
-                B("cb_waves", "Ocean Waves", 20, S(Motif.Waves, 0x1569A8, 0x5EC4E8, 0xFFFFFF, 28)),
-                B("cb_camo", "Camo", 20, S(Motif.Camo, 0x5B6B3A, 0x3B4526, 0x8C8A5A, 30)),
-                B("cb_bubbles", "Bubbles", 20, S(Motif.Bubbles, 0x1B4F8C, 0x2F86C9, 0xCFF3FF, 34)),
-                B("cb_tartan", "Tartan", 25, S(Motif.Tartan, 0xA3202B, 0x1F3B2B, 0xF2D46A, 40)),
-                B("cb_honeycomb", "Honeycomb", 25, S(Motif.Honeycomb, 0x2A2118, 0x3A2E20, 0xE8B33A, 24)),
-                B("cb_thunder", "Thunder", 25, S(Motif.Bolts, 0x262A4A, 0xFFD23A, 0xFFFFFF, 44)),
-                B("cb_starry", "Starry Night", 30, S(Motif.Starfield, 0x0B1030, 0x2B1D5C, 0xFFF4C8, 22)),
-                B("cb_tiger", "Tiger", 30, S(Motif.Tiger, 0xE8892A, 0xF6C26B, 0x1A1410, 40)),
-                B("cb_flames", "Hot Flames", 30, S(Motif.Flames, 0x2A0E08, 0xFF6A1A, 0xFFD24A, 46)),
-                // Cute and girly (150-300 coins)
-                B("cb_pink_hearts", "Pink Hearts", 15, S(Motif.Hearts, 0xF7C6D9, 0xE8467A, 0xFFFFFF, 36)),
-                B("cb_pastel_dots", "Pastel Dots", 15, S(Motif.Dots, 0xFFF1E6, 0xF4A8C4, 0xFFFFFF, 30)),
-                B("cb_mint_dots", "Mint Dots", 15, S(Motif.Dots, 0xD8F5EA, 0x3FBF96, 0xFFFFFF, 30)),
-                B("cb_lilac_stars", "Lilac Stars", 15, S(Motif.Stars, 0xD9C8F2, 0x8E5CD9, 0xFFFFFF, 38)),
-                B("cb_clouds", "Cloudy Sky", 15, S(Motif.Clouds, 0x7EC8F2, 0xBDE6FF, 0xFFFFFF, 60)),
-                B("cb_flowers", "Flower Garden", 20, S(Motif.Flowers, 0xBFE6B8, 0xF28AB2, 0xFFD54A, 40)),
-                B("cb_paws", "Paw Prints", 20, S(Motif.Paws, 0xF6E3C8, 0x8A5A3A, 0xFFFFFF, 44)),
-                B("cb_sprinkles", "Sprinkles", 20, S(Motif.Sprinkles, 0xFBD3E3, 0xFFFFFF, 0xFFFFFF, 34)),
-                B("cb_rainbow", "Rainbow", 25, S(Motif.Rainbow, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 40)),
-                B("cb_butterflies", "Butterflies", 25, S(Motif.Butterflies, 0xE6F4FF, 0xA77BEB, 0x3A2A5A, 44)),
-                B("cb_pink_leopard", "Pink Leopard", 30, S(Motif.Leopard, 0xF9C8DA, 0xF29BBE, 0x6A2448, 34)),
-                B("cb_rose_glitter", "Rose Glitter", 30, S(Motif.Glitter, 0xE89AB4, 0xB85A80, 0xFFFFFF, 18)),
+                // Classic and cool (1,000-2,000 coins)
+                B("cb_navy_stripes", "Navy Stripes", 100, S(Motif.Stripes, 0x1E2F5C, 0x2F4C8F, 0xFFFFFF, 26)),
+                B("cb_red_checks", "Red Checks", 100, S(Motif.Checks, 0xB32630, 0xE8E2D4, 0xFFFFFF, 22)),
+                B("cb_chevron", "Chevron", 100, S(Motif.Chevrons, 0x2A6F6B, 0xE9DFC8, 0xFFFFFF, 30)),
+                B("cb_argyle", "Argyle", 125, S(Motif.Argyle, 0x245A3A, 0x3E8A5A, 0xE9DFC8, 36)),
+                B("cb_waves", "Ocean Waves", 125, S(Motif.Waves, 0x1569A8, 0x5EC4E8, 0xFFFFFF, 28)),
+                B("cb_camo", "Camo", 125, S(Motif.Camo, 0x5B6B3A, 0x3B4526, 0x8C8A5A, 30)),
+                B("cb_bubbles", "Bubbles", 125, S(Motif.Bubbles, 0x1B4F8C, 0x2F86C9, 0xCFF3FF, 34)),
+                B("cb_tartan", "Tartan", 150, S(Motif.Tartan, 0xA3202B, 0x1F3B2B, 0xF2D46A, 40)),
+                B("cb_honeycomb", "Honeycomb", 150, S(Motif.Honeycomb, 0x2A2118, 0x3A2E20, 0xE8B33A, 24)),
+                B("cb_thunder", "Thunder", 150, S(Motif.Bolts, 0x262A4A, 0xFFD23A, 0xFFFFFF, 44)),
+                B("cb_starry", "Starry Night", 200, S(Motif.Starfield, 0x0B1030, 0x2B1D5C, 0xFFF4C8, 22)),
+                B("cb_tiger", "Tiger", 200, S(Motif.Tiger, 0xE8892A, 0xF6C26B, 0x1A1410, 40)),
+                B("cb_flames", "Hot Flames", 200, S(Motif.Flames, 0x2A0E08, 0xFF6A1A, 0xFFD24A, 46)),
+                // Cute and girly (1,000-2,000 coins)
+                B("cb_pink_hearts", "Pink Hearts", 100, S(Motif.Hearts, 0xF7C6D9, 0xE8467A, 0xFFFFFF, 36)),
+                B("cb_pastel_dots", "Pastel Dots", 100, S(Motif.Dots, 0xFFF1E6, 0xF4A8C4, 0xFFFFFF, 30)),
+                B("cb_mint_dots", "Mint Dots", 100, S(Motif.Dots, 0xD8F5EA, 0x3FBF96, 0xFFFFFF, 30)),
+                B("cb_lilac_stars", "Lilac Stars", 100, S(Motif.Stars, 0xD9C8F2, 0x8E5CD9, 0xFFFFFF, 38)),
+                B("cb_clouds", "Cloudy Sky", 100, S(Motif.Clouds, 0x7EC8F2, 0xBDE6FF, 0xFFFFFF, 60)),
+                B("cb_flowers", "Flower Garden", 125, S(Motif.Flowers, 0xBFE6B8, 0xF28AB2, 0xFFD54A, 40)),
+                B("cb_paws", "Paw Prints", 125, S(Motif.Paws, 0xF6E3C8, 0x8A5A3A, 0xFFFFFF, 44)),
+                B("cb_sprinkles", "Sprinkles", 125, S(Motif.Sprinkles, 0xFBD3E3, 0xFFFFFF, 0xFFFFFF, 34)),
+                B("cb_rainbow", "Rainbow", 150, S(Motif.Rainbow, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 40)),
+                B("cb_butterflies", "Butterflies", 150, S(Motif.Butterflies, 0xE6F4FF, 0xA77BEB, 0x3A2A5A, 44)),
+                B("cb_pink_leopard", "Pink Leopard", 200, S(Motif.Leopard, 0xF9C8DA, 0xF29BBE, 0x6A2448, 34)),
+                B("cb_rose_glitter", "Rose Glitter", 200, S(Motif.Glitter, 0xE89AB4, 0xB85A80, 0xFFFFFF, 18)),
                 // Animated (4,500-6,000 coins)
                 B("cb_anim_gold", "Golden Shimmer", 450, S(Motif.Honeycomb, 0x3A2A10, 0x4A3614, 0xF2C24D, 24, ArtMotion.Shimmer)),
                 B("cb_anim_hearts", "Floating Hearts", 450, S(Motif.Hearts, 0xF9D2E2, 0xE8467A, 0xFFFFFF, 36, ArtMotion.Drift)),
@@ -248,36 +248,36 @@ namespace Palace
         {
             return new List<BannerSkin>
             {
-                // Classic and cool (150-300 coins)
-                N("cbn_sunset", "Sunset", 15, S(Motif.Plain, 0xFF8A3A, 0xC2306A, 0xFFFFFF, 30)),
-                N("cbn_ocean", "Ocean", 15, S(Motif.Plain, 0x2FC4D6, 0x1F4FA8, 0xFFFFFF, 30)),
-                N("cbn_forest", "Forest", 15, S(Motif.Plain, 0x5FB04A, 0x1B5A34, 0xFFFFFF, 30)),
-                N("cbn_pinstripe", "Pinstripe", 15, S(Motif.Pinstripes, 0x1C2A4A, 0x1C2A4A, 0x8FA6D9, 16)),
-                N("cbn_chevron", "Chevron", 15, S(Motif.Chevrons, 0x2A6F6B, 0x3E9A93, 0xFFFFFF, 26)),
-                N("cbn_racing", "Racing Stripes", 20, S(Motif.Racing, 0xC2202A, 0xFFFFFF, 0x1A1A1A, 30)),
-                N("cbn_waves", "Waves", 20, S(Motif.Waves, 0x1569A8, 0x4FB6E0, 0xFFFFFF, 26)),
-                N("cbn_camo", "Camo", 20, S(Motif.Camo, 0x5B6B3A, 0x3B4526, 0x8C8A5A, 26)),
-                N("cbn_checkered", "Checkered Flag", 25, S(Motif.Checks, 0x1A1A1A, 0xF2F2F2, 0xFFFFFF, 16)),
-                N("cbn_tartan", "Tartan", 25, S(Motif.Tartan, 0xA3202B, 0x1F3B2B, 0xF2D46A, 34)),
-                N("cbn_carbon", "Carbon", 25, S(Motif.Honeycomb, 0x1A1C20, 0x23262C, 0x3A3F48, 16)),
-                N("cbn_thunder", "Thunder", 25, S(Motif.Bolts, 0x262A4A, 0xFFD23A, 0xFFFFFF, 48)),
-                N("cbn_starry", "Starry Night", 30, S(Motif.Starfield, 0x0B1030, 0x2B1D5C, 0xFFF4C8, 20)),
-                N("cbn_tiger", "Tiger", 30, S(Motif.Tiger, 0xE8892A, 0xF6C26B, 0x1A1410, 34)),
-                N("cbn_flames", "Hot Flames", 30, S(Motif.Flames, 0x2A0E08, 0xFF6A1A, 0xFFD24A, 48)),
-                // Cute and girly (150-300 coins)
-                N("cbn_pink_hearts", "Pink Hearts", 15, S(Motif.Hearts, 0xF29BBE, 0xFFFFFF, 0xFFFFFF, 48)),
-                N("cbn_polka", "Polka Dots", 15, S(Motif.Dots, 0xE8467A, 0xFFFFFF, 0xFFFFFF, 40)),
-                N("cbn_mint", "Mint Dots", 15, S(Motif.Dots, 0x3FBF96, 0xD8F5EA, 0xFFFFFF, 40)),
-                N("cbn_lilac_stars", "Lilac Stars", 15, S(Motif.Stars, 0x9A6AD9, 0xE9DDFB, 0xFFFFFF, 48)),
-                N("cbn_bubblegum", "Bubblegum", 15, S(Motif.Stripes, 0xF7A8C8, 0x9AD6F2, 0xFFFFFF, 22)),
-                N("cbn_clouds", "Cotton Clouds", 15, S(Motif.Clouds, 0x7EC8F2, 0xBDE6FF, 0xFFFFFF, 48)),
-                N("cbn_paws", "Paw Prints", 20, S(Motif.Paws, 0xC98A5A, 0xFFF1E0, 0xFFFFFF, 48)),
-                N("cbn_sprinkles", "Sprinkles", 20, S(Motif.Sprinkles, 0xF3A6C6, 0xFFFFFF, 0xFFFFFF, 28)),
-                N("cbn_flowers", "Lavender Flowers", 20, S(Motif.Flowers, 0xB89BE0, 0xFFFFFF, 0xFFD54A, 48)),
-                N("cbn_rainbow", "Pastel Rainbow", 25, S(Motif.Rainbow, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 34)),
-                N("cbn_butterflies", "Butterflies", 25, S(Motif.Butterflies, 0x8FD0F2, 0xFFFFFF, 0x2A3A5A, 48)),
-                N("cbn_pink_leopard", "Pink Leopard", 30, S(Motif.Leopard, 0xF9C8DA, 0xF29BBE, 0x6A2448, 40)),
-                N("cbn_rose_glitter", "Rose Glitter", 30, S(Motif.Glitter, 0xE89AB4, 0xB85A80, 0xFFFFFF, 14)),
+                // Classic and cool (1,000-2,000 coins)
+                N("cbn_sunset", "Sunset", 100, S(Motif.Plain, 0xFF8A3A, 0xC2306A, 0xFFFFFF, 30)),
+                N("cbn_ocean", "Ocean", 100, S(Motif.Plain, 0x2FC4D6, 0x1F4FA8, 0xFFFFFF, 30)),
+                N("cbn_forest", "Forest", 100, S(Motif.Plain, 0x5FB04A, 0x1B5A34, 0xFFFFFF, 30)),
+                N("cbn_pinstripe", "Pinstripe", 100, S(Motif.Pinstripes, 0x1C2A4A, 0x1C2A4A, 0x8FA6D9, 16)),
+                N("cbn_chevron", "Chevron", 100, S(Motif.Chevrons, 0x2A6F6B, 0x3E9A93, 0xFFFFFF, 26)),
+                N("cbn_racing", "Racing Stripes", 125, S(Motif.Racing, 0xC2202A, 0xFFFFFF, 0x1A1A1A, 30)),
+                N("cbn_waves", "Waves", 125, S(Motif.Waves, 0x1569A8, 0x4FB6E0, 0xFFFFFF, 26)),
+                N("cbn_camo", "Camo", 125, S(Motif.Camo, 0x5B6B3A, 0x3B4526, 0x8C8A5A, 26)),
+                N("cbn_checkered", "Checkered Flag", 150, S(Motif.Checks, 0x1A1A1A, 0xF2F2F2, 0xFFFFFF, 16)),
+                N("cbn_tartan", "Tartan", 150, S(Motif.Tartan, 0xA3202B, 0x1F3B2B, 0xF2D46A, 34)),
+                N("cbn_carbon", "Carbon", 150, S(Motif.Honeycomb, 0x1A1C20, 0x23262C, 0x3A3F48, 16)),
+                N("cbn_thunder", "Thunder", 150, S(Motif.Bolts, 0x262A4A, 0xFFD23A, 0xFFFFFF, 48)),
+                N("cbn_starry", "Starry Night", 200, S(Motif.Starfield, 0x0B1030, 0x2B1D5C, 0xFFF4C8, 20)),
+                N("cbn_tiger", "Tiger", 200, S(Motif.Tiger, 0xE8892A, 0xF6C26B, 0x1A1410, 34)),
+                N("cbn_flames", "Hot Flames", 200, S(Motif.Flames, 0x2A0E08, 0xFF6A1A, 0xFFD24A, 48)),
+                // Cute and girly (1,000-2,000 coins)
+                N("cbn_pink_hearts", "Pink Hearts", 100, S(Motif.Hearts, 0xF29BBE, 0xFFFFFF, 0xFFFFFF, 48)),
+                N("cbn_polka", "Polka Dots", 100, S(Motif.Dots, 0xE8467A, 0xFFFFFF, 0xFFFFFF, 40)),
+                N("cbn_mint", "Mint Dots", 100, S(Motif.Dots, 0x3FBF96, 0xD8F5EA, 0xFFFFFF, 40)),
+                N("cbn_lilac_stars", "Lilac Stars", 100, S(Motif.Stars, 0x9A6AD9, 0xE9DDFB, 0xFFFFFF, 48)),
+                N("cbn_bubblegum", "Bubblegum", 100, S(Motif.Stripes, 0xF7A8C8, 0x9AD6F2, 0xFFFFFF, 22)),
+                N("cbn_clouds", "Cotton Clouds", 100, S(Motif.Clouds, 0x7EC8F2, 0xBDE6FF, 0xFFFFFF, 48)),
+                N("cbn_paws", "Paw Prints", 125, S(Motif.Paws, 0xC98A5A, 0xFFF1E0, 0xFFFFFF, 48)),
+                N("cbn_sprinkles", "Sprinkles", 125, S(Motif.Sprinkles, 0xF3A6C6, 0xFFFFFF, 0xFFFFFF, 28)),
+                N("cbn_flowers", "Lavender Flowers", 125, S(Motif.Flowers, 0xB89BE0, 0xFFFFFF, 0xFFD54A, 48)),
+                N("cbn_rainbow", "Pastel Rainbow", 150, S(Motif.Rainbow, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 34)),
+                N("cbn_butterflies", "Butterflies", 150, S(Motif.Butterflies, 0x8FD0F2, 0xFFFFFF, 0x2A3A5A, 48)),
+                N("cbn_pink_leopard", "Pink Leopard", 200, S(Motif.Leopard, 0xF9C8DA, 0xF29BBE, 0x6A2448, 40)),
+                N("cbn_rose_glitter", "Rose Glitter", 200, S(Motif.Glitter, 0xE89AB4, 0xB85A80, 0xFFFFFF, 14)),
                 // Animated (4,500-6,000 coins)
                 N("cbn_anim_gold", "Golden Shimmer", 450, S(Motif.Plain, 0xF7D36A, 0xB07D18, 0xFFFFFF, 30, ArtMotion.Shimmer)),
                 N("cbn_anim_hearts", "Floating Hearts", 450, S(Motif.Hearts, 0xF29BBE, 0xFFFFFF, 0xFFFFFF, 48, ArtMotion.Drift)),
