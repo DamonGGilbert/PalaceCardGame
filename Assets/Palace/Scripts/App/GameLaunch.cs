@@ -24,6 +24,7 @@ namespace Palace
         public static bool Tutorial;       // the guided first game
         public static bool SwapMode;       // optional "swap before play" mode
         public static Core.HouseRules Rules; // the chosen game mode (null = Classic, plus SwapMode)
+        public static bool Duel;           // the daily Quick Duel (cleared whenever the menu opens)
 
         /// <summary>Shown on the Multiplayer screen after returning from a game (e.g. "The host left").</summary>
         public static string MenuMessage;

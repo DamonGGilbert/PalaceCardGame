@@ -24,6 +24,7 @@ namespace Palace
         public const int PointsFirst = 10, PointsEscape = 5, PointsPlayed = 1;
         private const int MaxFriends = 40;
         private const int ForgetAfterDays = 60;
+        private const int MaxRecent = 12;
         private const string IdKey = "palace.player.id", WeekKey = "palace.week.id", PointsKey = "palace.week.points", ListKey = "palace.friends",
             WinsKey = "palace.week.wins", ShedheadsKey = "palace.week.shedheads", LeaderKey = "palace.week.leader", ChampionKey = "palace.week.champion";
 
@@ -42,7 +43,7 @@ namespace Palace
         }
 
         [Serializable]
-        private sealed class Store { public List<Friend> friends = new List<Friend>(); }
+        private sealed class Store { public List<Friend> friends = new List<Friend>(), recent = new List<Friend>(); }
 
         public static event Action Changed;
 
@@ -186,6 +187,7 @@ namespace Palace
                 catch (Exception) { store = null; }
                 store ??= new Store();
                 store.friends ??= new List<Friend>();
+                store.recent ??= new List<Friend>();
                 return store;
             }
         }
@@ -198,6 +200,7 @@ namespace Palace
             Data.friends.RemoveAll(f => !f.favourite && today - f.lastSeenDay > ForgetAfterDays);
             if (Data.friends.Count > MaxFriends)
                 Data.friends = Data.friends.OrderByDescending(f => f.favourite).ThenByDescending(f => f.lastSeenDay).Take(MaxFriends).ToList();
+            if (Data.recent.Count > MaxRecent) Data.recent = Data.recent.OrderByDescending(f => f.lastSeenDay).Take(MaxRecent).ToList();
             PlayerPrefs.SetString(ListKey, JsonUtility.ToJson(Data));
             TrackLeader();
             PlayerPrefs.Save();
@@ -228,8 +231,8 @@ namespace Palace
             f.week = WeekId;
         }
 
-        /// <summary>The players in a game room: remember (or update) everyone who isn't a computer player or you.</summary>
-        public static void MeetAll(IReadOnlyList<LobbySeat> seats)
+        /// <summary>The players in a game room: update everyone you know and remember the rest (as friends, or in random games just as recently played).</summary>
+        public static void MeetAll(IReadOnlyList<LobbySeat> seats, bool addNew = true)
         {
             if (seats == null) return;
             bool changed = false;
@@ -238,7 +241,12 @@ namespace Palace
             {
                 if (s == null || s.IsBot || string.IsNullOrEmpty(s.PlayerId) || s.PlayerId == me) continue;
                 Friend f = Data.friends.Find(x => x.id == s.PlayerId);
-                if (f == null) { f = new Friend { id = s.PlayerId }; Data.friends.Add(f); }
+                if (f == null)
+                {
+                    f = Data.recent.Find(x => x.id == s.PlayerId);
+                    if (f != null) Data.recent.Remove(f); else f = new Friend { id = s.PlayerId };
+                    if (addNew) Data.friends.Add(f); else Data.recent.Insert(0, f); // newest first
+                }
                 f.name = string.IsNullOrEmpty(s.Name) ? f.name : s.Name;
                 f.avatar = s.Avatar;
                 f.frame = s.Frame;
@@ -266,7 +274,7 @@ namespace Palace
             foreach (var (playerId, position) in results)
             {
                 if (string.IsNullOrEmpty(playerId) || playerId == me || position <= 0) continue;
-                Friend f = Data.friends.Find(x => x.id == playerId);
+                Friend f = Data.friends.Find(x => x.id == playerId) ?? Data.recent.Find(x => x.id == playerId);
                 if (f == null) continue;
                 NewWeek(f);
                 f.points += PointsFor(position, players);
@@ -283,6 +291,19 @@ namespace Palace
                 Debug.Log("[Friends] " + f.name + " finished #" + position + " of " + players + ": now " + f.points + " pts this week");
             }
             if (changed) Save();
+        }
+
+        /// <summary>People from random games who aren't friends yet, newest first.</summary>
+        public static IReadOnlyList<Friend> Recent => Data.recent;
+
+        /// <summary>Make someone you just played a friend (the + Friend buttons). Keeps the result of the games you've had.</summary>
+        public static void Add(string id)
+        {
+            Friend f = Data.recent.Find(x => x.id == id);
+            if (f == null) return;
+            Data.recent.Remove(f);
+            if (Find(id) == null) Data.friends.Add(f);
+            Save();
         }
 
         /// <summary>How many friends are starred.</summary>
@@ -303,7 +324,6 @@ namespace Palace
             if (Data.friends.RemoveAll(f => f.id == id) > 0) Save();
         }
 
-        /// <summary>Testing only: put some friends in the list for screenshots.</summary>
         /// <summary>Testing only: put the first two sample friends in your Crew and the next two in another.</summary>
         public static void SetCrewForTesting(string id, string tag, string name, int colour, string otherId, string otherTag, string otherName, int otherColour)
         {
@@ -320,6 +340,8 @@ namespace Palace
         {
             var names = new[] { "Mia", "Alfie", "Priya", "Oscar", "Zara" };
             var frames = new[] { "frame_violet_rift", "frame_fire_ring", "", "frame_thousand_eyes", "frame_golden_sparkle" };
+            Data.recent.Add(new Friend { id = "recent0", name = "Tom", avatar = 46, level = 9, lastSeenDay = Today });
+            Data.recent.Add(new Friend { id = "recent1", name = "Freya", avatar = 45, level = 14, lastSeenDay = Today });
             for (int i = 0; i < names.Length; i++)
                 Data.friends.Add(new Friend
                 {

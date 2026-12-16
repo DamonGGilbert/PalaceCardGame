@@ -501,6 +501,9 @@ namespace Palace
             botWait = -1f;
             pauseUntil = 0f;
             selected.Clear();
+            flyingSpare.Clear();
+            landedNow.Clear();
+            landed = false;
             if (resultsLayer != null) Destroy(resultsLayer.gameObject);
             if (pausePanel != null) pausePanel.SetActive(false);
             ClosePileViewer();
@@ -567,12 +570,14 @@ namespace Palace
             else
             {
                 // The game mode: your Single Player choice, or the host's setting online.
-                HouseRules rules = IsNetHost ? GameModes.BuildRules() : (GameLaunch.Rules ?? new HouseRules());
+                HouseRules rules = IsNetHost ? net.RoomRules : (GameLaunch.Rules ?? new HouseRules());
                 if (!IsNetHost) rules.SwapBeforePlay = GameLaunch.SwapMode && !GameLaunch.SpectateOnly;
-                Game = PalaceGame.Create(names, isBot, rules, seed);
+                isDuel = GameLaunch.Duel && !IsNetworked && rules.Duel;
+                Game = PalaceGame.Create(names, isBot, rules, seed, null, isDuel ? 0 : -1); // you start a duel
                 botLevel = IsNetworked ? BotLevel.Normal : (BotLevel)Mathf.Clamp(GameLaunch.BotLevel, 0, 2);
             }
             isTutorial = tutorial;
+            if (tutorial) isDuel = false;
             cardLog?.SetAvailable(!isTutorial); // kept out of the guided game
             SetSpeed(IsNetworked || isTutorial ? 0 : GameSettings.GameSpeed); // your last choice, single player only
             botRng = new System.Random(seed * 31 + 7);
@@ -580,6 +585,7 @@ namespace Palace
             BuildTable();
             shownPile.Clear();
             shownDeck = Game.State.TotalCards;
+            if (isDuel) { shownPile.AddRange(Game.State.Discard); shownDeck -= shownPile.Count; } // the starter card
             if (IsNetHost) Broadcast(Game.StartEvents);
             StartCoroutine(DealThenPlay(Game.StartEvents));
         }
@@ -707,11 +713,26 @@ namespace Palace
         private void Landed(int player, Card card)
         {
             if (pendingCards.TryGetValue(player, out int n)) pendingCards[player] = Mathf.Max(0, n - 1);
-            bool mine = player == localPlayer && arriving.Remove(card.Id);
+            if (player == localPlayer && arriving.Remove(card.Id)) landedNow.Add(card.Id);
+            landed = true;
+        }
+
+        private readonly List<int> landedNow = new List<int>(); // your cards that landed this frame
+        private bool landed;
+
+        // However many cards land in a frame, the table is redrawn once.
+        private void LateUpdate()
+        {
+            if (!landed || Game == null) return;
+            landed = false;
             RefreshAll();
-            if (!mine || GameSettings.AnimationScale <= 0f) return;
-            CardView view = hand.Find(card.Id);
-            if (view != null) StartCoroutine(PopIn(view.transform));
+            if (GameSettings.AnimationScale > 0f)
+                foreach (int id in landedNow)
+                {
+                    CardView view = hand.Find(id);
+                    if (view != null) StartCoroutine(PopIn(view.transform));
+                }
+            landedNow.Clear();
         }
 
         /// <summary>Everything in this event has landed (also covers cards that didn't get their own flight).</summary>
@@ -744,6 +765,7 @@ namespace Palace
                 case FxStyle.ShadowVeil: word = "VANISHED!"; colour = new Color(0.75f, 0.72f, 1f); return true;
                 case FxStyle.Gale: word = "WHOOSH!"; colour = new Color(0.6f, 1f, 0.95f); return true;
                 case FxStyle.TidalWave: word = "SPLASH!"; colour = new Color(0.55f, 0.95f, 1f); return true;
+                case FxStyle.Stampede: word = "YEEHAW!"; colour = new Color(1f, 0.82f, 0.42f); return true;
                 default: word = null; colour = Color.white; return false;
             }
         }
@@ -772,6 +794,7 @@ namespace Palace
             return takenOver.Contains(player) ? BotLevel.Easy : BotLevel.Normal;
         }
         private bool isTutorial;
+        private bool isDuel;                // the daily Quick Duel: no stats or XP, just its own prize
         private TutorialCoach coach;
 
         // ==================================================================
@@ -2015,6 +2038,7 @@ namespace Palace
             {
                 int round = r;   // copy: the lambdas below run later, after the loop has moved on
                 int k = round % 3;
+                if (isDuel && ((round >= 3 && round < 6) || round >= 6 + Game.Rules.DuelHand)) continue; // no face-up cards, a small hand
                 for (int i = 0; i < seats.Count; i++)
                 {
                     PlayerState p = s.Players[i];
@@ -2108,7 +2132,7 @@ namespace Palace
         {
             GameState s = Game.State;
             EventStarted?.Invoke(e);
-            if (localPlayer >= 0)
+            if (localPlayer >= 0 && !isDuel)
             {
                 if (e.Type == GameEventType.GameStarted) Progress.StartGame();
                 Progress.OnLocalEvent(e, localPlayer); // stats, achievements and daily challenges
@@ -2421,6 +2445,19 @@ namespace Palace
             }
         }
 
+        private readonly Stack<CardView> flyingSpare = new Stack<CardView>(); // cards that have landed, ready to fly again
+
+        private CardView TakeFlyingCard()
+        {
+            CardView view = null;
+            while (view == null && flyingSpare.Count > 0) view = flyingSpare.Pop(); // ones cleared by a restart are gone
+            if (view == null) view = CardFactory.Spawn(table.CardPrefab, table.CardTheme, table.FxRoot);
+            view.SetInteractable(false);
+            view.gameObject.SetActive(true);
+            view.transform.SetAsLastSibling();
+            return view;
+        }
+
         private IEnumerator FlyCard(Card? card, Vector2 from, Vector2 to, float fromScale, float toScale, float seconds, Action onArrive)
         {
             float duration = Tween.Scaled(seconds);
@@ -2430,15 +2467,14 @@ namespace Palace
                 yield break;
             }
 
-            CardView view = CardFactory.Spawn(table.CardPrefab, table.CardTheme, table.FxRoot);
-            view.SetInteractable(false);
+            CardView view = TakeFlyingCard();
             if (card.HasValue) view.ShowCard(card.Value, true);
             else view.ShowBack();
 
             var rt = (RectTransform)view.transform;
             float spin = UnityEngine.Random.Range(-12f, 12f);
             yield return Tween.Move(rt, from, to, duration, fromScale, toScale, 0f, spin);
-            Destroy(view.gameObject);
+            if (view != null) { view.gameObject.SetActive(false); flyingSpare.Push(view); }
             onArrive?.Invoke();
         }
 
@@ -2839,7 +2875,7 @@ namespace Palace
             paused = !paused;
             pausePanel.SetActive(paused);
             pausePanel.transform.SetAsLastSibling();
-            restartButton.gameObject.SetActive(!IsNetClient);
+            restartButton.gameObject.SetActive(!IsNetClient && !isDuel);
             UIKit.SetButtonLabel(leaveButton, IsNetworked ? "Leave game" : "Main Menu");
         }
 
@@ -2877,6 +2913,7 @@ namespace Palace
             crewBonus = 0;
             GameState s = Game.State;
             int n = s.Players.Count;
+            if (isDuel && localPlayer >= 0) { ShowDuelResults(s.Players[localPlayer].FinishPosition == 1); return; }
             resultsLayer = UIKit.Layer(hudRoot, "Results", UIKit.Scrim);
             float height = 300f + n * 52f;
             bool showProgress = localPlayer >= 0;
@@ -2949,6 +2986,7 @@ namespace Palace
                 string suffix = i == n - 1 ? "   - " + Loc.T("Shedhead!") : "";
                 UIKit.Label(panel.transform, Loc.Ordinal(i + 1), 30f, new Vector2(120f, 48f), new Vector2(-230f, y), TextAlignmentOptions.Left, c, true);
                 UIKit.Label(panel.transform, s.Players[p].Name + suffix, 30f, new Vector2(420f, 48f), new Vector2(60f, y), TextAlignmentOptions.Left, c, i == 0);
+                if (IsNetworked && p != localPlayer) FriendButton(panel.transform, p, new Vector2(296f, y));
             }
 
             // Rematch: the same players again. Online, the host starts it and the others can ask for one.
@@ -2967,6 +3005,39 @@ namespace Palace
                     22f, new Vector2(700f, 36f), new Vector2(0f, -top + 130f), TextAlignmentOptions.Center, UIKit.Gold);
             }
             UIKit.Button(panel.transform, IsNetworked ? "Leave game" : "Main Menu", new Vector2(300f, 80f), new Vector2(165f, -top + 65f), AfterMatchAd(GoToMainMenu));
+            AudioManager.Play(Sfx.Win);
+        }
+
+        /// <summary>Beside a real player on the results: a button to add them, or "Friend" if they already are one.</summary>
+        private void FriendButton(Transform parent, int player, Vector2 at)
+        {
+            string id = player < net.Seats.Count ? net.Seats[player].PlayerId : null;
+            if (string.IsNullOrEmpty(id) || id == Friends.MyId) return;
+            if (Friends.Find(id) != null) { UIKit.Label(parent, "Friend", 22f, new Vector2(140f, 40f), at, TextAlignmentOptions.Center, UIKit.Muted); return; }
+            Button add = null;
+            add = UIKit.Button(parent, "+ Friend", new Vector2(140f, 46f), at, () =>
+            {
+                Friends.Add(id);
+                UIKit.SetButtonLabel(add, "Added!");
+                add.interactable = false;
+            }, true, 22f);
+        }
+
+        /// <summary>The end of a Quick Duel: today's prize and win streak, then back to the menu or another one for fun.</summary>
+        private void ShowDuelResults(bool won)
+        {
+            bool paid = DailyGames.DuelForCoins;
+            var (coins, bonus, streak) = DailyGames.FinishDuel(won);
+            resultsLayer = UIKit.Layer(hudRoot, "Results", UIKit.Scrim);
+            Transform p = UIKit.Panel(resultsLayer, new Vector2(860f, 520f), Vector2.zero).transform;
+            UIKit.Label(p, won ? "You win the duel!" : "Beaten this time!", 60f, new Vector2(800f, 80f), new Vector2(0f, 186f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            UIKit.Label(p, paid ? Loc.F("+{0} coins  (you have {1})", coins, Cosmetics.Coins) : Loc.T("Just for fun: no coins for this one."), 36f, new Vector2(800f, 56f), new Vector2(0f, 92f), TextAlignmentOptions.Center, UIKit.Text, true);
+            string line = !paid ? "" : won && bonus > 0 ? Loc.F("Win streak: {0} (+{1} coins included)", streak, bonus) : won ? Loc.T("Win again tomorrow to start a streak bonus.") : Loc.T("Come back tomorrow for another go.");
+            UIKit.Label(p, line, 26f, new Vector2(800f, 44f), new Vector2(0f, 24f), TextAlignmentOptions.Center, UIKit.Muted);
+            TimeSpan left = Progress.UntilTomorrow;
+            UIKit.Label(p, Loc.F("Next duel for coins in {0}h {1}m", (int)left.TotalHours, left.Minutes), 24f, new Vector2(800f, 40f), new Vector2(0f, -28f), TextAlignmentOptions.Center, UIKit.Muted);
+            UIKit.Button(p, "Play for fun", new Vector2(330f, 84f), new Vector2(-185f, -165f), StartNewGame, false, 30f);
+            UIKit.Button(p, "Main Menu", new Vector2(330f, 84f), new Vector2(185f, -165f), GoToMainMenu, true, 30f);
             AudioManager.Play(Sfx.Win);
         }
 

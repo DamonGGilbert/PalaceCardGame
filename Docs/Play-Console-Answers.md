@@ -34,7 +34,8 @@ ad for bonus coins).
 - Violence, fear, sexuality, language, drugs: **No** to all.
 - Gambling: **No** real-money gambling and **no** simulated gambling. It's a shedding card game with no
   betting; coins only buy cosmetics.
-- Users can interact or exchange content: **Yes**, online games with friends. Players see each other's chosen
+- Users can interact or exchange content: **Yes**, online games with friends **and random players** (if the form asks
+  about interacting with strangers, answer Yes). Players see each other's chosen
   names and pictures and can send preset reactions. There is **no free-text chat** and no user-made content.
 - Shares the user's location: **No**.
 - Digital purchases: **Yes** (coin bags).

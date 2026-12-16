@@ -69,8 +69,18 @@ namespace Palace
             cover.line.raycastTarget = false;
             cover.shownAt = Time.realtimeSinceStartup;
             current = cover;
+            if (GameSettings.ClassicFaces) cover.StartCoroutine(cover.LoadPictures());
             SceneManager.activeSceneChanged += cover.OnSceneChanged;
             Debug.Log("[Palace] loading screen up");
+        }
+
+        private bool picturesReady = true;
+
+        private IEnumerator LoadPictures()
+        {
+            picturesReady = false;
+            yield return CourtArt.Preload();
+            picturesReady = true;
         }
 
         /// <summary>The table is built: fade the cover away once the game is running smoothly.</summary>
@@ -92,12 +102,12 @@ namespace Palace
             // never more than a few seconds, and keep the screen up long enough to read.
             float giveUp = Time.realtimeSinceStartup + 4f;
             int smooth = 0;
-            while (smooth < 4 && Time.realtimeSinceStartup < giveUp)
+            while ((smooth < 4 || !picturesReady) && Time.realtimeSinceStartup < giveUp)
             {
                 yield return null;
                 smooth = Time.unscaledDeltaTime < 0.05f ? smooth + 1 : 0;
             }
-            while (Time.realtimeSinceStartup - shownAt < 0.6f) yield return null;
+            while (Time.realtimeSinceStartup - shownAt < 0.4f) yield return null;
             yield return FadeOut();
         }
 

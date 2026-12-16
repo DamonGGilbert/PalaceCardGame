@@ -185,6 +185,12 @@ namespace Palace
                     Hot = new Color(0.88f, 1f, 1f, 1f), Cool = new Color(0.1f, 0.55f, 0.8f, 0f), Sprite = FxSprites.Dot,
                     SpeedX = new Vector2(-230f, 230f), SpeedY = new Vector2(180f, 420f), Life = new Vector2(0.6f, 1.1f), Size = new Vector2(10f, 24f), Gravity = -650f, Wobble = 20f
                 };
+                case FxStyle.Stampede: return new Look // Wild West: horseshoes kicked up out of the dust
+                {
+                    Edge = new Color(1f, 0.72f, 0.32f, 0.95f), Ripple = new Color(0.9f, 0.6f, 0.3f, 0.95f),
+                    Hot = new Color(1f, 0.86f, 0.5f, 1f), Cool = new Color(0.6f, 0.34f, 0.14f, 0f), Sprite = FxSprites.Horseshoe,
+                    SpeedX = new Vector2(-230f, 230f), SpeedY = new Vector2(160f, 380f), Life = new Vector2(0.7f, 1.2f), Size = new Vector2(22f, 40f), Gravity = -480f, Wobble = 0f, Spin = 300f
+                };
                 case FxStyle.Shadow: return new Look
                 {
                     Edge = new Color(0.5f, 0.25f, 0.7f, 0.9f), Ripple = new Color(0.35f, 0.15f, 0.5f, 0.9f),
@@ -716,6 +722,21 @@ namespace Palace
                             Emit(at + new Vector2(Random.Range(-380f, 380f), Random.Range(-120f, -40f)), FxSprites.Ring, new Vector2(0f, Random.Range(90f, 180f)),
                                 Random.Range(1.2f, 1.8f), Random.Range(14f, 30f), new Color(0.75f, 0.97f, 1f, 0.95f), new Color(0.3f, 0.75f, 0.95f, 0f), 30f, 0f, 60f);
                         if (i % 6 == 5) yield return new WaitForSecondsRealtime(0.05f);
+                    }
+                    break;
+
+                case CelebrationStyle.Hoedown:
+                    // Dust kicks up along the ground, then horseshoes, sheriff stars and gold coins rain down.
+                    for (int i = 0; i < 24; i++)
+                        Emit(at + new Vector2(Random.Range(-360f, 360f), Random.Range(-90f, -30f)), FxSprites.Puff, new Vector2(Random.Range(-60f, 60f), Random.Range(30f, 90f)),
+                            Random.Range(1.1f, 1.7f), Random.Range(60f, 110f), new Color(0.85f, 0.62f, 0.38f, 0.7f), new Color(0.6f, 0.4f, 0.22f, 0f), 10f, 0f, 20f);
+                    for (int i = 0; i < 84; i++)
+                    {
+                        Vector2 p = at + new Vector2(Random.Range(-420f, 420f), Random.Range(260f, 360f));
+                        Sprite piece = i % 3 == 0 ? FxSprites.Horseshoe : i % 3 == 1 ? FxSprites.Star : FxSprites.Coin;
+                        Emit(p, piece, new Vector2(Random.Range(-40f, 40f), Random.Range(-120f, -40f)), Random.Range(1.5f, 2.1f), Random.Range(22f, 40f),
+                            i % 3 == 0 ? new Color(0.86f, 0.88f, 0.94f, 1f) : new Color(1f, 0.84f, 0.4f, 1f), new Color(0.8f, 0.5f, 0.2f, 0f), -280f, Random.Range(-260f, 260f), 30f);
+                        if (i % 7 == 6) yield return new WaitForSecondsRealtime(0.05f);
                     }
                     break;
 

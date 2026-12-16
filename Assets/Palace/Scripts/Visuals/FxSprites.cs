@@ -132,6 +132,21 @@ namespace Palace
             return Mathf.Clamp01(star * 2.2f + core);
         });
 
+        private static Sprite horseshoe;
+
+        /// <summary>A horseshoe, open at the top, with nail holes (the Wild West set).</summary>
+        public static Sprite Horseshoe => horseshoe != null ? horseshoe : horseshoe = MakeAlpha("fx_horseshoe", 64, (x, y) =>
+        {
+            float px = x - 32f, py = y - 31f, r = Length(px, py), a = Mathf.Atan2(px, py);   // 0 = straight up
+            float shoe = Mathf.Max(Mathf.Abs(r - 21f) - 7.5f, (0.62f - Mathf.Abs(a)) * r);
+            for (int i = 0; i < 6; i++)
+            {
+                float h = 1.25f + i * 0.76f;
+                shoe = Mathf.Max(shoe, 2.4f - Length(px - Mathf.Sin(h) * 21f, py - Mathf.Cos(h) * 21f));
+            }
+            return Mathf.Clamp01(0.5f - shoe);
+        });
+
         private static Sprite star;
 
         /// <summary>A solid five-pointed star (favourite friends).</summary>

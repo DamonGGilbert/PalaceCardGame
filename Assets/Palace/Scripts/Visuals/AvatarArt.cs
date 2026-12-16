@@ -59,7 +59,12 @@ namespace Palace
             ("Pizza", 36, new Color(0.62f, 0.20f, 0.16f)),
             ("Bee", 38, new Color(0.50f, 0.78f, 0.95f)),
             ("Duck", 45, new Color(0.35f, 0.68f, 0.90f)),
-            ("Wizard Hat", 50, new Color(0.12f, 0.10f, 0.26f))
+            ("Wizard Hat", 50, new Color(0.12f, 0.10f, 0.26f)),
+            // The cowboy pictures, to go with the Wild West set (the hat is free for everyone).
+            ("Cowboy Hat", 1, new Color(0.78f, 0.40f, 0.18f)),
+            ("Horseshoe", 7, new Color(0.42f, 0.16f, 0.10f)),
+            ("Cactus", 15, new Color(0.93f, 0.62f, 0.30f)),
+            ("Sheriff Star", 26, new Color(0.20f, 0.26f, 0.40f))
         };
 
         public static int Count => Pictures.Length;
@@ -547,6 +552,58 @@ namespace Palace
                     Layer(ref c, Gold, Polygon((p - new Vector2(0.04f, 0.18f)) / 0.11f, Star) * 0.11f);
                     Layer(ref c, White, Polygon((p - new Vector2(-0.48f, 0.42f)) / 0.07f, Star) * 0.07f);
                     Layer(ref c, White, Circle(p, new Vector2(0.5f, 0.3f), 0.035f));
+                    break;
+                }
+                case 45: // cowboy hat
+                {
+                    var brown = new Color(0.45f, 0.25f, 0.12f);
+                    float brim = Ellipse(new Vector2(p.x, p.y - 0.42f * p.x * p.x), new Vector2(0f, -0.24f), 0.76f, 0.13f);
+                    float crown = Polygon(p, new[] { new Vector2(-0.38f, -0.2f), new Vector2(0.38f, -0.2f), new Vector2(0.28f, 0.42f), new Vector2(0.14f, 0.5f), new Vector2(0f, 0.4f), new Vector2(-0.14f, 0.5f), new Vector2(-0.28f, 0.42f) }) - 0.03f;
+                    Layer(ref c, brown, crown);
+                    Layer(ref c, brown * 0.78f, Mathf.Max(crown, Segment(p, new Vector2(0f, 0.42f), new Vector2(0f, 0.16f)) - 0.05f));
+                    Layer(ref c, new Color(0.72f, 0.12f, 0.10f), Mathf.Max(crown, Mathf.Abs(p.y + 0.04f) - 0.07f));
+                    Layer(ref c, new Color(0.56f, 0.32f, 0.16f), brim);
+                    Layer(ref c, Gold, Polygon((p - new Vector2(0f, -0.03f)) / 0.12f, Star) * 0.12f);
+                    break;
+                }
+                case 46: // horseshoe, open at the top for luck
+                {
+                    float shoe = Arc(p, new Vector2(0f, 0.02f), 0.42f, 122f, 418f) - 0.14f;
+                    Layer(ref c, new Color(0.46f, 0.49f, 0.56f), Arc(p, new Vector2(0f, -0.02f), 0.42f, 122f, 418f) - 0.14f);
+                    Layer(ref c, new Color(0.84f, 0.87f, 0.93f), shoe);
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float a = (160f + i * 44f) * Mathf.Deg2Rad;
+                        Layer(ref c, new Color(0.25f, 0.27f, 0.33f), Circle(p, new Vector2(Mathf.Cos(a) * 0.42f, 0.02f + Mathf.Sin(a) * 0.42f), 0.042f));
+                    }
+                    break;
+                }
+                case 47: // cactus in the desert sun
+                {
+                    var green = new Color(0.22f, 0.52f, 0.28f);
+                    float inside = Circle(p, Vector2.zero, 0.9f);
+                    Layer(ref c, new Color(1f, 0.88f, 0.52f), Circle(p, new Vector2(0.36f, 0.36f), 0.22f));
+                    Layer(ref c, new Color(0.80f, 0.42f, 0.18f), Mathf.Max(inside, p.y + 0.46f + 0.05f * Mathf.Sin(p.x * 4f)));
+                    float cactus = Segment(p, new Vector2(0f, -0.56f), new Vector2(0f, 0.44f)) - 0.16f;
+                    cactus = Mathf.Min(cactus, Mathf.Min(Segment(p, new Vector2(0f, -0.12f), new Vector2(0.4f, -0.06f)), Segment(p, new Vector2(0.4f, -0.06f), new Vector2(0.4f, 0.16f))) - 0.1f);
+                    cactus = Mathf.Min(cactus, Mathf.Min(Segment(p, new Vector2(0f, 0.04f), new Vector2(-0.38f, 0.08f)), Segment(p, new Vector2(-0.38f, 0.08f), new Vector2(-0.38f, 0.32f))) - 0.1f);
+                    Layer(ref c, green, cactus);
+                    Layer(ref c, green * 0.72f, Mathf.Max(cactus + 0.02f, Mathf.Abs(Mathf.Repeat(p.x + 0.04f, 0.08f) - 0.04f) - 0.009f));
+                    Layer(ref c, new Color(0.95f, 0.45f, 0.60f), Circle(p, new Vector2(0f, 0.6f), 0.08f));
+                    break;
+                }
+                case 48: // sheriff star
+                {
+                    float star = Polygon(p / 0.62f, Star) * 0.62f;
+                    for (int i = 0; i < 5; i++)
+                    {
+                        float a = (90f + i * 72f) * Mathf.Deg2Rad;
+                        star = Mathf.Min(star, Circle(p, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 0.62f, 0.09f));
+                    }
+                    Layer(ref c, new Color(0.55f, 0.36f, 0.08f), star - 0.035f);
+                    Layer(ref c, Color.Lerp(Gold, White, Mathf.Clamp01(p.y * 0.6f + 0.2f)), star);
+                    Layer(ref c, new Color(0.62f, 0.42f, 0.10f), Mathf.Abs(Circle(p, Vector2.zero, 0.25f)) - 0.025f);
+                    Layer(ref c, new Color(0.62f, 0.42f, 0.10f), Mathf.Min(Heart(new Vector2(p.x, -(p.y - 0.15f)) / 0.24f) * 0.24f, Polygon(p, new[] { new Vector2(0f, 0f), new Vector2(0.06f, -0.15f), new Vector2(-0.06f, -0.15f) })));
                     break;
                 }
                 default: // trophy

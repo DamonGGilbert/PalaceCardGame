@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Palace
 {
     /// <summary>
-    /// The Strike range: eleven themed collections (tactical, neon, explosive, healing, stealth, the mermaid...), each with a matching
+    /// The Strike range: twelve themed collections (tactical, neon, explosive, healing, stealth, the mermaid, the cowboy...), each with a matching
     /// table, card face, card back, banner, name style, frame, burn effect and win celebration. All original designs
     /// drawn in code. Defined once here so every category uses the same colours:
     /// backs and banners (CodeCosmetics), frames (AvatarFrames), name styles, burns and wins (CosmeticLibrary),
@@ -185,6 +185,19 @@ namespace Palace
                 nameFace = C(0xF6D36A), nameOutline = C(0x0A3A4A), nameOutlineWidth = 0.3f,
                 framePattern = FramePattern.Waves, frameAnim = FrameAnimation.Spin, frameA = C(0x0E4E66), frameB = C(0xF2C84B),
                 burn = FxStyle.TidalWave, burnName = "Tidal Wave", win = CelebrationStyle.PearlTide, winName = "Pearl Tide"
+            },
+            new Set
+            {
+                // A cowboy spinning a lasso at sunset, with a tooled-leather banner and a wanted-poster card face.
+                key = "frontier", name = "Wild West",
+                back = S(Motif.Cowboy, 0x2E1030, 0xE8601C, 0xFFD27A, 100, ArtMotion.Tide),
+                banner = S(Motif.Rodeo, 0x8A4A22, 0x42200E, 0xF0BE55, 48, ArtMotion.Shimmer),
+                felt = S(Motif.Cowboy, 0x2E1030, 0xD85818, 0xFFCB70, 300),
+                paper = 0xF0DDB2, shade = 0xD8BC84, edge = 0x8A5424, ink = 0x6E3C18,
+                red = new Color(0.62f, 0.09f, 0.05f), black = new Color(0.17f, 0.10f, 0.05f),
+                nameFace = C(0xFFCF70), nameOutline = C(0x4A230C), nameOutlineWidth = 0.32f,
+                framePattern = FramePattern.Rope, frameAnim = FrameAnimation.Spin, frameA = C(0xE6B878), frameB = C(0x6A3C18),
+                burn = FxStyle.Stampede, burnName = "Stampede", win = CelebrationStyle.Hoedown, winName = "Hoedown"
             }
         };
     }

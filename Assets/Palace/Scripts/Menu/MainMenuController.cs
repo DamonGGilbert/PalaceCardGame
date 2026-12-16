@@ -42,7 +42,7 @@ namespace Palace
         private Button wheelButton;
         private GameObject wheelBadge;
         private SpinAround wheelSpin;
-        private GameObject dailyRewardsDot;
+        private GameObject dailyRewardsDot, dailyGamesDot;
         private RawImage wheelFace;
         private TextMeshProUGUI wheelBadgeText, wheelWait;
         private GameObject wheelGlow;   // a pulsing gold glow behind the wheel while spins are waiting
@@ -205,6 +205,7 @@ namespace Palace
             Cosmetics.Changed -= OnCosmeticsChanged;
             PrizeWheel.Changed -= RefreshWheel;
             DailyRewards.Changed -= RefreshDaily;
+            DailyGames.Changed -= RefreshDaily;
             MonthlyRewards.Changed -= RefreshDaily;
             MysteryCards.Changed -= RefreshMystery;
             CloudProgress.Changed -= RefreshCloud;
@@ -222,6 +223,7 @@ namespace Palace
 
         private void Start()
         {
+            GameLaunch.Duel = false;
             int menuColourArg = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-menucolour"); // testing only
             if (menuColourArg >= 0 && menuColourArg + 1 < Environment.GetCommandLineArgs().Length
                 && int.TryParse(Environment.GetCommandLineArgs()[menuColourArg + 1], out int mc)) MenuColours.TestIndex = mc;
@@ -556,6 +558,7 @@ namespace Palace
         {
             if (this == null || dailyRewardsDot == null) return;
             dailyRewardsDot.SetActive(DailyRewards.CanClaim || MonthlyRewards.CanClaim);
+            if (dailyGamesDot != null) dailyGamesDot.SetActive(DailyGames.Waiting > 0);
         }
 
         /// <summary>Daily reminder on: ask the phone for permission first (Android 13+ and iOS).</summary>
@@ -781,6 +784,18 @@ namespace Palace
             dailyRewardsDot = ddot.gameObject;
             RefreshDaily();
 
+            // The daily mini-games, under the daily rewards: a red dot while either is still to play today.
+            var gamesButton = UIKit.Button(p, "Daily games", new Vector2(300f, 64f), Vector2.zero, () => DailyGamesPanel.Open(root, cardTheme), false, 26f);
+            var grt = (RectTransform)gamesButton.transform;
+            grt.anchorMin = grt.anchorMax = new Vector2(0f, 1f);
+            grt.anchoredPosition = new Vector2(180f, -232f);
+            var gdot = ColourModes.AlertDot(gamesButton.transform, 30f, new Vector2(138f, 22f), "Ready");
+            gdot.raycastTarget = false;
+            gdot.gameObject.AddComponent<Pulse>();
+            dailyGamesDot = gdot.gameObject;
+            DailyGames.Changed += RefreshDaily;
+            RefreshDaily();
+
             // The seasonal event (only while one is on): its name in the event's colour and the days left.
             if (SeasonalEvents.Active is SeasonalEvents.SeasonEvent ev)
             {
@@ -788,7 +803,7 @@ namespace Palace
                 eventButton = evButton.transform;
                 var ert = (RectTransform)evButton.transform;
                 ert.anchorMin = ert.anchorMax = new Vector2(0f, 1f);
-                ert.anchoredPosition = new Vector2(180f, -240f);
+                ert.anchoredPosition = new Vector2(180f, -314f);
                 var elabel = evButton.GetComponentInChildren<TextMeshProUGUI>();
                 if (elabel != null)
                 {
@@ -1936,6 +1951,20 @@ namespace Palace
             TestShots.Capture(Path.Combine(dir, "menu_monthly.png"));
             yield return new WaitForSecondsRealtime(0.3f);
             Destroy(daily.gameObject);
+            yield return new WaitForSecondsRealtime(0.3f);
+
+            // The daily mini-games: before and after one call.
+            DailyGames.ResetForTesting();
+            var dailyGames = DailyGamesPanel.Open(root, cardTheme);
+            yield return new WaitForSecondsRealtime(0.8f);
+            TestShots.Capture(Path.Combine(dir, "menu_dailygames.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            dailyGames.TestCall();
+            yield return new WaitForSecondsRealtime(0.9f);
+            TestShots.Capture(Path.Combine(dir, "menu_dailygames_call.png"));
+            yield return new WaitForSecondsRealtime(1.5f);
+            Destroy(dailyGames.gameObject);
+            DailyGames.ResetForTesting();
             yield return new WaitForSecondsRealtime(0.3f);
 
             // Mystery cards: one ready, one waiting, a pick to place; then the card chooser. Cleared afterwards.

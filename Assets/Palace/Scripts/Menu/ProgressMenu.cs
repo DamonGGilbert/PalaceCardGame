@@ -29,8 +29,8 @@ namespace Palace
             Transform p = panel.transform;
             UIKit.Label(p, "Progress", 54f, new Vector2(600f, 80f), new Vector2(-380f, 425f), TextAlignmentOptions.Left, UIKit.Gold, true);
 
-            levelLabel = UIKit.Label(p, "", 34f, new Vector2(300f, 50f), new Vector2(340f, 440f), TextAlignmentOptions.Right, UIKit.Gold, true);
-            xpLabel = UIKit.Label(p, "", 22f, new Vector2(300f, 34f), new Vector2(340f, 400f), TextAlignmentOptions.Right, UIKit.Muted);
+            levelLabel = UIKit.Label(p, "", 34f, new Vector2(300f, 50f), new Vector2(290f, 440f), TextAlignmentOptions.Right, UIKit.Gold, true);
+            xpLabel = UIKit.Label(p, "", 22f, new Vector2(300f, 34f), new Vector2(290f, 400f), TextAlignmentOptions.Right, UIKit.Muted);
             xpFill = Bar(p, new Vector2(240f, 18f), new Vector2(580f, 420f));
 
             tabButtons = UIKit.Segmented(p, TabNames, 0, new Vector2(1240f, 64f), new Vector2(0f, 330f), i =>
@@ -396,9 +396,28 @@ namespace Palace
                 y -= 112f;
             }
 
+            if (Friends.Recent.Count > 0)
+            {
+                y -= 16f;
+                Text(Loc.T("Recently played"), 30f, UIKit.Gold, new Vector2(0f, y - 22f), true);
+                Text(Loc.T("People from your random games. Add the ones you'd like on your leaderboard."), 22f, UIKit.Muted, new Vector2(0f, y - 60f));
+                y -= 92f;
+                foreach (var f in Friends.Recent)
+                {
+                    var card = UIKit.Panel(content, new Vector2(1240f, 84f), new Vector2(0f, y - 42f), new Color(0f, 0f, 0f, 0.28f));
+                    Pin(card.rectTransform);
+                    Avatar(card.transform, f.avatar, f.frame, f.name, new Vector2(-460f, 0f));
+                    UIKit.Label(card.transform, f.name ?? "?", 28f, new Vector2(400f, 44f), new Vector2(-130f, 0f), TextAlignmentOptions.Left, UIKit.Text, true).textWrappingMode = TextWrappingModes.NoWrap;
+                    if (f.level > 0) UIKit.Label(card.transform, Loc.F("Lv {0}", f.level), 24f, new Vector2(130f, 40f), new Vector2(150f, 0f), TextAlignmentOptions.Center, UIKit.Muted, true);
+                    string id = f.id;
+                    UIKit.Button(card.transform, "+ Friend", new Vector2(180f, 56f), new Vector2(510f, 0f), () => Friends.Add(id), true, 24f);
+                    y -= 94f;
+                }
+            }
+
             string note = rows.Count <= 1
                 ? Loc.T("Play an online game and the people you play with appear here, with their level, frame and points.")
-                : Loc.T("Friends' points update whenever you play together. Everyone you play online is added. Tap the star to make someone a favourite: favourites stay on your list.");
+                : Loc.T("Friends' points update whenever you play together. Everyone you play with a join code is added. Tap the star to make someone a favourite: favourites stay on your list.");
             Text(note, 22f, UIKit.Muted, new Vector2(0f, y - 30f));
             return -(y - 80f);
         }

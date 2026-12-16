@@ -60,7 +60,9 @@ namespace Palace
 
                 Card card = cards[i];
                 byId[card.Id] = view;
+#if UNITY_EDITOR
                 view.name = "Hand " + card;
+#endif
                 view.ShowCard(card, true);
                 view.SetSelected(selected != null && selected.Contains(card.Id));
                 view.SetDimmed(isPlayable != null && !isPlayable(card));

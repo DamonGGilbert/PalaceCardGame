@@ -106,6 +106,12 @@ namespace Palace.Core
         /// </summary>
         public bool SwapBeforePlay = false;
 
+        /// <summary>The daily quick duel: three face-down cards each plus DuelHand in hand, no face-up cards and no deck, on one plain starter card.</summary>
+        public bool Duel = false;
+
+        /// <summary>Quick duel: the cards each player holds at the start.</summary>
+        public int DuelHand = 0;
+
         /// <summary>
         /// Q20 (decided: on): four cards of the same rank in a row on top of the pile burn it, whether they
         /// were played together or one after another by different players. The player who completes the

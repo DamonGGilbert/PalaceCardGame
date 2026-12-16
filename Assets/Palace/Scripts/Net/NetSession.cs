@@ -23,7 +23,7 @@ namespace Palace.Net
     /// The HOST runs the rules engine. Everyone else only sends moves and receives their own
     /// private view of the table, so the rules can't be broken from a player's device.
     /// </summary>
-    public class NetSession : MonoBehaviour
+    public partial class NetSession : MonoBehaviour
     {
         public const ushort LanPort = 7777;
         public const int MaxPlayers = 10;
@@ -108,6 +108,7 @@ namespace Palace.Net
         private void Update()
         {
             Discovery.Tick();
+            UpdateRandom();
             // A long gap between frames means the app was in the background (phones pause it) or frozen. The online
             // relay drops connections after about 10 seconds of silence, so a host waiting in the room reopens it.
             float now = Time.realtimeSinceStartup;
@@ -122,6 +123,11 @@ namespace Palace.Net
             {
                 hostLost = false;
                 StartCoroutine(RehostLoop());
+            }
+            if (pendingClose != null && FindingRandom)
+            {
+                turnedAway = true; // that room was full, started or gone: the search tries the next one
+                pendingClose = null;
             }
             if (pendingClose != null)
             {
@@ -212,9 +218,9 @@ namespace Palace.Net
             }
             catch (Exception e)
             {
-                LastError = "Couldn't create an online game. " + Friendly(e);
                 Debug.LogWarning("[Palace] " + e);
                 Leave(false);
+                LastError = "Couldn't create an online game. " + Friendly(e); // after Leave, which clears it
                 return false;
             }
         }
@@ -240,9 +246,9 @@ namespace Palace.Net
             }
             catch (Exception e)
             {
-                LastError = "Couldn't join that game. Check the code. " + Friendly(e);
                 Debug.LogWarning("[Palace] " + e);
                 Leave(false);
+                LastError = "Couldn't join that game. Check the code. " + Friendly(e);
                 return false;
             }
         }
@@ -366,6 +372,8 @@ namespace Palace.Net
             LastError = null;
             Seats.Clear();
             updates.Clear();
+            IsRandom = FindingRandom = false;
+            startsAt = -1f;
             CurrentMode = Mode.None;
         }
 
@@ -385,7 +393,7 @@ namespace Palace.Net
 
         public void AddBot()
         {
-            if (!IsHost || InGame || Seats.Count >= MaxPlayers) return;
+            if (!IsHost || InGame || Seats.Count >= RoomLimit) return;
             var taken = new List<string>();
             foreach (var s in Seats) taken.Add(s.Name);
             Seats.Add(new LobbySeat { Name = BotNames.PickOne(nameRng, taken), IsBot = true, Ready = true }); // the lobby labels it "computer"
@@ -415,6 +423,7 @@ namespace Palace.Net
         {
             if (!CanStart) return;
             InGame = true;
+            HideRandomRoom();
             Discovery.Stop();
             for (int i = 0; i < Seats.Count; i++)
                 if (!Seats[i].IsBot && Seats[i].ClientId != net.LocalClientId) SendTo(Seats[i].ClientId, NetProtocol.StartGame(i));
@@ -435,11 +444,11 @@ namespace Palace.Net
         private void BroadcastLobby()
         {
             if (!IsHost) return;
-            byte[] data = NetProtocol.Lobby(Seats, GameModes.BuildRules());
+            byte[] data = NetProtocol.Lobby(Seats, RoomRules);
             foreach (var s in Seats)
                 if (!s.IsBot && s.ClientId != net.LocalClientId) SendTo(s.ClientId, data);
             if (CurrentMode == Mode.Lan) Discovery.UpdateAnnouncement(playerName, LanPort, Seats.Count);
-            Friends.MeetAll(Seats); // remember the people in the room (and their points this week)
+            Friends.MeetAll(Seats, !IsRandom); // remember the people in the room (and their points this week)
             LobbyChanged?.Invoke();
         }
 
@@ -622,7 +631,7 @@ namespace Palace.Net
                         SendTo(sender, NetProtocol.Closing("Wrong Wi-Fi code. Ask the host for the 4-digit code on their screen."));
                         return;
                     }
-                    if (InGame || Seats.Count >= MaxPlayers)
+                    if (InGame || Seats.Count >= RoomLimit)
                     {
                         SendTo(sender, NetProtocol.Closing(InGame ? "That game has already started." : "That game is full."));
                         return;
@@ -633,6 +642,7 @@ namespace Palace.Net
                         look.ClientId = sender;
                         look.Token = token ?? "";
                         look.Name = name;
+                        look.Ready = IsRandom; // random games start by themselves
                         look.Avatar = picture >= 0 && picture < AvatarArt.Count ? picture : -1;
                         Seats.Add(look);
                     }
@@ -700,7 +710,7 @@ namespace Palace.Net
                     HostRules = NetProtocol.ReadMode(r);
                     LocalPlayerIndex = PlayerIndexOf(net.LocalClientId);
                     Connected = true;
-                    Friends.MeetAll(Seats); // remember the people in the room (and their points this week)
+                    Friends.MeetAll(Seats, !IsRandom); // remember the people in the room (and their points this week)
                     LobbyChanged?.Invoke();
                     if (Reconnecting && !InGame)
                     {
@@ -945,8 +955,7 @@ namespace Palace.Net
                 float until = Time.realtimeSinceStartup + 5f;
                 while (net.ShutdownInProgress && Time.realtimeSinceStartup < until) await Task.Yield();
                 if (gen != generation) return false;
-                var options = new SessionOptions { MaxPlayers = MaxPlayers, IsPrivate = true }.WithRelayNetwork();
-                var made = await MultiplayerService.Instance.CreateSessionAsync(options);
+                var made = await MultiplayerService.Instance.CreateSessionAsync(RoomOptions());
                 if (gen != generation) { _ = LeaveQuietly(made); return false; }
                 session = made;
                 JoinCode = session.Code;

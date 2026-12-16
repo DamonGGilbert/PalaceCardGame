@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Palace.Core
 {
@@ -75,10 +76,18 @@ namespace Palace.Core
             // Deal like at a real table: a round of face-down, a round of face-up, then hands.
             for (int slot = 0; slot < HouseRules.TableCards; slot++)
                 foreach (var p in state.Players) p.FaceDown[slot] = game.DrawTop();
-            for (int slot = 0; slot < HouseRules.TableCards; slot++)
+            for (int slot = 0; slot < HouseRules.TableCards && !rules.Duel; slot++)
                 foreach (var p in state.Players) p.FaceUp[slot] = game.DrawTop();
-            for (int k = 0; k < rules.HandCards; k++)
+            for (int k = 0; k < (rules.Duel ? rules.DuelHand : rules.HandCards); k++)
                 foreach (var p in state.Players) p.Hand.Add(game.DrawTop());
+
+            if (rules.Duel)
+            {
+                int starter = state.DrawPile.FindLastIndex(c => c.Rank == Rank.Four || c.Rank == Rank.Five || c.Rank == Rank.Six); // a plain low card to play on
+                state.Discard.Add(state.DrawPile[starter]);
+                state.DrawPile.Clear();
+                state.TotalCards = 1 + state.Players.Sum(p => p.TotalCards);
+            }
 
             state.Current = firstPlayer >= 0 && firstPlayer < n ? firstPlayer : game.rng.Next(n); // Q6: random first player
             game.startEvents.Add(new GameEvent { Type = GameEventType.GameStarted });

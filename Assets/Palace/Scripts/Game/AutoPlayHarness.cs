@@ -51,6 +51,7 @@ namespace Palace
             GameLaunch.BotLevel = Mathf.Clamp(IntArg(args, "-palace-botlevel", 1), 0, 2);
             GameLaunch.Tutorial = Array.IndexOf(args, "-palace-tutorial") >= 0; // the guided game, tips auto-dismissed
             GameLaunch.SwapMode = Array.IndexOf(args, "-palace-swap") >= 0;    // the optional swap-before-play mode
+            if (Array.IndexOf(args, "-palace-duel") >= 0) { DailyGames.ResetForTesting(); DailyGames.StartDuel(); } // the daily Quick Duel
             GameSettings.AnimationOverride = GameSettings.AnimationSpeed.Fast; // not saved to the player's settings
 
             var harness = controller.gameObject.AddComponent<AutoPlayHarness>();
@@ -73,6 +74,7 @@ namespace Palace
                 harness.Shot("missed_flip_" + harness.missedFlipShots++);
             };
             Application.logMessageReceived += harness.OnLog;
+            if (FrameStats.Wanted) { GameLaunch.Seed = 4242; harness.stats = FrameStats.Begin("table"); } // the same game every time, to compare
             Debug.Log($"[AutoPlay] starting {games} games with {GameLaunch.BotCount + 1} players");
         }
 
@@ -533,11 +535,13 @@ namespace Palace
         }
 
         private bool quitting;
+        private FrameStats stats;
 
         private void Quit()
         {
             if (quitting) return;
             quitting = true;
+            if (stats != null) stats.Finish();
             Debug.Log($"[AutoPlay] DONE games={gamesPlayed} errors={errors}");
             int linger = IntArg(Environment.GetCommandLineArgs(), "-palace-linger", 0); // network tests: stay open a while, like a host on the results screen
             if (linger > 0) StartCoroutine(QuitAfter(linger));

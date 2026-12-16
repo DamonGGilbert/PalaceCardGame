@@ -25,6 +25,9 @@ namespace Palace
         private Button readyButton, startButton, addBotButton, removeBotButton;
         private GameObject modeButton, shareButton, copyButton;
         private TextMeshProUGUI modeText;
+        private Button[] homeButtons;
+        private bool connecting;
+        private int shownCountdown = -2;
         private bool localReady;
         private bool lookingForGames;
         private float nextListRefresh;
@@ -69,20 +72,25 @@ namespace Palace
 
             // Online with a join code is the one way to play friends (same-Wi-Fi play was removed: it was confusing,
             // and online works in the same room too). The Wi-Fi code below is kept only for the automated tests.
-            var onlineInfo = UIKit.Label(p, "Play with friends anywhere, even in the same room. Host a game and share the join code.", 24f,
-                new Vector2(900f, 70f), new Vector2(0f, 140f), TextAlignmentOptions.Center, UIKit.Muted);
+            var onlineInfo = UIKit.Label(p, "Play people near you, or host a game and share the join code with friends.", 24f,
+                new Vector2(900f, 70f), new Vector2(0f, 155f), TextAlignmentOptions.Center, UIKit.Muted);
             onlineInfo.textWrappingMode = TextWrappingModes.Normal;
-            UIKit.Button(p, "Host a game", new Vector2(460f, 90f), new Vector2(0f, 40f), HostOnline, true);
-            UIKit.Button(p, "Join with a code", new Vector2(460f, 90f), new Vector2(0f, -70f), () =>
+            homeButtons = new[]
             {
-                ShowOnly(joinOnline);
-                joinOnlineStatus.text = "";
-            });
+                UIKit.Button(p, "Play a random game", new Vector2(460f, 90f), new Vector2(0f, 70f), PlayRandom, true),
+                UIKit.Button(p, "Host a game", new Vector2(460f, 80f), new Vector2(0f, -32f), HostOnline),
+                UIKit.Button(p, "Join with a code", new Vector2(460f, 80f), new Vector2(0f, -126f), () =>
+                {
+                    ShowOnly(joinOnline);
+                    joinOnlineStatus.text = "";
+                })
+            };
 
-            homeMessage = UIKit.Label(p, "", 24f, new Vector2(1000f, 80f), new Vector2(0f, -170f), TextAlignmentOptions.Center, new Color(1f, 0.65f, 0.55f));
+            homeMessage = UIKit.Label(p, "", 24f, new Vector2(1000f, 70f), new Vector2(0f, -212f), TextAlignmentOptions.Center, new Color(1f, 0.65f, 0.55f));
             homeMessage.textWrappingMode = TextWrappingModes.Normal;
             UIKit.Button(p, "Back", new Vector2(220f, 70f), new Vector2(0f, -300f), () =>
             {
+                if (connecting && NetSession.Instance != null) NetSession.Instance.Leave(false); // changed your mind while it was connecting
                 HideAll();
                 backToMain();
             });
@@ -187,13 +195,21 @@ namespace Palace
             StartCoroutine(WaitForRoom(joinWifiStatus));
         }
 
-        private async void HostOnline()
+        private void HostOnline() => Connect("Creating an online game...", () => Net.HostOnline(GameSettings.PlayerName));
+        private void PlayRandom() => Connect("Looking for players near you...", () => Net.PlayRandom(GameSettings.PlayerName));
+
+        private async void Connect(string message, Func<System.Threading.Tasks.Task<bool>> start)
         {
-            homeMessage.text = Loc.T("Creating an online game...");
-            bool ok = await Net.HostOnline(GameSettings.PlayerName);
+            if (connecting) return;
+            connecting = true;
+            foreach (var b in homeButtons) b.interactable = false;
+            homeMessage.text = Loc.T(message);
+            bool ok = await start();
             if (this == null) return;
+            connecting = false;
+            foreach (var b in homeButtons) b.interactable = true;
             if (ok) EnterRoom();
-            else homeMessage.text = Loc.T(Net.LastError);
+            else homeMessage.text = Loc.T(Net.LastError ?? "");
         }
 
         private async void JoinOnline()
@@ -271,6 +287,12 @@ namespace Palace
                 nextListRefresh = Time.unscaledTime + 0.5f;
                 RefreshFound();
             }
+            var net = NetSession.Instance;
+            if (net != null && net.IsRandom && room.activeSelf && net.StartsIn != shownCountdown)
+            {
+                shownCountdown = net.StartsIn;
+                roomStatus.text = RandomStatus(net);
+            }
         }
 
         private void RefreshFound()
@@ -327,7 +349,7 @@ namespace Palace
         {
             if (this == null || room == null || !room.activeSelf) return;
             var net = Net;
-            roomInfo.text = net.CurrentMode == NetSession.Mode.Online
+            roomInfo.text = net.IsRandom ? Loc.T("Random game") : net.CurrentMode == NetSession.Mode.Online
                 ? Loc.T("Join code:") + "  <color=#F2C24D>" + net.JoinCode + "</color>"
                 : (net.IsHost
                     ? Loc.T("Wi-Fi code:") + "  <color=#F2C24D>" + net.LanCode + "</color>   <size=60%>(" + net.HostAddress + ")</size>"
@@ -347,16 +369,16 @@ namespace Palace
                     new Vector2(370f, y), TextAlignmentOptions.Right, s.Ready ? new Color(0.6f, 1f, 0.65f) : new Color(1f, 0.7f, 0.5f));
             }
 
-            shareButton.SetActive(net.CurrentMode == NetSession.Mode.Online && !string.IsNullOrEmpty(net.JoinCode));
+            shareButton.SetActive(!net.IsRandom && net.CurrentMode == NetSession.Mode.Online && !string.IsNullOrEmpty(net.JoinCode));
             copyButton.SetActive(shareButton.activeSelf);
             bool host = net.IsHost;
             addBotButton.gameObject.SetActive(host);
-            modeButton.SetActive(host);
-            HouseRules mode = host ? GameModes.BuildRules() : net.HostRules ?? new HouseRules();
+            modeButton.SetActive(host && !net.IsRandom); // random games always use the standard rules
+            HouseRules mode = host ? net.RoomRules : net.HostRules ?? new HouseRules();
             modeText.text = GameModes.Summary(mode, Mathf.Max(2, net.Seats.Count));
             removeBotButton.gameObject.SetActive(host);
             startButton.gameObject.SetActive(host);
-            readyButton.gameObject.SetActive(!host);
+            readyButton.gameObject.SetActive(!host && !net.IsRandom);
             startButton.interactable = net.CanStart;
             UIKit.SetButtonLabel(readyButton, localReady ? "Not ready" : "I'm ready");
             UIKit.SetButtonStyle(readyButton, !localReady);
@@ -364,12 +386,19 @@ namespace Palace
             int humans = net.Seats.Count(s => !s.IsBot);
             roomStatus.text = net.Reconnecting
                 ? (host ? Loc.T("Reopening the room (same code)...") : Loc.T("Getting back into the room..."))
+                : net.IsRandom ? RandomStatus(net)
                 : !string.IsNullOrEmpty(net.RoomNotice) ? Loc.T(net.RoomNotice)
                 : host
                 ? (net.Seats.Count < 2 ? Loc.T("Waiting for players to join (or add computer players)")
                     : net.CanStart ? Loc.F("{0} players. Everyone is ready!", net.Seats.Count) : Loc.T("Waiting for everyone to be ready"))
                 : humans == 1 ? Loc.T("Waiting for the host to start (1 person here)") : Loc.F("Waiting for the host to start ({0} people here)", humans);
         }
+
+        private static string RandomStatus(NetSession net) =>
+            net.FindingRandom ? Loc.T("Found a game! Joining...")
+            : !net.IsHost ? Loc.T("The game starts in a few seconds...")
+            : net.StartsIn >= 0 ? Loc.F("Starting in {0}...", net.StartsIn)
+            : Loc.T("Looking for players near you... You can add computer players and start any time.");
 
         private Transform Panel(string title, Vector2 size, out GameObject screen)
         {
@@ -447,6 +476,15 @@ namespace Palace
                     Net.SetReady(true);
                     Debug.Log("[NetTest] joined online and ready");
                 }
+                yield break;
+            }
+            if (role == "random") // two copies started together: they should find each other, and the game starts by itself
+            {
+                var finding = Net.PlayRandom("Player " + UnityEngine.Random.Range(1, 99));
+                while (!finding.IsCompleted) yield return null;
+                if (!finding.Result) { Debug.Log("[NetTest] random game failed: " + Net.LastError); yield break; }
+                EnterRoom();
+                Debug.Log("[NetTest] in a random room as " + (Net.IsHost ? "host" : "guest"));
                 yield break;
             }
             if (role == "host")

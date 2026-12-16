@@ -18,7 +18,8 @@ namespace Palace
         Harlequin, Sunburst, Triangles,      // geometric
         // The Strike range (ten collections, see BuildBacks)
         Carbon, Shards, Hazard, Bombs, Splats, Leaves, Smoke, Wind,
-        Mermaid, TailScales                  // Syrenka (the mermaid collection)
+        Mermaid, TailScales,                 // Syrenka (the mermaid collection)
+        Cowboy, Rodeo                        // Wild West (the cowboy collection)
     }
 
     /// <summary>How an animated design moves (the animated ones are the expensive ones).</summary>
@@ -1034,6 +1035,8 @@ namespace Palace
                 }
                 case Motif.Mermaid:
                     return Mermaid(s, q, cell);
+                case Motif.Cowboy: return Cowboy(s, q, cell);
+                case Motif.Rodeo: return Rodeo(s, q, cell, v);
                 case Motif.TailScales:
                 {
                     // Mermaid-tail scales: rounded scales with gold rims, a sheen of colour rolling across them and
@@ -1207,6 +1210,182 @@ namespace Palace
                 col = Color.Lerp(col, Color.Lerp(b, Color.white, 0.75f), Cover(Mathf.Abs(wd) - 1.3f) * 0.9f);   // foam on the crest
             }
             return col;
+        }
+
+        // ------------------------------------------------------------------ Wild West: the lasso rider at sunset
+
+        private static readonly Color Bandana = new Color(0.72f, 0.12f, 0.10f);
+
+        /// <summary>A cowboy spinning a lasso at sunset, with mesas, cacti and a rolling tumbleweed (a seamless loop when animated).</summary>
+        private static Color Cowboy(ArtStyle s, Vector2 l, float cell)
+        {
+            Color a = s.a, b = s.b, c = s.c;
+            float T = loopT < 0f ? 0f : loopT;
+            float w = T * Mathf.PI * 2f;
+            float sway = Mathf.Sin(w);
+            const float horizon = -0.5f;
+
+            // The sky, the first stars and the big banded sun.
+            float up = Mathf.Clamp01((l.y - horizon) / 1.85f);
+            Color col = Color.Lerp(Color.Lerp(b, c, 0.45f), Color.Lerp(b, a, 0.45f), Smooth(0f, 0.5f, up));
+            col = Color.Lerp(col, a, Smooth(0.4f, 1f, up));
+            col += Sparkles(l * 3.1f + new Vector2(0.3f, 0.1f), Color.white, 0.22f, 0.09f, loopT < 0f ? 0f : T) * Smooth(0.5f, 0.95f, up);
+            Vector2 sun = new Vector2(0f, 0.02f);
+            float sd = (l - sun).magnitude;
+            col = Color.Lerp(col, c, Mathf.Exp(-Mathf.Max(0f, sd - 0.56f) * 3.4f) * (0.55f + 0.06f * sway));
+            float band = (l.y - sun.y + 0.5f) * 8f;
+            float gap = l.y < sun.y + 0.12f ? Mathf.Abs(Frac(band) - 0.5f) - 0.5f + 0.24f * Mathf.Clamp01((sun.y + 0.12f - l.y) * 1.6f) : -1f;
+            Color disc = Color.Lerp(Color.Lerp(b, c, 0.5f), Color.Lerp(c, Color.white, 0.45f), Mathf.Clamp01((l.y - sun.y) * 0.9f + 0.5f));
+            col = Color.Lerp(col, disc, Cover((sd - 0.56f) * cell) * (1f - Cover(-gap / 8f * cell)));
+
+            // Flat-topped mesas along the horizon, two rows deep.
+            for (int layer = 0; layer < 2; layer++)
+            {
+                float period = layer == 0 ? 1.15f : 1.7f;
+                float mx = l.x + (layer == 0 ? 0.35f : 0.9f);
+                int mi = Mathf.FloorToInt(mx / period);
+                float m = Frac(mx / period) - 0.5f;
+                float half = 0.2f + 0.14f * Hash(mi + 3, layer + 11), tall = (layer == 0 ? 0.3f : 0.2f) + 0.14f * Hash(mi + 9, layer + 5);
+                float rise = 1f - Smooth(half * 0.72f, half * 1.25f, Mathf.Abs(m));
+                float step = 0.14f * (1f - Smooth(half * 1.1f, half * 2f, Mathf.Abs(m)));
+                float top = horizon + Mathf.Max(tall * rise, step) + 0.012f * (Noise(new Vector2(l.x * 14f, layer * 7f)) - 0.5f);
+                Color rock = Color.Lerp(Color.Lerp(b, a, layer == 0 ? 0.42f : 0.66f), c, 0.14f * Mathf.Clamp01(1f - Mathf.Abs(Frac((l.y + 0.02f * Noise(l * 9f)) * 13f) - 0.5f) * 3f));
+                col = Color.Lerp(col, rock, Cover((l.y - top) * cell));
+            }
+
+            // The desert floor with long ripples of sand.
+            float dune = horizon - 0.06f + 0.03f * Mathf.Sin(l.x * 2.3f + 0.6f);
+            if ((l.y - dune) * cell < 1f)
+            {
+                float down = Mathf.Clamp01((dune - l.y) / 0.9f);
+                Color sand = Color.Lerp(Color.Lerp(b, a, 0.3f), Color.Lerp(a, Color.black, 0.35f), Smooth(0f, 0.9f, down));
+                sand = Color.Lerp(sand, Color.Lerp(b, c, 0.4f), Mathf.Clamp01(Mathf.Sin(l.y * 46f + Mathf.Sin(l.x * 5f) * 1.6f) - 0.55f) * 0.5f * (1f - down));
+                col = Color.Lerp(col, sand, Cover((l.y - dune) * cell));
+            }
+
+            // Tall cacti either side (and on across the table).
+            Color night = Color.Lerp(a, Color.black, 0.45f), rim = Color.Lerp(b, c, 0.55f);
+            {
+                const float period = 1.4f;
+                int ci = Mathf.FloorToInt(l.x / period);
+                float k = 0.82f + 0.36f * Hash(ci + 21, 4);
+                float side = (ci & 1) == 0 ? 1f : -1f;
+                Vector2 p = (l - new Vector2((ci + 0.5f) * period, -0.8f + 0.12f * Hash(ci + 2, 8))) / k;
+                p.x *= side;
+                float d = Seg(p, Vector2.zero, new Vector2(0f, 0.66f)) - 0.07f;
+                d = Mathf.Min(d, Mathf.Min(Seg(p, new Vector2(0f, 0.24f), new Vector2(0.2f, 0.28f)) - 0.045f, Seg(p, new Vector2(0.2f, 0.28f), new Vector2(0.2f, 0.5f)) - 0.048f));
+                d = Mathf.Min(d, Mathf.Min(Seg(p, new Vector2(0f, 0.36f), new Vector2(-0.17f, 0.38f)) - 0.04f, Seg(p, new Vector2(-0.17f, 0.38f), new Vector2(-0.17f, 0.54f)) - 0.043f));
+                Color cactus = Color.Lerp(new Color(0.13f, 0.24f, 0.15f), night, 0.35f);
+                cactus = Color.Lerp(cactus, cactus * 1.7f, Mathf.Clamp01(Mathf.Sin(p.x * 95f) - 0.3f) * 0.6f);
+                col = Color.Lerp(col, cactus, Cover(d * k * cell));
+                col = Color.Lerp(col, rim, Cover(Mathf.Abs(d * k * cell + 0.9f) - 0.7f) * 0.65f * Mathf.Clamp01(0.6f - p.x * side * Mathf.Sign((ci + 0.5f)) * 5f));
+            }
+
+            // The rider's lasso: a loop of rope turning overhead, with a bright knot running round it.
+            Vector2 hand = new Vector2(0.33f + 0.012f * sway, 0.44f);
+            Vector2 ringAt = new Vector2(0.06f + 0.03f * Mathf.Cos(w), 0.93f);
+            Vector2 rp = EmojiArt.Rotate(l - ringAt, 8f * sway - 6f);
+            Vector2 radii = new Vector2(0.5f, 0.15f + 0.02f * Mathf.Cos(w));
+            float oval = Mathf.Abs(new Vector2(rp.x / radii.x, rp.y / radii.y).magnitude - 1f);
+            float slope = new Vector2(rp.x / (radii.x * radii.x), rp.y / (radii.y * radii.y)).magnitude / Mathf.Max(0.001f, new Vector2(rp.x / radii.x, rp.y / radii.y).magnitude);
+            float rope = Mathf.Min(oval / Mathf.Max(0.5f, slope), Seg(l, hand, ringAt + EmojiArt.Rotate(new Vector2(radii.x * 0.62f, -radii.y * 0.78f), -(8f * sway - 6f)))) - 0.014f;
+            float twist = 0.7f + 0.3f * Mathf.Sin((l.x + l.y) * 90f - w * 4f);
+            col = Color.Lerp(col, night, Cover((rope - 0.009f) * cell) * 0.8f);
+            col = Color.Lerp(col, Color.Lerp(c, Color.white, 0.35f) * twist, Cover(rope * cell));
+            float knotA = -w;
+            Vector2 knot = new Vector2(Mathf.Cos(knotA) * radii.x, Mathf.Sin(knotA) * radii.y);
+            col = Color.Lerp(col, Color.white, Cover(((rp - knot).magnitude - 0.024f) * cell) * 0.9f);
+
+            // The cowboy, back to front: boots and legs, the raised arm, the poncho, bandana, face and hat.
+            float legs = Mathf.Min(Seg(l, new Vector2(-0.08f, -0.36f), new Vector2(-0.13f, -0.8f)), Seg(l, new Vector2(0.08f, -0.36f), new Vector2(0.14f, -0.8f))) - 0.052f;
+            float boots = Mathf.Min(Ellipse(l - new Vector2(-0.175f, -0.83f), new Vector2(0.1f, 0.036f)), Ellipse(l - new Vector2(0.185f, -0.83f), new Vector2(0.1f, 0.036f)));
+            float arm = Mathf.Min(Seg(l, new Vector2(0.12f, 0.08f), new Vector2(0.31f, 0.17f)) - 0.048f, Seg(l, new Vector2(0.31f, 0.17f), hand) - 0.038f);
+            float shadow = Ellipse(l - new Vector2(0.02f, -0.86f), new Vector2(0.42f, 0.045f));
+            col = Color.Lerp(col, Color.Lerp(a, Color.black, 0.6f), Mathf.Clamp01(0.5f - shadow * 12f) * 0.7f);
+            Color denim = Color.Lerp(new Color(0.16f, 0.2f, 0.36f), night, 0.35f), hide = new Color(0.36f, 0.19f, 0.09f);
+            col = Part(col, legs, denim, night, cell);
+            col = Part(col, boots, hide, night, cell);
+            col = Part(col, arm, Color.Lerp(hide, c, 0.18f), night, cell);
+            col = Part(col, (l - hand).magnitude - 0.045f, new Color(0.82f, 0.56f, 0.38f), night, cell);
+
+            float hem = 0.02f * sway;
+            float poncho = EmojiArt.Polygon(l, new[] { new Vector2(-0.12f, 0.17f), new Vector2(0.12f, 0.17f), new Vector2(0.24f, 0.02f), new Vector2(0.33f + hem, -0.36f), new Vector2(0f, -0.48f), new Vector2(-0.33f + hem, -0.36f), new Vector2(-0.24f, 0.02f) }) - 0.02f;
+            float fold = l.y + Mathf.Abs(l.x) * 0.36f;
+            Color cloth = Color.Lerp(Bandana, night, 0.25f + 0.25f * Mathf.Clamp01(l.x * 2f + 0.3f));
+            float zig = Mathf.Abs(Frac(l.x * 9f) - 0.5f) * 0.055f;
+            cloth = Color.Lerp(cloth, Color.Lerp(c, Color.white, 0.2f), Cover((Mathf.Abs(fold + 0.23f - zig) - 0.02f) * cell));
+            cloth = Color.Lerp(cloth, new Color(0.12f, 0.42f, 0.42f), Cover((Mathf.Abs(fold + 0.32f) - 0.022f) * cell));
+            cloth = Color.Lerp(cloth, c, Cover((Mathf.Abs(fold + 0.12f) - 0.012f) * cell));
+            col = Part(col, poncho, cloth, night, cell);
+
+            col = Part(col, (l - new Vector2(0f, 0.27f)).magnitude - 0.098f, new Color(0.82f, 0.56f, 0.38f), night, cell);
+            float scarf = EmojiArt.Polygon(l, new[] { new Vector2(-0.11f, 0.25f), new Vector2(0.11f, 0.25f), new Vector2(0.07f, 0.15f), new Vector2(0f, 0.07f), new Vector2(-0.07f, 0.15f) }) - 0.008f;
+            col = Part(col, scarf, Color.Lerp(new Color(0.12f, 0.42f, 0.42f), Color.white, 0.08f), night, cell);
+
+            Vector2 hp = l - new Vector2(0f, 0.345f);
+            float brim = Ellipse(new Vector2(hp.x, hp.y - 0.95f * hp.x * hp.x), new Vector2(0.29f, 0.04f));
+            float crown = EmojiArt.Polygon(hp, new[] { new Vector2(-0.135f, 0f), new Vector2(0.135f, 0f), new Vector2(0.105f, 0.2f), new Vector2(0.05f, 0.225f), new Vector2(0f, 0.195f), new Vector2(-0.05f, 0.225f), new Vector2(-0.105f, 0.2f) }) - 0.012f;
+            Color felt = Color.Lerp(hide, c, 0.3f + 0.2f * Mathf.Clamp01(-hp.x * 3f));
+            col = Part(col, crown, felt, night, cell);
+            col = Color.Lerp(col, night, Cover(Mathf.Max(crown, Mathf.Abs(hp.y - 0.045f) - 0.02f) * cell));
+            col = Part(col, brim, felt * 1.08f, night, cell);
+            col = Color.Lerp(col, Color.Lerp(c, Color.white, 0.5f), Cover(EmojiArt.Polygon((hp - new Vector2(0f, 0.047f)) / 0.036f, EmojiArt.Star) * 0.036f * cell));
+
+            // A tumbleweed bowling along in front (once across per loop).
+            {
+                float tx = Frac((0.62f + T * 3.2f + 1.6f) / 3.2f) * 3.2f - 1.6f;
+                Vector2 p = l - new Vector2(tx, -1.02f + 0.07f * Mathf.Abs(Mathf.Sin(w * 2f)));
+                float r = p.magnitude;
+                if (r < 0.16f)
+                {
+                    float twig = 9f;
+                    for (int i = 0; i < 7; i++)
+                    {
+                        Vector2 q = EmojiArt.Rotate(p, T * 720f + i * 51f) - new Vector2(0.014f * (i % 3), 0f);
+                        twig = Mathf.Min(twig, Mathf.Abs(Ellipse(q, new Vector2(0.125f, 0.035f + 0.018f * (i % 4)))));
+                    }
+                    col = Color.Lerp(col, night, Cover((r - 0.12f) * cell) * 0.3f);
+                    col = Color.Lerp(col, Color.Lerp(hide, c, 0.62f), Cover((twig - 0.006f) * cell) * 0.95f);
+                }
+            }
+            return col;
+        }
+
+        /// <summary>Tooled leather with gold horseshoes and sheriff stars, and a row of stitching top and bottom.</summary>
+        private static Color Rodeo(ArtStyle s, Vector2 q, float cell, float v)
+        {
+            Color a = s.a, b = s.b, c = s.c;
+            float grain = Fbm(q * 3.2f) * 0.6f + Noise(q * 22f) * 0.4f;
+            Color col = Color.Lerp(Color.Lerp(a, b, 0.35f), a * 1.12f, grain);
+            Vector2 l = Local(q, true);
+            int ix = Mathf.FloorToInt(q.x + ((Mathf.FloorToInt(q.y) & 1) == 1 ? 0.5f : 0f)), iy = Mathf.FloorToInt(q.y);
+            bool shoe = ((ix + iy) & 1) == 0;
+            float d;
+            Color metal = Color.Lerp(c * 0.82f, Color.Lerp(c, Color.white, 0.4f), Mathf.Clamp01(l.y * 1.8f + 0.5f));
+            if (shoe)
+            {
+                d = EmojiArt.Arc(l, new Vector2(0f, 0.01f), 0.2f, 125f, 415f) - 0.058f;
+                for (int i = 0; i < 6; i++)
+                {
+                    float ang = (160f + i * 44f) * Mathf.Deg2Rad;
+                    metal = Color.Lerp(metal, b * 0.6f, Cover(((l - new Vector2(Mathf.Cos(ang) * 0.2f, 0.01f + Mathf.Sin(ang) * 0.2f)).magnitude - 0.018f) * cell));
+                }
+            }
+            else
+            {
+                d = EmojiArt.Polygon(l / 0.25f, EmojiArt.Star) * 0.25f;
+                for (int i = 0; i < 5; i++)
+                {
+                    float ang = (90f + i * 72f) * Mathf.Deg2Rad;
+                    d = Mathf.Min(d, (l - new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * 0.25f).magnitude - 0.034f);
+                }
+                metal = Color.Lerp(metal, b * 0.8f, Cover((Mathf.Abs(l.magnitude - 0.095f) - 0.012f) * cell) * 0.8f);
+            }
+            col = Color.Lerp(col, b * 0.55f, Mathf.Clamp01(1f - Mathf.Max(0f, d - 0.01f) / 0.05f) * 0.75f);      // pressed into the leather
+            col = Color.Lerp(col, metal, Cover(d * cell));
+            float row = Mathf.Abs(Mathf.Abs(v - 0.5f) - 0.4f) * 96f;
+            float stitch = Mathf.Max(row - 1.3f, (Mathf.Abs(Frac(q.x * cell / 12f) - 0.5f) - 0.3f) * 12f);
+            return Color.Lerp(col, Color.Lerp(c, Color.white, 0.45f), Cover(stitch) * 0.9f);
         }
 
         /// <summary>Paints one part of a figure: its fill, then a fine dark edge so overlapping parts stay readable.</summary>

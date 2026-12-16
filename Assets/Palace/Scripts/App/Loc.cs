@@ -701,6 +701,10 @@ namespace Palace
             Add("Bee", "Pszczoła", "Abeja");
             Add("Duck", "Kaczuszka", "Patito");
             Add("Wizard Hat", "Kapelusz czarodzieja", "Sombrero de mago");
+            Add("Cowboy Hat", "Kapelusz kowbojski", "Sombrero vaquero");
+            Add("Horseshoe", "Podkowa", "Herradura");
+            Add("Cactus", "Kaktus", "Cactus");
+            Add("Sheriff Star", "Gwiazda szeryfa", "Estrella de sheriff");
             // New frames
             Add("Copper", "Miedź", "Cobre");
             Add("Lilac", "Liliowy", "Lila");
@@ -748,6 +752,7 @@ namespace Palace
             Add("The pile is burned! You go again", "Stos spalony! Grasz jeszcze raz", "¡Montón quemado! Vuelves a jugar");
             Add("The pile is burned! {0} goes again", "Stos spalony! {0} gra jeszcze raz", "¡Montón quemado! {0} vuelve a jugar");
             Add("SPLASH!", "PLUSK!", "¡SPLASH!");
+            Add("YEEHAW!", "JIHAA!", "¡YIJA!");
             Add("OVERLOAD!", "PRZECIĄŻENIE!", "¡SOBRECARGA!");
             Add("INFERNO!", "PIEKŁO!", "¡INFIERNO!");
             Add("STRIKE!", "UDERZENIE!", "¡GOLPE!");
@@ -831,9 +836,9 @@ namespace Palace
             Add("Friends' points update whenever you play together. Everyone you play online is added.",
                 "Punkty znajomych aktualizują się, gdy gracie razem. Każdy, z kim grasz online, jest dodawany.",
                 "Los puntos de tus amigos se actualizan cuando jugáis juntos. Se añade a todos con quienes juegas en línea.");
-            Add("Friends' points update whenever you play together. Everyone you play online is added. Tap the star to make someone a favourite: favourites stay on your list.",
-                "Punkty znajomych aktualizują się, gdy gracie razem. Każdy, z kim grasz online, jest dodawany. Dotknij gwiazdki, aby dodać kogoś do ulubionych: ulubieni zostają na liście.",
-                "Los puntos de tus amigos se actualizan cuando jugáis juntos. Se añade a todos con quienes juegas en línea. Toca la estrella para marcar a alguien como favorito: los favoritos se quedan en tu lista.");
+            Add("Friends' points update whenever you play together. Everyone you play with a join code is added. Tap the star to make someone a favourite: favourites stay on your list.",
+                "Punkty znajomych aktualizują się, gdy gracie razem. Każdy, z kim grasz przez kod, jest dodawany. Dotknij gwiazdki, aby dodać kogoś do ulubionych: ulubieni zostają na liście.",
+                "Los puntos de tus amigos se actualizan cuando jugáis juntos. Se añade a todos con quienes juegas con un código. Toca la estrella para marcar a alguien como favorito: los favoritos se quedan en tu lista.");
             Add("Show everyone", "Pokaż wszystkich", "Mostrar a todos");
             Add("Show favourites ({0})", "Pokaż ulubionych ({0})", "Mostrar favoritos ({0})");
             Add("You and the host have different versions of Shedhead. Update the game on both phones.",
@@ -1704,6 +1709,58 @@ namespace Palace
             Add("Syrenka", "Syrenka", "Syrenka");
             Add("Tidal Wave", "Fala przypływu", "Maremoto");
             Add("Pearl Tide", "Perłowy przypływ", "Marea de perlas");
+            Add("Wild West", "Dziki Zachód", "Salvaje Oeste");
+            Add("Stampede", "Stado w pędzie", "Estampida");
+            Add("Hoedown", "Potańcówka", "Fiesta vaquera");
+            // Daily games, random online games and adding friends
+            Add("Daily games", "Gry dnia", "Juegos diarios");
+            Add("New games in {0}h {1}m", "Nowe gry za {0} godz. {1} min", "Juegos nuevos en {0} h {1} min");
+            Add("Higher or Lower", "Wyżej czy niżej", "Mayor o menor");
+            Add("Will the next card be higher or lower than 7?", "Czy następna karta będzie wyższa czy niższa od 7?", "¿La próxima carta será mayor o menor que 7?");
+            Add("HIGHER", "WYŻEJ", "MAYOR");
+            Add("LOWER", "NIŻEJ", "MENOR");
+            Add("It's 50/50. Get 3 in a row for the top prize!", "Szanse 50/50. Trafij 3 razy z rzędu po główną nagrodę!", "Es 50/50. ¡Acierta 3 seguidas para el premio mayor!");
+            Add("No luck today. Try again tomorrow!", "Dziś bez szczęścia. Spróbuj jutro!", "Hoy no hubo suerte. ¡Prueba mañana!");
+            Add("{0} in a row today: {1} coins!", "Dziś z rzędu: {0}. Monety: {1}!", "¡{0} seguidas hoy: {1} monedas!");
+            Add("Correct!", "Dobrze!", "¡Correcto!");
+            Add("{0} in a row! Call the next one.", "Z rzędu: {0}! Zgaduj dalej.", "¡{0} seguidas! Adivina la siguiente.");
+            Add("Quick Duel", "Szybki pojedynek", "Duelo rápido");
+            Add("You against one computer: 3 face-down cards and {0} in your hand. No deck. First to run out of cards wins!",
+                "Ty kontra jeden komputer: 3 zakryte karty i {0} na ręce. Bez talii. Wygrywa ten, kto pierwszy pozbędzie się kart!",
+                "Tú contra un ordenador: 3 cartas boca abajo y {0} en la mano. Sin mazo. ¡Gana quien se quede antes sin cartas!");
+            Add("Win: {0} coins", "Wygrana: {0} monet", "Ganas: {0} monedas");
+            Add("Lose: {0} coins", "Przegrana: {0} monet", "Pierdes: {0} monedas");
+            Add("Win streak: {0}. Win the next one for +{1} extra coins.", "Seria wygranych: {0}. Wygraj kolejny po +{1} monet.", "Racha de victorias: {0}. Gana el próximo y llévate +{1} monedas extra.");
+            Add("Win on more than one day in a row for up to +{0} extra coins.", "Wygrywaj dzień po dniu i zdobądź do +{0} dodatkowych monet.", "Gana varios días seguidos y consigue hasta +{0} monedas extra.");
+            Add("Today's prize is used. You can still play for fun.", "Dzisiejsza nagroda wykorzystana. Nadal możesz grać dla zabawy.", "El premio de hoy ya está usado. Puedes seguir jugando por diversión.");
+            Add("Play for fun", "Graj dla zabawy", "Jugar por diversión");
+            Add("You win the duel!", "Wygrywasz pojedynek!", "¡Ganas el duelo!");
+            Add("Beaten this time!", "Tym razem porażka!", "¡Esta vez has perdido!");
+            Add("Just for fun: no coins for this one.", "Dla zabawy: tym razem bez monet.", "Por diversión: esta no da monedas.");
+            Add("Win streak: {0} (+{1} coins included)", "Seria wygranych: {0} (w tym +{1} monet)", "Racha de victorias: {0} (+{1} monedas incluidas)");
+            Add("Win again tomorrow to start a streak bonus.", "Wygraj też jutro, aby zacząć serię z premią.", "Gana también mañana para empezar una racha con premio.");
+            Add("Come back tomorrow for another go.", "Wróć jutro po kolejną próbę.", "Vuelve mañana para intentarlo otra vez.");
+            Add("Next duel for coins in {0}h {1}m", "Następny pojedynek o monety za {0} godz. {1} min", "Próximo duelo por monedas en {0} h {1} min");
+            Add("Play people near you, or host a game and share the join code with friends.",
+                "Graj z ludźmi w pobliżu albo stwórz grę i wyślij kod znajomym.",
+                "Juega con gente cercana, o crea una partida y comparte el código con tus amigos.");
+            Add("Play a random game", "Zagraj losową grę", "Partida aleatoria");
+            Add("Random game", "Losowa gra", "Partida aleatoria");
+            Add("Looking for players near you...", "Szukanie graczy w pobliżu...", "Buscando jugadores cerca...");
+            Add("Looking for players near you... You can add computer players and start any time.",
+                "Szukanie graczy w pobliżu... Możesz dodać graczy komputerowych i zacząć w każdej chwili.",
+                "Buscando jugadores cerca... Puedes añadir jugadores del ordenador y empezar cuando quieras.");
+            Add("Found a game! Joining...", "Znaleziono grę! Dołączanie...", "¡Partida encontrada! Uniéndose...");
+            Add("The game starts in a few seconds...", "Gra zacznie się za kilka sekund...", "La partida empieza en unos segundos...");
+            Add("Starting in {0}...", "Start za {0}...", "Empieza en {0}...");
+            Add("Couldn't find a random game. {0}", "Nie udało się znaleźć losowej gry. {0}", "No se pudo encontrar una partida aleatoria. {0}");
+            Add("+ Friend", "+ Znajomy", "+ Amigo");
+            Add("Friend", "Znajomy", "Amigo");
+            Add("Added!", "Dodano!", "¡Añadido!");
+            Add("Recently played", "Ostatnio grane", "Jugadores recientes");
+            Add("People from your random games. Add the ones you'd like on your leaderboard.",
+                "Osoby z twoich losowych gier. Dodaj te, które chcesz mieć w rankingu.",
+                "Gente de tus partidas aleatorias. Añade a quien quieras en tu clasificación.");
 
             // ---------------------------------------------------------- how to play
             Add(MainMenuController.RulesText,

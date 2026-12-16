@@ -97,6 +97,7 @@ namespace Palace
 
         public void SetSelected(bool value)
         {
+            if (selected == value) return;
             selected = value;
             Refresh();
         }
@@ -104,6 +105,7 @@ namespace Palace
         /// <summary>Darkens the card, used to show that it cannot be played right now.</summary>
         public void SetDimmed(bool value)
         {
+            if (dimmed == value) return;
             dimmed = value;
             Refresh();
         }
@@ -121,6 +123,7 @@ namespace Palace
 
         public void SetInteractable(bool value)
         {
+            if (interactable == value) return;
             interactable = value;
             Refresh();
         }

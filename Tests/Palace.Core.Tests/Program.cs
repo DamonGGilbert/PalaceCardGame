@@ -19,6 +19,7 @@ internal static class Program
         BotLevelsAndTutorial();
         SwapBeforePlay();
         GameModes();
+        QuickDuel();
         Console.WriteLine();
         Console.WriteLine($"RESULT: {passed} passed, {failed} failed");
         return failed == 0 ? 0 : 1;
@@ -1602,6 +1603,35 @@ internal static class Program
     }
 
     // ------------------------------------------------------------------ game modes
+
+    private static void QuickDuel()
+    {
+        Console.WriteLine();
+        Console.WriteLine("Quick Duel: 3 face-down cards and 2 in hand, one against one");
+        int firstWins = 0;
+        for (int seed = 1; seed <= 400; seed++)
+        {
+            var rules = new HouseRules { Duel = true, DuelHand = 2 };
+            var g = PalaceGame.Create(new List<string> { "You", "Bot" }, new List<bool> { true, true }, rules, seed, null, 0);
+            if (seed == 1)
+            {
+                Check(g.State.Players.All(p => p.Hand.Count == 2 && p.FaceDownCount == 3 && p.FaceUpCount == 0), "each player gets 2 in hand, 3 face down and none face up");
+                Check(g.State.DrawPile.Count == 0 && g.State.Discard.Count == 1 && g.State.TotalCards == 11, "no deck, and one card to start the pile");
+                Check(g.State.Current == 0, "you go first");
+            }
+            var rng = new Random(seed);
+            int turns = 0;
+            while (g.State.Phase != GamePhase.GameOver && turns++ < 2000)
+            {
+                int actor = g.State.ActingPlayer;
+                BotBrain.Execute(g, actor, BotBrain.Decide(g, actor, rng, actor == 0 ? BotLevel.Normal : BotLevel.Easy));
+            }
+            if (g.State.Phase != GamePhase.GameOver) { Check(false, "duel " + seed + " never ended"); return; }
+            if (g.State.Players[0].FinishPosition == 1) firstWins++;
+        }
+        Check(true, "400 duels all finish");
+        Check(firstWins > 200 && firstWins < 300, "a fair player wins a bit more than half (" + firstWins + " of 400)");
+    }
 
     private static void GameModes()
     {

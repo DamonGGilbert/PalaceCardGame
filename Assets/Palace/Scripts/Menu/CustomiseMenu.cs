@@ -801,6 +801,7 @@ namespace Palace
                 case CelebrationStyle.HealingBloom: return (FxSprites.Leaf, new Color(0.6f, 1f, 0.75f), new Color(0.25f, 0.85f, 0.5f), 30f, true);
                 case CelebrationStyle.SmokeBomb: return (FxSprites.Puff, new Color(0.35f, 0.32f, 0.6f), new Color(0.75f, 0.75f, 0.95f), 60f, false);
                 case CelebrationStyle.PearlTide: return (FxSprites.Dot, new Color(0.97f, 0.96f, 0.92f), new Color(0.95f, 0.78f, 0.3f), 20f, true);
+                case CelebrationStyle.Hoedown: return (FxSprites.Horseshoe, new Color(0.86f, 0.88f, 0.94f), new Color(1f, 0.82f, 0.38f), 34f, false);
                 default: return (FxSprites.Streak, Color.white, new Color(0.35f, 0.9f, 0.85f), 70f, false);
             }
         }
