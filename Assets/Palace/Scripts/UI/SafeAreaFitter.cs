@@ -2,11 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Shrinks this RectTransform to the device's safe area, so buttons and text are never
-    /// hidden behind a phone's notch, camera hole or rounded corners.
-    /// Put it on a full-screen panel and place HUD elements (buttons, menus) inside it.
-    /// </summary>
+    // Shrinks this RectTransform to the device's safe area, so buttons and text are never hidden behind a phone's notch, camera hole or rounded corners.
     [RequireComponent(typeof(RectTransform))]
     public class SafeAreaFitter : MonoBehaviour
     {
@@ -34,8 +30,7 @@ namespace Palace
             max.x /= Screen.width;
             max.y /= Screen.height;
 
-            // Phones with curved screen edges don't report the curve as unsafe, so keep the buttons a little
-            // way in from the sides and top on phones anyway (only where the safe area doesn't already).
+            // Phones with curved screen edges don't report the curve as unsafe.
             if (Application.isMobilePlatform)
             {
                 const float side = 0.025f, top = 0.015f;

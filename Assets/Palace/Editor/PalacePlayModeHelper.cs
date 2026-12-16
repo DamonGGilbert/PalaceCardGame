@@ -4,12 +4,7 @@ using UnityEngine;
 
 namespace Palace.EditorTools
 {
-    /// <summary>
-    /// Makes play-testing foolproof:
-    ///  - If the Palace scenes haven't been built yet, offers to run the full setup.
-    ///  - Pressing Play from ANY scene starts the game at the Main Menu
-    ///    (turn off with Palace > Always Play From Main Menu).
-    /// </summary>
+    // Makes play-testing foolproof: - If the Palace scenes haven't been built yet.
     [InitializeOnLoad]
     public static class PalacePlayModeHelper
     {
@@ -42,7 +37,7 @@ namespace Palace.EditorTools
             ApplyStartScene();
         }
 
-        /// <summary>Called when the full setup finishes: open the menu scene ready for Play.</summary>
+        // Called when the full setup finishes: open the menu scene ready for Play.
         public static void AfterSetup()
         {
             ApplyStartScene();

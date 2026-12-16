@@ -6,16 +6,12 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>
-    /// The "Getting the table ready…" screen shown while a game is set up. It goes up before the Game scene loads
-    /// (so the pause while the table, seats and banners are built is hidden) and fades away once the table is ready
-    /// and the game is running smoothly. Its own file, named after the class, so Unity finds it.
-    /// </summary>
+    // The "Getting the table ready…" screen shown while a game is set up.
     public sealed class LoadingCover : MonoBehaviour
     {
         private static LoadingCover current;
 
-        /// <summary>Testing: the loading screen is up.</summary>
+        // Testing: the loading screen is up.
         public static bool Showing => current != null;
 
         private CanvasGroup group;
@@ -83,7 +79,7 @@ namespace Palace
             picturesReady = true;
         }
 
-        /// <summary>The table is built: fade the cover away once the game is running smoothly.</summary>
+        // The table is built: fade the cover away once the game is running smoothly.
         public static void TableReady()
         {
             if (current != null && !current.hiding) current.StartCoroutine(current.HideWhenSmooth());
@@ -98,8 +94,7 @@ namespace Palace
         private IEnumerator HideWhenSmooth()
         {
             hiding = true;
-            // Wait for a few smooth frames in a row (the first frames after building the table are slow), but
-            // never more than a few seconds, and keep the screen up long enough to read.
+            // Wait for a few smooth frames in a row (the first frames after building the table are slow), but never more than a few seconds.
             float giveUp = Time.realtimeSinceStartup + 4f;
             int smooth = 0;
             while ((smooth < 4 || !picturesReady) && Time.realtimeSinceStartup < giveUp)

@@ -5,13 +5,7 @@ using UnityEngine;
 
 namespace Palace.EditorTools
 {
-    /// <summary>
-    /// Draws all Stage 1 art (cards, suits, table, UI shapes) as original PNG files, so the
-    /// project has no third-party art licensing to worry about. Re-run any time; it overwrites
-    /// the PNGs and updates the CardTheme / TableTheme assets.
-    ///
-    /// Menu: Palace > Setup > 2 - Generate Art
-    /// </summary>
+    // Draws all Stage 1 art (cards, suits, table, UI shapes) as original PNG files, so the project has no third-party art licensing to worry about.
     public static class PalaceArtGenerator
     {
         public const string ArtFolder = "Assets/Palace/Art/Generated";
@@ -113,9 +107,7 @@ namespace Palace.EditorTools
             Debug.Log("[Palace] Art generated in " + ArtFolder + " and themes updated in " + SettingsFolder);
         }
 
-        // ------------------------------------------------------------------
         // Pixel "shaders". x, y are pixel centres with y pointing UP.
-        // ------------------------------------------------------------------
 
         private static Color CardFace(float x, float y)
         {
@@ -238,9 +230,7 @@ namespace Palace.EditorTools
             return c;
         }
 
-        // ------------------------------------------------------------------
         // Suit shapes as signed distance functions in "suit units".
-        // ------------------------------------------------------------------
 
         private static Color SuitPixel(float x, float y, int size, Func<Vector2, float> sdf, float span, float centreY)
         {
@@ -284,9 +274,7 @@ namespace Palace.EditorTools
 
         internal static float Diamond(Vector2 p) => Rhombus(p.x, p.y, 0.43f, 0.63f);
 
-        // ------------------------------------------------------------------
         // Distance helpers (negative = inside)
-        // ------------------------------------------------------------------
 
         internal static float RoundRect(float x, float y, float cx, float cy, float halfW, float halfH, float radius)
         {
@@ -350,9 +338,7 @@ namespace Palace.EditorTools
             return c;
         }
 
-        // ------------------------------------------------------------------
         // File + asset handling
-        // ------------------------------------------------------------------
 
         internal static void Render(string fileName, int width, int height, Func<float, float, Color> pixel)
         {
@@ -394,7 +380,7 @@ namespace Palace.EditorTools
             return AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath(fileName)) ?? AssetDatabase.LoadAssetAtPath<Sprite>(PalaceTableStore.Folder + "/" + fileName + ".png");
         }
 
-        /// <summary>Where a generated image is: the art folder, or the tables folder once it has been moved there.</summary>
+        // Where a generated image is: the art folder, or the tables folder once it has been moved there.
         internal static string ArtPath(string fileName)
         {
             string path = ArtFolder + "/" + fileName + ".png";
@@ -469,10 +455,7 @@ namespace Palace.EditorTools
         public const string SerifFontPath = "Assets/Palace/Fonts/Alegreya.ttf";
         public const string SerifAssetPath = "Assets/Palace/Fonts/Alegreya SDF.asset";
 
-        /// <summary>
-        /// Builds a TextMeshPro font from Alegreya (SIL Open Font License, see Fonts/Alegreya-OFL.txt).
-        /// Dynamic atlas: glyphs are added as text needs them. The default font is a fallback for symbols.
-        /// </summary>
+        // Builds a TextMeshPro font from Alegreya (SIL Open Font License, see Fonts/Alegreya-OFL.txt).
         private static TMPro.TMP_FontAsset CreateSerifFont()
         {
             var existing = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(SerifAssetPath);
@@ -503,11 +486,7 @@ namespace Palace.EditorTools
         public const string LibraryFolder = "Assets/Palace/Resources";
         public const string LibraryPath = LibraryFolder + "/CosmeticLibrary.asset";
 
-        /// <summary>
-        /// The Customise screen's catalogue: every item, its name and its price in coins.
-        /// Price 0 = owned from the start. The game multiplies every price by Cosmetics.PriceMultiplier
-        /// (currently 10), so the numbers here are tenths of what players pay.
-        /// </summary>
+        // The Customise screen's catalogue: every item, its name and its price in coins. Price 0 = owned from the start.
         private static void BuildCosmeticLibrary()
         {
             EnsureFolder(LibraryFolder);

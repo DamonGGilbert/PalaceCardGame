@@ -12,19 +12,7 @@ using Unity.Services.Core;
 
 namespace Palace
 {
-    /// <summary>
-    /// Backs up coins, unlocked cosmetics, equipped items and purchases to Unity Cloud Save, and restores them
-    /// on another phone. Players sign in with the account their phone already has: Google Play Games on
-    /// Android, Game Center on iPhone (no separate account to make). Sign-in is tried quietly at start-up;
-    /// Settings > Cloud save has a button for when it didn't happen. Without it, progress is still backed up,
-    /// but only this device can get it back.
-    ///
-    /// Merging never loses anything paid for or unlocked: ownership is combined from both copies.
-    /// Coins and equipped items come from whichever copy was changed most recently.
-    /// Active only when the Cloud Save package is installed (PALACE_CLOUDSAVE is set automatically) and the
-    /// project is linked to Unity Cloud. Google sign-in needs the Play Games plugin, Apple's needs the GameKit
-    /// plugin; both are optional and found at run time (<see cref="PlatformSignIn"/>). See Docs/Cloud-Save-Setup.md.
-    /// </summary>
+    // Backs up coins, unlocked cosmetics, equipped items and purchases to Unity Cloud Save, and restores them on another phone.
     public static class CloudProgress
     {
         private const string CloudKey = "palace_progress";
@@ -52,22 +40,19 @@ namespace Palace
         public static bool Supported => false;
 #endif
 
-        /// <summary>"Google Play Games" / "Game Center" on a phone that can sign in, otherwise null.</summary>
+        // "Google Play Games" / "Game Center" on a phone that can sign in, otherwise null.
         public static string PlatformName => Supported ? PlatformSignIn.Name : null;
 
-        /// <summary>True once this session is signed in with Google Play Games / Game Center.</summary>
+        // True once this session is signed in with Google Play Games / Game Center.
         public static bool AccountSignedIn { get; private set; }
 
         private const string SignInSuggestedKey = "palace.signin.suggested";
 
-        /// <summary>
-        /// A one-time "keep your progress safe?" on the menu after the first launch's splash and story, only for players
-        /// the quiet sign-in at start-up didn't sign in (so most never see it). Never twice.
-        /// </summary>
+        // A one-time "keep your progress safe?" on the menu after the first launch's splash and story.
         public static bool ShouldSuggestSignIn => PlatformName != null && triedQuietSignIn && !AccountSignedIn && !Busy
                                                   && PlayerPrefs.GetInt(SignInSuggestedKey, 0) == 0;
 
-        /// <summary>True once the start-up quiet sign-in has been tried (signed in or not).</summary>
+        // True once the start-up quiet sign-in has been tried (signed in or not).
         public static bool QuietSignInTried => triedQuietSignIn;
 
         public static void SignInSuggested()
@@ -76,9 +61,9 @@ namespace Palace
             PlayerPrefs.Save();
         }
 
-        // ------------------------------------------------------------------ local snapshot
+        // local snapshot
 
-        /// <summary>Call whenever progress changes locally (coins, unlocks, equips, purchases).</summary>
+        // Call whenever progress changes locally (coins, unlocks, equips, purchases).
         public static void MarkLocalChange()
         {
             PlayerPrefs.SetString(SavedAtKey, DateTime.UtcNow.Ticks.ToString());
@@ -127,12 +112,12 @@ namespace Palace
             WalletGuard.Resign(); // fingerprints the merged unlocks and coins, and saves
         }
 
-        // ------------------------------------------------------------------ syncing
+        // syncing
 
         private static float uploadAt = -1f;
         private static bool triedQuietSignIn;
 
-        /// <summary>Called every frame by CloudProgressRunner: uploads once the short batching delay has passed.</summary>
+        // Called every frame by CloudProgressRunner: uploads once the short batching delay has passed.
         internal static void TickUpload()
         {
             if (uploadAt > 0f && Time.unscaledTime >= uploadAt && !Busy)
@@ -149,7 +134,7 @@ namespace Palace
             CloudProgressRunner.Ensure();
         }
 
-        /// <summary>Download, merge and upload. Safe to call any time. The first call also tries a quiet sign-in.</summary>
+        // Download, merge and upload. Safe to call any time. The first call also tries a quiet sign-in.
         public static async void SyncNow()
         {
             if (!Supported || Busy) return;
@@ -178,10 +163,7 @@ namespace Palace
             }
         }
 
-        /// <summary>
-        /// Settings > Cloud save: sign in with Google Play Games / Game Center so progress follows you to a new
-        /// phone. This device's progress is kept; an account that already has progress is merged in.
-        /// </summary>
+        // Settings > Cloud save: sign in with Google Play Games / Game Center so progress follows you to a new phone.
         public static async void SignInWithAccount()
         {
             if (!Supported || Busy) return;
@@ -212,8 +194,7 @@ namespace Palace
         {
             if (UnityServices.State != ServicesInitializationState.Initialized)
             {
-                // Testing only: two copies on one computer use different profiles, or they'd sign in as the same
-                // player (the same as the network code does when it starts the services first).
+                // Testing only: two copies on one computer use different profiles, or they'd sign in as the same player.
                 string[] args = Environment.GetCommandLineArgs();
                 int at = Array.IndexOf(args, "-palace-profile");
                 var options = new InitializationOptions();
@@ -243,12 +224,7 @@ namespace Palace
             await CloudSaveService.Instance.Data.Player.SaveAsync(new Dictionary<string, object> { { CloudKey, json } });
         }
 
-        /// <summary>
-        /// Gets the phone's own sign-in (Google Play Games / Game Center) and uses it for Unity's sign-in:
-        /// linked to the player already playing on this device, or, if that Google / Apple account already has
-        /// its own player (from another phone), switched to it (progress is merged by the next sync).
-        /// Returns false if the player cancelled or the phone isn't signed in.
-        /// </summary>
+        // Gets the phone's own sign-in (Google Play Games / Game Center) and uses it for Unity's sign-in.
         private static async Task<bool> PlatformSignInAsync(bool manual)
         {
             await EnsureServicesAsync();
@@ -262,8 +238,7 @@ namespace Palace
                 catch (AuthenticationException e) when (e.ErrorCode == AuthenticationErrorCodes.AccountAlreadyLinked
                                                         || e.ErrorCode == AuthenticationErrorCodes.AccountLinkLimitExceeded)
                 {
-                    // That Google account already has a player (or this one is linked already): sign in as it.
-                    // Codes are single use, so get a fresh one.
+                    // That Google account already has a player (or this one is linked already): sign in as it. Codes are single use, so get a fresh one.
                     string again = await PlatformSignIn.GoogleCodeAsync(false);
                     if (again == null) return false;
                     auth.SignOut();

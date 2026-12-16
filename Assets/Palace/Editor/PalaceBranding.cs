@@ -6,18 +6,7 @@ using UnityEngine;
 
 namespace Palace.EditorTools
 {
-    /// <summary>
-    /// Shedhead branding: the logo's import settings, the app icons and the app's display name.
-    /// Applied every time the project opens (it only changes anything if something is missing), and
-    /// from Palace > Setup > Apply Shedhead Branding.
-    ///
-    ///  Art/Icons/shedhead_icon.png            square, full bleed, no transparency: iOS, Android (older
-    ///                                         launchers), Windows and the default for everything
-    ///  Art/Icons/shedhead_icon_android_fg/bg  Android adaptive icon layers: the logo sits inside the safe
-    ///                                         zone, so circle / squircle / teardrop masks never cut it off
-    ///
-    /// The code keeps its internal "Palace" names; players only ever see "Shedhead".
-    /// </summary>
+    // Shedhead branding: the logo's import settings, the app icons and the app's display name.
     [InitializeOnLoad]
     public static class PalaceBranding
     {
@@ -28,10 +17,7 @@ namespace Palace.EditorTools
         public const string ProductName = "Shedhead";
         public const string CompanyName = "Shedhead";
 
-        /// <summary>
-        /// The app's permanent id in Google Play and the App Store. NEVER change this once the game is
-        /// published: a different id is a different app (new listing, no reviews, players lose their saves).
-        /// </summary>
+        // The app's permanent id in Google Play and the App Store.
         public const string AppId = "com.shedhead.game";
 
         static PalaceBranding()
@@ -70,10 +56,7 @@ namespace Palace.EditorTools
             return true;
         }
 
-        /// <summary>
-        /// Company name and app id on every platform, plus the App Bundle (.aab) that Google Play wants.
-        /// Saved progress follows along: PrefsMigration copies Windows saves from the old company name.
-        /// </summary>
+        // Company name and app id on every platform, plus the App Bundle (.aab) that Google Play wants.
         private static void ApplyIdentity()
         {
             if (PlayerSettings.companyName != CompanyName) PlayerSettings.companyName = CompanyName;
@@ -92,10 +75,7 @@ namespace Palace.EditorTools
             PlayerSettings.SetIcons(target, icons, IconKind.Any);
         }
 
-        /// <summary>
-        /// Android's own icon types live in the Android module, which may not be installed, so they're
-        /// found by name. Returns false if the module isn't installed yet.
-        /// </summary>
+        // Android's own icon types live in the Android module, which may not be installed, so they're found by name.
         private static bool ApplyAndroid(Texture2D square)
         {
             Type kinds = Type.GetType("UnityEditor.Android.AndroidPlatformIconKind, UnityEditor.Android.Extensions");

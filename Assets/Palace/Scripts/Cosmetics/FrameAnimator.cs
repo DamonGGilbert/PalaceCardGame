@@ -4,11 +4,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>
-    /// Moves an animated avatar frame: a neon pulse, a spinning rainbow, twinkling gold sparkles, a
-    /// flickering fire ring or a frosty shimmer. Respects Settings > Animations (Off = still).
-    /// Its own file, named after the class, so Unity can find the script in built games.
-    /// </summary>
+    // Moves an animated avatar frame: a neon pulse, a spinning rainbow, twinkling gold sparkles, a flickering fire ring or a frosty shimmer.
     public sealed class FrameAnimator : MonoBehaviour
     {
         private FrameAnimation mode;
@@ -18,7 +14,7 @@ namespace Palace
         private readonly List<Image> sparkles = new List<Image>();
         private float time, phase;
 
-        /// <summary>Show this frame's animation on the image (or stop animating for a still frame).</summary>
+        // Show this frame's animation on the image (or stop animating for a still frame).
         public static void Apply(Image frame, FrameSkin skin)
         {
             var anim = frame.GetComponent<FrameAnimator>();

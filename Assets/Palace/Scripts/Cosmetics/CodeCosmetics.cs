@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>The repeating pictures card backs and banners can be painted with.</summary>
+    // The repeating pictures card backs and banners can be painted with.
     public enum Motif
     {
         Plain, Stripes, Pinstripes, Racing, Checks, Dots, Hearts, Stars, Flowers, Paws, Chevrons, Waves, Argyle,
@@ -22,21 +22,21 @@ namespace Palace
         Cowboy, Rodeo                        // Wild West (the cowboy collection)
     }
 
-    /// <summary>How an animated design moves (the animated ones are the expensive ones).</summary>
+    // How an animated design moves (the animated ones are the expensive ones).
     public enum ArtMotion { None, Shimmer, Rainbow, Twinkle, Pulse, Flicker, Drift, Flash, Fall, Swirl, Sweep, Tide }
 
-    /// <summary>A picture that loops through frames (see CosmeticAnimator).</summary>
+    // A picture that loops through frames (see CosmeticAnimator).
     public interface IAnimatedArt
     {
         int FrameCount { get; }
         float FramesPerSecond { get; }
-        /// <summary>The frame, painted now if it isn't yet (can take a moment: use TryFrame where lots show at once).</summary>
+        // The frame, painted now if it isn't yet (can take a moment: use TryFrame where lots show at once).
         Sprite Frame(int index);
-        /// <summary>The frame if it's painted, otherwise null and it's painted in the background (urgent: nothing is showing yet).</summary>
+        // The frame if it's painted, otherwise null and it's painted in the background (urgent: nothing is showing yet).
         Sprite TryFrame(int index, bool urgent);
     }
 
-    /// <summary>The frames of a design painted in code, each painted the first time it's needed and then kept.</summary>
+    // The frames of a design painted in code, each painted the first time it's needed and then kept.
     public sealed class DrawnFrames
     {
         private readonly Sprite[] sprites;
@@ -80,7 +80,7 @@ namespace Palace
         }
     }
 
-    /// <summary>A design: the motif, its three colours, the size of one repeat (pixels) and how it moves.</summary>
+    // A design: the motif, its three colours, the size of one repeat (pixels) and how it moves.
     public struct ArtStyle
     {
         public Motif motif;
@@ -89,7 +89,7 @@ namespace Palace
         public ArtMotion motion;
     }
 
-    /// <summary>A card back painted in code, drawn the first time it's needed. Animated ones loop through frames.</summary>
+    // A card back painted in code, drawn the first time it's needed. Animated ones loop through frames.
     public sealed class CodeBack : BackSkin, IAnimatedArt
     {
         public ArtStyle style;
@@ -104,7 +104,7 @@ namespace Palace
         public Sprite TryFrame(int index, bool urgent) => Frames.TryGet(index, urgent);
     }
 
-    /// <summary>A name banner painted in code, drawn the first time it's needed. Animated ones loop through frames.</summary>
+    // A name banner painted in code, drawn the first time it's needed. Animated ones loop through frames.
     public sealed class CodeBanner : BannerSkin, IAnimatedArt
     {
         public ArtStyle style;
@@ -119,11 +119,7 @@ namespace Palace
         public Sprite TryFrame(int index, bool urgent) => Frames.TryGet(index, urgent);
     }
 
-    /// <summary>
-    /// Card backs and banners drawn entirely in code (no image files): cute, girly, cool and classic designs at
-    /// low prices, and a few animated ones that cost a lot. Everyone at the table sees them, online too, and the
-    /// prize wheel can give them. Prices are before Cosmetics.PriceMultiplier (x10). Keep ids the same once released.
-    /// </summary>
+    // Card backs and banners drawn entirely in code (no image files): cute, girly, cool and classic designs at low prices.
     public static class CodeCosmetics
     {
         private static List<BackSkin> backs;
@@ -137,7 +133,7 @@ namespace Palace
         private static ArtStyle S(Motif m, int a, int b, int c, float cell, ArtMotion motion = ArtMotion.None) =>
             new ArtStyle { motif = m, a = C(a), b = C(b), c = C(c), cell = cell, motion = motion };
 
-        // ------------------------------------------------------------------ the designs
+        // the designs
 
         private static List<BackSkin> BuildBacks()
         {
@@ -304,7 +300,7 @@ namespace Palace
             };
         }
 
-        // ------------------------------------------------------------------ animation timing
+        // animation timing
 
         public static int FrameCount(ArtMotion m)
         {
@@ -329,17 +325,17 @@ namespace Palace
             }
         }
 
-        // ------------------------------------------------------------------ drawing
+        // drawing
 
         private const int BackW = 196, BackH = 274, BannerW = 384, BannerH = 96;
         private static readonly Color Cream = new Color(0.95f, 0.91f, 0.82f);
         private static readonly Color GoldLine = new Color(0.84f, 0.67f, 0.30f);
 
-        /// <summary>A card back: a cream border with rounded corners, a thin gold frame and the design inside.</summary>
+        // A card back: a cream border with rounded corners, a thin gold frame and the design inside.
         public static Sprite DrawBack(ArtStyle s, float t, string name) => MakeBack(PaintBack(s, t), name);
         public static Sprite MakeBack(Color32[] px, string name) => Make(px, BackW, BackH, 100f, Vector4.zero, name);
 
-        /// <summary>The card back's pixels only (no texture), so it can be painted away from the main thread.</summary>
+        // The card back's pixels only (no texture), so it can be painted away from the main thread.
         public static Color32[] PaintBack(ArtStyle s, float t)
         {
             var px = new Color32[BackW * BackH];
@@ -363,11 +359,11 @@ namespace Palace
             return px;
         }
 
-        /// <summary>A name banner: rounded, a gold rim, the design inside with a little light on top.</summary>
+        // A name banner: rounded, a gold rim, the design inside with a little light on top.
         public static Sprite DrawBanner(ArtStyle s, float t, string name) => MakeBanner(PaintBanner(s, t), name);
         public static Sprite MakeBanner(Color32[] px, string name) => Make(px, BannerW, BannerH, 150f, new Vector4(32f, 32f, 32f, 32f), name);
 
-        /// <summary>The banner's pixels only (no texture), so it can be painted away from the main thread.</summary>
+        // The banner's pixels only (no texture), so it can be painted away from the main thread.
         public static Color32[] PaintBanner(ArtStyle s, float t)
         {
             var px = new Color32[BannerW * BannerH];
@@ -405,7 +401,7 @@ namespace Palace
             return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), ppu, 0, SpriteMeshType.FullRect, border);
         }
 
-        /// <summary>The design at a point (p in pixels from the centre; u, v 0-1 across the picture; t 0-1 through the loop).</summary>
+        // The design at a point (p in pixels from the centre; u, v 0-1 across the picture; t 0-1 through the loop).
         private static Color Design(ArtStyle s, Vector2 p, float u, float v, float t)
         {
             float cell = Mathf.Max(4f, s.cell);
@@ -448,10 +444,7 @@ namespace Palace
             return col;
         }
 
-        /// <summary>
-        /// The design at a point, still (used by the editor to paint the matching table felt): p in pixels from the
-        /// centre, u and v 0-1 across the picture.
-        /// </summary>
+        // The design at a point, still (used by the editor to paint the matching table felt): p in pixels from the centre.
         public static Color Sample(ArtStyle s, Vector2 p, float u, float v)
         {
             var still = s;
@@ -1039,8 +1032,7 @@ namespace Palace
                 case Motif.Rodeo: return Rodeo(s, q, cell, v);
                 case Motif.TailScales:
                 {
-                    // Mermaid-tail scales: rounded scales with gold rims, a sheen of colour rolling across them and
-                    // a few glints (a seamless loop when animated).
+                    // Mermaid-tail scales: rounded scales with gold rims, a sheen of colour rolling across them and a few glints.
                     float T = loopT < 0f ? 0f : loopT;
                     float w = T * Mathf.PI * 2f;
                     Vector2 l = Local(new Vector2(q.x, q.y * 1.4f), true);
@@ -1066,16 +1058,12 @@ namespace Palace
         }
 
 
-        // ------------------------------------------------------------------ Syrenka: the mermaid with sword and shield
+        // Syrenka: the mermaid with sword and shield
 
         private static readonly Color Pearl = new Color(0.97f, 0.9f, 0.84f);
         private static readonly Color Crimson = new Color(0.78f, 0.1f, 0.16f);
 
-        /// <summary>
-        /// A mermaid rising from the waves with a raised sword and a round shield (an original design in the spirit of
-        /// Warsaw's mermaid): one figure in the middle of the picture, about 2.1 cells tall, in a deep sea with rays of
-        /// light and rising bubbles. Animated, the waves roll, the bubbles rise, her hair and fin sway, the sword glints.
-        /// </summary>
+        // A mermaid rising from the waves with a raised sword and a round shield (an original design in the spirit of Warsaw's mermaid).
         private static Color Mermaid(ArtStyle s, Vector2 l, float cell)
         {
             Color a = s.a, b = s.b, c = s.c;
@@ -1212,11 +1200,11 @@ namespace Palace
             return col;
         }
 
-        // ------------------------------------------------------------------ Wild West: the lasso rider at sunset
+        // Wild West: the lasso rider at sunset
 
         private static readonly Color Bandana = new Color(0.72f, 0.12f, 0.10f);
 
-        /// <summary>A cowboy spinning a lasso at sunset, with mesas, cacti and a rolling tumbleweed (a seamless loop when animated).</summary>
+        // A cowboy spinning a lasso at sunset, with mesas, cacti and a rolling tumbleweed (a seamless loop when animated).
         private static Color Cowboy(ArtStyle s, Vector2 l, float cell)
         {
             Color a = s.a, b = s.b, c = s.c;
@@ -1351,7 +1339,7 @@ namespace Palace
             return col;
         }
 
-        /// <summary>Tooled leather with gold horseshoes and sheriff stars, and a row of stitching top and bottom.</summary>
+        // Tooled leather with gold horseshoes and sheriff stars, and a row of stitching top and bottom.
         private static Color Rodeo(ArtStyle s, Vector2 q, float cell, float v)
         {
             Color a = s.a, b = s.b, c = s.c;
@@ -1388,7 +1376,7 @@ namespace Palace
             return Color.Lerp(col, Color.Lerp(c, Color.white, 0.45f), Cover(stitch) * 0.9f);
         }
 
-        /// <summary>Paints one part of a figure: its fill, then a fine dark edge so overlapping parts stay readable.</summary>
+        // Paints one part of a figure: its fill, then a fine dark edge so overlapping parts stay readable.
         private static Color Part(Color col, float d, Color fill, Color edge, float cell, float edgeStrength = 0.75f)
         {
             float px = d * cell;
@@ -1410,7 +1398,7 @@ namespace Palace
             new Color(0.45f, 0.85f, 0.5f), new Color(0.72f, 0.5f, 0.95f), new Color(1f, 1f, 1f)
         };
 
-        /// <summary>A pumpkin's carved eye.</summary>
+        // A pumpkin's carved eye.
         private static readonly Vector2[] Triangle =
         {
             new Vector2(-0.035f, -0.025f), new Vector2(0.035f, -0.025f), new Vector2(0f, 0.04f)
@@ -1422,16 +1410,16 @@ namespace Palace
             new Vector2(-0.14f, -0.66f), new Vector2(0.34f, 0.08f), new Vector2(0.02f, 0.08f)
         };
 
-        // ------------------------------------------------------------------ helpers
+        // helpers
 
-        /// <summary>Position within the current repeat, centred on (0, 0); every other row is shifted half a repeat.</summary>
+        // Position within the current repeat, centred on (0, 0); every other row is shifted half a repeat.
         private static Vector2 Local(Vector2 q, bool offsetRows)
         {
             float x = q.x + (offsetRows && (Mathf.FloorToInt(q.y) & 1) == 1 ? 0.5f : 0f);
             return new Vector2(Frac(x) - 0.5f, Frac(q.y) - 0.5f);
         }
 
-        /// <summary>Little sparkles scattered over the design; tw (0-1) makes them twinkle round a loop.</summary>
+        // Little sparkles scattered over the design; tw (0-1) makes them twinkle round a loop.
         private static Color Sparkles(Vector2 q, Color c, float density, float size, float tw)
         {
             Vector2 g = q * 2f;
@@ -1451,7 +1439,7 @@ namespace Palace
 
         private static float Cover(float distancePx) => Mathf.Clamp01(0.5f - distancePx);
 
-        /// <summary>Distance from p to the line segment a-b.</summary>
+        // Distance from p to the line segment a-b.
         private static float Seg(Vector2 p, Vector2 a, Vector2 b)
         {
             Vector2 ab = b - a;

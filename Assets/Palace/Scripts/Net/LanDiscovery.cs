@@ -7,19 +7,13 @@ using UnityEngine;
 
 namespace Palace.Net
 {
-    /// <summary>
-    /// Finds Palace games on the same Wi-Fi. A host shouts "I'm hosting" once a second
-    /// (UDP broadcast); joiners listen and list what they hear. No internet needed.
-    ///
-    /// Note: some phones limit broadcasts (iOS needs a special Apple permission), so the
-    /// join screen also lets players type the host's address directly.
-    /// </summary>
+    // Finds Palace games on the same Wi-Fi. A host shouts "I'm hosting" once a second (UDP broadcast); joiners listen and list what they hear.
     public class LanDiscovery : IDisposable
     {
         public const int DiscoveryPort = 47778;
         private const string Prefix = "PALACE1";
 
-        /// <summary>Testing only: keep all traffic on this computer (avoids firewall prompts).</summary>
+        // Testing only: keep all traffic on this computer (avoids firewall prompts).
         public static bool LoopbackOnly;
 
         public sealed class FoundGame
@@ -38,7 +32,7 @@ namespace Palace.Net
 
         public IEnumerable<FoundGame> Games => found.Values;
 
-        // ------------------------------------------------------------------ hosting
+        // hosting
 
         public void StartAnnouncing(string hostName, ushort port, int players)
         {
@@ -52,7 +46,7 @@ namespace Palace.Net
             announcement = string.Join("|", Prefix, port, players, (hostName ?? "Host").Replace("|", " "));
         }
 
-        // ------------------------------------------------------------------ joining
+        // joining
 
         public void StartListening()
         {
@@ -63,7 +57,7 @@ namespace Palace.Net
             socket.Client.Bind(new IPEndPoint(LoopbackOnly ? IPAddress.Loopback : IPAddress.Any, DiscoveryPort));
         }
 
-        /// <summary>Call every frame.</summary>
+        // Call every frame.
         public void Tick()
         {
             if (socket == null) return;
@@ -118,7 +112,7 @@ namespace Palace.Net
 
         public void Dispose() => Stop();
 
-        /// <summary>This device's address on the local network, shown to the host so others can type it in.</summary>
+        // This device's address on the local network, shown to the host so others can type it in.
         public static string LocalAddress()
         {
             if (LoopbackOnly) return "127.0.0.1";

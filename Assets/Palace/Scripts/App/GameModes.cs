@@ -3,18 +3,14 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// House rules (saved on the device): which card powers are on, how many decks, how many cards in
-    /// hand, and Swap before play. Used for single player games and by the host of an online game, who
-    /// sends them to everyone in the room. Everything on (the default) is the classic school rules.
-    /// </summary>
+    // House rules (saved on the device): which card powers are on, how many decks, how many cards in hand, and Swap before play.
     public static class GameModes
     {
         public static readonly string[] DeckNames = { "Auto", "1", "2", "3" };
         public static readonly string[] HandNames = { "3", "4", "5" };
         public const int MinHand = 3, MaxHand = 5, MaxDecks = 3;
 
-        /// <summary>One card power in the checklist: its button label, the short name used in summaries, and where it's saved.</summary>
+        // One card power in the checklist: its button label, the short name used in summaries, and where it's saved.
         public sealed class Power
         {
             public string Label, Short, Key;
@@ -39,10 +35,10 @@ namespace Palace
         public static readonly Power Runs = new Power("Runs", "runs", "palace.rule.runs");
         public static readonly Power PickUpAnyTime = new Power("Pick up any time", "pick up any time", "palace.rule.pickup");
 
-        /// <summary>The checklist, in the order it's shown.</summary>
+        // The checklist, in the order it's shown.
         public static readonly Power[] Powers = { Two, Three, Seven, Eight, EightOneVsOne, EightPassOn, Ten, Queen, Ace, Four, Runs, PickUpAnyTime };
 
-        /// <summary>0 = automatic, otherwise 1-3 decks.</summary>
+        // 0 = automatic, otherwise 1-3 decks.
         public static int Decks
         {
             get => Mathf.Clamp(PlayerPrefs.GetInt("palace.mode.decks", 0), 0, MaxDecks);
@@ -61,7 +57,7 @@ namespace Palace
             set => GameSettings.SwapMode = value;
         }
 
-        /// <summary>The rules for the next game from the saved options.</summary>
+        // The rules for the next game from the saved options.
         public static HouseRules BuildRules() => new HouseRules
         {
             DeckCount = Decks,
@@ -81,7 +77,7 @@ namespace Palace
             PickUpByChoice = PickUpAnyTime.On
         };
 
-        /// <summary>Every card power back on, and the classic deck and hand (the school rules).</summary>
+        // Every card power back on, and the classic deck and hand (the school rules).
         public static void ResetToClassic()
         {
             foreach (var p in Powers) p.On = true;
@@ -91,7 +87,7 @@ namespace Palace
             PlayerPrefs.Save();
         }
 
-        /// <summary>The card powers these rules switch off, by their short names (translated).</summary>
+        // The card powers these rules switch off, by their short names (translated).
         public static System.Collections.Generic.List<string> PowersOff(HouseRules r)
         {
             var off = new System.Collections.Generic.List<string>();
@@ -113,7 +109,7 @@ namespace Palace
             return off;
         }
 
-        /// <summary>A short name for the Single Player screen: "Classic", "Classic + swap" or "3 powers off" (translated).</summary>
+        // A short name for the Single Player screen: "Classic", "Classic + swap" or "3 powers off" (translated).
         public static string Name(HouseRules r)
         {
             int off = PowersOff(r).Count;
@@ -122,7 +118,7 @@ namespace Palace
             return off == 1 ? Loc.T("1 power off") : Loc.F("{0} powers off", off);
         }
 
-        /// <summary>A one-line summary for this many players, e.g. "1 deck, 3 cards in hand. Off: 8 skip, Queen reverse".</summary>
+        // A one-line summary for this many players, e.g. "1 deck, 3 cards in hand. Off: 8 skip, Queen reverse".
         public static string Summary(HouseRules r, int players)
         {
             int decks = r.DecksFor(players);
@@ -134,7 +130,7 @@ namespace Palace
         }
     }
 
-    /// <summary>Names for computer players, picked at random so every table feels different.</summary>
+    // Names for computer players, picked at random so every table feels different.
     public static class BotNames
     {
         private static readonly string[] All =
@@ -151,7 +147,7 @@ namespace Palace
             "Bea", "Stan", "Dot", "Bernie", "Mabel", "Albie", "Peggy", "Wilf", "Edie", "Ted"
         };
 
-        /// <summary>Some different names, none of them in <paramref name="avoid"/> (e.g. the players' own names).</summary>
+        // Some different names, none of them in avoid (e.g. the players' own names).
         public static string[] Pick(int count, System.Random rng, params string[] avoid)
         {
             var pool = new System.Collections.Generic.List<string>(All);
@@ -169,7 +165,7 @@ namespace Palace
             return result;
         }
 
-        /// <summary>One name not already used by anyone in <paramref name="taken"/>.</summary>
+        // One name not already used by anyone in taken.
         public static string PickOne(System.Random rng, System.Collections.Generic.IEnumerable<string> taken)
         {
             var avoid = new System.Collections.Generic.List<string>(taken);

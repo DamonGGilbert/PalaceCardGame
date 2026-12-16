@@ -5,11 +5,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>
-    /// The seasonal event screen: the event's name and how long is left, a progress bar of games finished during the
-    /// event, and the reward track (coins, banner, card back, frame, and a burn effect for the biggest events), each
-    /// shown with its picture and ticked once earned. See <see cref="SeasonalEvents"/>.
-    /// </summary>
+    // The seasonal event screen: the event's name and how long is left, a progress bar of games finished during the event, and the reward track.
     public sealed class SeasonalEventPanel : MonoBehaviour
     {
         public static SeasonalEventPanel Open(Transform parent)

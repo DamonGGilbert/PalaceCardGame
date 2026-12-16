@@ -6,17 +6,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Keeps saved progress when the app's name changes. On Windows, Unity stores PlayerPrefs (coins,
-    /// unlocks, stats, settings) in the registry under "company name / product name", so renaming the
-    /// game from "PalaceCardGame" to "Shedhead" pointed it at a new, empty place. The first time the game
-    /// starts under the new name, this copies every saved "palace.*" value across from any older name
-    /// (never overwriting something already saved under the new name), then never runs again.
-    ///
-    /// It also covers a future change of company name: any company's "PalaceCardGame" or "Shedhead"
-    /// saves are found. On Android and iOS, saves belong to the app's id (bundle identifier) instead,
-    /// which isn't affected by the name. Keep that id the same once the game is in the stores.
-    /// </summary>
+    // Keeps saved progress when the app's name changes.
     public static class PrefsMigration
     {
         private const string DoneKey = "palace.prefsmigrated";
@@ -82,7 +72,7 @@ namespace Palace
             return copied;
         }
 
-        /// <summary>Unity adds "_h" plus a hash to each name in the registry: "palace.coins_h1547356873" -> "palace.coins".</summary>
+        // Unity adds "_h" plus a hash to each name in the registry: "palace.coins_h1547356873" -> "palace.coins".
         private static string StripHash(string name)
         {
             int at = name.LastIndexOf("_h", StringComparison.Ordinal);
@@ -91,7 +81,7 @@ namespace Palace
             return name.Substring(0, at);
         }
 
-        /// <summary>Just enough of the Windows registry to read old saves (read only).</summary>
+        // Just enough of the Windows registry to read old saves (read only).
         private static class Registry
         {
             public const int Binary = 3, DWord = 4, QWord = 11;

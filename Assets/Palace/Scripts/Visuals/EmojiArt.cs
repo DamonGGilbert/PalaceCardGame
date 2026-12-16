@@ -2,11 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// The reaction emojis, painted in code when first needed (128 x 128, cached), so no emoji font
-    /// or downloaded art is used. Shapes are signed-distance fields, which keeps the edges smooth.
-    /// Order matters: online reactions send the index. Add new emojis at the end.
-    /// </summary>
+    // The reaction emojis, painted in code when first needed (128 x 128, cached), so no emoji font or downloaded art is used.
     public static class EmojiArt
     {
         public static readonly string[] Names =
@@ -33,7 +29,7 @@ namespace Palace
             return cache[index] = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), 100f);
         }
 
-        // ------------------------------------------------------------------ colours
+        // colours
 
         private static readonly Color Ink = new Color(0.36f, 0.20f, 0.06f);
         private static readonly Color FaceRim = new Color(0.78f, 0.45f, 0.08f);
@@ -42,7 +38,7 @@ namespace Palace
         private static readonly Color Gold = new Color(0.98f, 0.76f, 0.20f);
         private static readonly Color GoldDark = new Color(0.66f, 0.42f, 0.06f);
 
-        // ------------------------------------------------------------------ the emojis
+        // the emojis
 
         private static Color Paint(int index, float u, float v)
         {
@@ -147,7 +143,7 @@ namespace Palace
             return c;
         }
 
-        // ------------------------------------------------------------------ face parts
+        // face parts
 
         internal static void Face(ref Color c, Vector2 p)
         {
@@ -165,7 +161,7 @@ namespace Palace
         private static void HappyEye(ref Color c, Vector2 p, float x) =>
             Layer(ref c, Ink, Arc(p, new Vector2(x, 0.14f), 0.15f, 20f, 160f) - 0.055f);
 
-        // ------------------------------------------------------------------ shapes (distance: negative inside)
+        // shapes (distance: negative inside)
 
         internal static readonly Vector2[] Star = MakeStar();
         internal static readonly Vector2[] Crown =
@@ -201,7 +197,7 @@ namespace Palace
             return (pa - ba * h).magnitude;
         }
 
-        /// <summary>Distance to a circular arc (angles in degrees, counter-clockwise from +x).</summary>
+        // Distance to a circular arc (angles in degrees, counter-clockwise from +x).
         internal static float Arc(Vector2 p, Vector2 c, float r, float from, float to)
         {
             float best = float.MaxValue;
@@ -223,7 +219,7 @@ namespace Palace
             return new Vector2(Mathf.Max(q.x, 0f), Mathf.Max(q.y, 0f)).magnitude + Mathf.Min(Mathf.Max(q.x, q.y), 0f) - radius;
         }
 
-        /// <summary>A heart with its point at (0, 0) and about 1.1 tall.</summary>
+        // A heart with its point at (0, 0) and about 1.1 tall.
         internal static float Heart(Vector2 p)
         {
             p.x = Mathf.Abs(p.x);
@@ -262,7 +258,7 @@ namespace Palace
             return new Vector2(p.x * cs + p.y * sn, -p.x * sn + p.y * cs);
         }
 
-        /// <summary>Paints a shape over what's there, anti-aliased by its distance field.</summary>
+        // Paints a shape over what's there, anti-aliased by its distance field.
         internal static void Layer(ref Color dst, Color src, float distance)
         {
             float a = Mathf.Clamp01(0.5f - distance / Px) * src.a;

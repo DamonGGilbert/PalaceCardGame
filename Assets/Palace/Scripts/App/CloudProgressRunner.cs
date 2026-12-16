@@ -2,10 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Tiny hidden object that performs cloud save's delayed upload (see CloudProgress.ScheduleUpload).
-    /// Its own file, named after the class, so Unity can find the script in built games.
-    /// </summary>
+    // Tiny hidden object that performs cloud save's delayed upload (see CloudProgress.ScheduleUpload).
     public sealed class CloudProgressRunner : MonoBehaviour
     {
         private static CloudProgressRunner instance;

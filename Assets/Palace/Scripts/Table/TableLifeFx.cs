@@ -4,11 +4,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>
-    /// The moving part of an animated table (LiveTables): soft lights, embers, stars, neon or bubbles drifting over the
-    /// painted felt, kept inside the rail by the felt-shaped mask. Light on purpose: a few dozen small images on their
-    /// own canvas, nothing that catches taps. Holds still when animations are turned off in Settings.
-    /// </summary>
+    // The moving part of an animated table (LiveTables): soft lights, embers, stars, neon or bubbles drifting over the painted felt.
     public class TableLifeFx : MonoBehaviour
     {
         private sealed class Bit
@@ -29,7 +25,7 @@ namespace Palace
 
         public TableLife Life => life;
 
-        /// <summary>Adds the moving layer over a table of this size (the mask is the felt's shape).</summary>
+        // Adds the moving layer over a table of this size (the mask is the felt's shape).
         public static TableLifeFx Create(Transform parent, Vector2 size, Vector2 position, Sprite feltMask, TableLife life, Texture2D caustics)
         {
             var maskImage = UIBuild.Image("TableLife", parent, feltMask, Color.white, size, position);
@@ -213,7 +209,7 @@ namespace Palace
             }
         }
 
-        /// <summary>Every few seconds a streak of light crosses the table and fades.</summary>
+        // Every few seconds a streak of light crosses the table and fades.
         private void ShootingStar(Bit b, float halfW, float halfH)
         {
             const float Lasts = 0.9f;

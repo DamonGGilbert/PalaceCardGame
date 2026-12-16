@@ -4,17 +4,10 @@ using static Palace.EditorTools.PalaceArtGenerator;
 
 namespace Palace.EditorTools
 {
-    /// <summary>
-    /// The "hand-painted pub" art style: warm walnut and brass, a painted felt surface, parchment
-    /// cards with painted suits and illustrated court cards, and wooden menus with brass buttons.
-    ///
-    /// Everything is painted in code (layered noise for brush strokes, wood grain and paper fibre,
-    /// slightly wobbly edges so nothing looks machine-perfect), so it is entirely original to Palace.
-    /// Re-run Palace > Setup > 2 - Generate Art after changing any colour below.
-    /// </summary>
+    // The "hand-painted pub" art style: warm walnut and brass, a painted felt surface, parchment cards with painted suits and illustrated court cards.
     public static class PalacePubArt
     {
-        // ------------------------------------------------------------------ palette
+        // palette
         private static readonly Color WoodDark = Hex("#24130A");
         private static readonly Color WoodMid = Hex("#5A3318");
         private static readonly Color WoodLight = Hex("#A06A3A");
@@ -40,15 +33,15 @@ namespace Palace.EditorTools
 
         private static Vector3[] lamps;
 
-        /// <summary>When set, Table paints this (u, v in 0..1 across the felt) instead of plain felt.</summary>
+        // When set, Table paints this (u, v in 0..1 across the felt) instead of plain felt.
         internal static Func<float, float, Color> FeltPaint;
-        /// <summary>When set, CardBack paints this (u, v in 0..1 across the panel) instead of the rosette.</summary>
+        // When set, CardBack paints this (u, v in 0..1 across the panel) instead of the rosette.
         internal static Func<float, float, Color> BackPaint;
 
         internal static Color TableColor(float x, float y) => Table(x, y);
         internal static Color CardFaceColor(float x, float y) => CardFace(x, y);
 
-        /// <summary>Paints with a different card paper and border ink (premium decks), then puts the normal ones back.</summary>
+        // Paints with a different card paper and border ink (premium decks), then puts the normal ones back.
         internal static void WithPaper(Color paper, Color shade, Color edge, Color ink, Action draw)
         {
             Color p = Paper, ps = PaperShade, pe = PaperEdge, i = InkBrown;
@@ -83,7 +76,7 @@ namespace Palace.EditorTools
             Render("pub_button", 96, 96, (x, y) => Plaque(x, y, true));
         }
 
-        // ------------------------------------------------------------------ cosmetic variants
+        // cosmetic variants
 
         private static void WithFelt(string deep, string mid, string light, Action draw)
         {
@@ -160,7 +153,7 @@ namespace Palace.EditorTools
             return c;
         }
 
-        /// <summary>Tileable light ripples (integer frequencies so the edges wrap seamlessly).</summary>
+        // Tileable light ripples (integer frequencies so the edges wrap seamlessly).
         private static Color Caustics(float x, float y)
         {
             float u = x / 512f * Mathf.PI * 2f, v = y / 512f * Mathf.PI * 2f;
@@ -202,7 +195,7 @@ namespace Palace.EditorTools
             ConfigureSprite("pub_button", 96, new Vector4(32f, 32f, 32f, 32f), 150f);
         }
 
-        // ------------------------------------------------------------------ table
+        // table
 
         private static Color Table(float x, float y)
         {
@@ -291,7 +284,7 @@ namespace Palace.EditorTools
             return new Color(c.r + n, c.g + n, c.b + n, 1f);
         }
 
-        // ------------------------------------------------------------------ cards
+        // cards
 
         private static Color CardFace(float x, float y)
         {
@@ -370,9 +363,9 @@ namespace Palace.EditorTools
             return c;
         }
 
-        // ------------------------------------------------------------------ painted icons (white, tinted in game)
+        // painted icons (white, tinted in game)
 
-        /// <summary>A shape painted in greys: lit from the top-left, darker rim, brush texture, wobbly edge.</summary>
+        // A shape painted in greys: lit from the top-left, darker rim, brush texture, wobbly edge.
         private static Color Painted(float x, float y, int size, Func<Vector2, float> sdf, float span, float centreY,
             Func<Vector2, float> detail)
         {
@@ -450,7 +443,7 @@ namespace Palace.EditorTools
             return Mathf.Min(a, b) - 0.075f;
         }
 
-        // ------------------------------------------------------------------ UI plaques
+        // UI plaques
 
         private static Color Plaque(float x, float y, bool brass)
         {
@@ -474,7 +467,7 @@ namespace Palace.EditorTools
             return c;
         }
 
-        // ------------------------------------------------------------------ helpers
+        // helpers
 
         private static Color Ramp(Color a, Color b, Color c, float t)
         {
@@ -488,7 +481,7 @@ namespace Palace.EditorTools
             return (pa - ba * h).magnitude;
         }
 
-        /// <summary>Smooth value noise, 0..1.</summary>
+        // Smooth value noise, 0..1.
         private static float Noise(float x, float y, int seed)
         {
             int xi = Mathf.FloorToInt(x), yi = Mathf.FloorToInt(y);
@@ -510,7 +503,7 @@ namespace Palace.EditorTools
             }
         }
 
-        /// <summary>Layered noise (fractal Brownian motion), 0..1.</summary>
+        // Layered noise (fractal Brownian motion), 0..1.
         private static float Fbm(float x, float y, int octaves, int seed)
         {
             float sum = 0f, amp = 0.5f, norm = 0f;

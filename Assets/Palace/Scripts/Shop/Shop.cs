@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>A real-money store (Unity IAP), or a stand-in for testing.</summary>
+    // A real-money store (Unity IAP), or a stand-in for testing.
     public interface IStoreBackend
     {
         bool IsReady { get; }
@@ -15,12 +15,7 @@ namespace Palace
         void Restore();
     }
 
-    /// <summary>
-    /// Real-money shop. Delivers what was bought (coins, cosmetics, ad-free bonus) and remembers
-    /// non-consumable purchases. The backend calls Grant() when the store reports a pending
-    /// purchase; content is granted and SAVED before the backend confirms the purchase, so a
-    /// crash at the wrong moment can never lose something a player paid for.
-    /// </summary>
+    // Real-money shop. Delivers what was bought (coins, cosmetics, ad-free bonus) and remembers non-consumable purchases.
     public static class Shop
     {
         public static IStoreBackend Backend { get; private set; }
@@ -33,8 +28,7 @@ namespace Palace
 #if PALACE_IAP
             Backend = new UnityIapBackend();
 #else
-            // Without the In App Purchasing package: a free test store in the editor and development
-            // builds only. Release builds never hand out paid items for free.
+            // Without the In App Purchasing package: a free test store in the editor and development builds only.
             Backend = Application.isEditor || Debug.isDebugBuild ? (IStoreBackend)new TestStoreBackend() : new UnavailableStoreBackend();
 #endif
             Backend.Initialize();
@@ -46,7 +40,7 @@ namespace Palace
             return PlayerPrefs.GetInt("palace.iap.owned." + productId, 0) == 1;
         }
 
-        /// <summary>Remove Ads bought: no ads after matches, and bonus coins without watching an ad.</summary>
+        // Remove Ads bought: no ads after matches, and bonus coins without watching an ad.
         public static bool HasAdFree => ShopCatalog.Products.Any(p => p.AdFree && IsOwned(p.Id));
 
         public static string PriceLabel(ShopProduct product) => Backend?.LocalizedPrice(product.Id) ?? product.FallbackPrice;
@@ -68,10 +62,7 @@ namespace Palace
             Backend.Restore();
         }
 
-        /// <summary>
-        /// Deliver a purchase. Returns true once it is saved, meaning the backend may confirm it.
-        /// Safe to call more than once for the same purchase (restores, re-deliveries).
-        /// </summary>
+        // Deliver a purchase. Returns true once it is saved, meaning the backend may confirm it.
         public static bool Grant(string productId, string transactionId)
         {
             WalletGuard.EnsureChecked();
@@ -123,7 +114,7 @@ namespace Palace
         public static void NotifyChanged() => Changed?.Invoke();
     }
 
-    /// <summary>Editor / development builds: purchases succeed instantly and cost nothing.</summary>
+    // Editor / development builds: purchases succeed instantly and cost nothing.
     public sealed class TestStoreBackend : IStoreBackend
     {
         public bool IsReady => true;
@@ -139,7 +130,7 @@ namespace Palace
         public void Restore() => Shop.Report("Test store: nothing to restore.");
     }
 
-    /// <summary>Release builds without the In App Purchasing package.</summary>
+    // Release builds without the In App Purchasing package.
     public sealed class UnavailableStoreBackend : IStoreBackend
     {
         public bool IsReady => false;

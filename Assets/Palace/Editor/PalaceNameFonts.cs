@@ -7,13 +7,7 @@ using UnityEngine.TextCore.LowLevel;
 
 namespace Palace.EditorTools
 {
-    /// <summary>
-    /// Name fonts for the Customise screen. The font files are in Assets/Palace/Fonts/Names, from
-    /// Google Fonts (github.com/google/fonts), each with its licence file next to it (SIL Open Font
-    /// License or Apache 2.0: free to use in a commercial game). This turns each one into a
-    /// TextMeshPro font (dynamic atlas: letters are added as they're needed) and lists it for sale.
-    /// To add a font: drop the .ttf (and its licence) in that folder and add a line to Fonts.
-    /// </summary>
+    // Name fonts for the Customise screen.
     public static class PalaceNameFonts
     {
         public const string Folder = "Assets/Palace/Fonts/Names";
@@ -50,7 +44,7 @@ namespace Palace.EditorTools
             Debug.Log("[Palace] Name fonts rebuilt: " + lib.fonts.Count + " fonts.");
         }
 
-        /// <summary>The default (the game's own font, free) plus every name font found in the folder.</summary>
+        // The default (the game's own font, free) plus every name font found in the folder.
         public static void AddToLibrary(CosmeticLibrary lib)
         {
             lib.fonts = new List<FontSkin> { new FontSkin { id = "font_default", displayName = "Classic", price = 0, font = null } };
@@ -62,7 +56,7 @@ namespace Palace.EditorTools
             }
         }
 
-        /// <summary>Every letter a name can use: English, Polish (ą ć ę ł ń ó ś ź ż) and Spanish (á é í ñ ó ú ü ¿ ¡), plus digits and symbols.</summary>
+        // Every letter a name can use: English, Polish (ą ć ę ł ń ó ś ź ż) and Spanish (á é í ñ ó ú ü ¿ ¡), plus digits and symbols.
         private static string NameCharacters()
         {
             var sb = new System.Text.StringBuilder();
@@ -72,11 +66,7 @@ namespace Palace.EditorTools
             return sb.ToString();
         }
 
-        /// <summary>
-        /// Name fonts are STATIC: every letter is baked into the font when it's made, so nothing is
-        /// generated while the game runs. (Generating letters at run time drew some fonts, such as
-        /// Pixel, with another font's letter shapes.) Older dynamic versions are replaced.
-        /// </summary>
+        // Name fonts are STATIC: every letter is baked into the font when it's made, so nothing is generated while the game runs.
         private static TMP_FontAsset CreateOrLoad(string file)
         {
             string assetPath = Folder + "/" + file + " SDF.asset";

@@ -4,13 +4,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// The after-match ad through Unity LevelPlay (interstitial ad unit "After Match", AdsConfig.InterstitialId).
-    /// Added to the persistent LevelPlayAds object once LevelPlay has started, and plugged into InterstitialAds,
-    /// which decides when an ad is due (every 2nd single-player match, never with Remove Ads). Keeps one ad
-    /// loaded; if none is ready, or it fails to show, the game simply carries on.
-    /// Its own file, named after the class, so Unity can find the script in built games.
-    /// </summary>
+    // The after-match ad through Unity LevelPlay (interstitial ad unit "After Match", AdsConfig.InterstitialId).
     public sealed class InterstitialAdManager : MonoBehaviour, IInterstitialAdBackend
     {
         private LevelPlayInterstitialAd interstitialAd;
@@ -54,7 +48,7 @@ namespace Palace
             interstitialAd.LoadAd();
         }
 
-        /// <summary>Shows the ad if one is ready; always calls closed afterwards (or straight away if not ready).</summary>
+        // Shows the ad if one is ready; always calls closed afterwards (or straight away if not ready).
         public void Show(Action closed)
         {
             if (!IsReady)

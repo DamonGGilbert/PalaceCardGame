@@ -5,15 +5,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Traditional court card pictures (Jack, Queen, King of each suit) for the Classic card faces.
-    /// Resources/Courts/court_{jack|queen|king}_{suit}.png, cropped to the picture frame.
-    ///
-    /// Source: Byron Knoll's vector playing cards (released into the public domain; listed as CC0 at
-    /// opengameart.org/content/playing-cards-vector-png), traced from 19th-century court designs.
-    /// Only the 12 court pictures are used; every other part of the cards is drawn by the game.
-    /// Loaded in the background behind the loading screen (or the first time one is needed).
-    /// </summary>
+    // Traditional court card pictures (Jack, Queen, King of each suit) for the Classic card faces.
     public static class CourtArt
     {
         private static readonly Dictionary<int, Sprite> cache = new Dictionary<int, Sprite>();
@@ -37,7 +29,7 @@ namespace Palace
 
         private static string PathFor(Rank rank, Suit suit) => "Courts/court_" + rank.ToString().ToLowerInvariant() + "_" + suit.ToString().ToLowerInvariant();
 
-        /// <summary>Loads all 12 without holding up the game, so the first King on the table doesn't cause a stutter.</summary>
+        // Loads all 12 without holding up the game, so the first King on the table doesn't cause a stutter.
         public static IEnumerator Preload()
         {
             var loads = new List<(int key, ResourceRequest request)>();

@@ -7,13 +7,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>
-    /// The card log: a "Log" button at the bottom left of the table opens a panel listing every card played this
-    /// game, turn by turn, and everything else that happened (pick-ups, burns, skips, 7 calls...). Tap a player's
-    /// name to see only their moves. Works the same in single player and online (each phone logs the moves it
-    /// shows). Only shows what everyone at the table saw: other players' drawn cards are just a count.
-    /// Settings > Display > Card log switches the button off.
-    /// </summary>
+    // The card log: a "Log" button at the bottom left of the table opens a panel listing every card played this game, turn by turn.
     public sealed class CardLog : MonoBehaviour
     {
         private struct Entry
@@ -52,14 +46,14 @@ namespace Palace
             toggle.gameObject.SetActive(GameSettings.ShowCardLog);
         }
 
-        /// <summary>Show or hide the Log button (e.g. hidden during the guided game).</summary>
+        // Show or hide the Log button (e.g. hidden during the guided game).
         public void SetAvailable(bool available)
         {
             if (toggle != null) toggle.gameObject.SetActive(available && GameSettings.ShowCardLog);
             if (!available) Close();
         }
 
-        /// <summary>Testing only: press the Log button.</summary>
+        // Testing only: press the Log button.
         public void TestToggle() => Toggle();
 
         private void Toggle()
@@ -112,7 +106,7 @@ namespace Palace
             Rebuild();
         }
 
-        /// <summary>"All" plus a button per player, to show just their moves.</summary>
+        // "All" plus a button per player, to show just their moves.
         private void BuildChips()
         {
             foreach (Transform c in chips) Destroy(c.gameObject);
@@ -159,7 +153,7 @@ namespace Palace
             t.richText = true;
         }
 
-        // ------------------------------------------------------------------ recording
+        // recording
 
         private string NameOf(int player)
         {
@@ -170,7 +164,7 @@ namespace Palace
         private static string Cards(IEnumerable<Card> cards) =>
             string.Join(" ", cards.Select(c => (c.IsRed ? "<color=#FF8C8C>" : "<color=#F2EEE6>") + "<b>" + c + "</b></color>"));
 
-        /// <summary>Records one thing that happened (called as each event is shown on the table).</summary>
+        // Records one thing that happened (called as each event is shown on the table).
         public void Add(GameEvent e, GameState s, int local)
         {
             state = s;

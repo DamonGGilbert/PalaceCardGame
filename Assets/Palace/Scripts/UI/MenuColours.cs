@@ -3,16 +3,12 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Settings > Display > Menu colour: the wooden boxes and buttons repainted in another colour. The wood picture is
-    /// recoloured once (its grain and shading kept, at the same overall brightness, so the cream text stays just as easy
-    /// to read) and UIKit uses the new picture for every box it builds. The gold buttons stay gold.
-    /// </summary>
+    // Settings > Display > Menu colour: the wooden boxes and buttons repainted in another colour.
     public static class MenuColours
     {
         public static readonly string[] Names = { "Wood", "Navy", "Forest", "Plum", "Crimson", "Slate", "Teal", "Rose" };
 
-        /// <summary>The colour of each choice (Wood keeps the original picture; this is only its swatch).</summary>
+        // The colour of each choice (Wood keeps the original picture; this is only its swatch).
         public static readonly Color[] Swatches =
         {
             new Color(0.55f, 0.36f, 0.20f),
@@ -25,14 +21,14 @@ namespace Palace
             new Color(0.72f, 0.30f, 0.46f)
         };
 
-        /// <summary>Testing only (-palace-menucolour N): show this colour without saving it.</summary>
+        // Testing only (-palace-menucolour N): show this colour without saving it.
         public static int TestIndex = -1;
 
         public static int Current => TestIndex >= 0 ? Mathf.Clamp(TestIndex, 0, Names.Length - 1) : GameSettings.MenuColour;
 
         private static readonly Dictionary<(Sprite, int), Sprite> cache = new Dictionary<(Sprite, int), Sprite>();
 
-        /// <summary>The panel picture in the chosen colour (the original for Wood, or if it can't be recoloured here).</summary>
+        // The panel picture in the chosen colour (the original for Wood, or if it can't be recoloured here).
         public static Sprite Apply(Sprite wood)
         {
             int index = Current;
@@ -85,7 +81,7 @@ namespace Palace
 
         private static float Luma(float r, float g, float b) => 0.299f * r + 0.587f * g + 0.114f * b;
 
-        /// <summary>The sprite's pixels, straight from the texture if it's readable, otherwise copied back from the GPU.</summary>
+        // The sprite's pixels, straight from the texture if it's readable, otherwise copied back from the GPU.
         private static Color32[] ReadPixels(Texture2D texture, Rect r, int w, int h)
         {
             try

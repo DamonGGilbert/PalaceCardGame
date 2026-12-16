@@ -4,28 +4,20 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Starts Unity LevelPlay (ads) once per launch, on Android and iPhone only:
-    ///   1. waits until the player has answered the personalised-ads question (AdConsent),
-    ///   2. on iPhone, if they said yes, shows Apple's "Allow tracking?" prompt (IosTracking),
-    ///   3. applies their privacy choice, then initialises LevelPlay with the app key from AdsConfig.
-    /// If it can't start (no signal, no key), the game carries on with no ads. The game's own ad code
-    /// (InterstitialAds, RewardedAds) is plugged into LevelPlay by InterstitialAdManager / RewardedAdManager once it starts.
-    /// Its own file, named after the class, so Unity can find the script in built games.
-    /// </summary>
+    // Starts Unity LevelPlay (ads) once per launch, on Android and iPhone only: 1. waits until the player has answered the personalised-ads question.
     public sealed class LevelPlayAds : MonoBehaviour
     {
         private static LevelPlayAds instance;
 
-        /// <summary>LevelPlay has started and ads can be loaded.</summary>
+        // LevelPlay has started and ads can be loaded.
         public static bool Initialized { get; private set; }
 
-        /// <summary>Can this build show LevelPlay ads? (Android or iPhone, or the editor's mock ads, with an app key set.)</summary>
+        // Can this build show LevelPlay ads? (Android or iPhone, or the editor's mock ads, with an app key set.)
         public static bool Supported =>
             (Application.platform == RuntimePlatform.Android || Application.platform == RuntimePlatform.IPhonePlayer || Application.isEditor)
             && !string.IsNullOrEmpty(AdsConfig.AppKey);
 
-        /// <summary>Called once at start-up (AppBootstrap). Safe to call again.</summary>
+        // Called once at start-up (AppBootstrap). Safe to call again.
         public static void Begin()
         {
             if (instance != null || !Supported) return;
@@ -34,7 +26,7 @@ namespace Palace
             instance = go.AddComponent<LevelPlayAds>();
         }
 
-        /// <summary>Passes the player's choice to LevelPlay. Must run before Init, and again whenever it changes.</summary>
+        // Passes the player's choice to LevelPlay. Must run before Init, and again whenever it changes.
         public static void ApplyPrivacy()
         {
             if (!Supported || !AdConsent.Answered) return;

@@ -9,10 +9,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>
-    /// Customise screen: tabs for each category, a grid of items with previews, and
-    /// Equip / Buy buttons. Coins are earned by finishing games.
-    /// </summary>
+    // Customise screen: tabs for each category, a grid of items with previews, and Equip / Buy buttons. Coins are earned by finishing games.
     public class CustomiseMenu : MonoBehaviour
     {
         private static readonly string[] TabNames = { "Table", "Cards", "Card back", "Banner", "Name style", "Effects", "Font", "Win", "Frame", "Picture", "Shop" };
@@ -32,7 +29,7 @@ namespace Palace
 
         private const float Columns = 4, RowHeight = 320f, TopRow = 160f;
 
-        /// <summary>Sizes the scrolling area for this many tiles (and jumps to the top on a new tab).</summary>
+        // Sizes the scrolling area for this many tiles (and jumps to the top on a new tab).
         private void LayoutGrid(int count)
         {
             int rows = Mathf.CeilToInt(count / Columns);
@@ -140,7 +137,7 @@ namespace Palace
         private bool ShowForOwnership(CosmeticItem item) =>
             owned == OwnedFilter.All || Cosmetics.Owns(item) == (owned == OwnedFilter.Owned);
 
-        /// <summary>The line under the grid after picking All / Owned / Not owned: how many of this tab's items you have.</summary>
+        // The line under the grid after picking All / Owned / Not owned: how many of this tab's items you have.
         private string OwnedMessage()
         {
             var lib = CosmeticLibrary.Instance;
@@ -158,7 +155,7 @@ namespace Palace
             if (search != null) search.SetTextWithoutNotify("");
         }
 
-        /// <summary>True if the item's name (as shown, or in English) contains the search text.</summary>
+        // True if the item's name (as shown, or in English) contains the search text.
         private bool Matches(CosmeticItem item)
         {
             if (filter.Length == 0) return true;
@@ -167,7 +164,7 @@ namespace Palace
             return name.IndexOf(filter, any) >= 0 || Loc.T(name).IndexOf(filter, any) >= 0;
         }
 
-        /// <summary>Open straight on the Shop tab (e.g. from a "get coins" prompt).</summary>
+        // Open straight on the Shop tab (e.g. from a "get coins" prompt).
         public void OpenShop()
         {
             screen.SetActive(true);
@@ -179,7 +176,7 @@ namespace Palace
             scroll.verticalNormalizedPosition = 1f; // always from the top: today's deals
         }
 
-        /// <summary>Open on the Picture tab (from the profile picture on the main menu).</summary>
+        // Open on the Picture tab (from the profile picture on the main menu).
         public void OpenPictures()
         {
             screen.SetActive(true);
@@ -188,8 +185,7 @@ namespace Palace
             Refresh();
         }
 
-        /// <summary>TESTING ONLY (menu screenshots): show a category scrolled to a point (1 = top, 0 = bottom).</summary>
-        /// <summary>Testing only: the Picture tab, scrolled (1 = top, 0 = bottom).</summary>
+        // TESTING ONLY (menu screenshots): show a category scrolled to a point (1 = top, 0 = bottom).
         public void TestShowPictures(float scrollTo)
         {
             screen.SetActive(true);
@@ -200,28 +196,27 @@ namespace Palace
             scroll.verticalNormalizedPosition = scrollTo;
         }
 
-        /// <summary>Testing only: scroll the Shop tab (1 = top, 0 = bottom).</summary>
+        // Testing only: scroll the Shop tab (1 = top, 0 = bottom).
         public void TestScrollShop(float to)
         {
             Canvas.ForceUpdateCanvases();
             scroll.verticalNormalizedPosition = to;
         }
 
-        /// <summary>Testing only: type into the search box (empty clears it).</summary>
+        // Testing only: type into the search box (empty clears it).
         public void TestSearch(CosmeticCategory c, string text)
         {
             TestShow(c, 1f);
             search.text = text;
         }
 
-        /// <summary>Testing only: open the big preview of the n-th item in a category (null to close it).</summary>
-        /// <summary>Testing only: list just the items whose id contains this (null = everything).</summary>
+        // Testing only: open the big preview of the n-th item in a category (null to close it).
         public string TestIdFilter;
 
-        /// <summary>Testing only: the All / Owned / Not owned filter (0, 1, 2).</summary>
+        // Testing only: the All / Owned / Not owned filter (0, 1, 2).
         public void TestOwnedFilter(int f) { owned = (OwnedFilter)f; Refresh(); message.text = OwnedMessage(); }
 
-        /// <summary>Testing only: open the big preview of the item with this id.</summary>
+        // Testing only: open the big preview of the item with this id.
         public void TestPreviewId(CosmeticCategory c, string id)
         {
             var item = CosmeticLibrary.Instance?.Items(c).FirstOrDefault(x => x.id == id);
@@ -296,9 +291,9 @@ namespace Palace
             shownCount = items.Count;
         }
 
-        // ------------------------------------------------------------------ profile pictures
+        // profile pictures
 
-        /// <summary>Your initial, then every picture. Locked ones show the level that unlocks them.</summary>
+        // Your initial, then every picture. Locked ones show the level that unlocks them.
         private void BuildPictures()
         {
             int count = AvatarArt.Count + 1;
@@ -498,12 +493,12 @@ namespace Palace
             }
         }
 
-        // ------------------------------------------------------------------ big preview
+        // big preview
 
         private CardTheme cardTheme;
         private GameObject previewOverlay;
 
-        /// <summary>Tapping an item's picture opens it big; burn effects and win celebrations (with a play badge) play for real.</summary>
+        // Tapping an item's picture opens it big; burn effects and win celebrations (with a play badge) play for real.
         private void AddPreviewTap(CosmeticItem item, Transform tile)
         {
             var hit = UIBuild.Image("SeeBigger", tile, null, new Color(0f, 0f, 0f, 0.001f), new Vector2(300f, 150f), new Vector2(0f, 50f));
@@ -528,13 +523,13 @@ namespace Palace
             previewOverlay = null;
         }
 
-        /// <summary>Set by the main menu: true while one of its own pop-ups is open.</summary>
+        // Set by the main menu: true while one of its own pop-ups is open.
         public Func<bool> RevealBlocked;
 
-        /// <summary>Set by the main menu: the whole menu area, which the "You won!" pop-up covers.</summary>
+        // Set by the main menu: the whole menu area, which the "You won!" pop-up covers.
         public RectTransform RevealParent;
 
-        /// <summary>An item just won (prize wheel, mystery cards, rewards): show it as soon as the menu is up and nothing else is open.</summary>
+        // An item just won (prize wheel, mystery cards, rewards): show it as soon as the menu is up and nothing else is open.
         private void Update()
         {
             if (previewOverlay != null && !previewOverlay.activeInHierarchy) ClosePreview(); // left open on a screen that's now hidden
@@ -552,10 +547,7 @@ namespace Palace
         // Over the Customise screen while it's open (the menu area would sit behind it), otherwise over the whole menu.
         private Transform PromptParent => (screen != null && screen.activeInHierarchy) || RevealParent == null ? screen.transform : (Transform)RevealParent;
 
-        /// <summary>
-        /// The big preview. won = an item just gained (won, or bought when bought is true): the pop-up covers the
-        /// whole menu and asks "Do you want to equip it?".
-        /// </summary>
+        // The big preview. won = an item just gained (won, or bought when bought is true).
         private void OpenPreview(CosmeticItem item, bool won, bool bought = false)
         {
             ClosePreview();
@@ -663,7 +655,7 @@ namespace Palace
             shade.gameObject.AddComponent<Button>().onClick.AddListener(ClosePreview);
         }
 
-        /// <summary>A profile picture unlocked by levelling up: show it and ask whether to use it now.</summary>
+        // A profile picture unlocked by levelling up: show it and ask whether to use it now.
         private void OpenPicturePrompt(int index)
         {
             if (index < 0 || index >= AvatarArt.Count) return;
@@ -698,7 +690,7 @@ namespace Palace
             shade.gameObject.AddComponent<Button>().onClick.AddListener(ClosePreview);
         }
 
-        /// <summary>A still of the burn effect: a glowing edge with that style's particles rising off it.</summary>
+        // A still of the burn effect: a glowing edge with that style's particles rising off it.
         private static void EffectPreview(Transform tile, FxStyle style, Vector2 area, Vector2 centre)
         {
             var (sprite, hot, cool, edge, rainbow) = TableFx.Palette(style);
@@ -720,7 +712,7 @@ namespace Palace
             }
         }
 
-        /// <summary>A still of the win celebration.</summary>
+        // A still of the win celebration.
         private static void CelebrationPreview(Transform tile, CelebrationStyle style, Vector2 area, Vector2 centre)
         {
             var box = UIBuild.Image("Preview", tile, UIKit.PanelSprite, new Color(0.04f, 0.05f, 0.05f, 0.95f), area, centre);
@@ -786,7 +778,7 @@ namespace Palace
             }
         }
 
-        /// <summary>The pieces and colours of each Strike-range win celebration, for its still picture.</summary>
+        // The pieces and colours of each Strike-range win celebration, for its still picture.
         private static (Sprite sprite, Color a, Color b, float size, bool ring) StrikeWinLook(CelebrationStyle style)
         {
             switch (style)
@@ -806,7 +798,7 @@ namespace Palace
             }
         }
 
-        // ------------------------------------------------------------------ shop
+        // shop
 
         private string shopNote;
 
@@ -816,8 +808,6 @@ namespace Palace
             var products = ShopCatalog.Offered();
 
             // Top row: the ad things (free bonus coins, and Remove Ads). Second row: the coin bags.
-            // Each row is centred, so it looks tidy whatever is in it. Without ads (no ad network yet)
-            // there's no ad row: just the coin bags.
             bool ads = RewardedAds.Available || Shop.HasAdFree;
             var adRow = new List<ShopProduct>();
             var coinRow = new List<ShopProduct>();
@@ -848,7 +838,7 @@ namespace Palace
             restoreButton = UIKit.Button(extras, "Restore purchases", new Vector2(270f, 52f), new Vector2(-600f, 445f), Shop.Restore, false, 22f).gameObject;
         }
 
-        /// <summary>One of today's deals: the item, a "-50%" ribbon, what kind of thing it is, the old price and the deal price.</summary>
+        // One of today's deals: the item, a "-50%" ribbon, what kind of thing it is, the old price and the deal price.
         private void BuildDealTile(DailyShop.Deal deal, Vector2 pos)
         {
             var item = deal.Item;
@@ -900,7 +890,7 @@ namespace Palace
             if (!affordable) UIKit.SetButtonLabel(buy, Loc.F("{0} coins", Cosmetics.Amount(deal.Price)));
         }
 
-        /// <summary>x of item i in a centred row of n tiles (same spacing as the grid).</summary>
+        // x of item i in a centred row of n tiles (same spacing as the grid).
         private static float RowX(int i, int n) => (i - (n - 1) * 0.5f) * 380f;
 
         private void BuildBonusTile(Vector2 pos)
@@ -953,8 +943,7 @@ namespace Palace
             if (this != null && message != null) message.text = Loc.T(text);
         }
 
-        // One copy of the card theme per deck, so each deck's preview card keeps its own look
-        // (the shared theme always carries the equipped deck).
+        // One copy of the card theme per deck, so each deck's preview card keeps its own look (the shared theme always carries the equipped deck).
         private readonly Dictionary<string, CardTheme> deckThemes = new Dictionary<string, CardTheme>();
 
         private CardTheme ThemeFor(DeckSkin deck)

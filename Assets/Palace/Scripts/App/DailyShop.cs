@@ -5,12 +5,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Today's deals: four things you don't own yet, at a discount, changing at midnight (local time). The first is the
-    /// deal of the day at half price, the others are a quarter off. The picks are made once a day and kept, so buying one
-    /// doesn't reshuffle the rest; each phone gets its own picks (from its player id), always from what it doesn't own.
-    /// Event rewards, country flags and anything not sold for coins are never picked.
-    /// </summary>
+    // Today's deals: four things you don't own yet, at a discount, changing at midnight (local time).
     public static class DailyShop
     {
         public const int Slots = 4;
@@ -35,7 +30,7 @@ namespace Palace
             CosmeticCategory.Frame, CosmeticCategory.Font, CosmeticCategory.NameStyle, CosmeticCategory.Celebration
         };
 
-        /// <summary>Today's deals (bought ones stay in the list, shown as owned).</summary>
+        // Today's deals (bought ones stay in the list, shown as owned).
         public static List<Deal> Today()
         {
             var deals = new List<Deal>();
@@ -55,7 +50,7 @@ namespace Palace
             return deals;
         }
 
-        /// <summary>Rounded to the nearest 50 coins, so the prices look tidy.</summary>
+        // Rounded to the nearest 50 coins, so the prices look tidy.
         public static int Discounted(int price, int percentOff) => Mathf.Max(50, Mathf.RoundToInt(price * (100 - percentOff) / 100f / 50f) * 50);
 
         private static void Pick(CosmeticLibrary lib, int today)
@@ -105,7 +100,7 @@ namespace Palace
             }
         }
 
-        /// <summary>Buy a deal at its discounted price. False if there aren't enough coins.</summary>
+        // Buy a deal at its discounted price. False if there aren't enough coins.
         public static bool Buy(Deal deal)
         {
             if (!Cosmetics.TryBuyFor(deal.Item, deal.Price)) return false;
@@ -113,10 +108,10 @@ namespace Palace
             return true;
         }
 
-        /// <summary>Time until the next set of deals (midnight).</summary>
+        // Time until the next set of deals (midnight).
         public static TimeSpan UntilNew => Progress.UntilTomorrow;
 
-        /// <summary>New deals you haven't looked at yet today (a dot on the main menu's Daily deals button).</summary>
+        // New deals you haven't looked at yet today (a dot on the main menu's Daily deals button).
         public static bool IsNew => PlayerPrefs.GetInt(SeenKey, -1) != Progress.Today && Today().Any(d => !Cosmetics.Owns(d.Item));
 
         public static void MarkSeen()

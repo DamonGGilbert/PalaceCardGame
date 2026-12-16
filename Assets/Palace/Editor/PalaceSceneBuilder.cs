@@ -10,13 +10,7 @@ using UnityEngine.UI;
 
 namespace Palace.EditorTools
 {
-    /// <summary>
-    /// Creates the Card and Seat prefabs plus the MainMenu and Game scenes, with every
-    /// reference already connected, and puts both scenes in Build Settings (MainMenu first).
-    /// Re-running it overwrites those assets.
-    ///
-    /// Menu: Palace > Setup > 3 - Build Prefabs and Scenes
-    /// </summary>
+    // Creates the Card and Seat prefabs plus the MainMenu and Game scenes, with every reference already connected.
     public static class PalaceSceneBuilder
     {
         public const string PrefabFolder = "Assets/Palace/Prefabs";
@@ -65,7 +59,7 @@ namespace Palace.EditorTools
             return (card, table);
         }
 
-        // ------------------------------------------------------------------ prefabs
+        // prefabs
 
         private static void BuildCardPrefab(CardTheme theme)
         {
@@ -88,7 +82,7 @@ namespace Palace.EditorTools
             UnityEngine.Object.DestroyImmediate(go);
         }
 
-        // ------------------------------------------------------------------ scenes
+        // scenes
 
         private static void BuildGameScene(Scene scene)
         {
@@ -128,7 +122,7 @@ namespace Palace.EditorTools
             EditorSceneManager.SaveScene(scene, MenuScenePath);
         }
 
-        /// <summary>Camera, a 1920x1080 "Expand" canvas with the room background, and an EventSystem.</summary>
+        // Camera, a 1920x1080 "Expand" canvas with the room background, and an EventSystem.
         private static Canvas CreateCameraCanvasAndEvents(TableTheme tableTheme)
         {
             var camGo = new GameObject("Main Camera");

@@ -3,17 +3,7 @@ using UnityEditor.Build;
 
 namespace Palace.EditorTools
 {
-    /// <summary>
-    /// Switches optional features on automatically when their Unity package is installed
-    /// (Window > Package Manager), and off again if it is removed:
-    ///   In App Purchasing  -> PALACE_IAP        (real store purchases)
-    ///   Cloud Save         -> PALACE_CLOUDSAVE  (progress backup / restore)
-    ///   Mobile Notifications -> PALACE_NOTIFICATIONS (optional daily streak reminders)
-    /// and, once Unity has made the Google Play licence key file (Receipt Validation Obfuscator):
-    ///   GooglePlayTangle.cs  -> PALACE_RECEIPT_CHECK (fake purchases are refused)
-    /// The game always compiles either way; nothing to do by hand. This lives in its own small editor assembly
-    /// so it still runs (and fixes the switches) if a plugin is removed and the game code stops compiling.
-    /// </summary>
+    // Switches optional features on automatically when their Unity package is installed (Window > Package Manager), and off again if it is removed.
     [InitializeOnLoad]
     public static class PalaceStoreDefines
     {

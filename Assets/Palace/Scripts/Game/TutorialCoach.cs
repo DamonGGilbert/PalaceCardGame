@@ -6,13 +6,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// The guided first game. Each tip is shown once, at the moment it matters: when you first
-    /// hold or see a special card, when you first have to pick up, when you move on to your
-    /// face-up and face-down cards, and so on. While a tip is showing (or waiting to be shown)
-    /// the computer players wait, so nothing happens behind it. The rules are exactly the same as
-    /// a normal game; only the deal is arranged (see Palace.Core.TutorialSetup).
-    /// </summary>
+    // The guided first game.
     public sealed class TutorialCoach
     {
         private readonly GameController game;
@@ -31,11 +25,11 @@ namespace Palace
             local = localPlayer;
         }
 
-        /// <summary>True while a tip is on screen or waiting: the computer players hold off.</summary>
+        // True while a tip is on screen or waiting: the computer players hold off.
         public bool Holding => !skipped && (panel != null || queue.Count > 0);
         public bool Showing => panel != null;
 
-        // ------------------------------------------------------------------ the tips
+        // the tips
 
         private static string Text(string id)
         {
@@ -70,7 +64,7 @@ namespace Palace
             queue.Enqueue(id);
         }
 
-        /// <summary>The rank tip for a card, or null if it isn't a special card.</summary>
+        // The rank tip for a card, or null if it isn't a special card.
         private static string RankTip(Rank r)
         {
             switch (r)
@@ -86,9 +80,9 @@ namespace Palace
             }
         }
 
-        // ------------------------------------------------------------------ hooks from the game
+        // hooks from the game
 
-        /// <summary>Called for every event as it is animated.</summary>
+        // Called for every event as it is animated.
         public void OnEvent(GameEvent e)
         {
             switch (e.Type)
@@ -116,7 +110,7 @@ namespace Palace
             }
         }
 
-        /// <summary>Every frame: tips about your own turn, and showing the next tip once the table is still.</summary>
+        // Every frame: tips about your own turn, and showing the next tip once the table is still.
         public void Tick()
         {
             if (skipped || game.Game == null || game.IsBusy) return;
@@ -147,7 +141,7 @@ namespace Palace
             if (panel == null && queue.Count > 0) Show(queue.Dequeue());
         }
 
-        // ------------------------------------------------------------------ the tip panel
+        // the tip panel
 
         private void Show(string id)
         {

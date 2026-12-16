@@ -4,13 +4,10 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Minimal tweening for UI animations, using coroutines (no third-party library).
-    /// Durations are multiplied by the player's animation setting; "Off" makes them instant.
-    /// </summary>
+    // Minimal tweening for UI animations, using coroutines (no third-party library).
     public static class Tween
     {
-        /// <summary>Temporary fast-forward (2x / 4x) while waiting for computer players to finish.</summary>
+        // Temporary fast-forward (2x / 4x) while waiting for computer players to finish.
         public static float SpeedMultiplier = 1f;
 
         public static float Scaled(float seconds) => seconds * GameSettings.AnimationScale / Mathf.Max(1f, SpeedMultiplier);
@@ -18,7 +15,7 @@ namespace Palace
         public static float EaseOutCubic(float t) => 1f - Mathf.Pow(1f - t, 3f);
         public static float EaseInOut(float t) => t * t * (3f - 2f * t);
 
-        /// <summary>Runs step(t) for t going 0 -> 1 over the (already scaled) duration.</summary>
+        // Runs step(t) for t going 0 -> 1 over the (already scaled) duration.
         public static IEnumerator Run(float duration, Action<float> step, Func<float, float> ease = null)
         {
             ease = ease ?? EaseOutCubic;

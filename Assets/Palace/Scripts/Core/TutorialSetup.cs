@@ -2,12 +2,7 @@ using System.Collections.Generic;
 
 namespace Palace.Core
 {
-    /// <summary>
-    /// The guided first game: you plus two easy computer players, with the deck stacked so the
-    /// lesson starts well. You go first holding a pair of 4s and a 7, and the first few cards off
-    /// the deck bring a 10, 8, Queen, 2 and Ace into play early. Everything after that is a
-    /// normal shuffled game with the normal rules.
-    /// </summary>
+    // The guided first game: you plus two easy computer players, with the deck stacked so the lesson starts well.
     public static class TutorialSetup
     {
         public const int Players = 3;

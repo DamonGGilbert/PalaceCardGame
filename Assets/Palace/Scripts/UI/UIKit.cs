@@ -5,10 +5,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>
-    /// Builds the game's menu widgets (buttons, sliders, toggles, text boxes) in one
-    /// consistent style. Call UIKit.Init(tableTheme) once before building a screen.
-    /// </summary>
+    // Builds the game's menu widgets (buttons, sliders, toggles, text boxes) in one consistent style.
     public static class UIKit
     {
         // Style colours: set from the TableTheme by Init (these are the classic defaults).
@@ -41,7 +38,7 @@ namespace Palace
             Ink = theme.uiInkColor;
         }
 
-        /// <summary>Full-screen layer. With blockClicks it stops taps reaching anything underneath.</summary>
+        // Full-screen layer. With blockClicks it stops taps reaching anything underneath.
         public static RectTransform Layer(Transform parent, string name, Color color, bool blockClicks = true)
         {
             var img = UIBuild.StretchImage(name, parent, null, color);
@@ -63,7 +60,7 @@ namespace Palace
             return UIBuild.Text("Label", parent, text, size, color ?? Text, rectSize, position, align, Font, bold);
         }
 
-        /// <summary>A rounded tick box: an empty dark box with a pale edge, or (done) a green box with a white tick.</summary>
+        // A rounded tick box: an empty dark box with a pale edge, or (done) a green box with a white tick.
         public static Image TickBox(Transform parent, float size, Vector2 position, bool done)
         {
             // Plain rounded shapes (not the wood panel), so the "done" colour shows at full strength.
@@ -88,7 +85,7 @@ namespace Palace
             return edge;
         }
 
-        /// <summary>A finished row: a soft "done" colour wash over a panel (behind its text), so it reads as complete.</summary>
+        // A finished row: a soft "done" colour wash over a panel (behind its text), so it reads as complete.
         public static Image DoneWash(Transform panel, Vector2 size)
         {
             Color c = Good;
@@ -101,7 +98,7 @@ namespace Palace
             return wash;
         }
 
-        /// <summary>"Done" green for ticks and finished rows (a blue in the colour-blind modes, see GameSettings.ColourMode).</summary>
+        // "Done" green for ticks and finished rows (a blue in the colour-blind modes, see GameSettings.ColourMode).
         public static Color Good => ColourModes.Good;
 
         public static Button Button(Transform parent, string label, Vector2 size, Vector2 position, Action onClick,
@@ -135,7 +132,7 @@ namespace Palace
             return button;
         }
 
-        /// <summary>A small round "i" button that opens a pop-up explaining something.</summary>
+        // A small round "i" button that opens a pop-up explaining something.
         public static Button InfoButton(Transform parent, Vector2 position, string title, string body)
         {
             var img = UIBuild.Image("Info", parent, CircleSprite, Gold, new Vector2(48f, 48f), position);
@@ -153,7 +150,7 @@ namespace Palace
             return button;
         }
 
-        /// <summary>A pop-up with a title, some text and an OK button. Tapping outside also closes it.</summary>
+        // A pop-up with a title, some text and an OK button. Tapping outside also closes it.
         public static void InfoPopup(Transform parent, string title, string body)
         {
             var layer = Layer(parent, "InfoPopup", Scrim);
@@ -230,7 +227,7 @@ namespace Palace
             return slider;
         }
 
-        /// <summary>A row of options where exactly one is highlighted (like a radio group).</summary>
+        // A row of options where exactly one is highlighted (like a radio group).
         public static Button[] Segmented(Transform parent, string[] options, int selected, Vector2 size, Vector2 position, Action<int> onChange)
         {
             var buttons = new Button[options.Length];
@@ -276,10 +273,7 @@ namespace Palace
             return input;
         }
 
-        /// <summary>
-        /// The "Your name" box. Saves the name when you finish typing; a rude, sexual or hateful name
-        /// (NameFilter) isn't saved: your previous name comes back and a short note says why.
-        /// </summary>
+        // The "Your name" box.
         public static TMP_InputField NameInput(Transform parent, Vector2 size, Vector2 position)
         {
             TextMeshProUGUI note = null;

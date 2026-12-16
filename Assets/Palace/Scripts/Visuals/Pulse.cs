@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>A soft heartbeat pulse (for things that want attention, like the challenges dot).</summary>
+    // A soft heartbeat pulse (for things that want attention, like the challenges dot).
     public sealed class Pulse : MonoBehaviour
     {
         public float Amount = 0.12f, Speed = 1.2f;

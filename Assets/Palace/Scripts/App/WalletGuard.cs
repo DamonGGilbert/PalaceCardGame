@@ -6,22 +6,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Protects coins and unlocks from the two common cheats on a hacked phone or PC.
-    ///
-    /// 1. Memory scanners (GameGuardian, Cheat Engine) look for your coin number in memory and change it.
-    ///    While the game runs, coins are kept scrambled with a random key and a check value (HiddenInt),
-    ///    so searching for "250" finds nothing, and a changed value is spotted and put back.
-    /// 2. Save editors change the saved coins or unlocks. Every save gets a fingerprint (HMAC-SHA256 with a
-    ///    key inside the game) plus a scrambled, fingerprinted backup. If the saved values no longer match
-    ///    their fingerprint when the game starts, the last trusted values come back from the backup.
-    ///
-    /// Honest players never notice: every change the game itself makes is fingerprinted straight away.
-    /// Existing saves from before this was added are trusted once and fingerprinted. A determined hacker
-    /// can still dig the key out of the game, so this stops casual cheating, not everything (see
-    /// Docs/Monetization-Setup.md). Every write to coins, "palace.own.*" or "palace.iap.owned.*" must be
-    /// followed by Resign() (Cosmetics, Shop and CloudProgress do this).
-    /// </summary>
+    // Protects coins and unlocks from the two common cheats on a hacked phone or PC. 1.
     public static class WalletGuard
     {
         private const string CoinsKey = "palace.coins";
@@ -32,7 +17,7 @@ namespace Palace
         private static bool checkedThisRun;
         private static HiddenInt coins;
 
-        /// <summary>Set when the last check found edited saves (and put them back). For tests and the log.</summary>
+        // Set when the last check found edited saves (and put them back). For tests and the log.
         public static bool LastCheckFoundTampering { get; private set; }
 
         public static int Coins
@@ -49,7 +34,7 @@ namespace Palace
             }
         }
 
-        /// <summary>Saves a new coin total (and re-fingerprints everything).</summary>
+        // Saves a new coin total (and re-fingerprints everything).
         public static void SetCoins(int value)
         {
             EnsureChecked();
@@ -59,7 +44,7 @@ namespace Palace
             Resign();
         }
 
-        /// <summary>Checks the saved coins and unlocks against their fingerprint, once per run.</summary>
+        // Checks the saved coins and unlocks against their fingerprint, once per run.
         public static void EnsureChecked()
         {
             if (checkedThisRun) return;
@@ -89,7 +74,7 @@ namespace Palace
             coins = new HiddenInt(Mathf.Max(0, PlayerPrefs.GetInt(CoinsKey, 0)));
         }
 
-        /// <summary>Fingerprints the current coins and unlocks, and refreshes the backup. Call after every change.</summary>
+        // Fingerprints the current coins and unlocks, and refreshes the backup. Call after every change.
         public static void Resign()
         {
             if (CosmeticLibrary.Instance == null) { PlayerPrefs.Save(); return; } // see EnsureChecked
@@ -101,15 +86,15 @@ namespace Palace
             PlayerPrefs.Save();
         }
 
-        /// <summary>Testing only: forget this run's check, so the next read checks the saves again.</summary>
+        // Testing only: forget this run's check, so the next read checks the saves again.
         public static void ForgetCheck() => checkedThisRun = false;
 
-        /// <summary>Testing only: pretend a cheat tool changed the coins in memory.</summary>
+        // Testing only: pretend a cheat tool changed the coins in memory.
         public static void SimulateMemoryEdit(int fakeCoins) => coins.CorruptTo(fakeCoins);
 
-        // ------------------------------------------------------------------ the saved state
+        // the saved state
 
-        /// <summary>Coins, unlocks and purchases as one line, the same way every time: "c=250|o=a,b|p=x".</summary>
+        // Coins, unlocks and purchases as one line, the same way every time: "c=250|o=a,b|p=x".
         private static string Describe()
         {
             var owned = new List<string>();
@@ -134,7 +119,7 @@ namespace Palace
             return ids;
         }
 
-        /// <summary>Puts back the coins, unlocks and purchases from the last trusted backup (or plain defaults).</summary>
+        // Puts back the coins, unlocks and purchases from the last trusted backup (or plain defaults).
         private static void RestoreFromBackup()
         {
             string trusted = null;
@@ -154,8 +139,7 @@ namespace Palace
                     else if (part.StartsWith("p=", StringComparison.Ordinal)) bought.UnionWith(part.Substring(2).Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
                 }
             }
-            // (With no trusted backup at all, the backup was edited too: coins go to 0 and paid-for items can
-            // still be brought back with Restore purchases.)
+            // With no trusted backup at all, the backup was edited too.
 
             PlayerPrefs.SetInt(CoinsKey, Mathf.Max(0, restoredCoins));
             foreach (string id in KnownItemIds())
@@ -171,7 +155,7 @@ namespace Palace
             Resign();
         }
 
-        // ------------------------------------------------------------------ fingerprints and scrambling
+        // fingerprints and scrambling
 
         // The key is kept in two halves and joined at run time, so it doesn't sit in the game as one string.
         private static readonly byte[] KeyA = { 0x5A, 0x13, 0xC7, 0x2E, 0x91, 0x48, 0xB3, 0x0D, 0x76, 0xE2, 0x3F, 0xA8, 0x64, 0x1B, 0xD9, 0x87 };
@@ -190,7 +174,7 @@ namespace Palace
                 return Convert.ToBase64String(hmac.ComputeHash(Encoding.UTF8.GetBytes("shedhead|" + text)));
         }
 
-        /// <summary>Compares fingerprints without stopping at the first difference.</summary>
+        // Compares fingerprints without stopping at the first difference.
         private static bool Equal(string a, string b)
         {
             if (a == null || b == null || a.Length != b.Length) return false;
@@ -218,10 +202,7 @@ namespace Palace
             catch (FormatException) { return null; }
         }
 
-        /// <summary>
-        /// A number kept scrambled in memory: XORed with a random key, plus a check value, so memory
-        /// scanners can't find it by searching for the number and a changed value is noticed.
-        /// </summary>
+        // A number kept scrambled in memory: XORed with a random key, plus a check value.
         private struct HiddenInt
         {
             private static readonly System.Random Rng = new System.Random(Guid.NewGuid().GetHashCode());
@@ -240,7 +221,7 @@ namespace Palace
                 return key != 0 && Mix(value, key) == check;
             }
 
-            /// <summary>Testing: change the hidden number without updating its check, like a memory editor would.</summary>
+            // Testing: change the hidden number without updating its check, like a memory editor would.
             public void CorruptTo(int fake) => masked = fake ^ key;
 
             private static int Mix(int value, int key) => ((value << 7) | (int)((uint)value >> 25)) ^ ~key ^ 0x2F6B1D3;

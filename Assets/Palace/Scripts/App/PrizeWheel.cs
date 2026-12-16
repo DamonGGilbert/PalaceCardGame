@@ -5,17 +5,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// The prize wheel: free spins for random rewards, never sold for money or coins (paying for a random
-    /// prize would make it a loot box, which a game for children must avoid). A free spin comes back every
-    /// few hours, and bonus spins are earned by playing: every few finished games and for finishing all 3
-    /// daily challenges.
-    ///
-    /// Every wheel is different: its 10 segments are drawn at random from a master list (<see cref="Pool"/>),
-    /// and a new wheel is drawn after every spin. The wheel is saved, so closing and reopening never changes
-    /// it. Rare prizes (the 5,000 coin jackpot, a whole table) only turn up on some wheels, which gives players
-    /// a reason to come back. The chances on the info button are exact for the wheel on screen.
-    /// </summary>
+    // The prize wheel: free spins for random rewards, never sold for money or coins.
     public static class PrizeWheel
     {
         public const int FreeSpinHours = 6;
@@ -45,10 +35,7 @@ namespace Palace
             public bool Jackpot => Type == Kind.Coins && Amount >= 5000;
             public bool PaysCoins => Type == Kind.Coins || Type == Kind.Lottery;
 
-            /// <summary>
-            /// What the wheel shows, as two lines: the big part and a small word saying what it is ("10" / "coins",
-            /// "100" / "XP", "Frame" / "free item"). Translated.
-            /// </summary>
+            // What the wheel shows, as two lines: the big part and a small word saying what it is ("10" / "coins", "100" / "XP", "Frame" / "free item").
             public (string big, string small) WheelText
             {
                 get
@@ -64,14 +51,11 @@ namespace Palace
                 }
             }
 
-            /// <summary>What's written on the wheel (translated).</summary>
+            // What's written on the wheel (translated).
             public string Label => Name != null ? Loc.T(Name) : Type == Kind.Coins ? Amount.ToString("N0") : Amount + " XP";
         }
 
-        /// <summary>
-        /// Every prize a wheel can draw from. Add new ones at the end with a new id. Weight = the chance of winning
-        /// it when it's on the wheel (against the others there); Appear = how often it's on a wheel at all.
-        /// </summary>
+        // Every prize a wheel can draw from. Add new ones at the end with a new id.
         public static readonly Prize[] Pool =
         {
             new Prize("c1", Kind.Coins, 1, 60, 35, "1 coin"),                                // the booby prize
@@ -101,8 +85,7 @@ namespace Palace
             new Prize("spin2", Kind.SpinAgain, 2, 20, 25, "2 spins")
         };
 
-        /// <summary>The segment colours, by position round the wheel (the jackpot is always gold).</summary>
-        /// Five bright, modern colours: 10 segments repeat them twice, so neighbours never match.
+        // The segment colours, by position round the wheel (the jackpot is always gold).
         private static readonly Color[] Palette =
         {
             new Color(0.93f, 0.30f, 0.36f), new Color(0.22f, 0.47f, 0.95f), new Color(0.97f, 0.60f, 0.12f),
@@ -112,7 +95,7 @@ namespace Palace
 
         public static Color SegmentColour(Prize[] wheel, int i) => wheel[i].Jackpot ? JackpotGold : Palette[i % Palette.Length];
 
-        /// <summary>What a spin gave: the segment of the wheel that was spun, and a line to show.</summary>
+        // What a spin gave: the segment of the wheel that was spun, and a line to show.
         public struct Result
         {
             public int Index;
@@ -128,10 +111,10 @@ namespace Palace
 
         private static Prize[] current;
 
-        /// <summary>The wheel on show now: 10 prizes, clockwise from the top. Drawn once and saved.</summary>
+        // The wheel on show now: 10 prizes, clockwise from the top. Drawn once and saved.
         public static Prize[] Prizes => current ?? (current = LoadLayout() ?? NewLayout());
 
-        /// <summary>A key for the wheel on show (changes whenever a new wheel is drawn).</summary>
+        // A key for the wheel on show (changes whenever a new wheel is drawn).
         public static string LayoutId
         {
             get
@@ -160,7 +143,7 @@ namespace Palace
             return wheel;
         }
 
-        /// <summary>Draws a new random wheel from the pool and saves it.</summary>
+        // Draws a new random wheel from the pool and saves it.
         private static Prize[] NewLayout()
         {
             // A weighted draw without repeats: each prize gets a random key, scaled by how often it appears.
@@ -196,7 +179,7 @@ namespace Palace
             return picked.ToArray();
         }
 
-        /// <summary>The chance of winning this prize on this wheel, as a percentage ("12.5", "0.17").</summary>
+        // The chance of winning this prize on this wheel, as a percentage ("12.5", "0.17").
         public static string Chance(Prize[] wheel, Prize prize)
         {
             int total = 0;
@@ -205,15 +188,14 @@ namespace Palace
             return pct.ToString(pct < 1f ? "0.##" : "0.#", CultureInfo.InvariantCulture);
         }
 
-        /// <summary>When the free spin was last used (UTC), or MinValue if never.</summary>
+        // When the free spin was last used (UTC), or MinValue if never.
         private static DateTime LastFreeSpin
         {
             get
             {
                 if (!long.TryParse(PlayerPrefs.GetString(LastKey, ""), out long ticks)) return DateTime.MinValue;
                 var last = new DateTime(Math.Max(0, Math.Min(ticks, DateTime.MaxValue.Ticks)), DateTimeKind.Utc);
-                // The clock was moved back: start the wait again from now, so moving the clock about never
-                // hands out extra spins.
+                // The clock was moved back: start the wait again from now, so moving the clock about never hands out extra spins.
                 if (last > DateTime.UtcNow.AddMinutes(5)) { LastFreeSpin = DateTime.UtcNow; return DateTime.UtcNow; }
                 return last;
             }
@@ -235,13 +217,13 @@ namespace Palace
 
         public static int SpinsAvailable => (FreeSpinReady ? 1 : 0) + BonusSpins;
 
-        /// <summary>Finished games since the last game-earned bonus spin.</summary>
+        // Finished games since the last game-earned bonus spin.
         public static int GamesTowardBonus => Mathf.Clamp(PlayerPrefs.GetInt(GamesKey, 0), 0, GamesPerBonusSpin - 1);
 
-        /// <summary>A bonus spin (banked, up to the limit). Returns false if the bank was already full.</summary>
+        // A bonus spin (banked, up to the limit). Returns false if the bank was already full.
         public static bool AddBonusSpin() => AddBonusSpins(1) == 1;
 
-        /// <summary>Several bonus spins at once (rewards). Returns how many fit in the bank; the caller pays the rest as coins.</summary>
+        // Several bonus spins at once (rewards). Returns how many fit in the bank; the caller pays the rest as coins.
         public static int AddBonusSpins(int count)
         {
             int added = Mathf.Clamp(MaxBonusSpins - BonusSpins, 0, Mathf.Max(0, count));
@@ -252,7 +234,7 @@ namespace Palace
             return added;
         }
 
-        /// <summary>Call when the local player finishes a game: every few games earn a bonus spin.</summary>
+        // Call when the local player finishes a game: every few games earn a bonus spin.
         public static bool GameFinished()
         {
             int games = PlayerPrefs.GetInt(GamesKey, 0) + 1;
@@ -267,10 +249,7 @@ namespace Palace
             return earned;
         }
 
-        /// <summary>
-        /// Uses a spin (the free one first, then a bonus one), picks a prize from the wheel on show, gives it,
-        /// then draws the next wheel. Returns Index -1 with no spin available.
-        /// </summary>
+        // Uses a spin (the free one first, then a bonus one), picks a prize from the wheel on show, gives it, then draws the next wheel.
         public static Result Spin()
         {
             if (FreeSpinReady) LastFreeSpin = DateTime.UtcNow;
@@ -336,7 +315,7 @@ namespace Palace
             }
         }
 
-        /// <summary>True while there is still something to win from these categories.</summary>
+        // True while there is still something to win from these categories.
         private static bool AnyUnowned(CosmeticCategory[] from)
         {
             var lib = CosmeticLibrary.Instance;
@@ -351,10 +330,10 @@ namespace Palace
             item != null && item.price > 0 && !item.storeOnly && !LiveTables.IsLive(item) && !SeasonalEvents.IsEventItem(item.id)
             && !(TestOwnsAll ?? Cosmetics.Owns(item));
 
-        /// <summary>Testing only: pretend you own everything (true) or nothing (false); null = your real collection.</summary>
+        // Testing only: pretend you own everything (true) or nothing (false); null = your real collection.
         private static bool? TestOwnsAll;
 
-        /// <summary>Testing: how many cosmetic slots turn up across this many new wheels, owning everything or nothing.</summary>
+        // Testing: how many cosmetic slots turn up across this many new wheels, owning everything or nothing.
         public static int TestCosmeticSlots(bool ownAll, int wheels)
         {
             string saved = PlayerPrefs.GetString(LayoutKey, null);
@@ -374,7 +353,7 @@ namespace Palace
             return count;
         }
 
-        /// <summary>A random cosmetic the player doesn't own yet from these categories (coin-priced ones only).</summary>
+        // A random cosmetic the player doesn't own yet from these categories (coin-priced ones only).
         private static CosmeticItem PickUnowned(CosmeticCategory[] from, out CosmeticCategory category)
         {
             category = from.Length > 0 ? from[0] : CosmeticCategory.Banner;
@@ -406,14 +385,14 @@ namespace Palace
             }
         }
 
-        /// <summary>"4h 12m" / "12 min" / "less than a minute".</summary>
+        // "4h 12m" / "12 min" / "less than a minute".
         public static string Describe(TimeSpan t)
         {
             if (t.TotalMinutes < 1) return Loc.T("less than a minute");
             return t.TotalHours >= 1 ? Loc.F("{0}h {1}m", (int)t.TotalHours, t.Minutes) : Loc.F("{0} min", Math.Max(1, t.Minutes));
         }
 
-        /// <summary>The chances on this wheel, for the info button.</summary>
+        // The chances on this wheel, for the info button.
         public static string OddsText(Prize[] wheel)
         {
             var sorted = new List<Prize>(wheel);

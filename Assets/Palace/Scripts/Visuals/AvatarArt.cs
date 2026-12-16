@@ -3,12 +3,7 @@ using static Palace.EmojiArt;
 
 namespace Palace
 {
-    /// <summary>
-    /// Profile pictures: simple round logos painted in code (no downloaded art). The first six are
-    /// free; the rest unlock as you level up, which gives levels something to show for themselves.
-    /// Chosen on the Customise screen and shown in your seat's circle instead of your initial.
-    /// Order matters (online play sends the number). Add new pictures at the end.
-    /// </summary>
+    // Profile pictures: simple round logos painted in code (no downloaded art).
     public static class AvatarArt
     {
         public static readonly (string name, int level, Color background)[] Pictures =
@@ -621,7 +616,7 @@ namespace Palace
 
         private static readonly Color Dark = new Color(0.14f, 0.12f, 0.16f);
 
-        /// <summary>Distance to an ellipse (good enough for small, rounded shapes).</summary>
+        // Distance to an ellipse (good enough for small, rounded shapes).
         private static float Ellipse(Vector2 p, Vector2 centre, float rx, float ry)
         {
             Vector2 d = p - centre;

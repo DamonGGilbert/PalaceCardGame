@@ -7,14 +7,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>
-    /// The visual for ONE card. It only displays what it is told to display:
-    /// it never decides whether a play is legal (that is the rules engine's job).
-    ///
-    /// The child objects (face, back, corner labels...) are created automatically
-    /// the first time the card is used, so the prefab only needs this component
-    /// and a CardTheme.
-    /// </summary>
+    // The visual for ONE card. It only displays what it is told to display: it never decides whether a play is legal (that is the rules engine's job).
     [RequireComponent(typeof(RectTransform))]
     public class CardView : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
     {
@@ -45,7 +38,7 @@ namespace Palace
         private bool dimmed;
         private bool interactable = true;
 
-        /// <summary>Raised when the player taps/clicks this card.</summary>
+        // Raised when the player taps/clicks this card.
         public event Action<CardView> Clicked;
 
         public Card? CurrentCard => card;
@@ -69,7 +62,7 @@ namespace Palace
             Refresh();
         }
 
-        /// <summary>Show a specific card. faceUp = false shows its back (e.g. a face-down table card).</summary>
+        // Show a specific card. faceUp = false shows its back (e.g. a face-down table card).
         public void ShowCard(Card value, bool showFace = true)
         {
             card = value;
@@ -79,7 +72,7 @@ namespace Palace
 
         private BackSkin backOverride;
 
-        /// <summary>Show this card back instead of your own (a seat's face-down cards show that player's back). Null = yours.</summary>
+        // Show this card back instead of your own (a seat's face-down cards show that player's back). Null = yours.
         public void SetBackSkin(BackSkin skin)
         {
             if (backOverride == skin) return;
@@ -87,7 +80,7 @@ namespace Palace
             ApplyTheme();
         }
 
-        /// <summary>Show a card back with no known value (an opponent's hand card, the deck...).</summary>
+        // Show a card back with no known value (an opponent's hand card, the deck...).
         public void ShowBack()
         {
             card = null;
@@ -102,7 +95,7 @@ namespace Palace
             Refresh();
         }
 
-        /// <summary>Darkens the card, used to show that it cannot be played right now.</summary>
+        // Darkens the card, used to show that it cannot be played right now.
         public void SetDimmed(bool value)
         {
             if (dimmed == value) return;
@@ -110,7 +103,7 @@ namespace Palace
             Refresh();
         }
 
-        /// <summary>Lightly darkens the card: your face-up or face-down row while you're still playing from earlier cards.</summary>
+        // Lightly darkens the card: your face-up or face-down row while you're still playing from earlier cards.
         public void SetResting(bool value)
         {
             if (resting == value) return;
@@ -133,11 +126,9 @@ namespace Palace
             if (interactable && !eventData.dragging) Clicked?.Invoke(this);
         }
 
-        // ------------------------------------------------------------------
         // Drag and drop
-        // ------------------------------------------------------------------
 
-        /// <summary>Asked when a drag starts; return false to refuse (e.g. the card can't be played).</summary>
+        // Asked when a drag starts; return false to refuse (e.g. the card can't be played).
         public Func<CardView, bool> CanDrag;
         public event Action<CardView, PointerEventData> DragMoved;
         public event Action<CardView, PointerEventData> DragEnded;
@@ -188,7 +179,7 @@ namespace Palace
             DragEnded?.Invoke(this, eventData);
         }
 
-        /// <summary>Glide back to where the drag started (dropped somewhere that isn't the pile).</summary>
+        // Glide back to where the drag started (dropped somewhere that isn't the pile).
         public void ReturnHome()
         {
             var rt = (RectTransform)transform;
@@ -198,7 +189,7 @@ namespace Palace
                 rt.localScale.x, homeScale.x, 0f, Mathf.DeltaAngle(0f, homeAngle)));
         }
 
-        /// <summary>Jump straight back to where the drag started.</summary>
+        // Jump straight back to where the drag started.
         public void SnapHome()
         {
             var rt = (RectTransform)transform;
@@ -207,9 +198,7 @@ namespace Palace
             rt.localEulerAngles = new Vector3(0f, 0f, homeAngle);
         }
 
-        // ------------------------------------------------------------------
         // Building and refreshing the visuals
-        // ------------------------------------------------------------------
 
         public void EnsureBuilt()
         {
@@ -405,7 +394,6 @@ namespace Palace
         private bool? compactCorners;
 
         // Traditional pip patterns: (column, row) with columns -1/0/1 and rows from +1 (top) to -1 (bottom).
-        // Pips in the bottom half are drawn upside down, as on a real card.
         private static readonly Vector2[][] PipLayouts =
         {
             null, null,
@@ -424,15 +412,14 @@ namespace Palace
 
         private static Vector2 P(float column, float row) => new Vector2(column, row);
 
-        /// <summary>The Classic court picture and pip holder, placed just under the corner labels.</summary>
+        // The Classic court picture and pip holder, placed just under the corner labels.
         private void EnsureClassicParts()
         {
             if (courtPicture != null && pipRoot != null && courtBacking != null) return;
             int under = courtFrame.transform.GetSiblingIndex() + 1;
             if (courtBacking == null)
             {
-                // The court pictures have see-through gaps and black outlines, which vanish on a dark card,
-                // so dark decks show them on a small ivory panel, like a window in the card.
+                // The court pictures have see-through gaps and black outlines, which vanish on a dark card.
                 courtBacking = UIBuild.Image("CourtBacking", face.transform, FxSprites.Bubble, new Color(0.97f, 0.95f, 0.9f), new Vector2(82f, 129f), Vector2.zero);
                 courtBacking.type = Image.Type.Sliced;
                 courtBacking.pixelsPerUnitMultiplier = 4f;
@@ -490,7 +477,7 @@ namespace Palace
             }
         }
 
-        /// <summary>Corner labels: compact (Classic, out of the way of the pips and picture) or big (Simple).</summary>
+        // Corner labels: compact (Classic, out of the way of the pips and picture) or big (Simple).
         private void LayoutCorners(bool compact)
         {
             if (compactCorners == compact) return;

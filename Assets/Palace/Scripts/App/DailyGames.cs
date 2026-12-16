@@ -4,10 +4,10 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>The two daily mini-games: Higher or Lower (call a 7, up to 3 in a row) and the Quick Duel (a very short 1v1). Each pays once a day and resets at midnight.</summary>
+    // The two daily mini-games: Higher or Lower (call a 7, up to 3 in a row) and the Quick Duel (a very short 1v1).
     public static class DailyGames
     {
-        /// <summary>Higher or Lower: the total won for 1, 2 and 3 right in a row.</summary>
+        // Higher or Lower: the total won for 1, 2 and 3 right in a row.
         public static readonly int[] CallPrizes = { 20, 50, 100 };
         public const int DuelWin = 100, DuelLose = 10, DuelStreakStep = 10, DuelStreakMax = 50, DuelHand = 2;
 
@@ -22,12 +22,12 @@ namespace Palace
 
         public static int Waiting => (CanCall ? 1 : 0) + (CanDuel ? 1 : 0);
 
-        // ---- Higher or Lower
+        // Higher or Lower
 
         public static int RightToday => NewDay(CallDay) ? 0 : PlayerPrefs.GetInt(CallRight, 0);
         public static bool CanCall => NewDay(CallDay) || (PlayerPrefs.GetInt(CallDay, -10) == Progress.Today && PlayerPrefs.GetInt(CallOver, 0) == 0);
 
-        /// <summary>Make a call: a fair 50/50, never another 7. Returns the card, whether it was right and the coins just won (paid straight away).</summary>
+        // Make a call: a fair 50/50, never another 7. Returns the card, whether it was right and the coins just won (paid straight away).
         public static (Card card, bool right, int coins) Call(bool higher)
         {
             int had = RightToday;
@@ -45,15 +45,15 @@ namespace Palace
             return (card, right, coins);
         }
 
-        // ---- Quick Duel
+        // Quick Duel
 
-        /// <summary>This duel pays coins (the first one today); later ones are just for fun.</summary>
+        // This duel pays coins (the first one today); later ones are just for fun.
         public static bool DuelForCoins { get; private set; }
         public static bool CanDuel => NewDay(DuelDay);
         public static int DuelStreak => PlayerPrefs.GetInt(DuelOpen, 0) == 1 ? 0 : PlayerPrefs.GetInt(DuelStreakKey, 0);
         public static int StreakBonus(int streak) => Mathf.Clamp((streak - 1) * DuelStreakStep, 0, DuelStreakMax);
 
-        /// <summary>Sets up the duel as the next game: you and one easy computer player. Leaving part way uses up today's go.</summary>
+        // Sets up the duel as the next game: you and one easy computer player. Leaving part way uses up today's go.
         public static void StartDuel()
         {
             DuelForCoins = CanDuel;
@@ -74,7 +74,7 @@ namespace Palace
             GameLaunch.Duel = true;
         }
 
-        /// <summary>The duel ended: pays today's prize. Returns the coins won (0 when it was just for fun) and the win streak.</summary>
+        // The duel ended: pays today's prize. Returns the coins won (0 when it was just for fun) and the win streak.
         public static (int coins, int bonus, int streak) FinishDuel(bool won)
         {
             if (!DuelForCoins) return (0, 0, DuelStreak);
@@ -89,7 +89,7 @@ namespace Palace
             return (coins, bonus, streak);
         }
 
-        /// <summary>Testing only: both games ready to play again.</summary>
+        // Testing only: both games ready to play again.
         public static void ResetForTesting()
         {
             foreach (string k in new[] { CallDay, CallRight, CallOver, DuelDay, DuelStreakKey, DuelOpen }) PlayerPrefs.DeleteKey(k);

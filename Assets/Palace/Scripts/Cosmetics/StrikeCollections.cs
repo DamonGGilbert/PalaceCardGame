@@ -3,14 +3,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// The Strike range: twelve themed collections (tactical, neon, explosive, healing, stealth, the mermaid, the cowboy...), each with a matching
-    /// table, card face, card back, banner, name style, frame, burn effect and win celebration. All original designs
-    /// drawn in code. Defined once here so every category uses the same colours:
-    /// backs and banners (CodeCosmetics), frames (AvatarFrames), name styles, burns and wins (CosmeticLibrary),
-    /// and the tables and card faces painted by the editor (PalaceStrikeArt).
-    /// Keep the keys once released (saves and online play use the ids built from them).
-    /// </summary>
+    // The Strike range: twelve themed collections (tactical, neon, explosive, healing, stealth, the mermaid, the cowboy...), each with a matching table.
     public static class StrikeCollections
     {
         // Prices before Cosmetics.PriceMultiplier (x10): 5,000 to 20,000 coins in the game.

@@ -4,10 +4,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>
-    /// Small helpers for creating uGUI objects from code. The views use these to
-    /// build their own child objects, so prefabs never end up with missing references.
-    /// </summary>
+    // Small helpers for creating uGUI objects from code.
     public static class UIBuild
     {
         public const int UILayer = 5;
@@ -31,16 +28,13 @@ namespace Palace
             return rt;
         }
 
-        /// <summary>
-        /// Gives something that animates every frame (arrows, water, flying cards) its own canvas, so its
-        /// changes only redraw that layer instead of the whole table. Not clickable (no raycaster).
-        /// </summary>
+        // Gives something that animates every frame (arrows, water, flying cards) its own canvas.
         public static void OwnCanvas(GameObject go)
         {
             if (!go.TryGetComponent(out Canvas _)) go.AddComponent<Canvas>();
         }
 
-        /// <summary>A rect that fills its parent, optionally inset by a margin.</summary>
+        // A rect that fills its parent, optionally inset by a margin.
         public static RectTransform Stretch(string name, Transform parent, float inset = 0f)
         {
             var rt = Rect(name, parent, Vector2.zero, Vector2.zero);
@@ -84,17 +78,13 @@ namespace Palace
             tmp.alignment = alignment;
             tmp.fontStyle = bold ? FontStyles.Bold : FontStyles.Normal;
             tmp.textWrappingMode = TextWrappingModes.NoWrap;
-            // Let text draw past its box rather than vanish (Truncate hides a line that is too TALL,
-            // which made big titles disappear with taller fonts). Names on banners opt in to "…".
+            // Let text draw past its box rather than vanish (Truncate hides a line that is too TALL, which made big titles disappear with taller fonts).
             tmp.overflowMode = TextOverflowModes.Overflow;
             tmp.raycastTarget = false;
             return tmp;
         }
 
-        /// <summary>
-        /// Fixed-size labels shrink (never grow) so their text always stays inside the box: longer
-        /// translations, Large text, or simply a long English line. Settings > Text size scales them first.
-        /// </summary>
+        // Fixed-size labels shrink (never grow) so their text always stays inside the box: longer translations, Large text.
         public static void Fit(TextMeshProUGUI tmp, float baseSize, Vector2 box)
         {
             float scale = Application.isPlaying ? GameSettings.TextScale : 1f;
@@ -102,7 +92,6 @@ namespace Palace
             if (box.x <= 0f || box.y <= 0f) return; // stretched boxes are sized later; keep the fixed size
 
             // Every label shrinks to stay inside its box (in every language), but never grows.
-            // A box shorter than one line of text would make it shrink for no reason, so give it room.
             float lineHeight = baseSize * scale * 1.3f;
             if (box.y < lineHeight) tmp.rectTransform.sizeDelta = new Vector2(box.x, lineHeight);
             tmp.enableAutoSizing = true;

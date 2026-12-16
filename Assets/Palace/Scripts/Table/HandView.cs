@@ -5,11 +5,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// The local player's hand along the bottom of the screen. Cards overlap more as the
-    /// hand grows (e.g. after picking up a big pile) so they always fit the hand area.
-    /// Display only: taps are reported through CardTapped, and the controller decides what they mean.
-    /// </summary>
+    // The local player's hand along the bottom of the screen.
     public sealed class HandView
     {
         private const float MaxSpacing = 150f;
@@ -23,7 +19,7 @@ namespace Palace
 
         public event Action<Card> CardTapped;
 
-        /// <summary>Asked when the player starts dragging a hand card; return false to refuse.</summary>
+        // Asked when the player starts dragging a hand card; return false to refuse.
         public Func<Card, bool> CanDrag;
         public event Action<CardView, UnityEngine.EventSystems.PointerEventData> CardDragged;
         public event Action<CardView, UnityEngine.EventSystems.PointerEventData> CardDropped;

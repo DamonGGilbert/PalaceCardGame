@@ -4,12 +4,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// "Enjoying Shedhead?" — asked on the main menu after a game, once the player has played a few games and won a
-    /// couple. Yes leads to the store's rating (Apple's own rating box on iPhone, the Play Store page on Android);
-    /// no offers to send feedback by email instead, so unhappy players tell us rather than the store.
-    /// Asked at most three times, well apart, and never again once they've rated or said "Don't ask again".
-    /// </summary>
+    // "Enjoying Shedhead?" — asked on the main menu after a game, once the player has played a few games and won a couple.
     public static class RatePrompt
     {
         public const string FeedbackEmail = "shedheadgame@gmail.com";
@@ -24,7 +19,7 @@ namespace Palace
 
         private static int Asks => PlayerPrefs.GetInt(AsksKey, 0);
 
-        /// <summary>Whether to ask now (call on the main menu after a game).</summary>
+        // Whether to ask now (call on the main menu after a game).
         public static bool ShouldAsk
         {
             get
@@ -38,7 +33,7 @@ namespace Palace
             }
         }
 
-        /// <summary>The question was shown (counts towards the three).</summary>
+        // The question was shown (counts towards the three).
         public static void Asked()
         {
             PlayerPrefs.SetInt(AsksKey, Asks + 1);
@@ -46,14 +41,14 @@ namespace Palace
             PlayerPrefs.Save();
         }
 
-        /// <summary>Rated, or "Don't ask again": never ask again.</summary>
+        // Rated, or "Don't ask again": never ask again.
         public static void Done()
         {
             PlayerPrefs.SetInt(DoneKey, 1);
             PlayerPrefs.Save();
         }
 
-        /// <summary>Opens the rating: Apple's box on iPhone, the store page on Android, the web page elsewhere.</summary>
+        // Opens the rating: Apple's box on iPhone, the store page on Android, the web page elsewhere.
         public static void OpenStore()
         {
             Done();
@@ -82,14 +77,13 @@ namespace Palace
 #endif
         }
 
-        /// <summary>Shedhead's App Store id (the number in its App Store link), once the iPhone version is listed.</summary>
+        // Shedhead's App Store id (the number in its App Store link), once the iPhone version is listed.
         public const string AppStoreId = "";
 
-        /// <summary>Whether Settings can show "Rate Shedhead" (on iPhone that needs the App Store id).</summary>
+        // Whether Settings can show "Rate Shedhead" (on iPhone that needs the App Store id).
         public static bool CanOpenStorePage => Application.platform != RuntimePlatform.IPhonePlayer || AppStoreId.Length > 0;
 
-        /// <summary>The Settings button: always opens the store page to write a review (Apple's box may not appear when asked
-        /// for by a button, so iPhone goes to the App Store page instead).</summary>
+        // The Settings button: always opens the store page to write a review.
         public static void OpenStorePage()
         {
 #if UNITY_IOS && !UNITY_EDITOR
@@ -100,7 +94,7 @@ namespace Palace
 #endif
         }
 
-        /// <summary>An email to us, with the version and device filled in to help.</summary>
+        // An email to us, with the version and device filled in to help.
         public static void SendFeedback()
         {
             string subject = Uri.EscapeDataString("Shedhead feedback");

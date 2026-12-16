@@ -2,11 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// A gift for coming back after a few days away: 300 coins and a free spin after 3 days, 600 coins and a free spin
-    /// after a week or more. It's noticed when the day is checked in (Progress.CheckIn) and handed over on the main menu.
-    /// At most one every two weeks, so moving the phone's clock forward doesn't farm it.
-    /// </summary>
+    // A gift for coming back after a few days away: 300 coins and a free spin after 3 days, 600 coins and a free spin after a week or more.
     public static class WelcomeBack
     {
         public const int MinDaysAway = 3, LongAway = 7, CooldownDays = 14;
@@ -14,10 +10,10 @@ namespace Palace
 
         private const string PendingKey = "palace.comeback.pending", LastKey = "palace.comeback.last";
 
-        /// <summary>Days away for a gift waiting to be claimed (0 = none).</summary>
+        // Days away for a gift waiting to be claimed (0 = none).
         public static int Pending => PlayerPrefs.GetInt(PendingKey, 0);
 
-        /// <summary>Called on the first visit of a day: lastVisit is the previous day played (negative = never).</summary>
+        // Called on the first visit of a day: lastVisit is the previous day played (negative = never).
         public static void Check(int lastVisit, int today)
         {
             if (lastVisit < 0) return; // a brand-new player, not someone coming back
@@ -29,10 +25,10 @@ namespace Palace
 
         public static int CoinsFor(int daysAway) => daysAway >= LongAway ? LongAwayCoins : Coins;
 
-        /// <summary>What's in the gift, e.g. "300 coins + a free spin".</summary>
+        // What's in the gift, e.g. "300 coins + a free spin".
         public static string Describe(int daysAway) => Loc.F("{0} coins + a free spin", CoinsFor(daysAway).ToString("N0"));
 
-        /// <summary>Hands the gift over. Returns the line to show, or null if there's nothing waiting.</summary>
+        // Hands the gift over. Returns the line to show, or null if there's nothing waiting.
         public static string Claim()
         {
             int away = Pending;

@@ -5,17 +5,14 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>An ad network that can show a rewarded ad.</summary>
+    // An ad network that can show a rewarded ad.
     public interface IRewardedAdBackend
     {
         bool IsReady { get; }
         void Show(Action<bool> finished); // true = watched to the end, give the reward
     }
 
-    /// <summary>
-    /// Optional rewarded ads: a player CHOOSES to watch a short ad for bonus coins (no forced ads,
-    /// which suits a teen audience). Remove Ads turns this into an instant bonus with no ad.
-    /// </summary>
+    // Optional rewarded ads: a player CHOOSES to watch a short ad for bonus coins (no forced ads, which suits a teen audience).
     public static class RewardedAds
     {
         public const int Reward = 100;
@@ -34,12 +31,12 @@ namespace Palace
             set => backend = value;
         }
 
-        /// <summary>Does this build show ads at all? False in release builds until an ad network is set up.</summary>
+        // Does this build show ads at all? False in release builds until an ad network is set up.
         public static bool Available => !(Backend is NoAdBackend);
 
         private static string TodayKey => "palace.ads." + DateTime.UtcNow.ToString("yyyyMMdd");
         public static int RemainingToday => Mathf.Max(0, DailyLimit - PlayerPrefs.GetInt(TodayKey, 0));
-        /// <summary>The last bonus ad was closed before the end (or too soon), so no coins: the menus say so.</summary>
+        // The last bonus ad was closed before the end (or too soon), so no coins: the menus say so.
         public static bool LastClosedEarly { get; set; }
 
         public static bool CanClaim => RemainingToday > 0 && (Shop.HasAdFree || Backend.IsReady);
@@ -71,14 +68,14 @@ namespace Palace
         }
     }
 
-    /// <summary>Release builds before the ad network is set up: no ads offered.</summary>
+    // Release builds before the ad network is set up: no ads offered.
     public sealed class NoAdBackend : IRewardedAdBackend
     {
         public bool IsReady => false;
         public void Show(Action<bool> finished) => finished?.Invoke(false);
     }
 
-    /// <summary>Editor / development builds: a 3-second stand-in "ad" so the flow can be tested.</summary>
+    // Editor / development builds: a 3-second stand-in "ad" so the flow can be tested.
     public sealed class TestAdBackend : IRewardedAdBackend
     {
         public bool IsReady => true;

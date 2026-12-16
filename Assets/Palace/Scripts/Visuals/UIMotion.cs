@@ -4,21 +4,16 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Small, friendly menu animations: screens pop open, buttons pop in one after another and
-    /// squish when pressed, and the title and decorative cards bob gently.
-    /// Everything respects Settings > Animations: with Off, nothing moves.
-    /// </summary>
+    // Small, friendly menu animations: screens pop open, buttons pop in one after another and squish when pressed.
     public static class UIMotion
     {
         public static bool Enabled => GameSettings.AnimationScale > 0f;
 
-        /// <summary>A screen opening: a quick fade and a soft "pop" from slightly smaller.</summary>
+        // A screen opening: a quick fade and a soft "pop" from slightly smaller.
         public static IEnumerator Appear(Transform screen)
         {
             if (!Enabled || screen == null) yield break;
-            // TryGetComponent, not "GetComponent ?? Add": in the editor a missing component comes back as a
-            // fake-null object that ?? doesn't catch, which threw MissingComponentException.
+            // TryGetComponent, not "GetComponent ??
             if (!screen.TryGetComponent(out CanvasGroup group)) group = screen.gameObject.AddComponent<CanvasGroup>();
             float t = 0f;
             const float duration = 0.24f;
@@ -35,7 +30,7 @@ namespace Palace
             screen.localScale = Vector3.one;
         }
 
-        /// <summary>Buttons pop in one after another (a little bounce each).</summary>
+        // Buttons pop in one after another (a little bounce each).
         public static IEnumerator PopIn(IList<Transform> items, float gap = 0.05f)
         {
             if (!Enabled) yield break;
@@ -61,7 +56,7 @@ namespace Palace
             if (item != null) item.localScale = Vector3.one;
         }
 
-        /// <summary>Ease-out with a small overshoot, for a bouncy feel.</summary>
+        // Ease-out with a small overshoot, for a bouncy feel.
         public static float BackOut(float k)
         {
             const float s = 1.9f;

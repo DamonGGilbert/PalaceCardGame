@@ -6,11 +6,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>
-    /// The prize wheel screen: the wheel (drawn in code), a pointer at the top, SPIN, the spins left or the
-    /// time until the next free one, and an info button with the exact odds for the wheel on show. Free spins
-    /// only. After each win a fresh random wheel turns in (see <see cref="PrizeWheel"/>).
-    /// </summary>
+    // The prize wheel screen: the wheel (drawn in code), a pointer at the top, SPIN, the spins left or the time until the next free one.
     public sealed class PrizeWheelPanel : MonoBehaviour
     {
         private const float Radius = 290f, WheelY = 95f;
@@ -88,7 +84,7 @@ namespace Palace
             StartCoroutine(UIMotion.Appear(box));
         }
 
-        /// <summary>Puts this wheel on screen: its colours, its labels and its odds on the info button.</summary>
+        // Puts this wheel on screen: its colours, its labels and its odds on the info button.
         private void ShowWheel(PrizeWheel.Prize[] prizes)
         {
             shown = prizes;
@@ -101,8 +97,7 @@ namespace Palace
             float step = 360f / prizes.Length;
             for (int i = 0; i < prizes.Length; i++)
             {
-                // Two lines along each spoke: the prize in big letters, and a small word saying what it is
-                // ("10" / "coins"). Turned so none is upside down before the spin.
+                // Two lines along each spoke: the prize in big letters, and a small word saying what it is ("10" / "coins").
                 float deg = (i + 0.5f) * step, a = deg * Mathf.Deg2Rad;
                 var (big, small) = prizes[i].WheelText;
                 string text = "<b>" + big + "</b>\n<size=55%>" + small + "</size>";
@@ -149,7 +144,7 @@ namespace Palace
             closeButton.interactable = !spinning;
         }
 
-        /// <summary>The rim lights: every other one glows, swapping slowly; during a spin they chase round fast.</summary>
+        // The rim lights: every other one glows, swapping slowly; during a spin they chase round fast.
         private IEnumerator Twinkle()
         {
             while (true)
@@ -174,7 +169,7 @@ namespace Palace
             }
         }
 
-        /// <summary>Testing only: press SPIN.</summary>
+        // Testing only: press SPIN.
         public void TestSpin() => OnSpin();
 
         private void OnSpin()
@@ -226,7 +221,7 @@ namespace Palace
             Refresh();
         }
 
-        /// <summary>The old wheel shrinks away and the next one pops in.</summary>
+        // The old wheel shrinks away and the next one pops in.
         private IEnumerator SwapWheel()
         {
             bool motion = GameSettings.AnimationScale > 0f;
@@ -256,7 +251,7 @@ namespace Palace
             if (prize.Jackpot) StartCoroutine(JackpotFlash());
         }
 
-        /// <summary>The jackpot: the wheel flashes gold a few times.</summary>
+        // The jackpot: the wheel flashes gold a few times.
         private IEnumerator JackpotFlash()
         {
             for (int i = 0; i < 6; i++)
@@ -267,12 +262,12 @@ namespace Palace
             face.color = Color.white;
         }
 
-        // ------------------------------------------------------------------ drawing the wheel
+        // drawing the wheel
 
         private static Texture2D iconTexture;
         private static string iconLayout;
 
-        /// <summary>The wheel on show, small, for the main menu's wheel button (redrawn when a new wheel is drawn).</summary>
+        // The wheel on show, small, for the main menu's wheel button (redrawn when a new wheel is drawn).
         public static Texture2D IconTexture()
         {
             string layout = PrizeWheel.LayoutId;
@@ -282,10 +277,7 @@ namespace Palace
             return iconTexture = DrawWheel(PrizeWheel.Prizes, 256);
         }
 
-        /// <summary>
-        /// The modern wheel: bright segments that glow lighter towards the rim, a soft shadow just inside the rim
-        /// (so the segments look set in), thin white dividers, and a dark rim edged in gold (the lights sit on it).
-        /// </summary>
+        // The modern wheel: bright segments that glow lighter towards the rim, a soft shadow just inside the rim (so the segments look set in).
         public static Texture2D DrawWheel(PrizeWheel.Prize[] prizes, int size)
         {
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "prize_wheel", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
@@ -335,7 +327,7 @@ namespace Palace
 
         private static Sprite pointerSprite;
 
-        /// <summary>A gold map-pin pointer (a round head with a point below), drawn once in code.</summary>
+        // A gold map-pin pointer (a round head with a point below), drawn once in code.
         private static Sprite PointerSprite()
         {
             if (pointerSprite != null) return pointerSprite;

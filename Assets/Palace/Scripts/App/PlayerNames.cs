@@ -2,12 +2,7 @@ using System.Text;
 
 namespace Palace
 {
-    /// <summary>
-    /// Makes any player name safe to show. Names come from other devices in multiplayer, and the game's
-    /// text supports formatting tags, so a name like "&lt;size=400&gt;" or "&lt;color=#0000&gt;" could cover
-    /// the screen or hide itself on everyone else's table. This strips tag brackets and invisible
-    /// characters, squashes spaces and limits the length; a name NameFilter blocks becomes the fallback.
-    /// </summary>
+    // Makes any player name safe to show.
     public static class PlayerNames
     {
         public const int MaxLength = 14;

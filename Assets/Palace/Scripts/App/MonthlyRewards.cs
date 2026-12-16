@@ -4,13 +4,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// The monthly calendar: 28 rewards, one for each day you visit this month. The days don't have to be in a row
-    /// (missing a day just means you're a day behind, nothing is lost), so it's fair to people who can't play daily.
-    /// Rewards start small and build up: bigger prizes on days 7, 14, 21 and a big finale on day 28 (coins, XP,
-    /// stored wheel spins and free standard cosmetics). It starts again on the 1st of each month.
-    /// Claimed from the Daily rewards screen ("This month").
-    /// </summary>
+    // The monthly calendar: 28 rewards, one for each day you visit this month.
     public static class MonthlyRewards
     {
         public struct Reward
@@ -20,14 +14,14 @@ namespace Palace
             public bool Big;       // a milestone day (7, 14, 21, 28)
         }
 
-        /// <summary>The calendar has as many rewards as this real month has days (28 to 31); the finale is always the last.</summary>
+        // The calendar has as many rewards as this real month has days (28 to 31); the finale is always the last.
         public static int Days => DateTime.DaysInMonth(DateTime.Now.Year, DateTime.Now.Month);
         private const int ItemMaxPrice = 400, ItemFallbackCoins = 400; // items up to 4,000 coins (before x10: 400)
 
         private static Reward R(int coins = 0, int xp = 0, int spins = 0, bool item = false, bool big = false) =>
             new Reward { Coins = coins, Xp = xp, Spins = spins, Item = item, Big = big };
 
-        /// <summary>Days 1-30 (a shorter month uses the first ones), then the finale for the month's last day.</summary>
+        // Days 1-30 (a shorter month uses the first ones), then the finale for the month's last day.
         private static readonly Reward[] Month =
         {
             // Week 1
@@ -47,15 +41,15 @@ namespace Palace
 
         private static int ThisMonth => DateTime.Now.Year * 12 + DateTime.Now.Month;
 
-        /// <summary>Rewards collected so far this month (0 to the month's length). Counts days played, not the date.</summary>
+        // Rewards collected so far this month (0 to the month's length). Counts days played, not the date.
         public static int DaysClaimed => PlayerPrefs.GetInt(MonthKey, -1) == ThisMonth ? Mathf.Clamp(PlayerPrefs.GetInt(DaysKey, 0), 0, Days) : 0;
 
-        /// <summary>Which reward is next (1 to the month's length), or 0 when the month's calendar is finished.</summary>
+        // Which reward is next (1 to the month's length), or 0 when the month's calendar is finished.
         public static int NextDay => DaysClaimed < Days ? DaysClaimed + 1 : 0;
 
         private static bool ClaimedToday => PlayerPrefs.GetInt(MonthKey, -1) == ThisMonth && PlayerPrefs.GetInt(LastKey, -10) >= Progress.Today;
 
-        /// <summary>One reward a day, on days you visit, until the calendar is finished.</summary>
+        // One reward a day, on days you visit, until the calendar is finished.
         public static bool CanClaim => Progress.CheckedInToday && NextDay > 0 && !ClaimedToday;
 
         public static bool Claimed(int day) => day <= DaysClaimed;
@@ -67,7 +61,7 @@ namespace Palace
             return day == days ? Finale : Month[Mathf.Min(day, Month.Length) - 1];
         }
 
-        /// <summary>This month's name in the chosen language ("December", "grudzień", "diciembre").</summary>
+        // This month's name in the chosen language ("December", "grudzień", "diciembre").
         public static string MonthName
         {
             get
@@ -78,7 +72,7 @@ namespace Palace
             }
         }
 
-        /// <summary>Pays the next reward. Returns the line to show, or null if there's nothing to claim.</summary>
+        // Pays the next reward. Returns the line to show, or null if there's nothing to claim.
         public static string Claim()
         {
             if (!CanClaim) return null;
@@ -98,7 +92,7 @@ namespace Palace
             return string.Join("  ", lines);
         }
 
-        /// <summary>A reward in words: "250 coins + a free spin".</summary>
+        // A reward in words: "250 coins + a free spin".
         public static string Describe(Reward r)
         {
             var parts = new List<string>();
@@ -109,7 +103,7 @@ namespace Palace
             return string.Join(" + ", parts);
         }
 
-        /// <summary>Short text for a calendar tile: "250", "150 XP", "2 spins", "400 + 2 spins + item".</summary>
+        // Short text for a calendar tile: "250", "150 XP", "2 spins", "400 + 2 spins + item".
         public static string Short(Reward r)
         {
             var parts = new List<string>();
@@ -121,7 +115,7 @@ namespace Palace
             return string.Join(" + ", parts);
         }
 
-        /// <summary>Time until the calendar starts again (midnight on the 1st).</summary>
+        // Time until the calendar starts again (midnight on the 1st).
         public static TimeSpan UntilNewMonth
         {
             get

@@ -5,17 +5,7 @@ using static Palace.EditorTools.PalaceArtGenerator;
 
 namespace Palace.EditorTools
 {
-    /// <summary>
-    /// Keeps table art out of memory until it's used. Tables are the biggest images in the game
-    /// (2048 x 1024, over 50 of them), and the cosmetics catalogue used to point straight at all of
-    /// them, which loaded every table the moment the catalogue was read. Now:
-    ///  - each table image lives in Resources/Tables and the catalogue stores only its path,
-    ///    so the game loads just the one being used (TableSkin.Load);
-    ///  - the Customise screen shows a small thumbnail instead of the full image;
-    ///  - tables use normal compression, and flag tables (flat colours) are stored a little smaller,
-    ///    which keeps the download size down.
-    /// Runs at the end of Generate Art and the flag / premium regenerations.
-    /// </summary>
+    // Keeps table art out of memory until it's used.
     public static class PalaceTableStore
     {
         public const string Folder = "Assets/Palace/Resources/Tables";
@@ -66,7 +56,7 @@ namespace Palace.EditorTools
             EditorUtility.SetDirty(lib);
         }
 
-        /// <summary>A small copy of a table for the Customise screen (made once, and again if the table changes).</summary>
+        // A small copy of a table for the Customise screen (made once, and again if the table changes).
         private static Sprite Thumbnail(string file)
         {
             string source = Folder + "/" + file + ".png";
@@ -77,8 +67,7 @@ namespace Palace.EditorTools
             {
                 var full = new Texture2D(2, 2, TextureFormat.RGBA32, false);
                 full.LoadImage(File.ReadAllBytes(source));
-                // Shrunk on the CPU (each small pixel is the average of the block it covers), so it's smooth and also
-                // works when Unity runs without a graphics card (batch builds), where a GPU copy comes out blank grey.
+                // Shrunk on the CPU (each small pixel is the average of the block it covers).
                 Color32[] src = full.GetPixels32();
                 int sw = full.width, sh = full.height;
                 var dst = new Color32[ThumbWidth * ThumbHeight];

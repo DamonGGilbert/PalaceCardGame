@@ -6,11 +6,7 @@ namespace Palace
 {
     public enum Sfx { CardPlay, CardDraw, Reveal, PickUp, Burn, Skip, Reverse, Reset, Win, Select, Button, YourTurn, EventStart }
 
-    /// <summary>
-    /// Plays sound effects (the game has no background music). Every sound is synthesised in code when the
-    /// game starts (no audio files, so no licensing issues). Swap in recorded clips later by
-    /// replacing the entries in the clips dictionary.
-    /// </summary>
+    // Plays sound effects (the game has no background music).
     public class AudioManager : MonoBehaviour
     {
         private const int SampleRate = 44100;
@@ -111,7 +107,7 @@ namespace Palace
 
         }
 
-        // ------------------------------------------------------------------ synthesis helpers
+        // synthesis helpers
 
         private const float Tau = Mathf.PI * 2f;
         private float lowpassState;

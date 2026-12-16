@@ -6,11 +6,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>
-    /// The Mystery cards screen: three slots (locked until levels 10 and 20), "Place a card" when a pick is waiting
-    /// (choose one of five face-down cards), a countdown on each placed card, and "Turn over!" once it's ready,
-    /// which shows the card and its prize. See <see cref="MysteryCards"/> for the rules.
-    /// </summary>
+    // The Mystery cards screen: three slots (locked until levels 10 and 20), "Place a card" when a pick is waiting (choose one of five face-down cards).
     public sealed class MysteryCardsPanel : MonoBehaviour
     {
         private const float CardW = 190f, CardH = 266f, SlotGap = 360f;
@@ -22,7 +18,6 @@ namespace Palace
         private readonly TextMeshProUGUI[] timers = new TextMeshProUGUI[MysteryCards.MaxSlots];
         private readonly (bool shown, Card card)[] revealed = new (bool, Card)[MysteryCards.MaxSlots];
 
-        /// <param name="cards">The card look to turn cards over with (the deck chosen in Customise).</param>
         public static MysteryCardsPanel Open(Transform parent, CardTheme cards)
         {
             var canvas = parent.GetComponentInParent<Canvas>();
@@ -131,7 +126,7 @@ namespace Palace
             }
         }
 
-        /// <summary>The player's card back (the one they've chosen in Customise).</summary>
+        // The player's card back (the one they've chosen in Customise).
         private Image Back(Transform parent, Vector2 pos, Color tint)
         {
             Sprite back = Cosmetics.Back != null ? Cosmetics.Back.Back : null;
@@ -141,7 +136,7 @@ namespace Palace
             return img;
         }
 
-        /// <summary>A turned-over card, exactly as it looks in a game with the player's chosen cards, plus what it gave.</summary>
+        // A turned-over card, exactly as it looks in a game with the player's chosen cards, plus what it gave.
         private void Face(Transform parent, Card card, Vector2 pos)
         {
             CardView face = CardFactory.Spawn(null, cardTheme, parent);
@@ -168,7 +163,7 @@ namespace Palace
             StartCoroutine(UIMotion.PopIn(new[] { result.transform }));
         }
 
-        // ------------------------------------------------------------------ choosing a card
+        // choosing a card
 
         private void OpenChooser()
         {
@@ -208,14 +203,14 @@ namespace Palace
             chooser = null;
         }
 
-        /// <summary>Testing only: show a card turned over in the first slot (no prize is paid).</summary>
+        // Testing only: show a card turned over in the first slot (no prize is paid).
         public void TestShowFace(Card card)
         {
             revealed[0] = (true, card);
             Rebuild();
         }
 
-        /// <summary>Testing only: open the card chooser.</summary>
+        // Testing only: open the card chooser.
         public void TestOpenChooser() => OpenChooser();
     }
 }

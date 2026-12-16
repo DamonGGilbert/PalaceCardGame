@@ -5,10 +5,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Plays the stand-in "TEST AD" countdown used until a real ad network is connected (see RewardedAds).
-    /// Its own file, named after the class, so Unity can find the script in built games.
-    /// </summary>
+    // Plays the stand-in "TEST AD" countdown used until a real ad network is connected (see RewardedAds).
     public sealed class TestAdRunner : MonoBehaviour
     {
         public void Run(TextMeshProUGUI text, GameObject root, Action<bool> finished) => StartCoroutine(Play(text, root, finished));

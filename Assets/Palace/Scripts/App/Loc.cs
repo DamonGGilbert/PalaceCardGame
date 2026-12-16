@@ -4,16 +4,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Translations: English (the text written in the code), Polish and Spanish.
-    ///
-    /// Loc.T("Back") returns the text in the chosen language, or the English if there is no
-    /// translation yet, so a missing entry never breaks anything. Loc.F("{0}'s turn", name) does
-    /// the same for text with values in it. Text made through UIBuild.Text / UIKit is translated
-    /// automatically. To add a translation, add a line to the table at the bottom:
-    ///     Add("English text", "Polish text", "Spanish text");
-    /// Translations were written for Palace and are worth a check by a native speaker before release.
-    /// </summary>
+    // Translations: English (the text written in the code), Polish and Spanish.
     public static class Loc
     {
         public const int English = 0, Polish = 1, Spanish = 2;
@@ -21,7 +12,7 @@ namespace Palace
         private static readonly Dictionary<string, string[]> table = new Dictionary<string, string[]>();
         private static readonly List<(string prefix, string suffix, string key)> patterns = new List<(string, string, string)>();
 
-        /// <summary>0 English, 1 Polish, 2 Spanish (Settings > Language).</summary>
+        // 0 English, 1 Polish, 2 Spanish (Settings > Language).
         public static int Current
         {
             get
@@ -35,13 +26,13 @@ namespace Palace
 
         private static int cached = -1;
 
-        /// <summary>TESTING ONLY (command line -palace-lang N): show a language without saving it.</summary>
+        // TESTING ONLY (command line -palace-lang N): show a language without saving it.
         public static int TestLanguage = -1;
 
-        /// <summary>Call after the language setting changes.</summary>
+        // Call after the language setting changes.
         public static void Refresh() => cached = -1;
 
-        /// <summary>First launch: match the phone's language when we have it.</summary>
+        // First launch: match the phone's language when we have it.
         public static int DeviceDefault()
         {
             switch (Application.systemLanguage)
@@ -76,7 +67,7 @@ namespace Palace
             catch (FormatException) { return string.Format(englishFormat, args); }
         }
 
-        /// <summary>1st / 2nd / 3rd in English, "1." in Polish, "1.º" in Spanish.</summary>
+        // 1st / 2nd / 3rd in English, "1." in Polish, "1.º" in Spanish.
         public static string Ordinal(int n)
         {
             switch (Current)
@@ -104,13 +95,11 @@ namespace Palace
                 patterns.Add((en.Substring(0, at), en.Substring(at + 3), en));
         }
 
-        // ==================================================================
         // The table: English, Polish, Spanish
-        // ==================================================================
 
         static Loc()
         {
-            // ---------------------------------------------------------- main menu
+            // main menu
             Add("THE CLASSIC CARD GAME", "KLASYCZNA GRA KARCIANA", "EL CLÁSICO JUEGO DE CARTAS");
             Add("Single Player", "Jeden gracz", "Un jugador");
             Add("Multiplayer", "Gra wieloosobowa", "Multijugador");
@@ -122,7 +111,7 @@ namespace Palace
             Add("Back", "Wstecz", "Atrás");
             Add("{0} coins", "Monety: {0}", "{0} monedas");
 
-            // ---------------------------------------------------------- single player
+            // single player
             Add("Your name", "Twoje imię", "Tu nombre");
             Add("Enter your name", "Wpisz swoje imię", "Escribe tu nombre");
             Add("Please choose a different name.", "Wybierz inną nazwę.", "Elige otro nombre.");
@@ -132,7 +121,7 @@ namespace Palace
             Add("{0} players at the table, {1} decks", "Graczy przy stole: {0}, talie: {1}", "{0} jugadores en la mesa, {1} barajas");
             Add("Start Game", "Zacznij grę", "Empezar");
 
-            // ---------------------------------------------------------- settings
+            // settings
             Add("Sound & speed", "Dźwięk i tempo", "Sonido y velocidad");
             Add("Display", "Wygląd", "Pantalla");
             Add("Cloud save", "Zapis w chmurze", "Guardado en la nube");
@@ -195,7 +184,7 @@ namespace Palace
             Add("Couldn't sync right now - progress is still saved on this device.", "Nie udało się zsynchronizować - postęp jest nadal zapisany na tym urządzeniu.", "No se pudo sincronizar - el progreso sigue guardado en este dispositivo.");
             Add("Install the Cloud Save package to enable this (see Docs/Cloud-Save-Setup.md).", "Zainstaluj pakiet Cloud Save, aby to włączyć (zob. Docs/Cloud-Save-Setup.md).", "Instala el paquete Cloud Save para activarlo (ver Docs/Cloud-Save-Setup.md).");
 
-            // ---------------------------------------------------------- credits
+            // credits
             Add("Game design, house rules and programming", "Projekt gry, zasady domowe i programowanie", "Diseño del juego, reglas de la casa y programación");
             Add("Additional programming, art and sound", "Dodatkowe programowanie, grafika i dźwięk", "Programación adicional, arte y sonido");
             Add("Built with Claude (Anthropic)", "Zbudowane z Claude (Anthropic)", "Creado con Claude (Anthropic)");
@@ -204,7 +193,7 @@ namespace Palace
             Add("All card art, table art and sounds are generated in code for this game.", "Cała grafika kart i stołów oraz dźwięki są generowane w kodzie tej gry.", "Todo el arte de cartas y mesas y los sonidos se generan por código para este juego.");
             Add("Translations: English, Polski, Español", "Tłumaczenia: English, Polski, Español", "Traducciones: English, Polski, Español");
 
-            // ---------------------------------------------------------- customise + shop
+            // customise + shop
             Add("Table", "Stół", "Mesa");
             Add("Cards", "Karty", "Cartas");
             Add("Card back", "Rewers", "Reverso");
@@ -330,7 +319,7 @@ namespace Palace
             Add("Peru", "Peru", "Perú");
             Add("Chile", "Chile", "Chile");
 
-            // ---------------------------------------------------------- multiplayer
+            // multiplayer
             Add("Same Wi-Fi", "Ta sama sieć Wi-Fi", "Misma Wi-Fi");
             Add("Online", "Online", "En línea");
             Add("Host a game", "Załóż grę", "Crear partida");
@@ -534,7 +523,7 @@ namespace Palace
             Add("Colour-blind", "Daltonizm", "Daltonismo");
             Add("Menu colour", "Kolor menu", "Color del menú");
 
-            // ---------------------------------------------------------- daily deals, streak freezes, welcome back
+            // daily deals, streak freezes, welcome back
             Add("Daily deals", "Okazje dnia", "Ofertas del día");
             Add("Up to {0}% off today", "Dziś do {0}% taniej", "Hoy hasta un {0}% menos");
             Add("Deal of the day", "Okazja dnia", "Oferta del día");
@@ -647,7 +636,7 @@ namespace Palace
             Add("Waiting for the host to start (1 person here)", "Czekanie na start gospodarza (1 osoba)", "Esperando a que empiece el anfitrión (1 persona)");
             Add("Waiting for the host to start ({0} people here)", "Czekanie na start gospodarza (osób: {0})", "Esperando a que empiece el anfitrión ({0} personas)");
 
-            // ---------------------------------------------------------- the table
+            // the table
             Add("Deck", "Talia", "Mazo");
             Add("Deck empty", "Talia pusta", "Mazo vacío");
             Add("Pile", "Stos", "Montón");
@@ -932,7 +921,7 @@ namespace Palace
             Add("The Ace can be: {0}", "As może być: {0}", "El As puede ser: {0}");
             Add("Face-down cards come last", "Zakryte karty gra się na końcu", "Las cartas boca abajo van al final");
 
-            // ---------------------------------------------------------- computer skill + guided game
+            // computer skill + guided game
             Add("Computer skill", "Poziom komputera", "Nivel del ordenador");
             Add("Easy", "Łatwy", "Fácil");
             Add("Hard", "Trudny", "Difícil");
@@ -1004,7 +993,7 @@ namespace Palace
                 "Ktoś zagrał wszystkie karty i kończy grę! Gra toczy się dalej, aż tylko jednemu graczowi zostaną karty.",
                 "¡Alguien ha jugado todas sus cartas y ha terminado! La partida sigue hasta que solo a un jugador le queden cartas.");
 
-            // ---------------------------------------------------------- progress: levels, banners, results
+            // progress: levels, banners, results
             Add("Progress", "Postępy", "Progreso");
             Add("Daily", "Dzienne", "Diarios");
             Add("Achievements", "Osiągnięcia", "Logros");
@@ -1051,7 +1040,7 @@ namespace Palace
             Add("Play every day for bigger daily rewards. Tomorrow: {0}.", "Graj codziennie po większe nagrody. Jutro: {0}.", "Juega cada día para mejores recompensas. Mañana: {0}.");
             Add("Collect", "Odbierz", "Recoger");
 
-            // ---------------------------------------------------------- daily challenges
+            // daily challenges
             Add("Play 3 games", "Zagraj 3 gry", "Juega 3 partidas");
             Add("Play 5 games", "Zagraj 5 gier", "Juega 5 partidas");
             Add("Burn the pile 5 times", "Spal stos 5 razy", "Quema el montón 5 veces");
@@ -1080,7 +1069,7 @@ namespace Palace
             Add("Burn the pile with an Ace", "Spal stos Asem", "Quema el montón con un As");
             Add("Play 5 special cards (2, 7, 8, 10, Q or A)", "Zagraj 5 kart specjalnych (2, 7, 8, 10, D lub A)", "Juega 5 cartas especiales (2, 7, 8, 10, R o A)");
 
-            // ---------------------------------------------------------- achievements
+            // achievements
             Add("Class Dismissed", "Lekcja zaliczona", "Clase terminada");
             Add("Finish the guided game.", "Ukończ grę z poradnikiem.", "Termina la partida guiada.");
             Add("Winner Winner", "Zwycięzca", "Ganador, ganador");
@@ -1136,7 +1125,7 @@ namespace Palace
             Add("Card Thrower", "Rzucacz kart", "Lanzacartas");
             Add("Play 1,000 cards.", "Zagraj 1000 kart.", "Juega 1000 cartas.");
 
-            // ---------------------------------------------------------- stats
+            // stats
             Add("Games played", "Rozegrane gry", "Partidas jugadas");
             Add("Wins", "Wygrane", "Victorias");
             Add("Win rate", "Odsetek wygranych", "Porcentaje de victorias");
@@ -1202,7 +1191,7 @@ namespace Palace
             Add("Daily challenges done", "Ukończone wyzwania dnia", "Retos diarios completados");
             Add("Best day streak", "Najdłuższa seria dni", "Mejor racha de días");
 
-            // ---------------------------------------------------------- quick reactions
+            // quick reactions
             Add("React", "Reaguj", "Reaccionar");
             Add("Reactions", "Reakcje", "Reacciones");
             Add("Nice one!", "Niezłe!", "¡Buena esa!");
@@ -1246,7 +1235,7 @@ namespace Palace
                 "4 kolory: karo są niebieskie, a trefle zielone, więc każdy kolor się wyróżnia. Reakcje wyłączone ukrywają szybkie reakcje wszystkich graczy. Dziennik kart: lista wszystkich zagranych kart (dotknij Log z boku stołu).",
                 "4 colores: los diamantes son azules y los tréboles verdes, así cada palo destaca. Con Reacciones en No se ocultan las reacciones rápidas de todos. Registro de cartas: una lista de todas las cartas jugadas (toca Log al lado de la mesa).");
 
-            // ---------------------------------------------------------- swap before play
+            // swap before play
             Add("Swap before play", "Zamiana przed grą", "Intercambio antes de jugar");
             Add("READY", "GOTOWE", "LISTO");
             Add("Swap cards: tap a hand card, then a face-up card. Press READY when you're happy.",
@@ -1272,7 +1261,7 @@ namespace Palace
             Add("Text & card size", "Rozmiar tekstu i kart", "Tamaño de texto y cartas");
             Add("Simple", "Prosty", "Sencillo");
 
-            // ---------------------------------------------------------- the story intro
+            // the story intro
             Add("Skip", "Pomiń", "Saltar");
             Add("Our story", "Nasza historia", "Nuestra historia");
             Add("Back in college, my friends pulled out a battered deck of cards between lessons.",
@@ -1300,7 +1289,7 @@ namespace Palace
                 "Mam nadzieję, że będziesz się bawić tak dobrze jak my wtedy.",
                 "Espero que te diviertas tanto como nosotros entonces.");
 
-            // ---------------------------------------------------------- game modes
+            // game modes
             Add("Game mode", "Tryb gry", "Modo de juego");
             Add("Change", "Zmień", "Cambiar");
             Add("Done", "Gotowe", "Hecho");
@@ -1549,7 +1538,7 @@ namespace Palace
                 "Toca una carta de tu mano y luego una de tus cartas boca arriba para cambiarlas. Pulsa LISTO cuando quieras. La partida empieza cuando todos están listos.\n\n" +
                 "Consejo: pon las cartas fuertes (10, 2, Ases y cartas altas) boca arriba para el final, y guarda las bajas en la mano para jugarlas pronto.");
 
-            // ---------------------------------------------------------- rematch
+            // rematch
             Add("Rematch", "Rewanż", "Revancha");
             Add("Rematch:", "Rewanż:", "Revancha:");
             Add("Ask for a rematch", "Poproś o rewanż", "Pedir la revancha");
@@ -1557,7 +1546,7 @@ namespace Palace
             Add("{0} wants a rematch!", "{0} chce rewanżu!", "¡{0} quiere la revancha!");
             Add("Play a game", "Zagraj grę", "Jugar una partida");
 
-            // ---------------------------------------------------------- streak reminders
+            // streak reminders
             Add("Daily reminder", "Codzienne przypomnienie", "Recordatorio diario");
             Add("Want a reminder tomorrow so you keep your streak?", "Przypomnieć Ci jutro, żebyś nie stracił serii?", "¿Te lo recordamos mañana para que no pierdas la racha?");
             Add("Remind me", "Przypomnij mi", "Recuérdamelo");
@@ -1573,7 +1562,7 @@ namespace Palace
             Add("{0} ends tomorrow. Play now to collect your rewards!", "{0} kończy się jutro. Zagraj teraz i odbierz nagrody!", "{0} termina mañana. ¡Juega ahora para conseguir tus recompensas!");
             Add("{0} has started! Play for exclusive rewards.", "{0} już trwa! Graj o wyjątkowe nagrody.", "¡{0} ha empezado! Juega para ganar recompensas exclusivas.");
 
-            // ---------------------------------------------------------- face-up pick-up (Q11)
+            // face-up pick-up (Q11)
             Add("No card can be played. Tap a face-up card to take it with the pile.", "Nie możesz nic zagrać. Dotknij odkrytej karty, aby wziąć ją razem ze stosem.", "No puedes jugar ninguna. Toca una carta boca arriba para llevártela con el montón.");
             Add("Tap the face-up card you want to take with the pile", "Dotknij odkrytej karty, którą chcesz wziąć ze stosem", "Toca la carta boca arriba que quieres llevarte con el montón");
             Add("Choose a face-up card to take with the pile", "Wybierz odkrytą kartę do wzięcia ze stosem", "Elige una carta boca arriba para llevártela con el montón");
@@ -1581,7 +1570,7 @@ namespace Palace
                 "Żadna z twoich odkrytych kart nie pasuje na stos. Dotknij tej, którą chcesz wziąć do ręki, a razem z nią zabierzesz cały stos.",
                 "Ninguna de tus cartas boca arriba se puede poner en el montón. Toca la que quieras llevarte a la mano, y recogerás todo el montón con ella.");
 
-            // ---------------------------------------------------------- profile pictures
+            // profile pictures
             Add("Picture", "Zdjęcie", "Foto");
             Add("Your initial", "Twój inicjał", "Tu inicial");
             Add("Unlocks at level {0}", "Odblokowanie na poziomie {0}", "Se desbloquea en el nivel {0}");
@@ -1602,7 +1591,7 @@ namespace Palace
             Add("Crown", "Korona", "Corona");
             Add("Rainbow", "Tęcza", "Arcoíris");
 
-            // ---------------------------------------------------------- fonts, effects, win celebrations
+            // fonts, effects, win celebrations
             Add("Font", "Czcionka", "Fuente");
             Add("Win", "Wygrana", "Victoria");
             Add("Classic", "Klasyczna", "Clásica");
@@ -1623,7 +1612,7 @@ namespace Palace
                 "Czcionki imion: Google Fonts (licencje SIL Open Font License i Apache 2.0)",
                 "Fuentes de nombres: Google Fonts (licencias SIL Open Font License y Apache 2.0)");
 
-            // ---------------------------------------------------------- premium range
+            // premium range
             Add("PREMIUM", "PREMIUM", "PREMIUM");
             Add("Carbon Fibre", "Włókno węglowe", "Fibra de carbono");
             Add("Neon Grid", "Neonowa siatka", "Rejilla de neón");
@@ -1641,7 +1630,7 @@ namespace Palace
             Add("Emerald Prestige", "Szmaragdowy prestiż", "Prestigio esmeralda");
             Add("Neon Noir", "Neonowa noc", "Neón nocturno");
 
-            // ---------------------------------------------------------- everyday backs and decks (solid, sci-fi, fantasy)
+            // everyday backs and decks (solid, sci-fi, fantasy)
             Add("Jet Black", "Głęboka czerń", "Negro azabache");
             Add("Pearl White", "Perłowa biel", "Blanco perla");
             Add("Royal Blue", "Królewski błękit", "Azul real");
@@ -1762,7 +1751,7 @@ namespace Palace
                 "Osoby z twoich losowych gier. Dodaj te, które chcesz mieć w rankingu.",
                 "Gente de tus partidas aleatorias. Añade a quien quieras en tu clasificación.");
 
-            // ---------------------------------------------------------- how to play
+            // how to play
             Add(MainMenuController.RulesText,
                 "<b><color=#F2C24D>Cel</color></b>\nPozbądź się wszystkich kart. Gra toczy się, aż wszyscy skończą, więc liczy się każde miejsce od 1. do ostatniego.\n\n" +
                 "<b><color=#F2C24D>Przygotowanie</color></b>\nKażdy dostaje 3 zakryte karty, 3 odkryte karty na nich i 3 karty do ręki. Reszta tworzy talię. Przy 6 lub więcej graczach używa się dwóch talii.\n\n" +

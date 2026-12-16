@@ -11,16 +11,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>
-    /// Runs a game on this device: one human (seat 0) against bots.
-    ///
-    ///  - The rules engine (PalaceGame) owns the game state and decides what is legal.
-    ///  - This controller turns taps into commands, asks bots for their moves, and plays the
-    ///    resulting GameEvents back as animations and sounds.
-    ///
-    /// For online play (Stage 5) the same flow is kept, but commands are sent to the host
-    /// and events come back over the network.
-    /// </summary>
+    // Runs a game on this device: one human (seat 0) against bots. - The rules engine.
     public class GameController : MonoBehaviour
     {
         [SerializeField] private TableView table;
@@ -34,14 +25,14 @@ namespace Palace
 
         // Hooks used only by the automated test harness.
         public event Action<GameEvent> EventStarted;
-        /// <summary>A face-down card that couldn't be played is on show (the test harness takes a screenshot).</summary>
+        // A face-down card that couldn't be played is on show (the test harness takes a screenshot).
         public event Action<GameEvent> MissedFlipShown;
         public bool HoldAutoPlay { get; set; }
         public TableView Table => table;
         public bool TipShowing => coach != null && coach.Showing;     // tests only
         public void TestDismissTip() => coach?.Dismiss();
 
-        /// <summary>A hand card the local player could drag onto the pile right now, or null.</summary>
+        // A hand card the local player could drag onto the pile right now, or null.
         public CardView FindPlayableHandCard()
         {
             if (!LocalCanAct || Game.State.Players[localPlayer].ActiveSource != PlaySource.Hand) return null;
@@ -100,9 +91,7 @@ namespace Palace
             hudRoot = hud;
         }
 
-        // ==================================================================
         // Start-up
-        // ==================================================================
 
         private void Start()
         {
@@ -135,16 +124,11 @@ namespace Palace
             else StartNewGame();
         }
 
-        // ==================================================================
-        // Multiplayer
-        //  - Host: runs the rules engine, plays the bots, and sends every other device its
-        //    private view of the table after each move.
-        //  - Client: sends its moves to the host and animates the updates that come back.
-        // ==================================================================
+        // Multiplayer - Host: runs the rules engine, plays the bots.
 
         private NetSession net;   // null in single player
         private bool IsNetworked => net != null;
-        /// <summary>Testing: the seat played at this device (-1 when only watching).</summary>
+        // Testing: the seat played at this device (-1 when only watching).
         public int LocalPlayerIndex => localPlayer;
         private bool IsNetHost => net != null && net.IsHost;
         private bool IsNetClient => net != null && !net.IsHost;
@@ -195,7 +179,7 @@ namespace Palace
         }
         private void OnClientInGame(ulong client) => clientsInGame.Add(client);
 
-        /// <summary>Host: wait (up to 10 s) until every player's device has loaded the table.</summary>
+        // Host: wait (up to 10 s) until every player's device has loaded the table.
         private IEnumerator HostWaitThenStart()
         {
             busy = true;
@@ -224,14 +208,14 @@ namespace Palace
             else Execute(result);
         }
 
-        /// <summary>Host: send every other device its own view of what just happened.</summary>
+        // Host: send every other device its own view of what just happened.
         private void Broadcast(IReadOnlyList<GameEvent> events)
         {
             foreach (var kv in remoteClients)
                 if (!takenOver.Contains(kv.Key)) net.SendUpdate(kv.Value, Game.State, events, kv.Key);
         }
 
-        /// <summary>Client: an update from the host. A new game rebuilds the table and deals.</summary>
+        // Client: an update from the host. A new game rebuilds the table and deals.
         private void ApplyHostUpdate(List<GameEvent> events, GameState state)
         {
             awaitingHost = false;
@@ -271,7 +255,7 @@ namespace Palace
             }
         }
 
-        /// <summary>Host: a player who dropped out is back. They get their seat, and the table as it is now.</summary>
+        // Host: a player who dropped out is back. They get their seat, and the table as it is now.
         private void OnClientRejoined(int player, ulong client)
         {
             remoteClients[player] = client;
@@ -282,7 +266,7 @@ namespace Palace
             Toast(Loc.F("{0} is back", Game.State.Players[player].Name));
         }
 
-        // ------------------------------------------------------------------ client: dropped connection
+        // client: dropped connection
 
         private GameObject reconnectPanel;
 
@@ -363,7 +347,7 @@ namespace Palace
             Screen.sleepTimeout = SleepTimeout.SystemSetting;
         }
 
-        /// <summary>Where a player sits on THIS screen: you are always seat 0 at the bottom.</summary>
+        // Where a player sits on THIS screen: you are always seat 0 at the bottom.
         private int SeatOf(int player)
         {
             int n = Game.State.Players.Count;
@@ -378,7 +362,7 @@ namespace Palace
 
         private SeatView SeatFor(int player) => table.Seats[SeatOf(player)];
 
-        // ------------------------------------------------------------------ what each player wears
+        // what each player wears
 
         private sealed class PlayerLook
         {
@@ -398,10 +382,7 @@ namespace Palace
         private CelebrationStyle CelebrationOf(int player) =>
             player >= 0 && player < looks.Count ? looks[player].Celebration : CelebrationStyle.Confetti;
 
-        /// <summary>
-        /// You wear your own choices; friends online wear theirs (sent through the game room); computer
-        /// players wear a random but steady mix, which also shows off what's in the Customise screen.
-        /// </summary>
+        // You wear your own choices; friends online wear theirs (sent through the game room); computer players wear a random but steady mix.
         private PlayerLook LookFor(int player)
         {
             var lib = CosmeticLibrary.Instance;
@@ -457,7 +438,7 @@ namespace Palace
             };
         }
 
-        /// <summary>A computer player's frame: often none, usually a plain one, now and then an animated one.</summary>
+        // A computer player's frame: often none, usually a plain one, now and then an animated one.
         private static FrameSkin BotFrame(System.Random rng)
         {
             var frames = AvatarFrames.Items;
@@ -471,7 +452,7 @@ namespace Palace
         // Computer players each have their own profile picture: cat, ghost, flame, moon, sun, clover...
         private static readonly int[] BotPictures = { 10, 11, 6, 8, 9, 12, 7, 13, 2, 17, 18, 19, 21, 27, 16, 20 };
 
-        /// <summary>A player's profile picture (AvatarArt index), or -1 for their initial.</summary>
+        // A player's profile picture (AvatarArt index), or -1 for their initial.
         private int PictureOf(int player)
         {
             if (player == localPlayer) return GameSettings.AvatarIfUnlocked;
@@ -486,9 +467,7 @@ namespace Palace
         }
         private Vector2 SeatPointFor(int player) => table.SeatPoint(SeatOf(player));
 
-        // ==================================================================
         // Starting a game
-        // ==================================================================
 
         private void ResetTable()
         {
@@ -590,7 +569,7 @@ namespace Palace
             StartCoroutine(DealThenPlay(Game.StartEvents));
         }
 
-        /// <summary>Seats in this screen's order (you at the bottom) plus your card taps and drags.</summary>
+        // Seats in this screen's order (you at the bottom) plus your card taps and drags.
         private readonly Dictionary<int, int> lastTotals = new Dictionary<int, int>(); // cards each player had last refresh
 
         private void BuildTable()
@@ -644,9 +623,7 @@ namespace Palace
             ring.SetDirection(Game.State.Direction, false);
         }
 
-        // ==================================================================
         // Main loop: bots act when it's their turn
-        // ==================================================================
 
         private void Update()
         {
@@ -691,8 +668,7 @@ namespace Palace
             Execute(BotBrain.Execute(Game, actor, move));
         }
 
-        // ------------------------------------------------------------------ cards in the air
-        // Cards being drawn or picked up only appear in a hand (and in a hand count) once they land.
+        // cards in the air Cards being drawn or picked up only appear in a hand (and in a hand count) once they land.
 
         private readonly HashSet<int> arriving = new HashSet<int>();                 // your cards still flying in
         private readonly Dictionary<int, int> pendingCards = new Dictionary<int, int>(); // player -> cards still flying in
@@ -709,7 +685,7 @@ namespace Palace
             }
         }
 
-        /// <summary>One card has reached a hand: show it there (with a little pop if it's yours).</summary>
+        // One card has reached a hand: show it there (with a little pop if it's yours).
         private void Landed(int player, Card card)
         {
             if (pendingCards.TryGetValue(player, out int n)) pendingCards[player] = Mathf.Max(0, n - 1);
@@ -735,7 +711,7 @@ namespace Palace
             landedNow.Clear();
         }
 
-        /// <summary>Everything in this event has landed (also covers cards that didn't get their own flight).</summary>
+        // Everything in this event has landed (also covers cards that didn't get their own flight).
         private void AllLanded(GameEvent e)
         {
             pendingCards.Remove(e.Player);
@@ -749,7 +725,7 @@ namespace Palace
             if (t != null) t.localScale = Vector3.one;
         }
 
-        /// <summary>The word that pops up when a Strike-range burn goes off (KABOOM! for Blast Crew, and so on).</summary>
+        // The word that pops up when a Strike-range burn goes off (KABOOM! for Blast Crew, and so on).
         private static bool StrikeBurnWord(FxStyle style, out string word, out Color colour)
         {
             switch (style)
@@ -770,7 +746,7 @@ namespace Palace
             }
         }
 
-        /// <summary>Was this burn four of a kind (rather than a 10 or an Ace)?</summary>
+        // Was this burn four of a kind (rather than a 10 or an Ace)?
         private bool IsFourOfAKind(List<Card> burned)
         {
             int n = burned.Count;
@@ -783,11 +759,7 @@ namespace Palace
 
         private BotLevel botLevel = BotLevel.Normal;
 
-        /// <summary>
-        /// How well the computer plays a seat: real computer players at the chosen level; someone who lost
-        /// connection gets an Easy stand-in, so the game keeps moving without playing better than they would;
-        /// autoplay tests at Normal.
-        /// </summary>
+        // How well the computer plays a seat: real computer players at the chosen level; someone who lost connection gets an Easy stand-in.
         private BotLevel LevelFor(int player)
         {
             if (Game.State.Players[player].IsBot) return botLevel;
@@ -797,19 +769,17 @@ namespace Palace
         private bool isDuel;                // the daily Quick Duel: no stats or XP, just its own prize
         private TutorialCoach coach;
 
-        // ==================================================================
         // Swap before play (optional mode)
-        // ==================================================================
 
         private Button readyButton;
         private int swapSlot = -1; // a face-up card picked first, waiting for a hand card
 
-        /// <summary>The local player may still swap cards.</summary>
+        // The local player may still swap cards.
         private bool LocalCanSwap =>
             localPlayer >= 0 && !busy && !awaitingHost && Game != null && Game.State.Phase == GamePhase.Swapping
             && !Game.State.Players[localPlayer].SwapReady;
 
-        /// <summary>Computer players (and players who left) make their swaps one at a time, then press Ready.</summary>
+        // Computer players (and players who left) make their swaps one at a time, then press Ready.
         private void SwapPhaseComputers()
         {
             if (IsNetClient)
@@ -886,9 +856,7 @@ namespace Palace
             Submit(new NetCommand { Type = NetCommandType.SwapDone });
         }
 
-        // ==================================================================
         // Quick reactions
-        // ==================================================================
 
         private Button reactButton;
         private RectTransform reactPanel;
@@ -993,7 +961,7 @@ namespace Palace
             ShowReaction(player, index);
         }
 
-        /// <summary>Computer players react now and then to what happens (host / single player only).</summary>
+        // Computer players react now and then to what happens (host / single player only).
         private void MaybeBotReaction(GameEvent e)
         {
             if (IsNetClient || isTutorial || AutoPlayHarness.Active || Time.unscaledTime < botReactAt) return;
@@ -1004,7 +972,7 @@ namespace Palace
             else ShowReaction(who, index);
         }
 
-        /// <summary>A speech bubble over the player's seat for a few seconds.</summary>
+        // A speech bubble over the player's seat for a few seconds.
         private void ShowReaction(int player, int index)
         {
             if (!GameSettings.ShowReactions || index < 0 || index >= Reactions.Count) return;
@@ -1050,9 +1018,7 @@ namespace Palace
             if (rt != null) Destroy(rt.gameObject);
         }
 
-        // ==================================================================
         // Rematch
-        // ==================================================================
 
         private readonly List<string> rematchNames = new List<string>();
         private TextMeshProUGUI rematchLabel;
@@ -1076,7 +1042,7 @@ namespace Palace
             button.interactable = false;
         }
 
-        /// <summary>True once a computer player has "thought" for long enough.</summary>
+        // True once a computer player has "thought" for long enough.
         private bool BotReady()
         {
             if (Time.unscaledTime < pauseUntil) return false; // giving everyone a moment to think
@@ -1112,10 +1078,7 @@ namespace Palace
             return c;
         }
 
-        /// <summary>
-        /// A move by the person at this device. In single player (or as host) it is applied
-        /// straight away; as a client it is sent to the host, which checks it and replies.
-        /// </summary>
+        // A move by the person at this device.
         private bool Submit(NetCommand command)
         {
             if (IsNetClient)
@@ -1133,10 +1096,9 @@ namespace Palace
 
         private float BotDelay => AutoPlayHarness.Active ? 0.02f : GameSettings.BotThinkSeconds / Tween.SpeedMultiplier;
 
-        // ------------------------------------------------------------------ fast-forward
+        // fast-forward
 
         // x1 plays a touch quicker than the original pace (computers wait about 1s, not 1.25s; cards move 25% faster).
-        // Online and the guided game keep the original pace, so everyone stays in step and the tips stay readable.
         private static readonly float[] Speeds = { 1.25f, 2f, 4f };
         private static readonly string[] SpeedNames = { "x1", "x2", "x4" };
         private Button speedButton;
@@ -1144,16 +1106,10 @@ namespace Palace
         private SpinAround speedHand;
         private int speedIndex;
 
-        /// <summary>
-        /// Top left: x1, x2 or x4 for everything (animations, computer turns, pauses). Single player any time; online only
-        /// once every person has finished (OnlyBotsLeft), since everyone shares one pace; never in the guided game.
-        /// </summary>
+        // Top left: x1, x2 or x4 for everything (animations, computer turns, pauses).
         private bool CanFastForward => (!IsNetworked && !isTutorial && Game != null && Game.State.Phase != GamePhase.GameOver) || OnlyBotsLeft;
 
-        /// <summary>
-        /// Online: every person at the table has finished and only computers are still playing, so anyone can speed
-        /// them up (x2, x4). The host checks and tells every phone, so the whole table moves at the same pace.
-        /// </summary>
+        // Online: every person at the table has finished and only computers are still playing, so anyone can speed them up (x2, x4).
         private bool OnlyBotsLeft
         {
             get
@@ -1170,7 +1126,7 @@ namespace Palace
             }
         }
 
-        /// <summary>Host: someone asked for a new speed. Only once just computers are left.</summary>
+        // Host: someone asked for a new speed. Only once just computers are left.
         private void OnSpeedRequested(int index)
         {
             if (!OnlyBotsLeft) return;
@@ -1179,7 +1135,7 @@ namespace Palace
             Debug.Log("[Palace] net: computers now at " + SpeedNames[speedIndex]);
         }
 
-        /// <summary>Client: the host set the table's speed.</summary>
+        // Client: the host set the table's speed.
         private void OnSpeedChanged(int index)
         {
             SetSpeed(index);
@@ -1188,7 +1144,7 @@ namespace Palace
 
         private bool testSpeedAsked;
 
-        /// <summary>Network tests: a joiner whose people have all finished asks for x4 once.</summary>
+        // Network tests: a joiner whose people have all finished asks for x4 once.
         private void TestAskForSpeed()
         {
             if (testSpeedAsked || !AutoPlayHarness.Active || !IsNetworked || net.IsHost || !OnlyBotsLeft) return;
@@ -1216,15 +1172,11 @@ namespace Palace
             if (speedHand != null) speedHand.Speed = index == 0 ? 60f : 60f * Speeds[index] * Speeds[index]; // 60, 240, 960 degrees a second
         }
 
-        // ------------------------------------------------------------------ keyboard (PC)
+        // keyboard (PC)
 
         private readonly List<Card> shownHand = new List<Card>();   // the hand in on-screen order
 
-        /// <summary>
-        /// PC shortcuts: 1-9 / 0 pick a card, Enter or Space plays, P picks up, H / L call a 7,
-        /// J Q K A or 2-9 choose an Ace's value (B burns), S sorts the hand, V views the pile,
-        /// F speeds up the bots once you've finished, Esc opens the menu.
-        /// </summary>
+        // PC shortcuts: 1-9 / 0 pick a card, Enter or Space plays, P picks up, H / L call a 7, J Q K A or 2-9 choose an Ace's value (B burns).
         private void HandleKeyboard()
         {
             if (coach != null && coach.Showing)
@@ -1314,11 +1266,9 @@ namespace Palace
             return true;
         }
 
-        // ==================================================================
         // Drag and drop onto the pile
-        // ==================================================================
 
-        /// <summary>A drag is starting on one of the player's cards. Allowed only for a playable card.</summary>
+        // A drag is starting on one of the player's cards. Allowed only for a playable card.
         private bool BeginDrag(Card card, PlaySource source)
         {
             if (!LocalCanPlay || Game.State.Players[localPlayer].ActiveSource != source) return false;
@@ -1343,10 +1293,7 @@ namespace Palace
 
         private void OnDragging(UnityEngine.EventSystems.PointerEventData e) => table.SetDropHighlight(IsOverPile(e));
 
-        /// <summary>
-        /// Dragging one of several selected hand cards: the others fan out behind it and travel with it,
-        /// so it's clear they'll all be played. (If it isn't dropped on the pile, the hand lays them out again.)
-        /// </summary>
+        // Dragging one of several selected hand cards: the others fan out behind it and travel with it, so it's clear they'll all be played.
         private void DragFollowers(CardView dragged)
         {
             if (localPlayer < 0 || selectedSource != PlaySource.Hand || selected.Count < 2 || !dragged.CurrentCard.HasValue) return;
@@ -1379,8 +1326,7 @@ namespace Palace
 
             if (played)
             {
-                // Hand cards are re-laid out by HandView (and the view may already show another card),
-                // so only table cards need putting back in their slot.
+                // Hand cards are re-laid out by HandView (and the view may already show another card).
                 if (source != PlaySource.Hand) view.SnapHome();
             }
             else
@@ -1390,7 +1336,7 @@ namespace Palace
             }
         }
 
-        /// <summary>Generous drop zone around the discard pile, so it's easy to hit with a thumb.</summary>
+        // Generous drop zone around the discard pile, so it's easy to hit with a thumb.
         private bool IsOverPile(UnityEngine.EventSystems.PointerEventData e)
         {
             return RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)table.transform, e.position,
@@ -1398,33 +1344,27 @@ namespace Palace
                    && (p - table.DiscardPoint).magnitude < 280f;
         }
 
-        // ==================================================================
         // Local player input
-        // ==================================================================
 
         private bool LocalCanAct =>
             localPlayer >= 0 && !busy && !awaitingHost && (!paused || IsNetworked) &&
             Game.State.Phase == GamePhase.Playing && Game.State.Current == localPlayer;
 
-        // ------------------------------------------------------------------ multiplayer turn timer
+        // multiplayer turn timer
 
-        /// <summary>Seconds each person has for their go in Wi-Fi and online games.</summary>
+        // Seconds each person has for their go in Wi-Fi and online games.
         public const float TurnSeconds = 20f;
-        /// <summary>The host waits a moment longer than the clock shows, as other devices may start it a little later.</summary>
+        // The host waits a moment longer than the clock shows, as other devices may start it a little later.
         private const float TimeoutGrace = 1f;
 
         private int timerPlayer = -1;
-        /// <summary>Testing: whose turn timer is showing (-1: none).</summary>
+        // Testing: whose turn timer is showing (-1: none).
         public int TimerPlayer => timerPlayer;
         private float timerStart;
         private int timerShownSeconds = -1;
         private bool timerFired;
 
-        /// <summary>
-        /// Every device shows a countdown on the seat of the person whose go it is, starting once the table
-        /// has settled. It resets for every new go. When it runs out, the host makes that player pick up
-        /// the pile (or, with nothing to pick up, makes a move for them). Computer players aren't timed.
-        /// </summary>
+        // Every device shows a countdown on the seat of the person whose go it is, starting once the table has settled. It resets for every new go.
         private void TickTurnTimer()
         {
             int actor = -1;
@@ -1465,7 +1405,7 @@ namespace Palace
             }
         }
 
-        /// <summary>Host: someone's clock ran out. They pick up the pile; with an empty pile (or a 7 / Ace call waiting) a move is made for them.</summary>
+        // Host: someone's clock ran out. They pick up the pile; with an empty pile (or a 7 / Ace call waiting) a move is made for them.
         private void TimeOutTurn(int player)
         {
             // In a face-down run, running out of time just ends the run (the cards already played stay played).
@@ -1487,11 +1427,11 @@ namespace Palace
             if (result.Ok) Execute(result);
         }
 
-        // ------------------------------------------------------------------ making your turn obvious
+        // making your turn obvious
 
         private TurnPrompt turnPrompt;
 
-        /// <summary>The game is waiting for you: your go, or your call after a 7 or an Ace.</summary>
+        // The game is waiting for you: your go, or your call after a 7 or an Ace.
         private bool WaitingForMe
         {
             get
@@ -1504,10 +1444,10 @@ namespace Palace
             }
         }
 
-        /// <summary>"YOUR TURN" over the middle of the table, which is always on screen.</summary>
+        // "YOUR TURN" over the middle of the table, which is always on screen.
         private void AnnounceYourTurn() => table.Announce("YOUR TURN", UIKit.Gold, new Vector2(0f, table.DiscardPoint.y), 80f);
 
-        /// <summary>You've been sitting on your go for a while: chime again and bounce the cards you can play.</summary>
+        // You've been sitting on your go for a while: chime again and bounce the cards you can play.
         private void NudgeMe()
         {
             AudioManager.Play(Sfx.YourTurn, 0.45f);
@@ -1576,28 +1516,28 @@ namespace Palace
             if (me.FaceUp[slot].HasValue) ToggleSelection(me.FaceUp[slot].Value, PlaySource.FaceUp);
         }
 
-        /// <summary>A run is going and it's yours: carry it on (face-up cards or face-down ones), or End turn.</summary>
+        // A run is going and it's yours: carry it on (face-up cards or face-down ones), or End turn.
         private bool LocalCanFlip =>
             localPlayer >= 0 && !busy && !awaitingHost && Game != null && (!paused || IsNetworked) &&
             Game.State.Phase == GamePhase.FaceDownRun && Game.State.PendingPlayer == localPlayer;
 
-        /// <summary>Your run carries on with cards you can see: one just drawn into your hand, or the face-up row.</summary>
+        // Your run carries on with cards you can see: one just drawn into your hand, or the face-up row.
         private bool LocalRunUp => LocalCanFlip && Game.State.Players[localPlayer].ActiveSource != PlaySource.FaceDown;
 
         private int runAlertTurn = -1; // the turn a "you drew a match" pop-up was last shown
 
-        /// <summary>Your run carries on by turning over face-down cards.</summary>
+        // Your run carries on by turning over face-down cards.
         private bool LocalRunDown => LocalCanFlip && Game.State.Players[localPlayer].ActiveSource == PlaySource.FaceDown;
 
-        /// <summary>You can play cards now: your normal go, or carrying a run on with face-up cards.</summary>
+        // You can play cards now: your normal go, or carrying a run on with face-up cards.
         private bool LocalCanPlay => LocalCanAct || LocalRunUp || LocalCanPassSkip;
 
-        /// <summary>An 8 is about to skip you and you hold an 8: you may play it to pass the skip on (or take the skip).</summary>
+        // An 8 is about to skip you and you hold an 8: you may play it to pass the skip on (or take the skip).
         private bool LocalCanPassSkip =>
             localPlayer >= 0 && !busy && !awaitingHost && Game != null && (!paused || IsNetworked) &&
             Game.State.Phase == GamePhase.AwaitingSkipResponse && Game.State.PendingPlayer == localPlayer;
 
-        /// <summary>Can this card be played now? In a run, only cards that carry it on (same rank, a 3 or an Ace).</summary>
+        // Can this card be played now? In a run, only cards that carry it on (same rank, a 3 or an Ace).
         private PlayCheck CardCheck(Card card)
         {
             if (Game.State.Phase == GamePhase.AwaitingSkipResponse)
@@ -1614,7 +1554,7 @@ namespace Palace
             if (LocalCanPassSkip) Submit(new NetCommand { Type = NetCommandType.DeclineSkip });
         }
 
-        /// <summary>An Ace or a 3 in the hand during this player's run (picked up, or held) that could carry the run on.</summary>
+        // An Ace or a 3 in the hand during this player's run (picked up, or held) that could carry the run on.
         private Card? RunAceOffer()
         {
             var s = Game?.State;
@@ -1628,7 +1568,7 @@ namespace Palace
             return null;
         }
 
-        /// <summary>Testing: the play-it-or-keep-it question for a picked-up Ace is on screen.</summary>
+        // Testing: the play-it-or-keep-it question for a picked-up Ace is on screen.
         public bool RunAceOfferShowing => (aceRunPanel != null && aceRunPanel.activeSelf) || (threeRunPanel != null && threeRunPanel.activeSelf);
 
         private void OnPlayRunAce()
@@ -1688,7 +1628,7 @@ namespace Palace
             RefreshAll();
         }
 
-        /// <summary>Can this card be played together with the cards already selected?</summary>
+        // Can this card be played together with the cards already selected?
         private bool CanJoinSelection(Card card, PlaySource source)
         {
             if (selectedSource != source) return false;
@@ -1697,11 +1637,11 @@ namespace Palace
             return main == null || main == card.Rank;               // only 3s / Aces chosen so far, or the same rank
         }
 
-        /// <summary>A card that joins any set and copies it: a 3 (3 copies on), or an Ace (Ace power on).</summary>
+        // A card that joins any set and copies it: a 3 (3 copies on), or an Ace (Ace power on).
         private bool IsWildInSet(Card c) =>
             (Game.Rules.ThreeCopies && c.Rank == Rank.Three) || (Game.Rules.AceChoice && c.Rank == Rank.Ace);
 
-        /// <summary>The rank of the selected cards (ignoring 3s and Aces, which join any set; null if only those are selected).</summary>
+        // The rank of the selected cards (ignoring 3s and Aces, which join any set; null if only those are selected).
         private Rank? FindSelectedRank(bool ignoreWild = false)
         {
             PlayerState me = Game.State.Players[localPlayer];
@@ -1727,10 +1667,7 @@ namespace Palace
             Submit(new NetCommand { Type = NetCommandType.PickUp });
         }
 
-        /// <summary>
-        /// Pick up any time: you could play, but take the pile instead. The first tap asks for a second one,
-        /// so a stray tap never costs you a pile.
-        /// </summary>
+        // Pick up any time: you could play, but take the pile instead. The first tap asks for a second one, so a stray tap never costs you a pile.
         private void OnPickUpByChoicePressed()
         {
             if (!LocalCanAct || !Game.CanPickUpByChoice(localPlayer)) return;
@@ -1751,7 +1688,7 @@ namespace Palace
             if (pickUpChoiceButton != null) UIKit.SetButtonLabel(pickUpChoiceButton, "Pick up pile");
         }
 
-        /// <summary>Your turn, nothing can be played, and you're on face-up cards: you choose one to take with the pile (Q11).</summary>
+        // Your turn, nothing can be played, and you're on face-up cards: you choose one to take with the pile (Q11).
         private bool MustTakeFaceUp => LocalCanAct && Game.MustPickUp(localPlayer) && Game.PickUpNeedsFaceUpChoice(localPlayer);
 
         private void OnSevenCall(SevenCall call)
@@ -1766,9 +1703,7 @@ namespace Palace
             Submit(new NetCommand { Type = NetCommandType.ChooseAce, Burn = burn, AceValue = value });
         }
 
-        // ==================================================================
         // Showing the state
-        // ==================================================================
 
         private void RefreshAll()
         {
@@ -1809,8 +1744,7 @@ namespace Palace
                     up.SetSelected(upActive && selected.Contains(p.FaceUp[k].Value.Id));
                     up.SetDimmed(upActive && !takeChoice && !CardCheck(p.FaceUp[k].Value).Legal);
 
-                    // Every player's rows they can't play from yet are slightly darker (face-up while they still have
-                    // a hand, face-down until the face-up row is gone), so you can see at a glance where everyone is.
+                    // Every player's rows they can't play from yet are slightly darker.
                     bool playing = !p.IsFinished && s.Phase != GamePhase.GameOver;
                     up.SetResting(playing && p.ActiveSource == PlaySource.Hand);
 
@@ -2004,9 +1938,7 @@ namespace Palace
             nextStatusAt = 0f;
         }
 
-        // ==================================================================
         // Animations
-        // ==================================================================
 
         private IEnumerator DealThenPlay(IReadOnlyList<GameEvent> startEvents)
         {
@@ -2085,8 +2017,7 @@ namespace Palace
             {
                 GameEvent e = events[i];
                 yield return AnimateEvent(e, origins, onPile);
-                // A face-down card that couldn't be played: show it big for a moment, so everyone knows what went
-                // into that player's hand (it matters at the end of a game).
+                // A face-down card that couldn't be played: show it big for a moment, so everyone knows what went into that player's hand.
                 if (e.Type == GameEventType.FaceDownRevealed && i + 1 < events.Count && events[i + 1].Player == e.Player
                     && (events[i + 1].Type == GameEventType.PileCollected || events[i + 1].Type == GameEventType.FaceDownTaken))
                     yield return ShowMissedFlip(e);
@@ -2497,10 +2428,7 @@ namespace Palace
             Destroy(view.gameObject);
         }
 
-        /// <summary>
-        /// A face-down card turned over that can't be played: it rises off the pile, big, with a label
-        /// ("Mei turned over a 4!") and stays a moment before it goes into their hand.
-        /// </summary>
+        // A face-down card turned over that can't be played: it rises off the pile, big, with a label.
         private IEnumerator ShowMissedFlip(GameEvent e)
         {
             Card card = e.Cards[0];
@@ -2551,9 +2479,7 @@ namespace Palace
 
         private float ScaleOf(Transform t) => t.lossyScale.x / Mathf.Max(0.0001f, table.transform.lossyScale.x);
 
-        // ==================================================================
         // HUD
-        // ==================================================================
 
         private const string RunAceQuestion = "You picked up an Ace! Play it now to keep the run going, or keep hold of it for later?";
         private const string RunThreeQuestion = "You picked up a 3! Play it now to keep the run going, or keep hold of it for later?";
@@ -2604,8 +2530,7 @@ namespace Palace
             Vector2 viewPile = table.DiscardPoint + new Vector2(CardView.Width * 0.5f * table.PileCardScale + 82f, 0f);
             viewPile.x = Mathf.Max(viewPile.x, 445f); // clear of the question pop-ups (720 wide), so it can still be tapped while one is up
             UIKit.Button(tableHud, "View pile", new Vector2(140f, 52f), viewPile, OpenPileViewer, false, 22f);
-            // Pick up any time: in the corner where the other action buttons go (it was a small one by the pile that people
-            // missed). Shown on your turn when you could play but may pick up instead; PLAY takes its place once a card is selected.
+            // Pick up any time: in the corner where the other action buttons go (it was a small one by the pile that people missed).
             pickUpChoiceButton = UIKit.Button(tableHud, "Pick up pile", new Vector2(300f, 84f), new Vector2(735f, -462f), OnPickUpByChoicePressed, false, 30f);
             ((Image)pickUpChoiceButton.targetGraphic).color = new Color(0.5f, 0.17f, 0.13f, 0.95f);
             pickUpChoiceButton.gameObject.SetActive(false);
@@ -2624,8 +2549,7 @@ namespace Palace
             mrt.anchorMin = mrt.anchorMax = new Vector2(1f, 1f);
             mrt.anchoredPosition = new Vector2(-95f, -48f);
 
-            // Speed-up stopwatch, top left (single player only): a plain black stopwatch. Tap for x1 / x2 / x4;
-            // its hand ticks round faster at each speed.
+            // Speed-up stopwatch, top left (single player only): a plain black stopwatch.
             Color ink = new Color(0.07f, 0.07f, 0.08f), paper = new Color(0.96f, 0.96f, 0.94f);
             var watch = UIBuild.Image("Speed", hudRoot, UIKit.CircleSprite, ink, new Vector2(84f, 84f), Vector2.zero);
             watch.raycastTarget = true;
@@ -2679,12 +2603,12 @@ namespace Palace
             HidePrompts();
         }
 
-        // ------------------------------------------------------------------ pile viewer
+        // pile viewer
 
         private RectTransform pileViewer;
         private bool viewingPile;
 
-        /// <summary>Shows every card in the discard pile (newest first) plus a count of each rank.</summary>
+        // Shows every card in the discard pile (newest first) plus a count of each rank.
         private void OpenPileViewer()
         {
             if (pileViewer != null || Game == null) return;
@@ -2761,7 +2685,7 @@ namespace Palace
         public void TestOpenPileViewer() => OpenPileViewer();   // used by the automated test harness
         public void TestToggleCardLog() => cardLog?.TestToggle();
 
-        /// <summary>Testing only: leave for the main menu, as the Leave / Main menu buttons do.</summary>
+        // Testing only: leave for the main menu, as the Leave / Main menu buttons do.
         public void TestLeaveToMenu() => GoToMainMenu();
         public void TestClosePileViewer() => ClosePileViewer();
 
@@ -2772,7 +2696,7 @@ namespace Palace
             viewingPile = false;
         }
 
-        /// <summary>One button per value the Ace may stand for, plus "Burn" when allowed.</summary>
+        // One button per value the Ace may stand for, plus "Burn" when allowed.
         private void BuildAceButtons()
         {
             foreach (Transform child in aceButtons) Destroy(child.gameObject);
@@ -2793,8 +2717,7 @@ namespace Palace
                 return;
             }
 
-            // Burning is what an Ace is used for most of the time, so it's the big, glowing choice on top;
-            // the values sit underneath as smaller buttons.
+            // Burning is what an Ace is used for most of the time, so it's the big, glowing choice on top; the values sit underneath as smaller buttons.
             panelRt.sizeDelta = new Vector2(1000f, 420f);
             var glow = UIBuild.Image("BurnGlow", aceButtons, FxSprites.Dot, new Color(1f, 0.45f, 0.08f, 0.55f), new Vector2(820f, 230f), new Vector2(0f, 112f));
             glow.gameObject.AddComponent<Pulse>().Amount = 0.08f;
@@ -2839,7 +2762,7 @@ namespace Palace
             }
         }
 
-        /// <summary>What an Ace does when it stands for this value (null: nothing special, or that power is switched off).</summary>
+        // What an Ace does when it stands for this value (null: nothing special, or that power is switched off).
         private string AcePower(Rank value)
         {
             HouseRules rules = Game.Rules;
@@ -2869,7 +2792,7 @@ namespace Palace
 
         private Button restartButton, leaveButton;
 
-        /// <summary>In multiplayer the game keeps going for everyone else while this menu is open.</summary>
+        // In multiplayer the game keeps going for everyone else while this menu is open.
         private void TogglePause()
         {
             paused = !paused;
@@ -2885,10 +2808,7 @@ namespace Palace
             SceneManager.LoadScene(GameLaunch.MainMenuScene);
         }
 
-        /// <summary>
-        /// Leaving the results screen of a single-player match: the after-match ad first, if one is due (every 2nd
-        /// match, not in the first 3, never with Remove Ads), then the next step. Never online or after the guided game.
-        /// </summary>
+        // Leaving the results screen of a single-player match: the after-match ad first, if one is due.
         private Action AfterMatchAd(Action next)
         {
             if (IsNetworked || isTutorial) return next;
@@ -3008,7 +2928,7 @@ namespace Palace
             AudioManager.Play(Sfx.Win);
         }
 
-        /// <summary>Beside a real player on the results: a button to add them, or "Friend" if they already are one.</summary>
+        // Beside a real player on the results: a button to add them, or "Friend" if they already are one.
         private void FriendButton(Transform parent, int player, Vector2 at)
         {
             string id = player < net.Seats.Count ? net.Seats[player].PlayerId : null;
@@ -3023,7 +2943,7 @@ namespace Palace
             }, true, 22f);
         }
 
-        /// <summary>The end of a Quick Duel: today's prize and win streak, then back to the menu or another one for fun.</summary>
+        // The end of a Quick Duel: today's prize and win streak, then back to the menu or another one for fun.
         private void ShowDuelResults(bool won)
         {
             bool paid = DailyGames.DuelForCoins;
@@ -3041,7 +2961,7 @@ namespace Palace
             AudioManager.Play(Sfx.Win);
         }
 
-        /// <summary>Beside the results: level, the XP bar filling up, and everything earned this game.</summary>
+        // Beside the results: level, the XP bar filling up, and everything earned this game.
         private void BuildProgressPanel(Progress.Report report, float height)
         {
             var panel = UIKit.Panel(resultsLayer, new Vector2(560f, height), new Vector2(390f, 0f));
@@ -3068,8 +2988,7 @@ namespace Palace
             int left = Progress.DailiesLeft;
             lines.Add(left == 0 ? Loc.T("All daily challenges done. New ones tomorrow!")
                 : left == 1 ? Loc.T("1 daily challenge left today") : Loc.F("{0} daily challenges left today", left));
-            // The lines share the space under the XP line, so a busy game (challenges, achievements, the event...) never
-            // runs off the bottom of the panel: rows get shorter and their text shrinks to fit.
+            // The lines share the space under the XP line, so a busy game.
             int count = Mathf.Min(lines.Count, 8);
             float areaTop = top - 182f, areaBottom = -top + 22f;
             float step = Mathf.Min(60f, (areaTop - areaBottom) / Mathf.Max(1, count));
@@ -3100,16 +3019,13 @@ namespace Palace
             }
         }
 
-        // ------------------------------------------------------------------ celebration banners
+        // celebration banners
 
         private readonly Queue<(string head, string detail)> celebrations = new Queue<(string, string)>();
         private bool celebrating;
         private GameObject celebrationBanner; // the one showing now
 
-        /// <summary>
-        /// A new game stops every animation, including the ones that slide banners away, so take any banner down here
-        /// (otherwise it stays on screen for the whole next game). Unlocks still waiting their turn show in the new game.
-        /// </summary>
+        // A new game stops every animation, including the ones that slide banners away, so take any banner down here.
         private void ClearBanners()
         {
             LastCardBanner.Clear();
@@ -3126,7 +3042,7 @@ namespace Palace
             if (!celebrating) StartCoroutine(ShowCelebrations());
         }
 
-        /// <summary>A gold banner drops in at the top of the screen for each unlock, one at a time.</summary>
+        // A gold banner drops in at the top of the screen for each unlock, one at a time.
         private IEnumerator ShowCelebrations()
         {
             celebrating = true;

@@ -4,15 +4,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Seasonal events, every year on the same dates (Easter moves with Easter Sunday): Winter Festival, New Year
-    /// Sparkle, Sweetheart Week, Lucky Clover, Spring Egg Hunt, Summer Splash, Halloween Haunt and Bonfire Night.
-    /// Every game finished during an event counts; rewards unlock at 1, 3, 8, 15 (and 25) games: a coin welcome gift,
-    /// then the event's banner, card back, frame and (for the two biggest) a burn effect.
-    ///
-    /// Event cosmetics are exclusive: never sold for coins, never on the wheel or in mystery cards, and shown in
-    /// Customise as locked with the event's name until earned. Earned ones stay for good. See Docs/Seasonal-Events.md.
-    /// </summary>
+    // Seasonal events, every year on the same dates (Easter moves with Easter Sunday): Winter Festival, New Year Sparkle, Sweetheart Week, Lucky Clover.
     public static class SeasonalEvents
     {
         public sealed class Reward
@@ -70,15 +62,15 @@ namespace Palace
                 Accent = new Color(1f, 0.45f, 0.2f), Dates = Fixed(11, 1, 11, 8), Rewards = Set("bonfire", false) }
         };
 
-        /// <summary>Testing only (-palace-event ID): pretend this event is on.</summary>
+        // Testing only (-palace-event ID): pretend this event is on.
         public static string TestEventId;
 
-        // ------------------------------------------------------------------ which event, and when
+        // which event, and when
 
-        /// <summary>The event on now (or null). Dates are local; an event that runs over New Year counts from last year too.</summary>
+        // The event on now (or null). Dates are local; an event that runs over New Year counts from last year too.
         public static SeasonEvent Active => ActiveOn(DateTime.Now.Date, out _);
 
-        /// <summary>The year an active event belongs to (its start year), so progress is kept per event per year.</summary>
+        // The year an active event belongs to (its start year), so progress is kept per event per year.
         public static SeasonEvent ActiveOn(DateTime day, out int year)
         {
             year = day.Year;
@@ -95,7 +87,7 @@ namespace Palace
 
         public static int Year { get { ActiveOn(DateTime.Now.Date, out int y); return y; } }
 
-        /// <summary>Time left until the active event ends (the end of its last day).</summary>
+        // Time left until the active event ends (the end of its last day).
         public static TimeSpan TimeLeft(SeasonEvent e)
         {
             if (e == null) return TimeSpan.Zero;
@@ -105,8 +97,7 @@ namespace Palace
             return left;
         }
 
-        /// <summary>Spring Egg Hunt: from 10 days before Easter Sunday to a week after, but never while Lucky Clover
-        /// (10-20 March) is on: in years with an early Easter it starts on 21 March instead, so no days are lost.</summary>
+        // Spring Egg Hunt: from 10 days before Easter Sunday to a week after, but never while Lucky Clover (10-20 March) is on.
         private static (DateTime, DateTime) EasterDates(int y)
         {
             DateTime start = EasterSunday(y).AddDays(-10), cloverEnd = new DateTime(y, 3, 20);
@@ -114,7 +105,7 @@ namespace Palace
             return (start, EasterSunday(y).AddDays(7));
         }
 
-        /// <summary>The next event to start after today (for the "it's started" reminder), and its first day.</summary>
+        // The next event to start after today (for the "it's started" reminder), and its first day.
         public static SeasonEvent NextStarting(DateTime today, out DateTime start)
         {
             SeasonEvent best = null;
@@ -128,10 +119,10 @@ namespace Palace
             return best;
         }
 
-        /// <summary>The last day of the event on now (its end date, local).</summary>
+        // The last day of the event on now (its end date, local).
         public static DateTime LastDay(SeasonEvent e) => e == null ? DateTime.MinValue : e.Dates(Year).Item2;
 
-        /// <summary>Easter Sunday (Gregorian calendar).</summary>
+        // Easter Sunday (Gregorian calendar).
         public static DateTime EasterSunday(int y)
         {
             int a = y % 19, b = y / 100, c = y % 100, d = b / 4, e = b % 4, f = (b + 8) / 25, g = (b - f + 1) / 3;
@@ -141,7 +132,7 @@ namespace Palace
             return new DateTime(y, month, day);
         }
 
-        // ------------------------------------------------------------------ progress
+        // progress
 
         private static string GamesKey(SeasonEvent e, int year) => "palace.event." + e.Id + "." + year + ".games";
 
@@ -149,7 +140,7 @@ namespace Palace
 
         public static event Action Changed;
 
-        /// <summary>A finished game: counts towards the event on now. Returns the lines for the results screen (rewards earned).</summary>
+        // A finished game: counts towards the event on now. Returns the lines for the results screen (rewards earned).
         public static List<string> GameFinished()
         {
             var lines = new List<string>();
@@ -198,11 +189,11 @@ namespace Palace
             return null;
         }
 
-        // ------------------------------------------------------------------ exclusive items
+        // exclusive items
 
         private static Dictionary<string, SeasonEvent> itemEvents;
 
-        /// <summary>The event a cosmetic comes from (or null): those can only be earned, never bought.</summary>
+        // The event a cosmetic comes from (or null): those can only be earned, never bought.
         public static SeasonEvent EventOf(string itemId)
         {
             if (itemEvents == null)
@@ -217,7 +208,7 @@ namespace Palace
 
         public static bool IsEventItem(string itemId) => EventOf(itemId) != null;
 
-        /// <summary>Testing only: set the games played in the event on now (screenshots), or clear them.</summary>
+        // Testing only: set the games played in the event on now (screenshots), or clear them.
         public static void SetGamesForTesting(int games)
         {
             var e = Active;

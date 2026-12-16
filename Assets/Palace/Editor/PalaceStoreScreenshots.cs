@@ -6,11 +6,7 @@ using UnityEngine;
 
 namespace Palace.EditorTools
 {
-    /// <summary>
-    /// Store screenshots: press Play, set the Game view to 1920x1080 (or bigger), get to a good moment
-    /// and press F12 (or Palace > Store > Take Screenshot). Saved to Docs/StoreAssets/Screenshots as
-    /// 24-bit PNGs with no transparency, which is what Google Play and the App Store want.
-    /// </summary>
+    // Store screenshots: press Play, set the Game view to 1920x1080 (or bigger), get to a good moment and press F12.
     public static class PalaceStoreScreenshots
     {
         public static string Folder => Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Docs", "StoreAssets", "Screenshots");

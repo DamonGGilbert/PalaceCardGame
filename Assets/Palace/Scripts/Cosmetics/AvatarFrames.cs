@@ -3,13 +3,13 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>How a frame is drawn.</summary>
+    // How a frame is drawn.
     public enum FramePattern { Solid, Double, Dotted, Dashed, Gradient, Rainbow, Studs, Laurel, Rift, Eyes, Hazard, Bolt, Waves, Hearts, Stars, Checker, Rope }
 
-    /// <summary>How a frame moves (most don't).</summary>
+    // How a frame moves (most don't).
     public enum FrameAnimation { None, Pulse, Spin, Sparkle, Flicker, Shimmer }
 
-    /// <summary>An avatar frame: a ring round your picture at the table, seen by everyone (sent online too).</summary>
+    // An avatar frame: a ring round your picture at the table, seen by everyone (sent online too).
     [System.Serializable]
     public class FrameSkin : CosmeticItem
     {
@@ -22,13 +22,13 @@ namespace Palace
         private bool painting;
         private bool Ready => sprite != null && sprite.texture != null; // the texture can be thrown away (see DrawnTextures)
 
-        /// <summary>False for "No frame".</summary>
+        // False for "No frame".
         public bool HasRing => !(pattern == FramePattern.Solid && colour.a <= 0f);
 
-        /// <summary>The ring itself (drawn the first time it's needed). Null for "No frame".</summary>
+        // The ring itself (drawn the first time it's needed). Null for "No frame".
         public Sprite Sprite => !HasRing ? null : Ready ? sprite : sprite = AvatarFrames.Draw(this);
 
-        /// <summary>The ring if it's drawn; otherwise null and it's painted in the background (for screens showing lots at once).</summary>
+        // The ring if it's drawn; otherwise null and it's painted in the background (for screens showing lots at once).
         public Sprite TrySprite()
         {
             if (!HasRing) return null;
@@ -46,11 +46,7 @@ namespace Palace
         }
     }
 
-    /// <summary>
-    /// The avatar frames, made in code (no image files): mostly simple coloured rings, plus a few animated
-    /// premium ones. The first is "No frame", which everyone owns. Add new frames at the end and keep ids
-    /// the same once released (saves and online play use the id).
-    /// </summary>
+    // The avatar frames, made in code (no image files): mostly simple coloured rings, plus a few animated premium ones.
     public static class AvatarFrames
     {
         private static List<CosmeticItem> items;
@@ -65,7 +61,7 @@ namespace Palace
                 premium = anim != FrameAnimation.None
             };
 
-        /// <summary>A seasonal event reward: no PREMIUM badge (it's earned, not bought).</summary>
+        // A seasonal event reward: no PREMIUM badge (it's earned, not bought).
         private static FrameSkin Ev(FrameSkin f) { f.premium = false; return f; }
 
         private static Color C(int hex) => new Color(((hex >> 16) & 255) / 255f, ((hex >> 8) & 255) / 255f, (hex & 255) / 255f);
@@ -144,15 +140,15 @@ namespace Palace
             return list;
         }
 
-        // ------------------------------------------------------------------ drawing
+        // drawing
 
         private const int Size = 160;
         public const float Inner = 0.80f, Outer = 0.96f;   // the ring, as fractions of the half-size
 
-        /// <summary>The ring drawn into a white-on-transparent texture with its own colours.</summary>
+        // The ring drawn into a white-on-transparent texture with its own colours.
         public static Sprite Draw(FrameSkin f) => Make(f, Paint(f));
 
-        /// <summary>The ring's pixels only (no texture), so it can be painted away from the main thread.</summary>
+        // The ring's pixels only (no texture), so it can be painted away from the main thread.
         public static Color32[] Paint(FrameSkin f)
         {
             var px = new Color32[Size * Size];

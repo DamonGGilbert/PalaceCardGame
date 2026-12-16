@@ -14,14 +14,10 @@ namespace Palace
         public bool AdFree;           // "Remove Ads": bonus coins without watching an ad
     }
 
-    /// <summary>
-    /// Everything for sale for real money. This is the ONE place product IDs live.
-    /// Create products with these exact IDs (and types) in both store consoles; prices are set there.
-    /// </summary>
+    // Everything for sale for real money. This is the ONE place product IDs live.
     public static class ShopCatalog
     {
-        // Kept deliberately simple: three coin bags (bigger bags are better value per pound) and
-        // Remove Ads. Everything in the game is bought with coins, so coins are the only thing sold.
+        // Kept deliberately simple: three coin bags (bigger bags are better value per pound) and Remove Ads.
         public static readonly ShopProduct[] Products =
         {
             new ShopProduct { Id = "palace.coins.small", Title = "Small Bag of Coins", Description = "2,500 coins",
@@ -34,11 +30,7 @@ namespace Palace
                 Type = ShopProductType.NonConsumable, FallbackPrice = "£2.99", AdFree = true }
         };
 
-        /// <summary>
-        /// What's on sale right now. Remove Ads is only offered once the game actually shows ads (an
-        /// ad network is set up); selling it in a game with no ads would be misleading. Someone who
-        /// already owns it keeps it.
-        /// </summary>
+        // What's on sale right now.
         public static System.Collections.Generic.List<ShopProduct> Offered()
         {
             var list = new System.Collections.Generic.List<ShopProduct>();

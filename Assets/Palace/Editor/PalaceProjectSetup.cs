@@ -6,14 +6,7 @@ using UnityEngine;
 
 namespace Palace.EditorTools
 {
-    /// <summary>
-    /// One-click project configuration for Palace:
-    ///  - landscape-only orientation on Android/iOS
-    ///  - 1920x1080 resizable window on Windows
-    ///  - imports the TextMeshPro essential resources (default font) if missing
-    ///
-    /// Menu: Palace > Setup > 1 - Apply Project Settings
-    /// </summary>
+    // One-click project configuration for Palace: - landscape-only orientation on Android/iOS - 1920x1080 resizable window on Windows - imports the.
     public static class PalaceProjectSetup
     {
         private static readonly string[] TmpEssentialsPaths =
@@ -25,7 +18,7 @@ namespace Palace.EditorTools
         [MenuItem("Palace/Setup/Run Full Setup", priority = 0)]
         public static void RunAll() => RunAllThen(PalacePlayModeHelper.AfterSetup);
 
-        /// <summary>Runs steps 1-3 in order, waiting for the TextMeshPro import to finish first.</summary>
+        // Runs steps 1-3 in order, waiting for the TextMeshPro import to finish first.
         public static void RunAllThen(Action afterwards)
         {
             ApplyProjectSettingsThen(() =>
@@ -63,10 +56,7 @@ namespace Palace.EditorTools
 
         public static bool HasTextMeshProEssentials() => AssetDatabase.FindAssets("t:TMP_Settings").Length > 0;
 
-        /// <summary>
-        /// Imports the TextMeshPro default font and settings if they are missing.
-        /// Unity imports packages asynchronously, so whenReady runs once the import has finished.
-        /// </summary>
+        // Imports the TextMeshPro default font and settings if they are missing.
         public static void ImportTextMeshProEssentialsThen(Action whenReady)
         {
             if (HasTextMeshProEssentials())

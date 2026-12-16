@@ -3,12 +3,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Every cosmetic you gain (the prize wheel, mystery cards, monthly rewards, seasonal events, real-money packs,
-    /// and pictures unlocked by levelling up) waits here, and the menu shows each one in a pop-up (a big preview,
-    /// with burns and wins playing) that asks "Do you want to equip it?" as soon as the menu is showing. Anything
-    /// gained during a game waits until you're back on the menu. (Coin buys in Customise ask straight away.)
-    /// </summary>
+    // Every cosmetic you gain (the prize wheel, mystery cards, monthly rewards, seasonal events, real-money packs, and pictures unlocked by levelling.
     public static class ItemReveal
     {
         public struct Entry
@@ -20,17 +15,17 @@ namespace Palace
 
         private static readonly Queue<Entry> pending = new Queue<Entry>();
 
-        /// <summary>When the last item was won (unscaled time), so the pop-up can wait a moment after the result line.</summary>
+        // When the last item was won (unscaled time), so the pop-up can wait a moment after the result line.
         public static float WonAt { get; private set; }
 
         public static bool HasPending => pending.Count > 0;
 
         public static void Won(CosmeticItem item) => Add(new Entry { Item = item, Picture = -1 }, item != null);
 
-        /// <summary>Bought with real money (a pack): the same pop-up, worded as a purchase.</summary>
+        // Bought with real money (a pack): the same pop-up, worded as a purchase.
         public static void Bought(CosmeticItem item) => Add(new Entry { Item = item, Picture = -1, Bought = true }, item != null);
 
-        /// <summary>A profile picture unlocked by reaching a new level.</summary>
+        // A profile picture unlocked by reaching a new level.
         public static void NewPicture(int index) => Add(new Entry { Picture = index }, index >= 0);
 
         private static void Add(Entry entry, bool valid)

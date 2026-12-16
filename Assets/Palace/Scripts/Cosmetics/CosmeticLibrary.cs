@@ -7,7 +7,7 @@ namespace Palace
 {
     public enum CosmeticCategory { Table, Deck, CardBack, Banner, NameStyle, Effects, Font, Celebration, Frame }
 
-    /// <summary>Burn effects. Add new ones at the end (online play sends the item id, saves keep ids).</summary>
+    // Burn effects. Add new ones at the end (online play sends the item id, saves keep ids).
     public enum FxStyle
     {
         Classic, Water, Neon, Frost, GoldRush, Galaxy, Toxic, Confetti, Lightning, Shadow, Rift, Eyes, Snow, Bats,
@@ -16,7 +16,7 @@ namespace Palace
         TidalWave, Stampede
     }
 
-    /// <summary>What plays when a player wins the round.</summary>
+    // What plays when a player wins the round.
     public enum CelebrationStyle
     {
         Confetti, Fireworks, CoinShower, Starburst, Bubbles,
@@ -43,8 +43,7 @@ namespace Palace
         public bool animatedWater;   // shimmering caustics over the felt
         public TableLife life;       // an animated table (LiveTables): what moves over the felt
 
-        // Tables are big (2048 x 1024), so only the one you're using is in memory: it's loaded when
-        // first needed and released when you switch to another (Cosmetics.ApplyThemes).
+        // Tables are big (2048 x 1024), so only the one you're using is in memory: it's loaded when first needed and released when you switch to another.
         [NonSerialized] private Sprite loaded;
 
         public Sprite Load()
@@ -67,7 +66,7 @@ namespace Palace
     {
         public Sprite back;
 
-        /// <summary>The card back picture (designs made in code draw it the first time it's needed).</summary>
+        // The card back picture (designs made in code draw it the first time it's needed).
         public virtual Sprite Back => back;
     }
 
@@ -78,7 +77,7 @@ namespace Palace
         public Color text = Color.white;
         [Range(0f, 0.5f)] public float textOutline;   // dark outline so a name reads on a busy banner (flags)
 
-        /// <summary>The banner picture (designs made in code draw it the first time it's needed).</summary>
+        // The banner picture (designs made in code draw it the first time it's needed).
         public virtual Sprite Plate => plate;
     }
 
@@ -94,7 +93,7 @@ namespace Palace
         public FxStyle style;
     }
 
-    /// <summary>A font for your name on your seat (shown to everyone at the table, online too).</summary>
+    // A font for your name on your seat (shown to everyone at the table, online too).
     [Serializable] public class FontSkin : CosmeticItem
     {
         public TMP_FontAsset font;
@@ -106,11 +105,7 @@ namespace Palace
         public CelebrationStyle style;
     }
 
-    /// <summary>
-    /// Every cosmetic in the game. Lives at Assets/Palace/Resources/CosmeticLibrary.asset and is
-    /// filled in by Palace > Setup > 2 - Generate Art. To add an item: add an entry here (or in the
-    /// generator) with a unique id and a price; the Customise screen picks it up automatically.
-    /// </summary>
+    // Every cosmetic in the game. Lives at Assets/Palace/Resources/CosmeticLibrary.asset and is filled in by Palace > Setup > 2 - Generate Art.
     [CreateAssetMenu(menuName = "Palace/Cosmetic Library", fileName = "CosmeticLibrary")]
     public class CosmeticLibrary : ScriptableObject
     {
@@ -143,11 +138,7 @@ namespace Palace
             }
         }
 
-        /// <summary>
-        /// Effects and celebrations are drawn entirely in code, so they're listed here rather than by
-        /// Generate Art: they appear straight away without regenerating anything. Prices are before
-        /// Cosmetics.PriceMultiplier (x10), so 400 here = 4,000 coins in the game.
-        /// </summary>
+        // Effects and celebrations are drawn entirely in code, so they're listed here rather than by Generate Art.
         private static readonly (string id, string name, int price, FxStyle style)[] CodeEffects =
         {
             ("fx_neon", "Neon", 400, FxStyle.Neon),
@@ -192,8 +183,7 @@ namespace Palace
                     nameStyles.Insert(at++, new NameStyle { id = id, displayName = label, price = 0, face = face, outline = new Color(0.05f, 0.03f, 0.02f, 1f), outlineWidth = 0.24f });
             if (!fonts.Exists(f => f.id == "font_default")) // the game's own font, free (the name fonts come from Generate Art)
                 fonts.Insert(0, new FontSkin { id = "font_default", displayName = "Classic", price = 0, font = null });
-            // The old Supporter Pack items are now ordinary (expensive) coin items, even in a library
-            // generated before the shop was simplified.
+            // The old Supporter Pack items are now ordinary (expensive) coin items, even in a library generated before the shop was simplified.
             foreach (var item in banners)
                 if (item.id == "banner_supporter" && item.storeOnly) { item.storeOnly = false; item.price = 800; item.displayName = "Royal Gold"; }
             foreach (var item in nameStyles)
@@ -206,8 +196,7 @@ namespace Palace
                 if (!celebrations.Exists(c => c.id == id))
                     celebrations.Add(new CelebrationSkin { id = id, displayName = name, price = price, style = style });
 
-            // The Strike range: a name style, burn and win for each collection (their backs, banners and frames are
-            // added with the other code designs; tables and card faces come from Generate Art / PalaceStrikeArt).
+            // The Strike range: a name style, burn and win for each collection.
             foreach (var set in StrikeCollections.All)
             {
                 if (!nameStyles.Exists(n => n.id == set.NameId))
@@ -223,8 +212,6 @@ namespace Palace
             }
 
             // Card backs and banners drawn in code (cute, girly, cool and classic designs; the animated ones are dear).
-            // When Unity reloads its scripts (after a code change, in the editor only) it keeps these lists but turns the
-            // code designs into plain entries with no picture, which showed as white banners: swap those for the real ones.
             backs.RemoveAll(x => !(x is CodeBack) && CodeCosmetics.Backs.Exists(b => b.id == x.id));
             banners.RemoveAll(x => !(x is CodeBanner) && CodeCosmetics.Banners.Exists(b => b.id == x.id));
             foreach (var b in CodeCosmetics.Backs)

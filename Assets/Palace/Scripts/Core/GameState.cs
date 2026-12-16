@@ -27,10 +27,10 @@ namespace Palace.Core
         public readonly Card?[] FaceUp = new Card?[HouseRules.TableCards];
         public readonly Card?[] FaceDown = new Card?[HouseRules.TableCards];
 
-        /// <summary>1 = first to finish. 0 = still playing.</summary>
+        // 1 = first to finish. 0 = still playing.
         public int FinishPosition;
 
-        /// <summary>Swap-before-play mode: this player has finished swapping.</summary>
+        // Swap-before-play mode: this player has finished swapping.
         public bool SwapReady;
 
         public PlayerState(int index, string name, bool isBot)
@@ -45,7 +45,7 @@ namespace Palace.Core
         public int FaceDownCount => CountSlots(FaceDown);
         public int TotalCards => Hand.Count + FaceUpCount + FaceDownCount;
 
-        /// <summary>Where this player must play from: hand first, then face-up, then face-down.</summary>
+        // Where this player must play from: hand first, then face-up, then face-down.
         public PlaySource ActiveSource
         {
             get
@@ -64,10 +64,7 @@ namespace Palace.Core
         }
     }
 
-    /// <summary>
-    /// Everything about a game in progress. Plain data: the engine (PalaceGame) is the only
-    /// thing that changes it, which keeps the rules in one place.
-    /// </summary>
+    // Everything about a game in progress. Plain data: the engine (PalaceGame) is the only thing that changes it, which keeps the rules in one place.
     public sealed class GameState
     {
         public readonly List<PlayerState> Players = new List<PlayerState>();
@@ -92,52 +89,42 @@ namespace Palace.Core
         public readonly List<Rank> PendingAceValues = new List<Rank>();
         public bool PendingAceBurnAllowed;
 
-        /// <summary>Runs: the rank being run (a 3 or an Ace matches it too). Only meaningful in FaceDownRun.</summary>
+        // Runs: the rank being run (a 3 or an Ace matches it too). Only meaningful in FaceDownRun.
         public Rank RunRank;
 
-        /// <summary>Runs: a face-down card has been turned over in this run, so the player can't stop now (they keep turning
-        /// cards over until one doesn't match).</summary>
+        // Runs: a face-down card has been turned over in this run, so the player can't stop now (they keep turning cards over until one doesn't match).
         public bool RunTurnedOver;
 
-        /// <summary>
-        /// Passing an 8 on (AwaitingSkipResponse): who the skips count from, and whether they've been passed on
-        /// already (then they skip the players after the passer, never the passer). PendingCount holds the skips.
-        /// </summary>
+        // Passing an 8 on (AwaitingSkipResponse): who the skips count from, and whether they've been passed on already.
         public int SkipFrom = -1;
         public bool SkipPassedOn;
 
-        /// <summary>
-        /// Skips land one player at a time, and anyone about to be skipped may pass it on. SkipPos is the player the
-        /// next skip counts on from (the last one skipped, or SkipFrom); PendingCount is how many skips are still to land.
-        /// </summary>
+        // Skips land one player at a time, and anyone about to be skipped may pass it on.
         public int SkipPos = -1;
 
-        /// <summary>Players who chose to take the skip in this chain (they aren't asked again if it comes round).</summary>
+        // Players who chose to take the skip in this chain (they aren't asked again if it comes round).
         public readonly HashSet<int> SkipDeclined = new HashSet<int>();
 
-        /// <summary>The 3s-copy rule is on (set from the rules when the game is made).</summary>
+        // The 3s-copy rule is on (set from the rules when the game is made).
         public bool ThreesCopy;
 
-        /// <summary>The card actually on top of the pile.</summary>
+        // The card actually on top of the pile.
         public Rank? TopRank => Discard.Count > 0 ? Discard[Discard.Count - 1].Rank : (Rank?)null;
 
-        /// <summary>
-        /// Aces on the pile that were played in a set with other cards (J J A): like a 3, each counts as the card
-        /// below it. Card ids. Cleared with the pile.
-        /// </summary>
+        // Aces on the pile that were played in a set with other cards (J J A): like a 3, each counts as the card below it. Card ids.
         public readonly HashSet<int> WildAces = new HashSet<int>();
 
-        /// <summary>The rank the card at this pile position counts as: a 3 (or an Ace played in a set) copies the card below it.</summary>
+        // The rank the card at this pile position counts as: a 3 (or an Ace played in a set) copies the card below it.
         public Rank CountsAs(int index)
         {
             while (index > 0 && ((ThreesCopy && Discard[index].Rank == Rank.Three) || WildAces.Contains(Discard[index].Id))) index--;
             return Discard[index].Rank;
         }
 
-        /// <summary>The rank the top of the pile counts as (3s copy what's under them; a 3 on its own is a 3).</summary>
+        // The rank the top of the pile counts as (3s copy what's under them; a 3 on its own is a 3).
         public Rank? CopiedTopRank => Discard.Count > 0 ? CountsAs(Discard.Count - 1) : (Rank?)null;
 
-        /// <summary>The value the next card must match or beat (3s copy; an Ace counts as its chosen value).</summary>
+        // The value the next card must match or beat (3s copy; an Ace counts as its chosen value).
         public Rank? EffectiveTopRank => CopiedTopRank == Rank.Ace && AceValue.HasValue ? AceValue : CopiedTopRank;
 
         public int ActivePlayerCount
@@ -150,7 +137,7 @@ namespace Palace.Core
             }
         }
 
-        /// <summary>The player who must act now (the chooser during a pending choice).</summary>
+        // The player who must act now (the chooser during a pending choice).
         public int ActingPlayer => Phase == GamePhase.AwaitingSevenCall || Phase == GamePhase.AwaitingAceChoice || Phase == GamePhase.FaceDownRun
                                    || Phase == GamePhase.AwaitingSkipResponse
             ? PendingPlayer

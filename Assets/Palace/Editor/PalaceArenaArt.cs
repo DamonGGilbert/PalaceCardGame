@@ -4,13 +4,7 @@ using static Palace.EditorTools.PalaceArtGenerator;
 
 namespace Palace.EditorTools
 {
-    /// <summary>
-    /// The "arena" tables: a mid-priced range (1,800 to 3,000 coins) between the plain pub tables and the premium
-    /// range, each with its own theme painted onto the felt (sunset, forest, frozen lake, desert, lava, cherry
-    /// blossom, velvet). Painted in code like the premium range, through the same table art (wooden rail, brush
-    /// strokes on the felt). Your chosen table also shows behind the main menu.
-    /// Prices here are before Cosmetics.PriceMultiplier (x10).
-    /// </summary>
+    // The "arena" tables: a mid-priced range (1,800 to 3,000 coins) between the plain pub tables and the premium range.
     public static class PalaceArenaArt
     {
         public static readonly (string id, string name, int price)[] Tables =
@@ -54,7 +48,7 @@ namespace Palace.EditorTools
             finally { PalacePubArt.FeltPaint = null; }
         }
 
-        /// <summary>Adds the arena tables after the pub tables, before the premium range and the flags.</summary>
+        // Adds the arena tables after the pub tables, before the premium range and the flags.
         public static void AddToLibrary(CosmeticLibrary lib)
         {
             lib.tables.RemoveAll(t => t.id.StartsWith("table_arena_"));
@@ -69,8 +63,7 @@ namespace Palace.EditorTools
             lib.tables.InsertRange(at < 0 ? lib.tables.Count : at, items);
         }
 
-        // ------------------------------------------------------------------ the themes
-        // (x, y): x 0..Aspect across the felt, y 0..1 up it. Colours are bright: the brush shading darkens them.
+        // the themes (x, y): x 0..Aspect across the felt, y 0..1 up it. Colours are bright: the brush shading darkens them.
 
         private static Color Paint(string theme, float x, float y)
         {
@@ -88,7 +81,7 @@ namespace Palace.EditorTools
 
         private static float N(float x, float y, int octaves, int seed) => PalacePubArt.Grain(x * 4f, y * 4f, octaves, seed);
 
-        /// <summary>A warm evening sky: violet at the top, orange through the middle, gold at the bottom, soft streaks of cloud.</summary>
+        // A warm evening sky: violet at the top, orange through the middle, gold at the bottom, soft streaks of cloud.
         private static Color Sunset(float x, float y)
         {
             float t = Mathf.Clamp01(y + (N(x * 0.6f, y * 0.25f, 3, 701) - 0.5f) * 0.12f);
@@ -98,7 +91,7 @@ namespace Palace.EditorTools
             return Color.Lerp(c, Hex(0xFFD9A8), streak * 0.35f);
         }
 
-        /// <summary>A forest floor in dappled sunlight: deep greens with patches of light.</summary>
+        // A forest floor in dappled sunlight: deep greens with patches of light.
         private static Color Forest(float x, float y)
         {
             float n = N(x * 0.8f, y * 0.8f, 4, 711);
@@ -109,7 +102,7 @@ namespace Palace.EditorTools
             return Color.Lerp(c, Hex(0x173D25), shade * 0.5f);
         }
 
-        /// <summary>Ice over deep water: pale blue with white cracks running through it.</summary>
+        // Ice over deep water: pale blue with white cracks running through it.
         private static Color Frost(float x, float y)
         {
             Color c = Color.Lerp(Hex(0x6FB3DB), Hex(0xCDEBFA), N(x * 0.5f, y * 0.5f, 4, 721));
@@ -119,7 +112,7 @@ namespace Palace.EditorTools
             return c;
         }
 
-        /// <summary>Rolling sand dunes: wavy ridges with a light side and a shadow side.</summary>
+        // Rolling sand dunes: wavy ridges with a light side and a shadow side.
         private static Color Desert(float x, float y)
         {
             float warp = (N(x * 0.4f, y * 0.4f, 3, 731) - 0.5f) * 1.6f;
@@ -129,7 +122,7 @@ namespace Palace.EditorTools
             return c;
         }
 
-        /// <summary>Pale pink with cherry blossoms scattered across it.</summary>
+        // Pale pink with cherry blossoms scattered across it.
         private static Color Blossom(float x, float y)
         {
             Color c = Color.Lerp(Hex(0xF6CFDB), Hex(0xFBE6EC), N(x * 0.6f, y * 0.6f, 3, 741));
@@ -152,7 +145,7 @@ namespace Palace.EditorTools
             return c;
         }
 
-        /// <summary>Deep plum velvet, quilted in diamonds with a soft sheen.</summary>
+        // Deep plum velvet, quilted in diamonds with a soft sheen.
         private static Color Velvet(float x, float y)
         {
             float u = (x + y) * 6f, v = (x - y) * 6f;
@@ -165,7 +158,7 @@ namespace Palace.EditorTools
             return Color.Lerp(c, Hex(0xB86FD0), sheen * 0.25f);
         }
 
-        /// <summary>Dark volcanic rock split by glowing lava.</summary>
+        // Dark volcanic rock split by glowing lava.
         private static Color Lava(float x, float y)
         {
             Color c = Color.Lerp(Hex(0x3A322E), Hex(0x5A4C44), N(x * 1.2f, y * 1.2f, 4, 761));
@@ -175,9 +168,9 @@ namespace Palace.EditorTools
             return Color.Lerp(c, Hex(0xFFD24A), Mathf.Clamp01(1f - edge * 60f));
         }
 
-        // ------------------------------------------------------------------ helpers
+        // helpers
 
-        /// <summary>Distance to the nearest edge between irregular cells (0 on an edge): cracks.</summary>
+        // Distance to the nearest edge between irregular cells (0 on an edge): cracks.
         private static float Cells(float x, float y, int seed)
         {
             int gx = Mathf.FloorToInt(x), gy = Mathf.FloorToInt(y);

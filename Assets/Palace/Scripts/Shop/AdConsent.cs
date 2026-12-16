@@ -3,11 +3,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// The player's choice about personalised ads: asked once on first launch (main menu) and changeable any time in
-    /// Settings. "No" still shows ads, just not personalised, and also opts out of any "sale" of data (California).
-    /// LevelPlay doesn't start until the player has answered, so nothing is collected before they choose.
-    /// </summary>
+    // The player's choice about personalised ads: asked once on first launch (main menu) and changeable any time in Settings.
     public static class AdConsent
     {
         private const string Key = "palace.ads.personalised"; // -1 = not asked yet, 0 = no, 1 = yes
@@ -17,10 +13,10 @@ namespace Palace
         public static bool Answered => PlayerPrefs.GetInt(Key, -1) >= 0;
         public static bool Personalised => PlayerPrefs.GetInt(Key, -1) == 1;
 
-        /// <summary>Should the main menu ask? Only where this build can show ads, and only once.</summary>
+        // Should the main menu ask? Only where this build can show ads, and only once.
         public static bool NeedsAsking => (!Answered && LevelPlayAds.Supported) || TestAsk;
 
-        /// <summary>Testing only (-palace-firstrun): ask even where this build can't show ads.</summary>
+        // Testing only (-palace-firstrun): ask even where this build can't show ads.
         public static bool TestAsk;
 
         public static void Set(bool personalised)

@@ -6,13 +6,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>
-    /// Visual effects for the special cards: ripples, the skip symbol, the 7 arrow, the burn (cards
-    /// spread out and are eaten from the bottom by a glowing edge, throwing off particles) and the
-    /// win celebrations. Each burn style (Customise > Effects) has its own colours, particle shape
-    /// and movement, and every player's burns use their own style, so friends see each other's
-    /// effects online. Everything respects the Animations setting: "Off" skips the effects.
-    /// </summary>
+    // Visual effects for the special cards: ripples, the skip symbol, the 7 arrow, the burn.
     public class TableFx : MonoBehaviour
     {
         private class Particle
@@ -23,7 +17,7 @@ namespace Palace
             public Color Hot, Cool;
         }
 
-        /// <summary>How one burn style looks.</summary>
+        // How one burn style looks.
         private struct Look
         {
             public Color Edge, Ripple, Hot, Cool;
@@ -33,7 +27,7 @@ namespace Palace
             public bool Rainbow;   // each particle gets its own bright colour (confetti)
         }
 
-        /// <summary>Colours and particle shape of a burn style, for the Customise screen preview.</summary>
+        // Colours and particle shape of a burn style, for the Customise screen preview.
         public static (Sprite sprite, Color hot, Color cool, Color edge, bool rainbow) Palette(FxStyle style)
         {
             Look l = LookOf(style);
@@ -118,7 +112,7 @@ namespace Palace
                     Hot = new Color(0.25f, 0.12f, 0.35f, 1f), Cool = new Color(0.05f, 0.02f, 0.08f, 0f), Sprite = FxSprites.Bat,
                     SpeedX = new Vector2(-140f, 140f), SpeedY = new Vector2(80f, 220f), Life = new Vector2(0.7f, 1.2f), Size = new Vector2(26f, 44f), Gravity = 20f, Wobble = 160f
                 };
-                // ---- The Strike range (StrikeCollections)
+                // The Strike range (StrikeCollections)
                 case FxStyle.Overload: return new Look // Neon Circuit: a spray of glowing pixels
                 {
                     Edge = new Color(0.3f, 0.95f, 1f, 0.95f), Ripple = new Color(0.2f, 0.9f, 1f, 0.95f),
@@ -212,7 +206,7 @@ namespace Palace
             new Color(0.3f, 0.6f, 1f), new Color(0.85f, 0.4f, 1f), new Color(1f, 0.55f, 0.85f)
         };
 
-        /// <summary>Your own effect theme (used for the direction ring); each burn passes the burner's style.</summary>
+        // Your own effect theme (used for the direction ring); each burn passes the burner's style.
         public FxStyle Style = FxStyle.Classic;
         private const int MaxParticles = 320;
 
@@ -229,7 +223,7 @@ namespace Palace
             return fx;
         }
 
-        /// <summary>Effects on any UI layer away from the table (the Customise screen's previews).</summary>
+        // Effects on any UI layer away from the table (the Customise screen's previews).
         public static TableFx AttachTo(RectTransform layer, CardTheme cards)
         {
             var fx = layer.gameObject.AddComponent<TableFx>();
@@ -242,9 +236,9 @@ namespace Palace
         private CardTheme ownCards;
         private RectTransform Layer => table != null ? table.FxRoot : ownLayer;
 
-        // ------------------------------------------------------------------ simple effects
+        // simple effects
 
-        /// <summary>An expanding, fading ring.</summary>
+        // An expanding, fading ring.
         public void Ripple(Vector2 at, Color color, float delay = 0f)
         {
             if (Enabled) StartCoroutine(RippleRoutine(at, color, delay));
@@ -263,7 +257,7 @@ namespace Palace
             Destroy(img.gameObject);
         }
 
-        /// <summary>The "skipped" symbol popping up over a seat.</summary>
+        // The "skipped" symbol popping up over a seat.
         public void SkipIcon(Vector2 at, float delay)
         {
             if (Enabled) StartCoroutine(SkipRoutine(at, delay));
@@ -286,7 +280,7 @@ namespace Palace
             Destroy(img.gameObject);
         }
 
-        /// <summary>A big arrow over the pile bouncing up (HIGHER) or down (LOWER).</summary>
+        // A big arrow over the pile bouncing up (HIGHER) or down (LOWER).
         public void SevenArrow(Vector2 at, bool higher)
         {
             if (Enabled) StartCoroutine(SevenRoutine(at, higher));
@@ -315,9 +309,9 @@ namespace Palace
             foreach (var a in arrows) Destroy(a.gameObject);
         }
 
-        // ------------------------------------------------------------------ burn
+        // burn
 
-        /// <summary>The pile spreads into a row and burns away from the bottom up, in the burner's style.</summary>
+        // The pile spreads into a row and burns away from the bottom up, in the burner's style.
         public IEnumerator Burn(IReadOnlyList<Card> cards, Vector2 pile, float scale, FxStyle style)
         {
             if (!Enabled || cards.Count == 0) yield break;
@@ -394,14 +388,7 @@ namespace Palace
             foreach (var flame in flames) Destroy(flame.gameObject);
         }
 
-        /// <summary>
-        /// An Ace used as a burn: a big flash on the pile, shockwave rings and a burst of the burner's particles
-        /// flying outwards (a fireball for the Classic fire style). Plays alongside the normal burn.
-        /// </summary>
-        /// <summary>
-        /// Every burn, whatever style the player uses: a fiery flash over the pile and flames licking upwards, so a
-        /// burn can never be mistaken for an ordinary play.
-        /// </summary>
+        // An Ace used as a burn: a big flash on the pile, shockwave rings and a burst of the burner's particles flying outwards.
         public void BurnFlare(Vector2 at)
         {
             if (Enabled) StartCoroutine(BurnFlareRoutine(at));
@@ -467,9 +454,9 @@ namespace Palace
             Destroy(ball.gameObject);
         }
 
-        // ------------------------------------------------------------------ win celebrations
+        // win celebrations
 
-        /// <summary>Plays a win celebration around a point (usually the winner's seat).</summary>
+        // Plays a win celebration around a point (usually the winner's seat).
         public void Celebrate(Vector2 at, CelebrationStyle style)
         {
             if (Enabled) StartCoroutine(CelebrateRoutine(at, style));
@@ -534,7 +521,7 @@ namespace Palace
                     }
                     break;
 
-                // ---- The Strike range (StrikeCollections)
+                // The Strike range (StrikeCollections)
                 case CelebrationStyle.NeonSurge:
                     // Rings of glowing pixels pulse out from the winner.
                     for (int ring = 0; ring < 3; ring++)
@@ -698,8 +685,7 @@ namespace Palace
                     break;
 
                 case CelebrationStyle.PearlTide:
-                    // A wave of sea spray bursts up round the winner, then pearls and gold glints rain down through
-                    // rising bubbles.
+                    // A wave of sea spray bursts up round the winner, then pearls and gold glints rain down through rising bubbles.
                     Ripple(at, new Color(0.5f, 0.95f, 1f, 0.85f));
                     AudioManager.Play(Sfx.Burn, 0.25f);
                     for (int i = 0; i < 46; i++)
@@ -752,7 +738,7 @@ namespace Palace
             }
         }
 
-        // ------------------------------------------------------------------ particles
+        // particles
 
         private void Spawn(Look look, Vector2 at)
         {

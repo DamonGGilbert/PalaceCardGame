@@ -6,14 +6,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>
-    /// The poker table: felt, centre area (deck, discard pile, effect banner),
-    /// the seats around the edge and the local player's hand area.
-    ///
-    /// Works in the 1920x1080 reference space. The Canvas Scaler (Expand mode) guarantees
-    /// that this whole area is visible on every screen shape, so the layout never needs
-    /// separate scenes or hand-placed positions for different player counts.
-    /// </summary>
+    // The poker table: felt, centre area (deck, discard pile, effect banner), the seats around the edge and the local player's hand area.
     [RequireComponent(typeof(RectTransform))]
     public class TableView : MonoBehaviour
     {
@@ -87,28 +80,21 @@ namespace Palace
             ApplySizes();
         }
 
-        // ------------------------------------------------------------------
         // Sizes: bigger cards for readability, bigger still with Settings > Text & card size > Large
-        // ------------------------------------------------------------------
 
         private float handScale = 1f;
 
-        /// <summary>Scale of the cards in your hand (the hand area is scaled as a whole).</summary>
+        // Scale of the cards in your hand (the hand area is scaled as a whole).
         public float HandScale => handScale;
 
-        // The middle, from the bottom up: deck and pile, their labels just above them, then one line that
-        // shows the direction of play (or a special effect such as "Play LOWER than 7" while it applies).
-        // Everything sits above the cards so your own bigger seat has room below the pile.
+        // The middle, from the bottom up: deck and pile, their labels just above them, then one line that shows the direction of play.
         private float PileTopY => DeckPosition.y + CardView.Height * 0.5f * pileCardScale;
         private float PileBottomY => DeckPosition.y - CardView.Height * 0.5f * pileCardScale;
         private float PileLabelY => PileTopY + 20f;
         private float InfoLineY => PileLabelY + (GameSettings.LargeText ? 50f : 46f);
         private Vector2 centerAreaOffset;
 
-        /// <summary>
-        /// The table is built once in the scene, so the sizes are applied here when it wakes up:
-        /// the deck and pile, your hand, your table cards and the most opponents may grow to.
-        /// </summary>
+        // The table is built once in the scene, so the sizes are applied here when it wakes up: the deck and pile, your hand.
         private void ApplySizes()
         {
             bool large = GameSettings.LargeText;
@@ -144,18 +130,15 @@ namespace Palace
 
             if (handRoot != null)
             {
-                // Grows upwards as little as possible: the bottom of the hand may go just off-screen,
-                // as when holding real cards; the corners (rank and suit) always stay in view.
+                // Grows upwards as little as possible: the bottom of the hand may go just off-screen, as when holding real cards; the corners.
                 handRoot.localScale = Vector3.one * handScale;
                 handRoot.anchoredPosition = handAreaCenter + new Vector2(0f, -(handScale - 1f) * 100f);
             }
         }
 
-        // ------------------------------------------------------------------
         // Positions and effects used by the game controller's animations
-        // ------------------------------------------------------------------
 
-        /// <summary>Layer above everything on the table, for cards in flight and announcements.</summary>
+        // Layer above everything on the table, for cards in flight and announcements.
         public RectTransform FxRoot
         {
             get
@@ -173,7 +156,7 @@ namespace Palace
         private WaterShimmer water;
         private TableLifeFx lifeFx;
 
-        /// <summary>Apply the equipped table, deck and card back (call after Cosmetics.ApplyThemes).</summary>
+        // Apply the equipped table, deck and card back (call after Cosmetics.ApplyThemes).
         public void ApplySkin()
         {
             EnsureBuilt();
@@ -210,7 +193,7 @@ namespace Palace
 
         private Image dropGlow;
 
-        /// <summary>Glow behind the pile while a dragged card is over it ("drop here").</summary>
+        // Glow behind the pile while a dragged card is over it ("drop here").
         public void SetDropHighlight(bool on)
         {
             if (dropGlow == null)
@@ -228,7 +211,7 @@ namespace Palace
         public float PileCardScale => pileCardScale;
         public Vector2 HandCenter => handRoot != null ? handRoot.anchoredPosition : handAreaCenter;
 
-        /// <summary>Converts any UI object's position into this table's coordinates (for FxRoot).</summary>
+        // Converts any UI object's position into this table's coordinates (for FxRoot).
         public Vector2 ToLocal(Transform t) => transform.InverseTransformPoint(t.position);
 
         public Vector2 SeatPoint(int seat) => ((RectTransform)seats[seat].transform).anchoredPosition;
@@ -250,10 +233,7 @@ namespace Palace
         private Image pileGlow;
         private float pileGlowFade;
 
-        /// <summary>
-        /// A soft glow behind the pile that gently breathes while it's your go. Call it every frame;
-        /// it fades in and out by itself.
-        /// </summary>
+        // A soft glow behind the pile that gently breathes while it's your go. Call it every frame; it fades in and out by itself.
         public void TickPileGlow(bool on)
         {
             if (discardSlot == null) return;
@@ -273,7 +253,7 @@ namespace Palace
             pileGlow.enabled = pileGlowFade > 0.001f;
         }
 
-        /// <summary>Big pop-up text such as "BURN!" or "SKIP". Fire and forget.</summary>
+        // Big pop-up text such as "BURN!" or "SKIP". Fire and forget.
         public void Announce(string message, Color color, Vector2 position, float size = 64f)
         {
             var text = UIBuild.Text("Announce", FxRoot, message, size, color, new Vector2(900f, 120f), position,
@@ -283,8 +263,7 @@ namespace Palace
             StartCoroutine(AnnounceRoutine(text));
         }
 
-        /// <summary>A short line on a small wooden panel (e.g. under "BURN!"), on top of the cards and effects, so it
-        /// stays readable whatever is flying past. Fire and forget.</summary>
+        // A short line on a small wooden panel (e.g. under "BURN!"), on top of the cards and effects, so it stays readable whatever is flying past.
         public void Caption(string message, Vector2 position, float size = 30f)
         {
             var panel = UIKit.Panel(FxRoot, new Vector2(720f, 60f), position);
@@ -325,14 +304,9 @@ namespace Palace
             Destroy(text.gameObject);
         }
 
-        // ------------------------------------------------------------------
         // Seats
-        // ------------------------------------------------------------------
 
-        /// <summary>
-        /// Creates one seat per name. Index 0 must be the player using this device;
-        /// the others follow in clockwise turn order.
-        /// </summary>
+        // Creates one seat per name. Index 0 must be the player using this device; the others follow in clockwise turn order.
         public IReadOnlyList<SeatView> BuildSeats(IReadOnlyList<string> playerNames)
         {
             EnsureBuilt();
@@ -355,7 +329,7 @@ namespace Palace
             for (int i = 0; i < seats.Count; i++) seats[i].SetTurn(i == seatIndex);
         }
 
-        /// <summary>Positions and scales every seat. Safe to call at any time.</summary>
+        // Positions and scales every seat. Safe to call at any time.
         public void Relayout()
         {
             int count = seats.Count;
@@ -430,9 +404,7 @@ namespace Palace
             return seat;
         }
 
-        // ------------------------------------------------------------------
         // Centre of the table
-        // ------------------------------------------------------------------
 
         public void SetDeckCount(int count)
         {
@@ -442,7 +414,7 @@ namespace Palace
             deckLabel.text = count > 0 ? Loc.T("Deck") + "  " + count : Loc.T("Deck empty");
         }
 
-        /// <summary>Shows the top few cards of the discard pile, slightly scattered like a real pile.</summary>
+        // Shows the top few cards of the discard pile, slightly scattered like a real pile.
         public void SetDiscardPile(IReadOnlyList<Card> pile)
         {
             EnsureBuilt();
@@ -470,7 +442,7 @@ namespace Palace
             pileLabel.text = pile.Count > 0 ? Loc.T("Pile") + "  " + pile.Count : Loc.T("Pile empty");
         }
 
-        /// <summary>Banner for an active special effect, e.g. "Play LOWER than 7". Pass null to hide.</summary>
+        // Banner for an active special effect, e.g. "Play LOWER than 7". Pass null to hide.
         public void SetEffect(string message)
         {
             EnsureBuilt();
@@ -483,9 +455,7 @@ namespace Palace
         private static readonly Vector2 DeckPosition = new Vector2(-120f, 6f);
         private static readonly Vector2 DiscardPosition = new Vector2(120f, 6f);
 
-        // ------------------------------------------------------------------
         // Building
-        // ------------------------------------------------------------------
 
         public void EnsureBuilt()
         {

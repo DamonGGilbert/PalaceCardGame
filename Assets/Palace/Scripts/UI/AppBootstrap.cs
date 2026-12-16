@@ -2,9 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// App-wide runtime settings applied once at start-up.
-    /// </summary>
+    // App-wide runtime settings applied once at start-up.
     public class AppBootstrap : MonoBehaviour
     {
         private static bool cloudSynced;

@@ -14,15 +14,7 @@ using UnityEngine.SceneManagement;
 
 namespace Palace.Net
 {
-    /// <summary>
-    /// One multiplayer game, from lobby to the last card. Survives scene changes.
-    ///
-    ///  - Wi-Fi: the host listens on the local network and announces itself (LanDiscovery).
-    ///  - Online: Unity Lobby + Relay give the host a short join code; nothing to set up on routers.
-    ///
-    /// The HOST runs the rules engine. Everyone else only sends moves and receives their own
-    /// private view of the table, so the rules can't be broken from a player's device.
-    /// </summary>
+    // One multiplayer game, from lobby to the last card.
     public partial class NetSession : MonoBehaviour
     {
         public const ushort LanPort = 7777;
@@ -35,7 +27,7 @@ namespace Palace.Net
 
         public static NetSession Instance { get; private set; }
 
-        /// <summary>True while connected to (or hosting) a multiplayer game.</summary>
+        // True while connected to (or hosting) a multiplayer game.
         public static bool Active => Instance != null && Instance.Connected;
 
         public Mode CurrentMode { get; private set; }
@@ -48,7 +40,7 @@ namespace Palace.Net
         public string LastError { get; private set; }
         public readonly List<LobbySeat> Seats = new List<LobbySeat>();
 
-        /// <summary>Client: the host's game mode, from the room (null until the room is heard from).</summary>
+        // Client: the host's game mode, from the room (null until the room is heard from).
         public Palace.Core.HouseRules HostRules { get; private set; }
         public readonly LanDiscovery Discovery = new LanDiscovery();
 
@@ -109,8 +101,7 @@ namespace Palace.Net
         {
             Discovery.Tick();
             UpdateRandom();
-            // A long gap between frames means the app was in the background (phones pause it) or frozen. The online
-            // relay drops connections after about 10 seconds of silence, so a host waiting in the room reopens it.
+            // A long gap between frames means the app was in the background (phones pause it) or frozen.
             float now = Time.realtimeSinceStartup;
             if (lastFrameAt > 0f && now - lastFrameAt > 9f) OnAwayFor(now - lastFrameAt);
             lastFrameAt = now;
@@ -142,17 +133,12 @@ namespace Palace.Net
 
         private void OnDestroy() => Discovery.Stop();
 
-        // ==================================================================
         // Hosting and joining
-        // ==================================================================
 
-        /// <summary>
-        /// Wi-Fi games: a 4-digit code the host reads out. Anyone on the same Wi-Fi can see the game in the list,
-        /// but only people with the code get in (on shared Wi-Fi like a school or café, strangers can't wander in).
-        /// </summary>
+        // Wi-Fi games: a 4-digit code the host reads out.
         public string LanCode { get; private set; }
 
-        /// <summary>Why the host last turned this device away (wrong code, game full...), until the next join.</summary>
+        // Why the host last turned this device away (wrong code, game full...), until the next join.
         public string LastCloseReason { get; private set; }
         private string lanCodeTyped = "";   // client: the code typed to join
 
@@ -253,10 +239,7 @@ namespace Palace.Net
             }
         }
 
-        /// <summary>
-        /// Signs in to Unity's services in the background as soon as the multiplayer screen opens, so Host and
-        /// Join with a code don't have to wait for it. Harmless if it fails (hosting tries again).
-        /// </summary>
+        // Signs in to Unity's services in the background as soon as the multiplayer screen opens.
         public static async void WarmUp()
         {
             try { await SignIn(); }
@@ -265,7 +248,7 @@ namespace Palace.Net
 
         private static Task signInTask;
 
-        /// <summary>One sign-in at a time: a warm-up already under way is shared rather than started twice.</summary>
+        // One sign-in at a time: a warm-up already under way is shared rather than started twice.
         private static Task SignIn()
         {
             if (signInTask == null || signInTask.IsFaulted || signInTask.IsCanceled || (signInTask.IsCompleted && !AuthenticationService.Instance.IsSignedIn))
@@ -308,7 +291,7 @@ namespace Palace.Net
             BroadcastLobby();
         }
 
-        /// <summary>Leave the game (and tell everyone, if hosting).</summary>
+        // Leave the game (and tell everyone, if hosting).
         public void Leave(bool notify = true)
         {
             if (IsHost && Connected && notify && net.IsListening)
@@ -337,11 +320,7 @@ namespace Palace.Net
             catch (Exception e) { Debug.Log("[Palace] net: leaving the old game: " + e.Message); }
         }
 
-        /// <summary>
-        /// Before hosting or joining: let the last game finish closing, then leave any game this phone is somehow still
-        /// in (e.g. a rejoin that finished after you'd gone back to the menu). Without this, a second game could fail
-        /// until the app was restarted.
-        /// </summary>
+        // Before hosting or joining: let the last game finish closing, then leave any game this phone is somehow still in.
         private async Task ClearOldGames()
         {
             try { await leaving; } catch (Exception) { }
@@ -377,9 +356,7 @@ namespace Palace.Net
             CurrentMode = Mode.None;
         }
 
-        // ==================================================================
         // Lobby
-        // ==================================================================
 
         public bool CanStart
         {
@@ -418,7 +395,7 @@ namespace Palace.Net
             SendTo(NetworkManager.ServerClientId, NetProtocol.Ready(ready));
         }
 
-        /// <summary>Host: everyone loads the table. Player numbers follow the lobby order (host = 0).</summary>
+        // Host: everyone loads the table. Player numbers follow the lobby order (host = 0).
         public void StartGame()
         {
             if (!CanStart) return;
@@ -431,14 +408,14 @@ namespace Palace.Net
             GameLaunch.LoadGame();
         }
 
-        /// <summary>Host: the lobby seat (= player index) of a connected device, or -1.</summary>
+        // Host: the lobby seat (= player index) of a connected device, or -1.
         public int PlayerIndexOf(ulong clientId)
         {
             for (int i = 0; i < Seats.Count; i++) if (!Seats[i].IsBot && Seats[i].ClientId == clientId) return i;
             return -1;
         }
 
-        /// <summary>Host: the game mode was changed in the room, so tell everyone.</summary>
+        // Host: the game mode was changed in the room, so tell everyone.
         public void ModeChanged() => BroadcastLobby();
 
         private void BroadcastLobby()
@@ -452,11 +429,9 @@ namespace Palace.Net
             LobbyChanged?.Invoke();
         }
 
-        // ==================================================================
         // In game
-        // ==================================================================
 
-        /// <summary>Host: send one player their private view of the table plus what just happened.</summary>
+        // Host: send one player their private view of the table plus what just happened.
         public void SendUpdate(ulong clientId, GameState state, IReadOnlyList<GameEvent> events, int viewer)
         {
             SendTo(clientId, NetProtocol.Update(state, events, viewer));
@@ -464,20 +439,20 @@ namespace Palace.Net
 
         public void SendError(ulong clientId, string error) => SendTo(clientId, NetProtocol.Error(error));
 
-        /// <summary>Client: send a move to the host.</summary>
+        // Client: send a move to the host.
         public void SendCommand(NetCommand command) => SendTo(NetworkManager.ServerClientId, NetProtocol.Command(command));
 
-        /// <summary>Client: tell the host the table is ready to receive the game.</summary>
+        // Client: tell the host the table is ready to receive the game.
         public void ReportInGame() => SendTo(NetworkManager.ServerClientId, NetProtocol.InGame());
 
-        /// <summary>Send a quick reaction. The host passes it on to everyone (and shows it itself).</summary>
+        // Send a quick reaction. The host passes it on to everyone (and shows it itself).
         public void SendReaction(int index)
         {
             if (IsHost) RelayReaction(PlayerIndexOf(net.LocalClientId), index);
             else SendTo(NetworkManager.ServerClientId, NetProtocol.Reaction(-1, index));
         }
 
-        /// <summary>What this device's player wears, to show the others at the table.</summary>
+        // What this device's player wears, to show the others at the table.
         private static LobbySeat MyLook() => new LobbySeat
         {
             Avatar = GameSettings.AvatarIfUnlocked,
@@ -496,23 +471,23 @@ namespace Palace.Net
             WeekShedheads = Friends.MyWeekShedheads
         }.WithCrew();
 
-        /// <summary>Host: a computer player's reaction, shown on every device.</summary>
+        // Host: a computer player's reaction, shown on every device.
         public void SendBotReaction(int player, int index)
         {
             if (IsHost) RelayReaction(player, index);
         }
 
-        /// <summary>Client: ask the host for a rematch.</summary>
+        // Client: ask the host for a rematch.
         public void RequestRematch() => SendTo(NetworkManager.ServerClientId, NetProtocol.Rematch(-1));
 
-        /// <summary>Ask for the computers to play faster (0 = normal, 1 = x2, 2 = x4). The host decides (only once every person has finished).</summary>
+        // Ask for the computers to play faster (0 = normal, 1 = x2, 2 = x4). The host decides (only once every person has finished).
         public void RequestSpeed(int index)
         {
             if (IsHost) SpeedRequested?.Invoke(index);
             else SendTo(NetworkManager.ServerClientId, NetProtocol.Speed(index));
         }
 
-        /// <summary>Host: tell every phone the table's speed.</summary>
+        // Host: tell every phone the table's speed.
         public void BroadcastSpeed(int index)
         {
             byte[] data = NetProtocol.Speed(index);
@@ -538,7 +513,7 @@ namespace Palace.Net
             RematchRequested?.Invoke(player);
         }
 
-        /// <summary>Client: next update from the host, if one has arrived.</summary>
+        // Client: next update from the host, if one has arrived.
         public bool TryTakeUpdate(out List<GameEvent> events, out GameState state)
         {
             if (updates.Count > 0)
@@ -551,9 +526,7 @@ namespace Palace.Net
             return false;
         }
 
-        // ==================================================================
         // Messages
-        // ==================================================================
 
         private void RegisterHandler()
         {
@@ -607,8 +580,7 @@ namespace Palace.Net
                     string token = "", roomCode = "";
                     try
                     {
-                        // A different version may lay this message out differently: if it doesn't read cleanly, the
-                        // versions don't match.
+                        // A different version may lay this message out differently: if it doesn't read cleanly, the versions don't match.
                         if (r.BaseStream.Position < r.BaseStream.Length) look.ReadLook(r);
                         version = r.BaseStream.Position + 4 <= r.BaseStream.Length ? r.ReadInt32() : 0;
                         token = r.BaseStream.Position < r.BaseStream.Length ? r.ReadString() : "";
@@ -765,9 +737,7 @@ namespace Palace.Net
             }
         }
 
-        // ==================================================================
         // Connections
-        // ==================================================================
 
         private void OnClientConnected(ulong clientId)
         {
@@ -781,8 +751,7 @@ namespace Palace.Net
                       + (string.IsNullOrEmpty(net.DisconnectReason) ? "" : ", reason: " + net.DisconnectReason) + ")");
             if (IsHost)
             {
-                // Our own network stopping (handled by OnHostNetworkLost: the room is reopened, or the game). Never mark
-                // our own seat as a computer player, or other phones would leave the host out of the results.
+                // Our own network stopping (handled by OnHostNetworkLost: the room is reopened, or the game).
                 if (clientId == net.LocalClientId) return;
                 int i = PlayerIndexOf(clientId);
                 if (i < 0) return;
@@ -812,27 +781,25 @@ namespace Palace.Net
                 pendingClose = MatchOver ? "The host left the game." : Connected || InGame ? "Lost connection to the host." : "Couldn't reach that game.";
         }
 
-        // ==================================================================
         // Dropped connections
-        // ==================================================================
 
-        /// <summary>How long a player who dropped out keeps trying to get back into the game.</summary>
+        // How long a player who dropped out keeps trying to get back into the game.
         public const float RejoinSeconds = 180f;
 
         private readonly string rejoinToken = Guid.NewGuid().ToString("N");
         private bool leavingOnPurpose;
 
-        /// <summary>Client: the connection dropped mid-game and we're trying to get back in.</summary>
+        // Client: the connection dropped mid-game and we're trying to get back in.
         public bool Reconnecting { get; private set; }
 
-        /// <summary>The game on the table has finished (results showing): a dropped connection now just means the game is over.</summary>
+        // The game on the table has finished (results showing): a dropped connection now just means the game is over.
         public bool MatchOver { get; set; }
         public event Action ReconnectStarted;
         public event Action Reconnected;
-        /// <summary>Host: a player who dropped out is back in their seat (player index, device).</summary>
+        // Host: a player who dropped out is back in their seat (player index, device).
         public event Action<int, ulong> ClientRejoined;
 
-        /// <summary>Host: a device asking for a seat mid-game. If it's someone who dropped out, give their seat back.</summary>
+        // Host: a device asking for a seat mid-game. If it's someone who dropped out, give their seat back.
         private bool TryRejoin(ulong sender, string token)
         {
             if (string.IsNullOrEmpty(token)) return false;
@@ -840,8 +807,7 @@ namespace Palace.Net
             {
                 LobbySeat seat = Seats[i];
                 if (seat.Token != token) continue;
-                // Their old connection may not have timed out here yet (a phone can reconnect faster than the host notices
-                // it went): the token says it is the same player, so the new connection takes the seat and the old one closes.
+                // Their old connection may not have timed out here yet (a phone can reconnect faster than the host notices it went).
                 ulong old = seat.ClientId;
                 if (!seat.Dropped && old == sender) return false;
                 seat.ClientId = sender;
@@ -857,7 +823,7 @@ namespace Palace.Net
             return false;
         }
 
-        /// <summary>Testing: drop the connection as if the signal went, to exercise rejoining.</summary>
+        // Testing: drop the connection as if the signal went, to exercise rejoining.
         public void SimulateDrop()
         {
             if (IsHost || !InGame || net == null || !net.IsListening) return;
@@ -865,23 +831,21 @@ namespace Palace.Net
             StartReconnecting();
         }
 
-        // ==================================================================
         // The online room, before the game (e.g. the host popped out to WhatsApp to send the code)
-        // ==================================================================
 
-        /// <summary>How long a player keeps trying to get back into an online room before giving up.</summary>
+        // How long a player keeps trying to get back into an online room before giving up.
         public const float RoomRejoinSeconds = 120f;
 
-        /// <summary>Host: a message for the room screen (e.g. the code had to change), or null.</summary>
+        // Host: a message for the room screen (e.g. the code had to change), or null.
         public string RoomNotice { get; private set; }
 
         private float lastFrameAt;
         private bool roomRepairWanted, repairingRoom;
 
-        /// <summary>Host of an online room that hasn't started yet.</summary>
+        // Host of an online room that hasn't started yet.
         private bool RoomRepairable => IsHost && !InGame && CurrentMode == Mode.Online && session != null && !leavingOnPurpose;
 
-        /// <summary>The app was away (in the background, or frozen) for this many seconds.</summary>
+        // The app was away (in the background, or frozen) for this many seconds.
         private void OnAwayFor(float seconds)
         {
             if (InGame) { BackMidGame(seconds); return; }
@@ -899,10 +863,7 @@ namespace Palace.Net
             }
         }
 
-        /// <summary>
-        /// Host: restart the room's online link on the same room, so the code people were sent still works. Anyone
-        /// already in the room drops for a moment and comes straight back (their phones rejoin with the code).
-        /// </summary>
+        // Host: restart the room's online link on the same room, so the code people were sent still works.
         private System.Collections.IEnumerator RepairRoom()
         {
             repairingRoom = true;
@@ -1010,8 +971,7 @@ namespace Palace.Net
                     while (!attempt.IsCompleted) yield return null;
                     if (Reconnecting && gameGoneSince >= 0f && Time.realtimeSinceStartup - gameGoneSince > GameGoneSeconds)
                     {
-                        // The game has been gone for a minute and no reopened copy has turned up: the host left (or the
-                        // game ended) while this phone was away, so it missed the goodbye.
+                        // The game has been gone for a minute and no reopened copy has turned up: the host left.
                         Debug.Log("[Palace] net: the game has gone, stopping");
                         Reconnecting = false;
                         pendingClose = "The host left the game.";
@@ -1031,14 +991,10 @@ namespace Palace.Net
             pendingClose = "Lost connection to the host.";
         }
 
-        /// <summary>
-        /// Back into the online game: join with the code again, or, if the host had to reopen the game (their
-        /// own connection dropped), find the reopened game by its key and join that.
-        /// </summary>
+        // Back into the online game: join with the code again, or, if the host had to reopen the game (their own connection dropped).
         private async Task RejoinOnline()
         {
-            // (ReconnectToSessionAsync was tried first, but after a dropped Relay connection Unity has already
-            // removed us from the session, so it always failed and logged an error. Joining by code works.)
+            // ReconnectToSessionAsync was tried first, but after a dropped Relay connection Unity has already removed us from the session.
             try
             {
                 int gen = generation;
@@ -1063,8 +1019,7 @@ namespace Palace.Net
                     Debug.Log("[Palace] net: rejoining by code failed (" + why + "), looking for a reopened game");
                     if (why.IndexOf("already a member", StringComparison.OrdinalIgnoreCase) >= 0 && !string.IsNullOrEmpty(lastSessionId))
                     {
-                        // Back so quickly that the service still has us in the game (leaving failed while the phone woke up):
-                        // reconnect to our place instead of joining again.
+                        // Back so quickly that the service still has us in the game (leaving failed while the phone woke up).
                         try
                         {
                             var back = await MultiplayerService.Instance.ReconnectToSessionAsync(lastSessionId);
@@ -1102,8 +1057,7 @@ namespace Palace.Net
                 if (found.Sessions != null) foreach (var info in found.Sessions) if (info.Id != lastSessionId) reopenedGames.Add(info);
                 if (reopenedGames.Count == 0)
                 {
-                    // The game has gone and no reopened copy has appeared: the host left (or the game ended) while this
-                    // phone was away, so it missed the goodbye. Give it a minute (the host may be reopening), then stop.
+                    // The game has gone and no reopened copy has appeared: the host left (or the game ended) while this phone was away.
                     if (gameGoneSince >= 0f && Time.realtimeSinceStartup - gameGoneSince > GameGoneSeconds && Reconnecting)
                     {
                         Debug.Log("[Palace] net: the game has gone, stopping");
@@ -1124,15 +1078,13 @@ namespace Palace.Net
             }
         }
 
-        // ==================================================================
         // The host's own connection dropping (e.g. the phone switched apps)
-        // ==================================================================
 
         private string resumeKey;      // the original online session id: a reopened game is tagged with it
         private float gameGoneSince = -1f; // when rejoining first found the game gone (-1: it hasn't)
         private string lastSessionId; // the online game this phone was in before the connection dropped
 
-        /// <summary>An error's message with the messages of whatever caused it (the useful detail is often inside).</summary>
+        // An error's message with the messages of whatever caused it (the useful detail is often inside).
         private static string Describe(Exception e)
         {
             string text = e.Message;
@@ -1142,7 +1094,7 @@ namespace Palace.Net
         private const float GameGoneSeconds = 60f;
         private bool hostLost, rehosting;
 
-        /// <summary>Host: the network stopped mid-game. Reopen the game so everyone can get back in.</summary>
+        // Host: the network stopped mid-game. Reopen the game so everyone can get back in.
         private void OnHostNetworkLost()
         {
             if (RoomRepairable)
@@ -1206,7 +1158,7 @@ namespace Palace.Net
             Reconnected?.Invoke();
         }
 
-        /// <summary>A new online session for the same game, tagged with the original session id so players can find it.</summary>
+        // A new online session for the same game, tagged with the original session id so players can find it.
         private async Task<bool> RehostOnline()
         {
             try
@@ -1246,15 +1198,11 @@ namespace Palace.Net
             }
         }
 
-        // ------------------------------------------------------------------ the app being paused
+        // the app being paused
 
         private float pausedAt = -1f;
 
-        /// <summary>
-        /// Phones pause the game when you switch apps or lock the screen, and the connection usually drops
-        /// within seconds. Coming back after more than a few seconds, a player gets straight back in rather
-        /// than waiting for the old connection to time out.
-        /// </summary>
+        // Phones pause the game when you switch apps or lock the screen, and the connection usually drops within seconds.
         private void OnApplicationPause(bool paused)
         {
             if (paused) { pausedAt = Time.realtimeSinceStartup; return; }
@@ -1263,14 +1211,13 @@ namespace Palace.Net
             if (away >= 8f) BackMidGame(away);
         }
 
-        /// <summary>Back in the app after a while away, mid-game (from the pause event, or a long gap between frames).</summary>
+        // Back in the app after a while away, mid-game (from the pause event, or a long gap between frames).
         private void BackMidGame(float away)
         {
             if (!InGame || MatchOver || leavingOnPurpose) return;
             if (IsHost)
             {
-                // Relay drops a connection that has been silent for about 10 seconds, but Unity can take another minute
-                // to say so, and meanwhile nobody can get back in. Reopen the game straight away.
+                // Relay drops a connection that has been silent for about 10 seconds, but Unity can take another minute to say so.
                 if (CurrentMode == Mode.Online && away >= 10f && !rehosting)
                 {
                     Debug.Log("[Palace] net: back after " + (int)away + "s away, reopening the game");

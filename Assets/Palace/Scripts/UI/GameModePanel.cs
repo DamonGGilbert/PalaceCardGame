@@ -5,11 +5,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// The "House rules" pop-up: a checklist of card powers to switch on or off (gold = on), plus the
-    /// number of decks, cards in hand and Swap before play. Opened from the Single Player screen and by
-    /// the host of a multiplayer room (everyone in the room plays by the host's choices).
-    /// </summary>
+    // The "House rules" pop-up: a checklist of card powers to switch on or off (gold = on), plus the number of decks.
     public static class GameModePanel
     {
         public const string PowersInfoTitle = "Card powers";
@@ -32,8 +28,6 @@ namespace Palace
             "More decks mean a longer game with more 10s, 2s and Aces, and four of a kinds come up more often.\n\n" +
             "If the table needs more cards for the deal, another deck is added automatically.";
 
-        /// <param name="players">How many players will be at the table (for the summary line).</param>
-        /// <param name="changed">Called after every change, e.g. to update a label or tell the room.</param>
         public static void Open(Transform parent, Func<int> players, Action changed)
         {
             var canvas = parent.GetComponentInParent<Canvas>();

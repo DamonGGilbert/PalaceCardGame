@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>A gentle bob: up and down, and/or a little rock from side to side.</summary>
+    // A gentle bob: up and down, and/or a little rock from side to side.
     public sealed class Bob : MonoBehaviour
     {
         public float Height = 6f, Degrees = 0f, Speed = 0.6f, Phase;

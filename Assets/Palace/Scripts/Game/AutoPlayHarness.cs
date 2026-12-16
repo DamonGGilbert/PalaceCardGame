@@ -9,25 +9,12 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// TESTING ONLY. Does nothing unless the game is launched with command-line options:
-    ///   -palace-autoplay N    play N complete games automatically (your seat is played by a bot)
-    ///   -palace-players P     table size (2-10)
-    ///   -palace-shots DIR     save screenshots into DIR
-    ///   -palace-botlevel L    computer skill: 0 Easy, 1 Normal, 2 Hard
-    ///   -palace-tutorial      play the guided game (tips are dismissed automatically)
-    ///   -palace-swap          play with the optional swap-before-play mode
-    ///   -palace-clean         with -palace-shots: only take table shots with names, labels and buttons hidden
-    /// Logs a summary line per game and any errors, then quits. Used to test real builds.
-    /// </summary>
+    // TESTING ONLY.
     public class AutoPlayHarness : MonoBehaviour
     {
         public static bool Active { get; private set; }
 
-        /// <summary>
-        /// "-palace-netagain" (network tests): after the game, both copies go back to the main menu and play a second
-        /// online game, to check you can connect again without restarting the app. 1 once the second round has begun.
-        /// </summary>
+        // "-palace-netagain" (network tests): after the game, both copies go back to the main menu and play a second online game.
         public static int AgainRound;
 
         private GameController controller;
@@ -216,7 +203,7 @@ namespace Palace
             }
         }
 
-        // ------------------------------------------------------------------ new rules
+        // new rules
 
         private bool runShotTaken, threeShotTaken, aceRunShotTaken, timerShotTaken, loadingShotTaken;
 
@@ -244,11 +231,11 @@ namespace Palace
             controller.HoldAutoPlay = false;
         }
 
-        // ------------------------------------------------------------------ speed button
+        // speed button
 
         private bool speedShotsTaken;
 
-        /// <summary>Presses the top-left Speed button through x1, x2, x4 and back to x1, screenshotting each.</summary>
+        // Presses the top-left Speed button through x1, x2, x4 and back to x1, screenshotting each.
         private IEnumerator SpeedShots()
         {
             var cycle = typeof(GameController).GetMethod("CycleSpeed", BindingFlags.NonPublic | BindingFlags.Instance);
@@ -263,14 +250,14 @@ namespace Palace
             Debug.Log("[AutoPlay] speed button back to x" + Tween.SpeedMultiplier + " (saved choice " + GameSettings.GameSpeed + ")");
         }
 
-        // ------------------------------------------------------------------ dropped connection
+        // dropped connection
 
         private bool dropTest, dropTested;
         private bool idleAll, frozen;
         private int freezeSeconds, freezeAtTurn;
         private float nextHeartbeatLog = 60f;
 
-        /// <summary>Cuts this device's connection mid-game (like losing signal) and checks it gets its seat back.</summary>
+        // Cuts this device's connection mid-game (like losing signal) and checks it gets its seat back.
         private IEnumerator DropTest()
         {
             dropTested = true;
@@ -292,11 +279,11 @@ namespace Palace
             if (!ok) errors++;
         }
 
-        // ------------------------------------------------------------------ multiplayer turn timer
+        // multiplayer turn timer
 
         private bool idleTurnTest, idleTested;
 
-        /// <summary>Sits on one of your goes in a network game until the clock runs out, then checks you picked up the pile.</summary>
+        // Sits on one of your goes in a network game until the clock runs out, then checks you picked up the pile.
         private IEnumerator IdleTurnTest()
         {
             idleTested = true;
@@ -319,11 +306,11 @@ namespace Palace
             controller.HoldAutoPlay = false;
         }
 
-        // ------------------------------------------------------------------ your turn prompt
+        // your turn prompt
 
         private bool turnShotTaken;
 
-        /// <summary>Waits on your own go like a distracted player: the edge glow, then the reminder after 8 seconds.</summary>
+        // Waits on your own go like a distracted player: the edge glow, then the reminder after 8 seconds.
         private IEnumerator YourTurnShots()
         {
             controller.HoldAutoPlay = true;
@@ -335,7 +322,7 @@ namespace Palace
             controller.HoldAutoPlay = false;
         }
 
-        // ------------------------------------------------------------------ clean screenshots (app icon)
+        // clean screenshots (app icon)
 
         private static readonly int[] CleanTurns = { 8, 14, 20, 28, 36, 46, 58 };
         private bool clean, cleanBusy;
@@ -360,7 +347,7 @@ namespace Palace
             cleanBusy = false;
         }
 
-        /// <summary>Hides everything that isn't cards or the table: names, avatars, count bubbles, labels, buttons.</summary>
+        // Hides everything that isn't cards or the table: names, avatars, count bubbles, labels, buttons.
         private void HideForCleanShot()
         {
             const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
@@ -381,7 +368,7 @@ namespace Palace
             foreach (var ring in table.GetComponentsInChildren<DirectionRing>(true)) ring.gameObject.SetActive(false);
         }
 
-        // ------------------------------------------------------------------ effect screenshots
+        // effect screenshots
 
         private readonly System.Collections.Generic.HashSet<string> effectShots = new System.Collections.Generic.HashSet<string>();
 
@@ -421,11 +408,11 @@ namespace Palace
             controller.HoldAutoPlay = false;
         }
 
-        // ------------------------------------------------------------------ drag-and-drop test
+        // drag-and-drop test
 
         private bool dragTested;
 
-        /// <summary>Simulates a finger dragging a playable hand card onto the pile, like a real player.</summary>
+        // Simulates a finger dragging a playable hand card onto the pile, like a real player.
         private IEnumerator DragTest(CardView view)
         {
             dragTested = true;
@@ -461,7 +448,7 @@ namespace Palace
             while (controller.IsBusy || controller.IsWaitingForHost) yield return null;
             yield return new WaitForSecondsRealtime(0.2f);
             while (controller.IsBusy) yield return null;
-            // (A 10 or a 2 lets you play again, so the turn number alone may not move: look at your hand and the pile too.)
+            // A 10 or a 2 lets you play again, so the turn number alone may not move: look at your hand and the pile too.
             GameState after = controller.Game.State;
             bool played = after.TurnNumber != turnBefore || after.Players[me].Hand.Count != handBefore || after.Discard.Count != pileBefore || after.BurnedCount != burnedBefore;
             Debug.Log("[AutoPlay] drag-and-drop test: " + (played ? "card was played by dragging it onto the pile" : "FAILED - nothing was played"));
@@ -471,7 +458,7 @@ namespace Palace
 
         private bool pileShotTaken;
 
-        /// <summary>The card log open late in a game.</summary>
+        // The card log open late in a game.
         private IEnumerator CardLogShot()
         {
             yield return new WaitForSecondsRealtime(0.4f);

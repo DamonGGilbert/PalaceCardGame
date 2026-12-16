@@ -6,20 +6,13 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// The phone's own sign-in, for cloud save: Google Play Games on Android, Game Center on iPhone.
-    ///
-    /// Both plugins are optional and found by name at run time, so the game always compiles, with or without
-    /// them, and removing one can never leave a broken build. (link.xml keeps their code in release builds.)
-    ///   Google: the Play Games plugin for Unity (ThirdParty/GooglePlayGames, see Docs/Cloud-Save-Setup.md).
-    ///   Apple:  Apple's GameKit plugin (com.apple.unityplugin.gamekit, built on a Mac).
-    /// </summary>
+    // The phone's own sign-in, for cloud save: Google Play Games on Android, Game Center on iPhone.
     public static class PlatformSignIn
     {
         private const BindingFlags Static = BindingFlags.Public | BindingFlags.Static;
         private const BindingFlags Inst = BindingFlags.Public | BindingFlags.Instance;
 
-        /// <summary>A plugin type by its name and assembly ("Type, Assembly"), or null when that plugin isn't installed.</summary>
+        // A plugin type by its name and assembly ("Type, Assembly"), or null when that plugin isn't installed.
         private static Type Find(string typeAndAssembly) => Type.GetType(typeAndAssembly, false);
 
         private static readonly Lazy<Type> GooglePlatform = new Lazy<Type>(() => Find("GooglePlayGames.PlayGamesPlatform, Google.Play.Games"));
@@ -31,17 +24,14 @@ namespace Palace
 
         public static bool AppleAvailable => Application.platform == RuntimePlatform.IPhonePlayer && ApplePlayer.Value != null;
 
-        /// <summary>"Google Play Games" / "Game Center" when this phone can sign in, otherwise null.</summary>
+        // "Google Play Games" / "Game Center" when this phone can sign in, otherwise null.
         public static string Name => GoogleAvailable ? "Google Play Games" : AppleAvailable ? "Game Center" : null;
 
-        // ------------------------------------------------------------------ Google Play Games
+        // Google Play Games
 
         private static bool googleActive;
 
-        /// <summary>
-        /// Signs in to Google Play Games (quietly, or with Google's sign-in screen when <paramref name="manual"/>)
-        /// and returns a one-time code for Unity's sign-in, or null if the player isn't signed in.
-        /// </summary>
+        // Signs in to Google Play Games (quietly, or with Google's sign-in screen when manual) and returns a one-time code for Unity's sign-in.
         public static Task<string> GoogleCodeAsync(bool manual)
         {
             var done = new TaskCompletionSource<string>();
@@ -76,16 +66,16 @@ namespace Palace
 
         private static Action<T> Wrap<T>(Action<object> inner) => value => inner(value);
 
-        // ------------------------------------------------------------------ Game Center
+        // Game Center
 
-        /// <summary>Apple's proof of who the Game Center player is, in the form Unity's sign-in wants.</summary>
+        // Apple's proof of who the Game Center player is, in the form Unity's sign-in wants.
         public struct GameCenterProof
         {
             public string Signature, TeamPlayerId, PublicKeyUrl, Salt;
             public ulong Timestamp;
         }
 
-        /// <summary>Signs in to Game Center (Apple shows its own banner or sign-in sheet) and fetches the proof.</summary>
+        // Signs in to Game Center (Apple shows its own banner or sign-in sheet) and fetches the proof.
         public static async Task<GameCenterProof?> GameCenterAsync()
         {
             Type player = ApplePlayer.Value;

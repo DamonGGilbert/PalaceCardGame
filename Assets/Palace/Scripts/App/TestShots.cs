@@ -3,10 +3,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// TESTING ONLY: every screenshot the test options take goes through here. With -palace-shotscale N the picture is
-    /// N times the window size (sharp enough for store listings: a 1600 x 740 window at 2 gives 3200 x 1480).
-    /// </summary>
+    // TESTING ONLY: every screenshot the test options take goes through here.
     public static class TestShots
     {
         private static int scale = -1;

@@ -5,16 +5,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Everything that gives players a reason to come back, saved on the device (and in the cloud
-    /// backup): lifetime stats, XP and levels, achievements, three daily challenges and a daily
-    /// streak reward. All rewards are coins for the Customise screen; the rules of the game are
-    /// never affected.
-    ///
-    /// The game reports the local player's moves with OnLocalEvent() as they are animated, and the
-    /// result with FinishGame(). Unlocks raise Celebrate so the table can show a banner straight away.
-    /// Every number worth tuning (XP, coin rewards, targets) is in the tables at the top.
-    /// </summary>
+    // Everything that gives players a reason to come back, saved on the device (and in the cloud backup): lifetime stats, XP and levels, achievements.
     public static class Progress
     {
         public enum Stat
@@ -32,7 +23,7 @@ namespace Palace
             SecondsPlayed
         }
 
-        /// <summary>A challenge or achievement target: reach Target in one stat.</summary>
+        // A challenge or achievement target: reach Target in one stat.
         public sealed class Goal
         {
             public string Id, Title, Description;
@@ -44,7 +35,7 @@ namespace Palace
             }
         }
 
-        // ------------------------------------------------------------------ tuning
+        // tuning
 
         public const int DailyBonusCoins = 75, DailyBonusXp = 50, TutorialXp = 60;
         public static int XpToNextLevel(int level) => 100 + 25 * (level - 1);
@@ -84,7 +75,7 @@ namespace Palace
             new Goal("bonfire", "Bonfire Night", "Burn a pile of 15 or more cards.", Stat.BiggestBurn, 15, 100)
         };
 
-        /// <summary>What a daily challenge counts.</summary>
+        // What a daily challenge counts.
         public enum Track
         {
             Games, Wins, Burns, Skips, Reverses, MultiPlays, TopHalf, NoPickUpGame, Sevens, AceBurns, BigTableGame,
@@ -133,20 +124,20 @@ namespace Palace
             new Daily("normal1", "Win a game against Normal or Hard computers (or friends)", Track.NormalWin, 1, 70)
         };
 
-        // ------------------------------------------------------------------ events
+        // events
 
-        /// <summary>Something worth a banner: (headline, detail), e.g. ("Achievement unlocked!", "Pyromaniac  +100 coins").</summary>
+        // Something worth a banner: (headline, detail), e.g. ("Achievement unlocked!", "Pyromaniac +100 coins").
         public static event Action<string, string> Celebrate;
         public static event Action Changed;
 
-        // ------------------------------------------------------------------ stats, XP, levels
+        // stats, XP, levels
 
         public static int Get(Stat s) => PlayerPrefs.GetInt("palace.stat." + s, 0);
 
         private static void Set(Stat s, int value) => PlayerPrefs.SetInt("palace.stat." + s, value);
         private static void Add(Stat s, int amount = 1) => Set(s, Get(s) + amount);
 
-        /// <summary>Time at the table, added by the game every so often (and when you leave it).</summary>
+        // Time at the table, added by the game every so often (and when you leave it).
         public static void AddPlayTime(int seconds)
         {
             if (seconds <= 0) return;
@@ -154,7 +145,7 @@ namespace Palace
             PlayerPrefs.Save();
         }
 
-        /// <summary>"3h 25m", or "12 min" under an hour.</summary>
+        // "3h 25m", or "12 min" under an hour.
         public static string PlayTimeText()
         {
             int minutes = Get(Stat.SecondsPlayed) / 60;
@@ -180,7 +171,7 @@ namespace Palace
 
         public static int Level => LevelFor(TotalXp, out _, out _);
 
-        /// <summary>0..1 progress through the current level.</summary>
+        // 0..1 progress through the current level.
         public static float LevelFraction
         {
             get
@@ -190,7 +181,7 @@ namespace Palace
             }
         }
 
-        /// <summary>XP from outside a game (the prize wheel). Level-ups pay their coins as usual.</summary>
+        // XP from outside a game (the prize wheel). Level-ups pay their coins as usual.
         public static void AwardXp(int amount)
         {
             AddXp(amount);
@@ -222,14 +213,14 @@ namespace Palace
             Set(Stat.Level, after);
         }
 
-        // ------------------------------------------------------------------ one game
+        // one game
 
         private static bool inGame, pickedUp, bigPickUp;
         private static bool lastPlayHadTen, aceBurnPending; // what caused the next burn (a 10, an Ace, or four of a kind)
         private static int gameXp;
         private static readonly List<string> gameLines = new List<string>();
 
-        /// <summary>Call when a game starts on this device with a seat for the local player.</summary>
+        // Call when a game starts on this device with a seat for the local player.
         public static void StartGame()
         {
             inGame = true;
@@ -240,7 +231,7 @@ namespace Palace
             RollDailiesIfNeeded();
         }
 
-        /// <summary>Something the local player did. Called as each event is shown on the table.</summary>
+        // Something the local player did. Called as each event is shown on the table.
         public static void OnLocalEvent(GameEvent e, int localPlayer)
         {
             if (!inGame) return;
@@ -317,10 +308,7 @@ namespace Palace
             Save();
         }
 
-        /// <summary>
-        /// Escapes (games you weren't the Shedhead) were added later: older saves get theirs from games played minus
-        /// times they were the Shedhead, once.
-        /// </summary>
+        // Escapes (games you weren't the Shedhead) were added later: older saves get theirs from games played minus times they were the Shedhead, once.
         public static void BackfillFunStats()
         {
             if (PlayerPrefs.GetInt("palace.stat.backfill1", 0) == 1) return;
@@ -329,14 +317,14 @@ namespace Palace
             Save();
         }
 
-        /// <summary>The local player sent a quick reaction (for the stats).</summary>
+        // The local player sent a quick reaction (for the stats).
         public static void ReactionSent()
         {
             Add(Stat.ReactionsSent);
             Save();
         }
 
-        /// <summary>What this game earned, for the results screen.</summary>
+        // What this game earned, for the results screen.
         public sealed class Report
         {
             public int Xp, LevelBefore, Level;
@@ -344,10 +332,7 @@ namespace Palace
             public readonly List<string> Lines = new List<string>();
         }
 
-        /// <summary>
-        /// The local player finished in <paramref name="position"/> of <paramref name="players"/>.
-        /// botLevel is -1 for multiplayer games.
-        /// </summary>
+        // The local player finished in position of players. botLevel is -1 for multiplayer games.
         public static Report FinishGame(int position, int players, int botLevel, bool multiplayer, bool tutorial, int bonusPercent = 0)
         {
             var report = new Report();
@@ -410,7 +395,7 @@ namespace Palace
             return report;
         }
 
-        // ------------------------------------------------------------------ achievements
+        // achievements
 
         public static bool IsUnlocked(Goal a) => PlayerPrefs.GetInt("palace.ach." + a.Id, 0) == 1;
 
@@ -435,14 +420,14 @@ namespace Palace
             }
         }
 
-        // ------------------------------------------------------------------ daily challenges
+        // daily challenges
 
-        /// <summary>Days since 1 Jan 2024 in the player's own time zone (new challenges at local midnight).</summary>
+        // Days since 1 Jan 2024 in the player's own time zone (new challenges at local midnight).
         public static int Today => (int)(DateTime.Now.Date - new DateTime(2024, 1, 1)).TotalDays;
 
         public static TimeSpan UntilTomorrow => DateTime.Now.Date.AddDays(1) - DateTime.Now;
 
-        /// <summary>Today's three challenges.</summary>
+        // Today's three challenges.
         public static Daily[] Dailies
         {
             get
@@ -461,10 +446,7 @@ namespace Palace
         public static bool DailyDone(int slot) => PlayerPrefs.GetInt("palace.daily.done" + slot, 0) == 1;
         public static bool DailyBonusClaimed => PlayerPrefs.GetInt("palace.daily.bonus", 0) == 1;
 
-        /// <summary>
-        /// The Progress button's red dot: things new since the player last opened Progress — today's fresh challenges
-        /// (until they've been looked at) and achievements unlocked since. Opening Progress clears it (<see cref="MarkSeen"/>).
-        /// </summary>
+        // The Progress button's red dot: things new since the player last opened Progress — today's fresh challenges.
         public static int NewToSee
         {
             get
@@ -476,7 +458,7 @@ namespace Palace
             }
         }
 
-        /// <summary>The Progress screen was opened: everything on it has been seen.</summary>
+        // The Progress screen was opened: everything on it has been seen.
         public static void MarkSeen()
         {
             PlayerPrefs.SetInt("palace.progress.seenDay", Today);
@@ -520,7 +502,7 @@ namespace Palace
             PlayerPrefs.SetInt("palace.daily.bonus", 0);
         }
 
-        /// <summary>The prize wheel was spun (for the "Spin the prize wheel" daily).</summary>
+        // The prize wheel was spun (for the "Spin the prize wheel" daily).
         public static void WheelSpun()
         {
             RollDailiesIfNeeded();
@@ -556,16 +538,11 @@ namespace Palace
             }
         }
 
-        // ------------------------------------------------------------------ daily streak
+        // daily streak
 
         public static int DayStreak => Get(Stat.DayStreak);
 
-        /// <summary>
-        /// Call when the menu opens. The first visit of each day moves the day streak on (or back to 1 after a
-        /// missed day), and today's daily reward is then waiting to be claimed (DailyRewards). Returns true on
-        /// the first visit of the day. A clock that's gone backwards counts as already checked in, so changing
-        /// the date about never hands out extra rewards.
-        /// </summary>
+        // Call when the menu opens.
         public static bool CheckIn()
         {
             int today = Today;
@@ -601,19 +578,19 @@ namespace Palace
             return true;
         }
 
-        // ------------------------------------------------------------------ streak freezes
+        // streak freezes
 
-        /// <summary>You can hold this many; earn one by finishing all 3 daily challenges on this many days.</summary>
+        // You can hold this many; earn one by finishing all 3 daily challenges on this many days.
         public const int MaxStreakFreezes = 2, FreezeDaysNeeded = 3;
         private const string FreezeUsedKey = "palace.freeze.used", FreezeSavedKey = "palace.freeze.saved";
 
         public static int StreakFreezes => Get(Stat.StreakFreezes);
         public static int FreezeProgress => Get(Stat.FreezeProgress);
 
-        /// <summary>A freeze saved the streak at today's check-in and the player hasn't been told yet.</summary>
+        // A freeze saved the streak at today's check-in and the player hasn't been told yet.
         public static bool FreezeNoticePending => PlayerPrefs.GetInt(FreezeUsedKey, 0) > 0;
 
-        /// <summary>How many freezes were used today (0 = none) and the streak they kept; clears the notice.</summary>
+        // How many freezes were used today (0 = none) and the streak they kept; clears the notice.
         public static int TakeFreezeNotice(out int savedStreak)
         {
             int used = PlayerPrefs.GetInt(FreezeUsedKey, 0);
@@ -623,7 +600,7 @@ namespace Palace
             return used;
         }
 
-        /// <summary>All 3 dailies done today: a step towards the next streak freeze (while you have room for one).</summary>
+        // All 3 dailies done today: a step towards the next streak freeze (while you have room for one).
         private static void FreezeStep()
         {
             if (StreakFreezes >= MaxStreakFreezes) return;
@@ -634,7 +611,7 @@ namespace Palace
             Earned(Loc.T("Streak freeze earned!"), Loc.T("It keeps your day streak going if you miss a day."));
         }
 
-        /// <summary>Testing only: pretend the last visit was this many days ago (to try freezes and the welcome-back gift).</summary>
+        // Testing only: pretend the last visit was this many days ago (to try freezes and the welcome-back gift).
         public static void TestDaysAway(int days, int streak, int freezes)
         {
             Set(Stat.DayStreak, streak);
@@ -644,10 +621,10 @@ namespace Palace
             PlayerPrefs.SetInt("palace.comeback.last", -1000);
         }
 
-        /// <summary>Today's visit has been counted (the daily reward can be claimed once).</summary>
+        // Today's visit has been counted (the daily reward can be claimed once).
         public static bool CheckedInToday => PlayerPrefs.GetInt("palace.streak.last", -10) == Today;
 
-        // ------------------------------------------------------------------ saving and cloud
+        // saving and cloud
 
         private static void Earned(string headline, string detail)
         {
@@ -678,7 +655,7 @@ namespace Palace
             return JsonUtility.ToJson(data);
         }
 
-        /// <summary>Cloud restore: unlocked achievements are always kept; stats come from whichever copy has more XP.</summary>
+        // Cloud restore: unlocked achievements are always kept; stats come from whichever copy has more XP.
         public static void ImportJson(string json)
         {
             if (string.IsNullOrEmpty(json)) return;

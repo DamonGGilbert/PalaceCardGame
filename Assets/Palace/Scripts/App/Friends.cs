@@ -6,19 +6,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Friends with no server: everyone you play an online game with is remembered on this phone
-    /// (their chosen name, picture, frame, level and points this week), and a weekly leaderboard ranks you
-    /// against them.
-    ///
-    /// How scores stay up to date without a server: in the game room each phone shares its own weekly points
-    /// (in the seat "look"), which replaces what we had for that person. At the end of a game together every
-    /// phone also adds the points each person just earned, since everyone sees the finishing order. So a
-    /// friend's score is exact after you play together, and may be a few days behind if you haven't.
-    ///
-    /// Nothing leaves the phone except what's already shared in the game room. Each phone has a random player
-    /// id (not tied to any account) so the same person is recognised even if they change their name.
-    /// </summary>
+    // Friends with no server: everyone you play an online game with is remembered on this phone.
     public static class Friends
     {
         public const int PointsFirst = 10, PointsEscape = 5, PointsPlayed = 1;
@@ -49,9 +37,9 @@ namespace Palace
 
         private static Store store;
 
-        // ------------------------------------------------------------------ you
+        // you
 
-        /// <summary>This phone's random player id (made once; not linked to any account).</summary>
+        // This phone's random player id (made once; not linked to any account).
         public static string MyId
         {
             get
@@ -71,7 +59,7 @@ namespace Palace
             }
         }
 
-        /// <summary>Which week it is (weeks start on Monday, local time). Changes at midnight on Sunday.</summary>
+        // Which week it is (weeks start on Monday, local time). Changes at midnight on Sunday.
         public static int WeekId => WeekOf(DateTime.Now);
 
         public static int WeekOf(DateTime when)
@@ -81,7 +69,7 @@ namespace Palace
             return (int)((monday - new DateTime(2024, 1, 1)).TotalDays / 7.0);
         }
 
-        /// <summary>Time until the weekly leaderboard starts again (next Monday, 00:00).</summary>
+        // Time until the weekly leaderboard starts again (next Monday, 00:00).
         public static TimeSpan UntilNewWeek
         {
             get
@@ -92,7 +80,7 @@ namespace Palace
             }
         }
 
-        /// <summary>Your points this week.</summary>
+        // Your points this week.
         public static int MyWeekPoints
         {
             get
@@ -102,20 +90,20 @@ namespace Palace
             }
         }
 
-        /// <summary>Points for finishing a game: 10 for 1st, 5 for escaping (not last), 1 for playing.</summary>
+        // Points for finishing a game: 10 for 1st, 5 for escaping (not last), 1 for playing.
         public static int PointsFor(int position, int players)
         {
             if (position == 1) return PointsFirst;
             return position < players ? PointsEscape : PointsPlayed;
         }
 
-        /// <summary>Your wins this week (1st place, any mode except the guided game).</summary>
+        // Your wins this week (1st place, any mode except the guided game).
         public static int MyWeekWins => PlayerPrefs.GetInt(WeekKey, -1) == WeekId ? PlayerPrefs.GetInt(WinsKey, 0) : 0;
 
-        /// <summary>Times you were the Shedhead (last) this week.</summary>
+        // Times you were the Shedhead (last) this week.
         public static int MyWeekShedheads => PlayerPrefs.GetInt(WeekKey, -1) == WeekId ? PlayerPrefs.GetInt(ShedheadsKey, 0) : 0;
 
-        /// <summary>You finished a game (any mode except the guided game).</summary>
+        // You finished a game (any mode except the guided game).
         public static void RecordMyGame(int position, int players)
         {
             int points = MyWeekPoints + PointsFor(position, players);
@@ -130,9 +118,9 @@ namespace Palace
             Changed?.Invoke();
         }
 
-        // ------------------------------------------------------------------ this week's leader, last week's champion
+        // this week's leader, last week's champion
 
-        /// <summary>Whoever tops this week's table (you included), remembered so it can be shown as the champion next week.</summary>
+        // Whoever tops this week's table (you included), remembered so it can be shown as the champion next week.
         private static void TrackLeader()
         {
             RollOverLeader();
@@ -148,7 +136,7 @@ namespace Palace
             PlayerPrefs.SetString(LeaderKey, WeekId + "|" + best + "|" + (mine ? "1" : "0") + "|" + (bestName ?? "?"));
         }
 
-        /// <summary>A new week: last week's leader becomes the champion.</summary>
+        // A new week: last week's leader becomes the champion.
         private static void RollOverLeader()
         {
             string leader = PlayerPrefs.GetString(LeaderKey, "");
@@ -164,7 +152,7 @@ namespace Palace
             return (week, pts, parts[2] == "1", parts[3]);
         }
 
-        /// <summary>The top of the table in an earlier week (lastWeek = it was the week just gone), or null if none yet.</summary>
+        // The top of the table in an earlier week (lastWeek = it was the week just gone), or null if none yet.
         public static (string name, int points, bool you, bool lastWeek)? Champion
         {
             get
@@ -176,7 +164,7 @@ namespace Palace
             }
         }
 
-        // ------------------------------------------------------------------ the people you meet
+        // the people you meet
 
         private static Store Data
         {
@@ -195,8 +183,7 @@ namespace Palace
         private static void Save()
         {
             long today = Today;
-            // Favourites stay however long it's been; others are forgotten after a while, and when the list is full
-            // the people you played longest ago make room (favourites last).
+            // Favourites stay however long it's been; others are forgotten after a while.
             Data.friends.RemoveAll(f => !f.favourite && today - f.lastSeenDay > ForgetAfterDays);
             if (Data.friends.Count > MaxFriends)
                 Data.friends = Data.friends.OrderByDescending(f => f.favourite).ThenByDescending(f => f.lastSeenDay).Take(MaxFriends).ToList();
@@ -209,19 +196,19 @@ namespace Palace
 
         public static long Today => (long)(DateTime.Now.Date - new DateTime(2000, 1, 1)).TotalDays;
 
-        /// <summary>Everyone remembered, most recently played first.</summary>
+        // Everyone remembered, most recently played first.
         public static IReadOnlyList<Friend> All => Data.friends.OrderByDescending(f => f.lastSeenDay).ToList();
 
-        /// <summary>A friend's points this week (0 if what we know is from an earlier week).</summary>
+        // A friend's points this week (0 if what we know is from an earlier week).
         public static int PointsThisWeek(Friend f) => f.week == WeekId ? f.points : 0;
 
-        /// <summary>A friend's wins this week.</summary>
+        // A friend's wins this week.
         public static int WinsThisWeek(Friend f) => f.week == WeekId ? f.wins : 0;
 
-        /// <summary>Times a friend was the Shedhead this week.</summary>
+        // Times a friend was the Shedhead this week.
         public static int ShedheadsThisWeek(Friend f) => f.week == WeekId ? f.shedheads : 0;
 
-        /// <summary>Everyone remembered, by id (null if not known).</summary>
+        // Everyone remembered, by id (null if not known).
         public static Friend Find(string id) => Data.friends.Find(f => f.id == id);
 
         private static void NewWeek(Friend f)
@@ -231,7 +218,7 @@ namespace Palace
             f.week = WeekId;
         }
 
-        /// <summary>The players in a game room: update everyone you know and remember the rest (as friends, or in random games just as recently played).</summary>
+        // The players in a game room: update everyone you know and remember the rest (as friends, or in random games just as recently played).
         public static void MeetAll(IReadOnlyList<LobbySeat> seats, bool addNew = true)
         {
             if (seats == null) return;
@@ -263,10 +250,7 @@ namespace Palace
             if (changed) Save();
         }
 
-        /// <summary>
-        /// A game with friends ended: add what each of them just earned (we all saw the finishing order), and the
-        /// head-to-head result against you (you finished in <paramref name="myPosition"/>).
-        /// </summary>
+        // A game with friends ended: add what each of them just earned (we all saw the finishing order), and the head-to-head result against you.
         public static void GameFinished(IEnumerable<(string playerId, int position)> results, int players, int myPosition)
         {
             bool changed = false;
@@ -293,10 +277,10 @@ namespace Palace
             if (changed) Save();
         }
 
-        /// <summary>People from random games who aren't friends yet, newest first.</summary>
+        // People from random games who aren't friends yet, newest first.
         public static IReadOnlyList<Friend> Recent => Data.recent;
 
-        /// <summary>Make someone you just played a friend (the + Friend buttons). Keeps the result of the games you've had.</summary>
+        // Make someone you just played a friend (the + Friend buttons). Keeps the result of the games you've had.
         public static void Add(string id)
         {
             Friend f = Data.recent.Find(x => x.id == id);
@@ -306,10 +290,10 @@ namespace Palace
             Save();
         }
 
-        /// <summary>How many friends are starred.</summary>
+        // How many friends are starred.
         public static int FavouriteCount => Data.friends.Count(f => f.favourite);
 
-        /// <summary>Star or unstar someone (the Friends tab's star button).</summary>
+        // Star or unstar someone (the Friends tab's star button).
         public static void SetFavourite(string id, bool on)
         {
             Friend f = Data.friends.Find(x => x.id == id);
@@ -318,13 +302,13 @@ namespace Palace
             Save();
         }
 
-        /// <summary>Forget someone (the Friends tab's remove button).</summary>
+        // Forget someone (the Friends tab's remove button).
         public static void Forget(string id)
         {
-            if (Data.friends.RemoveAll(f => f.id == id) > 0) Save();
+            if (Data.friends.RemoveAll(f => f.id == id) + Data.recent.RemoveAll(f => f.id == id) > 0) Save();
         }
 
-        /// <summary>Testing only: put the first two sample friends in your Crew and the next two in another.</summary>
+        // Testing only: put the first two sample friends in your Crew and the next two in another.
         public static void SetCrewForTesting(string id, string tag, string name, int colour, string otherId, string otherTag, string otherName, int otherColour)
         {
             for (int i = 0; i < Data.friends.Count && i < 4; i++)

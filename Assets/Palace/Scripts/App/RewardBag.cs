@@ -3,11 +3,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Pays out rewards from the monthly calendar and mystery cards: coins, XP, wheel spins (stored in the wheel's
-    /// bank; any that don't fit are paid as coins) and free cosmetics. Free cosmetics are always standard ones
-    /// (never premium) that the player doesn't own yet, up to a price limit; if they own them all, it pays coins.
-    /// </summary>
+    // Pays out rewards from the monthly calendar and mystery cards: coins, XP, wheel spins.
     public static class RewardBag
     {
         private static readonly System.Random Rng = new System.Random();
@@ -30,7 +26,7 @@ namespace Palace
             return Loc.F("+{0} XP", amount.ToString("N0"));
         }
 
-        /// <summary>Wheel spins into the bank; any over the limit become coins.</summary>
+        // Wheel spins into the bank; any over the limit become coins.
         public static string Spins(int count)
         {
             int added = PrizeWheel.AddBonusSpins(count);
@@ -41,7 +37,7 @@ namespace Palace
             return line;
         }
 
-        /// <summary>A random standard (not premium) cosmetic you don't own, priced up to maxPrice (before the x10).</summary>
+        // A random standard (not premium) cosmetic you don't own, priced up to maxPrice (before the x10).
         public static string Item(int maxPrice, int fallbackCoins)
         {
             var lib = CosmeticLibrary.Instance;

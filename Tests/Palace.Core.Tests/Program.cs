@@ -4,8 +4,7 @@ using System.IO;
 using System.Linq;
 using Palace.Core;
 
-// Palace rules tests. Run with:  dotnet run   (from Tests/Palace.Core.Tests)
-// Part 1: one scenario per rule in the brief. Part 2: thousands of full bot games.
+// Palace rules tests. Run with: dotnet run (from Tests/Palace.Core.Tests) Part 1: one scenario per rule in the brief.
 internal static class Program
 {
     private static int passed, failed;
@@ -25,12 +24,11 @@ internal static class Program
         return failed == 0 ? 0 : 1;
     }
 
-    // ------------------------------------------------------------------ helpers
+    // helpers
 
     private static Card C(Rank r, Suit s = Suit.Spades) => new Card(nextId++, r, s);
 
-    /// <summary>A table where every player still has one face-down card (so nobody counts as finished).</summary>
-    /// <summary>Runs are off on test tables unless a test is about them (a hand emptied onto the face-down card would start one).</summary>
+    // A table where every player still has one face-down card (so nobody counts as finished).
     private static bool runsByDefault;
 
     private static PalaceGame Table(int players, int current = 0, HouseRules rules = null)
@@ -72,10 +70,10 @@ internal static class Program
 
     private static void Section(string title) => Console.WriteLine("- " + title);
 
-    /// <summary>For tests about something else that empty a hand onto the face-down card (where a run would start).</summary>
+    // For tests about something else that empty a hand onto the face-down card (where a run would start).
     private static HouseRules NoRuns => new HouseRules { FaceDownRuns = false };
 
-    // ------------------------------------------------------------------ part 1
+    // part 1
 
     private static void RuleScenarios()
     {
@@ -823,8 +821,7 @@ internal static class Program
                 duel.PlayCards(1, PlaySource.Hand, duel.State.Players[1].Hand.Where(c => c.Rank == Rank.Eight).Select(c => c.Id).ToList());
                 Check(duel.State.Current == 1, "1v1: passing the 8 back skips the other player, so you go again");
 
-                // Play-test bug: 3 players. P0's 8, P1 passes it on with an Ace; the two skips land on P2 (no 8) and then
-                // P0, who holds another 8: P0 must get the chance to pass it on too, not just the first player in line.
+                // Play-test bug: 3 players.
                 var three8 = Table(3, 0, NoRuns);
                 Pile(three8, Rank.Five);
                 var p0Eights = Give(three8, 0, Rank.Eight, Rank.Eight, Rank.King);
@@ -907,8 +904,7 @@ internal static class Program
             Check(ds.Ok && drawStop.State.Current == 1 && drawStop.State.Players[0].Hand.Count(c => c.Rank == Rank.Jack) == 1,
                 "END TURN keeps the drawn Jack in the hand");
 
-            // The bug report: the last hand card (cards picked up earlier) with no face-up cards left carries the run
-            // on face down: a 2, then turn over the last card; a 2, 3 or Ace would play and win.
+            // The bug report: the last hand card (cards picked up earlier) with no face-up cards left carries the run on face down: a 2.
             var lastTwo = Table(3);
             Pile(lastTwo, Rank.Six);
             var lt = lastTwo.State.Players[0];
@@ -921,8 +917,7 @@ internal static class Program
             lastTwo.PlayCards(0, PlaySource.Hand, lt.Hand.Select(c => c.Id).ToList());
             Check(lt.IsFinished, "play it: the face-down Ace joins the 2s and the player is out");
 
-            // The bug report: a card, then an Ace drawn (which would make four of a kind): the Ace is kept for later,
-            // no run prompt.
+            // The bug report: a card, then an Ace drawn (which would make four of a kind): the Ace is kept for later, no run prompt.
             var qa = Table(3);
             Pile(qa, Rank.Jack, Rank.Jack);
             qa.State.DrawPile.Add(C(Rank.Ace));
@@ -1203,7 +1198,7 @@ internal static class Program
         }
     }
 
-    // ------------------------------------------------------------------ network messages
+    // network messages
 
     private static void NetworkMessages()
     {
@@ -1324,7 +1319,7 @@ internal static class Program
         return Palace.Net.NetProtocol.ReadUpdate(r);
     }
 
-    // ------------------------------------------------------------------ part 2
+    // part 2
 
     private static void Simulations()
     {
@@ -1421,16 +1416,14 @@ internal static class Program
         Console.WriteLine($"  {games} games total, longest {longest} actions");
     }
 
-    // ------------------------------------------------------------------ part 3
+    // part 3
 
     private static void BotLevelsAndTutorial()
     {
         Console.WriteLine();
         Console.WriteLine("Bot skill levels and the guided game");
 
-        // Head-to-head: seat 0 plays at one level, everyone else at another. The first player is
-        // random, so the only difference is skill. A game still going after 5000 moves is counted as
-        // a stalemate (see the 2-player 8s note in Docs/PROGRESS.md).
+        // Head-to-head: seat 0 plays at one level, everyone else at another. The first player is random, so the only difference is skill.
         bool allLegal = true;
         int stalemates = 0, played = 0;
         double Rate(BotLevel a, BotLevel b, int players, int games)
@@ -1500,7 +1493,7 @@ internal static class Program
         Check(tutorialEnds, "guided game: 300 played-out games all end normally");
     }
 
-    // ------------------------------------------------------------------ part 4
+    // part 4
 
     private static void SwapBeforePlay()
     {
@@ -1602,7 +1595,7 @@ internal static class Program
             "pictures, banners, name styles, fonts, effects and celebrations reach every device");
     }
 
-    // ------------------------------------------------------------------ game modes
+    // game modes
 
     private static void QuickDuel()
     {

@@ -6,11 +6,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>
-    /// The story behind Shedhead, shown once after the splash on the first launch (and from Credits >
-    /// Our story). Each line types itself out slowly and gently fades up, a page at a time.
-    /// Tap to hurry a line along; Skip ends it straight away.
-    /// </summary>
+    // The story behind Shedhead, shown once after the splash on the first launch (and from Credits > Our story).
     public static class IntroStory
     {
         // Each page's lines appear one after another; the last line of the last page is the signature.
@@ -37,7 +33,7 @@ namespace Palace
         private const float LineHold = 1.1f;        // pause after each line
         private const float PageHold = 2.6f;        // pause at the end of a page
 
-        /// <summary>Plays the story on a dark full-screen layer, then calls done (also after Skip).</summary>
+        // Plays the story on a dark full-screen layer, then calls done (also after Skip).
         public static IEnumerator Play(Transform layer, Action done)
         {
             var root = UIBuild.Stretch("Story", layer);
@@ -86,7 +82,7 @@ namespace Palace
             done?.Invoke();
         }
 
-        /// <summary>Types a line out character by character while it fades and drifts up into place.</summary>
+        // Types a line out character by character while it fades and drifts up into place.
         private static IEnumerator TypeLine(TextMeshProUGUI label, Func<bool> skip, Func<bool> hurry)
         {
             label.ForceMeshUpdate();

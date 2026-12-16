@@ -3,19 +3,14 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>An ad network that can show a full-screen ad between matches.</summary>
+    // An ad network that can show a full-screen ad between matches.
     public interface IInterstitialAdBackend
     {
         bool IsReady { get; }
         void Show(Action closed); // always calls closed (shown, skipped or failed), so the game carries on
     }
 
-    /// <summary>
-    /// The ad after a single-player match: after every 2nd finished single-player game, never in a player's
-    /// first 3 games, never online, never after the guided game, and never for anyone who bought Remove Ads.
-    /// It plays as the player leaves the results screen, so it never interrupts a game. If no ad is ready
-    /// (no signal, nothing to show), the game simply carries on.
-    /// </summary>
+    // The ad after a single-player match: after every 2nd finished single-player game, never in a player's first 3 games, never online.
     public static class InterstitialAds
     {
         public const int EveryNthGame = 2;
@@ -37,20 +32,20 @@ namespace Palace
             set => backend = value;
         }
 
-        /// <summary>Does this build show after-match ads at all? False in release builds until an ad network is set up.</summary>
+        // Does this build show after-match ads at all? False in release builds until an ad network is set up.
         public static bool Available => !(Backend is NoInterstitialBackend);
 
-        /// <summary>Single-player games finished so far (counted whether or not ads are on, so the first-3 rule is fair).</summary>
+        // Single-player games finished so far (counted whether or not ads are on, so the first-3 rule is fair).
         public static int GamesFinished => PlayerPrefs.GetInt(CountKey, 0);
 
-        /// <summary>Call once when a single-player match (not the guided game) ends.</summary>
+        // Call once when a single-player match (not the guided game) ends.
         public static void SinglePlayerGameFinished()
         {
             PlayerPrefs.SetInt(CountKey, GamesFinished + 1);
             PlayerPrefs.Save();
         }
 
-        /// <summary>Is an ad due after the match just finished?</summary>
+        // Is an ad due after the match just finished?
         public static bool Due
         {
             get
@@ -63,7 +58,7 @@ namespace Palace
 
         private const string ShownKey = "palace.ads.shownat";
 
-        /// <summary>Shows the after-match ad if one is due and ready, then carries on (always calls then).</summary>
+        // Shows the after-match ad if one is due and ready, then carries on (always calls then).
         public static void ShowIfDue(Action then)
         {
             if (!Due || !Backend.IsReady)
@@ -83,14 +78,14 @@ namespace Palace
         }
     }
 
-    /// <summary>Release builds before the ad network is set up: no ads.</summary>
+    // Release builds before the ad network is set up: no ads.
     public sealed class NoInterstitialBackend : IInterstitialAdBackend
     {
         public bool IsReady => false;
         public void Show(Action closed) => closed?.Invoke();
     }
 
-    /// <summary>Editor / development builds: the 3-second stand-in "ad", so the flow can be tested.</summary>
+    // Editor / development builds: the 3-second stand-in "ad", so the flow can be tested.
     public sealed class TestInterstitialBackend : IInterstitialAdBackend
     {
         public bool IsReady => true;

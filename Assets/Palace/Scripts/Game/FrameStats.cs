@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>Testing only (-palace-perf): runs as fast as it can and logs frame times and memory use as [Perf] lines.</summary>
+    // Testing only (-palace-perf): runs as fast as it can and logs frame times and memory use as [Perf] lines.
     public sealed class FrameStats : MonoBehaviour
     {
         private readonly List<float> frames = new List<float>(60000);

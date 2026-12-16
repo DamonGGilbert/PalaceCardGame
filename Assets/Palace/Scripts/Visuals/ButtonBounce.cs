@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>Buttons squish when pressed and grow a touch on hover (mouse).</summary>
+    // Buttons squish when pressed and grow a touch on hover (mouse).
     public sealed class ButtonBounce : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
     {
         private float target = 1f, current = 1f;

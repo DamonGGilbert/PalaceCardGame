@@ -2,11 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Keeps a UI piece turning clockwise, easing to a new speed when <see cref="Speed"/> changes (degrees per
-    /// second): the main menu's little prize wheel, the hand on the game's speed-up stopwatch.
-    /// Respects Settings > Animations. Its own file, named after the class, so Unity finds it.
-    /// </summary>
+    // Keeps a UI piece turning clockwise, easing to a new speed when Speed changes (degrees per second): the main menu's little prize wheel.
     public sealed class SpinAround : MonoBehaviour
     {
         public float Speed = 14f;

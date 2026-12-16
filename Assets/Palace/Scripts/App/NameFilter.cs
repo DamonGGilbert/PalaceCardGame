@@ -3,22 +3,7 @@ using System.Text;
 
 namespace Palace
 {
-    /// <summary>
-    /// Keeps rude, sexual and hateful names out of the game. Covers the game's languages (English, Polish,
-    /// Spanish) and the others players are most likely to type: French, German, Italian, Portuguese, Dutch,
-    /// Turkish, Swedish, Russian/Ukrainian (Cyrillic and Latin letters), and common romanised Hindi/Urdu,
-    /// Arabic and Chinese swear words, plus hate symbols.
-    ///
-    /// Names are compared after undoing the usual disguises: capitals, accents (ą, ñ, ß...), number and
-    /// symbol swaps (sh1t, @ss, $lut), Cyrillic letters that look like English ones (fuсk with a Russian с),
-    /// dots and spaces between letters (f.u.c.k) and stretched letters (fuuuck). Two lists:
-    ///  - Anywhere: words that never turn up inside an ordinary name, so they're caught even inside
-    ///    longer text ("xXfuckXx").
-    ///  - Whole word: short words that ARE inside ordinary names (Dickens, Hancock, Cassandra, Monique,
-    ///    Figaro, Merdan...), so they're only caught on their own ("dick", "big dick", "d.i.c.k").
-    /// No filter is perfect; add words to the lists below if testers find gaps (lower case; accents and
-    /// Cyrillic are fine, they're normalised the same way as names).
-    /// </summary>
+    // Keeps rude, sexual and hateful names out of the game.
     public static class NameFilter
     {
         private static readonly string[] Anywhere = Prepare(
@@ -91,15 +76,14 @@ namespace Palace
             // Numbers with a rude or hateful meaning
             "69", "420", "1488");
 
-        /// <summary>True if the name contains a word that isn't allowed.</summary>
+        // True if the name contains a word that isn't allowed.
         public static bool IsBlocked(string name)
         {
             if (string.IsNullOrEmpty(name)) return false;
             string plain = Normalise(name);       // lower case, accents and look-alike symbols undone
             var tokens = new List<string>(Tokens(name, plain));
 
-            // Each word on its own; and the letters joined up when the name is spelled out in short pieces
-            // ("f u c k", "f*ck", "a.s.s"). Not otherwise, or "Sushi Tom" would read as "sushitom".
+            // Each word on its own; and the letters joined up when the name is spelled out in short pieces ("f u c k", "f*ck", "a.s.s").
             bool spelledOut = false;
             foreach (string t in tokens) if (t.Length <= 2 && char.IsLetter(t[0])) spelledOut = true;
             if (spelledOut) tokens.Add(LettersOnly(plain));
@@ -134,7 +118,7 @@ namespace Palace
             return false;
         }
 
-        /// <summary>The separate words of a name: letter runs (after undoing disguises) and the original number runs.</summary>
+        // The separate words of a name: letter runs (after undoing disguises) and the original number runs.
         private static IEnumerable<string> Tokens(string original, string plain)
         {
             var sb = new StringBuilder();
@@ -154,7 +138,7 @@ namespace Palace
             if (sb.Length > 0) yield return sb.ToString();
         }
 
-        /// <summary>The word lists, put through the same clean-up as names (numbers stay as they are).</summary>
+        // The word lists, put through the same clean-up as names (numbers stay as they are).
         private static string[] Prepare(params string[] words)
         {
             var result = new string[words.Length];
@@ -221,7 +205,7 @@ namespace Palace
             return sb.ToString();
         }
 
-        /// <summary>Shortens every run of the same letter to at most <paramref name="max"/>.</summary>
+        // Shortens every run of the same letter to at most max.
         private static string Squash(string s, int max)
         {
             var sb = new StringBuilder(s.Length);

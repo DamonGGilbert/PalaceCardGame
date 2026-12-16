@@ -7,15 +7,7 @@ using UnityEngine;
 
 namespace Palace.EditorTools
 {
-    /// <summary>
-    /// Palace > Release: the Google Play upload file (.aab) in one click, with the release checks done first:
-    ///  - version name 1.0.0 or later, and the version code (raise it for every upload with "Raise Version Code"),
-    ///  - an app bundle, not a development build, with only the game's two scenes,
-    ///  - signed with your upload keystore (type its passwords into Player Settings > Publishing Settings first:
-    ///    Unity keeps them only until it closes, and they're never saved in the project),
-    ///  - none of the test-only code (the ads Test Suite).
-    /// The file goes to Documents/Shedhead/Release.
-    /// </summary>
+    // Palace > Release: the Google Play upload file (.aab) in one click, with the release checks done first: - version name 1.0.0 or later.
     public static class PalaceReleaseBuild
     {
         private const string FirstVersion = "1.0.0";
@@ -82,7 +74,7 @@ namespace Palace.EditorTools
                 " (version name " + PlayerSettings.bundleVersion + "). Change the version name in Player Settings for a bigger update.", "OK");
         }
 
-        /// <summary>Applies the release settings. Returns what still needs doing (or null when ready).</summary>
+        // Applies the release settings. Returns what still needs doing (or null when ready).
         public static string Prepare()
         {
             if (string.IsNullOrEmpty(PlayerSettings.bundleVersion) || PlayerSettings.bundleVersion == "1.0" || PlayerSettings.bundleVersion == "0.1")
@@ -114,10 +106,7 @@ namespace Palace.EditorTools
         private static string[] GameScenes() => new[] { PalaceSceneBuilder.MenuScenePath, PalaceSceneBuilder.ScenePath };
     }
 
-    /// <summary>
-    /// A small box that asks for the upload keystore password, then starts the Google Play build.
-    /// The password goes only into Unity's own signing settings for this session; it's never saved or logged.
-    /// </summary>
+    // A small box that asks for the upload keystore password, then starts the Google Play build.
     public class KeystorePasswordWindow : EditorWindow
     {
         private string password = "";

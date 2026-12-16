@@ -10,10 +10,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>
-    /// Multiplayer screens: choose Wi-Fi or online, host or join, then the game room
-    /// (players, ready status, computer players, Start).
-    /// </summary>
+    // Multiplayer screens: choose Wi-Fi or online, host or join, then the game room (players, ready status, computer players, Start).
     public class MultiplayerMenu : MonoBehaviour
     {
         private RectTransform root;
@@ -61,7 +58,7 @@ namespace Palace
             if (screen != joinWifi && session != null && !session.IsHost) session.Discovery.Stop();
         }
 
-        // ------------------------------------------------------------------ screens
+        // screens
 
         private void BuildHome()
         {
@@ -70,8 +67,7 @@ namespace Palace
             UIKit.Label(p, "Your name", 28f, new Vector2(260f, 50f), new Vector2(-300f, 230f), TextAlignmentOptions.Left, UIKit.Muted, true);
             UIKit.NameInput(p, new Vector2(420f, 64f), new Vector2(110f, 230f));
 
-            // Online with a join code is the one way to play friends (same-Wi-Fi play was removed: it was confusing,
-            // and online works in the same room too). The Wi-Fi code below is kept only for the automated tests.
+            // Online with a join code is the one way to play friends.
             var onlineInfo = UIKit.Label(p, "Play people near you, or host a game and share the join code with friends.", 24f,
                 new Vector2(900f, 70f), new Vector2(0f, 155f), TextAlignmentOptions.Center, UIKit.Muted);
             onlineInfo.textWrappingMode = TextWrappingModes.Normal;
@@ -159,7 +155,7 @@ namespace Palace
             });
         }
 
-        // ------------------------------------------------------------------ actions
+        // actions
 
         private void HostWifi()
         {
@@ -255,7 +251,7 @@ namespace Palace
             RefreshRoom();
         }
 
-        /// <summary>Back in the room after the connection dropped (e.g. the host was in another app): ready again if you were.</summary>
+        // Back in the room after the connection dropped (e.g. the host was in another app): ready again if you were.
         private void OnBackInRoom()
         {
             if (this == null) return;
@@ -278,7 +274,7 @@ namespace Palace
             NetSession.Instance.Reconnected -= OnBackInRoom;
         }
 
-        // ------------------------------------------------------------------ refresh
+        // refresh
 
         private void Update()
         {
@@ -309,7 +305,7 @@ namespace Palace
                 joinWifiStatus.text = Loc.T("Looking for games... (the host must be on the same Wi-Fi)");
         }
 
-        /// <summary>Shares the join code (and where to get the game) with the phone's share sheet.</summary>
+        // Shares the join code (and where to get the game) with the phone's share sheet.
         private void ShareCode()
         {
             string code = Net.JoinCode;
@@ -325,7 +321,7 @@ namespace Palace
             }
         }
 
-        /// <summary>Copies the join code on its own.</summary>
+        // Copies the join code on its own.
         private void CopyCode()
         {
             string code = Net.JoinCode;
@@ -336,7 +332,7 @@ namespace Palace
             Invoke(nameof(RefreshRoom), 3f);
         }
 
-        /// <summary>Join screen: fill in a code from the clipboard.</summary>
+        // Join screen: fill in a code from the clipboard.
         private void PasteCode()
         {
             string code = NativeShare.PasteCode();
@@ -409,12 +405,9 @@ namespace Palace
             return panel.transform;
         }
 
-        // ------------------------------------------------------------------ testing only
+        // testing only
 
-        /// <summary>
-        /// Automated network test: "-palace-net host" hosts on this computer and starts once
-        /// someone joins; "-palace-net join" finds that game and joins it.
-        /// </summary>
+        // Automated network test: "-palace-net host" hosts on this computer and starts once someone joins.
         public IEnumerator RunNetTest(string role, int players)
         {
             LanDiscovery.LoopbackOnly = true;
@@ -424,8 +417,7 @@ namespace Palace
             yield return new WaitForSecondsRealtime(0.5f);
             if (role == "online-host" || role == "online-join")
             {
-                // Online test through Unity Lobby + Relay. The host writes its join code to -palace-codefile,
-                // and the joiner waits for that file and joins with the code.
+                // Online test through Unity Lobby + Relay.
                 int at = System.Array.IndexOf(args, "-palace-codefile");
                 string codeFile = at >= 0 && at + 1 < args.Length ? args[at + 1] : null;
                 if (codeFile != null && AutoPlayHarness.AgainRound > 0) codeFile += ".again"; // -palace-netagain: the second game has a new code

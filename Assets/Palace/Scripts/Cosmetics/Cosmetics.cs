@@ -5,18 +5,14 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// The player's coins, unlocked cosmetics and what is equipped, saved on the device.
-    /// Coins are earned by finishing games; items are bought with coins (and, in step 3,
-    /// can also be granted by real-money purchases through Grant()).
-    /// </summary>
+    // The player's coins, unlocked cosmetics and what is equipped, saved on the device.
     public static class Cosmetics
     {
         public static event Action Changed;
 
         private static CosmeticLibrary Library => CosmeticLibrary.Instance;
 
-        // ------------------------------------------------------------------ coins
+        // coins
 
         public static int Coins
         {
@@ -31,12 +27,12 @@ namespace Palace
 
         public static void AddCoins(int amount) => Coins += amount;
 
-        /// <summary>Cloud restore only: set coins without marking a new local change.</summary>
+        // Cloud restore only: set coins without marking a new local change.
         public static void SetCoinsFromCloud(int coins) => WalletGuard.SetCoins(coins);
 
         public static void NotifyChanged() => Changed?.Invoke();
 
-        /// <summary>Coins for a finishing place: winning pays best, but every finish earns something.</summary>
+        // Coins for a finishing place: winning pays best, but every finish earns something.
         public static int RewardFor(int position, int players)
         {
             if (position == 1) return 50;
@@ -44,20 +40,17 @@ namespace Palace
             return Mathf.Max(15, 40 - (position - 2) * 5);
         }
 
-        // ------------------------------------------------------------------ prices
+        // prices
 
-        /// <summary>
-        /// Every coin price in the catalogue (Generate Art) is multiplied by this, so all of them can be
-        /// raised or lowered in one place without regenerating anything. 10 = a flag table costs 2,500 coins.
-        /// </summary>
+        // Every coin price in the catalogue (Generate Art) is multiplied by this.
         public const int PriceMultiplier = 10;
 
         public static int PriceOf(CosmeticItem item) => item == null ? 0 : item.price * PriceMultiplier;
 
-        /// <summary>A coin amount written for people, e.g. 2,500.</summary>
+        // A coin amount written for people, e.g. 2,500.
         public static string Amount(int coins) => coins.ToString("N0");
 
-        // ------------------------------------------------------------------ owning and equipping
+        // owning and equipping
 
         public static bool Owns(CosmeticItem item) =>
             item != null && ((item.price <= 0 && !item.storeOnly) || OwnsId(item.id));
@@ -68,7 +61,7 @@ namespace Palace
             return PlayerPrefs.GetInt("palace.own." + id, 0) == 1;
         }
 
-        /// <summary>Buy with coins. Returns false if there aren't enough (or it's a shop-only item).</summary>
+        // Buy with coins. Returns false if there aren't enough (or it's a shop-only item).
         public static bool TryBuy(CosmeticItem item)
         {
             if (Owns(item)) return true;
@@ -80,7 +73,7 @@ namespace Palace
             return true;
         }
 
-        /// <summary>Buy with coins at a set price (today's deals). Returns false if there aren't enough.</summary>
+        // Buy with coins at a set price (today's deals). Returns false if there aren't enough.
         public static bool TryBuyFor(CosmeticItem item, int price)
         {
             if (Owns(item)) return true;
@@ -91,7 +84,7 @@ namespace Palace
             return true;
         }
 
-        /// <summary>Unlock without coins (e.g. after a real-money purchase).</summary>
+        // Unlock without coins (e.g. after a real-money purchase).
         public static void Grant(string itemId)
         {
             WalletGuard.EnsureChecked();
@@ -129,7 +122,7 @@ namespace Palace
         public static FontSkin Font => Library != null ? Equipped(CosmeticCategory.Font, Library.fonts) : null;
         public static CelebrationSkin Celebration => Library != null ? Equipped(CosmeticCategory.Celebration, Library.celebrations) : null;
 
-        /// <summary>Your avatar frame ("No frame" unless you own and wear another).</summary>
+        // Your avatar frame ("No frame" unless you own and wear another).
         public static FrameSkin Frame
         {
             get
@@ -139,7 +132,7 @@ namespace Palace
             }
         }
 
-        /// <summary>The id of what you have equipped in a category (owned, or the free default), for sending online.</summary>
+        // The id of what you have equipped in a category (owned, or the free default), for sending online.
         public static string WornId(CosmeticCategory category)
         {
             var list = Library != null ? Library.Items(category) : null;
@@ -158,7 +151,7 @@ namespace Palace
             return current == item;
         }
 
-        /// <summary>TESTING ONLY (command line -palace-showcase): unlock and wear the premium items.</summary>
+        // TESTING ONLY (command line -palace-showcase): unlock and wear the premium items.
         public static void ShowcaseForTesting()
         {
             var lib = Library;
@@ -192,7 +185,7 @@ namespace Palace
             Changed?.Invoke();
         }
 
-        /// <summary>Points the shared themes at the equipped table, deck and card back.</summary>
+        // Points the shared themes at the equipped table, deck and card back.
         public static void ApplyThemes(TableTheme table, CardTheme cards)
         {
             TableSkin equipped = Table;

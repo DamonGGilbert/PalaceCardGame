@@ -3,11 +3,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>
-    /// Plays an animated card back or banner by stepping its image through the design's frames (each frame is
-    /// drawn the first time it's shown, so the cost is spread out). Respects Settings > Animations (Off = still).
-    /// Its own file, named after the class, so Unity can find the script in built games.
-    /// </summary>
+    // Plays an animated card back or banner by stepping its image through the design's frames.
     public sealed class CosmeticAnimator : MonoBehaviour
     {
         private IAnimatedArt art;
@@ -18,13 +14,10 @@ namespace Palace
         private Color colour;   // the image's own colour (it's see-through while the first frame is being painted)
         private bool waiting;
 
-        /// <summary>Animate this image with the design, or just watch over the still when it doesn't move.</summary>
+        // Animate this image with the design, or just watch over the still when it doesn't move.
         public static void Apply(Image image, object design) => Apply(image, design, false);
 
-        /// <summary>
-        /// The same, and background: true leaves the image empty (see-through) until the first frame has been painted
-        /// in the background, for screens that show lots at once (Customise). Otherwise it's painted straight away.
-        /// </summary>
+        // The same, and background: true leaves the image empty (see-through) until the first frame has been painted in the background.
         public static void Apply(Image image, object design, bool background)
         {
             if (image == null) return;
@@ -39,8 +32,7 @@ namespace Palace
                 }
                 return;
             }
-            // Still designs keep a (very cheap) watcher too: if the phone ever throws the drawn picture away, it's
-            // painted again instead of showing as a white box.
+            // Still designs keep a (very cheap) watcher too: if the phone ever throws the drawn picture away.
             if (anim == null) anim = image.gameObject.AddComponent<CosmeticAnimator>();
             if (!anim.waiting) anim.colour = image.color;
             anim.art = art;
@@ -52,7 +44,7 @@ namespace Palace
             anim.Show(first, 0);
         }
 
-        /// <summary>Puts a painted frame up (null: nothing painted yet, so the image stays see-through, not a white box).</summary>
+        // Puts a painted frame up (null: nothing painted yet, so the image stays see-through, not a white box).
         private void Show(Sprite sprite, int frame)
         {
             if (sprite == null)

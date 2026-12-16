@@ -4,10 +4,7 @@ using static Palace.EditorTools.PalaceArtGenerator;
 
 namespace Palace.EditorTools
 {
-    /// <summary>
-    /// Paints the felt of the five animated tables (LiveTables) and adds them to the catalogue at 25,000 coins.
-    /// The movement itself is added in the game (TableLifeFx), so the pictures are still images like every table.
-    /// </summary>
+    // Paints the felt of the five animated tables (LiveTables) and adds them to the catalogue at 25,000 coins.
     public static class PalaceLiveTableArt
     {
         public const string TablePrefix = "live_table_";
@@ -44,7 +41,7 @@ namespace Palace.EditorTools
             Debug.Log("[Palace] Animated tables painted.");
         }
 
-        /// <summary>The animated tables go first in the premium range (before the Strike tables).</summary>
+        // The animated tables go first in the premium range (before the Strike tables).
         public static void AddToLibrary(CosmeticLibrary lib)
         {
             lib.tables.RemoveAll(t => t.id.StartsWith(LiveTables.IdPrefix));

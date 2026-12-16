@@ -6,10 +6,7 @@ using UnityEditor.iOS.Xcode;
 
 namespace Palace.EditorTools
 {
-    /// <summary>
-    /// iPhone builds: adds the sentence for Apple's "Allow tracking?" prompt. (Same-Wi-Fi play was removed, so the
-    /// game no longer asks to use the local network; online play doesn't need that.)
-    /// </summary>
+    // iPhone builds: adds the sentence for Apple's "Allow tracking?" prompt.
     public static class PalaceIosPlist
     {
 

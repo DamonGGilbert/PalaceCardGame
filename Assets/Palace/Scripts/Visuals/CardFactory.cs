@@ -2,10 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Creates CardView instances. Uses the Card prefab when one is assigned
-    /// (keeping the prefab link while editing), otherwise builds a card from scratch.
-    /// </summary>
+    // Creates CardView instances.
     public static class CardFactory
     {
         public static CardView Spawn(CardView prefab, CardTheme theme, Transform parent)

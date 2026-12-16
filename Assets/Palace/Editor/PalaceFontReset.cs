@@ -4,14 +4,7 @@ using UnityEngine;
 
 namespace Palace.EditorTools
 {
-    /// <summary>
-    /// The game's fonts are "dynamic": while you play, Unity adds each letter it needs to the font
-    /// file, so the files changed after every Play (by hundreds of thousands of lines) and always
-    /// showed up as modified in git. This clears those cached letters when you stop playing (and on
-    /// request), so the files go back to their saved state. The fonts still work exactly the same;
-    /// letters are simply cached again as text appears, which is instant.
-    /// Fonts are also set to clear this cache when a build is made, so builds stay small.
-    /// </summary>
+    // The game's fonts are "dynamic": while you play, Unity adds each letter it needs to the font file, so the files changed after every Play.
     [InitializeOnLoad]
     public static class PalaceFontReset
     {

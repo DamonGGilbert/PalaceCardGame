@@ -5,12 +5,7 @@ using static Palace.EditorTools.PalaceArtGenerator;
 
 namespace Palace.EditorTools
 {
-    /// <summary>
-    /// Country flag cosmetics: for each country a painted flag table, a flag card back in a gilt frame,
-    /// and a flag name banner with a brass rim. All painted in code in the pub style (brush texture,
-    /// slightly wobbly edges), so nothing is copied from anywhere.
-    /// Add a country by adding a line to Countries and a case to Flag().
-    /// </summary>
+    // Country flag cosmetics: for each country a painted flag table, a flag card back in a gilt frame, and a flag name banner with a brass rim.
     public static class PalaceFlagArt
     {
         private static readonly (string id, string name)[] Countries =
@@ -72,7 +67,7 @@ namespace Palace.EditorTools
             }
         }
 
-        /// <summary>Adds every flag item to the cosmetic library (called by Generate Art).</summary>
+        // Adds every flag item to the cosmetic library (called by Generate Art).
         public static void AddToLibrary(CosmeticLibrary lib)
         {
             lib.tables.RemoveAll(t => t.id.StartsWith("table_flag_"));
@@ -103,7 +98,7 @@ namespace Palace.EditorTools
             EditorUtility.SetDirty(lib);
         }
 
-        // ------------------------------------------------------------------ banner
+        // banner
 
         private static Color Banner(string code, float x, float y)
         {
@@ -122,12 +117,9 @@ namespace Palace.EditorTools
             return c;
         }
 
-        // ------------------------------------------------------------------ flags
+        // flags
 
-        /// <summary>
-        /// The flag colour at (u, v), both 0..1 with v going up, over an area 'aspect' times wider than tall.
-        /// Four samples per pixel keep diagonals smooth; a little wobble makes the edges look hand-painted.
-        /// </summary>
+        // The flag colour at (u, v), both 0..1 with v going up, over an area 'aspect' times wider than tall.
         private static Color Sample(string code, float u, float v, float aspect, float du, float dv)
         {
             float wu = (PalacePubArt.Grain(u * 37f, v * 37f, 2, 311) - 0.5f) * 0.006f;
@@ -172,7 +164,7 @@ namespace Palace.EditorTools
                 case "germany": return v > 2f / 3f ? Hex("#1A1A1A") : v > 1f / 3f ? Hex("#DD0000") : Hex("#FFCE00");
                 case "usa": return Usa(x, y, a);
 
-                // ---- horizontal stripes (top to bottom)
+                // horizontal stripes (top to bottom)
                 case "netherlands": return Bands(v, "#AE1C28", "#F4F1EA", "#21468B");
                 case "luxembourg": return Bands(v, "#EA141D", "#F4F1EA", "#51ADDA");
                 case "austria": return Bands(v, "#C8102E", "#F4F1EA", "#C8102E");
@@ -186,7 +178,7 @@ namespace Palace.EditorTools
                 case "latvia": return Hex(v > 0.4f && v < 0.6f ? "#F4F1EA" : "#9E3039");
                 case "colombia": return Hex(v > 0.5f ? "#FCD116" : v > 0.25f ? "#003893" : "#CE1126");
 
-                // ---- vertical stripes (hoist to fly)
+                // vertical stripes (hoist to fly)
                 case "belgium": return Thirds(u, "#2D2926", "#FDDA24", "#EF3340");
                 case "romania": return Thirds(u, "#002B7F", "#FCD116", "#CE1126");
                 case "nigeria": return Thirds(u, "#008751", "#F4F1EA", "#008751");
@@ -194,7 +186,7 @@ namespace Palace.EditorTools
                 case "mali": return Thirds(u, "#14B53A", "#FCD116", "#CE1126");
                 case "peru": return Thirds(u, "#D91023", "#F4F1EA", "#D91023");
 
-                // ---- Nordic crosses: the upright bar sits towards the hoist
+                // Nordic crosses: the upright bar sits towards the hoist
                 case "sweden": return Nordic(x, y, a, "#006AA7", "#FECC00", 0.2f, null, 0f);
                 case "denmark": return Nordic(x, y, a, "#C8102E", "#F4F1EA", 0.14f, null, 0f);
                 case "finland": return Nordic(x, y, a, "#F4F1EA", "#002F6C", 0.27f, null, 0f);
@@ -271,11 +263,11 @@ namespace Palace.EditorTools
             }
         }
 
-        /// <summary>Three equal horizontal bands, top to bottom.</summary>
+        // Three equal horizontal bands, top to bottom.
         private static Color Bands(float v, string top, string middle, string bottom) =>
             Hex(v > 2f / 3f ? top : v > 1f / 3f ? middle : bottom);
 
-        /// <summary>A Nordic cross, optionally with a narrower cross of another colour inside it.</summary>
+        // A Nordic cross, optionally with a narrower cross of another colour inside it.
         private static Color Nordic(float x, float y, float a, string field, string cross, float width, string inner, float innerWidth)
         {
             float bar = Mathf.Min(a * 0.36f, 0.68f); // the upright sits about a third of the way along
@@ -288,7 +280,7 @@ namespace Palace.EditorTools
         private static readonly System.Collections.Generic.Dictionary<float, Vector2[]> stars =
             new System.Collections.Generic.Dictionary<float, Vector2[]>();
 
-        /// <summary>Is (x, y) inside a five-pointed star centred on (cx, cy) with outer radius r?</summary>
+        // Is (x, y) inside a five-pointed star centred on (cx, cy) with outer radius r?
         private static bool InStar(float x, float y, float cx, float cy, float r, float pointAngle = 90f)
         {
             if (Mathf.Abs(x - cx) > r || Mathf.Abs(y - cy) > r) return false;
@@ -308,7 +300,7 @@ namespace Palace.EditorTools
 
         private static Color Thirds(float u, string a, string b, string c) => Hex(u < 1f / 3f ? a : u < 2f / 3f ? b : c);
 
-        /// <summary>Distance (in flag heights) to the nearer diagonal of a corner-to-corner X.</summary>
+        // Distance (in flag heights) to the nearer diagonal of a corner-to-corner X.
         private static float Saltire(float x, float y, float a)
         {
             float len = Mathf.Sqrt(1f + a * a);

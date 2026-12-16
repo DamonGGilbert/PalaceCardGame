@@ -3,11 +3,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Everything that controls how the table and player seats LOOK.
-    /// Swap this asset to change the table style (later: the "Table appearance" setting).
-    /// Created and filled automatically by Palace > Setup > Generate Art.
-    /// </summary>
+    // Everything that controls how the table and player seats LOOK. Swap this asset to change the table style (later: the "Table appearance" setting).
     [CreateAssetMenu(menuName = "Palace/Table Theme", fileName = "TableTheme")]
     public class TableTheme : ScriptableObject
     {
@@ -22,10 +18,10 @@ namespace Palace
         [Tooltip("Felt colour choices for Settings > Table (index matches GameSettings.TableColourNames).")]
         public Sprite[] tableVariants;
 
-        /// <summary>Equipped table cosmetic (set at runtime by Cosmetics.ApplyThemes; never saved).</summary>
+        // Equipped table cosmetic (set at runtime by Cosmetics.ApplyThemes; never saved).
         [System.NonSerialized] public TableSkin tableSkin;
 
-        /// <summary>The equipped table (falls back to the default table).</summary>
+        // The equipped table (falls back to the default table).
         public Sprite CurrentTable
         {
             get

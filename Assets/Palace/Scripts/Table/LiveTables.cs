@@ -3,17 +3,13 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>What moves on an animated table (see TableLifeFx).</summary>
+    // What moves on an animated table (see TableLifeFx).
     public enum TableLife { None, Aurora, Embers, Space, Neon, Reef }
 
-    /// <summary>
-    /// The animated tables: five original designs whose felt is painted by the editor (PalaceLiveTableArt) and brought
-    /// to life in the game by TableLifeFx. The most expensive tables in the game. They are bought with coins only:
-    /// the prize wheel, daily deals and reward bags never give them. Keep the keys once released (saves use the ids).
-    /// </summary>
+    // The animated tables: five original designs whose felt is painted by the editor.
     public static class LiveTables
     {
-        /// <summary>Before Cosmetics.PriceMultiplier (x10): 25,000 coins in the game.</summary>
+        // Before Cosmetics.PriceMultiplier (x10): 25,000 coins in the game.
         public const int Price = 2500;
         public const string IdPrefix = "table_live_";
 
@@ -35,7 +31,7 @@ namespace Palace
             new Set { key = "reef", name = "Coral Reef", life = TableLife.Reef, felt = S(Motif.Waves, 0x0A4A5E, 0x0F6C80, 0x9AF0F0, 170) },
         });
 
-        /// <summary>True for an animated table (bought with coins only, never won).</summary>
+        // True for an animated table (bought with coins only, never won).
         public static bool IsLive(CosmeticItem item) => item is TableSkin t && t.life != TableLife.None;
 
         private static ArtStyle S(Motif m, int a, int b, int c, float cell) =>

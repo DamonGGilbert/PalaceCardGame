@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>The Daily games screen: Higher or Lower on the left (played right here) and the Quick Duel on the right (opens the table).</summary>
+    // The Daily games screen: Higher or Lower on the left (played right here) and the Quick Duel on the right (opens the table).
     public sealed class DailyGamesPanel : MonoBehaviour
     {
         private const float CardW = 150f, CardH = 210f;
@@ -54,7 +54,7 @@ namespace Palace
             }
         }
 
-        // ---- Higher or Lower
+        // Higher or Lower
 
         private void BuildCalls()
         {
@@ -148,7 +148,7 @@ namespace Palace
             return img;
         }
 
-        // ---- Quick Duel
+        // Quick Duel
 
         private void BuildDuel()
         {
@@ -175,7 +175,7 @@ namespace Palace
             }, forCoins, 32f);
         }
 
-        /// <summary>Testing only: make a call as if HIGHER was tapped.</summary>
+        // Testing only: make a call as if HIGHER was tapped.
         public void TestCall() => Call(true);
     }
 }

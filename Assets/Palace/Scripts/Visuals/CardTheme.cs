@@ -5,11 +5,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Everything that controls how a card LOOKS. Swap this asset to change the
-    /// card style (later: the "Card appearance" setting).
-    /// Created and filled automatically by Palace > Setup > Generate Art.
-    /// </summary>
+    // Everything that controls how a card LOOKS. Swap this asset to change the card style (later: the "Card appearance" setting).
     [CreateAssetMenu(menuName = "Palace/Card Theme", fileName = "CardTheme")]
     public class CardTheme : ScriptableObject
     {
@@ -57,10 +53,10 @@ namespace Palace
         private static readonly Color FourBlueLight = new Color(0.55f, 0.75f, 1f);   // for dark decks
         private static readonly Color FourGreenLight = new Color(0.55f, 0.92f, 0.6f);
 
-        /// <summary>True for a dark card face (its "black" ink is light).</summary>
+        // True for a dark card face (its "black" ink is light).
         public bool DarkDeck => BlackInk.grayscale > 0.5f;
 
-        /// <summary>The ink colour for a suit, respecting the 4-colour setting.</summary>
+        // The ink colour for a suit, respecting the 4-colour setting.
         public Color InkFor(Suit suit)
         {
             bool red = suit == Suit.Hearts || suit == Suit.Diamonds;
@@ -71,7 +67,7 @@ namespace Palace
             return darkDeck ? FourGreenLight : FourGreen;
         }
 
-        /// <summary>The equipped card back (falls back to the default back).</summary>
+        // The equipped card back (falls back to the default back).
         public Sprite CurrentBack
         {
             get

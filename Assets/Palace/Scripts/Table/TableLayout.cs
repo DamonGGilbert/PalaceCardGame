@@ -3,14 +3,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Pure layout maths for seating 2-10 players around a poker-style (stadium) table.
-    /// No GameObjects here, so it is easy to test and tweak.
-    ///
-    /// Seat 0 is always the local player at the bottom centre. Higher seat indices
-    /// go CLOCKWISE around the table (bottom -> left -> top -> right), matching the
-    /// default direction of play.
-    /// </summary>
+    // Pure layout maths for seating 2-10 players around a poker-style (stadium) table. No GameObjects here, so it is easy to test and tweak.
     public static class TableLayout
     {
         public struct Item
@@ -34,10 +27,7 @@ namespace Palace
             return 2f * straight + 2f * Mathf.PI * r;
         }
 
-        /// <summary>
-        /// Point on a stadium (racetrack) outline centred on (0,0).
-        /// distance = 0 is bottom centre; increasing distance travels clockwise.
-        /// </summary>
+        // Point on a stadium (racetrack) outline centred on (0,0). distance = 0 is bottom centre; increasing distance travels clockwise.
         public static Vector2 PointOnStadium(Vector2 size, float distance)
         {
             float r = size.y * 0.5f;
@@ -65,11 +55,7 @@ namespace Palace
             return new Vector2(half - d, -r);                               // bottom edge, back to centre
         }
 
-        /// <summary>
-        /// Positions for every seat. Seat 0 = bottom centre. The opponents are spread
-        /// evenly (by distance along the table edge) over the part of the outline that
-        /// is not reserved for the local player (localGap).
-        /// </summary>
+        // Positions for every seat. Seat 0 = bottom centre.
         public static List<Vector2> SeatPositions(int count, Vector2 pathSize, float localGap)
         {
             var result = new List<Vector2>(count);
@@ -92,11 +78,7 @@ namespace Palace
             return result;
         }
 
-        /// <summary>
-        /// Returns the largest scale (between minScale and maxScale) at which no two
-        /// items overlap and every scalable item stays inside bounds.
-        /// Fixed items keep their size; scalable items are all scaled by the same amount.
-        /// </summary>
+        // Returns the largest scale (between minScale and maxScale) at which no two items overlap and every scalable item stays inside bounds.
         public static float FitScale(IReadOnlyList<Item> items, Rect bounds, float margin, float minScale, float maxScale)
         {
             float scale = maxScale;

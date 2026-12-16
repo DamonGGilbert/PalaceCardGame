@@ -6,11 +6,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>
-    /// The daily rewards calendar: Day 1 to Day 7 in a row, today's tile glowing, days already collected ticked,
-    /// and a CLAIM button when today's reward is waiting. Opens by itself on the first visit of the day, and from
-    /// the Daily rewards button on the main menu. Its own file, named after the class, so Unity finds it.
-    /// </summary>
+    // The daily rewards calendar: Day 1 to Day 7 in a row, today's tile glowing, days already collected ticked.
     public sealed class DailyRewardsPanel : MonoBehaviour
     {
         private const float TileW = 150f, BigTileW = 190f, TileH = 200f, Gap = 14f;
@@ -110,7 +106,7 @@ namespace Palace
             BuildTiles(canClaim);
         }
 
-        // ------------------------------------------------------------------ the month
+        // the month
 
         private const float MonthTileW = 158f, MonthTileH = 64f, MonthGap = 6f;
 
@@ -254,7 +250,7 @@ namespace Palace
             }
         }
 
-        /// <summary>A little stack of coins (more coins for bigger rewards).</summary>
+        // A little stack of coins (more coins for bigger rewards).
         private static void Coins(Transform t, Vector2 at, int count, Color tint)
         {
             for (int i = 0; i < count; i++)
@@ -264,7 +260,7 @@ namespace Palace
             }
         }
 
-        /// <summary>A mini prize wheel (the wheel on show now).</summary>
+        // A mini prize wheel (the wheel on show now).
         private static void Wheel(Transform t, Vector2 at, float size, Color tint)
         {
             var rect = UIBuild.Rect("Wheel", t, new Vector2(size, size), at);
@@ -274,7 +270,7 @@ namespace Palace
             img.raycastTarget = false;
         }
 
-        /// <summary>Testing only: press CLAIM.</summary>
+        // Testing only: press CLAIM.
         public void TestClaim() => OnClaim();
 
         private void OnClaim()
@@ -299,7 +295,7 @@ namespace Palace
             Refresh();
         }
 
-        /// <summary>Testing only: show a tab.</summary>
+        // Testing only: show a tab.
         public void TestShowMonth(bool month)
         {
             monthView = month;

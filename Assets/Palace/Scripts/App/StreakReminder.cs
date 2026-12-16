@@ -11,17 +11,7 @@ using Unity.Notifications.iOS;
 
 namespace Palace
 {
-    /// <summary>
-    /// Optional reminders (one switch, Settings > Reminders, off until the player turns it on there or on the daily
-    /// reward pop-up): a friendly notification the next day at 6pm ("Keep your streak going! Day 4 reward: 50 coins."),
-    /// "Winter Festival ends tomorrow" at midday the day before an event ends (only if rewards are still to earn), and
-    /// "Spring Egg Hunt has started!" at midday on the next event's first day. All are moved along every time the
-    /// game is opened, so they never nag someone who already played.
-    ///
-    /// Needs the free Mobile Notifications package (Window > Package Manager > Unity Registry);
-    /// installing it switches this on automatically (PALACE_NOTIFICATIONS). Without it, or in
-    /// the editor and on PC, everything here quietly does nothing.
-    /// </summary>
+    // Optional reminders (one switch, Settings > Reminders, off until the player turns it on there or on the daily reward pop-up).
     public static class StreakReminder
     {
         private const string ChannelId = "palace_streak";
@@ -36,7 +26,7 @@ namespace Palace
         public static bool Supported => false;
 #endif
 
-        /// <summary>Cancel any pending reminder and, if enabled, schedule tomorrow's.</summary>
+        // Cancel any pending reminder and, if enabled, schedule tomorrow's.
         public static void Refresh(bool enabled)
         {
             if (!Supported) return;
@@ -51,7 +41,7 @@ namespace Palace
             }
         }
 
-        /// <summary>Ask the phone for permission to show notifications, then report the answer.</summary>
+        // Ask the phone for permission to show notifications, then report the answer.
         public static void RequestPermission(Action<bool> done)
         {
             if (!Supported)
@@ -74,8 +64,7 @@ namespace Palace
 
         private static DateTime FireTime => DateTime.Now.Date.AddDays(1).AddHours(ReminderHour);
 
-        /// <summary>Everything to schedule now: tomorrow's daily reminder, "ends tomorrow" for the event on now (if
-        /// there are rewards still to earn), and "has started" for the next event. Times are local.</summary>
+        // Everything to schedule now: tomorrow's daily reminder, "ends tomorrow" for the event on now (if there are rewards still to earn).
         private static List<(int id, string key, string body, DateTime when)> Planned()
         {
             var list = new List<(int, string, string, DateTime)> { (NotificationId, ChannelId, Body(), FireTime) };

@@ -4,11 +4,7 @@ using static Palace.EditorTools.PalaceArtGenerator;
 
 namespace Palace.EditorTools
 {
-    /// <summary>
-    /// The Strike range's tables and card faces (see StrikeCollections): each table has its collection's design
-    /// painted onto the felt (the same design as its card back, drawn by CodeCosmetics), and each deck uses the
-    /// collection's colours. Prices are before Cosmetics.PriceMultiplier (x10).
-    /// </summary>
+    // The Strike range's tables and card faces (see StrikeCollections): each table has its collection's design painted onto the felt.
     public static class PalaceStrikeArt
     {
         public const string TablePrefix = "strike_table_", FacePrefix = "strike_face_";
@@ -62,7 +58,7 @@ namespace Palace.EditorTools
             finally { PalacePubArt.FeltPaint = null; }
         }
 
-        /// <summary>The tables go after the premium range (before the flags); the decks go after the premium decks.</summary>
+        // The tables go after the premium range (before the flags); the decks go after the premium decks.
         public static void AddToLibrary(CosmeticLibrary lib)
         {
             lib.tables.RemoveAll(t => t.id.StartsWith("table_strike_"));

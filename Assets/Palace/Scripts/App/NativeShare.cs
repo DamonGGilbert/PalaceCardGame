@@ -3,11 +3,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// The phone's own share sheet ("Send with WhatsApp, Messages..."), used to send the join code to friends.
-    /// Android uses a share intent; iPhone uses Plugins/iOS/ShedheadNative.mm. Elsewhere (PC, editor) the text is
-    /// copied to the clipboard instead.
-    /// </summary>
+    // The phone's own share sheet ("Send with WhatsApp, Messages..."), used to send the join code to friends.
     public static class NativeShare
     {
         public const string StoreLink = "https://play.google.com/store/apps/details?id=com.shedhead.game";
@@ -16,7 +12,7 @@ namespace Palace
         [DllImport("__Internal")] private static extern void _Shedhead_Share(string text);
 #endif
 
-        /// <summary>True when a real share sheet opens; false when the text was copied to the clipboard instead.</summary>
+        // True when a real share sheet opens; false when the text was copied to the clipboard instead.
         public static bool Share(string text, string title)
         {
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -47,13 +43,10 @@ namespace Palace
             return false;
         }
 
-        /// <summary>Puts text on the phone's clipboard, ready to paste into any message.</summary>
+        // Puts text on the phone's clipboard, ready to paste into any message.
         public static void Copy(string text) => GUIUtility.systemCopyBuffer = text ?? "";
 
-        /// <summary>
-        /// A join code from the clipboard: the code on its own, or picked out of a whole pasted invite message
-        /// (codes are 6 to 8 capital letters and numbers). Null if there isn't one.
-        /// </summary>
+        // A join code from the clipboard: the code on its own, or picked out of a whole pasted invite message.
         public static string PasteCode()
         {
             string text;

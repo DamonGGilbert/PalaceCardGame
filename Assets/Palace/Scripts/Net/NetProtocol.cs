@@ -100,29 +100,17 @@ namespace Palace.Net
         }
     }
 
-    /// <summary>
-    /// Turns messages into bytes and back. Also builds each player's PRIVATE view of the game:
-    /// other players' hands and every face-down card are replaced by blank placeholders, so a
-    /// player's device never receives information it shouldn't have (no cheating by snooping).
-    /// </summary>
+    // Turns messages into bytes and back.
     public static class NetProtocol
     {
-        // ------------------------------------------------------------------ lobby
+        // lobby
 
-        /// <summary>
-        /// Raise this whenever a change means older copies of the game can't play with newer ones
-        /// (message layout, rules, anything both sides must agree on). The host turns away a mismatch
-        /// with a message saying who needs to update.
-        /// </summary>
+        // Raise this whenever a change means older copies of the game can't play with newer ones.
         public const int ProtocolVersion = 14; // 3: card powers, 3 copy, face-down runs; 4: avatar frames in the look; 5: Aces in sets, face-up runs, card backs in the look; 6: pick up any time; 7: Wi-Fi room codes; 8: levels in the look; 9: player id and weekly points (friends); 10: passing 8s on; 11: more reaction phrases, skips that anyone in line can pass on, speeding up the computers once everyone has finished, weekly wins and Shedheads in the look; 12: no stopping a run once face-down cards are being turned over; 13: Crews in the look; 14: an Ace has the power of the card it stands for
-        /// <summary>Testing only (-palace-fake-version): pretend to be another version.</summary>
+        // Testing only (-palace-fake-version): pretend to be another version.
         public static int VersionOverride = -1;
 
-        /// <summary>
-        /// Asking for a seat. The token identifies this device for the rest of the game, so after a
-        /// dropped connection the host can give the same seat back. roomCode: the Wi-Fi game's 4-digit code
-        /// (online games are already private behind their join code).
-        /// </summary>
+        // Asking for a seat.
         public static byte[] Hello(string name, int avatar = -1, LobbySeat look = null, string token = "", string roomCode = "") => Build(MsgType.Hello, w =>
         {
             w.Write(name ?? "Player");
@@ -137,7 +125,7 @@ namespace Palace.Net
         public static byte[] Closing(string reason) => Build(MsgType.Closing, w => w.Write(reason ?? ""));
         public static byte[] Error(string error) => Build(MsgType.Error, w => w.Write(error ?? ""));
 
-        /// <summary>A quick reaction (index into Reactions.Phrases) from a player; the host fills in who sent it.</summary>
+        // A quick reaction (index into Reactions.Phrases) from a player; the host fills in who sent it.
         public static byte[] Reaction(int player, int index) => Build(MsgType.Reaction, w => { w.Write(player); w.Write((byte)index); });
         public static byte[] Rematch(int player) => Build(MsgType.Rematch, w => w.Write(player));
         public static byte[] Speed(int index) => Build(MsgType.Speed, w => w.Write((byte)Math.Max(0, Math.Min(index, 2))));
@@ -158,7 +146,7 @@ namespace Palace.Net
             WriteMode(w, mode ?? new HouseRules());
         });
 
-        /// <summary>The host's game mode, sent after the seats (older versions simply stop reading before it).</summary>
+        // The host's game mode, sent after the seats (older versions simply stop reading before it).
         private static void WriteMode(BinaryWriter w, HouseRules r)
         {
             w.Write((byte)2); // mode format version (2 adds the card-power switches)
@@ -173,7 +161,7 @@ namespace Palace.Net
             w.Write(powers);
         }
 
-        /// <summary>Reads the mode after the lobby seats, or null if the host's version doesn't send one.</summary>
+        // Reads the mode after the lobby seats, or null if the host's version doesn't send one.
         public static HouseRules ReadMode(BinaryReader r)
         {
             if (r.BaseStream.Position + 5 > r.BaseStream.Length) return null;
@@ -219,10 +207,10 @@ namespace Palace.Net
             return seats;
         }
 
-        /// <summary>Host tells a client which player number they are.</summary>
+        // Host tells a client which player number they are.
         public static byte[] StartGame(int yourPlayerIndex) => Build(MsgType.StartGame, w => w.Write(yourPlayerIndex));
 
-        // ------------------------------------------------------------------ commands
+        // commands
 
         public static byte[] Command(NetCommand c) => Build(MsgType.Command, w =>
         {
@@ -252,9 +240,9 @@ namespace Palace.Net
             return c;
         }
 
-        // ------------------------------------------------------------------ game updates
+        // game updates
 
-        /// <summary>Events plus the full table, as seen by <paramref name="viewer"/>.</summary>
+        // Events plus the full table, as seen by viewer.
         public static byte[] Update(GameState state, IReadOnlyList<GameEvent> events, int viewer) => Build(MsgType.Update, w =>
         {
             w.Write(viewer);
@@ -388,7 +376,7 @@ namespace Palace.Net
             return s;
         }
 
-        // ------------------------------------------------------------------ helpers
+        // helpers
 
         private static void WriteCard(BinaryWriter w, Card c, bool hidden)
         {
@@ -434,10 +422,7 @@ namespace Palace.Net
             return list;
         }
 
-        /// <summary>
-        /// Reads how many items follow, refusing silly numbers. Messages can come from a modified copy of the
-        /// game, and a huge count would otherwise make this device try to build millions of cards and freeze.
-        /// </summary>
+        // Reads how many items follow, refusing silly numbers.
         private static int ReadCount(BinaryReader r, int max)
         {
             int n = r.ReadInt32();

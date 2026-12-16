@@ -11,11 +11,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>
-    /// Splash screen and every menu screen: Main menu, Single Player, Multiplayer,
-    /// How to Play, Settings and Credits. Built from code at start-up so there are no
-    /// scene references to break. Visual style comes from TableTheme / CardTheme.
-    /// </summary>
+    // Splash screen and every menu screen: Main menu, Single Player, Multiplayer, How to Play, Settings and Credits.
     public class MainMenuController : MonoBehaviour
     {
         [SerializeField] private TableTheme tableTheme;
@@ -38,7 +34,7 @@ namespace Palace
             progressMenu.Open();
         }
 
-        /// <summary>Top-left badge (level, XP bar, day streak) and the "challenges left" dot on the Progress button.</summary>
+        // Top-left badge (level, XP bar, day streak) and the "challenges left" dot on the Progress button.
         private Button wheelButton;
         private GameObject wheelBadge;
         private SpinAround wheelSpin;
@@ -49,7 +45,7 @@ namespace Palace
         private GameObject mysteryBadge;
         private TextMeshProUGUI mysteryBadgeText;
 
-        /// <summary>The Mystery cards badge: cards ready to turn over plus picks waiting to be placed.</summary>
+        // The Mystery cards badge: cards ready to turn over plus picks waiting to be placed.
         private void RefreshMystery()
         {
             if (this == null || mysteryBadge == null) return;
@@ -97,13 +93,13 @@ namespace Palace
             dailiesBadgeText.text = left.ToString();
             RefreshCorners();
         }
-        // ------------------------------------------------------------------ main menu corners and picture
+        // main menu corners and picture
 
         private GameObject dealsDot;   // on the Shop button until today's deals have been seen
         private TextMeshProUGUI shopInfo, friendsInfo, menuAvatarInitial;
         private Image menuAvatarPic, menuAvatarFrame;
 
-        /// <summary>A wooden button pinned to a screen corner, its label nudged right to leave room for an icon.</summary>
+        // A wooden button pinned to a screen corner, its label nudged right to leave room for an icon.
         private static Button CornerButton(Transform parent, string text, Vector2 anchor, Vector2 pos, Vector2 size, Action onClick)
         {
             var b = UIKit.Button(parent, text, size, Vector2.zero, onClick, false, 26f);
@@ -121,7 +117,7 @@ namespace Palace
             img.raycastTarget = false;
         }
 
-        /// <summary>A small second line under a corner button's label (the label moves up to make room).</summary>
+        // A small second line under a corner button's label (the label moves up to make room).
         private static TextMeshProUGUI CornerSubtitle(Transform button)
         {
             var label = button.GetComponentInChildren<TextMeshProUGUI>();
@@ -190,7 +186,7 @@ namespace Palace
             customise.Open();
         }
 
-        /// <summary>Something was bought or equipped: update the menu's felt, card backs and coins.</summary>
+        // Something was bought or equipped: update the menu's felt, card backs and coins.
         private void OnCosmeticsChanged()
         {
             if (this == null) return;
@@ -261,8 +257,7 @@ namespace Palace
             Progress.Changed += RefreshBadges;
             RefreshBadges();
 
-            // The first visit each day moves the day streak on; the daily rewards calendar then opens with today's
-            // reward to claim (not in automated test runs).
+            // The first visit each day moves the day streak on; the daily rewards calendar then opens with today's reward to claim.
             string[] runArgs = Environment.GetCommandLineArgs();
             bool automated = Array.IndexOf(runArgs, "-palace-autoplay") >= 0 || Array.IndexOf(runArgs, "-palace-net") >= 0 || Array.IndexOf(runArgs, "-palace-nametest") >= 0
                              || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0 || Array.IndexOf(runArgs, "-palace-shoptest") >= 0
@@ -273,8 +268,7 @@ namespace Palace
             bool backFromGame = GameLaunch.SplashShown;
             if (!automated)
             {
-                // One at a time, in this order: (splash) ads question, then the story (first launch), then the menu with
-                // sign-in, then welcome back / streak saved / daily rewards. Nothing pops up over the splash or story.
+                // One at a time, in this order: (splash) ads question, then the story (first launch), then the menu with sign-in.
                 Progress.CheckIn();
                 if (SeasonalEvents.Active != null) StartCoroutine(AnnounceEventWhenReady());
                 StartCoroutine(StartupPopups(backFromGame));
@@ -334,9 +328,9 @@ namespace Palace
             }
         }
 
-        // ------------------------------------------------------------------ pop-ups
+        // pop-ups
 
-        /// <summary>A small dialog over the menu with one or two buttons. Each button closes it first.</summary>
+        // A small dialog over the menu with one or two buttons. Each button closes it first.
         private void Popup(string title, string body, string a, Action onA, string b = null, Action onB = null)
         {
             ClosePopup();
@@ -364,11 +358,7 @@ namespace Palace
 
         private bool menuReady, firstRunTest;
 
-        /// <summary>
-        /// The start-up pop-ups, one after another once the splash (and, on the first launch, the ads question and the
-        /// story) has finished: sign-in, then the welcome-back gift / streak saved / daily rewards; or, back from a
-        /// game with nothing to claim, the rating question.
-        /// </summary>
+        // The start-up pop-ups, one after another once the splash (and, on the first launch, the ads question and the story) has finished: sign-in.
         private IEnumerator StartupPopups(bool backFromGame)
         {
             while (!menuReady) yield return null;
@@ -433,7 +423,7 @@ namespace Palace
                 "Great!", null);
         }
 
-        /// <summary>A gold line in the middle of the screen that floats up and fades (e.g. "+300 coins").</summary>
+        // A gold line in the middle of the screen that floats up and fades (e.g. "+300 coins").
         private void ShowToast(string text)
         {
             var label = UIKit.Label(root.parent, text, 46f, new Vector2(1200f, 80f), new Vector2(0f, 40f), TextAlignmentOptions.Center, UIKit.Gold, true);
@@ -455,7 +445,7 @@ namespace Palace
             if (label != null) Destroy(label.gameObject);
         }
 
-        /// <summary>The welcome-back gift: what's in it, and a button to take it.</summary>
+        // The welcome-back gift: what's in it, and a button to take it.
         private void ShowWelcomeBack()
         {
             int away = WelcomeBack.Pending;
@@ -472,7 +462,7 @@ namespace Palace
                 });
         }
 
-        /// <summary>One time only, on the menu after the splash, for players the quiet sign-in didn't sign in (see CloudProgress).</summary>
+        // One time only, on the menu after the splash, for players the quiet sign-in didn't sign in (see CloudProgress).
         private void ShowSignInSuggestion(string platform)
         {
             Popup(Loc.T("Keep your progress safe?"),
@@ -487,7 +477,7 @@ namespace Palace
             if (popup == null && mainPanel.activeSelf) AskRating();
         }
 
-        /// <summary>"Enjoying Shedhead?": yes leads to a rating, no to sending feedback instead (see RatePrompt).</summary>
+        // "Enjoying Shedhead?": yes leads to a rating, no to sending feedback instead (see RatePrompt).
         private void AskRating()
         {
             RatePrompt.Asked();
@@ -504,7 +494,7 @@ namespace Palace
                     "Send feedback", () => { RatePrompt.Done(); RatePrompt.SendFeedback(); }, "No thanks", null));
         }
 
-        /// <summary>First launch: personalised ads, yes or no (changeable in Settings). Ads show either way.</summary>
+        // First launch: personalised ads, yes or no (changeable in Settings). Ads show either way.
         private void AskAdConsent()
         {
             Popup(Loc.T("Ads in Shedhead"),
@@ -514,8 +504,7 @@ namespace Palace
 
         private Transform eventButton;
 
-        /// <summary>The first time the menu opens during a new seasonal event: a chime, a buzz and a bounce of the
-        /// event button (once per event per year).</summary>
+        // The first time the menu opens during a new seasonal event: a chime, a buzz and a bounce of the event button (once per event per year).
         private IEnumerator AnnounceEventWhenReady()
         {
             var ev = SeasonalEvents.Active;
@@ -542,7 +531,7 @@ namespace Palace
             }
         }
 
-        /// <summary>The daily rewards calendar. After it closes, from day 2, offer (once) a reminder so the streak isn't lost.</summary>
+        // The daily rewards calendar. After it closes, from day 2, offer (once) a reminder so the streak isn't lost.
         private void OpenDailyRewards()
         {
             DailyRewardsPanel.Open(root, () =>
@@ -561,7 +550,7 @@ namespace Palace
             if (dailyGamesDot != null) dailyGamesDot.SetActive(DailyGames.Waiting > 0);
         }
 
-        /// <summary>Daily reminder on: ask the phone for permission first (Android 13+ and iOS).</summary>
+        // Daily reminder on: ask the phone for permission first (Android 13+ and iOS).
         private void TurnOnReminders()
         {
             GameSettings.StreakReminders = true;
@@ -576,7 +565,7 @@ namespace Palace
             });
         }
 
-        /// <summary>Single Player: the first time, offer the guided game.</summary>
+        // Single Player: the first time, offer the guided game.
         private void OpenSinglePlayer()
         {
             if (GameSettings.TutorialDone || GameSettings.TutorialOffered)
@@ -604,9 +593,9 @@ namespace Palace
             GameLaunch.LoadGame();
         }
 
-        // ------------------------------------------------------------------ splash
+        // splash
 
-        /// <summary>The Shedhead logo (Resources/Brand/shedhead_logo.png), or null if it's missing.</summary>
+        // The Shedhead logo (Resources/Brand/shedhead_logo.png), or null if it's missing.
         private static Sprite logo;
         public static Sprite Logo
         {
@@ -635,8 +624,7 @@ namespace Palace
             skipButton.transition = Selectable.Transition.None;
             skipButton.onClick.AddListener(() => skip = true);
 
-            // The Shedhead logo (a picture of the game, the same as the app icon) pops in with a little bounce,
-            // with the name under it; then the subtitle fades in underneath.
+            // The Shedhead logo (a picture of the game, the same as the app icon) pops in with a little bounce, with the name under it.
             bool hasLogo = Logo != null;
             var mark = UIBuild.Image("Logo", layer, Logo, hasLogo ? Color.white : Color.clear, new Vector2(440f, 440f), new Vector2(0f, 120f));
             mark.preserveAspect = true;
@@ -670,8 +658,7 @@ namespace Palace
 
             bool automated = !firstRunTest && Array.Exists(Environment.GetCommandLineArgs(), a => a.StartsWith("-palace-", StringComparison.Ordinal));
 
-            // The very first launch on a phone: the personalised-ads question comes first, over the splash, before the
-            // story (ads don't start until it's answered).
+            // The very first launch on a phone: the personalised-ads question comes first, over the splash, before the story.
             if (AdConsent.NeedsAsking && !automated)
             {
                 yield return new WaitForSecondsRealtime(0.2f);
@@ -704,7 +691,7 @@ namespace Palace
             menuReady = true; // now the menu's own pop-ups (sign-in, daily rewards) may show
         }
 
-        // ------------------------------------------------------------------ main menu
+        // main menu
 
         private void BuildMain()
         {
@@ -834,8 +821,7 @@ namespace Palace
             crt.anchoredPosition = new Vector2(-230f, -50f);
             coinsLabel.text = Loc.F("{0} coins", Cosmetics.Coins);
 
-            // The prize wheel, under the coins: a little wheel that turns (faster when a spin is waiting), with a
-            // red dot counting spins waiting; otherwise the time to the next free one underneath.
+            // The prize wheel, under the coins: a little wheel that turns (faster when a spin is waiting), with a red dot counting spins waiting.
             const float wheelSize = 150f;
             var wheelHit = UIBuild.Image("Prize wheel", p, UIKit.CircleSprite, new Color(0f, 0f, 0f, 0.35f), new Vector2(wheelSize + 12f, wheelSize + 12f), Vector2.zero);
             wheelHit.raycastTarget = true;
@@ -906,8 +892,7 @@ namespace Palace
             MysteryCards.Changed += RefreshMystery;
             RefreshMystery();
 
-            // ---- Bottom corners: the shop (left: today's deals, the coin bags and the free bonus coins are all in
-            // there, with a "New" dot until today's deals have been seen), friends this week (right).
+            // Bottom corners: the shop (left: today's deals, the coin bags and the free bonus coins are all in there, with a "New" dot until today's.
             var shop = CornerButton(p, "Shop", new Vector2(0f, 0f), new Vector2(190f, 78f), new Vector2(310f, 92f), OpenShopFromMenu);
             CornerIcon(shop.transform, FxSprites.Coin, new Color(1f, 0.82f, 0.3f), new Vector2(-112f, 0f), 46f);
             UIBuild.Image("Coin2", shop.transform, FxSprites.Coin, new Color(0.95f, 0.72f, 0.2f), new Vector2(34f, 34f), new Vector2(-94f, -14f)).raycastTarget = false;
@@ -935,7 +920,7 @@ namespace Palace
             foreach (Transform child in p) if (child.GetComponent<Button>() != null) mainButtons.Add(child);
         }
 
-        /// <summary>Decorative fan: a card back (shows the Settings choice) plus two face cards.</summary>
+        // Decorative fan: a card back (shows the Settings choice) plus two face cards.
         private void BuildFan(Transform parent, Vector2 at, Card[] faces, float side)
         {
             CardView back = CardFactory.Spawn(cardPrefab, cardTheme, parent);
@@ -975,7 +960,7 @@ namespace Palace
 #endif
         }
 
-        // ------------------------------------------------------------------ single player
+        // single player
 
         private void BuildSinglePlayer()
         {
@@ -1010,7 +995,7 @@ namespace Palace
                 () => GameModePanel.Open(p, () => GameSettings.BotCount + 1, RefreshOpponents), false, 26f);
             RefreshOpponents();
 
-            // (The guided game lives in How to play.)
+            // The guided game lives in How to play.
             UIKit.Button(p, "Start Game", new Vector2(380f, 84f), new Vector2(0f, -225f), StartSinglePlayer, true, 36f);
         }
 
@@ -1049,7 +1034,7 @@ namespace Palace
             GameLaunch.LoadGame();
         }
 
-        // ------------------------------------------------------------------ multiplayer
+        // multiplayer
 
         private MultiplayerMenu multi;
 
@@ -1067,7 +1052,7 @@ namespace Palace
             multi.Open(message);
         }
 
-        // ------------------------------------------------------------------ how to play
+        // how to play
 
         private void BuildHowToPlay()
         {
@@ -1097,7 +1082,7 @@ namespace Palace
             "<b><color=#F2C24D>Controls</color></b>\nDrag a card onto the pile to play it. Or tap cards to select them (tap again to deselect) and press PLAY. To play several of the same rank, tap them all, then drag one. Cards you can't play are darkened; tap one to see why. The arrows around the table show the direction of play. Tap the pile to see every card in it.\n\n" +
             "<b><color=#F2C24D>Keyboard (PC)</color></b>\n1-9 pick a card, Enter or Space plays, P picks up the pile, H or L calls higher or lower, J Q K A or 2-9 choose an Ace's value (B burns), S sorts your hand, V shows the pile, F changes the game speed (single player), Esc opens the menu.";
 
-        // ------------------------------------------------------------------ settings
+        // settings
 
         private void BuildSettings()
         {
@@ -1114,7 +1099,7 @@ namespace Palace
             int firstTab = Mathf.Max(0, GameLaunch.ReopenSettingsTab);
             UIKit.Segmented(p, new[] { "Sound & speed", "Display", "Save & ads" }, firstTab, new Vector2(900f, 62f), new Vector2(0f, 330f), ShowSettingsTab);
 
-            // ---- Sound & speed
+            // Sound & speed
             Transform a = tabs[0];
             float y = 210f;
             Row(a, "Sound effects", y);
@@ -1147,7 +1132,7 @@ namespace Palace
             Row(a, "Hand order", y);
             UIKit.Segmented(a, GameSettings.HandOrderNames, GameSettings.HandOrder, controlSize, new Vector2(controlX, y), i => GameSettings.HandOrder = i);
 
-            // ---- Display
+            // Display
             Transform d = tabs[1];
             const float dstep = 68f; // more rows than the other tabs, so a little tighter
             y = 245f;
@@ -1202,7 +1187,7 @@ namespace Palace
                 21f, new Vector2(960f, 70f), new Vector2(0f, y + 6f), TextAlignmentOptions.Center, UIKit.Muted);
             note.textWrappingMode = TextWrappingModes.Normal;
 
-            // ---- Cloud save
+            // Cloud save
             Transform c = tabs[2];
             var intro = UIKit.Label(c, "Back up your coins, unlocks and purchases. Sign in with Google Play Games (Android) or Game Center (iPhone) to take them to another phone.",
                 26f, new Vector2(900f, 110f), new Vector2(0f, 210f), TextAlignmentOptions.Center, UIKit.Text);
@@ -1266,8 +1251,7 @@ namespace Palace
             cloudSignIn.interactable = cloudSync.interactable = !CloudProgress.Busy;
         }
 
-        /// <summary>Language and text size are applied as screens are built, so rebuild the menu.</summary>
-        /// <summary>Settings > Display > Menu colour: a round swatch per colour; the chosen one has a gold ring.</summary>
+        // Language and text size are applied as screens are built, so rebuild the menu.
         private void MenuColourSwatches(Transform parent, Vector2 centre, float width)
         {
             int count = MenuColours.Names.Length, chosen = MenuColours.Current;
@@ -1306,7 +1290,7 @@ namespace Palace
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
 
-        // ------------------------------------------------------------------ credits
+        // credits
 
         private void BuildCredits()
         {
@@ -1342,7 +1326,7 @@ namespace Palace
 
         private Button lastBackButton;
 
-        /// <summary>Creates a titled panel with a Back button and returns the panel's transform.</summary>
+        // Creates a titled panel with a Back button and returns the panel's transform.
         private Transform BuildScreen(string title, Vector2 size, out GameObject screen, float backY = 0f)
         {
             screen = UIBuild.Stretch(title, root).gameObject;
@@ -1355,13 +1339,9 @@ namespace Palace
             return panel.transform;
         }
 
-        // ------------------------------------------------------------------ testing only
+        // testing only
 
-        /// <summary>
-        /// Testing only (-palace-wallettest): checks WalletGuard in the real game. Honest changes must pass,
-        /// an edited save and an edited memory value must be put back, and an old save without fingerprints
-        /// must be trusted. Everything it touches is put back afterwards.
-        /// </summary>
+        // Testing only (-palace-wallettest): checks WalletGuard in the real game.
         private IEnumerator WalletTest()
         {
             while (!mainPanel.activeSelf) yield return null;
@@ -1434,11 +1414,7 @@ namespace Palace
             Application.Quit();
         }
 
-        /// <summary>
-        /// Testing only (-palace-shoptest): delivers every shop product the way the store does when a purchase
-        /// goes through, and checks the player really gets it: coins added once (never twice for the same order),
-        /// Remove Ads owned, after-match ads stopped and the ad bonus made instant. Then puts everything back.
-        /// </summary>
+        // Testing only (-palace-shoptest): delivers every shop product the way the store does when a purchase goes through.
         private IEnumerator ShopTest()
         {
             while (!mainPanel.activeSelf) yield return null;
@@ -1521,10 +1497,7 @@ namespace Palace
             Application.Quit();
         }
 
-        /// <summary>
-        /// Testing only (-palace-nametest folder): types names into the real "Your name" boxes, as a player
-        /// would, logs what was kept and screenshots each one. Your saved name is put back afterwards.
-        /// </summary>
+        // Testing only (-palace-nametest folder): types names into the real "Your name" boxes, as a player would.
         private IEnumerator NameTest()
         {
             string[] args = Environment.GetCommandLineArgs();
@@ -1566,8 +1539,7 @@ namespace Palace
             Application.Quit();
         }
 
-        /// <summary>Testing only: every category filtered to the Strike collections, then each burn and win playing.</summary>
-        /// <summary>Testing only (-palace-firstrun DIR): the first-launch order, ads question, story, then the menu's pop-ups.</summary>
+        // Testing only: every category filtered to the Strike collections, then each burn and win playing.
         private IEnumerator FirstRunShots()
         {
             string[] args = Environment.GetCommandLineArgs();
@@ -1607,7 +1579,7 @@ namespace Palace
             Debug.Log("[FirstRun] no button " + label);
         }
 
-        /// <summary>Testing: the animated tables in Customise, each big preview twice (to see it move), and the friends leaderboard.</summary>
+        // Testing: the animated tables in Customise, each big preview twice (to see it move), and the friends leaderboard.
         private IEnumerator LiveShots()
         {
             string[] args = Environment.GetCommandLineArgs();
@@ -1642,11 +1614,11 @@ namespace Palace
             TestShots.Capture(Path.Combine(dir, "friends.png"));
             yield return new WaitForSecondsRealtime(0.3f);
             for (int f = 0; f < 5; f++) Friends.Forget("sample" + f);
+            for (int f = 0; f < 2; f++) Friends.Forget("recent" + f);
             Application.Quit();
         }
 
-        /// <summary>Testing only (-palace-custperf): how long each Customise tab takes to open, then how smooth it is
-        /// over the next 3 seconds while it scrolls to the bottom. Written to the log as [Perf] lines, then quits.</summary>
+        // Testing only (-palace-custperf): how long each Customise tab takes to open.
         private IEnumerator CustomisePerf()
         {
             while (!mainPanel.activeSelf) yield return null;
@@ -2129,6 +2101,16 @@ namespace Palace
             yield return new WaitForSecondsRealtime(0.4f);
             TestShots.Capture(Path.Combine(dir, "menu_progress_3.png"));
             yield return new WaitForSecondsRealtime(0.3f);
+            progressMenu.TestScroll(0f);
+            yield return new WaitForSecondsRealtime(0.4f);
+            TestShots.Capture(Path.Combine(dir, "menu_progress_3_recent.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            Friends.Add("recent0");
+            yield return new WaitForSecondsRealtime(0.2f);
+            progressMenu.TestScroll(0f);
+            yield return new WaitForSecondsRealtime(0.4f);
+            TestShots.Capture(Path.Combine(dir, "menu_progress_3_added.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
             progressMenu.TestShow(3, true);
             yield return new WaitForSecondsRealtime(0.4f);
             TestShots.Capture(Path.Combine(dir, "menu_progress_3_favourites.png"));
@@ -2154,6 +2136,7 @@ namespace Palace
             yield return new WaitForSecondsRealtime(0.3f);
             progressMenu.TestShow(3, false);
             for (int f = 0; f < 5; f++) Friends.Forget("sample" + f);
+            for (int f = 0; f < 2; f++) Friends.Forget("recent" + f);
             Show(mainPanel);
             Popup(Loc.T("New to Shedhead?"), Loc.T("Play a short guided game first. It explains every special card the moment it comes up."),
                 "Teach me", null, "I know how to play", null);

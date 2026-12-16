@@ -5,11 +5,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Apple's App Tracking Transparency prompt ("Allow Shedhead to track your activity...?"), shown once before
-    /// LevelPlay starts, and only if the player chose personalised ads. The native side is
-    /// Assets/Plugins/iOS/ATTRequester.mm; the sentence Apple shows is added by Editor/PalaceIosPlist.cs.
-    /// </summary>
+    // Apple's App Tracking Transparency prompt ("Allow Shedhead to track your activity...?"), shown once before LevelPlay starts.
     public static class IosTracking
     {
         private delegate void Callback(int status);
@@ -27,7 +23,7 @@ namespace Palace
             done = true;
         }
 
-        /// <summary>Asks, if the player hasn't answered before (returning players aren't asked again).</summary>
+        // Asks, if the player hasn't answered before (returning players aren't asked again).
         public static IEnumerator Request()
         {
             if (_ATT_GetStatus() != NotDetermined) yield break;

@@ -5,13 +5,10 @@ using UnityEngine.InputSystem;
 
 namespace Palace
 {
-    /// <summary>
-    /// Keyboard shortcuts for PC players. Works with the new Input System (this project's default)
-    /// or the old Input Manager. Phones simply never report key presses.
-    /// </summary>
+    // Keyboard shortcuts for PC players. Works with the new Input System (this project's default) or the old Input Manager.
     public static class KeyInput
     {
-        /// <summary>A letter (a-z) or digit (0-9) pressed this frame.</summary>
+        // A letter (a-z) or digit (0-9) pressed this frame.
         public static bool Pressed(char c)
         {
             c = char.ToLowerInvariant(c);
@@ -52,7 +49,7 @@ namespace Palace
 #endif
         }
 
-        /// <summary>The digit 1-9 (or 0 meaning 10) pressed this frame, or -1.</summary>
+        // The digit 1-9 (or 0 meaning 10) pressed this frame, or -1.
         public static int Digit()
         {
             for (char c = '1'; c <= '9'; c++) if (Pressed(c)) return c - '0';

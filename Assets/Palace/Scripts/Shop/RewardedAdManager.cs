@@ -5,13 +5,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// The optional "watch an ad for 100 coins" (twice a day) bonus through Unity LevelPlay (rewarded ad unit "Bonus Coins",
-    /// AdsConfig.RewardedId). Added to the persistent LevelPlayAds object once LevelPlay has started, and plugged
-    /// into RewardedAds, which pays the coins and keeps the daily limit. The reward only counts once LevelPlay
-    /// confirms it (some networks confirm just after the ad closes, so it waits a moment for that).
-    /// Its own file, named after the class, so Unity can find the script in built games.
-    /// </summary>
+    // The optional "watch an ad for 100 coins" (twice a day) bonus through Unity LevelPlay (rewarded ad unit "Bonus Coins", AdsConfig.RewardedId).
     public sealed class RewardedAdManager : MonoBehaviour, IRewardedAdBackend
     {
         private LevelPlayRewardedAd rewardedAd;
@@ -20,8 +14,7 @@ namespace Palace
         private bool showing;          // our ad is on screen (a reward event at any other time is ignored)
         private DateTime shownAt, closedAt;
         private bool hasClosed;
-        /// <summary>Rewarded ads pay out at the end of a 15-30 second advert; a "reward" for an ad closed sooner than this
-        /// was not watched (some test and demo ads report one anyway), so no coins.</summary>
+        // Rewarded ads pay out at the end of a 15-30 second advert; a "reward" for an ad closed sooner than this was not watched.
         private const double MinWatchSeconds = 10;
         private float retryDelay = RetryMin;
         private const float RetryMin = 15f, RetryMax = 300f;
@@ -64,8 +57,7 @@ namespace Palace
             rewardedAd.LoadAd();
         }
 
-        /// <summary>Shows the ad; calls finished(true) only if LevelPlay confirmed the reward for this ad and it stayed on
-        /// screen long enough to have been watched.</summary>
+        // Shows the ad; calls finished(true) only if LevelPlay confirmed the reward for this ad and it stayed on screen long enough to have been.
         public void Show(Action<bool> finished)
         {
             RewardedAds.LastClosedEarly = false;

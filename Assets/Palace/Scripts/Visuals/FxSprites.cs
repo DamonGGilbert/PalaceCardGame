@@ -3,28 +3,25 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Small white shapes for effects (arrows, rings, sparks), drawn in code the first time
-    /// they're needed. White so they can be tinted any colour.
-    /// </summary>
+    // Small white shapes for effects (arrows, rings, sparks), drawn in code the first time they're needed. White so they can be tinted any colour.
     public static class FxSprites
     {
         private static Sprite chevron, ring, noEntry, dot;
 
-        /// <summary>A chevron pointing right (rotate it to point anywhere).</summary>
+        // A chevron pointing right (rotate it to point anywhere).
         public static Sprite Chevron => chevron != null ? chevron : chevron = Make("fx_chevron", 128, (x, y) =>
             Mathf.Min(Segment(x, y, 38, 20, 94, 64), Segment(x, y, 94, 64, 38, 108)) - 13f);
 
         public static Sprite Ring => ring != null ? ring : ring = Make("fx_ring", 128, (x, y) =>
             Mathf.Abs(Length(x - 64, y - 64) - 56f) - 5f);
 
-        /// <summary>Circle with a diagonal bar: the "skipped" symbol.</summary>
+        // Circle with a diagonal bar: the "skipped" symbol.
         public static Sprite NoEntry => noEntry != null ? noEntry : noEntry = Make("fx_no_entry", 128, (x, y) =>
             Mathf.Min(Mathf.Abs(Length(x - 64, y - 64) - 50f) - 9f, Segment(x, y, 30, 98, 98, 30) - 9f));
 
         private static Sprite snowflake, bat;
 
-        /// <summary>A six-armed snowflake (the Snowstorm burn).</summary>
+        // A six-armed snowflake (the Snowstorm burn).
         public static Sprite Snowflake => snowflake != null ? snowflake : snowflake = Make("fx_snowflake", 64, (x, y) =>
         {
             float best = 99f;
@@ -39,7 +36,7 @@ namespace Palace
             return best - 2.6f;
         });
 
-        /// <summary>A bat with spread wings (the Bat Swarm burn).</summary>
+        // A bat with spread wings (the Bat Swarm burn).
         public static Sprite Bat => bat != null ? bat : bat = MakeAlpha("fx_bat", 64, (x, y) =>
         {
             float px = (x - 32f) / 30f, py = (y - 32f) / 30f, ax = Mathf.Abs(px);
@@ -55,7 +52,7 @@ namespace Palace
 
         private static Sprite leaf, splat, streak, puff;
 
-        /// <summary>A pointed leaf with a centre vein (the Sanctuary burn and Healing Bloom).</summary>
+        // A pointed leaf with a centre vein (the Sanctuary burn and Healing Bloom).
         public static Sprite Leaf => leaf != null ? leaf : leaf = MakeAlpha("fx_leaf", 64, (x, y) =>
         {
             float px = (x - 32f) / 28f, py = (y - 32f) / 28f;
@@ -65,7 +62,7 @@ namespace Palace
             return shape * (1f - vein * 0.45f);
         });
 
-        /// <summary>A paint splat: a lumpy blob with spatter round it (the Kaboom burn and Paint Bomb).</summary>
+        // A paint splat: a lumpy blob with spatter round it (the Kaboom burn and Paint Bomb).
         public static Sprite Splat => splat != null ? splat : splat = MakeAlpha("fx_splat", 64, (x, y) =>
         {
             float px = x - 32f, py = y - 32f;
@@ -80,14 +77,14 @@ namespace Palace
             return Mathf.Clamp01(0.5f - d);
         });
 
-        /// <summary>A long soft streak, bright in the middle and fading at both ends (wind, speed lines).</summary>
+        // A long soft streak, bright in the middle and fading at both ends (wind, speed lines).
         public static Sprite Streak => streak != null ? streak : streak = MakeAlpha("fx_streak", 64, (x, y) =>
         {
             float dx = Mathf.Abs(x - 32f) / 31f, dy = Mathf.Abs(y - 32f) / 5f;
             return Mathf.Clamp01(1f - dy) * Mathf.Clamp01(1f - dx * dx);
         });
 
-        /// <summary>A soft round puff of smoke with a lumpy edge.</summary>
+        // A soft round puff of smoke with a lumpy edge.
         public static Sprite Puff => puff != null ? puff : puff = MakeAlpha("fx_puff", 64, (x, y) =>
         {
             float px = x - 32f, py = y - 32f;
@@ -99,7 +96,7 @@ namespace Palace
 
         private static Sprite shard, eye;
 
-        /// <summary>A long thin crystal splinter, bright along its middle (the Violet Rift burn).</summary>
+        // A long thin crystal splinter, bright along its middle (the Violet Rift burn).
         public static Sprite Shard => shard != null ? shard : shard = MakeAlpha("fx_shard", 64, (x, y) =>
         {
             float dx = Mathf.Abs(x - 32f) / 9f, dy = Mathf.Abs(y - 32f) / 30f;
@@ -107,7 +104,7 @@ namespace Palace
             return Mathf.Clamp01(diamond * 6f) * (0.55f + 0.45f * Mathf.Clamp01(1f - dx * 1.6f));
         });
 
-        /// <summary>An open eye: almond outline, a faint white, a solid iris and a slit pupil cut out (the All-Seeing burn).</summary>
+        // An open eye: almond outline, a faint white, a solid iris and a slit pupil cut out (the All-Seeing burn).
         public static Sprite Eye => eye != null ? eye : eye = MakeAlpha("fx_eye", 64, (x, y) =>
         {
             float lx = (x - 32f) / 30f, ly = (y - 32f) / 30f;
@@ -123,7 +120,7 @@ namespace Palace
 
         private static Sprite sparkle, coin;
 
-        /// <summary>A four-pointed twinkle (frost, gold, galaxy, starburst).</summary>
+        // A four-pointed twinkle (frost, gold, galaxy, starburst).
         public static Sprite Sparkle => sparkle != null ? sparkle : sparkle = MakeAlpha("fx_sparkle", 64, (x, y) =>
         {
             float dx = Mathf.Abs(x - 32f) / 32f, dy = Mathf.Abs(y - 32f) / 32f;
@@ -134,7 +131,7 @@ namespace Palace
 
         private static Sprite horseshoe;
 
-        /// <summary>A horseshoe, open at the top, with nail holes (the Wild West set).</summary>
+        // A horseshoe, open at the top, with nail holes (the Wild West set).
         public static Sprite Horseshoe => horseshoe != null ? horseshoe : horseshoe = MakeAlpha("fx_horseshoe", 64, (x, y) =>
         {
             float px = x - 32f, py = y - 31f, r = Length(px, py), a = Mathf.Atan2(px, py);   // 0 = straight up
@@ -149,7 +146,7 @@ namespace Palace
 
         private static Sprite star;
 
-        /// <summary>A solid five-pointed star (favourite friends).</summary>
+        // A solid five-pointed star (favourite friends).
         public static Sprite Star => star != null ? star : star = MakeAlpha("fx_star", 64, (x, y) =>
         {
             float px = x - 32f, py = y - 30f;                                          // a little low so it looks centred
@@ -161,7 +158,7 @@ namespace Palace
             return Mathf.Clamp01(edge - r + 0.5f);
         });
 
-        /// <summary>A coin: a solid disc with a lighter rim (tint it gold).</summary>
+        // A coin: a solid disc with a lighter rim (tint it gold).
         public static Sprite Coin => coin != null ? coin : coin = MakeAlpha("fx_coin", 64, (x, y) =>
         {
             float r = Length(x - 32f, y - 32f);
@@ -170,7 +167,7 @@ namespace Palace
             return disc * groove;
         });
 
-        /// <summary>Soft round glow, used for embers and flames.</summary>
+        // Soft round glow, used for embers and flames.
         public static Sprite Dot
         {
             get
@@ -185,7 +182,6 @@ namespace Palace
             }
         }
 
-        // ------------------------------------------------------------------
 
         private static float Length(float x, float y) => Mathf.Sqrt(x * x + y * y);
 
@@ -203,7 +199,7 @@ namespace Palace
 
         private static Sprite bubble;
 
-        /// <summary>A white rounded rectangle that stretches cleanly (9-sliced): speech bubbles and light panels.</summary>
+        // A white rounded rectangle that stretches cleanly (9-sliced): speech bubbles and light panels.
         public static Sprite Bubble
         {
             get

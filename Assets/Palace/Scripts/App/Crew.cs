@@ -7,19 +7,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Crews: a group of friends who play online together. No server, like Friends: your Crew lives on this phone
-    /// and is shared in the game room (its id, tag, name and colour in the seat "look"), so everyone at the table
-    /// sees each other's Crew tag. Crewmates are the friends whose phones show the same Crew id.
-    ///
-    /// Playing together pays: an online game with at least one Crewmate gives everyone in the Crew bonus coins and
-    /// XP (+25% with one Crewmate, +50% with two or more), counts towards the weekly Crew goal (15 games: two free
-    /// wheel spins) and the Crew streak (days in a row you've played together). When two Crews meet, the Crew whose
-    /// best player finishes higher wins the Crew battle. The Crew's weekly score is everyone's weekly points added up.
-    ///
-    /// The code you share is the tag and the id, e.g. ACE-7K3M9Q. Someone who joins by code learns the Crew's name
-    /// and colour the first time they play with a Crewmate.
-    /// </summary>
+    // Crews: a group of friends who play online together.
     public static class Crew
     {
         public const int GoalGames = 15, GoalSpins = 2;
@@ -31,7 +19,7 @@ namespace Palace
             StreakKey = "palace.crew.streak", LastDayKey = "palace.crew.lastday";
         private const string IdLetters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O or 1/I to mix up
 
-        /// <summary>The Crew colours (the tag is shown in it in the game room and on the Crew tab).</summary>
+        // The Crew colours (the tag is shown in it in the game room and on the Crew tab).
         public static readonly Color[] Colours =
         {
             new Color(1f, 0.8f, 0.3f),  new Color(1f, 0.42f, 0.38f), new Color(1f, 0.6f, 0.25f), new Color(0.5f, 0.9f, 0.45f),
@@ -40,7 +28,7 @@ namespace Palace
 
         public static event Action Changed;
 
-        // ------------------------------------------------------------------ your Crew
+        // your Crew
 
         public static bool InCrew => !string.IsNullOrEmpty(Id);
         public static string Id => TestCrew != null ? TestCrew.Value.id : PlayerPrefs.GetString(IdKey, "");
@@ -65,13 +53,13 @@ namespace Palace
         public static int ColourIndex => Mathf.Clamp(PlayerPrefs.GetInt(ColourKey, 0), 0, Colours.Length - 1);
         public static Color Colour => Colours[ColourIndex];
 
-        /// <summary>The name to show: the Crew's name, or (joined by code, not met anyone yet) "Crew TAG".</summary>
+        // The name to show: the Crew's name, or (joined by code, not met anyone yet) "Crew TAG".
         public static string DisplayName => string.IsNullOrEmpty(Name) ? Loc.F("Crew {0}", Tag) : Name;
 
-        /// <summary>The code to share, e.g. ACE-7K3M9Q.</summary>
+        // The code to share, e.g. ACE-7K3M9Q.
         public static string Code => InCrew ? Tag + "-" + Id : "";
 
-        /// <summary>A tag tidied up: capital letters and numbers only, at most 4.</summary>
+        // A tag tidied up: capital letters and numbers only, at most 4.
         public static string CleanTag(string tag)
         {
             string t = Regex.Replace((tag ?? "").ToUpperInvariant(), "[^A-Z0-9]", "");
@@ -84,7 +72,7 @@ namespace Palace
             return n.Length > NameMax ? n.Substring(0, NameMax).Trim() : n;
         }
 
-        /// <summary>Start a new Crew. Returns null if it worked, or why not.</summary>
+        // Start a new Crew. Returns null if it worked, or why not.
         public static string Create(string name, string tag, int colour)
         {
             name = CleanName(name);
@@ -99,7 +87,7 @@ namespace Palace
             return null;
         }
 
-        /// <summary>Join with a code (ACE-7K3M9Q, any case, spaces ignored). Returns null if it worked, or why not.</summary>
+        // Join with a code (ACE-7K3M9Q, any case, spaces ignored). Returns null if it worked, or why not.
         public static string Join(string code)
         {
             var parsed = Parse(code);
@@ -111,7 +99,7 @@ namespace Palace
             return null;
         }
 
-        /// <summary>Join a friend's Crew (from the Friends list, or the Crews you've met).</summary>
+        // Join a friend's Crew (from the Friends list, or the Crews you've met).
         public static void JoinFriendsCrew(Friends.Friend f)
         {
             if (f == null || string.IsNullOrEmpty(f.crewId)) return;
@@ -135,7 +123,7 @@ namespace Palace
             return (m.Groups[1].Value, m.Groups[2].Value);
         }
 
-        /// <summary>A Crew code from the clipboard: on its own, or picked out of a pasted invite message. Null if there isn't one.</summary>
+        // A Crew code from the clipboard: on its own, or picked out of a pasted invite message. Null if there isn't one.
         public static string PasteCode()
         {
             string text;
@@ -162,7 +150,7 @@ namespace Palace
 
         private static int IdColour(string id) => Mathf.Abs((id ?? "").GetHashCode()) % Colours.Length;
 
-        /// <summary>A tag in its colour for a name label, e.g. "[ACE] " (empty if no Crew).</summary>
+        // A tag in its colour for a name label, e.g. "[ACE] " (empty if no Crew).
         public static string TagPrefix(string tag, int colour)
         {
             if (string.IsNullOrEmpty(tag)) return "";
@@ -170,7 +158,7 @@ namespace Palace
         }
 
 
-        // ------------------------------------------------------------------ this week
+        // this week
 
         private static void NewWeekCheck()
         {
@@ -180,12 +168,12 @@ namespace Palace
             PlayerPrefs.SetInt(BattlesKey, 0);
         }
 
-        /// <summary>Online games this week with at least one Crewmate.</summary>
+        // Online games this week with at least one Crewmate.
         public static int GamesThisWeek => PlayerPrefs.GetInt(WeekKey, -1) == Friends.WeekId ? PlayerPrefs.GetInt(GamesKey, 0) : 0;
         public static int BattlesWonThisWeek => PlayerPrefs.GetInt(WeekKey, -1) == Friends.WeekId ? PlayerPrefs.GetInt(BattlesKey, 0) : 0;
         public static bool GoalClaimed => PlayerPrefs.GetInt(ClaimedKey, -1) == Friends.WeekId;
 
-        /// <summary>Days in a row you've played with your Crew (0 once a day is missed).</summary>
+        // Days in a row you've played with your Crew (0 once a day is missed).
         public static int Streak
         {
             get
@@ -195,13 +183,13 @@ namespace Palace
             }
         }
 
-        /// <summary>The friends who were in your Crew the last time you saw them.</summary>
+        // The friends who were in your Crew the last time you saw them.
         public static List<Friends.Friend> Members => InCrew ? Friends.All.Where(f => f.crewId == Id).ToList() : new List<Friends.Friend>();
 
-        /// <summary>The Crew's points this week: yours plus every Crewmate's.</summary>
+        // The Crew's points this week: yours plus every Crewmate's.
         public static int PointsThisWeek => Friends.MyWeekPoints + Members.Sum(Friends.PointsThisWeek);
 
-        /// <summary>Every Crew you know of (yours, and your friends'), with this week's points, best first.</summary>
+        // Every Crew you know of (yours, and your friends'), with this week's points, best first.
         public static List<(string id, string tag, string name, int colour, int members, int points, bool mine)> Leaderboard()
         {
             var crews = new Dictionary<string, (string tag, string name, int colour, int members, int points)>();
@@ -222,16 +210,16 @@ namespace Palace
                 .OrderByDescending(c => c.Item6).ThenBy(c => c.Item7 ? 0 : 1).ToList();
         }
 
-        // ------------------------------------------------------------------ in a game room
+        // in a game room
 
-        /// <summary>The look with this phone's Crew filled in.</summary>
+        // The look with this phone's Crew filled in.
         public static LobbySeat WithCrew(this LobbySeat look)
         {
             FillLook(look);
             return look;
         }
 
-        /// <summary>What this phone shows in the game room.</summary>
+        // What this phone shows in the game room.
         public static void FillLook(LobbySeat look)
         {
             look.CrewId = Id;
@@ -240,10 +228,7 @@ namespace Palace
             look.CrewColour = InCrew ? ColourIndex : 0;
         }
 
-        /// <summary>
-        /// Someone in your Crew is in the room: if you joined by code and don't know the Crew's name yet, take it
-        /// from them (and its colour and tag).
-        /// </summary>
+        // Someone in your Crew is in the room: if you joined by code and don't know the Crew's name yet, take it from them (and its colour and tag).
         public static void Met(IReadOnlyList<LobbySeat> seats)
         {
             if (!InCrew || !string.IsNullOrEmpty(Name) || seats == null) return;
@@ -255,7 +240,7 @@ namespace Palace
                 }
         }
 
-        /// <summary>How many of your Crewmates are in the room (not counting you).</summary>
+        // How many of your Crewmates are in the room (not counting you).
         public static int CrewmatesIn(IReadOnlyList<LobbySeat> seats)
         {
             if (!InCrew || seats == null) return 0;
@@ -263,13 +248,10 @@ namespace Palace
             return seats.Count(s => s != null && !s.IsBot && s.CrewId == Id && s.PlayerId != me);
         }
 
-        /// <summary>The bonus for this many Crewmates at the table, in percent.</summary>
+        // The bonus for this many Crewmates at the table, in percent.
         public static int BonusPercent(int crewmates) => crewmates <= 0 ? 0 : crewmates == 1 ? BonusOne : BonusMore;
 
-        /// <summary>
-        /// An online game ended with Crewmates at the table: count it towards the weekly goal and the streak, and
-        /// settle any Crew battle. Returns the lines for the results screen.
-        /// </summary>
+        // An online game ended with Crewmates at the table: count it towards the weekly goal and the streak, and settle any Crew battle.
         public static List<string> GameFinished(IReadOnlyList<LobbySeat> seats, IReadOnlyList<int> positions)
         {
             var lines = new List<string>();
@@ -297,8 +279,7 @@ namespace Palace
                 else if (!GoalClaimed) lines.Add(Loc.F("Crew goal: {0} / {1} games together this week", games, GoalGames));
             }
 
-            // A Crew battle: two or more Crews at the table, and yours is one of them. The Crew whose best player
-            // finished highest wins.
+            // A Crew battle: two or more Crews at the table, and yours is one of them. The Crew whose best player finished highest wins.
             var best = new Dictionary<string, (string tag, int position)>();
             for (int i = 0; i < seats.Count && i < positions.Count; i++)
             {
@@ -322,7 +303,7 @@ namespace Palace
             return lines;
         }
 
-        /// <summary>Testing only: a Crew with a few sample Crewmates (and another Crew) for screenshots.</summary>
+        // Testing only: a Crew with a few sample Crewmates (and another Crew) for screenshots.
         public static void AddSampleCrewForTesting()
         {
             if (!InCrew) Create("Night Owls", "OWL", 6);

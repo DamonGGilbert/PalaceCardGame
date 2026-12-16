@@ -8,13 +8,7 @@ using Debug = UnityEngine.Debug;
 
 namespace Palace
 {
-    /// <summary>
-    /// Paints the card backs and banners drawn in code on background threads, so opening Customise (131 backs,
-    /// 103 banners) or a moving design never freezes the screen. The threads only work out the pixels; turning them
-    /// into a picture has to happen on the main thread, a few each frame (see Update). Pictures already painted are
-    /// kept, so this only happens the first time each one is needed.
-    /// Its own file, named after the class, so Unity can find the script in built games.
-    /// </summary>
+    // Paints the card backs and banners drawn in code on background threads, so opening Customise.
     public sealed class ArtPainter : MonoBehaviour
     {
         private sealed class Job
@@ -35,7 +29,7 @@ namespace Palace
         private static bool noThreads; // couldn't start threads: paint on the main thread instead (still a few a frame)
         private static ArtPainter pump;
 
-        /// <summary>Paint in the background. paint must be pure maths (no Unity objects); done runs on the main thread.</summary>
+        // Paint in the background. paint must be pure maths (no Unity objects); done runs on the main thread.
         public static void Queue(Func<Color32[]> paint, Action<Color32[]> done, bool isUrgent)
         {
             Start();

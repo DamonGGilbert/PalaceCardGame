@@ -3,10 +3,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>
-    /// Animated water for the Lagoon table: two layers of light ripples drift across the
-    /// felt in different directions, kept inside the rail by a felt-shaped mask.
-    /// </summary>
+    // Animated water for the Lagoon table: two layers of light ripples drift across the felt in different directions.
     public class WaterShimmer : MonoBehaviour
     {
         private RawImage layerA, layerB;

@@ -2,10 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Short phone buzzes for the big moments: your turn, burns, skips and pick-ups.
-    /// Does nothing on PC, in the editor, or when Settings > Vibration is off.
-    /// </summary>
+    // Short phone buzzes for the big moments: your turn, burns, skips and pick-ups.
     public static class Haptics
     {
         private static float lastBuzz = -10f;

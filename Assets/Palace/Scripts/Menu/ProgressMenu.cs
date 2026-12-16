@@ -7,10 +7,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>
-    /// The Progress screen: today's daily challenges and streak, every achievement with its
-    /// progress, and lifetime stats. Rebuilt each time it opens so it is always up to date.
-    /// </summary>
+    // The Progress screen: today's daily challenges and streak, every achievement with its progress, and lifetime stats.
     public class ProgressMenu : MonoBehaviour
     {
         private static readonly string[] TabNames = { "Daily", "Achievements", "Stats", "Friends", "Crew" };
@@ -74,7 +71,7 @@ namespace Palace
 
         private Button[] tabButtons;
 
-        /// <summary>Open on one tab (0 Daily, 1 Achievements, 2 Stats, 3 Friends, 4 Crew), e.g. from the main menu's Friends button.</summary>
+        // Open on one tab (0 Daily, 1 Achievements, 2 Stats, 3 Friends, 4 Crew), e.g. from the main menu's Friends button.
         public void OpenTab(int index)
         {
             tab = index;
@@ -83,7 +80,7 @@ namespace Palace
             Refresh();
         }
 
-        /// <summary>Testing only: scroll the list (1 = top, 0 = bottom).</summary>
+        // Testing only: scroll the list (1 = top, 0 = bottom).
         public void TestScroll(float to)
         {
             var scroll = content.GetComponentInParent<ScrollRect>();
@@ -91,15 +88,16 @@ namespace Palace
             if (scroll != null) scroll.verticalNormalizedPosition = to;
         }
 
-        /// <summary>Testing only: show one tab for a screenshot.</summary>
+        // Testing only: show one tab for a screenshot.
         public void TestShow(int index, bool favourites = false)
         {
             tab = index;
             favouritesOnly = favourites;
+            if (tabButtons != null) for (int b = 0; b < tabButtons.Length; b++) UIKit.SetButtonStyle(tabButtons[b], b == index);
             Refresh();
         }
 
-        // ------------------------------------------------------------------ building
+        // building
 
         private void Refresh()
         {
@@ -214,10 +212,7 @@ namespace Palace
             return -(top - rows * 132f - 20f);
         }
 
-        /// <summary>
-        /// Stats made for Shedhead: in this game not being last matters more than winning, so the headline is how
-        /// often you escaped. Then fire (burns), chaos (skips, reversals), life with the pile, and the social side.
-        /// </summary>
+        // Stats made for Shedhead: in this game not being last matters more than winning, so the headline is how often you escaped.
         private float BuildStats()
         {
             Progress.BackfillFunStats();
@@ -313,10 +308,7 @@ namespace Palace
             return -(y - 20f);
         }
 
-        /// <summary>
-        /// The weekly leaderboard: you and everyone you've played with online, ranked by points this week
-        /// (see Friends). Each row shows their picture, frame, name and level.
-        /// </summary>
+        // The weekly leaderboard: you and everyone you've played with online, ranked by points this week (see Friends).
         private float BuildFriends()
         {
             float y = -20f;
@@ -422,7 +414,7 @@ namespace Palace
             return -(y - 80f);
         }
 
-        /// <summary>Under a name on the leaderboard: wins and Shedheads this week, then (friends) the head-to-head record and any streak.</summary>
+        // Under a name on the leaderboard: wins and Shedheads this week, then (friends) the head-to-head record and any streak.
         private static string RowStats(string id, bool me)
         {
             int wins, sheds;
@@ -439,7 +431,7 @@ namespace Palace
             return line;
         }
 
-        /// <summary>How close the race is: the friend just above you, or (if you're top) the one chasing you.</summary>
+        // How close the race is: the friend just above you, or (if you're top) the one chasing you.
         private static string RivalLine()
         {
             int mine = Friends.MyWeekPoints;
@@ -461,7 +453,7 @@ namespace Palace
             return null;
         }
 
-        /// <summary>A tappable star: gold when the friend is a favourite, a faint outline-grey when not.</summary>
+        // A tappable star: gold when the friend is a favourite, a faint outline-grey when not.
         private static void FavouriteStar(Transform parent, string id, bool on, Vector2 pos)
         {
             var hit = UIBuild.Image("Favourite", parent, FxSprites.Dot, new Color(0f, 0f, 0f, 0.001f), new Vector2(64f, 64f), pos);
@@ -479,7 +471,7 @@ namespace Palace
             });
         }
 
-        /// <summary>A player's picture (or initial) with their avatar frame round it.</summary>
+        // A player's picture (or initial) with their avatar frame round it.
         private static void Avatar(Transform parent, int avatar, string frameId, string name, Vector2 pos)
         {
             const float size = 60f;
@@ -498,7 +490,7 @@ namespace Palace
             }
         }
 
-        /// <summary>A light-hearted line about your stats. Changes each day and after each game (not on every refresh).</summary>
+        // A light-hearted line about your stats. Changes each day and after each game (not on every refresh).
         private static string FunFact()
         {
             int S(Progress.Stat s) => Progress.Get(s);
@@ -526,7 +518,7 @@ namespace Palace
             return facts[pick % facts.Count];
         }
 
-        // ------------------------------------------------------------------ Crew
+        // Crew
 
         private string crewNameDraft = "", crewTagDraft = "", crewCodeDraft = "", crewNote = "";
         private int crewColourDraft;
@@ -637,15 +629,15 @@ namespace Palace
             title.textWrappingMode = TextWrappingModes.NoWrap;
             title.overflowMode = TextOverflowModes.Ellipsis;
             UIKit.Label(h, Loc.F("Crew code: {0}", Crew.Code), 26f, new Vector2(700f, 40f), new Vector2(-250f, -30f), TextAlignmentOptions.Left, UIKit.Muted, true);
-            UIKit.Button(h, "Copy", new Vector2(150f, 56f), new Vector2(230f, 0f), () =>
+            UIKit.Button(h, "Copy", new Vector2(150f, 56f), new Vector2(206f, 0f), () =>
             {
                 NativeShare.Copy(Crew.Code);
                 AudioManager.Play(Sfx.Select, 0.7f);
             }, false, 22f);
-            UIKit.Button(h, "Share", new Vector2(150f, 56f), new Vector2(395f, 0f), () =>
+            UIKit.Button(h, "Share", new Vector2(150f, 56f), new Vector2(368f, 0f), () =>
                 NativeShare.Share(Loc.F("Join my Shedhead Crew \"{0}\"! Open Progress > Crew and enter the code {1}", Crew.DisplayName, Crew.Code), Loc.T("Join my Crew")),
                 true, 22f);
-            var leave = UIKit.Button(h, leaveArmed ? Loc.T("Sure? Tap again") : Loc.T("Leave"), new Vector2(150f, 56f), new Vector2(545f, 0f), () =>
+            var leave = UIKit.Button(h, leaveArmed ? Loc.T("Sure? Tap again") : Loc.T("Leave"), new Vector2(150f, 56f), new Vector2(530f, 0f), () =>
             {
                 if (!leaveArmed) { leaveArmed = true; Refresh(); return; }
                 leaveArmed = false;
@@ -712,7 +704,7 @@ namespace Palace
             return -(y - 80f);
         }
 
-        /// <summary>One small box of the Crew's week: a heading, a big number and a note under it. Returns the box.</summary>
+        // One small box of the Crew's week: a heading, a big number and a note under it. Returns the box.
         private Transform StatBox(string heading, string value, string note, float x, float y)
         {
             var box = UIKit.Panel(content, new Vector2(290f, 150f), new Vector2(x, y - 75f), new Color(0f, 0f, 0f, 0.35f));
@@ -727,7 +719,7 @@ namespace Palace
             return t;
         }
 
-        /// <summary>A Crew on a list: its rank (if any), tag and name, how many members you know of, and its points.</summary>
+        // A Crew on a list: its rank (if any), tag and name, how many members you know of, and its points.
         private Transform CrewRow(string tag, string name, int colour, int members, int points, string rank, float y, bool mine = false)
         {
             var card = UIKit.Panel(content, new Vector2(1240f, 80f), new Vector2(0f, y - 40f),
@@ -743,7 +735,7 @@ namespace Palace
             return t;
         }
 
-        // ------------------------------------------------------------------ helpers
+        // helpers
 
         private void Text(string text, float size, Color color, Vector2 pos, bool bold = false)
         {
@@ -752,7 +744,7 @@ namespace Palace
             Pin(t.rectTransform);
         }
 
-        /// <summary>Positions inside the scrolling content are measured down from its top edge.</summary>
+        // Positions inside the scrolling content are measured down from its top edge.
         private static void Pin(RectTransform rt)
         {
             Vector2 p = rt.anchoredPosition;
@@ -760,7 +752,7 @@ namespace Palace
             rt.anchoredPosition = p;
         }
 
-        /// <summary>A thin progress bar; returns the fill image.</summary>
+        // A thin progress bar; returns the fill image.
         private static Image Bar(Transform parent, Vector2 size, Vector2 pos)
         {
             var bg = UIBuild.Image("Bar", parent, UIKit.PanelSprite, new Color(0f, 0f, 0f, 0.55f), size, pos);

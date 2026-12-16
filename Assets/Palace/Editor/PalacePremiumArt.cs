@@ -4,11 +4,7 @@ using static Palace.EditorTools.PalaceArtGenerator;
 
 namespace Palace.EditorTools
 {
-    /// <summary>
-    /// The premium range: luxury card backs, decks and tables, priced high and marked PREMIUM on the
-    /// Customise screen. The designs are in PalacePremiumPatterns; this paints them into sprites and
-    /// lists them. Prices here are before Cosmetics.PriceMultiplier (x10): 2,500 here = 25,000 coins.
-    /// </summary>
+    // The premium range: luxury card backs, decks and tables, priced high and marked PREMIUM on the Customise screen.
     public static class PalacePremiumArt
     {
         // id, name shown, price (before x10)
@@ -34,8 +30,7 @@ namespace Palace.EditorTools
             ("neon", "Neon Noir", 3500, "#0B0B14", "#05050A", "#FF2BD6", "#29F3FF", new Color(1f, 0.28f, 0.76f), new Color(0.32f, 0.95f, 1f))
         };
 
-        // Everyday decks (5,000-10,000 coins, no PREMIUM badge): light papers with dark inks, and dark papers with light
-        // inks, so the numbers, suits and the J / Q / K / A pictures always stand out (each pair is well above 4.5 : 1 contrast).
+        // Everyday decks (5,000-10,000 coins, no PREMIUM badge): light papers with dark inks, and dark papers with light inks, so the numbers.
         private static readonly (string id, string name, int price, string paper, string shade, string edge, string ink, Color red, Color black)[] StandardDecks =
         {
             ("sand", "Desert Sand", 500, "#F6E8CC", "#E2CFA6", "#A88450", "#7A5A2A", new Color(0.62f, 0.08f, 0.08f), new Color(0.14f, 0.09f, 0.03f)),
@@ -114,7 +109,7 @@ namespace Palace.EditorTools
             foreach (var d in AllDecks()) ConfigureSprite("premium_face_" + d.id, 512);
         }
 
-        /// <summary>Adds the premium items right after the standard ones (before the long list of flags).</summary>
+        // Adds the premium items right after the standard ones (before the long list of flags).
         public static void AddToLibrary(CosmeticLibrary lib)
         {
             lib.backs.RemoveAll(b => b.id.StartsWith("back_premium_"));

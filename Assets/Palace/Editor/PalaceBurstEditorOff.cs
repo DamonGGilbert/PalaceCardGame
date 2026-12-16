@@ -5,14 +5,7 @@ using UnityEngine;
 
 namespace Palace.EditorTools
 {
-    /// <summary>
-    /// Windows 11 Smart App Control blocks the unsigned DLLs that Burst compiles while the EDITOR runs
-    /// (Library/BurstCache/JIT), which pops up "Part of this app has been blocked" again and again.
-    /// The game doesn't need Burst in the editor, so this switches editor Burst compilation off each
-    /// time Unity starts (the same as unticking Jobs > Burst > Enable Compilation). Player builds still
-    /// use Burst as set in Project Settings > Burst AOT Settings.
-    /// Palace > Setup > Allow Burst In Editor turns this off.
-    /// </summary>
+    // Windows 11 Smart App Control blocks the unsigned DLLs that Burst compiles while the EDITOR runs (Library/BurstCache/JIT).
     [InitializeOnLoad]
     public static class PalaceBurstEditorOff
     {

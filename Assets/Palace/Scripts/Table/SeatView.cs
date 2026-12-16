@@ -5,12 +5,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>
-    /// One player's place at the table: name plate with avatar, hand-size badge,
-    /// three face-down cards and three face-up cards on top of them.
-    ///
-    /// Display only. Game logic tells the seat what to show; the seat never decides anything.
-    /// </summary>
+    // One player's place at the table: name plate with avatar, hand-size badge, three face-down cards and three face-up cards on top of them.
     [RequireComponent(typeof(RectTransform))]
     public class SeatView : MonoBehaviour
     {
@@ -20,8 +15,7 @@ namespace Palace
         public static readonly Vector2 StackedSize = new Vector2(390f, 316f);   // plate above or below the cards
         public static readonly Vector2 SideBySideSize = new Vector2(630f, 264f); // plate to the left of the cards
 
-        // Two rows, like cards laid out on a real table: the face-up row on top and the face-down row
-        // below it, shifted down so more than half of each face-down card shows.
+        // Two rows, like cards laid out on a real table: the face-up row on top and the face-down row below it.
         private const float CardStep = 127f;                                     // horizontal distance between table cards
         private const float RowGap = 94f;                                        // vertical distance between the two rows
         private static float CardW => CardView.Width * TableCardScale;           // 119
@@ -76,7 +70,7 @@ namespace Palace
             }
         }
 
-        /// <summary>Shows "1st", "2nd"... once the player has finished. 0 hides it.</summary>
+        // Shows "1st", "2nd"... once the player has finished. 0 hides it.
         public void SetFinished(int position)
         {
             EnsureBuilt();
@@ -114,9 +108,7 @@ namespace Palace
 
         public static string Ordinal(int n) => Loc.Ordinal(n);
 
-        // ------------------------------------------------------------------
         // Public display API
-        // ------------------------------------------------------------------
 
         public void SetPlayer(string playerName, int avatarIndex)
         {
@@ -130,7 +122,7 @@ namespace Palace
 
         private Image picture;
 
-        /// <summary>A profile picture (AvatarArt) in the circle instead of the initial; null shows the initial again.</summary>
+        // A profile picture (AvatarArt) in the circle instead of the initial; null shows the initial again.
         public void SetPicture(Sprite sprite)
         {
             EnsureBuilt();
@@ -145,17 +137,14 @@ namespace Palace
             avatarInitial.gameObject.SetActive(sprite == null);
         }
 
-        // ------------------------------------------------------------------ multiplayer turn timer
+        // multiplayer turn timer
 
         private Image timerTrack, timerRing, timerShade, timerInner;
         private static readonly Color TimerInnerColour = new Color(0.1f, 0.07f, 0.04f, 0.96f);
         private TextMeshProUGUI timerText;
         private int timerSeconds = -1;
 
-        /// <summary>
-        /// The countdown round this player's picture: a ring that empties (green, then amber, then red), with the
-        /// seconds left in a small badge just above the picture. fraction &lt; 0 hides it.
-        /// </summary>
+        // The countdown round this player's picture: a ring that empties (green, then amber, then red).
         public void SetTimer(float fraction, int seconds)
         {
             EnsureBuilt();
@@ -231,11 +220,11 @@ namespace Palace
                 nameText.color = value ? Color.white : (banner != null ? banner.text : tableTheme.textColor);
         }
 
-        // ------------------------------------------------------------------ cosmetics (your own seat)
+        // cosmetics (your own seat)
 
         private Image nameBacking;
 
-        /// <summary>Sizes the dark strip to the name itself (not the whole space it may use).</summary>
+        // Sizes the dark strip to the name itself (not the whole space it may use).
         private float fittedRoom = -1f, fittedSize;
         private string fittedText;
 
@@ -253,8 +242,7 @@ namespace Palace
             if (nameText == null) return;
             if (nameBacking == null)
             {
-                // A dark rounded pill behind the name, so it reads clearly on even the busiest banner. Made here (not
-                // when the seat is built) because the table's seats can come ready-made in the scene.
+                // A dark rounded pill behind the name, so it reads clearly on even the busiest banner.
                 nameBacking = UIBuild.Image("NameBacking", nameText.transform.parent, FxSprites.Bubble, TextBacking.Dark, Vector2.zero, Vector2.zero);
                 nameBacking.type = Image.Type.Sliced;
                 nameBacking.pixelsPerUnitMultiplier = 1.5f;
@@ -284,7 +272,7 @@ namespace Palace
         private Image levelBadge;
         private TMPro.TextMeshProUGUI levelText;
 
-        /// <summary>A small badge with the player's level on the corner of their picture (0 hides it).</summary>
+        // A small badge with the player's level on the corner of their picture (0 hides it).
         public void ApplyLevel(int level)
         {
             EnsureBuilt();
@@ -317,10 +305,10 @@ namespace Palace
             levelBadge.gameObject.SetActive(true);
         }
 
-        /// <summary>Your name banner from the Customise screen.</summary>
+        // Your name banner from the Customise screen.
         private Image frameImage;
 
-        /// <summary>This player's card back on their face-down table cards, so everyone sees it (null = the viewer's own).</summary>
+        // This player's card back on their face-down table cards, so everyone sees it (null = the viewer's own).
         public void ApplyBack(BackSkin skin)
         {
             EnsureBuilt();
@@ -328,7 +316,7 @@ namespace Palace
             foreach (var card in faceDownCards) if (card != null) card.SetBackSkin(skin);
         }
 
-        /// <summary>The avatar frame round this player's picture (null or "No frame" hides it). Animated ones move.</summary>
+        // The avatar frame round this player's picture (null or "No frame" hides it). Animated ones move.
         public void ApplyFrame(FrameSkin skin)
         {
             EnsureBuilt();
@@ -371,12 +359,12 @@ namespace Palace
             SetTurn(isTurn);
         }
 
-        /// <summary>Your name lettering from the Customise screen.</summary>
+        // Your name lettering from the Customise screen.
         private TMPro.TMP_FontAsset defaultNameFont;
         private const float NameSize = 29f, NameSizeMin = 17f; // long names shrink to fit before they're cut short
         private const float PlateHeight = 50f;
 
-        /// <summary>A name font from the Customise screen (null or the default puts the game font back).</summary>
+        // A name font from the Customise screen (null or the default puts the game font back).
         public void ApplyFont(FontSkin skin)
         {
             EnsureBuilt();
@@ -386,9 +374,7 @@ namespace Palace
             }
             bool custom = skin != null && skin.font != null;
             nameText.font = custom ? skin.font : defaultNameFont;
-            // An outline (from the banner or name style) gives the text its own copy of the font's
-            // material, and that copy still points at the OLD font's letter sheet, which drew the name
-            // in garbled shapes. Go back to the new font's own material, then put the outline back.
+            // An outline (from the banner or name style) gives the text its own copy of the font's material.
             if (nameText.font != null) nameText.fontSharedMaterial = nameText.font.material;
             ReapplyOutline();
             float size = NameSize * (custom ? skin.sizeScale : 1f);
@@ -399,7 +385,7 @@ namespace Palace
             FitNameBacking();
         }
 
-        /// <summary>The name's outline: the name style's if it has one, otherwise the banner's.</summary>
+        // The name's outline: the name style's if it has one, otherwise the banner's.
         private void ReapplyOutline()
         {
             if (nameStyle != null)
@@ -425,11 +411,7 @@ namespace Palace
             nameText.outlineColor = style.outline;
         }
 
-        // ------------------------------------------------------------------
-        // Hand size: a fan of card backs that grows with the hand, plus a big count bubble coloured by
-        // how close the player is to going out (the most important thing to know near the end):
-        //   1 red (pulsing, "LAST CARD")  2 orange  3 yellow  4-7 green  8-14 blue  15+ purple  0 grey
-        // ------------------------------------------------------------------
+        // Hand size: a fan of card backs that grows with the hand, plus a big count bubble coloured by how close the player is to going out.
 
         private const int MaxFanCards = 8;
         private const float BubbleSize = 68f;
@@ -447,7 +429,7 @@ namespace Palace
 
         private Image countRim, lastGlow;
 
-        /// <summary>The bigger bubble with a dark rim, and the red glow for the last card (made once).</summary>
+        // The bigger bubble with a dark rim, and the red glow for the last card (made once).
         private void EnsureCountStyle()
         {
             if (countRim != null) return;
@@ -531,7 +513,7 @@ namespace Palace
 
         private bool onLastCard;
 
-        /// <summary>True when this player has exactly one card left in total: the bubble says LAST CARD and glows.</summary>
+        // True when this player has exactly one card left in total: the bubble says LAST CARD and glows.
         public void SetLastCard(bool on)
         {
             if (onLastCard == on) return;
@@ -584,7 +566,7 @@ namespace Palace
 
         private TextMeshProUGUI countLabel;
 
-        /// <summary>slot 0-2. present = false means that face-down card has been played.</summary>
+        // slot 0-2. present = false means that face-down card has been played.
         public void SetFaceDownSlot(int slot, bool present)
         {
             EnsureBuilt();
@@ -592,7 +574,7 @@ namespace Palace
             faceDownCards[slot].gameObject.SetActive(present);
         }
 
-        /// <summary>slot 0-2. Pass null when that face-up card has been played.</summary>
+        // slot 0-2. Pass null when that face-up card has been played.
         public void SetFaceUpSlot(int slot, Card? card)
         {
             EnsureBuilt();
@@ -623,7 +605,7 @@ namespace Palace
                 default:
                     // Name plate on the left, the two rows of cards to its right.
                     cardsBlock.anchoredPosition = new Vector2(SideBySideSize.x * 0.5f - BlockSize.x * 0.5f - 8f, 0f);
-                    // (It grows to the left, so it never touches the cards.)
+                    // It grows to the left, so it never touches the cards.
                     plateRt.sizeDelta = new Vector2(270f, PlateHeight);
                     plateRt.anchoredPosition = new Vector2(-SideBySideSize.x * 0.5f + 95f, 0f);
                     break;
@@ -632,9 +614,7 @@ namespace Palace
             turnGlow.rectTransform.sizeDelta = Size + new Vector2(150f, 120f);
         }
 
-        // ------------------------------------------------------------------
         // Building
-        // ------------------------------------------------------------------
 
         public void EnsureBuilt()
         {
@@ -707,7 +687,7 @@ namespace Palace
                 new Vector2(22f, 0f), TextAlignmentOptions.Center, font, true);
         }
 
-        /// <summary>Places the two rows of table cards (face-up row on top, face-down row below).</summary>
+        // Places the two rows of table cards (face-up row on top, face-down row below).
         private void LayoutTableCards()
         {
             if (cardsBlock == null) return;

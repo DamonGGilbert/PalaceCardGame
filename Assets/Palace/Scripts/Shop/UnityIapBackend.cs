@@ -6,14 +6,7 @@ using UnityEngine.Purchasing;
 
 namespace Palace
 {
-    /// <summary>
-    /// Real purchases through Unity IAP 5 (Google Play and the App Store). In the Unity editor
-    /// Unity IAP shows its own fake store, so purchases can be tested without spending money.
-    ///
-    /// Flow: PurchaseProduct -> OnPurchasePending -> Shop.Grant (saves) -> ConfirmPurchase.
-    /// Compiled only when the In App Purchasing package is installed (PALACE_IAP is added
-    /// automatically by Palace/EditorDefines/PalaceStoreDefines.cs).
-    /// </summary>
+    // Real purchases through Unity IAP 5 (Google Play and the App Store).
     public sealed class UnityIapBackend : IStoreBackend
     {
         private StoreController store;
@@ -93,8 +86,7 @@ namespace Palace
                 return;
             }
 
-            // Grant + save first; only then confirm. If saving failed, leaving it unconfirmed
-            // means the store delivers it again next launch.
+            // Grant + save first; only then confirm. If saving failed, leaving it unconfirmed means the store delivers it again next launch.
             foreach (var item in order.CartOrdered.Items())
                 if (!Shop.Grant(item.Product.definition.id, order.Info.TransactionID)) return;
             store.ConfirmPurchase(order);
@@ -104,12 +96,7 @@ namespace Palace
         private UnityEngine.Purchasing.Security.CrossPlatformValidator validator;
 #endif
 
-        /// <summary>
-        /// Google Play: checks the purchase was really signed by Google, using the licence key Unity stored
-        /// in GooglePlayTangle (Services > In-App Purchasing > Receipt Validation Obfuscator; see
-        /// Docs/Monetization-Setup.md). Until that key is added this lets every purchase through. On iPhone,
-        /// Apple's StoreKit checks purchases itself; the editor's fake store isn't checked.
-        /// </summary>
+        // Google Play: checks the purchase was really signed by Google, using the licence key Unity stored in GooglePlayTangle.
         private bool ReceiptIsGenuine(PendingOrder order)
         {
 #if PALACE_RECEIPT_CHECK && UNITY_ANDROID && !UNITY_EDITOR

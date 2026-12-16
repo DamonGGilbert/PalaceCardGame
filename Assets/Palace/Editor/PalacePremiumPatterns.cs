@@ -3,14 +3,10 @@ using UnityEngine;
 
 namespace Palace.EditorTools
 {
-    /// <summary>
-    /// The premium designs, as pure functions of position: (x, y) in "height units" (0..1 up the
-    /// card or felt, 0..aspect across). Used for premium card backs and premium tables. Painted in
-    /// code, so nothing is copied from anywhere. Noise comes in through <see cref="Noise"/>.
-    /// </summary>
+    // The premium designs, as pure functions of position: (x, y) in "height units" (0..1 up the card or felt, 0..aspect across).
     public static class PalacePremiumPatterns
     {
-        /// <summary>Layered noise, 0..1: (x, y, octaves, seed).</summary>
+        // Layered noise, 0..1: (x, y, octaves, seed).
         public static Func<float, float, int, int, float> Noise;
 
         public static readonly string[] Ids = { "gold", "carbon", "neon", "damask", "marble", "galaxy", "dragon", "holo" };
@@ -31,9 +27,9 @@ namespace Palace.EditorTools
             }
         }
 
-        // ------------------------------------------------------------------ the designs
+        // the designs
 
-        /// <summary>Black lacquer with flowing gold filigree and a gold medallion in the middle.</summary>
+        // Black lacquer with flowing gold filigree and a gold medallion in the middle.
         private static Color GoldFiligree(float x, float y)
         {
             float n = Noise(x * 6f, y * 6f, 3, 401);
@@ -45,7 +41,7 @@ namespace Palace.EditorTools
             return c;
         }
 
-        /// <summary>Woven carbon fibre with a soft sheen.</summary>
+        // Woven carbon fibre with a soft sheen.
         private static Color Carbon(float x, float y)
         {
             const float cell = 0.05f;
@@ -59,7 +55,7 @@ namespace Palace.EditorTools
             return new Color(v, v * 1.02f, v * 1.1f, 1f);
         }
 
-        /// <summary>Dark glass with a glowing neon grid: pink one way, cyan the other.</summary>
+        // Dark glass with a glowing neon grid: pink one way, cyan the other.
         private static Color NeonGrid(float x, float y)
         {
             const float step = 0.1f;
@@ -71,7 +67,7 @@ namespace Palace.EditorTools
             return Clamp(c);
         }
 
-        /// <summary>Royal purple velvet with a repeating gold damask rosette.</summary>
+        // Royal purple velvet with a repeating gold damask rosette.
         private static Color Damask(float x, float y)
         {
             float n = Noise(x * 8f, y * 8f, 3, 411);
@@ -94,7 +90,7 @@ namespace Palace.EditorTools
             return c;
         }
 
-        /// <summary>White marble with grey veins and a few fine gold ones.</summary>
+        // White marble with grey veins and a few fine gold ones.
         private static Color Marble(float x, float y)
         {
             float cloud = Noise(x * 3f, y * 3f, 4, 421);
@@ -109,7 +105,7 @@ namespace Palace.EditorTools
             return c;
         }
 
-        /// <summary>Deep space: a purple and teal nebula full of stars.</summary>
+        // Deep space: a purple and teal nebula full of stars.
         private static Color Galaxy(float x, float y)
         {
             Color c = Lerp(Hex(0x05040F), Hex(0x140A30), y);
@@ -122,7 +118,7 @@ namespace Palace.EditorTools
             return Clamp(c);
         }
 
-        /// <summary>Overlapping dragon scales in jewel green, each with a dark rim and a highlight.</summary>
+        // Overlapping dragon scales in jewel green, each with a dark rim and a highlight.
         private static Color Dragon(float x, float y)
         {
             const float w = 0.075f, h = 0.06f;
@@ -146,7 +142,7 @@ namespace Palace.EditorTools
             return Clamp(best);
         }
 
-        /// <summary>Holographic foil: pastel rainbow that shifts across the surface, with glints.</summary>
+        // Holographic foil: pastel rainbow that shifts across the surface, with glints.
         private static Color Holo(float x, float y)
         {
             float hue = Frac((x * 0.9f + y * 0.6f) + Noise(x * 2f, y * 2f, 3, 441) * 0.5f);
@@ -157,7 +153,7 @@ namespace Palace.EditorTools
             return Clamp(c);
         }
 
-        // ------------------------------------------------------------------ helpers
+        // helpers
 
         private static Color Star(float x, float y, float cell, float threshold)
         {

@@ -7,16 +7,7 @@ using Random = UnityEngine.Random;
 
 namespace Palace
 {
-    /// <summary>
-    /// Big sweep-across announcements:
-    ///  - LAST CARD: when a player is down to their very last card (hand and table).
-    ///  - WINNER: when the first player goes out.
-    ///  - SHEDHEAD: when the last player is left holding cards.
-    /// A dark band sweeps across the screen with accent stripes racing in from both sides, the player's name
-    /// above, and the title arriving below. It holds for a moment, then whooshes away.
-    /// Doesn't block the game, and doesn't catch taps. One at a time: LAST CARD banners queue, and a WINNER or
-    /// SHEDHEAD banner cuts any banner still showing short (and drops queued LAST CARD ones, which are old news).
-    /// </summary>
+    // Big sweep-across announcements: - LAST CARD: when a player is down to their very last card (hand and table). - WINNER.
     public static class LastCardBanner
     {
         private enum Kind { LastCard, Win, Shedhead }
@@ -24,7 +15,7 @@ namespace Palace
         private static GameObject current; // the banner on screen (null once it's gone, even if a coroutine was killed)
         private static int generation;     // goes up when a winner or Shedhead banner takes over
 
-        /// <summary>Takes down any banner straight away (a new game is starting, which stops the banner's own animation).</summary>
+        // Takes down any banner straight away (a new game is starting, which stops the banner's own animation).
         public static void Clear()
         {
             generation++; // drops queued ones too
@@ -32,7 +23,7 @@ namespace Palace
             current = null;
         }
 
-        /// <summary>The LAST CARD banner. Gold for you, red for everyone else.</summary>
+        // The LAST CARD banner. Gold for you, red for everyone else.
         public static IEnumerator Play(RectTransform parent, string playerName, bool isYou)
         {
             int token = generation;
@@ -41,11 +32,11 @@ namespace Palace
             yield return Run(parent, playerName, isYou, Kind.LastCard, token);
         }
 
-        /// <summary>The WINNER banner, for the first player out. Gold, bigger, with a couple of proud pulses.</summary>
+        // The WINNER banner, for the first player out. Gold, bigger, with a couple of proud pulses.
         public static IEnumerator PlayWin(RectTransform parent, string playerName, bool isYou) =>
             TakeOver(parent, playerName, isYou, Kind.Win);
 
-        /// <summary>The SHEDHEAD banner, for the player left holding cards. Purple; the title drops in and droops.</summary>
+        // The SHEDHEAD banner, for the player left holding cards. Purple; the title drops in and droops.
         public static IEnumerator PlayShedhead(RectTransform parent, string playerName, bool isYou) =>
             TakeOver(parent, playerName, isYou, Kind.Shedhead);
 
@@ -192,7 +183,7 @@ namespace Palace
             if (current == go) current = null;
         }
 
-        /// <summary>Runs an animation step, stopping early if the banner has been cut short.</summary>
+        // Runs an animation step, stopping early if the banner has been cut short.
         private static IEnumerator Step(IEnumerator inner, Func<bool> cut)
         {
             while (!cut() && inner.MoveNext()) yield return inner.Current;

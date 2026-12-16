@@ -4,10 +4,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    /// <summary>
-    /// A loop of arrows drifting around the felt in the direction of play (like Uno).
-    /// When a Queen reverses play, the arrows flash, whizz round and turn the other way.
-    /// </summary>
+    // A loop of arrows drifting around the felt in the direction of play (like Uno).
     public class DirectionRing : MonoBehaviour
     {
         private const int ArrowCount = 16;
@@ -15,7 +12,7 @@ namespace Palace
         private Color BaseColor = new Color(0.95f, 0.78f, 0.35f, 0.30f);
         private Color FlashColor = new Color(0.85f, 0.70f, 1f, 0.95f);
 
-        /// <summary>Match the arrows to the effect theme (gold normally, pale blue for water).</summary>
+        // Match the arrows to the effect theme (gold normally, pale blue for water).
         public void SetStyle(FxStyle style)
         {
             BaseColor = style == FxStyle.Water ? new Color(0.7f, 0.92f, 1f, 0.32f) : new Color(0.95f, 0.78f, 0.35f, 0.30f);
@@ -43,7 +40,7 @@ namespace Palace
             return ring;
         }
 
-        /// <summary>+1 clockwise, -1 anticlockwise. animate = do the "reverse" flourish.</summary>
+        // +1 clockwise, -1 anticlockwise. animate = do the "reverse" flourish.
         public void SetDirection(int newDirection, bool animate)
         {
             if (newDirection == direction) return;

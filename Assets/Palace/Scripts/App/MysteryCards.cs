@@ -4,15 +4,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    /// <summary>
-    /// Mystery cards: finishing a game earns a pick. Spend it by choosing one of five face-down cards; it goes into a
-    /// slot, still face down, and turns over 8 hours later for a prize based on its value (higher cards pay more; a
-    /// King is a free standard cosmetic, an Ace the jackpot). The card is dealt at random from a normal 52-card deck,
-    /// so the chances are the same for everyone and shown on the info button.
-    ///
-    /// Slots grow with your level: 1 to start, 2 from level 10, 3 from level 20. Picks only build up while there's an
-    /// empty slot to put them in.
-    /// </summary>
+    // Mystery cards: finishing a game earns a pick.
     public static class MysteryCards
     {
         public const int RevealHours = 8;
@@ -61,9 +53,9 @@ namespace Palace
             Changed?.Invoke();
         }
 
-        // ------------------------------------------------------------------ slots and picks
+        // slots and picks
 
-        /// <summary>How many slots your level gives you (1, 2 from level 10, 3 from level 20).</summary>
+        // How many slots your level gives you (1, 2 from level 10, 3 from level 20).
         public static int SlotsUnlocked
         {
             get
@@ -88,12 +80,12 @@ namespace Palace
             }
         }
 
-        /// <summary>Picks waiting to be placed (never more than the empty slots).</summary>
+        // Picks waiting to be placed (never more than the empty slots).
         public static int Picks => Mathf.Clamp(Data.picks, 0, EmptySlots);
 
         public static bool CanPlace => Picks > 0;
 
-        /// <summary>A finished game (not the guided one): earn a pick if there's room. Returns true if one was earned.</summary>
+        // A finished game (not the guided one): earn a pick if there's room. Returns true if one was earned.
         public static bool GameFinished()
         {
             if (Data.picks >= EmptySlots) return false;
@@ -102,7 +94,7 @@ namespace Palace
             return true;
         }
 
-        /// <summary>Spend a pick: deal a random card face down into the first empty slot. Returns the slot, or -1.</summary>
+        // Spend a pick: deal a random card face down into the first empty slot. Returns the slot, or -1.
         public static int Place()
         {
             if (!CanPlace) return -1;
@@ -143,7 +135,7 @@ namespace Palace
             }
         }
 
-        /// <summary>Turn over a ready card: pays its prize and empties the slot. Returns the card and what it gave.</summary>
+        // Turn over a ready card: pays its prize and empties the slot. Returns the card and what it gave.
         public static (Card card, string line) Reveal(int slot)
         {
             if (!IsReady(slot)) return (default, null);
@@ -154,9 +146,9 @@ namespace Palace
             return (card, Pay((Rank)s.rank));
         }
 
-        // ------------------------------------------------------------------ prizes
+        // prizes
 
-        /// <summary>What each card value is worth (also the info text).</summary>
+        // What each card value is worth (also the info text).
         public static string PrizeFor(Rank r)
         {
             switch (r)
@@ -207,7 +199,7 @@ namespace Palace
                    + "\n\n" + string.Join("\n", lines);
         }
 
-        /// <summary>Testing only: fill the slots for screenshots (one ready, one waiting).</summary>
+        // Testing only: fill the slots for screenshots (one ready, one waiting).
         public static void SampleForTesting()
         {
             Data.slots[0] = new Slot { filled = true, rank = 13, suit = 2, placedTicks = DateTime.UtcNow.AddHours(-9).Ticks };
