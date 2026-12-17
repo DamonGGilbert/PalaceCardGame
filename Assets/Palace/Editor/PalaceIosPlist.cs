@@ -6,12 +6,14 @@ using UnityEditor.iOS.Xcode;
 
 namespace Palace.EditorTools
 {
-    // iPhone builds: adds the sentence for Apple's "Allow tracking?" prompt.
+    // iPhone builds: the sentences for Apple's permission prompts, and the export-compliance answer.
     public static class PalaceIosPlist
     {
 
         private const string TrackingReason =
             "This lets Shedhead show you ads that suit you better. The game is free and plays exactly the same either way.";
+
+        private const string LocalNetworkReason = "Shedhead uses your Wi-Fi to find games hosted by friends nearby.";
 
         [PostProcessBuild(100)]
         public static void OnPostprocessBuild(BuildTarget target, string pathToBuiltProject)
@@ -22,6 +24,10 @@ namespace Palace.EditorTools
             plist.ReadFromFile(plistPath);
             // Apple's "Allow tracking?" prompt (only shown to players who chose personalised ads; see IosTracking).
             plist.root.SetString("NSUserTrackingUsageDescription", TrackingReason);
+            // Same-Wi-Fi games find each other on the local network (Net/LanDiscovery), which iPhones ask about first.
+            plist.root.SetString("NSLocalNetworkUsageDescription", LocalNetworkReason);
+            // Only the standard encryption built into iOS (HTTPS), so App Store Connect doesn't ask about it on every upload.
+            plist.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
             plist.WriteToFile(plistPath);
 
             // StoreKit for Apple's own "rate this app" box (Plugins/iOS/ShedheadNative.mm, used by RatePrompt).
