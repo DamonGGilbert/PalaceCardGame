@@ -208,11 +208,3 @@
 - [x] To add a character: add them to Characters.All (before the boss, who stays last) and a drawing at the END of
       CharacterArt.Names (its order is what saves and online games use for the secret pictures)
 - [x] Test games: `-palace-chatty` lets the computer players talk and tries the secrets
-
-## Burn Rush ✅ (code)
-- [x] Third daily game (Core/BurnRush.cs, UI/BurnRushPanel.cs): 60 seconds on your own, 5 cards in hand that refill at once,
-      one shuffled deck after another (each with 2 extra 10s). 10s and Aces burn, so does four of a kind (double points).
-      10 points a burned card, combo up to x5 for burns within 8 seconds. Stuck: the pile is swept away and 3 seconds go.
-      8s and Queens are plain cards; 7s ask HIGHER or LOWER; 2s reset; 3s copy.
-- [x] First go each day pays 20 / 50 (500+ points) / 100 (1,200+) coins and uses the day's seed, so everyone gets the same cards;
-      later goes are for fun with a random shuffle. Best score kept in the cloud save. Tests: `-palace-rush folder`.

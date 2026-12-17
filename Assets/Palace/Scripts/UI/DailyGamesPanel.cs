@@ -7,10 +7,10 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // The Daily games screen: Higher or Lower (played right here), the Quick Duel (opens the table) and Burn Rush (its own screen, BurnRushPanel).
+    // The Daily games screen: Higher or Lower on the left (played right here) and the Quick Duel on the right (opens the table).
     public sealed class DailyGamesPanel : MonoBehaviour
     {
-        private const float CardW = 150f, CardH = 210f, ColumnW = 592f, ColumnGap = 608f;
+        private const float CardW = 150f, CardH = 210f;
 
         private CardTheme cardTheme;
         private Transform box, callBox;
@@ -32,12 +32,11 @@ namespace Palace
 
         private void Build(RectTransform layer)
         {
-            box = UIKit.Panel(layer, new Vector2(1860f, 840f), Vector2.zero).transform;
+            box = UIKit.Panel(layer, new Vector2(1320f, 840f), Vector2.zero).transform;
             UIKit.Label(box, "Daily games", 50f, new Vector2(900f, 70f), new Vector2(0f, 366f), TextAlignmentOptions.Center, UIKit.Gold, true);
             resets = UIKit.Label(box, "", 24f, new Vector2(900f, 36f), new Vector2(0f, 316f), TextAlignmentOptions.Center, UIKit.Muted);
             BuildCalls();
             BuildDuel();
-            BuildRush();
             UIKit.Button(box, "Close", new Vector2(260f, 72f), new Vector2(0f, -368f), () => Destroy(gameObject), false, 30f);
             StartCoroutine(Clock());
             StartCoroutine(UIMotion.Appear(box));
@@ -59,12 +58,12 @@ namespace Palace
 
         private void BuildCalls()
         {
-            callBox = UIKit.Panel(box, new Vector2(ColumnW, 610f), new Vector2(-ColumnGap, -14f), new Color(0f, 0f, 0f, 0.35f)).transform;
+            callBox = UIKit.Panel(box, new Vector2(620f, 610f), new Vector2(-325f, -14f), new Color(0f, 0f, 0f, 0.35f)).transform;
             UIKit.Label(callBox, "Higher or Lower", 38f, new Vector2(560f, 50f), new Vector2(0f, 264f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            UIKit.Label(callBox, "Will the next card be higher or lower than 7?", 23f, new Vector2(560f, 34f), new Vector2(0f, 222f), TextAlignmentOptions.Center, UIKit.Text);
-            steps = UIBuild.Rect("Steps", callBox, new Vector2(560f, 60f), new Vector2(0f, 168f));
-            cards = UIBuild.Rect("Cards", callBox, new Vector2(560f, CardH), new Vector2(0f, 14f));
-            callMessage = UIKit.Label(callBox, "", 26f, new Vector2(560f, 70f), new Vector2(0f, -146f), TextAlignmentOptions.Center, UIKit.Text, true);
+            UIKit.Label(callBox, "Will the next card be higher or lower than 7?", 23f, new Vector2(580f, 34f), new Vector2(0f, 222f), TextAlignmentOptions.Center, UIKit.Text);
+            steps = UIBuild.Rect("Steps", callBox, new Vector2(580f, 60f), new Vector2(0f, 168f));
+            cards = UIBuild.Rect("Cards", callBox, new Vector2(580f, CardH), new Vector2(0f, 14f));
+            callMessage = UIKit.Label(callBox, "", 26f, new Vector2(590f, 70f), new Vector2(0f, -146f), TextAlignmentOptions.Center, UIKit.Text, true);
             callMessage.textWrappingMode = TextWrappingModes.Normal;
             higher = UIKit.Button(callBox, "HIGHER", new Vector2(250f, 84f), new Vector2(-140f, -240f), () => Call(true), true, 32f);
             lower = UIKit.Button(callBox, "LOWER", new Vector2(250f, 84f), new Vector2(140f, -240f), () => Call(false), true, 32f);
@@ -79,7 +78,7 @@ namespace Palace
             for (int i = 0; i < DailyGames.CallPrizes.Length; i++)
             {
                 bool done = i < right;
-                var pill = UIKit.Panel(steps, new Vector2(180f, 56f), new Vector2((i - 1) * 190f, 0f), done ? new Color(0.16f, 0.42f, 0.22f, 0.95f) : new Color(0f, 0f, 0f, 0.4f));
+                var pill = UIKit.Panel(steps, new Vector2(180f, 56f), new Vector2((i - 1) * 194f, 0f), done ? new Color(0.16f, 0.42f, 0.22f, 0.95f) : new Color(0f, 0f, 0f, 0.4f));
                 UIKit.Label(pill.transform, (i + 1) + ":  " + Loc.F("{0} coins", DailyGames.CallPrizes[i]), 22f, new Vector2(172f, 40f), Vector2.zero, TextAlignmentOptions.Center, done ? Color.white : UIKit.Gold, true);
             }
             bool can = DailyGames.CanCall;
@@ -125,9 +124,9 @@ namespace Palace
             ShowCards(null);
         }
 
-        private Transform Face(Card card, Vector2 at, Transform parent = null)
+        private Transform Face(Card card, Vector2 at)
         {
-            var holder = UIBuild.Rect("Card", parent != null ? parent : cards, new Vector2(CardW, CardH), at);
+            var holder = UIBuild.Rect("Card", cards, new Vector2(CardW, CardH), at);
             CardView face = CardFactory.Spawn(null, cardTheme, holder);
             face.SetInteractable(false);
             face.ShowCard(card, true);
@@ -153,9 +152,9 @@ namespace Palace
 
         private void BuildDuel()
         {
-            Transform p = UIKit.Panel(box, new Vector2(ColumnW, 610f), new Vector2(0f, -14f), new Color(0f, 0f, 0f, 0.35f)).transform;
+            Transform p = UIKit.Panel(box, new Vector2(620f, 610f), new Vector2(325f, -14f), new Color(0f, 0f, 0f, 0.35f)).transform;
             UIKit.Label(p, "Quick Duel", 38f, new Vector2(560f, 50f), new Vector2(0f, 264f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            var info = UIKit.Label(p, Loc.F("You against one computer: 3 face-down cards and {0} in your hand. No deck. First to run out of cards wins!", DailyGames.DuelHand), 23f, new Vector2(560f, 68f), new Vector2(0f, 206f), TextAlignmentOptions.Center, UIKit.Text);
+            var info = UIKit.Label(p, Loc.F("You against one computer: 3 face-down cards and {0} in your hand. No deck. First to run out of cards wins!", DailyGames.DuelHand), 23f, new Vector2(580f, 68f), new Vector2(0f, 206f), TextAlignmentOptions.Center, UIKit.Text);
             info.textWrappingMode = TextWrappingModes.Normal;
             for (int i = 0; i < 3; i++)
             {
@@ -163,60 +162,17 @@ namespace Palace
                 b.rectTransform.localEulerAngles = new Vector3(0f, 0f, (1 - i) * 7f);
             }
             bool forCoins = DailyGames.CanDuel;
-            UIKit.Label(p, Loc.F("Win: {0} coins", DailyGames.DuelWin) + "      " + Loc.F("Lose: {0} coins", DailyGames.DuelLose), 28f, new Vector2(560f, 42f), new Vector2(0f, -66f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            UIKit.Label(p, Loc.F("Win: {0} coins", DailyGames.DuelWin) + "      " + Loc.F("Lose: {0} coins", DailyGames.DuelLose), 28f, new Vector2(580f, 42f), new Vector2(0f, -66f), TextAlignmentOptions.Center, UIKit.Gold, true);
             int streak = DailyGames.DuelStreak;
             string line = streak > 0 ? Loc.F("Win streak: {0}. Win the next one for +{1} extra coins.", streak, DailyGames.StreakBonus(streak + 1))
                 : Loc.F("Win on more than one day in a row for up to +{0} extra coins.", DailyGames.DuelStreakMax);
             if (!forCoins) line += "\n" + Loc.T("Today's prize is used. You can still play for fun.");
-            UIKit.Label(p, line, 21f, new Vector2(560f, 72f), new Vector2(0f, -136f), TextAlignmentOptions.Center, UIKit.Muted).textWrappingMode = TextWrappingModes.Normal;
+            UIKit.Label(p, line, 21f, new Vector2(580f, 72f), new Vector2(0f, -136f), TextAlignmentOptions.Center, UIKit.Muted).textWrappingMode = TextWrappingModes.Normal;
             UIKit.Button(p, forCoins ? "PLAY" : "Play for fun", new Vector2(340f, 84f), new Vector2(0f, -240f), () =>
             {
                 DailyGames.StartDuel();
                 GameLaunch.LoadGame();
             }, forCoins, 32f);
-        }
-
-        // Burn Rush
-
-        private void BuildRush()
-        {
-            Transform p = UIKit.Panel(box, new Vector2(ColumnW, 610f), new Vector2(ColumnGap, -14f), new Color(0f, 0f, 0f, 0.35f)).transform;
-            UIKit.Label(p, "Burn Rush", 38f, new Vector2(560f, 50f), new Vector2(0f, 264f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            UIKit.Label(p, Loc.F("{0} seconds on your own. Build the pile up, then burn it for points. Quick burns in a row score up to x{1}!", (int)BurnRush.Seconds, BurnRush.MaxCombo), 23f,
-                new Vector2(560f, 68f), new Vector2(0f, 206f), TextAlignmentOptions.Center, UIKit.Text).textWrappingMode = TextWrappingModes.Normal;
-
-            // Four 10s on fire.
-            var glow = UIBuild.Image("Glow", p, FxSprites.Dot, new Color(1f, 0.42f, 0.08f, 0.6f), new Vector2(520f, 250f), new Vector2(0f, 46f));
-            glow.raycastTarget = false;
-            glow.gameObject.AddComponent<Pulse>();
-            for (int i = 0; i < 4; i++)
-            {
-                Transform t = Face(new Card(-1, Rank.Ten, (Suit)i), new Vector2((i - 1.5f) * 78f, 60f - Mathf.Abs(i - 1.5f) * 8f), p);
-                t.localScale = Vector3.one * 0.7f;
-                t.localEulerAngles = new Vector3(0f, 0f, (1.5f - i) * 8f);
-            }
-            var flame = UIBuild.Image("Flame", p, EmojiArt.Get(8), Color.white, new Vector2(92f, 92f), new Vector2(0f, -8f));
-            flame.raycastTarget = false;
-
-            // The three prizes; today's is ticked once it's been won.
-            int today = DailyGames.RushScoreToday;
-            int won = today < 0 ? 0 : DailyGames.RushPrize(today);
-            for (int i = 0; i < DailyGames.RushPrizes.Length; i++)
-            {
-                bool got = won == DailyGames.RushPrizes[i];
-                var pill = UIKit.Panel(p, new Vector2(180f, 66f), new Vector2((i - 1) * 190f, -78f), got ? new Color(0.16f, 0.42f, 0.22f, 0.95f) : new Color(0f, 0f, 0f, 0.4f));
-                UIKit.Label(pill.transform, Loc.F("{0} coins", DailyGames.RushPrizes[i]), 23f, new Vector2(172f, 32f), new Vector2(0f, 12f), TextAlignmentOptions.Center, got ? Color.white : UIKit.Gold, true);
-                UIKit.Label(pill.transform, i == 0 ? Loc.T("for playing") : Loc.F("{0} points", DailyGames.RushScores[i].ToString("N0")), 18f, new Vector2(172f, 26f), new Vector2(0f, -16f),
-                    TextAlignmentOptions.Center, got ? Color.white : UIKit.Muted);
-            }
-            string line = today >= 0 ? Loc.F("Today: {0}", today.ToString("N0")) + "      " + Loc.F("Best: {0}", DailyGames.RushBest.ToString("N0")) + "\n" + Loc.T("Today's prize is used. You can still play for fun.")
-                : DailyGames.RushBest > 0 ? Loc.F("Best: {0}", DailyGames.RushBest.ToString("N0")) + "\n" + Loc.T("Everyone gets the same cards today.") : Loc.T("Everyone gets the same cards today.");
-            UIKit.Label(p, line, 21f, new Vector2(560f, 64f), new Vector2(0f, -152f), TextAlignmentOptions.Center, UIKit.Muted).textWrappingMode = TextWrappingModes.Normal;
-            UIKit.Button(p, today < 0 ? "PLAY" : "Play for fun", new Vector2(340f, 84f), new Vector2(0f, -240f), () =>
-            {
-                BurnRushPanel.Open(transform.parent, cardTheme);
-                Destroy(gameObject);
-            }, today < 0, 32f);
         }
 
         // Testing only: make a call as if HIGHER was tapped.

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The daily mini-games: Higher or Lower (call a 7, up to 3 in a row), the Quick Duel (a very short 1v1) and Burn Rush (60 seconds of burning).
+    // The two daily mini-games: Higher or Lower (call a 7, up to 3 in a row) and the Quick Duel (a very short 1v1).
     public static class DailyGames
     {
         // Higher or Lower: the total won for 1, 2 and 3 right in a row.
@@ -12,8 +12,7 @@ namespace Palace
         public const int DuelWin = 100, DuelLose = 10, DuelStreakStep = 10, DuelStreakMax = 50, DuelHand = 2;
 
         private const string CallDay = "palace.hilo.day", CallRight = "palace.hilo.right", CallOver = "palace.hilo.over",
-            DuelDay = "palace.duel.day", DuelStreakKey = "palace.duel.streak", DuelOpen = "palace.duel.open",
-            RushDay = "palace.rush.day", RushToday = "palace.rush.today", RushBestKey = "palace.rush.best";
+            DuelDay = "palace.duel.day", DuelStreakKey = "palace.duel.streak", DuelOpen = "palace.duel.open";
 
         private static readonly System.Random Rng = new System.Random();
         public static event Action Changed;
@@ -21,7 +20,7 @@ namespace Palace
         // A clock moved backwards counts as "already played", so it can't be used to play again.
         private static bool NewDay(string key) => PlayerPrefs.GetInt(key, -10) < Progress.Today;
 
-        public static int Waiting => (CanCall ? 1 : 0) + (CanDuel ? 1 : 0) + (CanRush ? 1 : 0);
+        public static int Waiting => (CanCall ? 1 : 0) + (CanDuel ? 1 : 0);
 
         // Higher or Lower
 
@@ -90,62 +89,10 @@ namespace Palace
             return (coins, bonus, streak);
         }
 
-        // Burn Rush
-
-        // Coins for the first go each day: for finishing, then from each of these scores.
-        public static readonly int[] RushPrizes = { 20, 50, 100 };
-        public static readonly int[] RushScores = { 0, 500, 1200 };
-
-        public static bool CanRush => NewDay(RushDay);
-        public static int RushBest => PlayerPrefs.GetInt(RushBestKey, 0);
-        public static int RushScoreToday => NewDay(RushDay) ? -1 : PlayerPrefs.GetInt(RushToday, 0); // today's go for coins (-1: not played yet)
-
-        public static int RushPrize(int score)
-        {
-            int coins = 0;
-            for (int i = 0; i < RushScores.Length; i++) if (score >= RushScores[i]) coins = RushPrizes[i];
-            return coins;
-        }
-
-        // The first go each day is for coins, with the same cards for everyone; the rest are just for fun, shuffled differently each time.
-        public static BurnRush NewRush(out bool forCoins)
-        {
-            forCoins = CanRush;
-            return new BurnRush(forCoins ? Progress.Today : Rng.Next(100000, int.MaxValue));
-        }
-
-        // The clock has started: today's go is used, even if the game is closed part way.
-        public static void RushStarted()
-        {
-            PlayerPrefs.SetInt(RushDay, Progress.Today);
-            PlayerPrefs.SetInt(RushToday, 0);
-            PlayerPrefs.Save();
-            Changed?.Invoke();
-        }
-
-        // A go ended: keeps the score and pays today's prize. Returns the coins won and whether it's a new best.
-        public static (int coins, bool best) FinishRush(int score, bool forCoins)
-        {
-            bool best = score > RushBest;
-            if (best) PlayerPrefs.SetInt(RushBestKey, score);
-            int coins = forCoins ? RushPrize(score) : 0;
-            if (forCoins) PlayerPrefs.SetInt(RushToday, score);
-            if (coins > 0) Cosmetics.AddCoins(coins);
-            else if (best) CloudProgress.MarkLocalChange();
-            PlayerPrefs.Save();
-            Changed?.Invoke();
-            return (coins, best);
-        }
-
-        public static void RushFromCloud(int best)
-        {
-            if (best > RushBest) PlayerPrefs.SetInt(RushBestKey, best);
-        }
-
-        // Testing only: all the games ready to play again.
+        // Testing only: both games ready to play again.
         public static void ResetForTesting()
         {
-            foreach (string k in new[] { CallDay, CallRight, CallOver, DuelDay, DuelStreakKey, DuelOpen, RushDay, RushToday, RushBestKey }) PlayerPrefs.DeleteKey(k);
+            foreach (string k in new[] { CallDay, CallRight, CallOver, DuelDay, DuelStreakKey, DuelOpen }) PlayerPrefs.DeleteKey(k);
             Changed?.Invoke();
         }
     }

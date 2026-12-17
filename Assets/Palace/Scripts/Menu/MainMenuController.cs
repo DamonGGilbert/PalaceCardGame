@@ -264,7 +264,7 @@ namespace Palace
             bool automated = Array.IndexOf(runArgs, "-palace-autoplay") >= 0 || Array.IndexOf(runArgs, "-palace-net") >= 0 || Array.IndexOf(runArgs, "-palace-nametest") >= 0
                              || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0 || Array.IndexOf(runArgs, "-palace-shoptest") >= 0
                              || Array.IndexOf(runArgs, "-palace-strikeshots") >= 0 || Array.IndexOf(runArgs, "-palace-liveshots") >= 0
-                             || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0 || Array.IndexOf(runArgs, "-palace-rush") >= 0;
+                             || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0;
             firstRunTest = Array.IndexOf(runArgs, "-palace-firstrun") >= 0; // testing only: the first-launch order
             if (firstRunTest) AdConsent.TestAsk = true;
             bool backFromGame = GameLaunch.SplashShown;
@@ -300,7 +300,6 @@ namespace Palace
                 StartCoroutine(multi.RunNetTest(args[netArg + 1], players));
             }
             else if (Array.IndexOf(args, "-palace-menushots") >= 0) StartCoroutine(MenuShots());
-            else if (Array.IndexOf(args, "-palace-rush") >= 0) StartCoroutine(RushShots());
             else if (Array.IndexOf(args, "-palace-strikeshots") >= 0) StartCoroutine(StrikeShots());
             else if (Array.IndexOf(args, "-palace-custperf") >= 0) StartCoroutine(CustomisePerf());
             else if (Array.IndexOf(args, "-palace-liveshots") >= 0) StartCoroutine(LiveShots());
@@ -1811,44 +1810,6 @@ namespace Palace
                 yield return new WaitForSecondsRealtime(0.3f);
                 customise.TestPreview(CosmeticCategory.Table, -1);
             }
-            Application.Quit();
-        }
-
-        // Testing only (-palace-rush folder): Burn Rush played by itself, for coins and then for fun, with pictures.
-        private IEnumerator RushShots()
-        {
-            string[] args = Environment.GetCommandLineArgs();
-            string dir = args[Array.IndexOf(args, "-palace-rush") + 1];
-            Directory.CreateDirectory(dir);
-            void Shot(string name) => TestShots.Capture(Path.Combine(dir, name + ".png"));
-            while (!mainPanel.activeSelf) yield return null;
-            yield return new WaitForSecondsRealtime(1f);
-            if (popup != null) ClosePopup();
-            DailyGames.ResetForTesting();
-            var games = DailyGamesPanel.Open(root, cardTheme);
-            yield return new WaitForSecondsRealtime(0.8f);
-            Shot("rush_menu");
-            yield return new WaitForSecondsRealtime(0.4f);
-            Destroy(games.gameObject);
-            int coins = Cosmetics.Coins;
-            for (int go = 0; go < 2; go++)
-            {
-                var rush = BurnRushPanel.Open(root, cardTheme);
-                yield return new WaitForSecondsRealtime(1f);
-                if (go == 0) Shot("rush_start");
-                yield return new WaitForSecondsRealtime(0.4f);
-                yield return rush.TestPlay(name => Shot(name + (go == 0 ? "" : "_fun")), go == 0 ? 0.75f : 1.1f);
-                yield return new WaitForSecondsRealtime(0.5f);
-                Destroy(rush.gameObject);
-                Debug.Log("[BurnRush] coins won by go " + (go + 1) + ": " + (Cosmetics.Coins - coins));
-                coins = Cosmetics.Coins;
-            }
-            games = DailyGamesPanel.Open(root, cardTheme);
-            yield return new WaitForSecondsRealtime(0.8f);
-            Shot("rush_after");
-            yield return new WaitForSecondsRealtime(0.4f);
-            DailyGames.ResetForTesting();
-            Debug.Log("[BurnRush] TEST DONE");
             Application.Quit();
         }
 
