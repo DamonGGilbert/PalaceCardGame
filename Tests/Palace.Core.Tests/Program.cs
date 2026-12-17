@@ -19,6 +19,7 @@ internal static class Program
         SwapBeforePlay();
         GameModes();
         QuickDuel();
+        BurnRushGame();
         Console.WriteLine();
         Console.WriteLine($"RESULT: {passed} passed, {failed} failed");
         return failed == 0 ? 0 : 1;
@@ -1712,6 +1713,109 @@ internal static class Program
         var old = new BinaryReader(new MemoryStream(lobby, 1, lobby.Length - 1 - 11)); // without the mode (9 bytes) and the countdown (2)
         Palace.Net.NetProtocol.ReadLobby(old);
         Check(Palace.Net.NetProtocol.ReadMode(old) == null, "a room from an older version (no mode sent) is treated as Classic");
+    }
+
+    // The daily Burn Rush: rules, the same cards for everyone, and how well different players would score.
+    private static void BurnRushGame()
+    {
+        Section("Burn Rush");
+        BurnRush Start(Rank pile, params Rank[] hand)
+        {
+            var g = new BurnRush(1);
+            while (g.Pile.Count > 0) // clear the first card with a burn, then lay the one wanted
+            {
+                g.Hand[0] = C(Rank.Ten);
+                g.Play(0);
+            }
+            g.Tick(BurnRush.ComboSeconds); // no combo running
+            g.Hand[0] = C(pile);
+            g.Play(0);
+            for (int i = 0; i < hand.Length; i++) g.Hand[i] = C(hand[i]);
+            return g;
+        }
+
+        var a = new BurnRush(123);
+        var b = new BurnRush(123);
+        var other = new BurnRush(124);
+        bool same = true, differs = false;
+        for (int n = 0; n < 200; n++)
+        {
+            for (int i = 0; i < BurnRush.HandSize; i++)
+            {
+                same &= a.Hand[i].Rank == b.Hand[i].Rank && a.Hand[i].Suit == b.Hand[i].Suit;
+                differs |= a.Hand[i].Rank != other.Hand[i].Rank;
+            }
+            foreach (var g in new[] { a, b, other })
+            {
+                if (g.Stuck) { g.Sweep(); continue; }
+                int s = g.Suggest(6);
+                if (s < 0) g.Call(true); else g.Play(s);
+            }
+        }
+        Check(same && differs, "everyone gets the same cards on the same day, and different ones the next day");
+        Check(a.CardsPlayed > 54, "a new deck slides in when one runs out (" + a.CardsPlayed + " cards played)");
+
+        var r = Start(Rank.Nine, Rank.Five, Rank.Nine, Rank.Two, Rank.Three, Rank.Ten);
+        Check(!r.CanPlay(0) && r.CanPlay(1) && r.CanPlay(2) && r.CanPlay(3) && r.CanPlay(4), "a card must match or beat the pile; 2s, 3s and 10s go on anything");
+        Check(!r.Play(0).Ok && r.Pile.Count == 1, "a card that doesn't fit isn't played");
+        var burn = r.Play(4);
+        Check(burn.Burned.Count == 2 && burn.Points == 20 && burn.Combo == 1 && r.Pile.Count == 0, "a 10 burns the pile for 10 points a card");
+        r.Hand[0] = C(Rank.Four); r.Play(0);
+        r.Hand[0] = C(Rank.Ace);
+        burn = r.Play(0);
+        Check(burn.Points == 40 && burn.Combo == 2, "an Ace burns too, and a quick second burn counts double");
+        r.Tick(BurnRush.ComboSeconds + 0.1f);
+        r.Hand[0] = C(Rank.Ten);
+        Check(r.Play(0).Combo == 1, "the combo ends when you wait too long");
+        for (int i = 0; i < 8; i++) { r.Hand[0] = C(Rank.Ten); burn = r.Play(0); }
+        Check(burn.Combo == BurnRush.MaxCombo, "the combo stops at x5");
+
+        r = Start(Rank.King, Rank.King, Rank.Three, Rank.King, Rank.Four, Rank.Four);
+        r.Play(0); r.Play(1);
+        Check(r.Top == 13, "a 3 copies the card below it");
+        burn = r.Play(2);
+        Check(burn.FourOfAKind && burn.Points == 80, "four of a kind burns for double points");
+
+        r = Start(Rank.Seven, Rank.Nine, Rank.Seven, Rank.Two, Rank.Ten, Rank.Four);
+        Check(r.Calling && !r.CanPlay(0) && r.CanPlay(1) && !r.Stuck, "a 7 waits for HIGHER or LOWER (another 7 can still go on it)");
+        r.Call(false);
+        Check(!r.CanPlay(0) && !r.CanPlay(1) && r.CanPlay(2) && !r.CanPlay(3) && r.CanPlay(4), "LOWER: only cards under 7, and no burning");
+        r = Start(Rank.Seven, Rank.Nine, Rank.Seven, Rank.Two, Rank.Ten, Rank.Four);
+        r.Call(true);
+        Check(r.CanPlay(0) && !r.CanPlay(1) && !r.CanPlay(2) && r.CanPlay(3) && !r.CanPlay(4), "HIGHER: only cards over 7");
+
+        r = Start(Rank.King, Rank.Four, Rank.Five, Rank.Six, Rank.Eight, Rank.Nine);
+        float left = r.Left;
+        int score = r.Score;
+        Check(r.Stuck && r.Sweep().Count == 1 && r.Pile.Count == 0 && r.Left == left - 3f && r.Score == score, "stuck: the pile is swept away for no points and 3 seconds go");
+        r.Tick(100f);
+        Check(r.Over && !r.CanPlay(0) && !r.Play(0).Ok && !r.Stuck, "nothing can be played once the time is up");
+
+        // Whole goes at different speeds, to set the prizes by.
+        foreach (var (name, tap, burnAt, slip) in new[] { ("a beginner", 1.9f, 3, 0.25), ("a steady player", 1.3f, 5, 0.08), ("a quick player", 0.9f, 6, 0.02), ("the fastest", 0.6f, 6, 0.0) })
+        {
+            var rng = new Random(5);
+            var scores = new List<int>();
+            int burns = 0, cards = 0, sweeps = 0, fours = 0;
+            for (int seed = 0; seed < 2000; seed++)
+            {
+                var g = new BurnRush(seed);
+                while (!g.Over)
+                {
+                    g.Tick(tap * (0.7f + 0.6f * (float)rng.NextDouble()));
+                    if (g.Over) break;
+                    if (rng.NextDouble() < slip) continue; // a moment's thought
+                    if (g.Stuck) { g.Sweep(); sweeps++; continue; }
+                    int s = g.Suggest(burnAt);
+                    if (s < 0) g.Call(g.SuggestHigher());
+                    else if (g.Play(s).FourOfAKind) fours++;
+                }
+                scores.Add(g.Score); burns += g.Burns; cards += g.CardsPlayed;
+            }
+            scores.Sort();
+            Console.WriteLine($"    {name}: score {scores[200]} / {scores[1000]} / {scores[1800]} (low, middle, high), {burns / 2000f:0.0} burns, {cards / 2000f:0} cards, {sweeps / 2000f:0.0} sweeps, {fours / 2000f:0.00} fours");
+            if (name == "a steady player") Check(burns / 2000f > 7 && burns / 2000f < 14, "a steady player gets about 8 to 12 burns");
+        }
     }
 
     private static int CountCards(GameState s)

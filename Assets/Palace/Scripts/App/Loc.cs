@@ -1753,6 +1753,32 @@ namespace Palace
             Add("Win on more than one day in a row for up to +{0} extra coins.", "Wygrywaj dzień po dniu i zdobądź do +{0} dodatkowych monet.", "Gana varios días seguidos y consigue hasta +{0} monedas extra.");
             Add("Today's prize is used. You can still play for fun.", "Dzisiejsza nagroda wykorzystana. Nadal możesz grać dla zabawy.", "El premio de hoy ya está usado. Puedes seguir jugando por diversión.");
             Add("Play for fun", "Graj dla zabawy", "Jugar por diversión");
+            Add("Burn Rush", "Gorączka spalania", "Fiebre de fuego");
+            Add("BURN RUSH", "GORĄCZKA SPALANIA", "FIEBRE DE FUEGO");
+            Add("{0} seconds on your own. Build the pile up, then burn it for points. Quick burns in a row score up to x{1}!",
+                "{0} sekund w pojedynkę. Zbuduj stos i spal go po punkty. Szybkie spalenia z rzędu dają nawet x{1}!",
+                "{0} segundos en solitario. Haz crecer la pila y quémala para sumar puntos. ¡Quemar rápido y seguido da hasta x{1}!");
+            Add("for playing", "za grę", "por jugar");
+            Add("{0} points", "Punkty: {0}", "{0} puntos");
+            Add("Today: {0}", "Dziś: {0}", "Hoy: {0}");
+            Add("Best: {0}", "Rekord: {0}", "Récord: {0}");
+            Add("Everyone gets the same cards today.", "Dziś wszyscy dostają te same karty.", "Hoy todos reciben las mismas cartas.");
+            Add("Play cards onto the pile, then burn it with a 10 or an Ace. The clock starts on your first tap.",
+                "Dokładaj karty na stos, a potem spal go 10 lub Asem. Zegar rusza po pierwszym dotknięciu.",
+                "Juega cartas en la pila y quémala con un 10 o un As. El reloj empieza con tu primer toque.");
+            Add("HIGHER or LOWER?", "WYŻEJ czy NIŻEJ?", "¿MAYOR o MENOR?");
+            Add("NOTHING FITS!", "NIC NIE PASUJE!", "¡NADA ENCAJA!");
+            Add("-{0} seconds", "-{0} sekundy", "-{0} segundos");
+            Add("Pile {0}", "Stos {0}", "Pila {0}");
+            Add("COMBO", "KOMBO", "COMBO");
+            Add("COMBO x{0}", "KOMBO x{0}", "COMBO x{0}");
+            Add("Finish", "Zakończ", "Terminar");
+            Add("New best score!", "Nowy rekord!", "¡Nuevo récord!");
+            Add("Time's up!", "Koniec czasu!", "¡Se acabó el tiempo!");
+            Add("Burns", "Spalenia", "Quemas");
+            Add("Biggest pile", "Największy stos", "Pila más grande");
+            Add("{0} points would have won {1} coins.", "Za {0} pkt nagroda to {1} monet.", "Con {0} puntos habrías ganado {1} monedas.");
+            Add("The top prize! Come back tomorrow for another go.", "Główna nagroda! Wróć jutro po kolejną próbę.", "¡El premio mayor! Vuelve mañana para intentarlo otra vez.");
             Add("You win the duel!", "Wygrywasz pojedynek!", "¡Ganas el duelo!");
             Add("Beaten this time!", "Tym razem porażka!", "¡Esta vez has perdido!");
             Add("Just for fun: no coins for this one.", "Dla zabawy: tym razem bez monet.", "Por diversión: esta no da monedas.");
