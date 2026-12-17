@@ -100,7 +100,7 @@ has changed.
 
 **The version page (iOS App 1.0)**
 - **Screenshots:** iPhone 6.9" display: drag in the 8 files from `Docs/StoreAssets/Screenshots/iPhone_6.7in_2796x1290`
-  in name order. The game also runs on iPad, so Apple wants **iPad 13"** screenshots too (I can make those).
+  in name order. Then iPad 13" display: the 8 files from `Docs/StoreAssets/Screenshots/iPad_13in_2732x2048`, also in name order.
 - Promotional text, description and keywords: from `Docs/Store-Listing.md`.
 - Support URL: a web page with a way to contact you (I can add a small support page next to the privacy policy).
   Marketing URL: leave empty. Privacy policy: https://damonggilbert.github.io/PalaceCardGame/privacy.html
