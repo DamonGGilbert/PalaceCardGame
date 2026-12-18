@@ -2,8 +2,11 @@
 
 Plain steps, in order. Apple changes its screens now and then, so if a button has moved, send me a screenshot.
 
-**Costs:** the Apple Developer Program, **$99 a year** (about £79 in the UK). Xcode and App Store Connect are free.
-**You need:** the Mac (2019 or newer), an iPhone or iPad to test on, and about an hour for each of parts 2 and 4.
+**Costs:** the Apple Developer Program, **$99 a year** (about £79 in the UK). Everything else here is free.
+**You need:** this PC and a web browser. No Mac: GitHub builds the app on one of its own Macs, free, because the project is
+public. An iPhone (yours or a friend's) is worth having to try the game before it goes out.
+
+**Where you are (18 Dec 2026):** part 1 is done, and Shedhead has its page in App Store Connect. Start at part 2.
 
 ---
 
@@ -19,54 +22,52 @@ Plain steps, in order. Apple changes its screens now and then, so if a button ha
      doesn't allow a made-up company name unless you register a company, which needs a D-U-N-S number).
 4. Pay the $99. Apple emails you when you're approved, usually within 48 hours.
 
-## Part 2. Get the Mac ready (one time)
+## Part 2. Make the key that lets GitHub talk to Apple (one time, 10 minutes)
 
-1. Check the Mac is up to date: **Apple menu → System Settings → General → Software Update**.
-2. Install **Xcode** from the Mac App Store (free, very big, allow an hour). Open it once and let it install its
-   extra parts. If the App Store says Xcode needs a newer macOS than your Mac can run, tell me.
-3. Install **CocoaPods** (it fetches the ad network's iPhone code). Open **Terminal** and run
-   `brew install cocoapods`. If it says `brew: command not found`, first install Homebrew with the one line shown at
-   https://brew.sh, then run `brew install cocoapods` again.
-4. Xcode → **Settings → Accounts → +** → Apple Account → sign in with the developer Apple Account from part 1.
+1. https://appstoreconnect.apple.com → **Users and Access → Integrations → App Store Connect API**. The first time,
+   click **Request Access** and agree.
+2. Stay on **Team Keys** → **Generate API Key** (or **+**). Name `GitHub`, Access **Admin** → **Generate**.
+   Admin is needed so Apple can sign the app for you.
+3. Keep that page open. You need three things from it: the **Issuer ID** (above the list), the **Key ID** (next to the
+   key) and the file from **Download**. Apple only lets you download the file **once**, so keep it somewhere safe.
+4. In another tab: https://github.com/DamonGGilbert/PalaceCardGame/settings/secrets/actions →
+   **New repository secret**, three times:
 
-## Part 3. Make the app's page in App Store Connect (in any web browser)
+   | Name (exactly) | Secret |
+   |---|---|
+   | `APPLE_ISSUER_ID` | the Issuer ID |
+   | `APPLE_KEY_ID` | the Key ID |
+   | `APPLE_KEY_FILE` | open the downloaded `.p8` file in Notepad, select everything, copy, paste |
 
-1. Go to https://developer.apple.com/account → **Certificates, IDs & Profiles → Identifiers → +** → **App IDs** →
-   **App** → Continue.
-   - Description: `Shedhead`. Bundle ID: **Explicit**, `com.shedhead.game` (exactly this, it can never change).
-   - Under Capabilities tick **Game Center** (In-App Purchase is already on). **Continue → Register**.
-2. Go to https://appstoreconnect.apple.com → **Apps → + → New App**.
-   - Platform **iOS**. Name `Shedhead: Classic Card Game`. Primary language **English (U.K.)**.
-   - Bundle ID: pick **com.shedhead.game**. SKU: `shedhead-001`. User access: **Full Access**. **Create**.
+**This key is like a password to your Apple account.** Only paste it into that GitHub page. Never send it to anyone
+(me included), and never put the file in the project folder. If it ever gets out, press **Revoke** on Apple's page.
 
-## Part 4. Build and upload (on the Mac)
+## Part 3. Give GitHub the game (5 minutes plus the upload)
 
-1. Copy the newest `Shedhead-Xcode-<date>.zip` from `Documents\Shedhead\iPhone build` on the PC to the Mac (USB
-   stick, Google Drive or OneDrive) and double-click it to unzip.
-2. Open **Terminal**, type `cd ` (with a space), drag the unzipped **Shedhead-Xcode** folder into the window, press
-   Return, then paste these two lines (the first puts back file permissions that zipping on Windows loses):
-   ```
-   chmod +x process_symbols.sh process_symbols_il2cpp.sh usymtool usymtoolarm64
-   pod install
-   ```
-3. Open **Unity-iPhone.xcworkspace** (the white icon), **not** the blue `.xcodeproj`.
-4. In the left column click **Unity-iPhone** (the blue icon at the top) → under Targets **Unity-iPhone** →
-   **Signing & Capabilities** → tick **Automatically manage signing** → **Team:** your name (not "Personal Team").
-5. Same screen: **+ Capability → Game Center** (needed later for cloud save sign-in).
-6. At the top of the window, where it shows a device, choose **Any iOS Device (arm64)**.
-7. Menu **Product → Archive**. The first time takes 10-30 minutes. If it stops with a red error, screenshot it for me.
-8. The **Organizer** window opens with the archive. **Distribute App → App Store Connect → Distribute**. Leave
-   the ticked options as they are. When it says **Uploaded**, you're done here.
-9. Apple processes it for 10-30 minutes and emails you. It then appears in App Store Connect under **TestFlight**.
+1. https://github.com/DamonGGilbert/PalaceCardGame/releases/new
+2. Tag: type `iphone-1` and choose **Create new tag**. Title: `iPhone 1`.
+3. Drag in the newest `Shedhead-Xcode-<date>.zip` from `Documents\Shedhead\iPhone build`. Wait for the bar to finish.
+4. Press **Save draft**, **not** Publish. A draft is only visible to you.
 
-Every later version: I make a new zip with a higher build number; repeat steps 1-9 (step 4 and 5 are remembered).
+## Part 4. Press the button
 
-## Part 5. Try it with TestFlight (before anyone else sees it)
+1. https://github.com/DamonGGilbert/PalaceCardGame/actions → **Send iPhone app to Apple** → **Run workflow** →
+   **Run workflow**.
+2. Wait for it to finish (it could take up to an hour). **Green tick:** it's gone to Apple. **Red cross:** click it,
+   open the step with the cross, and send me a screenshot.
+3. Apple checks the app for another 10-30 minutes, then emails you. It then shows in App Store Connect → Shedhead →
+   **TestFlight**.
 
-1. App Store Connect → your app → **TestFlight → Internal Testing → +** → make a group called `Family`, add yourself.
-2. On your iPhone install **TestFlight** from the App Store, open the email invite, and install Shedhead.
-3. Play a full game, an online game with an Android phone, Wi-Fi play (the iPhone asks to use the local network:
-   tap **Allow**), Customise, the shop, and daily rewards. Tell me anything odd.
+Every later version: I make a new zip, then you repeat parts 3 and 4 with `iphone-2`, `iphone-3` and so on.
+
+## Part 5. Play it once on an iPhone (no waiting, no tester count)
+
+Apple doesn't ask for testers, but the game has never run on a real iPhone, and a crash means a rejection.
+
+1. App Store Connect → Shedhead → **TestFlight → Internal Testing → +** → name it `Me`, add yourself, and add the build.
+2. On the iPhone install **TestFlight** from the App Store, sign in with the same Apple Account, and install Shedhead.
+   No iPhone? Add a friend under **Users and Access** first (role **Customer Support**), then to that group.
+3. Play one whole game, one online game with an Android phone, and open the shop and Settings.
 
 ## Part 6. Fill in the store page (App Store Connect → your app)
 
@@ -88,20 +89,16 @@ Every later version: I make a new zip with a higher build number; repeat steps 1
 | Apple data type | Used for | Linked to the player? | Used to track? |
 |---|---|---|---|
 | Identifiers → **User ID** (anonymous Unity player ID) | App Functionality | Yes | No |
-| Identifiers → **Device ID** (advertising ID, only if the player allows tracking) | Third-Party Advertising | No | **Yes** |
-| Location → **Coarse Location** (from the IP address, ad network) | Third-Party Advertising | No | No |
-| Usage Data → **Advertising Data** (which ads were seen) | Third-Party Advertising, Analytics | No | Yes |
 | Usage Data → **Product Interaction** | Analytics | No | No |
 | User Content → **Gameplay Content** (cloud save: coins, unlocks, level; your nickname) | App Functionality | Yes | No |
 | Diagnostics → **Crash Data** and **Performance Data** | App Functionality, Analytics | No | No |
 
-Unity publishes its own App Store privacy guidance for LevelPlay: compare against it before submitting in case it
-has changed.
+The first iPhone version has no ads. If ads are added later, this section and the tracking answers must change first.
 
 **The version page (iOS App 1.0)**
 - **Screenshots:** iPhone 6.9" display: drag in the 8 files from `Docs/StoreAssets/Screenshots/iPhone_6.7in_2796x1290`
   in name order. Then iPad 13" display: the 8 files from `Docs/StoreAssets/Screenshots/iPad_13in_2732x2048`, also in name order.
-- Promotional text, description and keywords: from `Docs/Store-Listing.md`.
+- Description: all of `Docs/App-Store-Paste.txt`. Promotional text and keywords: from `Docs/Store-Listing.md`.
 - Support URL: a web page with a way to contact you (I can add a small support page next to the privacy policy).
   Marketing URL: leave empty. Privacy policy: https://damonggilbert.github.io/PalaceCardGame/privacy.html
 - **Build:** click **+** and pick the one you uploaded.
@@ -109,17 +106,17 @@ has changed.
   second device. No account or login.` Give your phone number and the game's email.
 - **Version release:** "Manually release this version", so you choose the day.
 
-## Part 7. Before you press Submit: money and ads
+## Part 7. Before you press Submit: the shop
 
-These two need doing first, or the reviewer finds a shop whose buttons don't work:
+These need doing first, or the reviewer finds a shop whose buttons don't work:
 
 1. **Paid apps:** App Store Connect → **Business** → accept the **Paid Apps Agreement**, then add bank and tax
    details (a UK W-8BEN form, Apple guides you through it).
-2. **In-app purchases:** your app → **Monetization → In-App Purchases → +**. Make the same four as Google Play,
-   with exactly the same IDs (`Docs/Play-Console-Answers.md`): three **Consumable** coin bags and
-   `palace.removeads` as **Non-Consumable**. Each needs a display name, a description, a price and a screenshot of
-   the shop. Then on the version page, under **In-App Purchases**, add all four so they're reviewed with the app.
-3. **iPhone ads:** in LevelPlay add an **iOS** app (`com.shedhead.game`) with an Interstitial and a Rewarded ad unit,
+2. **In-app purchases:** your app → **Monetization → In-App Purchases → +**. Make three, all **Consumable**, with
+   exactly these IDs: `palace.coins.small` (£0.99), `palace.coins.medium` (£2.99), `palace.coins.big` (£5.99).
+   Don't make `palace.removeads`: the iPhone version hides it while it has no ads. Each needs a display name, a description, a price and a screenshot of
+   the shop. Then on the version page, under **In-App Purchases**, add all three so they're reviewed with the app.
+3. **iPhone ads (not for the first version):** later, in LevelPlay add an **iOS** app (`com.shedhead.game`) with an Interstitial and a Rewarded ad unit,
    and send me the app key and the two IDs. I'll put them in and make a new build.
 
 ## Part 8. Submit

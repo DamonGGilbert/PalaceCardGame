@@ -158,6 +158,8 @@ namespace Palace
             Add("4 colours: diamonds are blue and clubs are green, so every suit stands out.",
                 "4 kolory: karo jest niebieskie, a trefl zielony, więc każdy kolor łatwo odróżnić.",
                 "4 colores: los diamantes son azules y los tréboles verdes, para distinguir cada palo.");
+            Add("Back up your coins, unlocks and purchases.", "Zachowaj kopię monet, odblokowań i zakupów.",
+                "Guarda una copia de tus monedas, desbloqueos y compras.");
             Add("Back up your coins, unlocks and purchases. Sign in with Google Play Games (Android) or Game Center (iPhone) to take them to another phone.",
                 "Zachowaj kopię monet, odblokowań i zakupów. Zaloguj się przez Google Play Games (Android) lub Game Center (iPhone), aby przenieść je na inny telefon.",
                 "Guarda una copia de tus monedas, desbloqueos y compras. Inicia sesión con Google Play Games (Android) o Game Center (iPhone) para llevarlas a otro móvil.");

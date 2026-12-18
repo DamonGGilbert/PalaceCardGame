@@ -1271,7 +1271,10 @@ namespace Palace
 
             // Cloud save
             Transform c = tabs[2];
-            var intro = UIKit.Label(c, "Back up your coins, unlocks and purchases. Sign in with Google Play Games (Android) or Game Center (iPhone) to take them to another phone.",
+            // Only offer the sign-in where this phone has one (the iPhone version has no Game Center plugin yet).
+            var intro = UIKit.Label(c, CloudProgress.PlatformName == null && Application.platform == RuntimePlatform.IPhonePlayer
+                    ? "Back up your coins, unlocks and purchases."
+                    : "Back up your coins, unlocks and purchases. Sign in with Google Play Games (Android) or Game Center (iPhone) to take them to another phone.",
                 26f, new Vector2(900f, 110f), new Vector2(0f, 210f), TextAlignmentOptions.Center, UIKit.Text);
             intro.textWrappingMode = TextWrappingModes.Normal;
             cloudAccount = UIKit.Label(c, "", 26f, new Vector2(900f, 80f), new Vector2(0f, 90f), TextAlignmentOptions.Center, UIKit.Gold, true);

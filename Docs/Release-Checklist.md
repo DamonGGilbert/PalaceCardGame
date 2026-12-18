@@ -12,8 +12,8 @@ check the current prices on each site. Updated 6 December 2026.
 - [ ] **(blocker)** Google Play developer account – **$25 one-off**, signed in with the game's email, developer name
       **Shedhead Games**. New *personal* accounts must run a **closed test with at least 12 testers for 14 days in a
       row** before they can publish, so start this early and line up 12 friends with Android phones.
-- [ ] **(blocker for iPhone)** Apple Developer Program – **$99 a year**. iPhone builds need a Mac with Xcode (see
-      `Docs/iPhone-Test-Build.md`). On the Mac: **Assets → Mobile Dependency Resolver → iOS Resolver → Install Cocoapods**
+- [x] **(blocker for iPhone)** Apple Developer Program – **$99 a year**. iPhone builds run on GitHub's Mac (see
+      `Docs/App-Store-First-Upload.md`), so no Mac is needed
 - [ ] Optional: a domain such as shedhead.com (a few pounds a year) for a homepage and the privacy policy
 
 ## 2. The upload file (on your PC)
@@ -86,4 +86,4 @@ check the current prices on each site. Updated 6 December 2026.
 | Unity (Personal) | free under Unity's revenue threshold |
 | Unity Lobby / Relay / Cloud Save | free tier to start |
 | Domain (optional) | ~£10 / year |
-| Mac for iPhone builds | the family's Mac |
+| Mac for iPhone builds | none needed: GitHub's, free for public projects |

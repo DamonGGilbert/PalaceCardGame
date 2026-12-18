@@ -1,0 +1,114 @@
+# Builds the iPhone app on GitHub's Mac and sends it to App Store Connect.
+# How to use it: Docs/App-Store-First-Upload.md
+name: Send iPhone app to Apple
+
+on:
+  workflow_dispatch:
+
+# Write access is only needed to read the zip from a draft release.
+permissions:
+  contents: write
+
+concurrency: iphone-app-store
+
+jobs:
+  send:
+    name: Build and upload
+    runs-on: macos-26
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    env:
+      TEAM_ID: K9LH39596W
+      LANG: en_US.UTF-8
+    steps:
+      - name: Check the Apple key is saved
+        env:
+          KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
+          KEY_FILE: ${{ secrets.APPLE_KEY_FILE }}
+        run: |
+          missing=0
+          for name in KEY_ID ISSUER_ID KEY_FILE; do
+            if [ -z "${!name}" ]; then echo "::error::The secret APPLE_$name is missing."; missing=1; fi
+          done
+          if [ "$missing" = 1 ]; then exit 1; fi
+          if [[ "$KEY_FILE" != *"BEGIN PRIVATE KEY"* || "$KEY_FILE" != *"END PRIVATE KEY"* ]]; then
+            echo "::error::APPLE_KEY_FILE must be the whole text of the .p8 file, including the BEGIN and END lines."
+            exit 1
+          fi
+
+      - name: Get the game zip from the newest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '[.[].assets[] | select(.name | test("^Shedhead-Xcode.*[.]zip$"))] | sort_by(.created_at) | last | .url // empty')
+          if [ -z "$url" ]; then
+            echo "::error::No Shedhead-Xcode zip found. Add it to a release first."
+            exit 1
+          fi
+          gh api -H "Accept: application/octet-stream" "$url" > "$RUNNER_TEMP/game.zip"
+          mkdir game
+          # unzip returns 1 for harmless warnings
+          unzip -q "$RUNNER_TEMP/game.zip" -d game || [ $? -eq 1 ]
+          rm "$RUNNER_TEMP/game.zip"
+          project=$(find game -maxdepth 3 -name "Unity-iPhone.xcodeproj" -print -quit)
+          if [ -z "$project" ]; then echo "::error::The zip has no Unity-iPhone.xcodeproj in it."; exit 1; fi
+          echo "PROJECT=$PWD/$(dirname "$project")" >> "$GITHUB_ENV"
+
+      - name: Prepare the project
+        run: |
+          cd "$PROJECT"
+          # zips made on Windows lose the "can run" mark
+          chmod +x *.sh usymtool usymtoolarm64
+          chmod -R +x Il2CppOutputProject/IL2CPP/build
+          # the CDN source is enough, and the GitHub one is a huge download
+          sed -i '' '/github.com\/CocoaPods\/Specs/d' Podfile
+          pod install
+
+      - name: Build the game
+        run: |
+          cd "$PROJECT"
+          xcodebuild -version
+          if ! xcodebuild archive \
+            -workspace Unity-iPhone.xcworkspace -scheme Unity-iPhone -configuration Release \
+            -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/Shedhead.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/build.log" 2>&1; then
+            grep -E "error:|\*\* ARCHIVE FAILED" "$RUNNER_TEMP/build.log" | sort -u | head -40
+            tail -60 "$RUNNER_TEMP/build.log"
+            echo "::error::The build failed. Send a screenshot of this step."
+            exit 1
+          fi
+
+      - name: Sign it and send it to Apple
+        env:
+          KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
+          KEY_FILE: ${{ secrets.APPLE_KEY_FILE }}
+        run: |
+          umask 077
+          printf '%s\n' "$KEY_FILE" > "$RUNNER_TEMP/key.p8"
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><true/>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Shedhead.xcarchive" \
+            -exportPath "$RUNNER_TEMP/export" -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/key.p8" \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID"
+          echo "Sent to Apple. It shows in App Store Connect under TestFlight in 10 to 30 minutes." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the Apple key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/key.p8"
