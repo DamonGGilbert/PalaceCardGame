@@ -161,6 +161,45 @@ namespace Palace
         public static Sprite TrebleClef => clef != null ? clef : clef = MakeAlpha("fx_clef", 160, (x, y) =>
             Mathf.Clamp01(0.5f - MusicArt.Clef(new Vector2((x - 80f) / 20f, y / 20f - 3f)) * 20f));
 
+        private static Sprite football, goal;
+
+        // A white football with dark patches (the Matchday sets): keep the tint white.
+        public static Sprite Football
+        {
+            get
+            {
+                if (football != null) return football;
+                const int size = 128;
+                var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "fx_football", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+                var pixels = new Color32[size * size];
+                for (int y = 0; y < size; y++)
+                    for (int x = 0; x < size; x++)
+                    {
+                        var p = new Vector2(x + 0.5f - 64f, y + 0.5f - 64f);
+                        Color c = FootballArt.Ball(p / 62f, 0f, new Color(0.07f, 0.07f, 0.1f), 62f);
+                        c.a = Mathf.Clamp01(62.5f - p.magnitude);
+                        pixels[y * size + x] = c;
+                    }
+                tex.SetPixels32(pixels);
+                tex.Apply();
+                DrawnTextures.Track(tex); // restored if the phone wipes graphics memory
+                return football = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+            }
+        }
+
+        // A goal with its net, as wide as the picture and a little over half as tall, standing on the bottom edge.
+        public static Sprite Goal => goal != null ? goal : goal = MakeAlpha("fx_goal", 256, (x, y) =>
+        {
+            float frame = Mathf.Min(Mathf.Min(Segment(x, y, 8f, 4f, 8f, 142f), Segment(x, y, 248f, 4f, 248f, 142f)), Segment(x, y, 8f, 142f, 248f, 142f)) - 4.5f;
+            float net = 0f;
+            if (x > 8f && x < 248f && y < 142f)
+            {
+                float a = Mathf.Abs(Mathf.Repeat((x + y) / 18f, 1f) - 0.5f) * 18f, b = Mathf.Abs(Mathf.Repeat((x - y) / 18f, 1f) - 0.5f) * 18f;
+                net = Mathf.Clamp01(1.3f - (9f - Mathf.Max(a, b)) * 0.7f) * 0.5f;
+            }
+            return Mathf.Max(Mathf.Clamp01(0.5f - frame), net);
+        });
+
         private static Sprite star;
 
         // A solid five-pointed star (favourite friends).

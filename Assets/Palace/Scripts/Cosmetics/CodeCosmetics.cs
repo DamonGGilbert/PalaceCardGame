@@ -20,7 +20,8 @@ namespace Palace
         Carbon, Shards, Hazard, Bombs, Splats, Leaves, Smoke, Wind,
         Mermaid, TailScales,                 // Syrenka (the mermaid collection)
         Cowboy, Rodeo,                       // Wild West (the cowboy collection)
-        Melody, Keyboard                     // Encore (the music collection)
+        Melody, Keyboard,                    // Encore (the music collection)
+        Stadium, Pitch, Scarf                // Matchday Red and Matchday Blue (the football collections)
     }
 
     // How an animated design moves (the animated ones are the expensive ones).
@@ -1033,6 +1034,9 @@ namespace Palace
                 case Motif.Rodeo: return Rodeo(s, q, cell, v);
                 case Motif.Melody: return Melody(s, q, cell);
                 case Motif.Keyboard: return Keyboard(s, q, cell, u, v);
+                case Motif.Stadium: return Stadium(s, q, cell);
+                case Motif.Pitch: return Pitch(s, q * cell);
+                case Motif.Scarf: return Scarf(s, u, v);
                 case Motif.TailScales:
                 {
                     // Mermaid-tail scales: rounded scales with gold rims, a sheen of colour rolling across them and a few glints.
@@ -1499,6 +1503,180 @@ namespace Palace
             col = Color.Lerp(col, Color.Lerp(MusicArt.Colours[((n % 6) + 6) % 6], a, 0.12f), Cover(d) * 0.9f);
             float ky = (v - 0.27f) * 96f / cell;
             return ky < 0.05f ? PianoKeys(col, q.x, ky, 15f / cell, 28f / cell, a, c, cell, 0f) : col;
+        }
+
+        // Matchday: a spinning football on the pitch under the floodlights, with the goal and a bouncing crowd behind (a seamless loop when animated)
+        private static Color Stadium(ArtStyle s, Vector2 l, float cell)
+        {
+            Color a = s.a, b = s.b, c = s.c;
+            float T = loopT < 0f ? 0f : loopT;
+            float w = T * Mathf.PI * 2f;
+            const float goalLine = -0.3f, standTop = 0.72f;
+
+            // The night sky, glowing in the team's colour over the roof.
+            float up = Mathf.Clamp01((l.y - standTop) / 0.6f);
+            Color col = Color.Lerp(Color.Lerp(a, b, 0.75f), a, Smooth(0f, 1f, up));
+            col += Sparkles(l * 2.8f + new Vector2(0.2f, 0.5f), Color.white, 0.2f, 0.08f, T) * Smooth(0.2f, 0.7f, up);
+
+            // The crowd: rows of fans in the team's colours, with a wave going round.
+            if (l.y < standTop + 0.02f && l.y > goalLine)
+            {
+                col = Color.Lerp(a * 0.8f, Color.Lerp(a, b, 0.35f), Mathf.Clamp01((l.y - goalLine) / 1.1f));
+                const float wide = 0.105f, tall = 0.088f;
+                int row = Mathf.FloorToInt((l.y - goalLine) / tall);
+                for (int r = row + 1; r >= row - 1; r--)
+                {
+                    float shift = (r & 1) == 0 ? 0f : 0.5f;
+                    int seat = Mathf.FloorToInt(l.x / wide + shift);
+                    float h = Hash(seat + 57, r + 13);
+                    float jump = Mathf.Pow(0.5f + 0.5f * Mathf.Sin(w - seat * 0.55f + h * 1.2f), 4f) * 0.035f;
+                    var fan = new Vector2((seat + 0.5f - shift) * wide, goalLine + (r + 0.5f) * tall + jump);
+                    Vector2 p = l - fan;
+                    Color shirt = h < 0.5f ? b : h < 0.72f ? Color.Lerp(b, a, 0.35f) : h < 0.92f ? new Color(0.92f, 0.92f, 0.94f) : c;
+                    Color skin = Color.Lerp(new Color(0.94f, 0.76f, 0.62f), new Color(0.42f, 0.27f, 0.18f), Hash(r + 5, seat + 91));
+                    float body = Mathf.Max(Ellipse(p - new Vector2(0f, -0.045f), new Vector2(0.044f, 0.05f)), -p.y - 0.07f);
+                    float dim = 0.5f + 0.4f * Mathf.Clamp01((fan.y - goalLine) / 0.9f);
+                    col = Part(col, body, shirt * dim, a * 0.5f, cell, 0.5f);
+                    col = Part(col, (p - new Vector2(0f, 0.018f)).magnitude - 0.024f, skin * dim, a * 0.5f, cell, 0.4f);
+                }
+                col += Sparkles(l * 2.1f + new Vector2(0.77f, 0.31f), Color.white, 0.2f, 0.13f, loopT < 0f ? 0f : T) * 0.9f; // camera flashes
+                col = Color.Lerp(col, a * 0.5f, Cover((Mathf.Abs(l.y - standTop) - 0.018f) * cell));                           // the roof edge
+            }
+
+            // Floodlights either side, their beams crossing over the pitch.
+            for (int i = -1; i <= 1; i += 2)
+            {
+                var lamp = new Vector2(i * 0.62f, 1.0f);
+                Vector2 p = EmojiArt.Rotate(l - lamp, i * 14f);
+                if (l.y > standTop - 0.02f) col = Color.Lerp(col, a * 0.45f, Cover((Seg(l, lamp, new Vector2(i * 0.68f, standTop)) - 0.016f) * cell));
+                float away = (l - lamp).magnitude;
+                var aim = new Vector2(-i * 0.5f, -0.87f);
+                float along = Vector2.Dot(l - lamp, aim), side = Mathf.Abs((l.x - lamp.x) * aim.y - (l.y - lamp.y) * aim.x);
+                if (along > 0f) col += c * (0.16f * Mathf.Exp(-Mathf.Pow(side / (0.1f + along * 0.28f), 2f)) * Mathf.Clamp01(1.3f - along * 0.6f));
+                col += Color.white * (0.3f * Mathf.Exp(-away * 5f));
+                col = Color.Lerp(col, a * 0.5f, Cover(Box(p, new Vector2(0.19f, 0.11f), 0.015f) * cell));
+                var bulb = new Vector2((Frac(p.x / 0.09f) - 0.5f) * 0.09f, (Frac(p.y / 0.09f + 0.5f) - 0.5f) * 0.09f);
+                if (Mathf.Abs(p.x) < 0.18f && Mathf.Abs(p.y) < 0.135f)
+                    col = Color.Lerp(col, Color.Lerp(c, Color.white, 0.8f), Cover((bulb.magnitude - 0.034f) * cell));
+            }
+
+            // The pitch: mown stripes getting wider towards you, and the penalty box.
+            float near = goalLine - l.y;
+            if (near > -0.02f)
+            {
+                Color grass = Color.Lerp(new Color(0.10f, 0.36f, 0.16f), new Color(0.17f, 0.55f, 0.22f), Mathf.Clamp01(near * 1.2f));
+                float mow = Mathf.Pow(Mathf.Max(0f, near), 0.62f) * 6.5f;
+                grass *= Mathf.FloorToInt(mow) % 2 == 0 ? 1f : 0.82f;
+                grass = Color.Lerp(grass, b, 0.1f);
+                var chalk = new Color(0.95f, 0.98f, 0.95f);
+                float spread = 1f + near * 0.75f, wide = 0.006f + near * 0.012f;
+                float line = Mathf.Abs(near - 0.012f) - 0.008f;
+                line = Mathf.Min(line, Mathf.Max(Mathf.Abs(near - 0.5f) - wide, Mathf.Abs(l.x) - 0.9f * spread));
+                line = Mathf.Min(line, Mathf.Max(Mathf.Abs(Mathf.Abs(l.x) - 0.9f * spread) - wide, near - 0.5f));
+                grass = Color.Lerp(grass, chalk, Cover(line * cell) * 0.85f);
+                col = Color.Lerp(col, grass, Cover(-near * cell));
+            }
+
+            // The goal, its net rippling.
+            {
+                const float half = 0.7f, bar = 0.36f;
+                var p = new Vector2(l.x, l.y);
+                float ripple = 0.012f * Mathf.Sin(w + p.x * 5f + p.y * 4f);
+                if (Mathf.Abs(p.x) < half && p.y < bar && p.y > goalLine)
+                {
+                    const float mesh = 0.085f;
+                    float nx = (0.5f - Mathf.Abs(Frac((p.x + p.y + ripple) / mesh) - 0.5f)) * mesh * 0.7f;
+                    float ny = (0.5f - Mathf.Abs(Frac((p.x - p.y - ripple) / mesh) - 0.5f)) * mesh * 0.7f;
+                    col = Color.Lerp(col, a * 0.6f, 0.3f);
+                    col = Color.Lerp(col, Color.white, Cover((Mathf.Min(nx, ny) - 0.004f) * cell) * 0.55f);
+                }
+                float post = Mathf.Min(Seg(p, new Vector2(-half, goalLine), new Vector2(-half, bar)), Seg(p, new Vector2(half, goalLine), new Vector2(half, bar)));
+                post = Mathf.Min(post, Seg(p, new Vector2(-half, bar), new Vector2(half, bar))) - 0.026f;
+                col = Part(col, post, new Color(0.97f, 0.98f, 1f), a * 0.6f, cell);
+            }
+
+            // The ball, bouncing gently as it spins.
+            {
+                const float R = 0.43f;
+                float lift = 0.5f + 0.5f * Mathf.Sin(w);
+                float shadow = Ellipse(l - new Vector2(0.03f, -0.98f), new Vector2(0.42f - 0.07f * lift, 0.07f));
+                col = Color.Lerp(col, new Color(0.02f, 0.08f, 0.03f), Mathf.Clamp01(0.5f - shadow * 14f) * (0.65f - 0.2f * lift));
+                Vector2 p = l - new Vector2(0f, -0.46f + 0.07f * lift);
+                float d = p.magnitude - R;
+                col += b * (0.5f * Mathf.Exp(-Mathf.Max(0f, d) * 8f));
+                if (d < 0.05f)
+                {
+                    col = Color.Lerp(col, a * 0.5f, Cover((d - 0.012f) * cell));
+                    col = Color.Lerp(col, FootballArt.Ball(p / R, T, Color.Lerp(a, Color.black, 0.35f), R * cell), Cover(d * cell));
+                }
+            }
+            return col;
+        }
+
+        // Matchday's table: the whole pitch seen from above, in the team's colour.
+        private static Color Pitch(ArtStyle s, Vector2 p)
+        {
+            Color a = s.a, b = s.b, c = s.c;
+            const float endX = 904f, box = 215f, boxHalf = 205f, small = 95f, smallHalf = 105f, spot = 160f, wide = 2.6f;
+            float ax = Mathf.Abs(p.x), ay = Mathf.Abs(p.y);
+            bool light = (Mathf.FloorToInt(p.x / 113f) & 1) == 0;                                                   // mown stripes
+            Color col = Color.Lerp(b, a, light ? 0.12f : 0.4f);
+            col = Color.Lerp(col, light ? col * 1.1f : col * 0.92f, (Mathf.FloorToInt(p.y / 98f) & 1) == 0 ? 0.6f : 0f);
+            col *= 0.9f + 0.2f * Noise(p * 0.16f);
+            float middle = Mathf.Exp(-(p.x * p.x + p.y * p.y * 2f) / 420000f);
+            col = Color.Lerp(col * 0.78f, col * 1.12f, middle);
+
+            float line = Mathf.Abs(p.x) - wide;                                                                     // halfway
+            line = Mathf.Min(line, Mathf.Abs(p.magnitude - 168f) - wide);                                           // centre circle
+            line = Mathf.Min(line, p.magnitude - 8f);
+            float fromEnd = endX - 60f - ax;                                                                        // the ends are rounded, so the goal line sits in a little
+            float Corner(float deep, float half) => Mathf.Max(fromEnd - deep, ay - half);
+            line = Mathf.Min(line, Mathf.Abs(Corner(box, boxHalf)) - wide);
+            line = Mathf.Min(line, Mathf.Abs(Corner(small, smallHalf)) - wide);
+            float arc = Mathf.Abs(new Vector2(fromEnd - spot, p.y).magnitude - 118f) - wide;
+            if (fromEnd > box) line = Mathf.Min(line, arc);
+            col = Color.Lerp(col, Color.Lerp(c, Color.white, 0.5f), Cover(line) * 0.85f);
+
+            // A ball waiting on each penalty spot.
+            const float R = 36f;
+            var ball = new Vector2((fromEnd - spot) * -Mathf.Sign(p.x), p.y);
+            float d = ball.magnitude - R;
+            col = Color.Lerp(col, a * 0.35f, Mathf.Clamp01(1f - ((ball - new Vector2(7f, -9f)).magnitude - R + 6f) / 14f) * 0.6f);
+            if (d < 1f) col = Color.Lerp(col, FootballArt.Ball(ball / R, 0f, Color.Lerp(a, Color.black, 0.35f), R), Cover(d));
+            return col;
+        }
+
+        // Matchday's banner: a knitted football scarf with white bars, a ball at each end and a fringe.
+        private static Color Scarf(ArtStyle s, float u, float v)
+        {
+            Color a = s.a, b = s.b, c = s.c;
+            float T = loopT < 0f ? 0f : loopT;
+            float x = (u - 0.5f) * 384f, y = (v - 0.5f) * 96f, ax = Mathf.Abs(x);
+            float fold = 2.2f * Mathf.Sin(u * 11f + T * Mathf.PI * 2f);                                             // it ripples in the wind
+            Color col = Color.Lerp(b * 0.82f, b, v);
+            float bar = Mathf.Min(Mathf.Abs(ax - 94f) - 3.5f, Mathf.Abs(ax - 107f) - 3.5f);
+            col = Color.Lerp(col, c, Cover(bar));
+            col = Color.Lerp(col, c, Cover(Mathf.Abs(Mathf.Abs(y) - 34f) - 1.8f) * (ax < 90f ? 0.9f : 0f));          // a thin line along each edge
+            col = Color.Lerp(col, Color.Lerp(b, a, 0.55f), Cover(Mathf.Max(Mathf.Abs(y) - 24f, ax - 84f)) * 0.55f);  // a darker middle behind the name
+
+            // Knitting: little V stitches.
+            float sx = Mathf.Abs(Frac(x / 6f) - 0.5f) * 6f, sy = Frac((y + fold + sx * 1.1f) / 4.5f);
+            col *= 0.86f + 0.22f * Mathf.Clamp01(Mathf.Sin(sy * Mathf.PI) * 1.2f) - 0.14f * Mathf.Clamp01(1f - sx * 1.4f);
+            col *= 1f + 0.12f * Mathf.Sin(u * 11f + T * Mathf.PI * 2f);
+
+            if (ax > 170f)
+            {
+                // The fringe: loose strands with dark gaps between them.
+                float strand = Frac((y + (ax - 170f) * 0.12f * Mathf.Sin(Mathf.Floor(y / 7f) * 2.3f + T * Mathf.PI * 2f)) / 7f);
+                Color wool = Mathf.FloorToInt(y / 7f) % 2 == 0 ? b : c;
+                col = Color.Lerp(a * 0.6f, wool * (0.75f + 0.35f * Mathf.Sin(strand * Mathf.PI)), Cover((Mathf.Abs(strand - 0.5f) - 0.4f) * 7f));
+            }
+            const float R = 24f;
+            var ball = new Vector2(ax - 141f, y);
+            float d = ball.magnitude - R;
+            col = Color.Lerp(col, a * 0.4f, Mathf.Clamp01(1f - (d - 1f) / 5f) * 0.7f);
+            if (d < 1f) col = Color.Lerp(col, FootballArt.Ball(new Vector2(x - Mathf.Sign(x) * 141f, y) / R, T, Color.Lerp(a, Color.black, 0.35f), R), Cover(d));
+            return col;
         }
 
         // Paints one part of a figure: its fill, then a fine dark edge so overlapping parts stay readable.

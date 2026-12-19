@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Palace
 {
     // How a frame is drawn.
-    public enum FramePattern { Solid, Double, Dotted, Dashed, Gradient, Rainbow, Studs, Laurel, Rift, Eyes, Hazard, Bolt, Waves, Hearts, Stars, Checker, Rope, Vinyl }
+    public enum FramePattern { Solid, Double, Dotted, Dashed, Gradient, Rainbow, Studs, Laurel, Rift, Eyes, Hazard, Bolt, Waves, Hearts, Stars, Checker, Rope, Vinyl, Football }
 
     // How a frame moves (most don't).
     public enum FrameAnimation { None, Pulse, Spin, Sparkle, Flicker, Shimmer }
@@ -375,6 +375,23 @@ namespace Palace
                     if (rim < 1.5f && ink < 0.5f) baseCol = Color.Lerp(f.colour2, baseCol, Mathf.Clamp01(rim / 1.5f));
                     break;
                 }
+                case FramePattern.Football:
+                {
+                    // A striped scarf round the ring with footballs set into it.
+                    const int count = 8;
+                    float stripe = Mathf.Repeat(ang * count * 3f, 1f);
+                    float edge = (0.25f - Mathf.Abs(stripe - 0.5f)) * (2f * Mathf.PI * mid / (count * 3f));
+                    baseCol = Color.Lerp(f.colour, f.colour2, Mathf.Clamp01(edge + 0.5f)) * (0.78f + 0.3f * Mathf.Sin(t * Mathf.PI));
+                    float rim = Mathf.Min(r - r0, r1 - r);
+                    baseCol = Color.Lerp(f.colour * 0.45f, baseCol, Mathf.Clamp01(rim / 1.6f));
+                    float seg = ang * count + 0.5f, frac = seg - Mathf.Floor(seg), size = width * 1.4f;
+                    var p = new Vector2((frac - 0.5f) * (2f * Mathf.PI * mid / count), r - mid);
+                    float d = p.magnitude - size;
+                    baseCol = Color.Lerp(baseCol, f.colour * 0.3f, Mathf.Clamp01(1.8f - d) * 0.85f);
+                    if (d < 1f) baseCol = Color.Lerp(baseCol, FootballArt.SmallBall(p / size, f.colour * 0.3f, size), Mathf.Clamp01(0.5f - d));
+                    alpha = Mathf.Max(band, Mathf.Clamp01(1f - d));
+                    break;
+                }
                 case FramePattern.Rope:
                 {
                     // A twisted rope: diagonal strands with dark grooves between them.
@@ -390,7 +407,7 @@ namespace Palace
             {
                 // A soft halo just outside the ring (and a little inside).
                 float halo = Mathf.Clamp01(1f - Mathf.Abs(r - mid) / (half * 0.26f));
-                halo = halo * halo * 0.55f;
+                halo = halo * halo * 0.55f * Mathf.Clamp01((half - r) / (half * 0.06f)); // gone by the edge of the picture, so it never looks cut off
                 if (halo > alpha)
                 {
                     Color hc = f.pattern == FramePattern.Rainbow ? Color.HSVToRGB(ang, 0.6f, 1f) : Color.Lerp(f.colour, f.colour2, 0.5f);

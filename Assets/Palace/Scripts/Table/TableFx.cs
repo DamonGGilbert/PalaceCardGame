@@ -191,6 +191,8 @@ namespace Palace
                     Sprite = FxSprites.Note(1), Rainbow = true,
                     SpeedX = new Vector2(-90f, 90f), SpeedY = new Vector2(90f, 230f), Life = new Vector2(0.8f, 1.4f), Size = new Vector2(30f, 54f), Gravity = 30f, Wobble = 110f, Spin = 40f
                 };
+                case FxStyle.RedStrike: return Strike(new Color(1f, 0.3f, 0.32f)); // Matchday Red: a ball smashed through the pile
+                case FxStyle.BlueStrike: return Strike(new Color(0.35f, 0.6f, 1f)); // Matchday Blue
                 case FxStyle.Shadow: return new Look
                 {
                     Edge = new Color(0.5f, 0.25f, 0.7f, 0.9f), Ripple = new Color(0.35f, 0.15f, 0.5f, 0.9f),
@@ -205,6 +207,17 @@ namespace Palace
                 };
             }
         }
+
+        private static Look Strike(Color team) => new Look
+        {
+            Edge = new Color(team.r, team.g, team.b, 0.95f), Ripple = new Color(team.r, team.g, team.b, 0.95f),
+            Hot = Color.white, Cool = new Color(1f, 1f, 1f, 0f), Sprite = FxSprites.Football,
+            SpeedX = new Vector2(-260f, 260f), SpeedY = new Vector2(160f, 420f), Life = new Vector2(0.7f, 1.1f), Size = new Vector2(24f, 42f), Gravity = -620f, Wobble = 0f, Spin = 400f
+        };
+
+        // How loud the burning sound is: quieter for the styles that bring their own sounds.
+        public static float BurnVolume(FxStyle style) =>
+            style == FxStyle.Crescendo ? 0.35f : style == FxStyle.RedStrike || style == FxStyle.BlueStrike ? 0.25f : 1f;
 
         private static readonly Color[] Bright =
         {
@@ -364,6 +377,12 @@ namespace Palace
                 yield break;
             }
 
+            if (style == FxStyle.RedStrike || style == FxStyle.BlueStrike)
+            {
+                yield return KickAway(look, holders, pile + new Vector2(0f, 50f), h);
+                yield break;
+            }
+
             // 2. Burn from the bottom up
             var flames = new List<Image>();
             foreach (var _ in holders)
@@ -460,6 +479,72 @@ namespace Palace
         }
 
         private static readonly int[] Chord = { -12, -5, 0, 4, 7, 12 };
+
+        // The Matchday burn: a football is smashed into the cards, sending them spinning off the table.
+        private IEnumerator KickAway(Look look, List<RectTransform> holders, Vector2 hit, float h)
+        {
+            Color team = look.Edge;
+            var ball = UIBuild.Image("Football", Layer, FxSprites.Football, Color.white, Vector2.one * (h * 0.62f), hit);
+            ball.raycastTarget = false;
+            var rt = ball.rectTransform;
+            Vector2 from = hit + new Vector2(-260f, -430f);
+            AudioManager.Play(Sfx.Kick, 0.8f);
+            yield return Tween.Run(Mathf.Max(0.2f, Tween.Scaled(0.3f)), t =>
+            {
+                if (rt == null) return;
+                rt.anchoredPosition = Vector2.Lerp(from, hit, t) + new Vector2(-70f * Mathf.Sin(t * Mathf.PI), 0f); // it bends in
+                rt.localScale = Vector3.one * Mathf.Lerp(2.1f, 1f, t);
+                rt.localEulerAngles = new Vector3(0f, 0f, -520f * t);
+                rt.SetAsLastSibling(); // in front of its own trail
+                Emit(rt.anchoredPosition, FxSprites.Dot, Random.insideUnitCircle * 20f, 0.35f, h * 0.45f * rt.localScale.x, new Color(team.r, team.g, team.b, 0.45f), new Color(team.r, team.g, team.b, 0f), 0f, 0f, 0f);
+            }, x => x);
+            if (rt == null) yield break; // a new game cleared the table
+
+            AudioManager.Play(Sfx.Kick, 1f);
+            AudioManager.Play(Sfx.Crowd, 0.5f);
+            Ripple(hit, look.Ripple);
+            Ripple(hit, new Color(1f, 1f, 1f, 0.8f), 0.07f);
+            for (int i = 0; i < 16; i++) Spawn(look, hit + Random.insideUnitCircle * (h * 0.3f));
+            for (int i = 0; i < 26; i++)
+            {
+                float a = i / 26f * Mathf.PI * 2f;
+                Color c = i % 2 == 0 ? Color.white : new Color(team.r, team.g, team.b, 1f);
+                Emit(hit, FxSprites.Sparkle, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Random.Range(240f, 420f), Random.Range(0.45f, 0.8f), Random.Range(18f, 34f), c, new Color(c.r, c.g, c.b, 0f), 0f, 200f, 0f);
+            }
+
+            int n = holders.Count;
+            var homes = new List<Vector2>();
+            var away = new List<Vector2>();
+            var fades = new List<CanvasGroup>();
+            var turns = new List<float>();
+            for (int i = 0; i < n; i++)
+            {
+                if (holders[i] == null) yield break;
+                holders[i].GetComponent<RectMask2D>().enabled = false;            // a mask can't follow a spinning card
+                fades.Add(holders[i].gameObject.AddComponent<CanvasGroup>());
+                homes.Add(holders[i].anchoredPosition);
+                float side = n > 1 ? i / (n - 1f) * 2f - 1f : 0.3f;
+                away.Add(new Vector2(side * 430f + Random.Range(-60f, 60f), Random.Range(330f, 520f)));
+                turns.Add(Random.Range(260f, 560f) * (side < 0f ? 1f : -1f));
+            }
+            yield return Tween.Run(Mathf.Max(0.6f, Tween.Scaled(0.95f)), t =>
+            {
+                for (int i = 0; i < n; i++)
+                {
+                    if (holders[i] == null) continue;
+                    holders[i].anchoredPosition = homes[i] + new Vector2(away[i].x * t, away[i].y * t - 520f * t * t); // up, over and down
+                    holders[i].localEulerAngles = new Vector3(0f, 0f, turns[i] * t);
+                    fades[i].alpha = Mathf.Clamp01(2.2f - t * 2.2f);
+                }
+                if (rt == null) return;
+                rt.anchoredPosition = hit + new Vector2(330f * t, 620f * t);
+                rt.localScale = Vector3.one * Mathf.Lerp(1f, 0.45f, t);
+                rt.localEulerAngles = new Vector3(0f, 0f, -520f - 700f * t);
+                ball.color = new Color(1f, 1f, 1f, Mathf.Clamp01(3f - t * 3f));
+            }, x => x);
+            foreach (var holder in holders) if (holder != null) Destroy(holder.gameObject);
+            if (ball != null) Destroy(ball.gameObject);
+        }
 
         // An Ace used as a burn: a big flash on the pile, shockwave rings and a burst of the burner's particles flying outwards.
         public void BurnFlare(Vector2 at)
@@ -803,6 +888,14 @@ namespace Palace
                     yield return PlayMelody(at);
                     break;
 
+                case CelebrationStyle.RedGoal:
+                    yield return ScoreGoal(at, new Color(0.9f, 0.15f, 0.2f));
+                    break;
+
+                case CelebrationStyle.BlueGoal:
+                    yield return ScoreGoal(at, new Color(0.16f, 0.42f, 0.95f));
+                    break;
+
                 default: // confetti
                     for (int i = 0; i < 130; i++)
                     {
@@ -906,6 +999,78 @@ namespace Palace
                     notes[i].anchoredPosition = homes[i] + new Vector2(0f, 190f * Mathf.Clamp01(t * 1.4f - 0.4f * i / notes.Count));
             }, x => x);
             if (root != null) Destroy(root.gameObject);
+        }
+
+        // The Matchday win: a goal drops in, the winner's shot curls into the top corner, the net bulges and team confetti rains down.
+        private IEnumerator ScoreGoal(Vector2 at, Color team)
+        {
+            // In a game: above or below the big WINS banner, so neither covers the other. In the small preview: just above the middle.
+            Rect area = Layer.rect;
+            bool fullTable = area.height > 800f;
+            Vector2 centre = fullTable ? new Vector2(Mathf.Clamp(at.x, -200f, 200f), at.y > -150f ? 285f : -205f)
+                : new Vector2(at.x, Mathf.Min(at.y + 170f, area.yMax - 170f));
+            const float size = 460f;                                              // the goal fills the bottom 57% of its square picture
+
+            RectTransform root = UIBuild.Rect("Goal", Layer, new Vector2(size, size), centre + new Vector2(0f, size * 0.21f));
+            var group = root.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            var net = UIBuild.Image("Net", root, FxSprites.Goal, Color.white, new Vector2(size, size), Vector2.zero).rectTransform;
+            var ball = UIBuild.Image("Football", root, FxSprites.Football, Color.white, Vector2.one * 74f, Vector2.zero).rectTransform;
+            ball.gameObject.SetActive(false);
+            yield return Tween.Run(0.28f, t =>
+            {
+                if (root == null) return;
+                group.alpha = t;
+                root.localScale = Vector3.one * Mathf.LerpUnclamped(0.6f, 1f, UIMotion.BackOut(t));
+            }, x => x);
+            if (root == null) yield break;
+
+            // The shot: from the winner, bending away and then into the top corner.
+            AudioManager.Play(Sfx.Kick, 0.9f);
+            ball.gameObject.SetActive(true);
+            Vector2 start = at - root.anchoredPosition, corner = new Vector2(size * 0.33f, -size * 0.03f), bend = (start + corner) * 0.5f + new Vector2(280f, 90f);
+            yield return Tween.Run(0.5f, t =>
+            {
+                if (root == null) return;
+                ball.anchoredPosition = Vector2.Lerp(Vector2.Lerp(start, bend, t), Vector2.Lerp(bend, corner, t), t);
+                ball.localScale = Vector3.one * Mathf.Lerp(1.7f, 0.85f, t);
+                ball.localEulerAngles = new Vector3(0f, 0f, 620f * t);
+                root.SetAsLastSibling(); // in front of its own trail
+                Emit(root.anchoredPosition + ball.anchoredPosition, FxSprites.Dot, Vector2.zero, 0.35f, 54f * ball.localScale.x, new Color(team.r, team.g, team.b, 0.5f), new Color(team.r, team.g, team.b, 0f), 0f, 0f, 0f);
+            }, x => x);
+            if (root == null) yield break;
+
+            AudioManager.Play(Sfx.Crowd, 0.9f);
+            Ripple(root.anchoredPosition + corner, new Color(team.r, team.g, team.b, 0.95f));
+            // Inside the net, so the big WINS banner never covers it.
+            var shout = UIKit.Label(root, "GOAL!", 92f, new Vector2(700f, 120f), new Vector2(0f, size * -0.2f), TMPro.TextAlignmentOptions.Center, Color.white, true);
+            shout.outlineWidth = 0.22f;
+            shout.outlineColor = new Color32(255, 255, 255, 255);
+            StartCoroutine(GoalConfetti(root.anchoredPosition, team));
+            yield return Tween.Run(1.7f, t =>
+            {
+                if (root == null) return;
+                float shake = Mathf.Exp(-t * 7f) * Mathf.Sin(t * 60f);
+                net.localScale = new Vector3(1f + 0.05f * shake, 1f - 0.04f * shake, 1f);                // the net bulges and settles
+                float drop = Mathf.Clamp01(t * 3.2f), bounce = Mathf.Abs(Mathf.Cos(drop * Mathf.PI * 1.5f)) * (1f - drop);
+                ball.anchoredPosition = new Vector2(corner.x - 50f * drop, Mathf.Lerp(-size * 0.5f + 34f, corner.y, bounce)); // it falls and bounces
+                ball.localEulerAngles = new Vector3(0f, 0f, 620f + 160f * drop);
+                shout.rectTransform.localScale = Vector3.one * (UIMotion.BackOut(Mathf.Clamp01(t * 7f)) * (1f + 0.04f * Mathf.Sin(t * 22f)));
+                group.alpha = Mathf.Clamp01((1f - t) * 4f);
+            }, x => x);
+            if (root != null) Destroy(root.gameObject);
+        }
+
+        private IEnumerator GoalConfetti(Vector2 at, Color team)
+        {
+            for (int i = 0; i < 110; i++)
+            {
+                Color c = i % 2 == 0 ? Color.white : Color.Lerp(team, Color.white, i % 4 == 1 ? 0.2f : 0f);
+                Vector2 p = at + new Vector2(Random.Range(-470f, 470f), Random.Range(170f, 330f));
+                if (i % 12 == 0) Emit(p, FxSprites.Football, new Vector2(Random.Range(-70f, 70f), Random.Range(-40f, 60f)), 1.9f, Random.Range(34f, 52f), Color.white, new Color(1f, 1f, 1f, 0f), -420f, Random.Range(-300f, 300f), 0f);
+                else Emit(p, null, new Vector2(Random.Range(-70f, 70f), Random.Range(-60f, 20f)), Random.Range(1.5f, 2.2f), Random.Range(11f, 18f), c, new Color(c.r, c.g, c.b, 0f), -260f, Random.Range(-420f, 420f), 60f, 0.55f);
+                if (i % 8 == 7) yield return new WaitForSecondsRealtime(0.05f);
+            }
         }
 
         // particles

@@ -791,6 +791,8 @@ namespace Palace
                 case FxStyle.TidalWave: word = "SPLASH!"; colour = new Color(0.55f, 0.95f, 1f); return true;
                 case FxStyle.Stampede: word = "YEEHAW!"; colour = new Color(1f, 0.82f, 0.42f); return true;
                 case FxStyle.Crescendo: word = "CRESCENDO!"; colour = new Color(1f, 0.62f, 0.88f); return true;
+                case FxStyle.RedStrike: word = "TOP CORNER!"; colour = new Color(1f, 0.42f, 0.42f); return true;
+                case FxStyle.BlueStrike: word = "SCREAMER!"; colour = new Color(0.5f, 0.75f, 1f); return true;
                 default: word = null; colour = Color.white; return false;
             }
         }
@@ -2394,7 +2396,7 @@ namespace Palace
                     table.SetDiscardPile(shownPile);
                     Haptics.Buzz();
                     FxStyle burnStyle = FxOf(e.Player); // everyone burns in their own style
-                    AudioManager.Play(Sfx.Burn, burnStyle == FxStyle.Crescendo ? 0.35f : 1f); // quieter under the Encore chord
+                    AudioManager.Play(Sfx.Burn, TableFx.BurnVolume(burnStyle));
                     fx.BurnFlare(table.DiscardPoint); // every burn, in any style: a fiery flash so it's unmistakable
                     string burner = e.Player >= 0 && e.Player < Game.State.Players.Count ? Game.State.Players[e.Player].Name : "";
                     bool goesAgain = e.Player >= 0 && e.Player < Game.State.Players.Count && !Game.State.Players[e.Player].IsFinished;

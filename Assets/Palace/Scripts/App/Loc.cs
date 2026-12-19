@@ -749,6 +749,9 @@ namespace Palace
             Add("SPLASH!", "PLUSK!", "¡SPLASH!");
             Add("YEEHAW!", "JIHAA!", "¡YIJA!");
             Add("CRESCENDO!", "CRESCENDO!", "¡CRESCENDO!");
+            Add("TOP CORNER!", "W OKIENKO!", "¡POR LA ESCUADRA!");
+            Add("SCREAMER!", "PETARDA!", "¡GOLAZO!");
+            Add("GOAL!", "GOL!", "¡GOL!");
             Add("OVERLOAD!", "PRZECIĄŻENIE!", "¡SOBRECARGA!");
             Add("INFERNO!", "PIEKŁO!", "¡INFIERNO!");
             Add("STRIKE!", "UDERZENIE!", "¡GOLPE!");
@@ -1733,6 +1736,12 @@ namespace Palace
             Add("Encore", "Bis", "Bis");
             Add("Crescendo", "Crescendo", "Crescendo");
             Add("Victory Melody", "Melodia zwycięstwa", "Melodía de la victoria");
+            Add("Matchday Red", "Dzień meczowy: czerwoni", "Día de partido: rojo");
+            Add("Matchday Blue", "Dzień meczowy: niebiescy", "Día de partido: azul");
+            Add("Top Corner", "W okienko", "Por la escuadra");
+            Add("Screamer", "Petarda", "Golazo");
+            Add("Red Roar", "Czerwony ryk", "Rugido rojo");
+            Add("Blue Roar", "Niebieski ryk", "Rugido azul");
             // Daily games, random online games and adding friends
             Add("Daily games", "Gry dnia", "Juegos diarios");
             Add("New games in {0}h {1}m", "Nowe gry za {0} godz. {1} min", "Juegos nuevos en {0} h {1} min");

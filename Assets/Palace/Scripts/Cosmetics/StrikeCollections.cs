@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The Strike range: thirteen themed collections (tactical, neon, explosive, healing, stealth, the mermaid, the cowboy, music...), each with a matching table.
+    // The Strike range: fifteen themed collections (tactical, neon, explosive, healing, stealth, the mermaid, the cowboy, music, football...), each with a matching table.
     public static class StrikeCollections
     {
         // Prices before Cosmetics.PriceMultiplier (x10): 5,000 to 20,000 coins in the game.
@@ -204,6 +204,32 @@ namespace Palace
                 nameFace = C(0xFFB0E0), nameOutline = C(0x3A0E5A), nameOutlineWidth = 0.32f,
                 framePattern = FramePattern.Vinyl, frameAnim = FrameAnimation.Spin, frameA = C(0x1C1436), frameB = C(0xFFD667),
                 burn = FxStyle.Crescendo, burnName = "Crescendo", win = CelebrationStyle.Melody, winName = "Victory Melody"
+            },
+            new Set
+            {
+                // A spinning football under the floodlights, a pitch table, a knitted scarf banner and a ball-and-scarf frame: the red team...
+                key = "matchred", name = "Matchday Red",
+                back = S(Motif.Stadium, 0x24050A, 0xD8202C, 0xFFF1D6, 100, ArtMotion.Tide),
+                banner = S(Motif.Scarf, 0x3C060C, 0xCE1B28, 0xF7F3EC, 40, ArtMotion.Tide),
+                felt = S(Motif.Pitch, 0x52070F, 0xB81A26, 0xFFF4EA, 100),
+                paper = 0xFBF6F0, shade = 0xEBDCD6, edge = 0xC41A28, ink = 0x8E0F1B,
+                red = new Color(0.80f, 0.06f, 0.11f), black = new Color(0.16f, 0.05f, 0.07f),
+                nameFace = C(0xFFE9E6), nameOutline = C(0x8E0F1B), nameOutlineWidth = 0.34f,
+                framePattern = FramePattern.Football, frameAnim = FrameAnimation.Spin, frameA = C(0xD8202C), frameB = C(0xF7F3EC),
+                burn = FxStyle.RedStrike, burnName = "Top Corner", win = CelebrationStyle.RedGoal, winName = "Red Roar"
+            },
+            new Set
+            {
+                // ...and the blue team.
+                key = "matchblue", name = "Matchday Blue",
+                back = S(Motif.Stadium, 0x050E2C, 0x1F62E0, 0xEAF3FF, 100, ArtMotion.Tide),
+                banner = S(Motif.Scarf, 0x061440, 0x1B57CE, 0xF2F6FC, 40, ArtMotion.Tide),
+                felt = S(Motif.Pitch, 0x081D58, 0x1A50BC, 0xEEF5FF, 100),
+                paper = 0xF4F8FD, shade = 0xD8E3F2, edge = 0x1B57CE, ink = 0x0F3A94,
+                red = new Color(0.78f, 0.07f, 0.16f), black = new Color(0.04f, 0.12f, 0.33f),
+                nameFace = C(0xE6F0FF), nameOutline = C(0x0F3A94), nameOutlineWidth = 0.34f,
+                framePattern = FramePattern.Football, frameAnim = FrameAnimation.Spin, frameA = C(0x1F62E0), frameB = C(0xF2F6FC),
+                burn = FxStyle.BlueStrike, burnName = "Screamer", win = CelebrationStyle.BlueGoal, winName = "Blue Roar"
             }
         };
     }

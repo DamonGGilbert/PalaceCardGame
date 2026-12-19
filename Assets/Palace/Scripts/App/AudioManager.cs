@@ -4,12 +4,13 @@ using UnityEngine;
 
 namespace Palace
 {
-    public enum Sfx { CardPlay, CardDraw, Reveal, PickUp, Burn, Skip, Reverse, Reset, Win, Select, Button, YourTurn, EventStart, Note, Honk, Horn, Boing, Dread }
+    public enum Sfx { CardPlay, CardDraw, Reveal, PickUp, Burn, Skip, Reverse, Reset, Win, Select, Button, YourTurn, EventStart, Note, Honk, Horn, Boing, Dread, Kick, Crowd }
 
     // Plays sound effects (the game has no background music).
     public class AudioManager : MonoBehaviour
     {
         private const int SampleRate = 44100;
+        private const float Master = 0.7f; // everything about 3 dB down, so it is never harsh on a phone speaker
 
         private static AudioManager instance;
         private readonly Dictionary<Sfx, AudioClip> clips = new Dictionary<Sfx, AudioClip>();
@@ -41,7 +42,7 @@ namespace Palace
             AudioSource src = a.sfxSources[a.nextSource];
             a.nextSource = (a.nextSource + 1) % a.sfxSources.Length;
             src.pitch = 1f + UnityEngine.Random.Range(-0.04f, 0.04f); // tiny variation so repeats don't sound robotic
-            src.PlayOneShot(clip, volume * GameSettings.SfxVolume);
+            src.PlayOneShot(clip, volume * GameSettings.SfxVolume * Master);
         }
 
         // A musical note: semitones above (or below) the C it's tuned to.
@@ -52,7 +53,7 @@ namespace Palace
             AudioSource src = a.noteSources[a.nextNote];
             a.nextNote = (a.nextNote + 1) % a.noteSources.Length;
             src.pitch = Mathf.Pow(2f, semitone / 12f);
-            src.PlayOneShot(a.clips[Sfx.Note], volume * GameSettings.SfxVolume);
+            src.PlayOneShot(a.clips[Sfx.Note], volume * GameSettings.SfxVolume * Master);
         }
 
         private void Init()
@@ -75,7 +76,7 @@ namespace Palace
             clips[Sfx.CardPlay] = Make("card_play", 0.10f, (t, i) => Noise(rnd, 0.35f) * Mathf.Exp(-t * 55f) * 0.8f
                                                                        + Mathf.Sin(Tau * 150f * t) * Mathf.Exp(-t * 40f) * 0.45f);
             clips[Sfx.CardDraw] = Make("card_draw", 0.16f, (t, i) => Noise(rnd, 0.2f) * Window(t, 0.16f) * 0.55f);
-            clips[Sfx.Reveal] = Make("reveal", 0.12f, (t, i) => Noise(rnd, 0.5f) * Mathf.Exp(-t * 30f) * 0.6f
+            clips[Sfx.Reveal] = Make("reveal", 0.12f, (t, i) => Noise(rnd, 0.5f) * Mathf.Exp(-t * 30f) * 0.95f
                                                                + Mathf.Sin(Tau * 2200f * t) * Mathf.Exp(-t * 120f) * 0.2f);
             clips[Sfx.PickUp] = Make("pick_up", 0.5f, (t, i) =>
             {
@@ -90,7 +91,7 @@ namespace Palace
             clips[Sfx.Burn] = Make("burn", 0.85f, (t, i) =>
             {
                 float env = Mathf.Clamp01(t / 0.03f) * Mathf.Exp(-t * 3.5f);
-                float crackle = rnd.NextDouble() < 0.004 ? (float)(rnd.NextDouble() * 2 - 1) * 1.5f : 0f;
+                float crackle = rnd.NextDouble() < 0.004 ? (float)(rnd.NextDouble() * 2 - 1) * 0.7f : 0f;
                 return (Noise(rnd, 0.15f + 0.3f * Mathf.Exp(-t * 4f)) * 0.7f + crackle + Mathf.Sin(Tau * 60f * t) * 0.35f) * env;
             });
             clips[Sfx.Skip] = Make("skip", 0.22f, (t, i) => Blip(t, 0f, 0.08f, 880f) + Blip(t, 0.11f, 0.08f, 660f));
@@ -144,6 +145,17 @@ namespace Palace
                 float beat = t % 1.05f, thump = Mathf.Sin(Tau * (70f - 28f * beat) * beat) * Mathf.Exp(-beat * 9f);
                 return drone * swell * 0.14f + thump * 0.4f + Noise(rnd, 0.04f) * swell * 0.35f;
             });
+            // A football being struck: a deep thump with a soft slap of leather.
+            clips[Sfx.Kick] = Make("kick", 0.22f, (t, i) => Mathf.Sin(Tau * (62f * t + 2.6f * (1f - Mathf.Exp(-t * 26f)))) * Mathf.Exp(-t * 17f) * 0.75f
+                                                             + Noise(rnd, 0.18f) * Mathf.Exp(-t * 60f) * 0.5f);
+            // A crowd cheering: a warm roar that swells and dies away.
+            clips[Sfx.Crowd] = Make("crowd", 2.2f, (t, i) =>
+            {
+                float swell = Mathf.Clamp01(t / 0.28f) * Mathf.Pow(Mathf.Clamp01((2.2f - t) / 1.7f), 1.4f);
+                float voices = 0f;
+                for (int k = 0; k < 7; k++) voices += Mathf.Sin(Tau * (215f + k * 31f) * t + 2.4f * Mathf.Sin(Tau * (3.1f + k * 0.7f) * t + k));
+                return (Noise(rnd, 0.09f) * 0.75f + voices * 0.02f) * swell;
+            });
             clips[Sfx.Boing] = Make("boing", 0.4f, (t, i) => Mathf.Sin(Tau * (190f * t + 9f * Mathf.Sin(Tau * 7f * t) * Mathf.Exp(-t * 5f))) * Mathf.Exp(-t * 8f) * Mathf.Clamp01(t / 0.004f) * 0.5f);
             // One warm, bell-like piano note (C), played at different pitches for tunes.
             clips[Sfx.Note] = Make("note", 1.3f, (t, i) =>
@@ -188,6 +200,19 @@ namespace Palace
             return Mathf.Sin(Tau * freq * lt) * Mathf.Exp(-lt * 12f) * Mathf.Clamp01(lt / 0.005f) * 0.4f;
         }
 
+        // Takes the sharp edge off a sound: rolls off the hiss above about 3 kHz (small speakers exaggerate it) and eases the first few milliseconds in.
+        private static void Soften(float[] data)
+        {
+            const float keep = 0.35f, easeIn = SampleRate * 0.003f;
+            float one = 0f, two = 0f;
+            for (int i = 0; i < data.Length; i++)
+            {
+                one += (data[i] - one) * keep;
+                two += (one - two) * keep;
+                data[i] = Mathf.Clamp(two * Mathf.Clamp01(i / easeIn), -1f, 1f);
+            }
+        }
+
         private static AudioClip Make(string name, float seconds, Func<float, int, float> sample, bool fadeEnd = true)
         {
             int count = Mathf.CeilToInt(seconds * SampleRate);
@@ -195,8 +220,9 @@ namespace Palace
             for (int i = 0; i < count; i++)
             {
                 float fade = fadeEnd ? Mathf.Clamp01((count - i) / (SampleRate * 0.01f)) : 1f; // avoid clicks at the end
-                data[i] = Mathf.Clamp(sample(i / (float)SampleRate, i) * fade, -1f, 1f);
+                data[i] = sample(i / (float)SampleRate, i) * fade;
             }
+            Soften(data);
             var clip = AudioClip.Create(name, count, 1, SampleRate, false);
             clip.SetData(data, 0);
             return clip;

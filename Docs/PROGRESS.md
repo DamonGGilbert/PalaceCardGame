@@ -208,3 +208,8 @@
 - [x] To add a character: add them to Characters.All (before the boss, who stays last) and a drawing at the END of
       CharacterArt.Names (its order is what saves and online games use for the secret pictures)
 - [x] Test games: `-palace-chatty` lets the computer players talk and tries the secrets
+
+## Matchday sets and softer sounds ✅ (code)
+- [x] Matchday Red and Matchday Blue (StrikeCollections, drawing in Visuals/FootballArt.cs and CodeCosmetics): card back, table, deck, banner,
+      name style, frame, burn (Top Corner / Screamer) and win (Red Roar / Blue Roar). No real club's name, badge or kit
+- [x] Every sound is about 3 dB quieter with its sharp edges rolled off (AudioManager.Soften and Master); the burn's loud crackles are halved

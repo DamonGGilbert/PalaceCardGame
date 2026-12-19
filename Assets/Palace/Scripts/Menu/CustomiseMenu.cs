@@ -598,7 +598,7 @@ namespace Palace
                             new Card(9001, Rank.Seven, Suit.Spades), new Card(9002, Rank.Queen, Suit.Hearts),
                             new Card(9003, Rank.Ten, Suit.Hearts), new Card(9004, Rank.Ten, Suit.Spades)
                         };
-                        AudioManager.Play(Sfx.Burn, effect.style == FxStyle.Crescendo ? 0.35f : 1f);
+                        AudioManager.Play(Sfx.Burn, TableFx.BurnVolume(effect.style));
                         yield return fx.Burn(cards, new Vector2(0f, -60f), 1.3f, effect.style);
                     }
                     else if (item is CelebrationSkin win)
@@ -806,6 +806,8 @@ namespace Palace
                 case CelebrationStyle.PearlTide: return (FxSprites.Dot, new Color(0.97f, 0.96f, 0.92f), new Color(0.95f, 0.78f, 0.3f), 20f, true);
                 case CelebrationStyle.Hoedown: return (FxSprites.Horseshoe, new Color(0.86f, 0.88f, 0.94f), new Color(1f, 0.82f, 0.38f), 34f, false);
                 case CelebrationStyle.Melody: return (FxSprites.Note(1), new Color(0.35f, 0.92f, 1f), new Color(1f, 0.5f, 0.8f), 40f, false);
+                case CelebrationStyle.RedGoal: return (FxSprites.Football, Color.white, new Color(1f, 0.72f, 0.72f), 34f, false);
+                case CelebrationStyle.BlueGoal: return (FxSprites.Football, Color.white, new Color(0.7f, 0.82f, 1f), 34f, false);
                 default: return (FxSprites.Streak, Color.white, new Color(0.35f, 0.9f, 0.85f), 70f, false);
             }
         }
