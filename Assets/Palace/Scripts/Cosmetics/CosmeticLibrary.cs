@@ -33,7 +33,7 @@ namespace Palace
         public int price;            // in coins; 0 = free / owned from the start
         public Sprite preview;       // shown on the Customise screen
         public bool storeOnly;       // only from a real-money pack (none at the moment: everything is bought with coins)
-        public bool premium;         // the luxury range: shown with a PREMIUM badge
+        public bool premium;         // animated items and the sets they belong to: shown with a PREMIUM badge
     }
 
     [Serializable] public class TableSkin : CosmeticItem
@@ -202,7 +202,7 @@ namespace Palace
                 if (!nameStyles.Exists(n => n.id == set.NameId))
                     nameStyles.Add(new NameStyle
                     {
-                        id = set.NameId, displayName = set.name, price = StrikeCollections.NamePrice,
+                        id = set.NameId, displayName = set.name, price = StrikeCollections.NamePrice, premium = true,
                         face = set.nameFace, outline = set.nameOutline, outlineWidth = set.nameOutlineWidth
                     });
                 if (!effects.Exists(e => e.id == set.BurnId))

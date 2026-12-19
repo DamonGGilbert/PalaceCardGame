@@ -55,6 +55,48 @@ namespace Palace
             Crew.Changed += OnChanged;
         }
 
+        // Player cards: set by the main menu (the Customise screen draws the items and opens for choosing them).
+        public Action<CosmeticItem, Transform, PlayerCard.Info> DrawItem;
+        public Action OnChooseItems;
+        private GameObject playerCard;
+
+        // A player's card: yours with an empty id, otherwise a friend's or a recent player's.
+        public void OpenCard(string id)
+        {
+            bool me = string.IsNullOrEmpty(id);
+            Friends.Friend f = me ? null : Friends.FindAnyone(id);
+            if ((!me && f == null) || DrawItem == null) return;
+            PlayerCard.Info info = me
+                ? new PlayerCard.Info
+                {
+                    me = true, name = GameSettings.PlayerName, avatar = GameSettings.AvatarIfUnlocked, level = Progress.Level, collected = Showcase.Collected,
+                    crewTag = Crew.InCrew ? Crew.Tag : "", crewColour = Crew.ColourIndex,
+                    frame = Cosmetics.WornId(CosmeticCategory.Frame), banner = Cosmetics.WornId(CosmeticCategory.Banner),
+                    nameStyle = Cosmetics.WornId(CosmeticCategory.NameStyle), font = Cosmetics.WornId(CosmeticCategory.Font), showcase = Showcase.MineText,
+                    wearing = Worn(Cosmetics.WornId(CosmeticCategory.CardBack), Cosmetics.WornId(CosmeticCategory.Effects), Cosmetics.WornId(CosmeticCategory.Celebration), Cosmetics.WornId(CosmeticCategory.Frame))
+                }
+                : new PlayerCard.Info
+                {
+                    name = f.name, avatar = f.avatar, level = f.level, collected = f.collected, crewTag = f.crewTag, crewColour = f.crewColour,
+                    frame = f.frame, banner = f.banner, nameStyle = f.nameStyle, font = f.font, showcase = f.showcase, wearing = Worn(f.back, f.effect, f.celebration, f.frame)
+                };
+            info.stats = RowStats(id, me);
+            if (playerCard != null) Destroy(playerCard);
+            AudioManager.Play(Sfx.Button, 0.7f);
+            playerCard = PlayerCard.Open(screen.transform, info, DrawItem, () => OnChooseItems?.Invoke(), () => OpenCard(""));
+        }
+
+        private static string Worn(params string[] ids) => string.Join(",", ids.Where(i => !string.IsNullOrEmpty(i)));
+
+        // Makes a whole row open that player's card (the star and Remove button on it still work).
+        private void TapForCard(Image row, string id)
+        {
+            row.raycastTarget = true;
+            var button = row.gameObject.AddComponent<Button>();
+            button.targetGraphic = row;
+            button.onClick.AddListener(() => OpenCard(id));
+        }
+
         private void OnDestroy()
         {
             Progress.Changed -= OnChanged;
@@ -321,7 +363,8 @@ namespace Palace
             TimeSpan left = Friends.UntilNewWeek;
             Text(Loc.F("1st place 10 points, escaping (not last) 5, playing 1. New week in {0}d {1}h.", left.Days, left.Hours),
                 22f, UIKit.Muted, new Vector2(0f, y - 62f));
-            y -= 100f;
+            Text(Loc.T("Tap anyone to see their player card and the items they're showing off."), 22f, UIKit.Muted, new Vector2(0f, y - 94f));
+            y -= 132f;
 
             // Rivalry: last week's champion, and how far you are from the person just above (or below) you.
             var champ = Friends.Champion;
@@ -371,6 +414,7 @@ namespace Palace
                 var card = UIKit.Panel(content, new Vector2(1240f, 100f), new Vector2(0f, y - 50f),
                     r.me ? new Color(0.36f, 0.28f, 0.1f, 0.95f) : new Color(0f, 0f, 0f, 0.35f));
                 Pin(card.rectTransform);
+                TapForCard(card, r.id);
                 Transform t = card.transform;
                 UIKit.Label(t, "#" + (i + 1), 32f, new Vector2(90f, 60f), new Vector2(-560f, 0f), TextAlignmentOptions.Center,
                     i < 3 ? medal[i] : UIKit.Muted, true);
@@ -403,6 +447,7 @@ namespace Palace
                 {
                     var card = UIKit.Panel(content, new Vector2(1240f, 84f), new Vector2(0f, y - 42f), new Color(0f, 0f, 0f, 0.28f));
                     Pin(card.rectTransform);
+                    TapForCard(card, f.id);
                     Avatar(card.transform, f.avatar, f.frame, f.name, new Vector2(-460f, 0f));
                     UIKit.Label(card.transform, f.name ?? "?", 28f, new Vector2(400f, 44f), new Vector2(-130f, 0f), TextAlignmentOptions.Left, UIKit.Text, true).textWrappingMode = TextWrappingModes.NoWrap;
                     if (f.level > 0) UIKit.Label(card.transform, Loc.F("Lv {0}", f.level), 24f, new Vector2(130f, 40f), new Vector2(150f, 0f), TextAlignmentOptions.Center, UIKit.Muted, true);
@@ -423,7 +468,7 @@ namespace Palace
         private static string RowStats(string id, bool me)
         {
             int wins, sheds;
-            Friends.Friend f = me ? null : Friends.Find(id);
+            Friends.Friend f = me ? null : Friends.FindAnyone(id);
             if (me) { wins = Friends.MyWeekWins; sheds = Friends.MyWeekShedheads; }
             else if (f != null) { wins = Friends.WinsThisWeek(f); sheds = Friends.ShedheadsThisWeek(f); }
             else return "";

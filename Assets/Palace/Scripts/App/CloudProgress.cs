@@ -87,6 +87,7 @@ namespace Palace
                     if (!string.IsNullOrEmpty(equip)) snap.equipped.Add(c + "=" + equip);
                 }
             }
+            if (Showcase.CloudPair != null) snap.equipped.Add(Showcase.CloudPair); // restored along with what you wear
             foreach (var p in ShopCatalog.Products)
                 if (Shop.IsOwned(p.Id)) snap.purchases.Add(p.Id);
             return snap;

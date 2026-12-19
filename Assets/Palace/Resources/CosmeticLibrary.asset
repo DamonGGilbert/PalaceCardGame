@@ -78,7 +78,7 @@ MonoBehaviour:
     price: 400
     preview: {fileID: 21300000, guid: 9d2c61f2a5cecb947ac2259963adf063, type: 3}
     storeOnly: 0
-    premium: 0
+    premium: 1
     table: {fileID: 0}
     tablePath: Tables/pub_table_lagoon
     animatedWater: 1
@@ -155,60 +155,60 @@ MonoBehaviour:
     life: 0
   - id: table_premium_marble
     displayName: Marble Hall
-    price: 3800
+    price: 1200
     preview: {fileID: 21300000, guid: 3cad462b958acb649a7dd1754865093e, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/premium_table_marble
     animatedWater: 0
     life: 0
   - id: table_premium_gold
     displayName: Gold Filigree
-    price: 4000
+    price: 1250
     preview: {fileID: 21300000, guid: 8b1d9ee8262fd3540a962584c3192928, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/premium_table_gold
     animatedWater: 0
     life: 0
   - id: table_premium_damask
     displayName: Royal Velvet
-    price: 4000
+    price: 1250
     preview: {fileID: 21300000, guid: 38b67c17a3b4a6148be22adf1a1e8458, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/premium_table_damask
     animatedWater: 0
     life: 0
   - id: table_premium_neon
     displayName: Neon Arcade
-    price: 4200
+    price: 1300
     preview: {fileID: 21300000, guid: f30b917fb2b9c024686693df5145449c, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/premium_table_neon
     animatedWater: 0
     life: 0
   - id: table_premium_galaxy
     displayName: Galaxy
-    price: 4500
+    price: 1400
     preview: {fileID: 21300000, guid: 4c2edf187db86b447a0120bb28ae6190, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/premium_table_galaxy
     animatedWater: 0
     life: 0
   - id: table_premium_holo
     displayName: Holographic
-    price: 5000
+    price: 1500
     preview: {fileID: 21300000, guid: 89e7afc273bb8404db2277f19f92c78f, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/premium_table_holo
     animatedWater: 0
@@ -1012,10 +1012,10 @@ MonoBehaviour:
     black: {r: 0.62, g: 1, b: 0.96, a: 1}
   - id: deck_premium_ivory
     displayName: Royal Ivory
-    price: 2800
+    price: 800
     preview: {fileID: 21300000, guid: 602e7ebafe5402643b600c066b21c372, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     face: {fileID: 21300000, guid: 602e7ebafe5402643b600c066b21c372, type: 3}
     hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
     diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
@@ -1028,10 +1028,10 @@ MonoBehaviour:
     black: {r: 0.08, g: 0.1, b: 0.26, a: 1}
   - id: deck_premium_obsidian
     displayName: Obsidian Gold
-    price: 3000
+    price: 850
     preview: {fileID: 21300000, guid: 6590823b88b8b014f98e22b83725fcbd, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     face: {fileID: 21300000, guid: 6590823b88b8b014f98e22b83725fcbd, type: 3}
     hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
     diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
@@ -1044,10 +1044,10 @@ MonoBehaviour:
     black: {r: 0.93, g: 0.9, b: 0.82, a: 1}
   - id: deck_premium_rose
     displayName: Rose Quartz
-    price: 3000
+    price: 850
     preview: {fileID: 21300000, guid: f0d776bc8c30bb54e8218389e22e3381, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     face: {fileID: 21300000, guid: f0d776bc8c30bb54e8218389e22e3381, type: 3}
     hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
     diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
@@ -1060,10 +1060,10 @@ MonoBehaviour:
     black: {r: 0.26, g: 0.12, b: 0.3, a: 1}
   - id: deck_premium_emerald
     displayName: Emerald Prestige
-    price: 3200
+    price: 900
     preview: {fileID: 21300000, guid: 29855364ad2e116489f7e5cfd28edfb6, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     face: {fileID: 21300000, guid: 29855364ad2e116489f7e5cfd28edfb6, type: 3}
     hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
     diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
@@ -1076,10 +1076,10 @@ MonoBehaviour:
     black: {r: 0.96, g: 0.93, b: 0.8, a: 1}
   - id: deck_premium_neon
     displayName: Neon Noir
-    price: 3500
+    price: 1000
     preview: {fileID: 21300000, guid: 9d84c271a575eca4baab16ed3a76d500, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     face: {fileID: 21300000, guid: 9d84c271a575eca4baab16ed3a76d500, type: 3}
     hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
     diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
@@ -1368,59 +1368,59 @@ MonoBehaviour:
     back: {fileID: 21300000, guid: ba08bb9d5ac1a2a4993c4860a6f29540, type: 3}
   - id: back_premium_carbon
     displayName: Carbon Fibre
-    price: 1500
+    price: 800
     preview: {fileID: 21300000, guid: 5d6c1e0669a369740b894dee2ccb5c65, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     back: {fileID: 21300000, guid: 5d6c1e0669a369740b894dee2ccb5c65, type: 3}
   - id: back_premium_neon
     displayName: Neon Grid
-    price: 1600
+    price: 800
     preview: {fileID: 21300000, guid: 56fa7159fbb52a343980ab7fd76ff26c, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     back: {fileID: 21300000, guid: 56fa7159fbb52a343980ab7fd76ff26c, type: 3}
   - id: back_premium_marble
     displayName: Marble
-    price: 1700
+    price: 850
     preview: {fileID: 21300000, guid: c74d3927c7d474b43956dc33c16cf01c, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     back: {fileID: 21300000, guid: c74d3927c7d474b43956dc33c16cf01c, type: 3}
   - id: back_premium_gold
     displayName: Gold Filigree
-    price: 1800
+    price: 900
     preview: {fileID: 21300000, guid: 5ef7cf6d83fd5a04e9b3adf59467bbac, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     back: {fileID: 21300000, guid: 5ef7cf6d83fd5a04e9b3adf59467bbac, type: 3}
   - id: back_premium_damask
     displayName: Royal Damask
-    price: 1800
+    price: 900
     preview: {fileID: 21300000, guid: 15b962c92197cd5418d43c5d64d0d21d, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     back: {fileID: 21300000, guid: 15b962c92197cd5418d43c5d64d0d21d, type: 3}
   - id: back_premium_galaxy
     displayName: Galaxy
-    price: 2000
+    price: 950
     preview: {fileID: 21300000, guid: d40b324c7b9a96b48821741a6c67679b, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     back: {fileID: 21300000, guid: d40b324c7b9a96b48821741a6c67679b, type: 3}
   - id: back_premium_dragon
     displayName: Dragon Scale
-    price: 2200
+    price: 1000
     preview: {fileID: 21300000, guid: 6b41292090a91af4c9943bae729aa7a7, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     back: {fileID: 21300000, guid: 6b41292090a91af4c9943bae729aa7a7, type: 3}
   - id: back_premium_holo
     displayName: Holographic
-    price: 2500
+    price: 1000
     preview: {fileID: 21300000, guid: a156e7a851209214f9d11b52e3655e89, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     back: {fileID: 21300000, guid: a156e7a851209214f9d11b52e3655e89, type: 3}
   - id: back_flag_england
     displayName: England

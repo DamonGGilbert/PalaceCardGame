@@ -28,6 +28,9 @@ namespace Palace
             public bool favourite;     // starred on the Friends tab: never forgotten, and can be shown on their own
             public string crewId = "", crewTag = "", crewName = ""; // their Crew the last time you played (empty = none)
             public int crewColour;
+            // What they wore the last time you played, and what they show off (PlayerCard).
+            public string banner, nameStyle, font, back, effect, celebration, showcase;
+            public int collected;
         }
 
         [Serializable]
@@ -211,6 +214,9 @@ namespace Palace
         // Everyone remembered, by id (null if not known).
         public static Friend Find(string id) => Data.friends.Find(f => f.id == id);
 
+        // A friend, or someone you recently played.
+        public static Friend FindAnyone(string id) => Find(id) ?? Data.recent.Find(f => f.id == id);
+
         private static void NewWeek(Friend f)
         {
             if (f.week == WeekId) return;
@@ -239,12 +245,14 @@ namespace Palace
                 f.frame = s.Frame;
                 if (s.Level > 0) f.level = s.Level;
                 f.crewId = s.CrewId ?? ""; f.crewTag = s.CrewTag ?? ""; f.crewName = s.CrewName ?? ""; f.crewColour = s.CrewColour;
+                f.banner = s.Banner; f.nameStyle = s.NameStyle; f.font = s.Font; f.back = s.Back; f.effect = s.Effect; f.celebration = s.Celebration;
+                if (s.Showcase != null) { f.showcase = s.Showcase; f.collected = s.Collected; } // an older version doesn't send these: keep what we knew
                 // Their own phone's count is the truth: take it (it's this week's, or they have none yet this week).
                 if (s.WeekId == WeekId) { f.points = s.WeekPoints; f.wins = s.WeekWins; f.shedheads = s.WeekShedheads; f.week = WeekId; }
                 else NewWeek(f);
                 f.lastSeenDay = Today;
                 changed = true;
-                Debug.Log("[Friends] met " + f.name + " (lv " + f.level + ", " + f.points + " pts this week)");
+                Debug.Log("[Friends] met " + f.name + " (lv " + f.level + ", " + f.points + " pts this week, showing " + (s.Showcase ?? "(not sent)") + ", " + f.collected + " items)");
             }
             Crew.Met(seats); // joined a Crew by code? Its name and colour come from the first Crewmate you play
             if (changed) Save();
@@ -331,7 +339,9 @@ namespace Palace
                 {
                     id = "sample" + i, name = names[i], avatar = i * 3, frame = frames[i], level = 4 + i * 5,
                     points = 60 - i * 13, week = WeekId, lastSeenDay = Today - i, favourite = i == 1 || i == 3,
-                    wins = 4 - i, shedheads = i % 3, together = 6 + i * 2, ahead = 3 + i, behind = 3 + i - (i % 2) * 2, streak = i % 2 == 0 ? 2 : -1
+                    wins = 4 - i, shedheads = i % 3, together = 6 + i * 2, ahead = 3 + i, behind = 3 + i - (i % 2) * 2, streak = i % 2 == 0 ? 2 : -1,
+                    banner = i == 0 ? "cbn_anim_galaxy" : "cbn_tartan", nameStyle = i == 0 ? "name_gold" : "", back = "cb_anim_flames", effect = "fx_neon", celebration = "win_fireworks",
+                    showcase = i == 0 ? "table_live_reef,cb_strike_matchblue,fx_strike_matchred,deck_premium_neon" : i == 1 ? "" : null, collected = i == 0 ? 87 : 0
                 });
             Save();
         }

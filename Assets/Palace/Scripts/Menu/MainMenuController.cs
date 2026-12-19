@@ -255,6 +255,8 @@ namespace Palace
             progressPanel = UIBuild.Stretch("ProgressRoot", root).gameObject;
             progressMenu = gameObject.AddComponent<ProgressMenu>();
             progressMenu.Build((RectTransform)progressPanel.transform, () => Show(mainPanel));
+            progressMenu.DrawItem = customise.DrawFor;
+            progressMenu.OnChooseItems = () => { Show(customisePanel); customise.OpenOwned(); };
             progressPanel.SetActive(false);
             Progress.Changed += RefreshBadges;
             RefreshBadges();
@@ -1692,11 +1694,52 @@ namespace Palace
                 customise.TestPreview(CosmeticCategory.Table, -1);
             }
             customise.TestIdFilter = null;
+            // Prices: nothing without the PREMIUM tag may cost more than 15,000 coins.
+            foreach (CosmeticCategory c in Enum.GetValues(typeof(CosmeticCategory)))
+            {
+                var all = CosmeticLibrary.Instance.Items(c);
+                var plain = all.Where(x => !x.premium).ToList();
+                var premium = all.Where(x => x.premium).ToList();
+                Debug.Log("[Prices] " + c + ": plain " + plain.Count + " up to " + plain.Max(Cosmetics.PriceOf) + ", premium " + premium.Count
+                    + (premium.Count > 0 ? " from " + premium.Min(Cosmetics.PriceOf) + " to " + premium.Max(Cosmetics.PriceOf) : ""));
+            }
+            foreach (var (cat, at) in new[] { (CosmeticCategory.Table, 0.93f), (CosmeticCategory.Deck, 0.6f), (CosmeticCategory.CardBack, 0.75f), (CosmeticCategory.NameStyle, 0f) })
+            {
+                customise.TestShow(cat, at);
+                yield return new WaitForSecondsRealtime(1f);
+                TestShots.Capture(Path.Combine(dir, "prices_" + cat + ".png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
+            customise.TestPreviewId(CosmeticCategory.CardBack, Cosmetics.WornId(CosmeticCategory.CardBack));
+            yield return new WaitForSecondsRealtime(0.6f);
+            TestShots.Capture(Path.Combine(dir, "show_off.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            customise.TestClosePreview();
             Friends.AddSampleFriendsForTesting();
             Show(progressPanel);
             progressMenu.TestShow(3);
             yield return new WaitForSecondsRealtime(0.6f);
             TestShots.Capture(Path.Combine(dir, "friends.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            // Player cards: someone with picks, someone without, then yours.
+            foreach (string id in new[] { "sample0", "sample1", "recent0", "" })
+            {
+                if (id == "")
+                {
+                    // Five picks: the first one drops off.
+                    foreach (string pick in new[] { "cb_strike_matchred", "table_live_reef", "fx_strike_matchblue", "win_strike_matchred", "deck_premium_neon" })
+                        foreach (var item in Showcase.Parse(pick))
+                            if (!Showcase.Has(item)) Showcase.Toggle(item);
+                    Debug.Log("[Showcase] picks " + Showcase.MineText);
+                }
+                progressMenu.OpenCard(id);
+                yield return new WaitForSecondsRealtime(1.2f);
+                TestShots.Capture(Path.Combine(dir, "card_" + (id == "" ? "you" : id) + ".png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
+            customise.TestPreviewId(CosmeticCategory.Table, "table_live_reef"); // an item tapped on a card: opens over it
+            yield return new WaitForSecondsRealtime(0.8f);
+            TestShots.Capture(Path.Combine(dir, "card_item_big.png"));
             yield return new WaitForSecondsRealtime(0.3f);
             for (int f = 0; f < 5; f++) Friends.Forget("sample" + f);
             for (int f = 0; f < 2; f++) Friends.Forget("recent" + f);

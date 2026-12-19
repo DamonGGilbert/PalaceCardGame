@@ -839,6 +839,20 @@ namespace Palace
                 "Punkty znajomych aktualizują się, gdy gracie razem. Każdy, z kim grasz przez kod, jest dodawany. Dotknij gwiazdki, aby dodać kogoś do ulubionych: ulubieni zostają na liście.",
                 "Los puntos de tus amigos se actualizan cuando jugáis juntos. Se añade a todos con quienes juegas con un código. Toca la estrella para marcar a alguien como favorito: los favoritos se quedan en tu lista.");
             Add("Show everyone", "Pokaż wszystkich", "Mostrar a todos");
+            // player cards
+            Add("{0} of {1} items collected", "Zebrane przedmioty: {0} z {1}", "{0} de {1} objetos conseguidos");
+            Add("Showing off", "Na pokaz", "Para presumir");
+            Add("Wearing now", "Teraz używa", "Lleva puesto");
+            Add("Showcase", "Gablota", "Vitrina");
+            Add("Pick up to four favourites. Friends see them after your next online game together.", "Wybierz do czterech ulubionych. Znajomi zobaczą je po waszej następnej wspólnej grze online.", "Elige hasta cuatro favoritos. Tus amigos los verán tras vuestra próxima partida en línea.");
+            Add("Nothing to show yet. Play another online game together to see their items.", "Na razie nic tu nie ma. Zagrajcie razem online jeszcze raz, aby zobaczyć te przedmioty.", "Todavía no hay nada. Jugad otra partida en línea para ver sus objetos.");
+            Add("Tap an item to see it bigger.", "Dotknij przedmiotu, aby go powiększyć.", "Toca un objeto para verlo más grande.");
+            Add("Choose items", "Wybierz przedmioty", "Elegir objetos");
+            Add("Show off", "Pochwal się", "Presumir");
+            Add("Stop showing", "Nie pokazuj", "Dejar de mostrar");
+            Add("Your player card shows {0} of {1} items.", "Twoja karta gracza pokazuje przedmioty: {0} z {1}.", "Tu tarjeta de jugador muestra {0} de {1} objetos.");
+            Add("Tap an item's picture, then Show off, to put it on your player card.", "Dotknij obrazka przedmiotu, a potem Pochwal się, aby dodać go do karty gracza.", "Toca la imagen de un objeto y luego Presumir para ponerlo en tu tarjeta de jugador.");
+            Add("Tap anyone to see their player card and the items they're showing off.", "Dotknij gracza, aby zobaczyć jego kartę i przedmioty, którymi się chwali.", "Toca a cualquiera para ver su tarjeta y los objetos de los que presume.");
             Add("Show favourites ({0})", "Pokaż ulubionych ({0})", "Mostrar favoritos ({0})");
             Add("You and the host have different versions of Shedhead. Update the game on both phones.",
                 "Ty i host macie różne wersje Shedhead. Zaktualizuj grę na obu telefonach.",

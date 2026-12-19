@@ -473,7 +473,9 @@ namespace Palace.Net
             WeekPoints = Friends.MyWeekPoints,
             WeekId = Friends.WeekId,
             WeekWins = Friends.MyWeekWins,
-            WeekShedheads = Friends.MyWeekShedheads
+            WeekShedheads = Friends.MyWeekShedheads,
+            Showcase = Palace.Showcase.MineText,
+            Collected = Palace.Showcase.Collected
         }.WithCrew();
 
         // Host: a computer player's reaction, shown on every device.
@@ -591,6 +593,7 @@ namespace Palace.Net
                         version = r.BaseStream.Position + 4 <= r.BaseStream.Length ? r.ReadInt32() : 0;
                         token = r.BaseStream.Position < r.BaseStream.Length ? r.ReadString() : "";
                         roomCode = r.BaseStream.Position < r.BaseStream.Length ? r.ReadString() : "";
+                        if (r.BaseStream.Position < r.BaseStream.Length) look.ReadExtras(r);
                     }
                     catch (Exception) { version = -1; }
                     if (version != NetProtocol.ProtocolVersion)
@@ -687,6 +690,7 @@ namespace Palace.Net
                     Seats.AddRange(NetProtocol.ReadLobby(r));
                     HostRules = NetProtocol.ReadMode(r);
                     int startsIn = NetProtocol.ReadStartsIn(r);
+                    NetProtocol.ReadSeatExtras(r, Seats);
                     startsAt = startsIn < 0 ? -1f : Time.realtimeSinceStartup + startsIn;
                     LocalPlayerIndex = PlayerIndexOf(net.LocalClientId);
                     Connected = true;

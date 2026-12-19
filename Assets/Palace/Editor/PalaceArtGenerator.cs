@@ -493,7 +493,7 @@ namespace Palace.EditorTools
             var lib = LoadOrCreate<CosmeticLibrary>(LibraryPath);
 
             TableSkin T(string id, string name, int price, string file, bool water = false) =>
-                new TableSkin { id = id, displayName = name, price = price, table = LoadSprite(file), preview = LoadSprite(file), animatedWater = water };
+                new TableSkin { id = id, displayName = name, price = price, table = LoadSprite(file), preview = LoadSprite(file), animatedWater = water, premium = water };
             lib.tables = new System.Collections.Generic.List<TableSkin>
             {
                 T("table_pub", "Pub Green", 0, "pub_table"),

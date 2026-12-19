@@ -180,6 +180,17 @@ namespace Palace
             scroll.verticalNormalizedPosition = 1f; // always from the top: today's deals
         }
 
+        // Open on what you own, to choose items for your player card.
+        public void OpenOwned()
+        {
+            Open();
+            shopTab = pictureTab = false;
+            owned = OwnedFilter.Owned;
+            ClearSearch();
+            Refresh();
+            message.text = Loc.T("Tap an item's picture, then Show off, to put it on your player card.");
+        }
+
         // Open on the Picture tab (from the profile picture on the main menu).
         public void OpenPictures()
         {
@@ -362,7 +373,7 @@ namespace Palace
 
             if (item.premium)
             {
-                // The luxury range: a gold glow behind the tile.
+                // Animated items and the sets they belong to: a gold glow behind the tile.
                 var glow = UIBuild.Image("PremiumGlow", grid, UIKit.PanelSprite, new Color(1f, 0.78f, 0.3f, 0.9f), new Vector2(366f, 316f), pos);
                 glow.type = Image.Type.Sliced;
             }
@@ -376,7 +387,7 @@ namespace Palace
                 var ribbon = UIBuild.Image("Premium", t, UIKit.PrimarySprite != null ? UIKit.PrimarySprite : UIKit.PanelSprite,
                     UIKit.PrimarySprite != null ? Color.white : UIKit.Gold, new Vector2(150f, 36f), new Vector2(-92f, 128f));
                 ribbon.type = Image.Type.Sliced;
-                UIBuild.Text("Label", ribbon.transform, LiveTables.IsLive(item) ? "ANIMATED" : "PREMIUM", 20f, UIKit.Ink, new Vector2(140f, 32f), Vector2.zero,
+                UIBuild.Text("Label", ribbon.transform, "PREMIUM", 20f, UIKit.Ink, new Vector2(140f, 32f), Vector2.zero,
                     TextAlignmentOptions.Center, UIKit.Font, true);
             }
 
@@ -410,6 +421,20 @@ namespace Palace
             }
         }
 
+        // Whose name and picture the previews use: yours, or a friend's on their player card.
+        private PlayerCard.Info previewFor;
+        private string PreviewName => previewFor != null && !string.IsNullOrEmpty(previewFor.name) ? previewFor.name : GameSettings.PlayerName;
+        private int PreviewAvatar => previewFor != null ? previewFor.avatar : GameSettings.AvatarIfUnlocked;
+
+        // An item's picture for a player card; tapping it opens the big preview (burns and wins play).
+        public void DrawFor(CosmeticItem item, Transform tile, PlayerCard.Info player)
+        {
+            previewFor = player;
+            try { BuildPreview(item, tile); }
+            finally { previewFor = null; }
+            AddPreviewTap(item, tile);
+        }
+
         private void BuildPreview(CosmeticItem item, Transform tile)
         {
             var area = new Vector2(300f, 150f);
@@ -435,7 +460,7 @@ namespace Palace
                     var plate = UIBuild.Image("Banner", tile, banner is IAnimatedArt ? null : banner.Plate, banner.tint, new Vector2(300f, 60f), centre);
                     plate.type = Image.Type.Sliced;
                     CosmeticAnimator.Apply(plate, banner, true); // painted in the background (lots show at once); animated banners move here too
-                    var name = UIBuild.Text("Name", plate.transform, GameSettings.PlayerName, 28f, banner.text, new Vector2(280f, 56f), Vector2.zero,
+                    var name = UIBuild.Text("Name", plate.transform, PreviewName, 28f, banner.text, new Vector2(280f, 56f), Vector2.zero,
                         TextAlignmentOptions.Center, UIKit.Font, true, false);
                     if (banner.textOutline > 0f)
                     {
@@ -446,7 +471,7 @@ namespace Palace
                 }
                 case NameStyle style:
                 {
-                    var text = UIBuild.Text("Name", tile, GameSettings.PlayerName, 46f, style.face, area, centre,
+                    var text = UIBuild.Text("Name", tile, PreviewName, 46f, style.face, area, centre,
                         TextAlignmentOptions.Center, UIKit.Font, true, false);
                     text.outlineWidth = style.outlineWidth;
                     text.outlineColor = style.outline;
@@ -455,7 +480,7 @@ namespace Palace
                 case FontSkin font:
                 {
                     // Your name in that font (Aa underneath shows the letter shapes).
-                    var text = UIBuild.Text("Name", tile, GameSettings.PlayerName, 46f * font.sizeScale, UIKit.Text, new Vector2(300f, 90f), centre + new Vector2(0f, 20f),
+                    var text = UIBuild.Text("Name", tile, PreviewName, 46f * font.sizeScale, UIKit.Text, new Vector2(300f, 90f), centre + new Vector2(0f, 20f),
                         TextAlignmentOptions.Center, font.font != null ? font.font : UIKit.Font, false, false);
                     text.enableAutoSizing = true;
                     text.fontSizeMax = 46f * font.sizeScale;
@@ -472,9 +497,9 @@ namespace Palace
                     // Your picture (or initial) with the frame round it; animated frames move here too.
                     float size = Mathf.Min(area.x, area.y) * 0.9f;
                     var face = UIBuild.Image("Face", tile, UIKit.CircleSprite, new Color(0.30f, 0.24f, 0.20f), Vector2.one * size * 0.62f, centre);
-                    Sprite pic = AvatarArt.Get(GameSettings.AvatarIfUnlocked);
+                    Sprite pic = AvatarArt.Get(PreviewAvatar);
                     if (pic != null) UIBuild.Image("Picture", face.transform, pic, Color.white, Vector2.one * size * 0.56f, Vector2.zero).preserveAspect = true;
-                    else UIBuild.Text("Initial", face.transform, GameSettings.PlayerName.Substring(0, 1).ToUpperInvariant(), size * 0.3f, Color.white,
+                    else UIBuild.Text("Initial", face.transform, PreviewName.Substring(0, 1).ToUpperInvariant(), size * 0.3f, Color.white,
                         Vector2.one * size * 0.62f, Vector2.zero, TextAlignmentOptions.Center, UIKit.Font, true, false);
                     if (frame.HasRing)
                     {
@@ -562,7 +587,7 @@ namespace Palace
         private void OpenPreview(CosmeticItem item, bool won, bool bought = false)
         {
             ClosePreview();
-            var shade = UIBuild.StretchImage("Preview", won ? PromptParent : screen.transform, null, new Color(0f, 0f, 0f, 0.78f));
+            var shade = UIBuild.StretchImage("Preview", PromptParent, null, new Color(0f, 0f, 0f, 0.78f));
             shade.raycastTarget = true;
             shade.transform.SetAsLastSibling();
             previewOverlay = shade.gameObject;
@@ -656,12 +681,27 @@ namespace Palace
                 }, true, 28f);
                 UIKit.Button(b, "Not now", new Vector2(260f, 70f), new Vector2(x + 300f, -362f), ClosePreview, false, 28f);
             }
-            else if (canReplay)
+            else
             {
-                UIKit.Button(b, "Play again", new Vector2(260f, 70f), new Vector2(-150f, -322f), () => replay(), false, 28f);
-                UIKit.Button(b, "Close", new Vector2(260f, 70f), new Vector2(150f, -322f), ClosePreview, true, 28f);
+                // Things you own can go on your player card (not offered when looking at a player card).
+                bool canShow = Showcase.CanShow(item) && screen != null && screen.activeInHierarchy;
+                int count = 1 + (canReplay ? 1 : 0) + (canShow ? 1 : 0);
+                float x = -(count - 1) * 160f;
+                if (canReplay) { UIKit.Button(b, "Play again", new Vector2(260f, 70f), new Vector2(x, -322f), () => replay(), false, 28f); x += 320f; }
+                if (canShow)
+                {
+                    Button show = null;
+                    show = UIKit.Button(b, Showcase.Has(item) ? "Stop showing" : "Show off", new Vector2(300f, 70f), new Vector2(x, -322f), () =>
+                    {
+                        Showcase.Toggle(item);
+                        AudioManager.Play(Sfx.Select, 0.7f);
+                        UIKit.SetButtonLabel(show, Showcase.Has(item) ? "Stop showing" : "Show off");
+                        message.text = Loc.F("Your player card shows {0} of {1} items.", Showcase.Mine.Count, Showcase.Max);
+                    }, false, 28f);
+                    x += 320f;
+                }
+                UIKit.Button(b, "Close", new Vector2(260f, 70f), new Vector2(x, -322f), ClosePreview, true, 28f);
             }
-            else UIKit.Button(b, "Close", new Vector2(260f, 70f), new Vector2(0f, -322f), ClosePreview, true, 28f);
             // Tapping the dark area outside the box closes it too.
             shade.gameObject.AddComponent<Button>().onClick.AddListener(ClosePreview);
         }

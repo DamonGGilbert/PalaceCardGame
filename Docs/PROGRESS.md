@@ -213,3 +213,11 @@
 - [x] Matchday Red and Matchday Blue (StrikeCollections, drawing in Visuals/FootballArt.cs and CodeCosmetics): card back, table, deck, banner,
       name style, frame, burn (Top Corner / Screamer) and win (Red Roar / Blue Roar). No real club's name, badge or kit
 - [x] Every sound is about 3 dB quieter with its sharp edges rolled off (AudioManager.Soften and Master); the burn's loud crackles are halved
+
+## Fairer prices and player cards ✅ (code)
+- [x] PREMIUM tag only on animated items and the sets they belong to (the Strike sets, animated tables, backs, banners and frames, and Lagoon).
+      Everything else is capped at 15,000 coins: the old luxury tables are 12,000–15,000, decks 8,000–10,000, card backs 8,000–10,000.
+      Plain colour card backs are 2,000
+- [x] Player cards (Menu/PlayerCard.cs): tap anyone on the Friends tab to see their picture, banner, level, how many items they've collected and up to
+      four favourites (Cosmetics/Showcase.cs). Pick yours with Show off on an item's big picture in Customise. Someone with no picks shows what they wear
+- [x] The picks go on the end of the room messages (LobbySeat.WriteExtras), so versions without them can still join (tested both ways round)

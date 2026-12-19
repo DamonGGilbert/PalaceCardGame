@@ -39,6 +39,9 @@ namespace Palace.Net
         // Their Crew (App/Crew.cs): its id, tag, name and colour, so everyone sees the tag and Crewmates find each other.
         public string CrewId = "", CrewTag = "", CrewName = "";
         public int CrewColour;
+        // What they show off on their player card (Showcase ids) and how many items they've collected. Null = their version doesn't send it.
+        public string Showcase;
+        public int Collected;
         // Host only (never sent): the device's rejoin token, and whether it dropped out mid-game.
         public string Token = "";
         public bool Dropped;
@@ -66,6 +69,24 @@ namespace Palace.Net
             WeekWins = Math.Max(0, (int)r.ReadInt16());
             WeekShedheads = Math.Max(0, (int)r.ReadInt16());
             CrewId = Clip(r.ReadString()); CrewTag = Clip(r.ReadString()); CrewName = Clip(r.ReadString()); CrewColour = r.ReadByte();
+        }
+
+        // Sent on the end of a message, where older versions stop reading, so they can still play with this one.
+        public void WriteExtras(BinaryWriter w)
+        {
+            w.Write(Showcase != null);
+            w.Write(Showcase ?? "");
+            w.Write((short)Math.Max(0, Math.Min(Collected, 9999)));
+        }
+
+        public void ReadExtras(BinaryReader r)
+        {
+            bool known = r.ReadBoolean();
+            string ids = r.ReadString();
+            int collected = r.ReadInt16();
+            if (!known) return;
+            Showcase = ids.Length <= 200 ? ids : "";
+            Collected = Math.Max(0, collected);
         }
 
         private static string Clip(string id) => id != null && id.Length <= 48 ? id : "";
@@ -119,6 +140,7 @@ namespace Palace.Net
             w.Write(VersionOverride >= 0 ? VersionOverride : ProtocolVersion);
             w.Write(token ?? "");
             w.Write(roomCode ?? "");
+            (look ?? new LobbySeat()).WriteExtras(w);
         });
         public static byte[] Ready(bool ready) => Build(MsgType.Ready, w => w.Write(ready));
         public static byte[] InGame() => Build(MsgType.InGame, w => { });
@@ -145,7 +167,16 @@ namespace Palace.Net
             }
             WriteMode(w, mode ?? new HouseRules());
             w.Write((short)startsIn);
+            foreach (var s in seats) s.WriteExtras(w);
         });
+
+        // Everyone's extras, sent last (nothing there from an older host).
+        public static void ReadSeatExtras(BinaryReader r, List<LobbySeat> seats)
+        {
+            if (r.BaseStream.Position >= r.BaseStream.Length) return;
+            try { foreach (var s in seats) s.ReadExtras(r); }
+            catch (Exception) { } // only decoration: never worth losing the room over
+        }
 
         // Random games: seconds until the game starts, sent after the mode (-1 if it isn't counting down).
         public static int ReadStartsIn(BinaryReader r) => r.BaseStream.Position + 2 <= r.BaseStream.Length ? r.ReadInt16() : -1;
