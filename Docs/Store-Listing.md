@@ -55,7 +55,6 @@ face-down cards. The last player left is the Shedhead.
 • Everything in the game can be earned by playing
 • Free to play with ads after some single-player games – never during online games with friends
 • Watch an ad for bonus coins only if you want to, or remove ads with a one-off purchase
-• English, Polish and Spanish
 
 Shuffle up. Burn the pile. Don't be the Shedhead.
 

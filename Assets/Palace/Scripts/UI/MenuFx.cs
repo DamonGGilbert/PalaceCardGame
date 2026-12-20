@@ -27,7 +27,7 @@ namespace Palace
         private readonly Stack<Image> spare = new Stack<Image>();
         private RectTransform layer;
         private RectTransform title;       // twinkles appear over it
-        private TextMeshProUGUI coins;     // where coins fly to
+        private TextMeshProUGUI coins, menuCoins; // where coins fly to (the shop has its own total)
         private float nextTwinkle, coinSoundAt;
         private int countFrom, countTo, coinsDue, coinsIn;
 
@@ -40,12 +40,18 @@ namespace Palace
             live = top.gameObject.AddComponent<MenuFx>();
             live.layer = top;
             live.title = title;
-            live.coins = coins;
+            live.coins = live.menuCoins = coins;
 
             var back = UIBuild.Stretch("Drifting", menu);
             back.SetAsFirstSibling();
             UIBuild.OwnCanvas(back.gameObject);
             back.gameObject.AddComponent<MenuDrift>();
+        }
+
+        // Coins fly to this total from now on (null = the main menu's).
+        public static void Target(TextMeshProUGUI total)
+        {
+            if (live != null) live.coins = total != null ? total : live.menuCoins;
         }
 
         // A slowly turning fan of light (behind the title, or the prize wheel when there's a spin waiting).
@@ -82,7 +88,9 @@ namespace Palace
             if (live == null || from == null || amount <= 0) return;
             if (!UIMotion.Enabled || live.coins == null) return;
             Vector2 centre = live.layer.InverseTransformPoint(from.position);
-            int count = Mathf.Clamp(8 + amount / 60, 8, 26);
+            int count = Mathf.Clamp(10 + amount / 50, 10, 36);
+            AudioManager.Play(Sfx.Pop, 0.7f);
+            CoroutineHost.Run(Amount(live.layer, centre, amount));
             CoinsSeen = live.countTo = Cosmetics.Coins;
             live.countFrom = Mathf.Max(0, live.countTo - amount);
             live.coinsDue = count;
@@ -93,12 +101,34 @@ namespace Palace
             for (int i = 0; i < count; i++)
             {
                 float a = Random.value * Mathf.PI * 2f;
-                var bit = live.Add(FxSprites.Coin, centre, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Random.Range(240f, 760f), Random.Range(40f, 58f), 1.15f, new Color(1f, 0.82f, 0.3f), 4f, 0f);
+                var bit = live.Add(BurnArt.BigCoin, centre, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Random.Range(320f, 1500f), Random.Range(52f, 78f), 1.15f, Color.white, 4f, 0f);
                 if (bit == null) { live.coinsDue--; continue; }
                 bit.home = true;
-                bit.delay = 0.45f + i * 0.035f;
+                bit.delay = 0.5f + i * 0.045f;
                 bit.life = bit.delay + 0.55f;
             }
+        }
+
+        // "+250", big and gold, where the coins came from.
+        private static IEnumerator Amount(Transform layer, Vector2 at, int amount)
+        {
+            var shade = UIBuild.Image("Shade", layer, FxSprites.Dot, new Color(0f, 0f, 0f, 0.85f), new Vector2(900f, 360f), at); // dark behind it, so it stands out over the buttons
+            shade.raycastTarget = false;
+            var text = UIKit.Label(layer, "+" + Cosmetics.Amount(amount), 110f, new Vector2(900f, 150f), at, TextAlignmentOptions.Center, new Color(1f, 0.86f, 0.36f), true);
+            text.outlineWidth = 0.22f;
+            text.outlineColor = new Color32(70, 34, 4, 255);
+            TextGleam.Add(text, 0f, 0.3f);
+            yield return Tween.Run(1.5f, t =>
+            {
+                if (text == null) return;
+                text.rectTransform.anchoredPosition = at + new Vector2(0f, 60f + 130f * t);
+                text.transform.localScale = Vector3.one * UIMotion.BackOut(Mathf.Clamp01(t * 4.5f));
+                text.alpha = Mathf.Clamp01((1f - t) * 3f);
+                shade.rectTransform.anchoredPosition = text.rectTransform.anchoredPosition;
+                shade.color = new Color(0f, 0f, 0f, 0.85f * text.alpha * Mathf.Clamp01(t * 8f));
+            }, x => x);
+            if (shade != null) Destroy(shade.gameObject);
+            if (text != null) Destroy(text.gameObject);
         }
 
         private void ShowCount()
@@ -110,7 +140,7 @@ namespace Palace
 
         private Bit Add(Sprite sprite, Vector2 at, Vector2 speed, float size, float life, Color colour, float drag, float fall)
         {
-            if (bits.Count >= MaxBits + (sprite == FxSprites.Coin ? 30 : 0)) return null;
+            if (bits.Count >= MaxBits + (sprite == BurnArt.BigCoin ? 40 : 0)) return null;
             Image image = spare.Count > 0 ? spare.Pop() : UIBuild.Image("Bit", layer, null, Color.clear, Vector2.one, Vector2.zero);
             image.sprite = sprite;
             image.color = colour;
@@ -171,9 +201,11 @@ namespace Palace
             coinsIn++;
             ShowCount();
             if (coins != null) CoroutineHost.Run(Bump(coins.transform));
-            if (Time.unscaledTime < coinSoundAt) return;
-            coinSoundAt = Time.unscaledTime + 0.07f;
-            AudioManager.Play(Sfx.Select, 0.22f);
+            bool last = coinsIn >= coinsDue;
+            if (last && coins != null) { Prize(coins.transform, 24, 620f, 40f); Haptics.Buzz(); }
+            if (!last && Time.unscaledTime < coinSoundAt) return;
+            coinSoundAt = Time.unscaledTime + 0.05f;
+            AudioManager.PlayCoin(coinsIn * 11 / Mathf.Max(1, coinsDue), last ? 0.95f : 0.5f); // climbs as they land
         }
 
         private static IEnumerator Bump(Transform t)

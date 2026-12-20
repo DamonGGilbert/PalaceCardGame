@@ -383,9 +383,23 @@ namespace Palace
 
         private readonly System.Collections.Generic.HashSet<string> effectShots = new System.Collections.Generic.HashSet<string>();
 
+        private int lastToPlay = -1;
+
+        private void Burst(string name, float from, int count)
+        {
+            for (int i = 0; i < count; i++) EffectShot(name + "_" + i, from + i * 0.07f);
+        }
+
         private void OnEventStarted(GameEvent e)
         {
             if (string.IsNullOrEmpty(shotsDir) || clean) return;
+            if (e.Type == GameEventType.CardsPlayed)
+            {
+                if (e.Cards.Count >= 2) Burst("mv_pair", 0.06f, 10);
+                if (e.Player == lastToPlay) Burst("mv_combo", 0.3f, 8);
+                lastToPlay = e.Player;
+            }
+            if (e.Type == GameEventType.TurnChanged && e.Player == 0 && lastToPlay >= 0) Burst("mv_turn", 0.05f, 9);
             switch (e.Type)
             {
                 case GameEventType.GameStarted: if (Chatty) StartCoroutine(ChattyShots()); break;

@@ -58,7 +58,7 @@
 - [x] Country flags: England, Scotland, United Kingdom, Ireland, Poland, Spain, France, Germany, Italy, USA —
       a painted flag table (250 coins), flag card back in a gilt frame (150) and flag name banner (100) for each
 - [x] Customise grid scrolls (17 tables now)
-- [x] Languages: English, Polish, Spanish (Settings → Display → Language; first launch follows the phone's language).
+- [x] Languages: English only. Polish and Spanish were taken out on 20 December 2026 because nobody could check them
       Menus, game messages, rules, shop and How to Play are translated. **Worth a check by a native speaker.**
 - [x] Settings split into tabs: Sound & speed / Display / Cloud save
 - [x] ~~Music track~~: background music removed (not suited to the game); sound effects only
@@ -197,7 +197,7 @@
 
 ## Characters and secrets ✅ (code)
 - [x] 12 computer characters (App/Characters.cs): each has a portrait (Visuals/CharacterArt.cs), a look they always wear, lines in
-      English, Polish and Spanish, and a quirk (what sets them off, what they say, how often). Looks and talk only: they play like
+      English, and a quirk (what sets them off, what they say, how often). Looks and talk only: they play like
       any other computer player. About half of a table's computer players are characters. Settings → Display → Reactions Off hides it all
 - [x] Easter eggs (App/Secrets.cs), each unlocking a secret profile picture: tap a character's portrait 5 times, tap the menu
       title 7 times, or be at the table when Big Van Stan brings his van out (only with 1 or 2 cards left, 1 time in 4, once a game).
@@ -250,3 +250,33 @@
 - [x] Frost and Toxic are out: they were cheap copies of Frostbite and Biohazard. Owners have Shredder and Big Bonk instead (CosmeticLibrary.Retired; saves keep the old ids, so never remove a line from it). Anyone wearing one goes back to the free Fire & Embers
 - [x] Snowstorm (Winter Festival) has its own show: a snowball rolls through a blizzard, scoops up the cards and bursts
 - [x] New burns: Shredder (4,000), Big Bonk (4,500), Hungry Frog (8,000) and Alien Abduction (12,000, premium)
+
+## First place feels like first place ✅ (code)
+- [x] Every win celebration is a full-table show (Table/TableFxWins.cs): the table dims, light fans out, a comet leaps from the winner's seat, then a bang with big characters either side, corner cannons and a last burst. Each has its own: dragons breathing fire, chests erupting, rockets, lightning, waves, paint on the glass...
+- [x] The WINS banner is bigger, with a crown dropping onto it and FIRST PLACE underneath; the results screen gives first place a gold plate and the crown
+- [x] Tunes and chimes are half as loud (AudioManager.Jingle); card noises and bangs unchanged
+- [x] Tests: `-palace-burnshots <dir> wins` (or win ids) photographs the wins
+
+## Friends made easy ✅ (code)
+- [x] Friends see each other's rooms: a "Mia invited you to play!" banner in the menus with a Join button, no code needed (Menu/FriendWatch.cs, Net/NetSession.Friends.cs). Same free Unity rooms as before: nothing new to set up or pay for. A room carries short keys for the host's friends, and only phones on that list show it
+- [x] Multiplayer screen: a row of friends. Tap one to join them, or to open a room with an invite for them
+- [x] Friend codes (App/FriendsExtra.cs): add someone before you've played together; a mistyped code is caught
+- [x] The game room shows everyone as tiles (picture, frame, level, ready) and empty seats invite friends. "Friends can join" can be turned off there
+- [x] A daily streak and a friendship level with each friend (3, 10, 25, 50, 100 games: 50 to 1,000 coins, once each), and the 6pm reminder mentions a streak about to end
+- [x] Tap-to-join links (App/InviteLinks.cs, Docs/join.html, shedhead:// on Android and iPhone). **Off until join.html is on the website: then set InviteLinks.Live to true**
+- [ ] The privacy page on the website needs the new "Playing online" sentence (Docs/privacy-policy.html) before the next release
+- [x] Tests: `-palace-net friend-host|friend-join` with `-palace-profile A|B` (two copies), `-palace-friendshots <dir>`
+
+## Coins that feel good ✅ (code)
+- [x] Your total sits on a gold plate with a turning coin; coins pour into it one by one with a chime that climbs (UI/CoinBling.cs, UI/MenuFx.cs), in the menus, the shop and on the results screen
+- [x] Coin bags have pictures with light behind them, buying an item sparkles, and a new level bursts on the results screen
+- [x] No gambling tricks: no near misses, nothing fake, no paid chances. Only real coins and real rewards are celebrated
+
+## Slicker movement ✅ (code)
+- [x] Cards glide and spring into place in your hand, spring up with a glint when picked, and the ones you can play jump in a wave when your go starts (Visuals/CardSpring.cs)
+- [x] Played cards curve through the air with a trail in the colour of the player's burn style, and land with a thump, a ring and sparks (GameController.FlyCard, Table/TableFxMoves.cs)
+- [x] PAIR!, TRIPLE! and COMBO x2, x3... call-outs beside the pile for several cards at once or several goes in a row. Looks only: the rules and the coins are unchanged
+- [x] A light flies from player to player as the go passes round
+- [x] Big words (BURN!, YOUR TURN...) slam in with a flare and a gleam; the menu title and the fanned cards gleam every few seconds (Visuals/TextGleam.cs, CardGlints.cs)
+- [x] Buttons spring back and light up where you touch them; screens open with a sweep of light
+- [x] All of it follows Settings → Animations: Fast is quicker, Off turns it off

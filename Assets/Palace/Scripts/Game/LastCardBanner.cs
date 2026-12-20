@@ -54,7 +54,7 @@ namespace Palace
             bool win = kind == Kind.Win, shed = kind == Kind.Shedhead, big = win || shed;
             Color accent = shed ? new Color(0.74f, 0.5f, 1f)
                 : win || isYou ? new Color(1f, 0.78f, 0.25f) : new Color(1f, 0.22f, 0.18f);
-            float bandH = big ? 220f : 190f;
+            float bandH = win ? 280f : big ? 220f : 190f;
             const float y = 70f;
 
             var root = UIBuild.Stretch(kind + "Banner", parent);
@@ -76,18 +76,34 @@ namespace Palace
             glint.rectTransform.localEulerAngles = new Vector3(0f, 0f, -22f);
             foreach (var img in new[] { band, stripeTop, stripeBottom, glint }) img.raycastTarget = false;
 
+            // First place: a warm glow behind the words, and a crown that drops onto the band.
+            Image crown = null, glow = null;
+            if (win)
+            {
+                glow = UIBuild.Image("Glow", band.transform, FxSprites.Dot, new Color(1f, 0.66f, 0.12f, 0f), new Vector2(1700f, 620f), Vector2.zero);
+                crown = UIBuild.Image("Crown", holder, BurnArt.GoldCrown, new Color(1f, 1f, 1f, 0f), Vector2.one * 230f, new Vector2(0f, bandH * 0.5f + 74f));
+                glow.raycastTarget = crown.raycastTarget = false;
+            }
+
             string name = (playerName ?? "").ToUpperInvariant();
             string who = shed ? (isYou ? Loc.T("YOU'RE THE") : Loc.F("{0} IS THE", name))
                 : isYou ? Loc.T("YOU") : name;
             var nameText = UIBuild.Text("Name", holder, who, big ? 40f : 36f, new Color(1f, 1f, 1f, 0.92f), new Vector2(1400f, 54f),
-                new Vector2(0f, big ? 60f : 50f), TextAlignmentOptions.Center, UIKit.Font, true, false);
+                new Vector2(0f, win ? 76f : big ? 60f : 50f), TextAlignmentOptions.Center, UIKit.Font, true, false);
             nameText.alpha = 0f;
             string titleText = win ? Loc.T(isYou ? "WIN!" : "WINS!") : shed ? Loc.T("SHEDHEAD!") : Loc.T("LAST CARD");
-            var title = UIBuild.Text("Title", holder, titleText, big ? 112f : 96f, accent, new Vector2(1600f, 140f),
-                new Vector2(0f, big ? -22f : -18f), TextAlignmentOptions.Center, UIKit.Font, true, false);
+            var title = UIBuild.Text("Title", holder, titleText, win ? 150f : big ? 112f : 96f, accent, new Vector2(1600f, win ? 180f : 140f),
+                new Vector2(0f, win ? -12f : big ? -22f : -18f), TextAlignmentOptions.Center, UIKit.Font, true, false);
             title.outlineWidth = 0.2f;
             title.outlineColor = new Color32(0, 0, 0, 220);
             title.alpha = 0f;
+            TextMeshProUGUI place = null;
+            if (win)
+            {
+                place = UIBuild.Text("Place", holder, Loc.T("FIRST PLACE"), 34f, new Color(1f, 0.95f, 0.8f), new Vector2(1400f, 48f), new Vector2(0f, -106f), TextAlignmentOptions.Center, UIKit.Font, true, false);
+                place.characterSpacing = 22f;
+                place.alpha = 0f;
+            }
             var titleRt = title.rectTransform;
             Vector2 titleHome = titleRt.anchoredPosition;
 
@@ -137,22 +153,43 @@ namespace Palace
                         yield return Step(Tween.Run(0.24f, t =>
                         {
                             title.alpha = Mathf.Clamp01(t * 2f);
-                            titleRt.localScale = Vector3.one * Mathf.Lerp(2.4f, 1f, t);
+                            titleRt.localScale = Vector3.one * Mathf.Lerp(win ? 4f : 2.4f, 1f, t);
+                            if (win) glow.color = new Color(1f, 0.66f, 0.12f, 0.5f * t);
                         }, x => x * x), cut);
                     }
-                    float shake = 0f, shakeTime = win ? 0.24f : 0.18f;
+                    if (win && !cut())
+                    {
+                        Vector2 rest = crown.rectTransform.anchoredPosition;
+                        yield return Step(Tween.Run(0.26f, t =>
+                        {
+                            crown.color = new Color(1f, 1f, 1f, Mathf.Clamp01(t * 3f));
+                            crown.rectTransform.anchoredPosition = rest + new Vector2(0f, 520f * (1f - t));
+                            crown.rectTransform.localEulerAngles = new Vector3(0f, 0f, 30f * (1f - t));
+                            place.alpha = t;
+                        }, x => x * x), cut);
+                        if (!cut()) AudioManager.Play(Sfx.Kick, 0.6f);
+                    }
+                    float shake = 0f, shakeTime = win ? 0.4f : 0.18f, punch = win ? 2.2f : 1f;
                     while (!cut() && shake < shakeTime)
                     {
                         shake += Time.unscaledDeltaTime;
                         float k = 1f - shake / shakeTime;
-                        holder.anchoredPosition = new Vector2(Random.Range(-9f, 9f) * k, y + Random.Range(-6f, 6f) * k);
+                        holder.anchoredPosition = new Vector2(Random.Range(-9f, 9f) * k * punch, y + Random.Range(-6f, 6f) * k * punch);
+                        if (win) crown.rectTransform.localScale = new Vector3(1f + 0.25f * k * Mathf.Cos(shake * 40f), 1f - 0.25f * k * Mathf.Cos(shake * 40f), 1f);
                         yield return null;
                     }
                     if (!cut()) holder.anchoredPosition = new Vector2(0f, y);
                     // 4. A light glint sweeps across while it holds. The winner's title gives a couple of proud pulses.
                     if (!cut()) yield return Step(Tween.Run(0.55f, t => glint.rectTransform.anchoredPosition = new Vector2(Mathf.Lerp(-1500f, 1500f, t), 0f), x => x), cut);
                     if (win && !cut())
-                        yield return Step(Tween.Run(0.7f, t => titleRt.localScale = Vector3.one * (1f + 0.07f * Mathf.Abs(Mathf.Sin(t * Mathf.PI * 2f))), x => x), cut);
+                        yield return Step(Tween.Run(1f, t =>
+                        {
+                            float beat = Mathf.Abs(Mathf.Sin(t * Mathf.PI * 3f));
+                            titleRt.localScale = Vector3.one * (1f + 0.08f * beat);
+                            crown.rectTransform.localScale = Vector3.one * (1f + 0.12f * beat);
+                            crown.rectTransform.localEulerAngles = new Vector3(0f, 0f, 7f * Mathf.Sin(t * Mathf.PI * 4f));
+                            glow.color = new Color(1f, 0.66f, 0.12f, 0.42f + 0.25f * beat);
+                        }, x => x), cut);
                     if (!cut()) yield return Step(Tween.Wait(win ? 0.8f : 0.9f), cut);
                 }
                 // 5. Whoosh away to the right.
@@ -172,6 +209,11 @@ namespace Palace
                 stripeBottom.rectTransform.anchoredPosition = new Vector2(0f, -bandH * 0.5f);
                 nameText.alpha = 1f;
                 title.alpha = 1f;
+                if (win)
+                {
+                    crown.color = Color.white;
+                    place.alpha = 1f;
+                }
                 float time = 0f, hold = big ? 2f : 1.6f;
                 while (!cut() && time < hold)
                 {

@@ -4,13 +4,18 @@ using UnityEngine;
 
 namespace Palace
 {
-    public enum Sfx { CardPlay, CardDraw, Reveal, PickUp, Burn, Skip, Reverse, Reset, Win, Select, Button, YourTurn, EventStart, Note, Honk, Horn, Boing, Dread, Kick, Crowd, Pew, Pop, Glug, Crack, Whoosh, Thunder, Laser, Splash, Chomp, Roar, Slash, Boom }
+    public enum Sfx { CardPlay, CardDraw, Reveal, PickUp, Burn, Skip, Reverse, Reset, Win, Select, Button, YourTurn, EventStart, Note, Honk, Horn, Boing, Dread, Kick, Crowd, Pew, Pop, Glug, Crack, Whoosh, Thunder, Laser, Splash, Chomp, Roar, Slash, Boom, Coin }
 
     // Plays sound effects (the game has no background music).
     public class AudioManager : MonoBehaviour
     {
         private const int SampleRate = 44100;
         private const float Master = 0.7f; // everything about 3 dB down, so it is never harsh on a phone speaker
+
+        private const float Jingle = 0.5f; // tunes and chimes are a further 6 dB down: testers found them loud
+
+        // The musical ones, as opposed to card noises and bangs.
+        private static bool IsJingle(Sfx s) => s == Sfx.Win || s == Sfx.EventStart || s == Sfx.YourTurn || s == Sfx.Skip || s == Sfx.Reverse || s == Sfx.Reset || s == Sfx.Horn || s == Sfx.Crowd;
 
         private static AudioManager instance;
         private readonly Dictionary<Sfx, AudioClip> clips = new Dictionary<Sfx, AudioClip>();
@@ -42,7 +47,7 @@ namespace Palace
             AudioSource src = a.sfxSources[a.nextSource];
             a.nextSource = (a.nextSource + 1) % a.sfxSources.Length;
             src.pitch = 1f + UnityEngine.Random.Range(-0.04f, 0.04f); // tiny variation so repeats don't sound robotic
-            src.PlayOneShot(clip, volume * GameSettings.SfxVolume * Master);
+            src.PlayOneShot(clip, volume * GameSettings.SfxVolume * Master * (IsJingle(sfx) ? Jingle : 1f));
         }
 
         // A musical note: semitones above (or below) the C it's tuned to.
@@ -53,7 +58,21 @@ namespace Palace
             AudioSource src = a.noteSources[a.nextNote];
             a.nextNote = (a.nextNote + 1) % a.noteSources.Length;
             src.pitch = Mathf.Pow(2f, semitone / 12f);
-            src.PlayOneShot(a.clips[Sfx.Note], volume * GameSettings.SfxVolume * Master);
+            src.PlayOneShot(a.clips[Sfx.Note], volume * GameSettings.SfxVolume * Master * Jingle);
+        }
+
+        private static readonly int[] CoinSteps = { 0, 2, 4, 7, 9 }; // a scale with no sour notes
+
+        // A coin landing: each one a step higher than the last.
+        public static void PlayCoin(int step, float volume = 1f)
+        {
+            if (Application.isBatchMode) return;
+            AudioManager a = Instance;
+            AudioSource src = a.noteSources[a.nextNote];
+            a.nextNote = (a.nextNote + 1) % a.noteSources.Length;
+            step = Mathf.Clamp(step, 0, 11);
+            src.pitch = Mathf.Pow(2f, (CoinSteps[step % 5] + step / 5 * 12 - 7) / 12f);
+            src.PlayOneShot(a.clips[Sfx.Coin], volume * GameSettings.SfxVolume * Master * Jingle);
         }
 
         private void Init()
@@ -155,6 +174,17 @@ namespace Palace
                 float voices = 0f;
                 for (int k = 0; k < 7; k++) voices += Mathf.Sin(Tau * (215f + k * 31f) * t + 2.4f * Mathf.Sin(Tau * (3.1f + k * 0.7f) * t + k));
                 return (Noise(rnd, 0.09f) * 0.75f + voices * 0.02f) * swell;
+            });
+            // One coin dropping on others: a small, warm "ching".
+            clips[Sfx.Coin] = Make("coin", 0.42f, (t, i) =>
+            {
+                float v = 0f;
+                foreach (float start in new[] { 0f, 0.055f })
+                {
+                    float lt = t - start, w = Tau * (start == 0f ? 1046.5f : 1318.5f) * lt;
+                    if (lt > 0f) v += (Mathf.Sin(w) + 0.4f * Mathf.Sin(w * 2.01f) * Mathf.Exp(-lt * 14f) + 0.16f * Mathf.Sin(w * 2.76f) * Mathf.Exp(-lt * 26f)) * Mathf.Exp(-lt * 10f) * Mathf.Clamp01(lt / 0.003f);
+                }
+                return v * 0.34f;
             });
             MakeBurnSounds(rnd);
             clips[Sfx.Boing] = Make("boing", 0.4f, (t, i) => Mathf.Sin(Tau * (190f * t + 9f * Mathf.Sin(Tau * 7f * t) * Mathf.Exp(-t * 5f))) * Mathf.Exp(-t * 8f) * Mathf.Clamp01(t / 0.004f) * 0.5f);

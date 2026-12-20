@@ -103,7 +103,7 @@ namespace Palace.Net
 
         private SessionOptions RoomOptions()
         {
-            if (!IsRandom) return new SessionOptions { MaxPlayers = MaxPlayers, IsPrivate = true }.WithRelayNetwork();
+            if (!IsRandom) return FriendRoomOptions();
             string region = nearby != null && nearby.Count > 0 ? nearby[0] : null;
             var options = new SessionOptions { MaxPlayers = RandomPlayers, IsPrivate = false }.WithRelayNetwork(region);
             options.SessionProperties[RegionKey] = new SessionProperty(region ?? AnyRegion, VisibilityPropertyOptions.Public, PropertyIndex.String2);

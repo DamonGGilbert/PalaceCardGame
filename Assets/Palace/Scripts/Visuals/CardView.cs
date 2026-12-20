@@ -136,6 +136,11 @@ namespace Palace
         public event Action<CardView, PointerEventData> DragEnded;
 
         private bool dragging;
+        private float lifted;
+        public bool Held => dragging; // in the player's fingers right now
+
+        private void OnDisable() => dragging = false;
+
         private Vector2 homePosition;
         private Vector2 grabOffset;
         private int homeSibling;
@@ -186,6 +191,12 @@ namespace Palace
         {
             var rt = (RectTransform)transform;
             rt.SetSiblingIndex(homeSibling);
+            if (TryGetComponent(out CardSpring spring) && spring.HasPlace) // a hand card springs back to its place
+            {
+                rt.localScale = homeScale;
+                spring.Resume();
+                return;
+            }
             if (!gameObject.activeInHierarchy) { SnapHome(); return; }
             returning = StartCoroutine(Tween.Move(rt, rt.anchoredPosition, homePosition, Mathf.Max(0.08f, Tween.Scaled(0.18f)),
                 rt.localScale.x, homeScale.x, 0f, Mathf.DeltaAngle(0f, homeAngle)));
@@ -299,7 +310,10 @@ namespace Palace
 
             face.raycastTarget = interactable;
             back.raycastTarget = interactable;
-            visual.anchoredPosition = selected ? new Vector2(0f, selectedLift) : Vector2.zero;
+            float lift = selected ? selectedLift : 0f;
+            if (!Application.isPlaying || !UIMotion.Enabled || !isActiveAndEnabled) visual.anchoredPosition = new Vector2(0f, lift);
+            if (Application.isPlaying && lift != lifted) CardSpring.Of(this).Lift(lift);
+            lifted = lift;
 
             if (!showFace) return;
 

@@ -61,13 +61,12 @@ namespace Palace
             return day == days ? Finale : Month[Mathf.Min(day, Month.Length) - 1];
         }
 
-        // This month's name in the chosen language ("December", "grudzień", "diciembre").
+        // This month's name, in English whatever the phone is set to.
         public static string MonthName
         {
             get
             {
-                string culture = Loc.Current == Loc.Polish ? "pl-PL" : Loc.Current == Loc.Spanish ? "es-ES" : "en-GB";
-                try { return DateTime.Now.ToString("MMMM", new System.Globalization.CultureInfo(culture)); }
+                try { return DateTime.Now.ToString("MMMM", new System.Globalization.CultureInfo("en-GB")); }
                 catch (Exception) { return DateTime.Now.ToString("MMMM"); }
             }
         }

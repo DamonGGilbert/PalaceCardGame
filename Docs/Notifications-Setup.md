@@ -15,6 +15,6 @@
 4. Build to a phone, turn the reminder on, then set the phone's clock forward a day to check it arrives.
 
 ## Notes
-- Code: `Assets/Palace/Scripts/App/StreakReminder.cs`. The reminder time is `ReminderHour`, and the text is in `Body()` (translated into Polish and Spanish).
+- Code: `Assets/Palace/Scripts/App/StreakReminder.cs`. The reminder time is `ReminderHour`, and the text is in `Body()`.
 - The store listings should mention that the app can send optional notifications.
 - The calls to the package couldn't be compiled here because the package isn't installed yet. If Unity reports an error after installing it, the fix will be in that one file.

@@ -28,6 +28,10 @@ namespace Palace
         private bool localReady;
         private bool lookingForGames;
         private float nextListRefresh;
+        private RectTransform friendStrip;
+        private readonly HashSet<ulong> seated = new HashSet<ulong>(); // who was in the room at the last refresh, so newcomers pop in
+        private string roomNote;                                       // a message shown in the room for a few seconds
+        private float roomNoteUntil;
 
         private NetSession Net => NetSession.GetOrCreate();
 
@@ -40,12 +44,15 @@ namespace Palace
             BuildJoinOnline();
             BuildRoom();
             HideAll();
+            Friends.Changed += RefreshStrip;
+            FriendWatch.RoomsChanged += RefreshStrip;
         }
 
         public void Open(string message = null)
         {
             ShowOnly(home);
             homeMessage.text = Loc.T(message ?? "");
+            RefreshStrip();
             NetSession.WarmUp(); // sign in to Unity in the background so online games start faster
         }
 
@@ -62,37 +69,41 @@ namespace Palace
 
         private void BuildHome()
         {
-            Transform p = Panel("Multiplayer", new Vector2(1280f, 780f), out home);
+            Transform p = Panel("Multiplayer", new Vector2(1280f, 880f), out home);
 
-            UIKit.Label(p, "Your name", 28f, new Vector2(260f, 50f), new Vector2(-230f, 232f), TextAlignmentOptions.Right, UIKit.Muted, true);
-            UIKit.NameInput(p, new Vector2(420f, 64f), new Vector2(130f, 232f));
+            UIKit.Label(p, "Your name", 28f, new Vector2(260f, 50f), new Vector2(-230f, 292f), TextAlignmentOptions.Right, UIKit.Muted, true);
+            UIKit.NameInput(p, new Vector2(420f, 64f), new Vector2(130f, 292f));
 
             // Left, the main way to play: friends, with a join code. Right: anyone, with a random game.
             const float left = -305f, right = 305f;
-            UIBuild.Image("Divider", p, null, new Color(1f, 1f, 1f, 0.14f), new Vector2(3f, 350f), new Vector2(0f, 0f)).raycastTarget = false;
+            UIBuild.Image("Divider", p, null, new Color(1f, 1f, 1f, 0.14f), new Vector2(3f, 330f), new Vector2(0f, 82f)).raycastTarget = false;
             void Side(string title, string info, float x, Color colour)
             {
-                UIKit.Label(p, title, 36f, new Vector2(560f, 50f), new Vector2(x, 152f), TextAlignmentOptions.Center, colour, true);
-                var label = UIKit.Label(p, info, 22f, new Vector2(540f, 64f), new Vector2(x, 98f), TextAlignmentOptions.Center, UIKit.Muted);
+                UIKit.Label(p, title, 36f, new Vector2(560f, 50f), new Vector2(x, 224f), TextAlignmentOptions.Center, colour, true);
+                var label = UIKit.Label(p, info, 22f, new Vector2(540f, 64f), new Vector2(x, 176f), TextAlignmentOptions.Center, UIKit.Muted);
                 label.textWrappingMode = TextWrappingModes.Normal;
             }
-            Side("Play with friends", "Share a join code. You start whenever you're ready.", left, UIKit.Gold);
+            Side("Play with friends", "Your friends can join with one tap, or share a code.", left, UIKit.Gold);
             Side("Play a random game", "Play with anyone. It starts 30 seconds after someone joins.", right, UIKit.Text);
             homeButtons = new[]
             {
-                UIKit.Button(p, "Host a game", new Vector2(480f, 96f), new Vector2(left, 8f), HostOnline, true, 34f),
-                UIKit.Button(p, "Join with a code", new Vector2(480f, 96f), new Vector2(left, -104f), () =>
+                UIKit.Button(p, "Host a game", new Vector2(480f, 96f), new Vector2(left, 92f), HostOnline, true, 34f),
+                UIKit.Button(p, "Join with a code", new Vector2(480f, 96f), new Vector2(left, -18f), () =>
                 {
                     ShowOnly(joinOnline);
                     joinOnlineStatus.text = "";
                 }, true, 34f),
-                UIKit.Button(p, "Host a random game", new Vector2(440f, 78f), new Vector2(right, 8f), HostRandom),
-                UIKit.Button(p, "Join a random game", new Vector2(440f, 78f), new Vector2(right, -96f), JoinRandom)
+                UIKit.Button(p, "Host a random game", new Vector2(440f, 78f), new Vector2(right, 92f), HostRandom),
+                UIKit.Button(p, "Join a random game", new Vector2(440f, 78f), new Vector2(right, -10f), JoinRandom)
             };
 
-            homeMessage = UIKit.Label(p, "", 24f, new Vector2(1160f, 70f), new Vector2(0f, -222f), TextAlignmentOptions.Center, new Color(1f, 0.65f, 0.55f));
+            // Your friends: tap one who has a room open to join it, or anyone else to open a room and invite them.
+            UIKit.Panel(p, new Vector2(1200f, 206f), new Vector2(0f, -192f), new Color(0f, 0f, 0f, 0.35f));
+            friendStrip = UIBuild.Rect("Friends", p, new Vector2(1200f, 206f), new Vector2(0f, -192f));
+
+            homeMessage = UIKit.Label(p, "", 24f, new Vector2(900f, 70f), new Vector2(110f, -362f), TextAlignmentOptions.Center, new Color(1f, 0.65f, 0.55f));
             homeMessage.textWrappingMode = TextWrappingModes.Normal;
-            UIKit.Button(p, "Back", new Vector2(220f, 70f), new Vector2(0f, -312f), () =>
+            UIKit.Button(p, "Back", new Vector2(220f, 74f), new Vector2(-480f, -362f), () =>
             {
                 if (connecting && NetSession.Instance != null) NetSession.Instance.Leave(false); // changed your mind while it was connecting
                 HideAll();
@@ -139,14 +150,14 @@ namespace Palace
             shareButton = UIKit.Button(p, "Share code", new Vector2(200f, 64f), new Vector2(460f, 330f), ShareCode, true, 24f).gameObject;
             // ...or just copy the code, to paste into any chat. The game keeps the room open while you're in another app.
             copyButton = UIKit.Button(p, "Copy", new Vector2(140f, 64f), new Vector2(280f, 330f), CopyCode, false, 24f).gameObject;
-            seatList = UIBuild.Rect("Seats", p, new Vector2(1000f, 520f), new Vector2(0f, 20f));
+            seatList = UIBuild.Rect("Seats", p, new Vector2(1120f, 520f), new Vector2(0f, 20f));
             roomStatus = UIKit.Label(p, "", 24f, new Vector2(1100f, 40f), new Vector2(0f, -275f), TextAlignmentOptions.Center, UIKit.Muted);
 
             addBotButton = UIKit.Button(p, "+ Computer player", new Vector2(300f, 70f), new Vector2(-330f, -350f), () => Net.AddBot());
             removeBotButton = UIKit.Button(p, "- Computer player", new Vector2(300f, 70f), new Vector2(-10f, -350f), () => Net.RemoveBot());
             startButton = UIKit.Button(p, "Start game", new Vector2(280f, 70f), new Vector2(320f, -350f), () => Net.StartGame(), true);
             // The room's house rules: everyone sees them, only the host can change them.
-            modeText = UIKit.Label(p, "", 26f, new Vector2(620f, 56f), new Vector2(60f, -420f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            modeText = UIKit.Label(p, "", 26f, new Vector2(620f, 56f), new Vector2(15f, -420f), TextAlignmentOptions.Center, UIKit.Gold, true);
             modeButton = UIKit.Button(p, "House rules", new Vector2(220f, 66f), new Vector2(480f, -420f),
                 () => GameModePanel.Open(p, () => Mathf.Max(2, Net.Seats.Count), () => { Net.ModeChanged(); RefreshRoom(); }), false, 24f).gameObject;
 
@@ -199,7 +210,124 @@ namespace Palace
             StartCoroutine(WaitForRoom(joinWifiStatus));
         }
 
-        private void HostOnline() => Connect("Creating an online game...", () => Net.HostOnline(GameSettings.PlayerName));
+        private void HostOnline()
+        {
+            Net.InviteNext(null);
+            Connect("Creating an online game...", () => Net.HostOnline(GameSettings.PlayerName));
+        }
+
+        // Tapped a friend: open a room with an invite for them.
+        public void InviteFriend(string id)
+        {
+            var f = Friends.Find(id);
+            if (f == null || connecting) return;
+            Net.InviteNext(id);
+            Note(Loc.F("{0} sees your invite if Shedhead is open. If not, press Share code.", f.name), 14f);
+            Connect("Creating an online game...", () => Net.HostOnline(GameSettings.PlayerName));
+        }
+
+        // Straight into a friend's room, no code needed.
+        public void JoinFriend(FriendRoom r) => Enter(Loc.F("Joining {0}'s game...", r.Name), () => Net.JoinFriend(r, GameSettings.PlayerName));
+
+        // Straight into a room from a link.
+        public void JoinCode(string code) => Enter(Loc.T("Joining..."), () => Net.JoinOnline(code, GameSettings.PlayerName));
+
+        private async void Enter(string message, Func<System.Threading.Tasks.Task<bool>> join)
+        {
+            if (connecting) return;
+            connecting = true;
+            foreach (var b in homeButtons) b.interactable = false;
+            homeMessage.text = message;
+            bool ok = await join();
+            if (this == null) return;
+            connecting = false;
+            foreach (var b in homeButtons) b.interactable = true;
+            if (ok) StartCoroutine(WaitForRoom(homeMessage));
+            else homeMessage.text = Loc.T(Net.LastError ?? "");
+        }
+
+        private void Note(string text, float seconds)
+        {
+            roomNote = text;
+            roomNoteUntil = Time.unscaledTime + seconds;
+            CancelInvoke(nameof(RefreshRoom));
+            Invoke(nameof(RefreshRoom), seconds + 0.1f); // then back to the usual status line
+        }
+
+        // The row of friends on the multiplayer screen.
+        private void RefreshStrip()
+        {
+            if (this == null || friendStrip == null || !home.activeInHierarchy) return;
+            foreach (Transform child in friendStrip) Destroy(child.gameObject);
+            var friends = FriendsUI.Ordered().Take(6).ToList();
+            const float wide = 160f, step = 170f;
+            float x = friends.Count == 0 ? -500f : -(friends.Count * step) * 0.5f;
+            var add = FriendsUI.Tile(friendStrip, new Vector2(wide, 186f), new Vector2(x, 0f), new Color(0.2f, 0.16f, 0.08f, 0.9f), () => FriendsUI.AddFriend(home.transform));
+            UIKit.Label(add.transform, "+", 84f, new Vector2(wide, 100f), new Vector2(0f, 28f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            FriendsUI.Fit(add.transform, "Add a friend", 24f, new Vector2(wide - 12f, 40f), new Vector2(0f, -58f), UIKit.Gold);
+            if (friends.Count == 0)
+            {
+                var tip = UIKit.Label(friendStrip, "Your friends live here. Swap friend codes, or play together once, and after that it's one tap to play.", 28f, new Vector2(940f, 120f), new Vector2(90f, 0f),
+                    TextAlignmentOptions.Left, UIKit.Text);
+                tip.textWrappingMode = TextWrappingModes.Normal;
+                return;
+            }
+            foreach (var f in friends)
+            {
+                x += step;
+                var r = FriendWatch.RoomOf(f.id);
+                bool join = r != null && r.CanJoin, busy = r != null && !join;
+                string id = f.id, name = f.name;
+                var tile = FriendsUI.Tile(friendStrip, new Vector2(wide, 186f), new Vector2(x, 0f), join ? new Color(0.12f, 0.34f, 0.18f, 0.95f) : new Color(0f, 0f, 0f, 0.45f), () =>
+                {
+                    if (join) JoinFriend(r);
+                    else if (busy) homeMessage.text = Loc.F("{0} is in a game. Try again in a few minutes!", name);
+                    else InviteFriend(id);
+                });
+                FriendsUI.Avatar(tile.transform, f.avatar, f.frame, f.name, new Vector2(0f, 34f), 84f);
+                FriendsUI.Fit(tile.transform, f.name ?? "?", 24f, new Vector2(wide - 12f, 34f), new Vector2(0f, -32f), UIKit.Text);
+                FriendsUI.Pill(tile.transform, join ? "Join" : busy ? "Playing" : "Invite", join ? FriendsUI.Online : busy ? new Color(0.35f, 0.3f, 0.2f) : UIKit.Gold, new Vector2(130f, 40f), new Vector2(0f, -68f), busy ? UIKit.Text : UIKit.Ink);
+                if (join) tile.gameObject.AddComponent<Pulse>();
+            }
+        }
+
+        // One seat in the room: the player's picture, name, level and whether they're ready. Empty seats invite someone.
+        private void SeatTile(int i, int count, NetSession net)
+        {
+            bool oneRow = count <= 5;
+            float scale = oneRow ? 1.14f : 1f;
+            int inRow = oneRow ? count : i < 5 ? 5 : count - 5;
+            var spot = UIBuild.Rect("Seat", seatList, new Vector2(190f, 240f), new Vector2((i % 5 - (inRow - 1) * 0.5f) * 206f * scale, oneRow ? 0f : i < 5 ? 130f : -126f));
+            spot.localScale = Vector3.one * scale;
+            if (i >= net.Seats.Count)
+            {
+                bool canInvite = shareButton.activeSelf;
+                var empty = FriendsUI.Tile(spot, new Vector2(190f, 240f), Vector2.zero, new Color(0f, 0f, 0f, 0.22f), canInvite ? Invite : (Action)null);
+                UIKit.Label(empty.transform, canInvite ? "+" : "...", 90f, new Vector2(180f, 110f), new Vector2(0f, 30f), TextAlignmentOptions.Center, canInvite ? UIKit.Gold : UIKit.Muted, true);
+                FriendsUI.Fit(empty.transform, canInvite ? "Invite" : "Empty seat", 26f, new Vector2(176f, 40f), new Vector2(0f, -62f), canInvite ? UIKit.Gold : UIKit.Muted);
+                return;
+            }
+            LobbySeat s = net.Seats[i];
+            bool me = i == net.LocalPlayerIndex;
+            var tile = FriendsUI.Tile(spot, new Vector2(190f, 240f), Vector2.zero, me ? new Color(0.36f, 0.28f, 0.1f, 0.95f) : new Color(0f, 0f, 0f, 0.45f), null);
+            var who = s.IsBot ? Characters.Find(s.Name) : null;
+            FriendsUI.Avatar(tile.transform, s.Avatar, s.Frame, s.Name, new Vector2(0f, 46f), 100f, who != null ? CharacterArt.Get(who.Picture) : null);
+            if (i == 0) UIBuild.Image("Host", tile.transform, BurnArt.GoldCrown, Color.white, Vector2.one * 54f, new Vector2(0f, 112f)).raycastTarget = false;
+            FriendsUI.Fit(tile.transform, (s.IsBot ? "" : Crew.TagPrefix(s.CrewTag, s.CrewColour)) + s.Name, 27f, new Vector2(176f, 38f), new Vector2(0f, -32f), me ? UIKit.Gold : UIKit.Text);
+            FriendsUI.Fit(tile.transform, s.IsBot ? Loc.T("computer") : (s.Level > 0 ? Loc.F("Lv {0}", s.Level) : "") + (i == 0 ? "  " + Loc.T("(host)") : me ? "  " + Loc.T("you") : ""), 20f, new Vector2(176f, 28f), new Vector2(0f, -60f), UIKit.Muted);
+            FriendsUI.Pill(tile.transform, s.Ready ? "Ready" : "Not ready", s.Ready ? FriendsUI.Online : new Color(0.45f, 0.26f, 0.16f), new Vector2(150f, 40f), new Vector2(0f, -93f), s.Ready ? UIKit.Ink : UIKit.Text);
+            if (!s.IsBot && seated.Count > 0 && !seated.Contains(s.ClientId)) // someone just walked in
+            {
+                AudioManager.Play(Sfx.Pop, 0.9f);
+                CoroutineHost.Run(Tween.Run(0.45f, t => { if (tile != null) tile.transform.localScale = Vector3.one * UIMotion.BackOut(t); }, t => t));
+            }
+        }
+
+        private void Invite()
+        {
+            if (Net.IsHost) FriendsUI.InviteFriends(room.transform, ShareCode);
+            else ShareCode();
+        }
         private void HostRandom() => Connect("Opening a random game...", () => Net.HostRandom(GameSettings.PlayerName));
         private void JoinRandom() => Connect("Looking for a random game to join...", () => Net.JoinRandom(GameSettings.PlayerName));
 
@@ -248,6 +376,7 @@ namespace Palace
         private void EnterRoom()
         {
             localReady = false;
+            seated.Clear();
             ShowOnly(room);
             Net.LobbyChanged -= RefreshRoom;
             Net.LobbyChanged += RefreshRoom;
@@ -276,6 +405,8 @@ namespace Palace
 
         private void OnDestroy()
         {
+            Friends.Changed -= RefreshStrip;
+            FriendWatch.RoomsChanged -= RefreshStrip;
             if (NetSession.Instance == null) return;
             NetSession.Instance.LobbyChanged -= RefreshRoom;
             NetSession.Instance.Disconnected -= OnDisconnected;
@@ -319,15 +450,12 @@ namespace Palace
         {
             string code = Net.JoinCode;
             if (string.IsNullOrEmpty(code)) return;
-            string text = Loc.F("Play Shedhead with me! Open the game, tap Multiplayer, then Join with a code and type {0}", code)
+            string text = InviteLinks.Live
+                ? Loc.T("Play Shedhead with me! Tap to join my game:") + "\n" + InviteLinks.JoinLink(code) + "\n" + Loc.F("Or open the game, tap Multiplayer, then Join with a code and type {0}", code)
+                : Loc.F("Play Shedhead with me! Open the game, tap Multiplayer, then Join with a code and type {0}", code)
                           + "\n" + Loc.T("Get the game:") + " " + NativeShare.StoreLink;
             bool sheet = NativeShare.Share(text, Loc.T("Share the join code"));
-            if (!sheet)
-            {
-                roomStatus.text = Loc.T("Copied! Paste it in a message to your friends.");
-                CancelInvoke(nameof(RefreshRoom));
-                Invoke(nameof(RefreshRoom), 3f); // then back to the usual status line
-            }
+            if (!sheet) { Note(Loc.T("Copied! Paste it in a message to your friends."), 4f); RefreshRoom(); }
         }
 
         // Copies the join code on its own.
@@ -336,9 +464,8 @@ namespace Palace
             string code = Net.JoinCode;
             if (string.IsNullOrEmpty(code)) return;
             NativeShare.Copy(code);
-            roomStatus.text = Loc.F("Copied {0}! Paste it to your friends. The room stays open while you do.", code);
-            CancelInvoke(nameof(RefreshRoom));
-            Invoke(nameof(RefreshRoom), 3f);
+            Note(Loc.F("Copied {0}! Paste it to your friends. The room stays open while you do.", code), 4f);
+            RefreshRoom();
         }
 
         // Join screen: fill in a code from the clipboard.
@@ -360,22 +487,13 @@ namespace Palace
                     ? Loc.T("Wi-Fi code:") + "  <color=#F2C24D>" + net.LanCode + "</color>   <size=60%>(" + net.HostAddress + ")</size>"
                     : Loc.T("Connected on Wi-Fi"));
 
-            foreach (Transform child in seatList) Destroy(child.gameObject);
-            for (int i = 0; i < net.Seats.Count; i++)
-            {
-                LobbySeat s = net.Seats[i];
-                float y = 230f - i * 50f;
-                bool me = i == net.LocalPlayerIndex;
-                string tag = (s.Level > 0 ? "  <color=#F2C24D><size=80%>" + Loc.F("Lv {0}", s.Level) + "</size></color>" : "")
-                             + (i == 0 ? "  " + Loc.T("(host)") : "");
-                UIKit.Label(seatList, (i + 1) + ".  " + (s.IsBot ? "" : Crew.TagPrefix(s.CrewTag, s.CrewColour)) + s.Name + tag + (me ? "  - " + Loc.T("you") : ""), 28f, new Vector2(700f, 46f),
-                    new Vector2(-130f, y), TextAlignmentOptions.Left, me ? UIKit.Gold : UIKit.Text, me);
-                UIKit.Label(seatList, s.IsBot ? "computer" : (s.Ready ? "ready" : "not ready"), 26f, new Vector2(240f, 46f),
-                    new Vector2(370f, y), TextAlignmentOptions.Right, s.Ready ? new Color(0.6f, 1f, 0.65f) : new Color(1f, 0.7f, 0.5f));
-            }
-
             shareButton.SetActive(!net.IsRandom && net.CurrentMode == NetSession.Mode.Online && !string.IsNullOrEmpty(net.JoinCode));
             copyButton.SetActive(shareButton.activeSelf);
+            foreach (Transform child in seatList) Destroy(child.gameObject);
+            int seats = Mathf.Min(net.RoomLimit, Mathf.Max(net.IsRandom ? net.RoomLimit : 5, net.Seats.Count + 1));
+            for (int i = 0; i < seats; i++) SeatTile(i, seats, net);
+            seated.Clear();
+            foreach (var s in net.Seats) if (!s.IsBot) seated.Add(s.ClientId);
             bool host = net.IsHost;
             addBotButton.gameObject.SetActive(host);
             modeButton.SetActive(host && !net.IsRandom); // random games always use the standard rules
@@ -392,6 +510,7 @@ namespace Palace
             roomStatus.text = net.Reconnecting
                 ? (host ? Loc.T("Reopening the room (same code)...") : Loc.T("Getting back into the room..."))
                 : net.IsRandom ? RandomStatus(net)
+                : Time.unscaledTime < roomNoteUntil ? roomNote
                 : !string.IsNullOrEmpty(net.RoomNotice) ? Loc.T(net.RoomNotice)
                 : host
                 ? (net.Seats.Count < 2 ? Loc.T("Waiting for players to join (or add computer players)")
@@ -477,6 +596,51 @@ namespace Palace
                     Net.SetReady(true);
                     Debug.Log("[NetTest] joined online and ready");
                 }
+                yield break;
+            }
+            if (role == "friend-host" || role == "friend-join") // one opens a room, the other sees it on the friends list and joins with no code
+            {
+                bool hosts = role == "friend-host";
+                string mine = Friends.MyId, theirs = mine.Substring(0, mine.Length - 1) + (hosts ? "B" : "A"); // run with -palace-profile A and B
+                Friends.AddForTesting(theirs, hosts ? "Guest" : "Host");
+                int picture = System.Array.IndexOf(args, "-palace-roomshot");
+                if (hosts)
+                {
+                    Net.InviteNext(theirs);
+                    var opening = Net.HostOnline("Host");
+                    while (!opening.IsCompleted) yield return null;
+                    if (!opening.Result) { Debug.Log("[FriendTest] FAILED to host: " + Net.LastError); yield break; }
+                    EnterRoom();
+                    Debug.Log("[FriendTest] room open, invited my friend");
+                    while (Net.Seats.Count(s => !s.IsBot) < 2) yield return null;
+                    while (Net.Seats.Count < players) Net.AddBot();
+                    while (!Net.CanStart) yield return null;
+                    yield return new WaitForSecondsRealtime(1f);
+                    if (picture >= 0 && picture + 1 < args.Length) TestShots.Capture(args[picture + 1]);
+                    yield return new WaitForSecondsRealtime(2f);
+                    Debug.Log("[FriendTest] host starting with " + Net.Seats.Count + " players");
+                    Net.StartGame();
+                    yield break;
+                }
+                float giveUp = Time.unscaledTime + 60f;
+                FriendRoom found = null;
+                while (found == null && Time.unscaledTime < giveUp)
+                {
+                    var looking = NetSession.FindFriendRooms();
+                    while (!looking.IsCompleted) yield return null;
+                    if (looking.Exception != null) Debug.Log("[FriendTest] looking: " + looking.Exception.GetBaseException().Message);
+                    else found = looking.Result.Find(r => r.Friend != null && r.Friend.id == theirs && r.CanJoin);
+                    if (found == null) yield return new WaitForSecondsRealtime(3f);
+                }
+                if (found == null) { Debug.Log("[FriendTest] FAILED: never saw the room"); yield break; }
+                Debug.Log("[FriendTest] saw " + found.Name + "'s room, " + found.Players + " of " + found.Max + ", invited me=" + found.InvitedMe);
+                JoinFriend(found);
+                while (!room.activeSelf && Time.unscaledTime < giveUp) yield return null;
+                if (!room.activeSelf) { Debug.Log("[FriendTest] FAILED to join: " + homeMessage.text); yield break; }
+                yield return new WaitForSecondsRealtime(0.5f);
+                localReady = true;
+                Net.SetReady(true);
+                Debug.Log("[FriendTest] joined with no code and ready");
                 yield break;
             }
             if (role == "random-leave") // nobody to join, then host and leave again: the screen shouldn't show a connection error

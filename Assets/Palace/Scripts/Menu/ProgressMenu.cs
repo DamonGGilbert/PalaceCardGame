@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Palace.Net;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -56,12 +57,15 @@ namespace Palace
             UIKit.Button(p, "Back", new Vector2(260f, 82f), new Vector2(0f, -433f), () => onBack());
             Progress.Changed += OnChanged;
             Friends.Changed += OnChanged;
+            FriendWatch.RoomsChanged += OnRooms;
             Crew.Changed += OnChanged;
         }
 
         // Player cards: set by the main menu (the Customise screen draws the items and opens for choosing them).
         public Action<CosmeticItem, Transform, PlayerCard.Info> DrawItem;
         public Action OnChooseItems;
+        public Action<FriendRoom> OnJoinFriend; // and the multiplayer screen joins or invites
+        public Action<string> OnInviteFriend;
         private GameObject playerCard;
 
         // A player's card: yours with an empty id, otherwise a friend's or a recent player's.
@@ -85,9 +89,28 @@ namespace Palace
                     frame = f.frame, banner = f.banner, nameStyle = f.nameStyle, font = f.font, showcase = f.showcase, wearing = Worn(f.back, f.effect, f.celebration, f.frame)
                 };
             info.stats = RowStats(id, me);
+            if (!me && Friends.Find(id) != null)
+            {
+                info.bond = Friends.BondLine(f);
+                info.playLabel = FriendWatch.RoomOf(id)?.CanJoin == true ? "Join their game" : "Invite to play";
+                info.onPlay = () => PlayWith(id);
+                info.onForget = () => Friends.Forget(id);
+            }
             if (playerCard != null) Destroy(playerCard);
             AudioManager.Play(Sfx.Button, 0.7f);
             playerCard = PlayerCard.Open(screen.transform, info, DrawItem, () => OnChooseItems?.Invoke(), () => OpenCard(""));
+        }
+
+        private void PlayWith(string id)
+        {
+            var r = FriendWatch.RoomOf(id);
+            if (r != null && r.CanJoin) OnJoinFriend?.Invoke(r); else OnInviteFriend?.Invoke(id);
+        }
+
+        // Redraws the Friends tab when a friend opens or closes a room.
+        private void OnRooms()
+        {
+            if (this != null && tab == 3 && screen.gameObject.activeInHierarchy) Refresh();
         }
 
         private static string Worn(params string[] ids) => string.Join(",", ids.Where(i => !string.IsNullOrEmpty(i)));
@@ -105,6 +128,7 @@ namespace Palace
         {
             Progress.Changed -= OnChanged;
             Friends.Changed -= OnChanged;
+            FriendWatch.RoomsChanged -= OnRooms;
             Crew.Changed -= OnChanged;
         }
 
@@ -363,6 +387,9 @@ namespace Palace
         private float BuildFriends()
         {
             float y = -20f;
+            var add = UIKit.Button(content, "+ Add a friend", new Vector2(420f, 80f), new Vector2(0f, y - 40f), () => FriendsUI.AddFriend(screen.transform), true, 32f);
+            Pin((RectTransform)add.transform);
+            y -= 104f;
             Text(Loc.T("This week's leaderboard"), 32f, UIKit.Gold, new Vector2(0f, y - 22f), true);
             TimeSpan left = Friends.UntilNewWeek;
             Text(Loc.F("1st place 10 points, escaping (not last) 5, playing 1. New week in {0}d {1}h.", left.Days, left.Hours),
@@ -415,7 +442,9 @@ namespace Palace
             for (int i = 0; i < rows.Count; i++)
             {
                 var r = rows[i];
-                var card = UIKit.Panel(content, new Vector2(1240f, 100f), new Vector2(0f, y - 50f),
+                var pal = r.me ? null : Friends.Find(r.id);
+                float tall = r.me ? 100f : 128f, up = r.me ? 0f : 16f;
+                var card = UIKit.Panel(content, new Vector2(1240f, tall), new Vector2(0f, y - tall * 0.5f),
                     r.me ? new Color(0.36f, 0.28f, 0.1f, 0.95f) : new Color(0f, 0f, 0f, 0.35f));
                 Pin(card.rectTransform);
                 TapForCard(card, r.id);
@@ -424,21 +453,31 @@ namespace Palace
                     i < 3 ? medal[i] : UIKit.Muted, true);
                 Avatar(t, r.avatar, r.frame, r.name, new Vector2(-460f, 0f));
                 if (!r.me) FavouriteStar(t, r.id, r.fav, new Vector2(-378f, 0f));
-                UIKit.Label(t, (r.name ?? "?") + (r.me ? "  " + Loc.T("(you)") : ""), 28f, new Vector2(400f, 44f), new Vector2(-130f, 16f),
+                UIKit.Label(t, (r.name ?? "?") + (r.me ? "  " + Loc.T("(you)") : ""), 28f, new Vector2(400f, 44f), new Vector2(-130f, 16f + up),
                     TextAlignmentOptions.Left, r.me ? UIKit.Gold : UIKit.Text, true).textWrappingMode = TextWrappingModes.NoWrap;
                 // The rivalry line: wins and Shedheads this week, and (friends) your head-to-head record.
-                var stats = UIKit.Label(t, RowStats(r.id, r.me), 20f, new Vector2(620f, 32f), new Vector2(-20f, -22f),
+                var stats = UIKit.Label(t, RowStats(r.id, r.me), 20f, new Vector2(620f, 32f), new Vector2(-20f, -22f + up),
                     TextAlignmentOptions.Left, UIKit.Muted, false);
+                if (pal != null) // the friendship: level, streak and what's next
+                {
+                    var bond = UIKit.Label(t, Friends.BondLine(pal), 20f, new Vector2(760f, 32f), new Vector2(50f, -38f), TextAlignmentOptions.Left, UIKit.Gold, true);
+                    bond.textWrappingMode = TextWrappingModes.NoWrap;
+                    bond.overflowMode = TextOverflowModes.Truncate;
+                }
                 stats.textWrappingMode = TextWrappingModes.NoWrap;
                 stats.overflowMode = TextOverflowModes.Truncate;
-                if (r.level > 0) UIKit.Label(t, Loc.F("Lv {0}", r.level), 24f, new Vector2(130f, 40f), new Vector2(150f, 16f), TextAlignmentOptions.Center, UIKit.Muted, true);
-                UIKit.Label(t, Loc.F("{0} pts", r.points.ToString("N0")), 30f, new Vector2(200f, 50f), new Vector2(340f, 0f), TextAlignmentOptions.Right, UIKit.Gold, true);
+                if (r.level > 0) UIKit.Label(t, Loc.F("Lv {0}", r.level), 24f, new Vector2(130f, 40f), new Vector2(150f, 16f + up), TextAlignmentOptions.Center, UIKit.Muted, true);
+                UIKit.Label(t, Loc.F("{0} pts", r.points.ToString("N0")), 30f, new Vector2(200f, 50f), new Vector2(340f, up), TextAlignmentOptions.Right, UIKit.Gold, true);
                 if (!r.me)
                 {
                     string id = r.id;
-                    UIKit.Button(t, "Remove", new Vector2(130f, 48f), new Vector2(535f, 0f), () => Friends.Forget(id), false, 20f);
+                    var theirs = FriendWatch.RoomOf(id);
+                    bool join = theirs != null && theirs.CanJoin, busy = theirs != null && !join;
+                    var play = UIKit.Button(t, join ? "Join" : busy ? "Playing" : "Invite", new Vector2(150f, 72f), new Vector2(530f, 0f), () => PlayWith(id), !busy, 28f);
+                    play.interactable = !busy;
+                    if (join) play.gameObject.AddComponent<Pulse>();
                 }
-                y -= 112f;
+                y -= tall + 12f;
             }
 
             if (Friends.Recent.Count > 0)

@@ -149,7 +149,9 @@ namespace Palace
                 int pts = Friends.PointsThisWeek(f);
                 if (pts > best) { best = pts; leader = f.name; }
             }
-            friendsInfo.text = Friends.All.Count == 0 ? Loc.T("Play online to add friends")
+            var open = FriendWatch.Rooms.Find(r => r.CanJoin);
+            friendsInfo.color = open != null ? FriendsUI.Online : UIKit.Muted;
+            friendsInfo.text = open != null ? Loc.F("{0} is waiting. Join!", open.Name) : Friends.All.Count == 0 ? Loc.T("Play online to add friends")
                 : leader == null ? (best > 0 ? Loc.T("You're top this week!") : Loc.T("This week's leaderboard"))
                 : Loc.F("Top: {0} ({1} pts)", leader, best.ToString("N0"));
 
@@ -171,6 +173,32 @@ namespace Palace
         {
             Show(customisePanel);
             customise.OpenShop();
+        }
+
+        private FriendWatch friendWatch;
+
+        private void JoinFriend(Net.FriendRoom r)
+        {
+            OpenMultiplayer();
+            multi.JoinFriend(r);
+        }
+
+        private void InviteFriend(string id)
+        {
+            OpenMultiplayer();
+            multi.InviteFriend(id);
+        }
+
+        // A link opened the game: into the room, or the friend's code ready to add.
+        private void Update()
+        {
+            if (!InviteLinks.Waiting || !menuReady || popup != null || Net.NetSession.Active) return;
+            string code = InviteLinks.TakeJoin();
+            if (code != null) { OpenMultiplayer(); multi.JoinCode(code); return; }
+            code = InviteLinks.TakeFriend();
+            if (code == null) return;
+            OpenFriendsFromMenu();
+            FriendsUI.AddFriend(progressPanel.transform, code);
         }
 
         private void OpenFriendsFromMenu()
@@ -208,6 +236,7 @@ namespace Palace
             MysteryCards.Changed -= RefreshMystery;
             CloudProgress.Changed -= RefreshCloud;
             Progress.Changed -= RefreshBadges;
+            FriendWatch.RoomsChanged -= RefreshCorners;
         }
         private TextMeshProUGUI opponentsLabel, tableSizeLabel;
 
@@ -228,8 +257,6 @@ namespace Palace
                 && int.TryParse(Environment.GetCommandLineArgs()[menuColourArg + 1], out int mc)) MenuColours.TestIndex = mc;
             UIKit.Init(tableTheme);
             FitScreen.SuitSprites = new[] { cardTheme.spades, cardTheme.hearts, cardTheme.diamonds, cardTheme.clubs };
-            int langArg = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-lang"); // testing only
-            if (langArg >= 0 && langArg + 1 < Environment.GetCommandLineArgs().Length && int.TryParse(Environment.GetCommandLineArgs()[langArg + 1], out int lang)) Loc.TestLanguage = lang;
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-showcase") >= 0) Cosmetics.ShowcaseForTesting();
             int eventArg = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-event"); // testing only: pretend an event is on
             if (eventArg >= 0 && eventArg + 1 < Environment.GetCommandLineArgs().Length) SeasonalEvents.TestEventId = Environment.GetCommandLineArgs()[eventArg + 1];
@@ -258,6 +285,14 @@ namespace Palace
             progressMenu = gameObject.AddComponent<ProgressMenu>();
             progressMenu.Build((RectTransform)progressPanel.transform, () => Show(mainPanel));
             progressMenu.DrawItem = customise.DrawFor;
+            progressMenu.OnJoinFriend = JoinFriend;
+            progressMenu.OnInviteFriend = InviteFriend;
+            friendWatch = gameObject.AddComponent<FriendWatch>();
+            friendWatch.OnJoin = JoinFriend;
+            friendWatch.OnInvite = InviteFriend;
+            friendWatch.CanShow = () => menuReady && popup == null && !ItemReveal.HasPending;
+            friendWatch.Begin(root);
+            FriendWatch.RoomsChanged += RefreshCorners;
             progressMenu.OnChooseItems = () => { Show(customisePanel); customise.OpenOwned(); };
             progressPanel.SetActive(false);
             Progress.Changed += RefreshBadges;
@@ -267,7 +302,7 @@ namespace Palace
             string[] runArgs = Environment.GetCommandLineArgs();
             bool automated = Array.IndexOf(runArgs, "-palace-autoplay") >= 0 || Array.IndexOf(runArgs, "-palace-net") >= 0 || Array.IndexOf(runArgs, "-palace-nametest") >= 0
                              || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0 || Array.IndexOf(runArgs, "-palace-shoptest") >= 0
-                             || Array.IndexOf(runArgs, "-palace-strikeshots") >= 0 || Array.IndexOf(runArgs, "-palace-liveshots") >= 0
+                             || Array.IndexOf(runArgs, "-palace-strikeshots") >= 0 || Array.IndexOf(runArgs, "-palace-friendshots") >= 0 || Array.IndexOf(runArgs, "-palace-liveshots") >= 0
                              || Array.IndexOf(runArgs, "-palace-burnshots") >= 0 || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0 || Array.IndexOf(runArgs, "-palace-leavetest") >= 0;
             firstRunTest = Array.IndexOf(runArgs, "-palace-firstrun") >= 0; // testing only: the first-launch order
             if (firstRunTest) AdConsent.TestAsk = true;
@@ -305,6 +340,7 @@ namespace Palace
             }
             else if (Array.IndexOf(args, "-palace-menushots") >= 0) StartCoroutine(MenuShots());
             else if (Array.IndexOf(args, "-palace-strikeshots") >= 0) StartCoroutine(StrikeShots());
+            else if (Array.IndexOf(args, "-palace-friendshots") >= 0) StartCoroutine(FriendShots());
             else if (Array.IndexOf(args, "-palace-burnshots") >= 0) StartCoroutine(BurnShots());
             else if (Array.IndexOf(args, "-palace-custperf") >= 0) StartCoroutine(CustomisePerf());
             else if (Array.IndexOf(args, "-palace-leavetest") >= 0) StartCoroutine(LeaveTest());
@@ -330,6 +366,7 @@ namespace Palace
             if (panel == progressPanel) Progress.MarkSeen(); // clears the red dot on the Progress button
             if (panel == mainPanel)
             {
+                MenuFx.Target(null);
                 RefreshBadges();
                 StartCoroutine(ShowWinnings());
             }
@@ -800,6 +837,7 @@ namespace Palace
             title.outlineWidth = 0.12f;
             title.outlineColor = new Color32(0, 0, 0, 180);
             title.gameObject.AddComponent<Bob>().Height = 7f;
+            TextGleam.Add(title, 4.5f, 1.2f, 1.1f);
             title.raycastTarget = true; // it's hiding something (Secrets)
             var titleTap = title.gameObject.AddComponent<Button>();
             titleTap.transition = Selectable.Transition.None;
@@ -923,6 +961,7 @@ namespace Palace
             crt.anchorMin = crt.anchorMax = new Vector2(1f, 1f);
             crt.anchoredPosition = new Vector2(-230f, -50f);
             coinsLabel.text = Loc.F("{0} coins", Cosmetics.Coins);
+            CoinBling.Dress(coinsLabel);
 
             // The prize wheel, under the coins: a little wheel that turns (faster when a spin is waiting), with a red dot counting spins waiting.
             const float wheelSize = 150f;
@@ -1122,6 +1161,7 @@ namespace Palace
                 Place(v, at + new Vector2(side * i * 70f, -i * 8f), side * i * 14f);
                 var bob = v.gameObject.AddComponent<Bob>();
                 bob.Height = 5f; bob.Degrees = 2.5f; bob.Speed = 0.4f + i * 0.07f; bob.Phase = side * 0.3f + i * 0.25f;
+                v.gameObject.AddComponent<CardGlints>().Delay = 2f + i * 0.35f + (side > 0f ? 0.8f : 0f);
             }
         }
 
@@ -1341,14 +1381,6 @@ namespace Palace
             Transform d = tabs[1];
             const float dstep = 70f; // more rows than the other tabs, so a little tighter
             y = 174f;
-            Row(d, "Language", y);
-            UIKit.Segmented(d, GameSettings.LanguageNames, GameSettings.Language, controlSize, new Vector2(controlX, y), i =>
-            {
-                if (i == GameSettings.Language) return;
-                GameSettings.Language = i;
-                ReloadMenu(1);
-            });
-            y -= dstep;
             Row(d, "Text & card size", y);
             UIKit.Segmented(d, GameSettings.TextSizeNames, GameSettings.LargeText ? 1 : 0, controlSize, new Vector2(controlX, y), i =>
             {
@@ -1453,7 +1485,6 @@ namespace Palace
             cloudSignIn.interactable = cloudSync.interactable = !CloudProgress.Busy;
         }
 
-        // Language and text size are applied as screens are built, so rebuild the menu.
         private void MenuColourSwatches(Transform parent, Vector2 centre, float width)
         {
             int count = MenuColours.Names.Length, chosen = MenuColours.Current;
@@ -1504,8 +1535,7 @@ namespace Palace
                 Loc.T("Made with Unity") + "\n" + Loc.T("Fonts: Alegreya and Liberation Sans (SIL Open Font License)") + "\n" +
                 Loc.T("Name fonts: Google Fonts (SIL Open Font License and Apache License 2.0)") + "\n" +
                 Loc.T("Card, table and sound art is generated in code for this game.") + "\n" +
-                Loc.T("Classic court cards: Byron Knoll (public domain)") + "\n" +
-                Loc.T("Translations: English, Polski, Español"),
+                Loc.T("Classic court cards: Byron Knoll (public domain)"),
                 28f, new Vector2(900f, 440f), new Vector2(0f, 20f), TextAlignmentOptions.Center, UIKit.Text);
             text.textWrappingMode = TextWrappingModes.Normal;
             text.richText = true;
@@ -1543,7 +1573,7 @@ namespace Palace
 
         // testing only
 
-        // Testing only (-palace-burnshots <dir> [id]): several moments of every burn in its big preview.
+        // Testing only (-palace-burnshots <dir> [id]): several moments of every burn (and any win asked for) in its big preview.
         private IEnumerator BurnShots()
         {
             string[] args = Environment.GetCommandLineArgs();
@@ -1555,17 +1585,18 @@ namespace Palace
             if (popup != null) ClosePopup();
             Show(customisePanel);
             customise.TestShow(CosmeticCategory.Effects, 1f);
-            foreach (var item in CosmeticLibrary.Instance.Items(CosmeticCategory.Effects).ToList())
+            foreach (var item in CosmeticLibrary.Instance.Items(CosmeticCategory.Effects).Concat(CosmeticLibrary.Instance.Items(CosmeticCategory.Celebration)).ToList())
             {
-                if (only != null && !only.Split(',').Contains(item.id)) continue;
+                bool win = item is CelebrationSkin;
+                if (only == null ? win : only != "wins" ? !only.Split(',').Contains(item.id) : !win) continue;
                 var watch = System.Diagnostics.Stopwatch.StartNew();
-                BurnArt.Warm(((EffectSkin)item).style);
+                if (win) TableFx.WarmWin(((CelebrationSkin)item).style); else BurnArt.Warm(((EffectSkin)item).style);
                 Debug.Log("[BurnShots] " + item.id + " pictures drawn in " + watch.ElapsedMilliseconds + " ms");
-                customise.TestPreviewId(CosmeticCategory.Effects, item.id);
+                customise.TestPreviewId(win ? CosmeticCategory.Celebration : CosmeticCategory.Effects, item.id);
                 yield return new WaitForSecondsRealtime(0.3f);
                 for (int shot = 0; shot < 8; shot++)
                 {
-                    yield return new WaitForSecondsRealtime(0.2f);
+                    yield return new WaitForSecondsRealtime(win ? 0.42f : 0.2f);
                     TestShots.Capture(Path.Combine(dir, item.id + "_" + shot + ".png"));
                 }
                 yield return new WaitForSecondsRealtime(0.4f);
@@ -1889,6 +1920,76 @@ namespace Palace
             yield return new WaitForSecondsRealtime(0.3f);
             for (int f = 0; f < 5; f++) Friends.Forget("sample" + f);
             for (int f = 0; f < 2; f++) Friends.Forget("recent" + f);
+            Application.Quit();
+        }
+
+        // Testing only (-palace-friendshots <dir>): the friends screens with sample friends, then the coins. Also checks friend codes and links.
+        private IEnumerator FriendShots()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            string dir = args[Array.IndexOf(args, "-palace-friendshots") + 1];
+            while (!mainPanel.activeSelf) yield return null;
+            Friends.ForgetTestPlayers();
+            IEnumerator Shot(string name, float wait)
+            {
+                yield return new WaitForSecondsRealtime(wait);
+                TestShots.Capture(Path.Combine(dir, name + ".png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
+            var own = Friends.ParseCode("Add me:\n" + Friends.MyNamedCode + "\nGet the game: " + NativeShare.StoreLink);
+            string typo = Friends.MyCode.Substring(0, 3) + (Friends.MyCode[3] == 'A' ? "B" : "A") + Friends.MyCode.Substring(4);
+            bool codes = own != null && Friends.MyId.StartsWith(own.Value.id) && own.Value.name == GameSettings.PlayerName && Friends.ParseCode(typo) == null && Friends.ParseCode("hello there friends") == null;
+            InviteLinks.Read("shedhead://join/ab12cd");
+            InviteLinks.Read("shedhead://friend/" + Uri.EscapeDataString(Friends.MyNamedCode));
+            InviteLinks.Read("shedhead://join/../../x");
+            string join = InviteLinks.TakeJoin(), friend = InviteLinks.TakeFriend();
+            Debug.Log("[FriendShots] codes " + (codes ? "OK" : "FAILED (" + own + ")") + ", links " + (join == "AB12CD" && friend == Friends.MyNamedCode ? "OK" : "FAILED (" + join + ", " + friend + ")"));
+
+            FriendWatch.TestHold = true;
+            Show(multiPanel);
+            multi.Open();
+            yield return Shot("f1_multi_empty", 0.6f);
+            Friends.AddSampleFriendsForTesting();
+            var mia = Friends.Find("sample0");
+            var oscar = Friends.Find("sample3");
+            FriendWatch.SetRooms(new List<Net.FriendRoom>
+            {
+                new Net.FriendRoom { Id = "t1", HostKey = "X", Name = mia.name, Avatar = mia.avatar, Level = mia.level, Players = 2, Max = 10, InvitedMe = true, Friend = mia },
+                new Net.FriendRoom { Id = "t2", HostKey = "Y", Name = oscar.name, Avatar = oscar.avatar, Level = oscar.level, Players = 4, Max = 10, Playing = true, Friend = oscar }
+            });
+            yield return Shot("f2_multi_banner", 1.2f);
+            Show(mainPanel);
+            yield return Shot("f3_main", 1.4f);
+            FriendsUI.AddFriend(multiPanel.transform);
+            Show(multiPanel);
+            multi.Open();
+            yield return Shot("f4_add", 0.6f);
+            foreach (Transform child in multiPanel.transform) if (child.name == "FriendsWindow") Destroy(child.gameObject);
+            Net.NetSession.GetOrCreate().InviteNext("sample1");
+            FriendsUI.InviteFriends(multiPanel.transform, () => { });
+            yield return Shot("f5_invite", 0.6f);
+            foreach (Transform child in multiPanel.transform) if (child.name == "FriendsWindow") Destroy(child.gameObject);
+            Show(progressPanel);
+            progressMenu.TestShow(3);
+            yield return Shot("f6_tab", 0.8f);
+            progressMenu.OpenCard("sample0");
+            yield return Shot("f7_card", 1f);
+            for (int f = 0; f < 5; f++) Friends.Forget("sample" + f);
+            for (int f = 0; f < 2; f++) Friends.Forget("recent" + f);
+            FriendWatch.SetRooms(new List<Net.FriendRoom>());
+
+            // The coins: the shop's bags, then some arriving there and on the main menu (pictures only, nothing is added).
+            Show(customisePanel);
+            customise.OpenShop();
+            yield return Shot("c1_shop", 1.2f);
+            MenuFx.Coins(customisePanel.transform, 2500);
+            for (int i = 0; i < 4; i++) yield return Shot("c2_shop_coins" + i, 0.1f);
+            yield return new WaitForSecondsRealtime(1.5f);
+            Show(mainPanel);
+            yield return new WaitForSecondsRealtime(1f);
+            MenuFx.Coins(mainPanel.transform, 250);
+            for (int i = 0; i < 3; i++) yield return Shot("c3_main_coins" + i, 0.2f);
+            yield return new WaitForSecondsRealtime(1f);
             Application.Quit();
         }
 

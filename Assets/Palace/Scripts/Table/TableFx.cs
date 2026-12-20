@@ -245,7 +245,7 @@ namespace Palace
 
         // Your own effect theme (used for the direction ring); each burn passes the burner's style.
         public FxStyle Style = FxStyle.Classic;
-        private const int MaxParticles = 380;
+        private const int MaxParticles = 480;
 
         private TableView table;
         private readonly List<Particle> live = new List<Particle>();
@@ -597,310 +597,14 @@ namespace Palace
             Destroy(ball.gameObject);
         }
 
-        // win celebrations
-
-        // Plays a win celebration around a point (usually the winner's seat).
-        public void Celebrate(Vector2 at, CelebrationStyle style)
-        {
-            if (Enabled) StartCoroutine(CelebrateRoutine(at, style));
-        }
-
-        private IEnumerator CelebrateRoutine(Vector2 at, CelebrationStyle style)
-        {
-            switch (style)
-            {
-                case CelebrationStyle.Fireworks:
-                    for (int burst = 0; burst < 5; burst++)
-                    {
-                        Vector2 p = at + new Vector2(Random.Range(-320f, 320f), Random.Range(60f, 300f));
-                        Color c = Bright[Random.Range(0, Bright.Length)];
-                        Ripple(p, new Color(c.r, c.g, c.b, 0.7f));
-                        AudioManager.Play(Sfx.Burn, 0.25f);
-                        for (int i = 0; i < 36; i++)
-                        {
-                            float a = i / 36f * Mathf.PI * 2f;
-                            float speed = Random.Range(180f, 300f);
-                            Emit(p, FxSprites.Dot, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * speed, Random.Range(0.8f, 1.2f), Random.Range(10f, 18f),
-                                Color.Lerp(Color.white, c, 0.4f), new Color(c.r, c.g, c.b, 0f), -160f, 0f, 20f);
-                        }
-                        yield return new WaitForSecondsRealtime(0.28f);
-                    }
-                    break;
-
-                case CelebrationStyle.CoinShower:
-                    for (int i = 0; i < 70; i++)
-                    {
-                        Vector2 p = at + new Vector2(Random.Range(-420f, 420f), Random.Range(260f, 420f));
-                        Emit(p, FxSprites.Coin, new Vector2(Random.Range(-40f, 40f), Random.Range(-60f, 0f)), Random.Range(1.4f, 2f), Random.Range(26f, 40f),
-                            new Color(1f, 0.85f, 0.3f, 1f), new Color(1f, 0.7f, 0.15f, 0f), -520f, Random.Range(-200f, 200f), 10f, 0.55f);
-                        if (i % 6 == 0) AudioManager.Play(Sfx.CardDraw, 0.2f);
-                        yield return new WaitForSecondsRealtime(0.02f);
-                    }
-                    break;
-
-                case CelebrationStyle.Starburst:
-                    Ripple(at, new Color(1f, 0.85f, 0.4f, 0.9f));
-                    Ripple(at, new Color(1f, 1f, 1f, 0.7f), 0.12f);
-                    for (int ring = 0; ring < 2; ring++)
-                    {
-                        for (int i = 0; i < 28; i++)
-                        {
-                            float a = (i + ring * 0.5f) / 28f * Mathf.PI * 2f;
-                            float speed = ring == 0 ? 340f : 220f;
-                            Emit(at, FxSprites.Sparkle, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * speed, 1f, ring == 0 ? 30f : 22f,
-                                new Color(1f, 0.97f, 0.7f, 1f), new Color(1f, 0.7f, 0.2f, 0f), 0f, 180f, 0f);
-                        }
-                        yield return new WaitForSecondsRealtime(0.15f);
-                    }
-                    break;
-
-                case CelebrationStyle.Bubbles:
-                    for (int i = 0; i < 60; i++)
-                    {
-                        Vector2 p = at + new Vector2(Random.Range(-380f, 380f), Random.Range(-140f, 40f));
-                        Emit(p, FxSprites.Ring, new Vector2(Random.Range(-20f, 20f), Random.Range(60f, 140f)), Random.Range(1.3f, 2.2f), Random.Range(16f, 44f),
-                            new Color(0.9f, 0.98f, 1f, 0.9f), new Color(0.5f, 0.85f, 1f, 0f), 30f, 0f, 70f);
-                        yield return new WaitForSecondsRealtime(0.025f);
-                    }
-                    break;
-
-                // The Strike range (StrikeCollections)
-                case CelebrationStyle.NeonSurge:
-                    // Rings of glowing pixels pulse out from the winner.
-                    for (int ring = 0; ring < 3; ring++)
-                    {
-                        Ripple(at, new Color(0.2f, 0.95f, 1f, 0.9f));
-                        AudioManager.Play(Sfx.Burn, 0.2f);
-                        for (int i = 0; i < 32; i++)
-                        {
-                            float a = (i + ring * 0.33f) / 32f * Mathf.PI * 2f;
-                            Emit(at, null, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (380f - ring * 90f), 1f, 10f,
-                                new Color(0.85f, 1f, 1f, 1f), new Color(0.1f, 0.85f, 1f, 0f), 0f, 0f, 0f);
-                        }
-                        yield return new WaitForSecondsRealtime(0.22f);
-                    }
-                    break;
-
-                case CelebrationStyle.Firestorm:
-                    // A wall of embers roars up from the bottom.
-                    for (int i = 0; i < 100; i++)
-                    {
-                        Vector2 p = at + new Vector2(Random.Range(-440f, 440f), Random.Range(-80f, 0f));
-                        Emit(p, FxSprites.Dot, new Vector2(Random.Range(-30f, 30f), Random.Range(180f, 380f)), Random.Range(1f, 1.8f), Random.Range(14f, 34f),
-                            new Color(1f, 0.9f, 0.5f, 1f), new Color(0.8f, 0.15f, 0.02f, 0f), 60f, 0f, 90f);
-                        if (i % 20 == 0) AudioManager.Play(Sfx.Burn, 0.2f);
-                        yield return new WaitForSecondsRealtime(0.015f);
-                    }
-                    break;
-
-                case CelebrationStyle.CheckeredFlag:
-                    // Red and white speed streaks race across, then black and white squares flutter down.
-                    for (int i = 0; i < 50; i++)
-                    {
-                        Vector2 p = at + new Vector2(-480f, Random.Range(-120f, 280f));
-                        Emit(p, FxSprites.Streak, new Vector2(Random.Range(650f, 950f), Random.Range(-20f, 20f)), Random.Range(0.8f, 1.2f), Random.Range(70f, 120f),
-                            i % 2 == 0 ? new Color(1f, 0.25f, 0.28f, 1f) : Color.white, new Color(1f, 1f, 1f, 0f), 0f, 0f, 0f);
-                        if (i % 10 == 0) yield return new WaitForSecondsRealtime(0.05f);
-                    }
-                    for (int i = 0; i < 60; i++)
-                    {
-                        Vector2 p = at + new Vector2(Random.Range(-420f, 420f), Random.Range(220f, 380f));
-                        Color c = i % 2 == 0 ? Color.white : new Color(0.08f, 0.08f, 0.1f, 1f);
-                        Emit(p, null, new Vector2(Random.Range(-60f, 60f), Random.Range(-80f, 0f)), Random.Range(1.4f, 2f), Random.Range(12f, 18f),
-                            c, new Color(c.r, c.g, c.b, 0f), -300f, Random.Range(-300f, 300f), 40f);
-                    }
-                    break;
-
-                case CelebrationStyle.Blizzard:
-                    // Snowflakes swirl down across the table.
-                    for (int i = 0; i < 110; i++)
-                    {
-                        Vector2 p = at + new Vector2(Random.Range(-460f, 460f), Random.Range(260f, 420f));
-                        Emit(p, FxSprites.Snowflake, new Vector2(Random.Range(-140f, -40f), Random.Range(-60f, -10f)), Random.Range(1.6f, 2.4f), Random.Range(14f, 30f),
-                            Color.white, new Color(0.6f, 0.85f, 1f, 0f), -60f, Random.Range(-120f, 120f), 120f);
-                        yield return new WaitForSecondsRealtime(0.012f);
-                    }
-                    break;
-
-                case CelebrationStyle.ToxicBloom:
-                    // Three bursts of green gas with bubbles rising out of them.
-                    for (int b = 0; b < 3; b++)
-                    {
-                        Vector2 p = at + new Vector2(Random.Range(-300f, 300f), Random.Range(40f, 240f));
-                        Ripple(p, new Color(0.6f, 1f, 0.25f, 0.8f));
-                        AudioManager.Play(Sfx.Burn, 0.2f);
-                        for (int i = 0; i < 20; i++)
-                        {
-                            float a = i / 20f * Mathf.PI * 2f;
-                            Emit(p, FxSprites.Puff, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Random.Range(110f, 220f), Random.Range(1f, 1.4f), Random.Range(30f, 56f),
-                                new Color(0.6f, 1f, 0.3f, 0.9f), new Color(0.2f, 0.5f, 0.05f, 0f), 30f, 0f, 40f);
-                        }
-                        for (int i = 0; i < 10; i++)
-                            Emit(p, FxSprites.Ring, new Vector2(Random.Range(-40f, 40f), Random.Range(80f, 160f)), Random.Range(1.2f, 1.8f), Random.Range(12f, 26f),
-                                new Color(0.85f, 1f, 0.4f, 0.9f), new Color(0.4f, 0.8f, 0.1f, 0f), 30f, 0f, 60f);
-                        yield return new WaitForSecondsRealtime(0.3f);
-                    }
-                    break;
-
-                case CelebrationStyle.Thunderclap:
-                    // Lightning strikes round the table: a white flash and crackling splinters each time.
-                    for (int s = 0; s < 4; s++)
-                    {
-                        Vector2 p = at + new Vector2(Random.Range(-340f, 340f), Random.Range(40f, 280f));
-                        Ripple(p, new Color(0.6f, 0.85f, 1f, 0.9f));
-                        Emit(p, FxSprites.Dot, Vector2.zero, 0.25f, 240f, new Color(1f, 1f, 1f, 0.9f), new Color(0.4f, 0.7f, 1f, 0f), 0f, 0f, 0f);
-                        AudioManager.Play(Sfx.Burn, 0.3f);
-                        for (int i = 0; i < 18; i++)
-                        {
-                            float a = Random.Range(0f, Mathf.PI * 2f);
-                            Emit(p, FxSprites.Shard, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Random.Range(300f, 520f), Random.Range(0.3f, 0.5f), Random.Range(24f, 44f),
-                                Color.white, new Color(0.2f, 0.6f, 1f, 0f), 0f, 0f, 200f);
-                        }
-                        yield return new WaitForSecondsRealtime(0.3f);
-                    }
-                    break;
-
-                case CelebrationStyle.PaintBomb:
-                    // Paint bombs go off: splats of yellow, orange, brown and white fly out and fall.
-                    Color[] paint = { new Color(1f, 0.78f, 0.15f), new Color(1f, 0.45f, 0.1f), new Color(0.45f, 0.28f, 0.14f), Color.white };
-                    for (int b = 0; b < 4; b++)
-                    {
-                        Vector2 p = at + new Vector2(Random.Range(-320f, 320f), Random.Range(60f, 260f));
-                        Color c = paint[b % paint.Length];
-                        Ripple(p, new Color(c.r, c.g, c.b, 0.8f));
-                        AudioManager.Play(Sfx.Burn, 0.3f);
-                        for (int i = 0; i < 26; i++)
-                        {
-                            float a = Random.Range(0f, Mathf.PI * 2f);
-                            Color pc = paint[Random.Range(0, paint.Length)];
-                            Emit(p, FxSprites.Splat, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Random.Range(200f, 420f), Random.Range(1f, 1.5f), Random.Range(24f, 48f),
-                                pc, new Color(pc.r, pc.g, pc.b, 0f), -500f, Random.Range(-200f, 200f), 0f);
-                        }
-                        yield return new WaitForSecondsRealtime(0.25f);
-                    }
-                    break;
-
-                case CelebrationStyle.HealingBloom:
-                    // A ring of leaves spirals up round the winner, with soft green light.
-                    Ripple(at, new Color(0.5f, 1f, 0.7f, 0.8f));
-                    for (int i = 0; i < 36; i++)
-                    {
-                        float a = i / 36f * Mathf.PI * 2f;
-                        Emit(at, FxSprites.Leaf, new Vector2(Mathf.Cos(a) * Random.Range(160f, 260f), Mathf.Sin(a) * 120f + 120f), Random.Range(1.4f, 2f), Random.Range(18f, 30f),
-                            new Color(0.75f, 1f, 0.85f, 1f), new Color(0.2f, 0.8f, 0.45f, 0f), 40f, Random.Range(-160f, 160f), 60f);
-                    }
-                    for (int i = 0; i < 30; i++)
-                    {
-                        Emit(at + new Vector2(Random.Range(-300f, 300f), Random.Range(-60f, 60f)), FxSprites.Sparkle,
-                            new Vector2(0f, Random.Range(60f, 160f)), Random.Range(1.2f, 1.8f), Random.Range(14f, 26f),
-                            new Color(0.85f, 1f, 0.9f, 1f), new Color(0.3f, 0.9f, 0.55f, 0f), 20f, 0f, 40f);
-                        yield return new WaitForSecondsRealtime(0.02f);
-                    }
-                    break;
-
-                case CelebrationStyle.SmokeBomb:
-                    // A smoke bomb: dark smoke billows out, then silver sparkles glint through it.
-                    AudioManager.Play(Sfx.Burn, 0.3f);
-                    for (int i = 0; i < 40; i++)
-                    {
-                        float a = Random.Range(0f, Mathf.PI * 2f);
-                        Emit(at + new Vector2(0f, 80f), FxSprites.Puff, new Vector2(Mathf.Cos(a), Mathf.Sin(a) * 0.6f) * Random.Range(80f, 220f), Random.Range(1.4f, 2f),
-                            Random.Range(60f, 120f), new Color(0.48f, 0.45f, 0.78f, 0.9f), new Color(0.12f, 0.1f, 0.24f, 0f), 20f, 0f, 20f);
-                    }
-                    yield return new WaitForSecondsRealtime(0.5f);
-                    for (int i = 0; i < 24; i++)
-                        Emit(at + new Vector2(Random.Range(-260f, 260f), Random.Range(0f, 220f)), FxSprites.Sparkle, Vector2.zero, Random.Range(0.6f, 1f),
-                            Random.Range(18f, 30f), new Color(0.9f, 0.9f, 1f, 1f), new Color(0.6f, 0.6f, 0.9f, 0f), 0f, 120f, 0f);
-                    break;
-
-                case CelebrationStyle.GaleForce:
-                    // Gusts of wind sweep across, carrying leaves with them.
-                    for (int i = 0; i < 70; i++)
-                    {
-                        Vector2 p = at + new Vector2(-480f, Random.Range(-150f, 300f));
-                        Emit(p, FxSprites.Streak, new Vector2(Random.Range(700f, 1000f), Random.Range(-40f, 40f)), Random.Range(0.8f, 1.1f), Random.Range(60f, 120f),
-                            Color.white, new Color(0.3f, 0.88f, 0.82f, 0f), 0f, 0f, 30f);
-                        if (i % 3 == 0)
-                            Emit(p, FxSprites.Leaf, new Vector2(Random.Range(500f, 800f), Random.Range(-60f, 60f)), Random.Range(1f, 1.4f), Random.Range(16f, 26f),
-                                new Color(0.75f, 1f, 0.95f, 1f), new Color(0.3f, 0.88f, 0.82f, 0f), 0f, Random.Range(-400f, 400f), 120f);
-                        if (i % 7 == 0) yield return new WaitForSecondsRealtime(0.04f);
-                    }
-                    break;
-
-                case CelebrationStyle.PearlTide:
-                    // A wave of sea spray bursts up round the winner, then pearls and gold glints rain down through rising bubbles.
-                    Ripple(at, new Color(0.5f, 0.95f, 1f, 0.85f));
-                    AudioManager.Play(Sfx.Burn, 0.25f);
-                    for (int i = 0; i < 46; i++)
-                    {
-                        float a = Random.Range(0.12f, 0.88f) * Mathf.PI;
-                        Emit(at + new Vector2(Random.Range(-60f, 60f), 0f), FxSprites.Dot, new Vector2(Mathf.Cos(a) * Random.Range(160f, 380f), Mathf.Sin(a) * Random.Range(300f, 560f)),
-                            Random.Range(0.9f, 1.3f), Random.Range(10f, 22f), new Color(0.85f, 1f, 1f, 1f), new Color(0.1f, 0.55f, 0.8f, 0f), -700f, 0f, 20f);
-                    }
-                    yield return new WaitForSecondsRealtime(0.35f);
-                    for (int i = 0; i < 60; i++)
-                    {
-                        Vector2 p = at + new Vector2(Random.Range(-420f, 420f), Random.Range(260f, 340f));
-                        if (i % 3 == 2)
-                            Emit(p, FxSprites.Sparkle, new Vector2(Random.Range(-20f, 20f), Random.Range(-160f, -90f)), Random.Range(1.4f, 2f), Random.Range(16f, 28f),
-                                new Color(1f, 0.88f, 0.45f, 1f), new Color(0.95f, 0.7f, 0.2f, 0f), 0f, 120f, 30f);
-                        else
-                            Emit(p, FxSprites.Dot, new Vector2(Random.Range(-20f, 20f), Random.Range(-60f, -20f)), Random.Range(1.6f, 2.2f), Random.Range(16f, 28f),
-                                new Color(0.98f, 0.97f, 0.93f, 1f), new Color(0.95f, 0.9f, 0.8f, 0f), -260f, 0f, 20f);
-                        if (i % 4 == 0)
-                            Emit(at + new Vector2(Random.Range(-380f, 380f), Random.Range(-120f, -40f)), FxSprites.Ring, new Vector2(0f, Random.Range(90f, 180f)),
-                                Random.Range(1.2f, 1.8f), Random.Range(14f, 30f), new Color(0.75f, 0.97f, 1f, 0.95f), new Color(0.3f, 0.75f, 0.95f, 0f), 30f, 0f, 60f);
-                        if (i % 6 == 5) yield return new WaitForSecondsRealtime(0.05f);
-                    }
-                    break;
-
-                case CelebrationStyle.Hoedown:
-                    // Dust kicks up along the ground, then horseshoes, sheriff stars and gold coins rain down.
-                    for (int i = 0; i < 24; i++)
-                        Emit(at + new Vector2(Random.Range(-360f, 360f), Random.Range(-90f, -30f)), FxSprites.Puff, new Vector2(Random.Range(-60f, 60f), Random.Range(30f, 90f)),
-                            Random.Range(1.1f, 1.7f), Random.Range(60f, 110f), new Color(0.85f, 0.62f, 0.38f, 0.7f), new Color(0.6f, 0.4f, 0.22f, 0f), 10f, 0f, 20f);
-                    for (int i = 0; i < 84; i++)
-                    {
-                        Vector2 p = at + new Vector2(Random.Range(-420f, 420f), Random.Range(260f, 360f));
-                        Sprite piece = i % 3 == 0 ? FxSprites.Horseshoe : i % 3 == 1 ? FxSprites.Star : FxSprites.Coin;
-                        Emit(p, piece, new Vector2(Random.Range(-40f, 40f), Random.Range(-120f, -40f)), Random.Range(1.5f, 2.1f), Random.Range(22f, 40f),
-                            i % 3 == 0 ? new Color(0.86f, 0.88f, 0.94f, 1f) : new Color(1f, 0.84f, 0.4f, 1f), new Color(0.8f, 0.5f, 0.2f, 0f), -280f, Random.Range(-260f, 260f), 30f);
-                        if (i % 7 == 6) yield return new WaitForSecondsRealtime(0.05f);
-                    }
-                    break;
-
-                case CelebrationStyle.Melody:
-                    yield return PlayMelody(at);
-                    break;
-
-                case CelebrationStyle.RedGoal:
-                    yield return ScoreGoal(at, new Color(0.9f, 0.15f, 0.2f));
-                    break;
-
-                case CelebrationStyle.BlueGoal:
-                    yield return ScoreGoal(at, new Color(0.16f, 0.42f, 0.95f));
-                    break;
-
-                default: // confetti
-                    for (int i = 0; i < 130; i++)
-                    {
-                        Color c = Bright[Random.Range(0, Bright.Length)];
-                        float a = Random.Range(0.15f, 0.85f) * Mathf.PI;
-                        Emit(at, null, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Random.Range(250f, 560f), Random.Range(1.3f, 2.1f), Random.Range(10f, 16f),
-                            c, new Color(c.r, c.g, c.b, 0f), -600f, Random.Range(-500f, 500f), 50f, 0.55f);
-                    }
-                    break;
-            }
-        }
-
         // The Encore win: a stave unrolls by the winner, the tune plays with each note landing on it, then they all leap off in a shower of music.
         private IEnumerator PlayMelody(Vector2 at)
         {
             const float width = 800f, space = 20f, eighth = 0.145f, noteSize = 92f;
-            // In a game: above or below the big WINS banner, so neither covers the other. In the small preview: just above the middle.
+            // In a game: below the big WINS banner, so neither covers the other. In the small preview: just above the middle.
             Rect area = Layer.rect;
             bool fullTable = area.height > 800f;
-            Vector2 centre = fullTable ? new Vector2(Mathf.Clamp(at.x, -200f, 200f), at.y > -150f ? 285f : -205f)
+            Vector2 centre = fullTable ? new Vector2(Mathf.Clamp(at.x, -200f, 200f), -205f)
                 : new Vector2(at.x, Mathf.Min(at.y + 170f, area.yMax - 170f));
 
             RectTransform root = UIBuild.Rect("Melody", Layer, new Vector2(width, 240f), centre);
@@ -989,10 +693,10 @@ namespace Palace
         // The Matchday win: a goal drops in, the winner's shot curls into the top corner, the net bulges and team confetti rains down.
         private IEnumerator ScoreGoal(Vector2 at, Color team)
         {
-            // In a game: above or below the big WINS banner, so neither covers the other. In the small preview: just above the middle.
+            // In a game: below the big WINS banner, so neither covers the other. In the small preview: just above the middle.
             Rect area = Layer.rect;
             bool fullTable = area.height > 800f;
-            Vector2 centre = fullTable ? new Vector2(Mathf.Clamp(at.x, -200f, 200f), at.y > -150f ? 285f : -205f)
+            Vector2 centre = fullTable ? new Vector2(Mathf.Clamp(at.x, -200f, 200f), -205f)
                 : new Vector2(at.x, Mathf.Min(at.y + 170f, area.yMax - 170f));
             const float size = 460f;                                              // the goal fills the bottom 57% of its square picture
 

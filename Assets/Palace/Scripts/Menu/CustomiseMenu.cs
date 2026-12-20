@@ -30,8 +30,9 @@ namespace Palace
         private const float Columns = 4, ViewHeight = 630f;
         private float width = 1640f;      // the panel's width: as wide as the screen allows
         private float tileScale = 1f;     // tiles are drawn at 350 x 300 and scaled up to fill the width
-        private float CellWidth => 380f * tileScale;
-        private float RowHeight => 320f * tileScale;
+        private float Scale => shopTab ? Mathf.Min(tileScale, 0.98f) : tileScale; // the shop: the deals and the coin bags both fit without scrolling
+        private float CellWidth => 380f * (shopTab ? Mathf.Min(tileScale, 1.16f) : tileScale);
+        private float RowHeight => 320f * Scale;
 
         // Tiles are only built near the part you can see, and the rest are hidden, so long tabs stay quick.
         private sealed class Slot
@@ -45,7 +46,7 @@ namespace Palace
         private void AddSlot(Vector2 pos, Action<Transform> build)
         {
             var rt = UIBuild.Rect("Slot", grid, new Vector2(350f, 300f), pos);
-            rt.localScale = Vector3.one * tileScale;
+            rt.localScale = Vector3.one * Scale;
             rt.gameObject.SetActive(false);
             slots.Add(new Slot { go = rt.gameObject, y = contentHeight * 0.5f - pos.y, build = build });
         }
@@ -122,6 +123,7 @@ namespace Palace
             Transform p = UIKit.FullPanel(screen.transform, new Vector2(width, 980f));
             UIKit.Label(p, "Customise", 54f, new Vector2(800f, 80f), new Vector2(0f, 430f), TextAlignmentOptions.Center, UIKit.Gold, true);
             coinsLabel = UIKit.Label(p, "", 36f, new Vector2(460f, 60f), new Vector2(width * 0.5f - 280f, 430f), TextAlignmentOptions.Right, UIKit.Gold, true);
+            CoinBling.Dress(coinsLabel);
 
             tabButtons = UIKit.Segmented(p, TabNames, 0, new Vector2(width - 60f, 74f), new Vector2(0f, 342f), i =>
             {
@@ -327,14 +329,20 @@ namespace Palace
         {
             screen.SetActive(true);
             message.text = Loc.T("Win games to earn coins: 1st place pays 50, and every finish earns something.");
+            shownCoins = -1; // what you won elsewhere has been shown already
             Refresh();
         }
 
         private Button[] tabButtons;
+        private int shownCoins = -1;
 
         private void Refresh()
         {
             coinsLabel.text = Loc.F("{0} coins", Cosmetics.Coins);
+            MenuFx.Target(coinsLabel);
+            int gained = shownCoins < 0 ? 0 : Cosmetics.Coins - shownCoins;
+            shownCoins = Cosmetics.Coins;
+            if (gained > 0 && screen.activeInHierarchy) MenuFx.Coins(screen.transform, gained); // a coin bag or the daily bonus: watch them arrive
             // Light the tab that's showing (opening straight on the Shop or Picture tab doesn't press a tab button).
             int tab = shopTab ? ShopTab : pictureTab ? PictureTab : (int)category;
             if (tabButtons != null)
@@ -1023,6 +1031,7 @@ namespace Palace
                 message.text = Loc.F("Unlocked {0}!", Loc.T(item.displayName));
                 Refresh();
                 OpenPreview(item, true, true); // "Do you want to equip it?"
+                Unlocked();
             }, affordable, 26f);
             if (!affordable) UIKit.SetButtonLabel(buy, Loc.F("{0} coins", Cosmetics.Amount(deal.Price)));
         }
@@ -1059,14 +1068,30 @@ namespace Palace
             bool owned = product.Type == ShopProductType.NonConsumable && Shop.IsOwned(product.Id);
             var tile = UIKit.Panel(slot, new Vector2(350f, 300f), Vector2.zero, new Color(0.75f, 0.72f, 0.68f, 1f));
             Transform t = tile.transform;
-            UIKit.Label(t, product.Title, 30f, new Vector2(330f, 44f), new Vector2(0f, 95f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            var desc = UIKit.Label(t, product.Description, 24f, new Vector2(310f, 100f), new Vector2(0f, 15f), TextAlignmentOptions.Center, UIKit.Text);
+            bool bag = !product.AdFree;
+            if (bag) // a glowing sack of coins, fuller for the bigger bags
+            {
+                int fill = product.Coins < 5000 ? 1 : product.Coins < 20000 ? 2 : 3;
+                var window = UIBuild.Rect("Light", t, new Vector2(336f, 286f), Vector2.zero);
+                window.gameObject.AddComponent<RectMask2D>();
+                var rays = UIBuild.Image("Rays", window, FxSprites.Rays, new Color(1f, 0.78f, 0.3f, 0.30f + 0.12f * fill), Vector2.one * 520f, new Vector2(0f, 20f));
+                rays.raycastTarget = false;
+                rays.gameObject.AddComponent<SpinAround>().Speed = 10f;
+                var sack = UIBuild.Image("Bag", t, BurnArt.CoinBag(fill), Color.white, Vector2.one * 170f, new Vector2(0f, 22f));
+                sack.raycastTarget = false;
+                sack.gameObject.AddComponent<Pulse>().Amount = 0.05f;
+            }
+            UIKit.Label(t, product.Title, 28f, new Vector2(330f, 40f), new Vector2(0f, bag ? 124f : 95f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            var desc = UIKit.Label(t, product.Description, bag ? 22f : 24f, new Vector2(320f, bag ? 34f : 100f), new Vector2(0f, bag ? -64f : 15f), TextAlignmentOptions.Center, UIKit.Text, bag);
             desc.textWrappingMode = TextWrappingModes.Normal;
 
             if (owned)
                 UIKit.Label(t, "Owned", 28f, new Vector2(300f, 56f), new Vector2(0f, -100f), TextAlignmentOptions.Center, UIKit.Gold, true);
             else
-                UIKit.Button(t, Shop.PriceLabel(product), new Vector2(240f, 60f), new Vector2(0f, -100f), () => Shop.Buy(product), true, 28f);
+            {
+                var price = UIKit.Button(t, Shop.PriceLabel(product), new Vector2(240f, 60f), new Vector2(0f, bag ? -112f : -100f), () => Shop.Buy(product), true, 28f);
+                if (bag) MenuFx.Shine(price);
+            }
         }
 
         private void OnShopChanged()
@@ -1122,6 +1147,24 @@ namespace Palace
             message.text = Loc.F("Unlocked {0}!", Loc.T(item.displayName));
             Refresh();
             OpenPreview(item, true, true); // "Do you want to equip it?"
+            Unlocked();
+        }
+
+        // Something new is yours: sparkles and a run of chimes.
+        private void Unlocked()
+        {
+            Haptics.Buzz();
+            MenuFx.Prize(screen.transform, 46, 1100f, 54f);
+            CoroutineHost.Run(Chimes());
+        }
+
+        private static System.Collections.IEnumerator Chimes()
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                AudioManager.PlayCoin(2 + i * 2, 0.6f);
+                yield return new WaitForSecondsRealtime(0.075f);
+            }
         }
     }
 }

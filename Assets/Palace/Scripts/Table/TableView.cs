@@ -302,8 +302,23 @@ namespace Palace
         private System.Collections.IEnumerator AnnounceRoutine(TextMeshProUGUI text)
         {
             var rt = text.rectTransform;
-            float pop = Mathf.Max(0.12f, Tween.Scaled(0.18f));
-            yield return Tween.Run(pop, t => rt.localScale = Vector3.one * Mathf.Lerp(0.4f, 1f, t));
+            float pop = Mathf.Max(0.14f, Tween.Scaled(0.22f));
+            if (GameSettings.AnimationScale > 0f)
+            {
+                // Slams in from big, with a streak of light opening behind it and a gleam through the letters.
+                var flare = UIBuild.Image("Flare", FxRoot, FxSprites.Dot, Color.clear, new Vector2(100f, 100f), rt.anchoredPosition);
+                flare.raycastTarget = false;
+                flare.transform.SetSiblingIndex(rt.GetSiblingIndex());
+                Color tint = text.color;
+                StartCoroutine(Flare(flare, tint, text.preferredWidth));
+                TextGleam.Add(text, 0f, pop + 0.08f, 0.5f);
+                yield return Tween.Run(pop, t =>
+                {
+                    rt.localScale = Vector3.one * Mathf.LerpUnclamped(1.9f, 1f, UIMotion.BackOut(t));
+                    text.alpha = Mathf.Clamp01(t * 2.5f);
+                }, x => x);
+                rt.localScale = Vector3.one;
+            }
             yield return Tween.Wait(Mathf.Max(0.45f, Tween.Scaled(0.7f)));
             Color start = text.color;
             Vector2 p = rt.anchoredPosition;
@@ -313,6 +328,17 @@ namespace Palace
                 rt.anchoredPosition = p + new Vector2(0f, 30f * t);
             });
             Destroy(text.gameObject);
+        }
+
+        private static System.Collections.IEnumerator Flare(Image flare, Color tint, float width)
+        {
+            yield return Tween.Run(0.75f, t =>
+            {
+                if (flare == null) return;
+                flare.rectTransform.sizeDelta = new Vector2(Mathf.Lerp(200f, width * 1.7f + 200f, t), Mathf.Lerp(210f, 60f, t));
+                flare.color = new Color(tint.r, tint.g, tint.b, 0.55f * (1f - t));
+            });
+            if (flare != null) Destroy(flare.gameObject);
         }
 
         // Seats
@@ -451,6 +477,25 @@ namespace Palace
             }
 
             pileLabel.text = pile.Count > 0 ? Loc.T("Pile") + "  " + pile.Count : Loc.T("Pile empty");
+        }
+
+        // The top card lands with a thump.
+        public void BumpPile()
+        {
+            if (GameSettings.AnimationScale <= 0f) return;
+            CardView top = null;
+            foreach (var view in discardCards)
+            {
+                view.TagRoot.localScale = Vector3.one;
+                if (view.gameObject.activeSelf) top = view;
+            }
+            if (top != null) StartCoroutine(Thump(top.TagRoot));
+        }
+
+        private static System.Collections.IEnumerator Thump(Transform card)
+        {
+            yield return Tween.Run(0.26f, t => { if (card != null) card.localScale = Vector3.one * (1f + 0.2f * Mathf.Exp(-t * 5f) * Mathf.Cos(t * 11f)); }, x => x);
+            if (card != null) card.localScale = Vector3.one;
         }
 
         // Banner for an active special effect, e.g. "Play LOWER than 7". Pass null to hide.

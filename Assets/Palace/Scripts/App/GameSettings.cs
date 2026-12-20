@@ -182,7 +182,6 @@ namespace Palace
         public static readonly string[] CardColourNames = { "2 colours", "4 colours" };
         public static readonly string[] TextSizeNames = { "Normal", "Large" };
         public static readonly string[] HandOrderNames = { "By rank", "By suit" };
-        public static readonly string[] LanguageNames = { "English", "Polski", "Español" };
 
         // Phone buzzes on burns, pick-ups and your turn (phones and tablets only).
         public static bool Vibration
@@ -237,13 +236,6 @@ namespace Palace
         {
             get => PlayerPrefs.GetInt("palace.handorder", 0);
             set => PlayerPrefs.SetInt("palace.handorder", Mathf.Clamp(value, 0, 1));
-        }
-
-        // 0 English, 1 Polish, 2 Spanish.
-        public static int Language
-        {
-            get => PlayerPrefs.GetInt("palace.language", Loc.DeviceDefault());
-            set { PlayerPrefs.SetInt("palace.language", Mathf.Clamp(value, 0, LanguageNames.Length - 1)); Loc.Refresh(); }
         }
 
         // Temporary speed used by automated tests; never saved.

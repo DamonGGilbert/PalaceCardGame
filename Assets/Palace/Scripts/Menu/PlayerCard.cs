@@ -18,6 +18,9 @@ namespace Palace
             public string frame, banner, nameStyle, font;
             public string showcase;          // the items they picked
             public string wearing;           // shown instead when they haven't picked any
+            public string bond;              // friends only: how close you are
+            public string playLabel;         // friends only: "Join" or "Invite to play"
+            public Action onPlay, onForget;
         }
 
         // draw fills a 350 x 300 tile with an item's picture (tap it to see it big); onChoose opens your own items.
@@ -41,10 +44,12 @@ namespace Palace
             UIKit.Label(b, line, 30f, new Vector2(1000f, 44f), new Vector2(95f, 232f), TextAlignmentOptions.Left, UIKit.Gold, true);
             UIKit.Label(b, p.stats, 22f, new Vector2(1000f, 36f), new Vector2(95f, 190f), TextAlignmentOptions.Left, UIKit.Muted);
 
+            if (!string.IsNullOrEmpty(p.bond)) UIKit.Label(b, p.bond, 24f, new Vector2(1000f, 36f), new Vector2(95f, 155f), TextAlignmentOptions.Left, UIKit.Gold, true);
+
             var items = Showcase.Parse(p.showcase);
             bool picked = items.Count > 0;
             if (!picked) items = Showcase.Parse(p.wearing).Where(i => i.price > 0 || i.storeOnly).ToList();
-            UIKit.Label(b, picked ? "Showing off" : items.Count > 0 ? "Wearing now" : "Showcase", 36f, new Vector2(1000f, 50f), new Vector2(0f, 120f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            UIKit.Label(b, picked ? "Showing off" : items.Count > 0 ? "Wearing now" : "Showcase", 36f, new Vector2(1000f, 50f), new Vector2(0f, 108f), TextAlignmentOptions.Center, UIKit.Gold, true);
 
             const float scale = 0.9f;
             for (int i = 0; i < items.Count; i++)
@@ -73,6 +78,18 @@ namespace Palace
             note.textWrappingMode = TextWrappingModes.Normal;
 
             if (p.me) UIKit.Button(b, "Choose items", new Vector2(320f, 74f), new Vector2(-180f, -345f), () => { Close(); onChoose(); }, true, 30f);
+            if (p.onPlay != null) UIKit.Button(b, p.playLabel, new Vector2(340f, 82f), new Vector2(-350f, -345f), () => { Close(); p.onPlay(); }, true, 32f);
+            if (p.onForget != null)
+            {
+                Button forget = null;
+                bool sure = false; // needs a second tap
+                forget = UIKit.Button(b, "Remove friend", new Vector2(320f, 74f), new Vector2(350f, -345f), () =>
+                {
+                    if (sure) { Close(); p.onForget(); return; }
+                    sure = true;
+                    UIKit.SetButtonLabel(forget, "Tap again to remove");
+                }, false, 25f);
+            }
             UIKit.Button(b, "Close", new Vector2(p.me ? 320f : 280f, 74f), new Vector2(p.me ? 180f : 0f, -345f), Close, !p.me, 30f);
             return overlay;
         }

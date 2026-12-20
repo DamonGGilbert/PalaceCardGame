@@ -18,6 +18,10 @@ namespace Palace
         private readonly TableView table;
         private readonly List<CardView> pool = new List<CardView>();
         private readonly Dictionary<int, CardView> byId = new Dictionary<int, CardView>();
+        private readonly Dictionary<int, (Vector2 at, float angle, CardView view)> before = new Dictionary<int, (Vector2, float, CardView)>();
+
+        // Set when your go starts: the cards you can play jump up in a wave, once.
+        public bool Wave;
 
         public event Action<Card> CardTapped;
 
@@ -49,7 +53,17 @@ namespace Palace
                 pool.Add(view);
             }
 
+            // Where each card is now, so it can glide to its new place.
+            before.Clear();
+            foreach (var kv in byId)
+            {
+                var at = (RectTransform)kv.Value.transform;
+                before[kv.Key] = (at.anchoredPosition, Mathf.DeltaAngle(0f, at.localEulerAngles.z), kv.Value);
+            }
             byId.Clear();
+            bool wave = Wave && interactable;
+            if (wave) Wave = false;
+            int hopped = 0;
             int n = cards.Count;
             float spacing = n > 1 ? Mathf.Min(MaxSpacing, (AreaWidth - CardView.Width) / (n - 1)) : 0f;
 
@@ -75,9 +89,13 @@ namespace Palace
                 float k = x / (AreaWidth * 0.5f);   // -1 .. 1 across the hand area
                 var rt = (RectTransform)view.transform;
                 rt.SetSiblingIndex(i);
-                rt.anchoredPosition = new Vector2(x, -k * k * FanDip);
                 rt.localScale = Vector3.one;
-                rt.localEulerAngles = new Vector3(0f, 0f, -k * FanAngle);
+                var spring = CardSpring.Of(view);
+                if (view.Held) spring.Pause();
+                bool known = before.TryGetValue(card.Id, out var was); // a new card fans out from the middle, where it landed
+                if (!known) was = (new Vector2(x * 0.35f, 30f), 0f, null);
+                if (!view.Held) spring.Glide(was.at, was.angle, new Vector2(x, -k * k * FanDip), -k * FanAngle, known && was.view == view);
+                if (wave && (isPlayable == null || isPlayable(card))) spring.Hop(0.12f + 0.055f * hopped++);
                 ShowTag(i, view, Label?.Invoke(card), card.Rank, Mathf.Min(spacing > 0f ? spacing - 6f : 130f, 130f));
             }
         }

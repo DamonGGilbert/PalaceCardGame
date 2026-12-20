@@ -501,6 +501,8 @@ namespace Palace
             botWait = -1f;
             pauseUntil = 0f;
             selected.Clear();
+            passedFrom = comboPlayer = -1;
+            combo = 0;
             flyingSpare.Clear();
             landedNow.Clear();
             landed = false;
@@ -603,7 +605,7 @@ namespace Palace
             if (isDuel) { shownPile.AddRange(Game.State.Discard); shownDeck -= shownPile.Count; } // the starter card
             if (IsNetHost) Broadcast(Game.StartEvents);
             if (isBoss) table.EnterVoid();
-            for (int i = 0; i < Game.State.Players.Count; i++) BurnArt.Warm(FxOf(i)); // the burn pictures, drawn while the loading screen is up
+            for (int i = 0; i < Game.State.Players.Count; i++) { BurnArt.Warm(FxOf(i)); TableFx.WarmWin(CelebrationOf(i)); } // the burn and win pictures, drawn while the loading screen is up
             StartCoroutine(isBoss ? MeetTheBoss(Game.StartEvents) : DealThenPlay(Game.StartEvents));
         }
 
@@ -1539,6 +1541,7 @@ namespace Palace
                 CardView follower = hand.Find(id);
                 if (follower == null) continue;
                 k++;
+                CardSpring.Of(follower).Pause();
                 var rt = (RectTransform)follower.transform;
                 rt.SetSiblingIndex(Mathf.Max(0, lead.GetSiblingIndex() - 1)); // just behind the card being dragged
                 rt.anchoredPosition = lead.anchoredPosition + new Vector2(-22f * k, -6f * k);
@@ -1678,6 +1681,9 @@ namespace Palace
         }
 
         // "YOUR TURN" over the middle of the table, which is always on screen.
+        private int passedFrom = -1; // whose go it was last, for the light that flies to the next player
+        private int comboPlayer = -1, combo; // cards played one go after another by the same player
+
         private void AnnounceYourTurn() => table.Announce("YOUR TURN", UIKit.Gold, new Vector2(0f, table.DiscardPoint.y), 80f);
 
         // You've been sitting on your go for a while: chime again and bounce the cards you can play.
@@ -2330,6 +2336,7 @@ namespace Palace
                 case GameEventType.CardsPlayed:
                 {
                     var flights = new List<Coroutine>();
+                    Color light = TableFx.Palette(FxOf(e.Player)).edge; // the light behind the cards matches the player's burn style
                     for (int i = 0; i < e.Cards.Count; i++)
                     {
                         Card card = e.Cards[i];
@@ -2339,13 +2346,15 @@ namespace Palace
                         {
                             shownPile.Add(card);
                             table.SetDiscardPile(shownPile);
-                        })));
+                            table.BumpPile();
+                        }, light)));
                         AudioManager.Play(Sfx.CardPlay);
                         yield return Tween.Wait(Tween.Scaled(0.08f));
                     }
                     foreach (var f in flights) yield return f;
                     foreach (var c in e.Cards) if (!shownPile.Contains(c)) shownPile.Add(c);
                     table.SetDiscardPile(shownPile);
+                    ShowCombo(e, light);
                     break;
                 }
 
@@ -2370,6 +2379,7 @@ namespace Palace
 
                 case GameEventType.PileCollected:
                 {
+                    comboPlayer = -1;
                     Vector2 to = e.Player == localPlayer ? table.HandCenter : SeatPointFor(e.Player);
                     int n = e.Cards.Count;
                     bool byChoice = e.Count == 1; // Pick up any time: they could have played
@@ -2597,6 +2607,10 @@ namespace Palace
                     break;
 
                 case GameEventType.TurnChanged:
+                    if (passedFrom >= 0 && passedFrom != e.Player && s.Phase == GamePhase.Playing)
+                        fx.PassTurn(TurnPoint(passedFrom), TurnPoint(e.Player), new Color(1f, 0.82f, 0.36f));
+                    passedFrom = e.Player;
+                    if (e.Player == localPlayer) hand.Wave = true;
                     if (e.Player == localPlayer && s.Phase == GamePhase.Playing && Game.State.Current == localPlayer)
                     {
                         AudioManager.Play(Sfx.YourTurn, 0.6f);
@@ -2628,7 +2642,22 @@ namespace Palace
             return view;
         }
 
-        private IEnumerator FlyCard(Card? card, Vector2 from, Vector2 to, float fromScale, float toScale, float seconds, Action onArrive)
+        // Your go starts and ends at your hand; everyone else's at their seat.
+        private Vector2 TurnPoint(int player) => player == localPlayer ? table.HandCenter : SeatPointFor(player);
+
+        // Cards have hit the pile: sparks, and a call-out for pairs, threes and goes in a row. Just for show: it doesn't change the game.
+        private void ShowCombo(GameEvent e, Color light)
+        {
+            fx.Land(table.DiscardPoint, light, e.Cards.Count);
+            combo = e.Player == comboPlayer ? combo + 1 : 1;
+            comboPlayer = e.Player;
+            string words = combo >= 2 ? Loc.F("COMBO x{0}", combo) : e.Cards.Count == 2 ? "PAIR!" : e.Cards.Count == 3 ? "TRIPLE!" : null;
+            if (words == null || Tween.SpeedMultiplier > 1.5f) return; // not at x2 or x4 (normal speed is 1.25)
+            fx.Tag(Loc.T(words), table.DiscardPoint + new Vector2(230f, 88f), combo >= 2 ? combo : e.Cards.Count - 1);
+            if (e.Player == localPlayer) AudioManager.PlayCoin(combo * 2 + e.Cards.Count, 0.6f);
+        }
+
+        private IEnumerator FlyCard(Card? card, Vector2 from, Vector2 to, float fromScale, float toScale, float seconds, Action onArrive, Color? light = null)
         {
             float duration = Tween.Scaled(seconds);
             if (duration <= 0f)
@@ -2642,8 +2671,39 @@ namespace Palace
             else view.ShowBack();
 
             var rt = (RectTransform)view.transform;
-            float spin = UnityEngine.Random.Range(-12f, 12f);
-            yield return Tween.Move(rt, from, to, duration, fromScale, toScale, 0f, spin);
+            // A thrown card: it curves, lifts off the table and tilts into the throw, with a comet of light behind it when it's played.
+            Vector2 way = to - from, side = new Vector2(-way.y, way.x).normalized * Mathf.Min(90f, way.magnitude * 0.14f) * (way.x > 0f ? 1f : -1f);
+            float tilt = Mathf.Clamp(-way.x * 0.03f, -22f, 22f), end = light.HasValue ? 0f : UnityEngine.Random.Range(-12f, 12f), rise = light.HasValue ? 0.22f : 0.1f;
+            Transform tail = view.transform.Find("Comet");
+            if (tail == null)
+            {
+                var made = UIBuild.Image("Comet", view.transform, FxSprites.Dot, Color.clear, Vector2.one, Vector2.zero);
+                made.raycastTarget = false;
+                tail = made.transform;
+                tail.SetAsFirstSibling();
+            }
+            var comet = tail.GetComponent<Image>();
+            comet.enabled = light.HasValue;
+            Vector2 last = from;
+            yield return Tween.Run(duration, t =>
+            {
+                if (view == null) return;
+                float up = Mathf.Sin(t * Mathf.PI);
+                Vector2 at = Vector2.LerpUnclamped(from, to, t) + side * up;
+                rt.anchoredPosition = at;
+                rt.localScale = Vector3.one * (Mathf.LerpUnclamped(fromScale, toScale, t) * (1f + rise * up));
+                rt.localEulerAngles = new Vector3(0f, 0f, tilt * up + end * t);
+                if (!light.HasValue) return;
+                Vector2 moved = at - last;
+                last = at;
+                if (moved.sqrMagnitude < 0.01f) return;
+                float length = Mathf.Min(520f, 220f + moved.magnitude * 9f);
+                comet.rectTransform.sizeDelta = new Vector2(length, 230f);
+                comet.rectTransform.localEulerAngles = new Vector3(0f, 0f, Mathf.Atan2(moved.y, moved.x) * Mathf.Rad2Deg - rt.localEulerAngles.z);
+                comet.rectTransform.anchoredPosition = Quaternion.Euler(0f, 0f, -rt.localEulerAngles.z) * (-moved.normalized * length * 0.3f);
+                Color c = light.Value;
+                comet.color = new Color(c.r, c.g, c.b, 0.8f * Mathf.Clamp01((1f - t) * 4f));
+            });
             if (view != null) { view.gameObject.SetActive(false); flyingSpare.Push(view); }
             onArrive?.Invoke();
         }
@@ -3219,9 +3279,9 @@ namespace Palace
                     if (IsNetworked && AutoPlayHarness.Active) // network tests: who this phone counts as a person at the end
                         Debug.Log("[AutoPlay] seats at the end: " + string.Join(", ", Enumerable.Range(0, Mathf.Min(n, net.Seats.Count)).Select(i => s.Players[i].Name + "=" + (net.Seats[i].IsBot ? "computer" : "person"))));
                     if (IsNetworked)
-                        Friends.GameFinished(Enumerable.Range(0, Mathf.Min(n, net.Seats.Count))
+                        report.Lines.AddRange(Friends.GameFinished(Enumerable.Range(0, Mathf.Min(n, net.Seats.Count))
                             .Where(i => !net.Seats[i].IsBot)
-                            .Select(i => (net.Seats[i].PlayerId, s.Players[i].FinishPosition)), n, position);
+                            .Select(i => (net.Seats[i].PlayerId, s.Players[i].FinishPosition)), n, position));
                     if (IsNetworked)
                     {
                         int mates = Crew.CrewmatesIn(net.Seats);
@@ -3255,18 +3315,29 @@ namespace Palace
                 int reward = Cosmetics.RewardFor(s.Players[localPlayer].FinishPosition, n);
                 if (crewBonus > 0) reward += Mathf.RoundToInt(reward * crewBonus / 100f); // playing with your Crew
                 Cosmetics.AddCoins(reward);
-                subtitle += "     " + Loc.F("+{0} coins  (you have {1})", reward, Cosmetics.Coins);
+                CoinBling.Award(panel.transform, new Vector2(0f, top - 112f), reward, Cosmetics.Coins);
             }
-            UIKit.Label(panel.transform, subtitle, 26f, new Vector2(700f, 40f), new Vector2(0f, top - 112f), TextAlignmentOptions.Center, UIKit.Muted);
+            else UIKit.Label(panel.transform, subtitle, 26f, new Vector2(700f, 40f), new Vector2(0f, top - 112f), TextAlignmentOptions.Center, UIKit.Muted);
 
             for (int i = 0; i < s.FinishOrder.Count; i++)
             {
                 int p = s.FinishOrder[i];
                 float y = top - 165f - i * 52f;
                 Color c = i == 0 ? UIKit.Gold : (p == localPlayer ? new Color(0.6f, 0.85f, 1f) : UIKit.Text);
+                if (i == 0) // first place stands out: a gold plate and the crown
+                {
+                    var plate = UIBuild.Image("First", panel.transform, UIKit.PrimarySprite != null ? UIKit.PrimarySprite : UIKit.PanelSprite, UIKit.PrimarySprite != null ? Color.white : UIKit.Gold, new Vector2(716f, 60f), new Vector2(0f, y + 3f));
+                    plate.type = Image.Type.Sliced;
+                    plate.raycastTarget = false;
+                    var crown = UIBuild.Image("Crown", panel.transform, BurnArt.GoldCrown, Color.white, Vector2.one * 74f, new Vector2(-354f, y + 26f));
+                    crown.raycastTarget = false;
+                    crown.rectTransform.localEulerAngles = new Vector3(0f, 0f, 16f);
+                    c = new Color(0.22f, 0.12f, 0.04f);
+                }
+                float letters = i == 0 ? 36f : 30f;
                 string suffix = i == n - 1 ? "   - " + Loc.T("Shedhead!") : "";
-                UIKit.Label(panel.transform, Loc.Ordinal(i + 1), 30f, new Vector2(120f, 48f), new Vector2(-230f, y), TextAlignmentOptions.Left, c, true);
-                UIKit.Label(panel.transform, s.Players[p].Name + suffix, 30f, new Vector2(420f, 48f), new Vector2(60f, y), TextAlignmentOptions.Left, c, i == 0);
+                UIKit.Label(panel.transform, Loc.Ordinal(i + 1), letters, new Vector2(120f, 52f), new Vector2(-230f, y), TextAlignmentOptions.Left, c, true);
+                UIKit.Label(panel.transform, s.Players[p].Name + suffix, letters, new Vector2(420f, 52f), new Vector2(60f, y), TextAlignmentOptions.Left, c, i == 0);
                 if (IsNetworked && p != localPlayer) FriendButton(panel.transform, p, new Vector2(296f, y));
             }
 
@@ -3312,7 +3383,8 @@ namespace Palace
             resultsLayer = UIKit.Layer(hudRoot, "Results", UIKit.Scrim);
             Transform p = UIKit.PopupPanel(resultsLayer, new Vector2(860f, 520f), 1.5f);
             UIKit.Label(p, won ? "You win the duel!" : "Beaten this time!", 60f, new Vector2(800f, 80f), new Vector2(0f, 186f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            UIKit.Label(p, paid ? Loc.F("+{0} coins  (you have {1})", coins, Cosmetics.Coins) : Loc.T("Just for fun: no coins for this one."), 36f, new Vector2(800f, 56f), new Vector2(0f, 92f), TextAlignmentOptions.Center, UIKit.Text, true);
+            if (paid) CoinBling.Award(p, new Vector2(0f, 92f), coins, Cosmetics.Coins);
+            else UIKit.Label(p, Loc.T("Just for fun: no coins for this one."), 36f, new Vector2(800f, 56f), new Vector2(0f, 92f), TextAlignmentOptions.Center, UIKit.Text, true);
             string line = !paid ? "" : won && bonus > 0 ? Loc.F("Win streak: {0} (+{1} coins included)", streak, bonus) : won ? Loc.T("Win again tomorrow to start a streak bonus.") : Loc.T("Come back tomorrow for another go.");
             UIKit.Label(p, line, 26f, new Vector2(800f, 44f), new Vector2(0f, 24f), TextAlignmentOptions.Center, UIKit.Muted);
             TimeSpan left = Progress.UntilTomorrow;
@@ -3370,14 +3442,58 @@ namespace Palace
                 {
                     float from = level == report.LevelBefore ? report.FractionBefore : 0f;
                     float to = level == report.Level ? report.Fraction : 1f;
-                    yield return Tween.Run(0.6f, t => SetFill(Mathf.Lerp(from, to, t)));
-                    if (level < report.Level)
+                    var tip = UIBuild.Image("Tip", barBg.transform, FxSprites.Dot, Color.clear, Vector2.one * 90f, Vector2.zero); // a spark at the end of the bar as it fills
+                    tip.raycastTarget = false;
+                    yield return Tween.Run(0.8f, t =>
                     {
-                        levelText.text = Loc.F("Level {0}", level + 1);
-                        AudioManager.Play(Sfx.Win, 0.6f);
+                        if (tip == null) return;
+                        float f = Mathf.Lerp(from, to, t);
+                        SetFill(f);
+                        tip.rectTransform.anchoredPosition = new Vector2(-226f + 452f * f, 0f);
+                        tip.color = new Color(1f, 0.92f, 0.6f, Mathf.Sin(t * Mathf.PI));
+                    });
+                    if (tip != null) Destroy(tip.gameObject);
+                    if (level < report.Level && levelText != null)
+                    {
+                        levelText.text = Loc.T("LEVEL UP!") + "  " + (level + 1);
+                        AudioManager.Play(Sfx.Win, 0.8f);
+                        Haptics.Buzz();
+                        StartCoroutine(LevelBurst(panel.transform, levelText.transform));
                     }
                 }
             }
+        }
+
+        // A new level: light fans out behind the number and stars fly.
+        private static IEnumerator LevelBurst(Transform panel, Transform number)
+        {
+            Vector2 at = ((RectTransform)number).anchoredPosition;
+            var rays = UIBuild.Image("Rays", panel, FxSprites.Rays, Color.clear, Vector2.one * 560f, at);
+            rays.raycastTarget = false;
+            rays.transform.SetSiblingIndex(0);
+            var stars = new List<RectTransform>();
+            for (int i = 0; i < 18; i++)
+            {
+                var star = UIBuild.Image("Star", panel, FxSprites.Star, i % 3 == 0 ? Color.white : UIKit.Gold, Vector2.one * UnityEngine.Random.Range(26f, 48f), at);
+                star.raycastTarget = false;
+                stars.Add(star.rectTransform);
+            }
+            yield return Tween.Run(1.3f, t =>
+            {
+                if (rays == null || number == null) return;
+                rays.color = new Color(1f, 0.82f, 0.35f, 0.6f * Mathf.Sin(Mathf.Min(1f, t * 1.4f) * Mathf.PI));
+                rays.rectTransform.localEulerAngles = new Vector3(0f, 0f, t * 60f);
+                number.localScale = Vector3.one * (1f + 0.5f * Mathf.Exp(-t * 7f));
+                for (int i = 0; i < stars.Count; i++)
+                {
+                    float a = i / 18f * Mathf.PI * 2f, far = (i % 2 == 0 ? 300f : 190f) * (1f - Mathf.Pow(1f - t, 3f));
+                    stars[i].anchoredPosition = at + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * far;
+                    stars[i].localScale = Vector3.one * (1f - t);
+                    stars[i].localEulerAngles = new Vector3(0f, 0f, t * 260f);
+                }
+            }, x => x);
+            if (rays != null) Destroy(rays.gameObject);
+            foreach (var star in stars) if (star != null) Destroy(star.gameObject);
         }
 
         // celebration banners

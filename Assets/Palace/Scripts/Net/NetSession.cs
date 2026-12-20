@@ -193,8 +193,7 @@ namespace Palace.Net
                 await SignIn();
                 await ClearOldGames();
                 if (gen != generation) return false; // backed out while connecting
-                var options = new SessionOptions { MaxPlayers = MaxPlayers, IsPrivate = true }.WithRelayNetwork();
-                var made = await MultiplayerService.Instance.CreateSessionAsync(options);
+                var made = await MultiplayerService.Instance.CreateSessionAsync(FriendRoomOptions());
                 if (gen != generation) { _ = LeaveQuietly(made); return false; }
                 session = made;
                 JoinCode = session.Code;
@@ -211,7 +210,10 @@ namespace Palace.Net
             }
         }
 
-        public async Task<bool> JoinOnline(string code, string name)
+        public Task<bool> JoinOnline(string code, string name) =>
+            Join(name, () => MultiplayerService.Instance.JoinSessionByCodeAsync(code.Trim().ToUpperInvariant()), "Couldn't join that game. Check the code. ");
+
+        private async Task<bool> Join(string name, Func<Task<ISession>> open, string problem)
         {
             Reset();
             playerName = name;
@@ -223,7 +225,7 @@ namespace Palace.Net
                 await SignIn();
                 await ClearOldGames();
                 if (gen != generation) return false;
-                var joined = await MultiplayerService.Instance.JoinSessionByCodeAsync(code.Trim().ToUpperInvariant());
+                var joined = await open();
                 if (gen != generation) { _ = LeaveQuietly(joined); return false; }
                 session = joined;
                 JoinCode = session.Code;
@@ -234,7 +236,7 @@ namespace Palace.Net
             {
                 Debug.LogWarning("[Palace] " + e);
                 Leave(false);
-                LastError = "Couldn't join that game. Check the code. " + Friendly(e);
+                LastError = problem + Friendly(e);
                 return false;
             }
         }
@@ -406,6 +408,7 @@ namespace Palace.Net
             if (!CanStart) return;
             InGame = true;
             HideRandomRoom();
+            FriendRoomChanged(); // friends see you're in a game
             Discovery.Stop();
             for (int i = 0; i < Seats.Count; i++)
                 if (!Seats[i].IsBot && Seats[i].ClientId != net.LocalClientId) SendTo(Seats[i].ClientId, NetProtocol.StartGame(i));

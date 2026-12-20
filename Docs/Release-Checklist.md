@@ -60,7 +60,6 @@ check the current prices on each site. Updated 6 December 2026.
       vibration, pausing the app (and watching an ad) then coming back
 - [ ] A full game at 2, 6 and 10 players, the guided game, Swap mode, passing 8s on, and an online game
 - [ ] Buy each product with a license-testing account; check Restore purchases on a reinstall
-- [ ] A native speaker checks the Polish and Spanish text
 - [ ] Google Play **closed test**: 12+ testers for 14 days (see section 1)
 
 ## 7. Store listing

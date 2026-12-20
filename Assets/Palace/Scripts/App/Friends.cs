@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Palace
 {
     // Friends with no server: everyone you play an online game with is remembered on this phone.
-    public static class Friends
+    public static partial class Friends
     {
         public const int PointsFirst = 10, PointsEscape = 5, PointsPlayed = 1;
         private const int MaxFriends = 40;
@@ -25,6 +25,8 @@ namespace Palace
             public int together, ahead, behind;     // all time, in games with you: games together, and who finished higher
             public int streak;                     // head-to-head run: +3 = you finished above them 3 games running, -2 = they did twice
             public long lastSeenDay;   // days since 1 Jan 2000 (local time)
+            public int dayStreak;      // days in a row you've played together
+            public long streakDay;     // the last of them
             public bool favourite;     // starred on the Friends tab: never forgotten, and can be shown on their own
             public string crewId = "", crewTag = "", crewName = ""; // their Crew the last time you played (empty = none)
             public int crewColour;
@@ -34,7 +36,7 @@ namespace Palace
         }
 
         [Serializable]
-        private sealed class Store { public List<Friend> friends = new List<Friend>(), recent = new List<Friend>(); }
+        private sealed class Store { public List<Friend> friends = new List<Friend>(), recent = new List<Friend>(); public List<string> blocked = new List<string>(); }
 
         public static event Action Changed;
 
@@ -179,6 +181,7 @@ namespace Palace
                 store ??= new Store();
                 store.friends ??= new List<Friend>();
                 store.recent ??= new List<Friend>();
+                store.blocked ??= new List<string>();
                 return store;
             }
         }
@@ -259,8 +262,10 @@ namespace Palace
         }
 
         // A game with friends ended: add what each of them just earned (we all saw the finishing order), and the head-to-head result against you.
-        public static void GameFinished(IEnumerable<(string playerId, int position)> results, int players, int myPosition)
+        // Returns lines for the results screen: streaks with friends, and friendship levels reached (with their coins).
+        public static List<string> GameFinished(IEnumerable<(string playerId, int position)> results, int players, int myPosition)
         {
+            var lines = new List<string>();
             bool changed = false;
             string me = MyId;
             foreach (var (playerId, position) in results)
@@ -278,11 +283,13 @@ namespace Palace
                     if (myPosition < position) { f.ahead++; f.streak = f.streak > 0 ? f.streak + 1 : 1; }
                     else { f.behind++; f.streak = f.streak < 0 ? f.streak - 1 : -1; }
                 }
+                if (myPosition > 0 && Find(playerId) != null) Bond(f, lines);
                 f.lastSeenDay = Today;
                 changed = true;
                 Debug.Log("[Friends] " + f.name + " finished #" + position + " of " + players + ": now " + f.points + " pts this week");
             }
             if (changed) Save();
+            return lines;
         }
 
         // People from random games who aren't friends yet, newest first.
@@ -294,6 +301,7 @@ namespace Palace
             Friend f = Data.recent.Find(x => x.id == id);
             if (f == null) return;
             Data.recent.Remove(f);
+            Data.blocked.Remove(KeyOf(id));
             if (Find(id) == null) Data.friends.Add(f);
             Save();
         }

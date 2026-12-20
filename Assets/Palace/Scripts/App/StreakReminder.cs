@@ -56,6 +56,9 @@ namespace Palace
 
         private static string Body()
         {
+            // A streak with a friend that would end tomorrow evening comes first.
+            var friend = Friends.StreakAtRisk(Friends.Today + 1);
+            if (friend != null) return Loc.F("Your {0}-day streak with {1} ends tonight. Quick game?", friend.dayStreak, friend.name);
             int next = Progress.DayStreak + 1;
             return next <= 1
                 ? Loc.T("Your daily reward and new daily challenges are waiting. Fancy a quick game?")

@@ -28,6 +28,10 @@ namespace Palace.EditorTools
             plist.root.SetString("NSLocalNetworkUsageDescription", LocalNetworkReason);
             // Only the standard encryption built into iOS (HTTPS), so App Store Connect doesn't ask about it on every upload.
             plist.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
+            // shedhead:// links open the game (App/InviteLinks).
+            var link = plist.root.CreateArray("CFBundleURLTypes").AddDict();
+            link.SetString("CFBundleURLName", "com.shedhead.game");
+            link.CreateArray("CFBundleURLSchemes").AddString(InviteLinks.Scheme);
             plist.WriteToFile(plistPath);
 
             // StoreKit for Apple's own "rate this app" box (Plugins/iOS/ShedheadNative.mm, used by RatePrompt).

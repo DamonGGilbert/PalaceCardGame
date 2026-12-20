@@ -454,6 +454,240 @@ namespace Palace
             return new Color(1f, 1f, 1f, side * bands * Mathf.Lerp(0.85f, 0.28f, down) * Mathf.Clamp01((1f - down) * 9f));
         });
 
+        // the big pictures in the win celebrations (TableFxWins.cs)
+
+        // A fat gold coin with a spade pressed into it.
+        public static Sprite BigCoin => Get("bigcoin", 192, p =>
+        {
+            Color c = Color.clear;
+            float edge = Circle(p, Vector2.zero, 0.92f), face = Circle(p, Vector2.zero, 0.70f);
+            Layer(ref c, C(0x8A4E0A), edge);
+            Layer(ref c, Color.Lerp(C(0xE08E14), C(0xFFE98A), Mathf.Clamp01((p.y - p.x) * 0.5f + 0.5f)), edge + 0.05f);
+            Layer(ref c, C(0xB86C0E), face - 0.03f);
+            Layer(ref c, Color.Lerp(C(0xF2A41C), C(0xFFD95A), Mathf.Clamp01((p.y - p.x) * 0.6f + 0.5f)), face);
+            float Spade(Vector2 q) => Min(Circle(q, V(-0.17f, -0.06f), 0.20f), Circle(q, V(0.17f, -0.06f), 0.20f), Polygon(q, new[] { V(-0.34f, 0.04f), V(0.34f, 0.04f), V(0f, 0.46f) }),
+                Polygon(q, new[] { V(-0.16f, -0.40f), V(0.16f, -0.40f), V(0f, 0.02f) }));
+            Layer(ref c, C(0xFFF0A8), Spade(p + V(-0.02f, 0.03f)));
+            Layer(ref c, C(0xB5690C), Spade(p));
+            Layer(ref c, new Color(1f, 1f, 0.9f, 0.5f), Mathf.Max(face, Mathf.Abs(p.x + p.y * 0.55f + 0.30f) - 0.09f));
+            Layer(ref c, new Color(1f, 1f, 1f, 0.9f), Oval(Rotate(p, 42f), 0f, 0.80f, 0.20f, 0.045f));
+            return c;
+        });
+
+        // A sack of coins for the shop: 1 small, 2 medium, 3 bursting.
+        public static Sprite CoinBag(int fill) => Get("coinbag" + fill, 256, p =>
+        {
+            Color c = Color.clear;
+            float s = fill == 1 ? 1.30f : fill == 2 ? 1.10f : 0.98f;
+            var q = p * s + V(0f, fill == 1 ? -0.16f : -0.05f);
+            float sack = Min(Oval(q, 0f, -0.22f, 0.62f, 0.56f), Block(q, 0f, -0.56f, 0.50f, 0.20f, 0.16f)), neck = Block(q, 0f, 0.30f, 0.24f, 0.10f, 0.05f);
+            float top = Polygon(q, new[] { V(-0.20f, 0.34f), V(0.20f, 0.34f), V(0.40f, 0.62f), V(0.16f, 0.56f), V(0f, 0.68f), V(-0.16f, 0.56f), V(-0.40f, 0.62f) }) - 0.04f;
+            void Gold(float x, float y, float r)
+            {
+                float d = Circle(p, V(x, y), r);
+                Layer(ref c, C(0x7A420A), d - 0.02f);
+                Layer(ref c, Color.Lerp(C(0xEE9E1C), C(0xFFE98A), Mathf.Clamp01((p.y - y - p.x + x) / r * 0.35f + 0.5f)), d);
+                Layer(ref c, C(0xD6861A), Mathf.Abs(d + r * 0.28f) - 0.012f);
+            }
+            if (fill == 3) { Gold(-0.22f, 0.66f, 0.15f); Gold(0.24f, 0.70f, 0.15f); Gold(0.02f, 0.78f, 0.16f); }
+            Layer(ref c, Ink, Min(sack, neck, top) - 0.045f);
+            Layer(ref c, Color.Lerp(C(0x9A5A2A), C(0xD89A5A), Mathf.Clamp01(0.55f - q.x * 0.6f + q.y * 0.3f)), Min(sack, top));
+            Layer(ref c, new Color(0.35f, 0.17f, 0.06f, 0.35f), Mathf.Max(sack, Mathf.Abs(q.x - 0.34f - 0.10f * q.y) - 0.03f));
+            Layer(ref c, C(0xE2304A), neck);
+            Layer(ref c, C(0xFFD34A), Circle(q, V(0f, -0.22f), 0.28f));
+            Layer(ref c, C(0xB5690C), Min(Circle(q, V(-0.08f, -0.26f), 0.095f), Circle(q, V(0.08f, -0.26f), 0.095f), Polygon(q, new[] { V(-0.16f, -0.22f), V(0.16f, -0.22f), V(0f, -0.03f) }), Polygon(q, new[] { V(-0.07f, -0.42f), V(0.07f, -0.42f), V(0f, -0.22f) })));
+            if (fill >= 2) { Gold(-0.66f, -0.72f, 0.16f); Gold(0.64f, -0.74f, 0.17f); }
+            if (fill == 3) { Gold(-0.42f, -0.80f, 0.15f); Gold(0.38f, -0.82f, 0.14f); Gold(0.78f, -0.50f, 0.13f); Gold(-0.80f, -0.50f, 0.12f); }
+            else if (fill == 1) Gold(0.52f, -0.62f, 0.14f);
+            return c;
+        });
+
+        // A shiny soap bubble.
+        public static Sprite BubbleBall => Get("bubbleball", 192, p =>
+        {
+            float r = p.magnitude / 0.92f;
+            if (r > 1f) return Color.clear;
+            Color c = Color.Lerp(C(0xBFF2FF), Color.Lerp(C(0xFFC4F0), C(0x7FE6FF), Mathf.Clamp01(p.x * 0.7f + 0.5f)), r);
+            c.a = (0.10f + 0.75f * Mathf.Pow(r, 7f)) * Mathf.Clamp01((1f - r) * 24f);
+            float shine = Min(Oval(Rotate(p, 40f), 0f, 0.62f, 0.26f, 0.10f), Circle(p, V(0.42f, -0.46f), 0.07f));
+            Layer(ref c, new Color(1f, 1f, 1f, 0.9f), shine);
+            return c;
+        });
+
+        // The winner's crown.
+        public static Sprite GoldCrown => Get("crown", 320, p =>
+        {
+            Color c = Color.clear;
+            float band = Block(p, 0f, -0.56f, 0.74f, 0.15f, 0.08f);
+            float points = Polygon(p, new[] { V(-0.70f, -0.5f), V(0.70f, -0.5f), V(0.84f, 0.34f), V(0.42f, -0.04f), V(0f, 0.62f), V(-0.42f, -0.04f), V(-0.84f, 0.34f) }) - 0.03f;
+            float balls = Min(Circle(p, V(0f, 0.72f), 0.13f), Circle(p, V(-0.84f, 0.42f), 0.11f), Circle(p, V(0.84f, 0.42f), 0.11f));
+            Layer(ref c, C(0x6B3A08), Min(band, points, balls) - 0.04f);
+            Layer(ref c, Color.Lerp(C(0xF2A51E), C(0xFFE98A), Mathf.Clamp01(p.y * 0.7f + 0.55f)), points);
+            Layer(ref c, new Color(1f, 1f, 0.85f, 0.55f), Mathf.Max(points, Line(p, -0.66f, 0.02f, -0.56f, -0.36f, 0.035f)));
+            Layer(ref c, C(0xFFD34A), band);
+            Layer(ref c, C(0xFFF2B0), Mathf.Max(band, Mathf.Abs(p.y + 0.47f) - 0.025f));
+            Layer(ref c, C(0xE2304A), Min(balls, Oval(p, 0f, -0.16f, 0.13f, 0.17f)));
+            Layer(ref c, C(0x2F7BEA), Min(Oval(p, -0.44f, -0.28f, 0.085f, 0.11f), Oval(p, 0.44f, -0.28f, 0.085f, 0.11f)));
+            for (int i = -2; i <= 2; i++) Layer(ref c, i % 2 == 0 ? C(0x39C07A) : Color.white, Circle(p, V(i * 0.27f, -0.57f), 0.065f));
+            Layer(ref c, new Color(1f, 1f, 1f, 0.85f), Min(Circle(p, V(-0.04f, 0.76f), 0.035f), Circle(p, V(-0.87f, 0.45f), 0.03f), Circle(p, V(0.81f, 0.45f), 0.03f), Circle(p, V(-0.04f, -0.10f), 0.035f)));
+            return c;
+        });
+
+        // A gold cup with a 1 on it.
+        public static Sprite Trophy => Get("trophy", 256, p =>
+        {
+            Color c = Color.clear;
+            float cup = Mathf.Max(Oval(p, 0f, 0.62f, 0.52f, 0.92f), p.y - 0.66f), rim = Block(p, 0f, 0.68f, 0.58f, 0.07f, 0.05f);
+            float ears = Min(Mathf.Abs(Oval(p, -0.56f, 0.32f, 0.26f, 0.28f)) - 0.05f, Mathf.Abs(Oval(p, 0.56f, 0.32f, 0.26f, 0.28f)) - 0.05f);
+            float stem = Block(p, 0f, -0.40f, 0.09f, 0.18f, 0.03f), foot = Block(p, 0f, -0.60f, 0.30f, 0.07f, 0.04f), plinth = Block(p, 0f, -0.80f, 0.42f, 0.14f, 0.04f);
+            Layer(ref c, C(0x6B3A08), Min(cup, rim, ears, stem, foot, plinth) - 0.04f);
+            Layer(ref c, C(0xF0A92A), Min(ears, stem));
+            Layer(ref c, Color.Lerp(C(0xEE9E1C), C(0xFFE681), Mathf.Clamp01(0.75f - Mathf.Abs(p.x + 0.16f) * 1.5f)), cup);
+            Layer(ref c, C(0xFFE27A), Min(rim, foot));
+            Layer(ref c, C(0x5A2F1A), plinth);
+            Layer(ref c, C(0xFFD34A), Block(p, 0f, -0.80f, 0.22f, 0.06f, 0.02f));
+            // The 1 reads the same when the right-hand cup is mirrored.
+            Layer(ref c, C(0x8A4A0C), Min(Line(p, 0f, 0.44f, 0f, 0.00f, 0.065f), Line(p, -0.13f, 0.00f, 0.13f, 0.00f, 0.045f)));
+            Layer(ref c, new Color(1f, 1f, 1f, 0.6f), Mathf.Max(cup, Line(p, -0.36f, 0.52f, -0.28f, 0.06f, 0.04f)));
+            return c;
+        });
+
+        // A red rocket with a gold nose, standing up.
+        public static Sprite Rocket => Get("rocket", 256, p =>
+        {
+            Color c = Color.clear;
+            float body = Block(p, 0f, 0.06f, 0.22f, 0.46f, 0.10f), nose = Polygon(p, new[] { V(-0.28f, 0.48f), V(0.28f, 0.48f), V(0f, 0.92f) }) - 0.02f;
+            float fins = Min(Polygon(p, new[] { V(-0.20f, -0.10f), V(-0.20f, -0.44f), V(-0.50f, -0.58f) }), Polygon(p, new[] { V(0.20f, -0.10f), V(0.20f, -0.44f), V(0.50f, -0.58f) })) - 0.03f;
+            float flame = Min(Oval(p, 0f, -0.58f, 0.17f, 0.16f), Polygon(p, new[] { V(-0.15f, -0.62f), V(0.15f, -0.62f), V(0f, -0.94f) }));
+            Layer(ref c, C(0xFF7A1E), flame - 0.03f);
+            Layer(ref c, C(0xFFE067), flame + 0.05f);
+            Layer(ref c, Ink, Min(body, nose, fins) - 0.04f);
+            Layer(ref c, C(0x2F7BEA), fins);
+            Layer(ref c, C(0xE2304A), body);
+            Layer(ref c, Cream, Mathf.Max(body, Mathf.Abs(Mathf.Repeat(p.y * 3f + p.x * 1.6f, 1f) - 0.5f) - 0.22f));
+            Layer(ref c, C(0xFFD34A), nose);
+            Layer(ref c, new Color(1f, 1f, 1f, 0.5f), Mathf.Max(body, Mathf.Abs(p.x + 0.12f) - 0.025f));
+            return c;
+        });
+
+        private static readonly Vector2[] FatStar = MakeFatStar();
+        private static Vector2[] MakeFatStar()
+        {
+            var v = new Vector2[10];
+            for (int i = 0; i < 10; i++)
+            {
+                float a = Mathf.PI * (0.5f + i / 5f), r = i % 2 == 0 ? 0.82f : 0.43f;
+                v[i] = V(Mathf.Cos(a) * r, Mathf.Sin(a) * r);
+            }
+            return v;
+        }
+
+        // A fat gold star, grinning.
+        public static Sprite WinStar => Get("winstar", 256, p =>
+        {
+            Color c = Color.clear;
+            float d = Polygon(p, FatStar) - 0.10f;
+            Layer(ref c, C(0x8A4A0C), d - 0.045f);
+            Layer(ref c, Color.Lerp(C(0xFFB01E), C(0xFFF09A), Mathf.Clamp01(p.y * 0.7f + 0.5f)), d);
+            Layer(ref c, Ink, Min(Oval(p, -0.18f, 0.08f, 0.07f, 0.12f), Oval(p, 0.18f, 0.08f, 0.07f, 0.12f)));
+            Layer(ref c, Color.white, Min(Circle(p, V(-0.20f, 0.13f), 0.028f), Circle(p, V(0.16f, 0.13f), 0.028f)));
+            float grin = Mathf.Max(Circle(p, V(0f, -0.12f), 0.22f), p.y + 0.12f);
+            Layer(ref c, Ink, grin - 0.02f);
+            Layer(ref c, C(0xC2334A), grin);
+            Layer(ref c, new Color(1f, 0.5f, 0.35f, 0.6f), Min(Circle(p, V(-0.36f, -0.06f), 0.07f), Circle(p, V(0.36f, -0.06f), 0.07f)));
+            return c;
+        });
+
+        // A glowing neon 1 in a ring.
+        public static Sprite NeonOne => Get("neonone", 256, p =>
+        {
+            float one = Min(Line(p, 0f, 0.48f, 0f, -0.44f, 0f), Line(p, -0.24f, -0.44f, 0.24f, -0.44f, 0f)), ring = Mathf.Abs(p.magnitude - 0.78f), d = Mathf.Min(one, ring);
+            Color c = Color.Lerp(one < ring ? C(0x3DF2FF) : C(0xFF4FD8), Color.white, Mathf.Clamp01(1f - d * 22f));
+            c.a = Mathf.Clamp01(Mathf.Clamp01(1.6f - d * 26f) + 0.5f * Mathf.Exp(-d * 13f)) * Mathf.Clamp01((1f - p.magnitude) * 8f);
+            return c;
+        });
+
+        // A waving chequered flag on a pole.
+        public static Sprite Flag => Get("flag", 256, p =>
+        {
+            Color c = Color.clear;
+            var q = V(p.x, p.y - 0.07f * Mathf.Sin(p.x * 5f + 1f));
+            float cloth = Block(q, 0.10f, 0.28f, 0.82f, 0.50f, 0.03f), pole = Line(p, -0.74f, -0.92f, -0.74f, 0.84f, 0.045f);
+            Layer(ref c, Ink, Min(cloth, pole) - 0.035f);
+            bool dark = (Mathf.FloorToInt((q.x + 2f) / 0.273f) + Mathf.FloorToInt((q.y + 2f) / 0.25f)) % 2 == 0;
+            Layer(ref c, dark ? C(0x16161C) : Color.white, cloth);
+            Layer(ref c, new Color(0f, 0f, 0f, 0.22f * Mathf.Clamp01(Mathf.Sin(p.x * 5f + 2.6f))), cloth);
+            Layer(ref c, C(0xF03A42), pole);
+            Layer(ref c, C(0xFFD34A), Circle(p, V(-0.74f, 0.86f), 0.08f));
+            return c;
+        });
+
+        // One great snowflake.
+        public static Sprite Flake => Get("flake", 256, p =>
+        {
+            Color c = Color.clear;
+            float a = Mathf.Repeat(Mathf.Atan2(p.x, p.y) + Mathf.PI / 6f, Mathf.PI / 3f) - Mathf.PI / 6f, r = p.magnitude;
+            var q = V(Mathf.Abs(Mathf.Sin(a) * r), Mathf.Cos(a) * r);
+            float d = Min(Line(q, 0f, 0f, 0f, 0.86f, 0.045f), Line(q, 0f, 0.46f, 0.20f, 0.66f, 0.04f), Line(q, 0f, 0.66f, 0.13f, 0.80f, 0.035f), Line(q, 0f, 0.24f, 0.11f, 0.36f, 0.035f));
+            Layer(ref c, C(0x3F8FD0), d - 0.04f);
+            Layer(ref c, Color.Lerp(Color.white, C(0xBFE6FF), r), d);
+            return c;
+        });
+
+        // A pink and white blossom.
+        public static Sprite Flower => Get("flower", 256, p =>
+        {
+            Color c = Color.clear;
+            float petals = float.MaxValue, leaves = float.MaxValue;
+            for (int i = 0; i < 6; i++)
+            {
+                petals = Mathf.Min(petals, Oval(Rotate(p, i * 60f), 0f, 0.48f, 0.25f, 0.36f));
+                leaves = Mathf.Min(leaves, Oval(Rotate(p, i * 60f + 30f), 0f, 0.62f, 0.14f, 0.32f));
+            }
+            Layer(ref c, C(0x1E6B40), Mathf.Min(petals, leaves) - 0.04f);
+            Layer(ref c, C(0x4FD98A), leaves);
+            Layer(ref c, C(0xB23A6E), petals - 0.03f);
+            Layer(ref c, Color.Lerp(C(0xFFF6FA), C(0xFF9CC4), Mathf.Clamp01(1.25f - p.magnitude * 1.4f)), petals);
+            Layer(ref c, C(0xE8A21E), Circle(p, Vector2.zero, 0.20f));
+            Layer(ref c, C(0xFFE067), Circle(p, V(-0.03f, 0.03f), 0.15f));
+            return c;
+        });
+
+        // A sleepy silver moon.
+        public static Sprite Moon => Get("moon", 256, p =>
+        {
+            Color c = Color.clear;
+            float d = Mathf.Max(Circle(p, Vector2.zero, 0.84f), -Circle(p, V(0.42f, 0.22f), 0.66f));
+            Layer(ref c, C(0x3B3478), d - 0.045f);
+            Layer(ref c, Color.Lerp(C(0x9C93E0), Color.white, Mathf.Clamp01(0.5f - p.x * 0.7f + p.y * 0.3f)), d);
+            Layer(ref c, new Color(0.55f, 0.50f, 0.82f, 0.7f), Min(Circle(p, V(-0.56f, 0.28f), 0.09f), Circle(p, V(-0.02f, -0.66f), 0.07f), Circle(p, V(-0.66f, -0.14f), 0.05f)));
+            Layer(ref c, Ink, Min(Line(p, -0.46f, -0.02f, -0.30f, -0.06f, 0.028f), Line(p, -0.38f, -0.36f, -0.22f, -0.32f, 0.026f)));
+            return c;
+        });
+
+        // A lucky horseshoe, open end up.
+        public static Sprite BigShoe => Get("bigshoe", 256, p =>
+        {
+            Color c = Color.clear;
+            float bend = Oval(p, 0f, 0.02f, 0.58f, 0.66f), shoe = Mathf.Max(Mathf.Abs(bend) - 0.16f, -Block(p, 0f, 0.62f, 0.28f, 0.42f, 0.05f));
+            Layer(ref c, C(0x4A2A12), shoe - 0.045f);
+            Layer(ref c, Color.Lerp(C(0xC9822E), C(0xFFE08A), Mathf.Clamp01(0.5f + p.y * 0.4f - p.x * 0.4f)), shoe);
+            Layer(ref c, new Color(0.45f, 0.24f, 0.08f, 0.6f), Mathf.Max(shoe, Mathf.Abs(bend) - 0.025f));
+            foreach (var (x, y) in new[] { (-0.55f, 0.30f), (-0.56f, -0.10f), (-0.36f, -0.50f), (0.36f, -0.50f), (0.56f, -0.10f), (0.55f, 0.30f) }) Layer(ref c, C(0x3A200C), Circle(p, V(x, y), 0.055f));
+            return c;
+        });
+
+        // A thick splat of paint (white, to be tinted).
+        public static Sprite BigSplat => Get("bigsplat", 256, p =>
+        {
+            Color c = Color.clear;
+            float a = Mathf.Atan2(p.y, p.x), d = p.magnitude - (0.50f + 0.09f * Mathf.Sin(a * 5f + 0.6f) + 0.06f * Mathf.Sin(a * 9f + 2f));
+            d = Min(d, Circle(p, V(0.74f, 0.34f), 0.12f), Circle(p, V(-0.66f, 0.52f), 0.10f), Circle(p, V(-0.74f, -0.30f), 0.08f), Line(p, 0.14f, -0.3f, 0.14f, -0.72f, 0.07f), Line(p, -0.24f, -0.3f, -0.24f, -0.84f, 0.06f));
+            Layer(ref c, new Color(0.78f, 0.78f, 0.78f), d);
+            Layer(ref c, Color.white, d + 0.05f);
+            return c;
+        });
+
         // A see-through block of ice with cracks.
         public static Sprite Ice => Get("ice", 128, p =>
         {

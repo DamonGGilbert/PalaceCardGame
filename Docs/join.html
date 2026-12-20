@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Shedhead with me!</title>
+<meta property="og:title" content="Play Shedhead with me!">
+<meta property="og:description" content="Tap to join your friend's card game.">
+<meta name="robots" content="noindex">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+         font-family: Georgia, "Times New Roman", serif; color: #f2ede3; background: radial-gradient(circle at 50% 30%, #1f5a3c, #0b2417 75%); }
+  main { width: 100%; max-width: 430px; text-align: center; background: #3a2114; border: 3px solid #f2c24d; border-radius: 22px; padding: 30px 22px; }
+  h1 { margin: 0 0 6px; color: #f2c24d; font-size: 34px; }
+  p { font-size: 18px; line-height: 1.45; margin: 12px 0; }
+  .code { font-size: 34px; font-weight: bold; letter-spacing: 3px; color: #f2c24d; overflow-wrap: anywhere; user-select: all; }
+  .code.long { font-size: 21px; letter-spacing: 1px; }
+  a.button { display: block; margin: 14px 0; padding: 18px; border-radius: 14px; font-size: 22px; font-weight: bold; text-decoration: none; color: #24170a; background: linear-gradient(#ffe08a, #e5a92e); }
+  a.plain { color: #f2ede3; background: none; border: 2px solid #b98c3a; font-size: 18px; padding: 14px; }
+  .small { font-size: 15px; opacity: 0.8; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Shedhead</h1>
+  <p id="what">A friend wants to play cards with you!</p>
+  <div id="box" hidden>
+    <div class="code" id="code"></div>
+    <a class="button" id="open" href="#">Open Shedhead</a>
+  </div>
+  <p>Not got the game yet? It's free.</p>
+  <a class="button plain" href="https://play.google.com/store/apps/details?id=com.shedhead.game">Get it on Android</a>
+  <p class="small" id="help"></p>
+</main>
+<script>
+  // The code is after the # in the link, so it never leaves the phone. Only codes in exactly the right shape are used.
+  (function () {
+    var hash = location.hash.slice(1), join = /^join=([A-Za-z0-9]{4,8})$/.exec(hash), friend = /^friend=(.{14,90})$/.exec(hash), path, shown;
+    if (join) {
+      shown = join[1].toUpperCase();
+      path = 'join/' + shown;
+      document.getElementById('what').textContent = 'Your friend has a game open. Tap to join!';
+      document.getElementById('help').textContent = 'Just installed it? Come back and tap the button again, or open the game, tap Multiplayer, then Join with a code.';
+    } else if (friend) {
+      var text;
+      try { text = decodeURIComponent(friend[1]); } catch (e) { return; }
+      if (!/^[^\n#<>]{0,20}#[A-Za-z2-9]{5}-[A-Za-z2-9]{5}-[A-Za-z2-9]{4}$/.test(text)) return;
+      shown = text;
+      path = 'friend/' + encodeURIComponent(text);
+      document.getElementById('what').textContent = 'Add your friend in the game!';
+      document.getElementById('code').className = 'code long';
+      document.getElementById('help').textContent = 'Just installed it? Come back and tap the button again, or copy the code, then in the game tap Friends, Add a friend, Paste.';
+    } else return;
+    document.getElementById('code').textContent = shown;
+    document.getElementById('open').href = /android/i.test(navigator.userAgent)
+      ? 'intent://' + path + '#Intent;scheme=shedhead;package=com.shedhead.game;end'
+      : 'shedhead://' + path;
+    document.getElementById('box').hidden = false;
+  })();
+</script>
+</body>
+</html>
