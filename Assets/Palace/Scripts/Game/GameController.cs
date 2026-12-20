@@ -2430,16 +2430,10 @@ namespace Palace
                     FxStyle burnStyle = FxOf(e.Player); // everyone burns in their own style
                     AudioManager.Play(Sfx.Burn, TableFx.BurnVolume(burnStyle));
                     fx.BurnFlare(table.DiscardPoint); // every burn, in any style: a fiery flash so it's unmistakable
-                    string burner = e.Player >= 0 && e.Player < Game.State.Players.Count ? Game.State.Players[e.Player].Name : "";
-                    bool goesAgain = e.Player >= 0 && e.Player < Game.State.Players.Count && !Game.State.Players[e.Player].IsFinished;
-                    // Just under the banner, on a panel so it reads clearly over the flying cards.
-                    table.Caption(!goesAgain ? Loc.T("The pile is burned!") : e.Player == localPlayer ? Loc.T("The pile is burned! You go again")
-                        : Loc.F("The pile is burned! {0} goes again", burner), centre + new Vector2(0f, -78f));
                     if (aceBurning)
                     {
-                        // An Ace used as a burn gets the big version: its own banner, a burst and a heavier buzz.
+                        // An Ace used as a burn gets a bigger burst and a heavier buzz (no words over the burn).
                         aceBurning = false;
-                        table.Announce("ACE BURN!", new Color(1f, 0.62f, 0.12f), centre, 104f);
                         fx.AceBurnBurst(table.DiscardPoint, burnStyle);
                         AudioManager.Play(Sfx.Burn, 0.6f);
                         Haptics.Buzz();
