@@ -144,7 +144,7 @@ namespace Palace
             new Character
             {
                 Name = "Professor Oops", Picture = "Potion", Frame = "frame_teal", Banner = "cbn_mint", Back = "cb_bubbles", NameStyle = "name_ice",
-                Burn = FxStyle.Toxic, Win = CelebrationStyle.PaintBomb, Level = 22,
+                Burn = FxStyle.Abduction, Win = CelebrationStyle.PaintBomb, Level = 22,
                 Triggers = When.OwnPlay, Chance = 0.9, Delay = 0.3f, Moves = Wobble.Jitter,
                 Says = new[] { Reactions.Oops, Character.Quirk, Reactions.Oops, Character.Quirk2 },
                 Lines = new[]

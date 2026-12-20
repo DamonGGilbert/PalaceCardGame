@@ -1034,7 +1034,14 @@ namespace Palace
             Add("Choose {0}.", "Wybierz {0}.", "Elige {0}.");
             Add("Quickdraw", "Szybki strzał", "Desenfunde rápido");
             Add("BULLSEYE!", "W DZIESIĄTKĘ!", "¡DIANA!");
-            Add("MELTED!", "STOPIONE!", "¡DERRETIDO!");
+            Add("SHREDDED!", "W STRZĘPACH!", "¡TRITURADO!");
+            Add("BONK!", "ŁUP!", "¡ZAS!");
+            Add("GULP!", "GULP!", "¡GLUP!");
+            Add("BEAMED UP!", "PORWANE!", "¡ABDUCIDO!");
+            Add("Shredder", "Niszczarka", "Trituradora");
+            Add("Big Bonk", "Wielkie łup", "Gran mazazo");
+            Add("Hungry Frog", "Głodna żaba", "Rana hambrienta");
+            Add("Alien Abduction", "Porwanie przez kosmitów", "Abducción alienígena");
             Add("ZAPPED!", "PORAŻONE!", "¡FULMINADO!");
             Add("JACKPOT!", "JACKPOT!", "¡PREMIO GORDO!");
             Add("BLACK HOLE!", "CZARNA DZIURA!", "¡AGUJERO NEGRO!");
@@ -1727,7 +1734,6 @@ namespace Palace
             Add("Pixel", "Piksel", "Píxel");
             Add("Gold Rush", "Gorączka złota", "Fiebre del oro");
             Add("Galaxy", "Galaktyka", "Galaxia");
-            Add("Toxic", "Toksyczny", "Tóxico");
             Add("Party", "Impreza", "Fiesta");
             Add("Shadow", "Cień", "Sombra");
             Add("Confetti", "Konfetti", "Confeti");

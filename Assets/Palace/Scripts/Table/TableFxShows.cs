@@ -55,14 +55,19 @@ namespace Palace
             }
             s.C = (s.Homes[0] + s.Homes[s.N - 1]) * 0.5f;
             s.Half = s.Homes[s.N - 1].x - s.C.x + w * 0.5f;
-            bool cropped = style == FxStyle.Neon || style == FxStyle.Overload || style == FxStyle.Inferno || style == FxStyle.Eyes || style == FxStyle.Classic;
+            bool cropped = style == FxStyle.Neon || style == FxStyle.Overload || style == FxStyle.Inferno || style == FxStyle.Eyes || style == FxStyle.Classic || style == FxStyle.Shredder;
             if (!cropped) foreach (var card in s.Cards) card.GetComponent<RectMask2D>().enabled = false; // a mask can't follow a turning card
 
             switch (style)
             {
                 case FxStyle.Quickdraw: yield return ShootShow(s); break;
-                case FxStyle.Toxic: case FxStyle.Biohazard: yield return MeltShow(s); break;
-                case FxStyle.Frost: case FxStyle.Frostbite: case FxStyle.Snow: yield return FreezeShow(s); break;
+                case FxStyle.Biohazard: yield return MeltShow(s); break;
+                case FxStyle.Frostbite: yield return FreezeShow(s); break;
+                case FxStyle.Snow: yield return SnowballShow(s); break;
+                case FxStyle.Shredder: yield return ShredShow(s); break;
+                case FxStyle.Bonk: yield return BonkShow(s); break;
+                case FxStyle.Frog: yield return FrogShow(s); break;
+                case FxStyle.Abduction: yield return BeamShow(s); break;
                 case FxStyle.Galaxy: yield return VortexShow(s); break;
                 case FxStyle.Gale: yield return TornadoShow(s); break;
                 case FxStyle.Shadow: yield return GrabShow(s); break;
@@ -247,12 +252,11 @@ namespace Palace
             });
         }
 
-        // Toxic: a flask tips green goo over the cards, which sag and melt into a bubbling puddle.
+        // Biohazard: a flask tips green goo over the cards, which sag and melt into a bubbling puddle.
         private IEnumerator MeltShow(Show s)
         {
             float u = s.H;
-            bool gas = s.Style == FxStyle.Biohazard;
-            Color goo = gas ? new Color(0.72f, 0.92f, 0.10f) : new Color(0.44f, 0.86f, 0.14f);
+            Color goo = new Color(0.72f, 0.92f, 0.10f);
             Vector2 floor = s.C + new Vector2(0f, -u * 0.5f);
             var puddle = s.Prop(UIKit.CircleSprite, new Color(goo.r * 0.75f, goo.g * 0.75f, goo.b * 0.75f), new Vector2(s.Half * 2.5f, u * 0.42f), floor);
             var shine = s.Prop(UIKit.CircleSprite, Color.Lerp(goo, Color.white, 0.25f), new Vector2(s.Half * 2.2f, u * 0.28f), floor + new Vector2(0f, u * 0.03f));
@@ -271,7 +275,7 @@ namespace Palace
             var stream = s.Prop(null, goo, new Vector2(u * 0.12f, u), s.C);
             stream.rectTransform.pivot = new Vector2(0.5f, 1f);
             var flask = s.Prop(BurnArt.Flask, Color.white, Vector2.one * (u * 1.05f), s.C);
-            Color glass = gas ? new Color(1f, 1f, 0.75f) : Color.white;
+            Color glass = new Color(1f, 1f, 0.75f);
             AudioManager.Play(Sfx.Glug, 0.8f);
             float nextBubble = 0f;
             yield return Act(s, 1.7f, t =>
@@ -307,16 +311,14 @@ namespace Palace
                 nextBubble = t + 0.03f;
                 Vector2 at = floor + new Vector2(Random.Range(-s.Half, s.Half) * pool, Random.Range(-0.05f, 0.1f) * u);
                 Emit(at, FxSprites.Ring, new Vector2(0f, Random.Range(50f, 150f)), Random.Range(0.4f, 0.7f), u * Random.Range(0.1f, 0.24f), Color.Lerp(goo, Color.white, 0.4f), Clear(goo), 30f, 0f, 60f);
-                if (gas || Random.value < 0.3f)
-                    Emit(at, FxSprites.Puff, new Vector2(Random.Range(-30f, 30f), 110f), 0.9f, u * 0.5f, new Color(goo.r, goo.g, goo.b, 0.4f), Clear(goo), 20f, 30f, 60f);
+                Emit(at, FxSprites.Puff, new Vector2(Random.Range(-30f, 30f), 110f), 0.9f, u * 0.5f, new Color(goo.r, goo.g, goo.b, 0.4f), Clear(goo), 20f, 30f, 60f);
             });
         }
 
-        // Frost: ice closes over each card, then the whole row cracks and shatters.
+        // Frostbite: ice closes over each card, then the whole row cracks and shatters.
         private IEnumerator FreezeShow(Show s)
         {
             float u = s.H;
-            bool snow = s.Style == FxStyle.Snow;
             Color cold = new Color(0.75f, 0.93f, 1f);
             var blocks = new List<Image>();
             for (int i = 0; i < s.N; i++)
@@ -337,8 +339,6 @@ namespace Palace
                     if (k > 0f && k < 1f) Emit(s.Homes[i] + new Vector2(Random.Range(-0.5f, 0.5f) * s.W, Random.Range(-0.5f, 0.5f) * u), FxSprites.Snowflake, new Vector2(Random.Range(-30f, 30f), Random.Range(-20f, 60f)),
                         0.7f, u * 0.14f, Color.white, Clear(cold), -40f, 90f, 40f);
                 }
-                if (snow && Random.value < 0.7f) // a flurry falling on them
-                    Emit(s.C + new Vector2(Random.Range(-1.3f, 1.3f) * s.Half, u * 1.2f), FxSprites.Snowflake, new Vector2(Random.Range(-40f, 40f), -260f), 0.9f, u * 0.2f, Color.white, Clear(cold), -60f, 120f, 60f);
             });
             if (s.Root == null) yield break;
             AudioManager.Play(Sfx.Crack, 1f);
@@ -348,9 +348,337 @@ namespace Palace
             {
                 Break(s, i, 1, 2, u * 1.1f);
                 Spray(s.Homes[i], FxSprites.Shard, cold, 13, u * 2.6f, u * 0.28f, 0.75f, -650f);
-                if (snow) Spray(s.Homes[i], FxSprites.Snowflake, Color.white, 7, u * 1.6f, u * 0.22f, 1f, -80f);
             }
             yield return Act(s, 0.55f, _ => { });
+        }
+
+        // Snowstorm: a snowball rolls in through the blizzard, scoops up every card and bursts.
+        private IEnumerator SnowballShow(Show s)
+        {
+            float u = s.H, from = -s.Half - u * 1.1f, to = s.Half + u * 0.55f;
+            Color cold = new Color(0.75f, 0.93f, 1f);
+            var ball = s.Prop(BurnArt.Snowball, Color.white, Vector2.one * u, s.C + new Vector2(from, 0f));
+            ball.transform.SetAsFirstSibling();
+            var caught = new float[s.N]; // how far the ball had turned when it reached each card
+            for (int i = 0; i < s.N; i++) caught[i] = -1f;
+            float turned = 0f, lastX = from, nextFlake = 0f;
+            AudioManager.Play(Sfx.Whoosh, 0.7f);
+            yield return Act(s, 1.35f, t =>
+            {
+                float x = Mathf.Lerp(from, to, t * t * 0.45f + t * 0.55f), size = u * Mathf.Lerp(0.6f, 1.75f, t), r = size * 0.5f;
+                turned += (x - lastX) / Mathf.Max(1f, r) * Mathf.Rad2Deg;
+                lastX = x;
+                Vector2 at = s.C + new Vector2(x, r - u * 0.62f + Mathf.Abs(Mathf.Sin(t * 22f)) * u * 0.07f);
+                ball.rectTransform.anchoredPosition = at;
+                ball.rectTransform.sizeDelta = Vector2.one * size;
+                ball.rectTransform.localEulerAngles = new Vector3(0f, 0f, -turned);
+                for (int i = 0; i < s.N; i++)
+                {
+                    if (caught[i] < 0f && s.C.x + x + r * 0.5f > s.Homes[i].x)
+                    {
+                        caught[i] = turned;
+                        AudioManager.Play(Sfx.CardPlay, 0.7f);
+                        Spray(s.Homes[i], FxSprites.Puff, Color.white, 6, u * 1.1f, u * 0.4f, 0.5f, -200f);
+                    }
+                    if (caught[i] < 0f) // shivering in the wind
+                    {
+                        s.Cards[i].localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * 85f + i * 2f) * 4f);
+                        continue;
+                    }
+                    // Stuck on: it goes round with the ball, sinking into the snow.
+                    float since = turned - caught[i], sink = Mathf.Clamp01(since / 330f);
+                    Vector2 off = Quaternion.Euler(0f, 0f, -since) * new Vector2(r * 0.55f, 0f);
+                    s.Cards[i].anchoredPosition = Vector2.Lerp(s.Homes[i], at + off, Mathf.Clamp01(since / 35f));
+                    s.Cards[i].localEulerAngles = new Vector3(0f, 0f, -since);
+                    s.Cards[i].localScale = Vector3.one * Mathf.Lerp(1f, 0.62f, Mathf.Clamp01(since / 60f));
+                    s.Fades[i].alpha = 1f - Part(sink, 0.55f, 1f);
+                }
+                // The blizzard blows across, and powder flies up behind the ball.
+                if (t < nextFlake) return;
+                nextFlake = t + 0.012f;
+                for (int k = 0; k < 2; k++)
+                    Emit(s.C + new Vector2(Random.Range(-1.5f, 1.1f) * (s.Half + u * 0.5f), Random.Range(-0.6f, 1.4f) * u), FxSprites.Snowflake, new Vector2(Random.Range(420f, 800f), Random.Range(-130f, -20f)), 0.75f, u * Random.Range(0.1f, 0.26f),
+                        Color.white, Clear(cold), -30f, 220f, 50f);
+                Emit(at + new Vector2(-r * 0.4f, -r * 0.8f), FxSprites.Puff, new Vector2(Random.Range(-180f, -40f), Random.Range(30f, 130f)), 0.5f, u * 0.32f, new Color(1f, 1f, 1f, 0.85f), Clear(cold), -160f, 60f, 0f);
+            });
+            if (s.Root == null) yield break;
+            Vector2 end = ball.rectTransform.anchoredPosition;
+            ball.gameObject.SetActive(false);
+            foreach (var card in s.Cards) card.gameObject.SetActive(false);
+            AudioManager.Play(Sfx.Boom, 0.55f);
+            Flash(end, new Color(0.92f, 0.98f, 1f, 0.9f), u * 2.6f);
+            Ripple(end, new Color(0.85f, 0.97f, 1f, 0.9f));
+            Spray(end, FxSprites.Puff, Color.white, 16, u * 2.2f, u * 0.6f, 0.8f, -260f);
+            Spray(end, FxSprites.Dot, Color.white, 16, u * 3f, u * 0.24f, 0.7f, -650f);
+            Spray(end, FxSprites.Snowflake, Color.white, 16, u * 2.2f, u * 0.3f, 1.1f, -90f);
+            yield return Act(s, 0.55f, _ => { });
+        }
+
+        // Shredder: a hungry office shredder eats the cards one by one and spits out strips.
+        private IEnumerator ShredShow(Show s)
+        {
+            float u = s.H, size = u * 1.75f;
+            Vector2 stand = s.C + new Vector2(0f, -u * 0.52f), slot = stand + new Vector2(0f, size * 0.205f), mouth = stand - new Vector2(0f, size * 0.17f);
+            var machine = s.Prop(BurnArt.Shredder, Color.white, Vector2.one * size, stand);
+            yield return Act(s, 0.32f, t =>
+            {
+                machine.color = new Color(1f, 1f, 1f, Mathf.Clamp01(t * 3f));
+                machine.rectTransform.localScale = Vector3.one * Mathf.LerpUnclamped(0.5f, 1f, UIMotion.BackOut(t));
+                for (int i = 0; i < s.N; i++) s.Cards[i].anchoredPosition = s.Homes[i] + new Vector2(0f, u * 0.62f * Tween.EaseInOut(t)); // up out of its way
+            });
+            for (int i = 0; i < s.N; i++)
+            {
+                if (s.Root == null) yield break;
+                Vector2 from = s.Cards[i].anchoredPosition;
+                int card = i;
+                bool biting = false;
+                yield return Act(s, s.N > 4 ? 0.27f : 0.38f, t =>
+                {
+                    float go = Tween.EaseInOut(Part(t, 0f, 0.35f)), fed = Part(t, 0.35f, 1f);
+                    if (fed > 0f && !biting)
+                    {
+                        biting = true;
+                        AudioManager.Play(Sfx.Slash, 0.6f);
+                    }
+                    // The part still above the slot; the card slides down behind the edge of it.
+                    s.Cards[card].sizeDelta = new Vector2(s.W, u * (1f - fed));
+                    s.Cards[card].anchoredPosition = Vector2.Lerp(from, slot + new Vector2(0f, u * 0.5f), go) - new Vector2(0f, u * 0.5f * fed);
+                    machine.rectTransform.anchoredPosition = stand + (biting ? Random.insideUnitCircle * 4f : Vector2.zero);
+                    machine.rectTransform.localScale = new Vector3(1f + 0.03f * Mathf.Sin(t * 60f), 1f - 0.03f * Mathf.Sin(t * 60f), 1f);
+                    if (biting) // scraps of paper
+                        Emit(mouth + new Vector2(Random.Range(-0.4f, 0.4f) * u, 0f), null, new Vector2(Random.Range(-170f, 170f), Random.Range(-40f, 160f)), 0.5f, u * 0.07f, Color.white, new Color(1f, 1f, 1f, 0f), -700f, 500f, 0f);
+                });
+                if (s.Root == null) yield break;
+                s.Cards[i].sizeDelta = new Vector2(s.W, u);
+                s.Cards[i].anchoredPosition = mouth - new Vector2(0f, u * 0.34f);
+                Break(s, i, 6, 1, u * 0.75f, 110f, 0.8f);
+            }
+            if (s.Root == null) yield break;
+            AudioManager.Play(Sfx.Pop, 0.7f); // a happy hop, and it's off
+            yield return Act(s, 0.5f, t =>
+            {
+                machine.rectTransform.anchoredPosition = stand + new Vector2(0f, Mathf.Sin(Part(t, 0f, 0.45f) * Mathf.PI) * u * 0.22f);
+                machine.rectTransform.localScale = Vector3.one * (1f - 0.5f * Part(t, 0.6f, 1f));
+                machine.color = new Color(1f, 1f, 1f, 1f - Part(t, 0.6f, 1f));
+            });
+        }
+
+        // Big Bonk: a giant mallet flattens the cards one by one, then they ping away.
+        private IEnumerator BonkShow(Show s)
+        {
+            float u = s.H, size = u * 1.75f, reach = size * 0.70f;
+            var mallet = s.Prop(BurnArt.Mallet, Color.clear, Vector2.one * size, s.C);
+            mallet.rectTransform.pivot = new Vector2(0.5f, 0.10f);
+            Vector2 Grip(int i) => s.Homes[i] + new Vector2(reach, -u * 0.08f);
+            Vector2 grip = Grip(0) + new Vector2(u * 0.5f, 0f);
+            var flat = new float[s.N]; // seconds since each was hit
+            for (int i = 0; i < s.N; i++) flat[i] = -1f;
+
+            void Squash()
+            {
+                for (int i = 0; i < s.N; i++)
+                {
+                    if (flat[i] < 0f) continue;
+                    flat[i] += Time.unscaledDeltaTime;
+                    float wobble = Mathf.Exp(-flat[i] * 9f) * Mathf.Sin(flat[i] * 55f);
+                    s.Cards[i].localScale = new Vector3(1.3f - 0.3f * wobble, 0.16f + 0.10f * wobble, 1f);
+                    s.Cards[i].anchoredPosition = s.Homes[i] - new Vector2(0f, u * 0.40f);
+                }
+            }
+
+            for (int i = 0; i < s.N; i++)
+            {
+                if (s.Root == null) yield break;
+                Vector2 last = grip, next = Grip(i);
+                bool first = i == 0;
+                yield return Act(s, first ? 0.42f : s.N > 4 ? 0.22f : 0.3f, t =>
+                {
+                    grip = Vector2.Lerp(last, next, Tween.EaseInOut(Part(t, 0f, 0.6f)));
+                    float back = Part(t, 0f, 0.65f), swing = Part(t, 0.72f, 1f);
+                    mallet.rectTransform.anchoredPosition = grip;
+                    mallet.rectTransform.localEulerAngles = new Vector3(0f, 0f, Mathf.Lerp(Mathf.Lerp(first ? 20f : 96f, -24f, Tween.EaseInOut(back)), 96f, swing * swing));
+                    mallet.color = new Color(1f, 1f, 1f, first ? Mathf.Clamp01(t * 4f) : 1f);
+                    Squash();
+                });
+                if (s.Root == null) yield break;
+                flat[i] = 0f;
+                AudioManager.Play(Sfx.Kick, 0.9f);
+                AudioManager.Play(Sfx.Boing, 0.45f);
+                Vector2 hit = s.Homes[i] - new Vector2(0f, u * 0.35f);
+                Flash(hit, new Color(1f, 0.95f, 0.75f), u * 1.5f);
+                Ripple(hit, new Color(1f, 0.9f, 0.5f, 0.8f));
+                Spray(hit, FxSprites.Star, new Color(1f, 0.84f, 0.28f), 9, u * 2.3f, u * 0.24f, 0.6f, -420f);
+                Spray(hit, FxSprites.Puff, new Color(0.95f, 0.9f, 0.8f, 0.7f), 6, u * 1.3f, u * 0.42f, 0.5f, 20f);
+            }
+            if (s.Root == null) yield break;
+            yield return Act(s, 0.22f, t => Squash());
+            if (s.Root == null) yield break;
+            AudioManager.Play(Sfx.Boing, 0.9f);
+            yield return Act(s, 0.6f, t =>
+            {
+                mallet.color = new Color(1f, 1f, 1f, 1f - Part(t, 0.1f, 0.6f));
+                for (int i = 0; i < s.N; i++) // flat as pancakes, flipped away like coins
+                {
+                    float way = s.N > 1 ? (i / (s.N - 1f) - 0.5f) * 2f : 0.3f;
+                    s.Cards[i].anchoredPosition = s.Homes[i] + new Vector2(way * u * 1.3f * t, u * (-0.40f + 4.2f * t - 3.4f * t * t));
+                    s.Cards[i].localEulerAngles = new Vector3(0f, 0f, way * -500f * t);
+                    s.Cards[i].localScale = new Vector3(1.3f, 0.16f, 1f) * (1f - 0.5f * t);
+                    s.Fades[i].alpha = 1f - Part(t, 0.65f, 1f);
+                }
+            });
+        }
+
+        // Hungry Frog: a fat frog flicks out its tongue and gulps the cards down.
+        private IEnumerator FrogShow(Show s)
+        {
+            float u = s.H, size = u * 1.5f, full = 1f;
+            Vector2 stand = s.C + new Vector2(-s.Half - u * 0.72f, -u * 0.12f);
+            Color pink = new Color(1f, 0.45f, 0.55f);
+            var frog = s.Prop(BurnArt.Frog, Color.clear, Vector2.one * size, stand);
+            frog.rectTransform.pivot = new Vector2(0.5f, 0f);
+            var tongue = s.Prop(null, pink, new Vector2(1f, u * 0.11f), stand);
+            tongue.rectTransform.pivot = new Vector2(0f, 0.5f);
+            var tip = s.Prop(UIKit.CircleSprite, pink, Vector2.one * (u * 0.26f), stand);
+            tongue.gameObject.SetActive(false);
+            tip.gameObject.SetActive(false);
+            Vector2 feet = stand - new Vector2(0f, size * 0.5f);
+
+            // squash: below 0 is stretched tall, above 0 is squat
+            void Pose(float hop, float squash)
+            {
+                frog.rectTransform.anchoredPosition = feet + new Vector2(0f, hop * u);
+                frog.rectTransform.localScale = new Vector3(full * (1f + squash), (0.5f + 0.5f * full) * (1f - squash), 1f);
+            }
+
+            Vector2 Mouth() => feet + new Vector2(size * 0.20f * full, size * 0.5f * (0.5f + 0.5f * full));
+
+            AudioManager.Play(Sfx.Boing, 0.6f);
+            yield return Act(s, 0.4f, t =>
+            {
+                frog.color = new Color(1f, 1f, 1f, Mathf.Clamp01(t * 4f));
+                float land = Part(t, 0.7f, 1f);
+                Pose(Mathf.Sin(Part(t, 0f, 0.7f) * Mathf.PI) * 0.6f, Mathf.Sin(land * Mathf.PI) * 0.16f);
+                frog.rectTransform.anchoredPosition -= new Vector2(u * 0.9f * (1f - Part(t, 0f, 0.7f)), 0f);
+            });
+            for (int i = 0; i < s.N; i++)
+            {
+                if (s.Root == null) yield break;
+                int card = i;
+                bool stuck = false;
+                tongue.gameObject.SetActive(true);
+                tip.gameObject.SetActive(true);
+                AudioManager.Play(Sfx.Pop, 0.7f);
+                yield return Act(s, s.N > 4 ? 0.24f : 0.34f, t =>
+                {
+                    Vector2 mouth = Mouth();
+                    float outward = t < 0.35f ? Part(t, 0f, 0.35f) : 1f - Tween.EaseInOut(Part(t, 0.45f, 1f));
+                    Vector2 end = Vector2.Lerp(mouth, s.Homes[card], outward), way = end - mouth;
+                    tongue.rectTransform.anchoredPosition = mouth;
+                    tongue.rectTransform.sizeDelta = new Vector2(way.magnitude, u * Mathf.Lerp(0.15f, 0.09f, outward));
+                    tongue.rectTransform.localEulerAngles = new Vector3(0f, 0f, Angle(way));
+                    tip.rectTransform.anchoredPosition = end;
+                    Pose(0f, t < 0.35f ? 0.07f : -0.05f);
+                    if (t < 0.35f) return;
+                    if (!stuck)
+                    {
+                        stuck = true;
+                        Spray(end, FxSprites.Dot, new Color(1f, 0.7f, 0.78f), 6, u * 1.1f, u * 0.12f, 0.35f);
+                    }
+                    s.Cards[card].anchoredPosition = end;
+                    s.Cards[card].localScale = Vector3.one * Mathf.Lerp(0.12f, 1f, Mathf.Clamp01(outward * 1.3f));
+                    s.Cards[card].localEulerAngles = new Vector3(0f, 0f, (1f - outward) * 200f);
+                });
+                if (s.Root == null) yield break;
+                s.Cards[i].gameObject.SetActive(false);
+                full += 0.30f / s.N; // rounder with every card
+                AudioManager.Play(Sfx.Chomp, 0.65f);
+                tongue.gameObject.SetActive(false);
+                tip.gameObject.SetActive(false);
+                yield return Act(s, 0.09f, t => Pose(0f, Mathf.Sin(t * Mathf.PI) * 0.14f));
+            }
+            if (s.Root == null) yield break;
+            // A pause, a burp, and away it hops.
+            bool burped = false;
+            yield return Act(s, 0.95f, t =>
+            {
+                float swell = Part(t, 0f, 0.28f);
+                if (t < 0.5f) Pose(0f, t < 0.28f ? -0.10f * swell : 0.18f * Mathf.Exp(-(t - 0.28f) * 14f) * Mathf.Cos((t - 0.28f) * 40f));
+                if (swell >= 1f && !burped)
+                {
+                    burped = true;
+                    AudioManager.Play(Sfx.Glug, 1f);
+                    Vector2 mouth = Mouth();
+                    for (int k = 0; k < 9; k++)
+                        Emit(mouth, FxSprites.Puff, new Vector2(Random.Range(180f, 420f), Random.Range(-40f, 130f)), 0.7f, u * Random.Range(0.25f, 0.5f), new Color(0.75f, 0.95f, 0.45f, 0.7f), new Color(0.6f, 0.9f, 0.3f, 0f), 40f, 60f, 0f);
+                    Spray(mouth, FxSprites.Star, new Color(1f, 0.86f, 0.35f), 5, u * 1.3f, u * 0.16f, 0.6f);
+                }
+                float leave = Part(t, 0.55f, 1f);
+                if (leave <= 0f) return;
+                Pose(Mathf.Sin(leave * Mathf.PI * 0.6f) * 0.8f, -0.08f);
+                frog.rectTransform.anchoredPosition -= new Vector2(u * 1.2f * leave, 0f);
+                frog.color = new Color(1f, 1f, 1f, 1f - Part(leave, 0.5f, 1f));
+            });
+        }
+
+        // Alien Abduction: a flying saucer hovers over the table and beams the cards aboard.
+        private IEnumerator BeamShow(Show s)
+        {
+            float u = s.H, size = u * 1.65f, tall = u * 1.5f;
+            Vector2 hover = s.C + new Vector2(0f, u * 0.86f);
+            Color light = new Color(0.55f, 1f, 0.72f);
+            var beam = s.Prop(BurnArt.Beam, Clear(light), new Vector2(s.Half * 2f + u * 1.1f, tall), hover - new Vector2(0f, size * 0.10f));
+            beam.rectTransform.pivot = new Vector2(0.5f, 1f);
+            beam.transform.SetAsFirstSibling();
+            var ship = s.Prop(BurnArt.Saucer, Color.clear, Vector2.one * size, hover);
+            AudioManager.Play(Sfx.Whoosh, 0.7f);
+            yield return Act(s, 0.42f, t =>
+            {
+                float k = UIMotion.BackOut(t);
+                ship.rectTransform.anchoredPosition = hover + new Vector2(-u * 3f * (1f - k), u * 1.2f * (1f - t));
+                ship.rectTransform.localEulerAngles = new Vector3(0f, 0f, -22f * (1f - t));
+                ship.color = new Color(1f, 1f, 1f, Mathf.Clamp01(t * 3f));
+            });
+            if (s.Root == null) yield break;
+            AudioManager.Play(Sfx.Laser, 0.55f);
+            var aboard = new bool[s.N];
+            yield return Act(s, 1.25f, t =>
+            {
+                float on = Part(t, 0f, 0.12f) * (1f - Part(t, 0.9f, 1f));
+                beam.color = new Color(light.r, light.g, light.b, on * (0.80f + 0.12f * Mathf.Sin(t * 70f)));
+                beam.rectTransform.localScale = new Vector3(on, 1f, 1f);
+                ship.rectTransform.anchoredPosition = hover + new Vector2(0f, Mathf.Sin(t * 16f) * u * 0.05f);
+                ship.rectTransform.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * 11f) * 4f);
+                for (int i = 0; i < s.N; i++)
+                {
+                    float begin = 0.12f + 0.36f * (s.N > 1 ? i / (s.N - 1f) : 0f), k = Part(t, begin, begin + 0.42f), lift = k * k;
+                    Vector2 door = hover - new Vector2(0f, size * 0.10f);
+                    float drift = Mathf.Sin(k * 9f + i * 2f) * u * 0.16f * k * (1f - k) * 4f;
+                    s.Cards[i].anchoredPosition = new Vector2(Mathf.Lerp(s.Homes[i].x, door.x, lift) + drift, Mathf.Lerp(s.Homes[i].y, door.y, lift));
+                    s.Cards[i].localEulerAngles = new Vector3(0f, 0f, k * (i % 2 == 0 ? 260f : -260f));
+                    s.Cards[i].localScale = Vector3.one * Mathf.Lerp(1f, 0.12f, lift);
+                    if (k < 1f || aboard[i]) continue;
+                    aboard[i] = true;
+                    s.Cards[i].gameObject.SetActive(false);
+                    AudioManager.Play(Sfx.Pop, 0.55f);
+                    Flash(door, light, u * 0.8f);
+                }
+                if (on > 0.5f && Random.value < 0.6f) // motes rising up the beam
+                    Emit(s.C + new Vector2(Random.Range(-1f, 1f) * (s.Half + u * 0.3f), -u * 0.5f), FxSprites.Sparkle, new Vector2(0f, Random.Range(160f, 320f)), 0.6f, u * 0.14f, Color.white, Clear(light), 120f, 160f, 30f);
+            });
+            if (s.Root == null) yield break;
+            AudioManager.Play(Sfx.Whoosh, 0.9f);
+            yield return Act(s, 0.42f, t =>
+            {
+                // A dip, then off into the distance with a twinkle.
+                float dip = Mathf.Sin(Part(t, 0f, 0.35f) * Mathf.PI) * 0.12f, go = Part(t, 0.3f, 1f);
+                ship.rectTransform.anchoredPosition = hover + new Vector2(u * 3.2f * go * go, u * (1.1f * go * go - dip));
+                ship.rectTransform.localEulerAngles = new Vector3(0f, 0f, 18f * go);
+                ship.rectTransform.localScale = Vector3.one * (1f - 0.85f * go);
+                ship.color = new Color(1f, 1f, 1f, 1f - Part(go, 0.85f, 1f));
+            });
+            if (s.Root == null) yield break;
+            Emit(hover + new Vector2(u * 3.2f, u * 1.1f), FxSprites.Sparkle, Vector2.zero, 0.4f, u * 0.8f, Color.white, new Color(1f, 1f, 1f, 0f), 0f, 120f, 0f);
+            yield return Act(s, 0.2f, _ => { });
         }
 
         // Galaxy: a black hole opens and the cards spiral in.

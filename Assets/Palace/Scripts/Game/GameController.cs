@@ -800,8 +800,10 @@ namespace Palace
                 case FxStyle.RedStrike: word = "TOP CORNER!"; colour = new Color(1f, 0.42f, 0.42f); return true;
                 case FxStyle.BlueStrike: word = "SCREAMER!"; colour = new Color(0.5f, 0.75f, 1f); return true;
                 case FxStyle.Quickdraw: word = "BULLSEYE!"; colour = new Color(1f, 0.8f, 0.3f); return true;
-                case FxStyle.Toxic: word = "MELTED!"; colour = new Color(0.6f, 1f, 0.3f); return true;
-                case FxStyle.Frost: word = "FROZEN!"; colour = new Color(0.8f, 0.95f, 1f); return true;
+                case FxStyle.Shredder: word = "SHREDDED!"; colour = new Color(0.55f, 0.82f, 1f); return true;
+                case FxStyle.Bonk: word = "BONK!"; colour = new Color(1f, 0.82f, 0.4f); return true;
+                case FxStyle.Frog: word = "GULP!"; colour = new Color(0.6f, 1f, 0.45f); return true;
+                case FxStyle.Abduction: word = "BEAMED UP!"; colour = new Color(0.6f, 1f, 0.78f); return true;
                 case FxStyle.Neon: word = "ZAPPED!"; colour = new Color(0.4f, 1f, 0.95f); return true;
                 case FxStyle.GoldRush: word = "JACKPOT!"; colour = new Color(1f, 0.85f, 0.35f); return true;
                 case FxStyle.Galaxy: word = "BLACK HOLE!"; colour = new Color(0.8f, 0.65f, 1f); return true;

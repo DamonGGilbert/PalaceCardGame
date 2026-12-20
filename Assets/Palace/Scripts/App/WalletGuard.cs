@@ -108,7 +108,7 @@ namespace Palace
 
         private static IEnumerable<string> KnownItemIds()
         {
-            var ids = new HashSet<string>(StringComparer.Ordinal);
+            var ids = new HashSet<string>(CosmeticLibrary.Retired.Keys, StringComparer.Ordinal); // old saves were fingerprinted with these
             var lib = CosmeticLibrary.Instance;
             if (lib != null)
                 foreach (CosmeticCategory c in Enum.GetValues(typeof(CosmeticCategory)))

@@ -52,12 +52,6 @@ namespace Palace
                     Hot = new Color(1f, 0.35f, 0.95f, 1f), Cool = new Color(0.2f, 0.95f, 1f, 0f), Sprite = FxSprites.Dot,
                     SpeedX = new Vector2(-70f, 70f), SpeedY = new Vector2(60f, 170f), Life = new Vector2(0.4f, 0.9f), Size = new Vector2(10f, 22f), Gravity = 30f, Wobble = 90f
                 };
-                case FxStyle.Frost: return new Look
-                {
-                    Edge = new Color(0.85f, 0.97f, 1f, 0.95f), Ripple = new Color(0.7f, 0.9f, 1f, 0.9f),
-                    Hot = Color.white, Cool = new Color(0.55f, 0.8f, 1f, 0f), Sprite = FxSprites.Sparkle,
-                    SpeedX = new Vector2(-35f, 35f), SpeedY = new Vector2(15f, 70f), Life = new Vector2(0.8f, 1.4f), Size = new Vector2(14f, 30f), Gravity = 10f, Wobble = 40f, Spin = 90f
-                };
                 case FxStyle.GoldRush: return new Look
                 {
                     Edge = new Color(1f, 0.85f, 0.35f, 0.95f), Ripple = new Color(1f, 0.82f, 0.3f, 0.95f),
@@ -69,12 +63,6 @@ namespace Palace
                     Edge = new Color(0.65f, 0.45f, 1f, 0.95f), Ripple = new Color(0.55f, 0.4f, 1f, 0.9f),
                     Hot = new Color(0.9f, 0.85f, 1f, 1f), Cool = new Color(0.25f, 0.2f, 0.85f, 0f), Sprite = FxSprites.Sparkle,
                     SpeedX = new Vector2(-55f, 55f), SpeedY = new Vector2(30f, 140f), Life = new Vector2(0.7f, 1.3f), Size = new Vector2(8f, 26f), Gravity = 20f, Wobble = 70f, Spin = 60f
-                };
-                case FxStyle.Toxic: return new Look
-                {
-                    Edge = new Color(0.55f, 1f, 0.35f, 0.95f), Ripple = new Color(0.5f, 1f, 0.4f, 0.9f),
-                    Hot = new Color(0.8f, 1f, 0.45f, 1f), Cool = new Color(0.15f, 0.7f, 0.15f, 0f), Sprite = FxSprites.Ring,
-                    SpeedX = new Vector2(-30f, 30f), SpeedY = new Vector2(30f, 100f), Life = new Vector2(0.7f, 1.2f), Size = new Vector2(12f, 30f), Gravity = 30f, Wobble = 80f
                 };
                 case FxStyle.Confetti: return new Look
                 {
@@ -198,6 +186,30 @@ namespace Palace
                     Edge = new Color(1f, 0.62f, 0.2f, 0.95f), Ripple = new Color(1f, 0.8f, 0.35f, 0.95f),
                     Hot = new Color(1f, 0.86f, 0.3f, 1f), Cool = new Color(1f, 0.4f, 0.15f, 0f), Sprite = FxSprites.Star,
                     SpeedX = new Vector2(-160f, 160f), SpeedY = new Vector2(60f, 260f), Life = new Vector2(0.5f, 0.9f), Size = new Vector2(16f, 34f), Gravity = -240f, Wobble = 0f, Spin = 300f
+                };
+                case FxStyle.Shredder: return new Look // ribbons of paper
+                {
+                    Edge = new Color(0.55f, 0.82f, 1f, 0.9f), Ripple = new Color(0.55f, 0.82f, 1f, 0.9f),
+                    Hot = Color.white, Cool = new Color(0.8f, 0.88f, 1f, 0f), Sprite = null,
+                    SpeedX = new Vector2(-120f, 120f), SpeedY = new Vector2(80f, 220f), Life = new Vector2(0.6f, 1.1f), Size = new Vector2(8f, 16f), Gravity = -420f, Wobble = 30f, Spin = 420f
+                };
+                case FxStyle.Bonk: return new Look // stars round the head
+                {
+                    Edge = new Color(1f, 0.78f, 0.3f, 0.95f), Ripple = new Color(1f, 0.85f, 0.45f, 0.95f),
+                    Hot = new Color(1f, 0.9f, 0.4f, 1f), Cool = new Color(1f, 0.6f, 0.2f, 0f), Sprite = FxSprites.Star,
+                    SpeedX = new Vector2(-180f, 180f), SpeedY = new Vector2(120f, 300f), Life = new Vector2(0.5f, 0.9f), Size = new Vector2(16f, 34f), Gravity = -420f, Wobble = 0f, Spin = 260f
+                };
+                case FxStyle.Frog: return new Look // pond bubbles
+                {
+                    Edge = new Color(0.5f, 0.9f, 0.35f, 0.9f), Ripple = new Color(0.55f, 0.95f, 0.4f, 0.9f),
+                    Hot = new Color(0.8f, 1f, 0.9f, 0.95f), Cool = new Color(0.3f, 0.8f, 0.5f, 0f), Sprite = FxSprites.Bubble,
+                    SpeedX = new Vector2(-40f, 40f), SpeedY = new Vector2(40f, 120f), Life = new Vector2(0.7f, 1.2f), Size = new Vector2(14f, 32f), Gravity = 20f, Wobble = 70f
+                };
+                case FxStyle.Abduction: return new Look // lights from the saucer
+                {
+                    Edge = new Color(0.45f, 1f, 0.65f, 0.95f), Ripple = new Color(0.5f, 1f, 0.7f, 0.95f),
+                    Hot = new Color(0.85f, 1f, 0.92f, 1f), Cool = new Color(0.5f, 0.4f, 1f, 0f), Sprite = FxSprites.Sparkle,
+                    SpeedX = new Vector2(-40f, 40f), SpeedY = new Vector2(120f, 260f), Life = new Vector2(0.5f, 1f), Size = new Vector2(12f, 28f), Gravity = 80f, Wobble = 40f, Spin = 120f
                 };
                 case FxStyle.Shadow: return new Look
                 {

@@ -87,6 +87,8 @@ namespace Palace
                     if (!string.IsNullOrEmpty(equip)) snap.equipped.Add(c + "=" + equip);
                 }
             }
+            foreach (string id in CosmeticLibrary.Retired.Keys)
+                if (PlayerPrefs.GetInt("palace.own." + id, 0) == 1) snap.owned.Add(id);
             if (Showcase.CloudPair != null) snap.equipped.Add(Showcase.CloudPair); // restored along with what you wear
             foreach (var p in ShopCatalog.Products)
                 if (Shop.IsOwned(p.Id)) snap.purchases.Add(p.Id);

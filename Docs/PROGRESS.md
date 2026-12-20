@@ -238,10 +238,15 @@
       window re-sends pictures a few per frame. Measure it with `-palace-leavetest`
 - [x] Menus fill the safe area and scale up to fit (UI/FitScreen.cs: UIKit.FullPanel for screens, UIKit.PopupPanel for pop-ups). All text about 18% bigger, small print
       more; Large is 32%. In-game buttons and questions about 25% bigger. Settings has a fourth tab, Playing (beginner help, hand order, reminders, reactions, card log)
-- [x] New main menu layout, with drifting suits, twinkles, light sweeping over gold buttons, sparkle bursts, and coins that fly to your total
+- [x] New main menu layout, with twinkles and gold dust, light sweeping over gold buttons, sparkle bursts, and coins that fly to your total
       (UI/MenuFx.cs, MenuDrift.cs, MenuShine.cs). Animations: Off in Settings turns them all off
 - [x] Anyone who skips the guided game sees the whole game on one screen first (a card quiz was tried here too, then taken out)
 - [x] Daily tip on the main menu (UI/DailyTip.cs); tap it for another
 - [x] Daily rewards fits squarer screens too (it ran off the sides). Check menus at 1400 x 900 and 1200 x 900 as well as phone shape
 - [x] Tests: `-palace-leavetest`
 - [ ] Not yet tried on a phone
+
+## New burns, Frost and Toxic retired ✅ (code)
+- [x] Frost and Toxic are out: they were cheap copies of Frostbite and Biohazard. Owners have Shredder and Big Bonk instead (CosmeticLibrary.Retired; saves keep the old ids, so never remove a line from it). Anyone wearing one goes back to the free Fire & Embers
+- [x] Snowstorm (Winter Festival) has its own show: a snowball rolls through a blizzard, scoops up the cards and bursts
+- [x] New burns: Shredder (4,000), Big Bonk (4,500), Hungry Frog (8,000) and Alien Abduction (12,000, premium)

@@ -33,7 +33,12 @@ namespace Palace
             {
                 case FxStyle.Classic: return Match;
                 case FxStyle.Quickdraw: return Shooter;
-                case FxStyle.Toxic: case FxStyle.Biohazard: return Flask;
+                case FxStyle.Biohazard: return Flask;
+                case FxStyle.Snow: return Snowball;
+                case FxStyle.Shredder: return Shredder;
+                case FxStyle.Bonk: return Mallet;
+                case FxStyle.Frog: return Frog;
+                case FxStyle.Abduction: return Saucer;
                 case FxStyle.Water: return Shark;
                 case FxStyle.Inferno: return Dragon;
                 case FxStyle.Shadow: return Hand;
@@ -42,7 +47,7 @@ namespace Palace
                 case FxStyle.Confetti: return Balloon;
                 case FxStyle.Galaxy: case FxStyle.Gale: return Vortex;
                 case FxStyle.TidalWave: return Wave;
-                case FxStyle.Frost: case FxStyle.Frostbite: case FxStyle.Snow: return Ice;
+                case FxStyle.Frostbite: return Ice;
                 case FxStyle.Lightning: case FxStyle.Thunderstrike: return CharacterArt.Loose("Grumpy Cloud");
                 default: return null;
             }
@@ -55,7 +60,12 @@ namespace Palace
             {
                 case FxStyle.Classic: _ = Match; break;
                 case FxStyle.Quickdraw: _ = Shooter; _ = Blaster; _ = Cross; break;
-                case FxStyle.Toxic: case FxStyle.Biohazard: _ = Flask; _ = Goo; break;
+                case FxStyle.Snow: _ = Snowball; break;
+                case FxStyle.Shredder: _ = Shredder; break;
+                case FxStyle.Bonk: _ = Mallet; break;
+                case FxStyle.Frog: _ = Frog; break;
+                case FxStyle.Abduction: _ = Saucer; _ = Beam; break;
+                case FxStyle.Biohazard: _ = Flask; _ = Goo; break;
                 case FxStyle.Water: _ = Shark; break;
                 case FxStyle.Inferno: _ = Dragon; break;
                 case FxStyle.Shadow: _ = Hand; break;
@@ -64,7 +74,7 @@ namespace Palace
                 case FxStyle.Confetti: _ = Balloon; break;
                 case FxStyle.Galaxy: case FxStyle.Gale: _ = Vortex; break;
                 case FxStyle.TidalWave: _ = Wave; break;
-                case FxStyle.Frost: case FxStyle.Frostbite: case FxStyle.Snow: _ = Ice; break;
+                case FxStyle.Frostbite: _ = Ice; break;
                 case FxStyle.Lightning: case FxStyle.Thunderstrike: _ = Bolt; _ = CharacterArt.Loose("Grumpy Cloud"); break;
             }
         }
@@ -335,6 +345,113 @@ namespace Palace
                 foam = Mathf.Min(foam, Circle(p, V(x, y), r));
             Layer(ref c, Color.white, foam);
             return c;
+        });
+
+        // A packed snowball, with ridges so you can see it roll.
+        public static Sprite Snowball => Get("snowball", 256, p =>
+        {
+            Color c = Color.clear;
+            float a = Mathf.Atan2(p.y, p.x), lump = 0.90f + 0.022f * Mathf.Sin(a * 7f) + 0.014f * Mathf.Sin(a * 12f + 1f), d = p.magnitude - lump;
+            Layer(ref c, C(0x8DB9DC), d - 0.05f);
+            Layer(ref c, Color.Lerp(C(0xCFE6F6), Color.white, Mathf.Clamp01(1.35f - p.magnitude * 0.95f)), d);
+            Color groove = new Color(0.60f, 0.78f, 0.91f, 0.75f);
+            Layer(ref c, groove, Min(Arc(p, V(0.05f, 0.02f), 0.30f, 20f, 250f), Arc(p, V(-0.02f, 0.0f), 0.56f, 130f, 330f), Arc(p, V(0.0f, 0.04f), 0.72f, -50f, 80f)) - 0.028f);
+            Layer(ref c, groove, Min(Circle(p, V(0.36f, 0.42f), 0.05f), Circle(p, V(-0.50f, -0.10f), 0.04f), Circle(p, V(0.22f, -0.60f), 0.045f), Circle(p, V(-0.12f, 0.70f), 0.035f)));
+            return c;
+        });
+
+        // A paper shredder with a toothy grin: cards go in at the top, strips come out of its mouth.
+        public static Sprite Shredder => Get("shredder", 256, p =>
+        {
+            Color c = Color.clear;
+            float body = Block(p, 0f, -0.14f, 0.82f, 0.46f, 0.14f), lid = Block(p, 0f, 0.40f, 0.92f, 0.14f, 0.07f), feet = Min(Block(p, -0.52f, -0.64f, 0.16f, 0.07f, 0.04f), Block(p, 0.52f, -0.64f, 0.16f, 0.07f, 0.04f));
+            Layer(ref c, Ink, Min(body, lid, feet) - 0.045f);
+            Layer(ref c, C(0x2B3440), feet);
+            Layer(ref c, Color.Lerp(C(0x3C6E9E), C(0x5FA0D6), Mathf.Clamp01(p.y + 0.6f)), body);
+            Layer(ref c, C(0xE0584A), lid);
+            Layer(ref c, C(0xF58A78), Mathf.Max(lid, Mathf.Abs(p.y - 0.48f) - 0.025f));
+            Layer(ref c, Ink, Block(p, 0f, 0.40f, 0.62f, 0.035f, 0.03f));
+            float eyes = Min(Circle(p, V(-0.30f, 0.06f), 0.15f), Circle(p, V(0.30f, 0.06f), 0.15f));
+            Layer(ref c, Ink, eyes - 0.03f);
+            Layer(ref c, Cream, eyes);
+            Layer(ref c, Ink, Min(Circle(p, V(-0.26f, 0.08f), 0.07f), Circle(p, V(0.26f, 0.08f), 0.07f)));
+            Layer(ref c, Ink, Min(Line(p, -0.48f, 0.27f, -0.16f, 0.17f, 0.035f), Line(p, 0.48f, 0.27f, 0.16f, 0.17f, 0.035f)));
+            float mouth = Block(p, 0f, -0.34f, 0.60f, 0.15f, 0.08f), saw = Mathf.Abs(Mathf.Repeat(p.x * 6f, 1f) - 0.5f) * 2f;
+            Layer(ref c, Ink, mouth - 0.02f);
+            Layer(ref c, C(0x4A1420), mouth);
+            Layer(ref c, Cream, Mathf.Max(mouth, -0.21f - 0.11f * saw - p.y));
+            Layer(ref c, C(0x7BE36A), Circle(p, V(0.68f, -0.02f), 0.05f));
+            return c;
+        });
+
+        // A great wooden mallet, handle down.
+        public static Sprite Mallet => Get("mallet", 256, p =>
+        {
+            Color c = Color.clear;
+            float handle = Block(p, 0f, -0.34f, 0.075f, 0.60f, 0.06f), head = Block(p, 0f, 0.58f, 0.60f, 0.32f, 0.12f);
+            Layer(ref c, Ink, Min(handle, head) - 0.05f);
+            Layer(ref c, C(0xC98F4E), handle);
+            Layer(ref c, C(0xC23B32), Mathf.Max(handle, p.y + 0.62f));
+            Layer(ref c, Color.Lerp(C(0x9A5A2A), C(0xD08A4A), Mathf.Clamp01((p.y - 0.26f) * 1.6f)), head);
+            Layer(ref c, new Color(0.45f, 0.24f, 0.10f, 0.55f), Mathf.Max(head, Min(Mathf.Abs(p.y - 0.48f - 0.03f * Mathf.Sin(p.x * 7f)), Mathf.Abs(p.y - 0.68f - 0.03f * Mathf.Sin(p.x * 6f + 2f))) - 0.014f));
+            Layer(ref c, C(0xF2C24D), Mathf.Max(head, Mathf.Abs(Mathf.Abs(p.x) - 0.40f) - 0.06f));
+            Layer(ref c, C(0xFFE9A8), Mathf.Max(head, Mathf.Max(Mathf.Abs(Mathf.Abs(p.x) - 0.40f) - 0.06f, Mathf.Abs(p.y - 0.74f) - 0.04f)));
+            return c;
+        });
+
+        // A very round frog.
+        public static Sprite Frog => Get("frog", 256, p =>
+        {
+            Color c = Color.clear, skin = C(0x5DB947), dark = C(0x3C8A33);
+            float body = Oval(p, -0.04f, -0.42f, 0.64f, 0.48f), head = Oval(p, 0.02f, 0.06f, 0.70f, 0.42f), lumps = Min(Circle(p, V(-0.28f, 0.46f), 0.25f), Circle(p, V(0.34f, 0.46f), 0.25f));
+            float legs = Min(Oval(p, -0.58f, -0.62f, 0.27f, 0.28f), Oval(p, 0.50f, -0.64f, 0.24f, 0.26f)), feet = Min(Oval(p, -0.52f, -0.88f, 0.32f, 0.09f), Oval(p, 0.50f, -0.88f, 0.32f, 0.09f));
+            Layer(ref c, Ink, Min(body, head, lumps, legs, feet) - 0.04f);
+            Layer(ref c, skin, body);
+            Layer(ref c, C(0xE6F2B0), Mathf.Max(body, Oval(p, 0.02f, -0.50f, 0.42f, 0.42f)));
+            Layer(ref c, dark, legs);
+            Layer(ref c, skin, Min(legs + 0.035f, feet));
+            Layer(ref c, skin, Min(head, lumps));
+            Layer(ref c, dark, Min(Circle(p, V(-0.52f, 0.16f), 0.05f), Circle(p, V(-0.42f, 0.27f), 0.035f), Circle(p, V(-0.58f, 0.03f), 0.035f)));
+            Layer(ref c, Cream, Min(Circle(p, V(-0.26f, 0.49f), 0.17f), Circle(p, V(0.36f, 0.49f), 0.17f)));
+            Layer(ref c, Ink, Min(Circle(p, V(-0.21f, 0.47f), 0.10f), Circle(p, V(0.41f, 0.47f), 0.10f)));
+            Layer(ref c, Color.white, Min(Circle(p, V(-0.25f, 0.52f), 0.035f), Circle(p, V(0.37f, 0.52f), 0.035f)));
+            Layer(ref c, new Color(1f, 0.55f, 0.55f, 0.55f), Min(Circle(p, V(-0.42f, -0.02f), 0.10f), Circle(p, V(0.58f, 0.02f), 0.08f)));
+            Layer(ref c, Ink, Min(Circle(p, V(0.08f, 0.22f), 0.018f), Circle(p, V(0.18f, 0.22f), 0.018f)));
+            float grin = Mathf.Max(Oval(p, 0.14f, 0.04f, 0.42f, 0.22f), p.y - 0.06f);
+            Layer(ref c, Ink, grin - 0.02f);
+            Layer(ref c, C(0x7A1F33), grin);
+            Layer(ref c, C(0xFF7389), Mathf.Max(grin, Oval(p, 0.20f, -0.14f, 0.26f, 0.12f)));
+            return c;
+        });
+
+        // A flying saucer with its little green pilot.
+        public static Sprite Saucer => Get("saucer", 256, p =>
+        {
+            Color c = Color.clear;
+            float dome = Mathf.Max(Oval(p, 0f, 0.14f, 0.44f, 0.56f), -p.y), hull = Oval(p, 0f, 0f, 0.94f, 0.25f), under = Oval(p, 0f, -0.17f, 0.46f, 0.15f);
+            Layer(ref c, Ink, Min(dome, hull, under) - 0.04f);
+            Layer(ref c, new Color(0.62f, 0.90f, 1f, 0.75f), dome);
+            float alien = Min(Oval(p, 0f, 0.34f, 0.22f, 0.19f), Oval(p, 0f, 0.22f, 0.13f, 0.16f));
+            Layer(ref c, Ink, Mathf.Max(alien - 0.025f, dome));
+            Layer(ref c, C(0x7BDD5A), alien);
+            Layer(ref c, Ink, Min(Oval(Rotate(p - V(-0.10f, 0.34f), -25f), 0f, 0f, 0.055f, 0.085f), Oval(Rotate(p - V(0.10f, 0.34f), 25f), 0f, 0f, 0.055f, 0.085f)));
+            Layer(ref c, Color.white, Min(Circle(p, V(-0.09f, 0.38f), 0.018f), Circle(p, V(0.11f, 0.38f), 0.018f)));
+            Layer(ref c, Ink, Line(p, -0.04f, 0.20f, 0.05f, 0.21f, 0.012f));
+            Layer(ref c, new Color(1f, 1f, 1f, 0.6f), Mathf.Max(dome, Line(p, -0.30f, 0.28f, -0.20f, 0.52f, 0.03f)));
+            Layer(ref c, C(0x6FF0A8), under);
+            Layer(ref c, Color.Lerp(C(0x7E57C8), C(0xC9A8FF), Mathf.Clamp01(p.y * 2.2f + 0.5f)), hull);
+            Layer(ref c, new Color(1f, 1f, 1f, 0.45f), Mathf.Max(hull, Mathf.Abs(p.y - 0.13f) - 0.018f));
+            for (int i = -2; i <= 2; i++)
+                Layer(ref c, i % 2 == 0 ? C(0xFFD64A) : C(0xFF6F91), Circle(p, V(i * 0.34f, -0.05f + 0.02f * i * i), 0.065f));
+            return c;
+        });
+
+        // The saucer's beam: narrow at the top, wide at the bottom, fading out.
+        public static Sprite Beam => Get("beam", 128, p =>
+        {
+            float down = (1f - p.y) * 0.5f, half = Mathf.Lerp(0.16f, 0.96f, down), side = Mathf.Clamp01((half - Mathf.Abs(p.x)) * 9f);
+            float bands = 0.82f + 0.18f * Mathf.Sin(p.y * 26f);
+            return new Color(1f, 1f, 1f, side * bands * Mathf.Lerp(0.85f, 0.28f, down) * Mathf.Clamp01((1f - down) * 9f));
         });
 
         // A see-through block of ice with cracks.

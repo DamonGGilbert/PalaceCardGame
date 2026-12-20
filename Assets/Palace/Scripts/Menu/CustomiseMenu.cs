@@ -702,7 +702,7 @@ namespace Palace
                             new Card(9003, Rank.Ten, Suit.Hearts), new Card(9004, Rank.Ten, Suit.Spades)
                         };
                         AudioManager.Play(Sfx.Burn, TableFx.BurnVolume(effect.style));
-                        yield return fx.Burn(cards, new Vector2(0f, -60f), 1.3f, effect.style);
+                        yield return fx.Burn(cards, new Vector2(0f, -60f), 1.02f, effect.style); // small enough to leave room for the characters
                     }
                     else if (item is CelebrationSkin win)
                     {

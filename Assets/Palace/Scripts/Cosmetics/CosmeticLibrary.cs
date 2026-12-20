@@ -10,10 +10,11 @@ namespace Palace
     // Burn effects. Add new ones at the end (online play sends the item id, saves keep ids).
     public enum FxStyle
     {
-        Classic, Water, Neon, Frost, GoldRush, Galaxy, Toxic, Confetti, Lightning, Shadow, Rift, Eyes, Snow, Bats,
+        Classic, Water, Neon, Frost /* retired */, GoldRush, Galaxy, Toxic /* retired */, Confetti, Lightning, Shadow, Rift, Eyes, Snow, Bats,
         // The Strike range (StrikeCollections)
         Overload, Inferno, CarbonStrike, Frostbite, Biohazard, Thunderstrike, Kaboom, Sanctuary, ShadowVeil, Gale,
-        TidalWave, Stampede, Crescendo, RedStrike, BlueStrike, Quickdraw
+        TidalWave, Stampede, Crescendo, RedStrike, BlueStrike, Quickdraw,
+        Shredder, Bonk, Frog, Abduction
     }
 
     // What plays when a player wins the round.
@@ -142,19 +143,28 @@ namespace Palace
         private static readonly (string id, string name, int price, FxStyle style)[] CodeEffects =
         {
             ("fx_neon", "Neon", 400, FxStyle.Neon),
-            ("fx_frost", "Frost", 400, FxStyle.Frost),
+            ("fx_shredder", "Shredder", 400, FxStyle.Shredder),
+            ("fx_bonk", "Big Bonk", 450, FxStyle.Bonk),
             ("fx_gold", "Gold Rush", 600, FxStyle.GoldRush),
             ("fx_galaxy", "Galaxy", 600, FxStyle.Galaxy),
-            ("fx_toxic", "Toxic", 450, FxStyle.Toxic),
             ("fx_confetti", "Party", 500, FxStyle.Confetti),
             ("fx_lightning", "Lightning", 700, FxStyle.Lightning),
             ("fx_shadow", "Shadow", 700, FxStyle.Shadow),
             ("fx_violet_rift", "Violet Rift", 800, FxStyle.Rift),
             ("fx_all_seeing", "All-Seeing", 800, FxStyle.Eyes),
+            ("fx_frog", "Hungry Frog", 800, FxStyle.Frog),
             ("fx_quickdraw", "Quickdraw", 1200, FxStyle.Quickdraw),
+            ("fx_abduction", "Alien Abduction", 1200, FxStyle.Abduction),
             // Seasonal event rewards (earned during the event, never sold)
             ("fx_event_winter", "Snowstorm", 1, FxStyle.Snow),
             ("fx_event_halloween", "Bat Swarm", 1, FxStyle.Bats)
+        };
+
+        // Items no longer in the game, and what their owners have instead. Saves keep the old ids, so never remove a line.
+        public static readonly Dictionary<string, string> Retired = new Dictionary<string, string>
+        {
+            { "fx_frost", "fx_shredder" },
+            { "fx_toxic", "fx_bonk" }
         };
 
         private static readonly (string id, string name, int price, CelebrationStyle style)[] CodeCelebrations =
@@ -192,7 +202,7 @@ namespace Palace
 
             foreach (var (id, name, price, style) in CodeEffects)
                 if (!effects.Exists(e => e.id == id))
-                    effects.Add(new EffectSkin { id = id, displayName = name, price = price, style = style, premium = style == FxStyle.Quickdraw });
+                    effects.Add(new EffectSkin { id = id, displayName = name, price = price, style = style, premium = style == FxStyle.Quickdraw || style == FxStyle.Abduction });
             foreach (var (id, name, price, style) in CodeCelebrations)
                 if (!celebrations.Exists(c => c.id == id))
                     celebrations.Add(new CelebrationSkin { id = id, displayName = name, price = price, style = style });
