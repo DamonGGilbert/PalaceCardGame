@@ -557,9 +557,6 @@ namespace Palace
                 "¡Te echábamos de menos! Has estado fuera {0} días, así que aquí tienes un regalo:");
             Add("Red-green", "Czerwono-zielony", "Rojo-verde");
             Add("Blue-yellow", "Niebiesko-żółty", "Azul-amarillo");
-            Add("4 colours: diamonds are blue and clubs are green, so every suit stands out. Colour-blind: ticks and new-item dots use colours that are easy to tell apart. Card log: every card played this game (tap Log beside the table).",
-                "4 kolory: karo są niebieskie, a trefle zielone, więc każdy kolor się wyróżnia. Daltonizm: znaczniki i kropki nowości mają łatwe do odróżnienia kolory. Dziennik kart: każda karta zagrana w tej grze (dotknij Log obok stołu).",
-                "4 colores: los diamantes son azules y los tréboles verdes, así que cada palo destaca. Daltonismo: las marcas y los puntos de novedad usan colores fáciles de distinguir. Registro de cartas: cada carta jugada en esta partida (toca Log junto a la mesa).");
             Add("Finish a game to earn a pick (when you have an empty slot). Choose one of {0} face-down cards: it turns over after {1} hours. Every card is dealt at random from a normal 52-card deck, so each value has the same 1 in 13 chance.",
                 "Ukończ grę, aby zdobyć kartę (gdy masz wolne miejsce). Wybierz jedną z {0} zakrytych kart: odkryje się po {1} godzinach. Każda karta jest losowana ze zwykłej talii 52 kart, więc każda wartość ma taką samą szansę 1 na 13.",
                 "Termina una partida para ganar una carta (si tienes un hueco libre). Elige una de {0} cartas boca abajo: se girará tras {1} horas. Cada carta sale al azar de una baraja normal de 52, así que cada valor tiene la misma probabilidad de 1 entre 13.");
@@ -988,6 +985,41 @@ namespace Palace
             Add("The best card. Pick which number it counts as.", "Najlepsza karta. Wybierz, jaką ma wartość.", "La mejor carta. Elige qué número vale.");
             Add("Four of one number in a row burns the pile too.", "Cztery takie same pod rząd też palą stos.", "Cuatro del mismo número seguidas también queman el montón.");
             Add("Switched off in this game.", "Wyłączone w tej grze.", "Desactivado en esta partida.");
+            // Card quiz, daily tip, quick guide after skipping the lesson
+            Add("Playing", "Gra", "Partida");
+            Add("Card quiz", "Quiz o kartach", "Test de cartas");
+            Add("Card quiz: win {0} coins!", "Quiz: wygraj {0} monet!", "Test: ¡gana {0} monedas!");
+            Add("What does this card do?", "Co robi ta karta?", "¿Qué hace esta carta?");
+            Add("What happens when four the same are played in a row?", "Co się dzieje, gdy zagrane zostaną cztery takie same pod rząd?", "¿Qué pasa cuando se juegan cuatro iguales seguidas?");
+            Add("Get all {0} right to win {1} coins!", "Odpowiedz dobrze na wszystkie {0}, a wygrasz {1} monet!", "¡Acierta las {0} y gana {1} monedas!");
+            Add("Just for fun: you've already won the coins.", "Dla zabawy: monety już masz.", "Por diversión: ya ganaste las monedas.");
+            Add("Right!", "Dobrze!", "¡Correcto!");
+            Add("Not quite!", "Nie tym razem!", "¡Casi!");
+            Add("Next", "Dalej", "Siguiente");
+            Add("See how you did", "Zobacz wynik", "Ver resultado");
+            Add("You know them all!", "Znasz je wszystkie!", "¡Te las sabes todas!");
+            Add("Nearly there!", "Już prawie!", "¡Ya casi!");
+            Add("You got {0} of {1} right.", "Dobre odpowiedzi: {0} z {1}.", "Has acertado {0} de {1}.");
+            Add("You've already won the coins, but well played!", "Monety już masz, ale brawo!", "Ya ganaste las monedas, ¡pero bien jugado!");
+            Add("These are the ones to learn:", "Tych jeszcze się naucz:", "Estas son las que te faltan:");
+            Add("Try again", "Spróbuj ponownie", "Otra vez");
+            Add("The whole game in 20 seconds", "Cała gra w 20 sekund", "Todo el juego en 20 segundos");
+            Add("Play now", "Graj teraz", "Jugar ya");
+            Add("Daily tip", "Rada dnia", "Consejo del día");
+            Add("Save your 10s for a big pile. A 10 burns it and you go again.", "Zachowaj 10 na duży stos. 10 go spala i grasz jeszcze raz.", "Guarda tus 10 para un montón grande. El 10 lo quema y vuelves a jugar.");
+            Add("A 2 goes on almost anything, so keep one for when you're stuck.", "2 pasuje prawie na wszystko, więc zachowaj jedną na trudną chwilę.", "El 2 va sobre casi todo: guarda uno para cuando te atasques.");
+            Add("Play two or three of the same number together to empty your hand faster.", "Zagrywaj naraz dwie lub trzy takie same karty, by szybciej opróżnić rękę.", "Juega dos o tres del mismo número a la vez para vaciar antes la mano.");
+            Add("Four of one number in a row burns the pile. Watch for a chance to finish the set!", "Cztery takie same pod rząd palą stos. Wypatruj okazji, by dołożyć czwartą!", "Cuatro del mismo número seguidas queman el montón. ¡Busca la ocasión de completarlas!");
+            Add("An 8 skips the next player. With only two players, you go again.", "8 pomija następnego gracza. Gdy gracie we dwoje, grasz jeszcze raz.", "El 8 salta al siguiente jugador. Si solo sois dos, vuelves a jugar.");
+            Add("A 3 copies the card under it: on an 8 it skips, on a Queen it turns play around.", "3 kopiuje kartę pod spodem: na 8 pomija gracza, na Damie odwraca kierunek.", "El 3 copia la carta de debajo: sobre un 8 salta, sobre una Reina cambia el sentido.");
+            Add("An Ace can be almost any number. It's your best card, so don't waste it early.", "As może być prawie każdą kartą. To twoja najlepsza karta, nie zużyj jej za wcześnie.", "El As puede ser casi cualquier número. Es tu mejor carta: no la gastes pronto.");
+            Add("Swapping before play? Put your strongest cards face up. You'll need them at the end.", "Zamiana przed grą? Połóż najmocniejsze karty odkryte. Przydadzą się na końcu.", "¿Cambias antes de jugar? Pon tus mejores cartas boca arriba. Las necesitarás al final.");
+            Add("After a 7, you choose: the next card must be higher or lower than 7.", "Po zagraniu 7 ty wybierasz: następna karta ma być wyższa albo niższa niż 7.", "Con un 7 eliges tú: la siguiente carta debe ser mayor o menor que 7.");
+            Add("Someone nearly out? A Queen or an 8 can stop them getting their turn.", "Ktoś już prawie kończy? Dama albo 8 może zabrać mu kolejkę.", "¿A alguien le queda poco? Una Reina o un 8 puede quitarle el turno.");
+            Add("Picking up isn't always bad: a pile with 10s and Aces in it can win you the game.", "Branie stosu nie zawsze jest złe: stos z 10 i Asami może dać ci wygraną.", "Recoger no siempre es malo: un montón con 10 y Ases puede darte la partida.");
+            Add("Play your low cards first and keep the special ones for later.", "Najpierw zagrywaj niskie karty, a specjalne zachowaj na później.", "Juega primero tus cartas bajas y guarda las especiales para después.");
+            Add("Tap the pile in a game to see every card in it.", "Dotknij stosu podczas gry, by zobaczyć wszystkie jego karty.", "Toca el montón durante la partida para ver todas sus cartas.");
+            Add("Not sure what a card does? Press Help in any game.", "Nie wiesz, co robi karta? Naciśnij Pomoc w dowolnej grze.", "¿No sabes qué hace una carta? Pulsa Ayuda en cualquier partida.");
             Add("RESET", "RESET", "REINICIO");
             Add("COPY", "KOPIA", "COPIA");
             Add("HIGH / LOW", "WYŻEJ / NIŻEJ", "MAYOR / MENOR");

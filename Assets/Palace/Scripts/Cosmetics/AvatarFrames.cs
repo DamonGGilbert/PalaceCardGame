@@ -11,7 +11,7 @@ namespace Palace
 
     // An avatar frame: a ring round your picture at the table, seen by everyone (sent online too).
     [System.Serializable]
-    public class FrameSkin : CosmeticItem
+    public class FrameSkin : CosmeticItem, IDrawnArt
     {
         public FramePattern pattern;
         public FrameAnimation animation;
@@ -40,9 +40,16 @@ namespace Palace
                 {
                     painting = false;
                     if (!Ready) sprite = AvatarFrames.Make(this, px ?? AvatarFrames.Paint(this));
-                }, true);
+                }, true, () => painting = false);
             }
             return null;
+        }
+
+        public void ReleaseArt(HashSet<Sprite> inUse)
+        {
+            if (sprite == null || inUse.Contains(sprite)) return;
+            DrawnArt.Destroy(sprite);
+            sprite = null;
         }
     }
 

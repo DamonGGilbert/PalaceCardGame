@@ -32,7 +32,7 @@ namespace Palace
 
         private void Build(RectTransform layer)
         {
-            box = UIKit.Panel(layer, new Vector2(1320f, 840f), Vector2.zero).transform;
+            box = UIKit.FullPanel(layer, new Vector2(1320f, 840f));
             UIKit.Label(box, "Daily games", 50f, new Vector2(900f, 70f), new Vector2(0f, 366f), TextAlignmentOptions.Center, UIKit.Gold, true);
             resets = UIKit.Label(box, "", 24f, new Vector2(900f, 36f), new Vector2(0f, 316f), TextAlignmentOptions.Center, UIKit.Muted);
             BuildCalls();

@@ -76,9 +76,20 @@ namespace Palace
                 {
                     painting[i] = false;
                     if (!Ready(i)) sprites[i] = make(px ?? paint(t)); // null: the painter failed, so paint it here
-                }, urgent);
+                }, urgent, () => painting[i] = false);
             }
             return null;
+        }
+
+        // Throws every frame away, unless one is showing somewhere.
+        public void Release(HashSet<Sprite> inUse)
+        {
+            foreach (var s in sprites) if (s != null && inUse.Contains(s)) return;
+            for (int i = 0; i < sprites.Length; i++)
+            {
+                DrawnArt.Destroy(sprites[i]);
+                sprites[i] = null;
+            }
         }
     }
 
@@ -92,11 +103,12 @@ namespace Palace
     }
 
     // A card back painted in code, drawn the first time it's needed. Animated ones loop through frames.
-    public sealed class CodeBack : BackSkin, IAnimatedArt
+    public sealed class CodeBack : BackSkin, IAnimatedArt, IDrawnArt
     {
         public ArtStyle style;
         private DrawnFrames frames;
         private DrawnFrames Frames => frames ?? (frames = new DrawnFrames(FrameCount, t => CodeCosmetics.PaintBack(style, t), px => CodeCosmetics.MakeBack(px, id)));
+        public void ReleaseArt(HashSet<Sprite> inUse) => frames?.Release(inUse);
 
         public override Sprite Back => Frame(0);
         public int FrameCount => CodeCosmetics.FrameCount(style.motion);
@@ -107,11 +119,12 @@ namespace Palace
     }
 
     // A name banner painted in code, drawn the first time it's needed. Animated ones loop through frames.
-    public sealed class CodeBanner : BannerSkin, IAnimatedArt
+    public sealed class CodeBanner : BannerSkin, IAnimatedArt, IDrawnArt
     {
         public ArtStyle style;
         private DrawnFrames frames;
         private DrawnFrames Frames => frames ?? (frames = new DrawnFrames(FrameCount, t => CodeCosmetics.PaintBanner(style, t), px => CodeCosmetics.MakeBanner(px, id)));
+        public void ReleaseArt(HashSet<Sprite> inUse) => frames?.Release(inUse);
 
         public override Sprite Plate => Frame(0);
         public int FrameCount => CodeCosmetics.FrameCount(style.motion);

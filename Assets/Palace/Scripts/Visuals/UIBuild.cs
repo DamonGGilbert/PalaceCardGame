@@ -88,6 +88,7 @@ namespace Palace
         public static void Fit(TextMeshProUGUI tmp, float baseSize, Vector2 box)
         {
             float scale = Application.isPlaying ? GameSettings.TextScale : 1f;
+            if (baseSize < 26f) baseSize += (26f - baseSize) * 0.5f; // the small print was too small on a phone
             tmp.fontSize = baseSize * scale;
             if (box.x <= 0f || box.y <= 0f) return; // stretched boxes are sized later; keep the fixed size
 

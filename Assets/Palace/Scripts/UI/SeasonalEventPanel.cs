@@ -15,6 +15,7 @@ namespace Palace
             var canvas = parent.GetComponentInParent<Canvas>();
             var root = canvas != null ? canvas.rootCanvas.transform : parent;
             var layer = UIKit.Layer(root, "SeasonalEvent", UIKit.Scrim);
+            UIKit.Bleed(layer);
             layer.SetAsLastSibling();
             var panel = layer.gameObject.AddComponent<SeasonalEventPanel>();
             panel.Build(layer, e);
@@ -23,7 +24,7 @@ namespace Palace
 
         private void Build(RectTransform layer, SeasonalEvents.SeasonEvent e)
         {
-            var box = UIKit.Panel(layer, new Vector2(1300f, 800f), Vector2.zero).transform;
+            Transform box = UIKit.FullPanel(layer, new Vector2(1300f, 800f));
             // A soft glow in the event's colour behind the title.
             var glow = UIBuild.Image("Glow", box, FxSprites.Dot, new Color(e.Accent.r, e.Accent.g, e.Accent.b, 0.35f), new Vector2(900f, 220f), new Vector2(0f, 320f));
             glow.raycastTarget = false;

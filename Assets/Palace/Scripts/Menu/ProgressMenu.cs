@@ -12,6 +12,8 @@ namespace Palace
     {
         private static readonly string[] TabNames = { "Daily", "Achievements", "Stats", "Friends", "Crew" };
 
+        private const float ViewHeight = 670f;
+        private float listScale = 1f;
         private RectTransform content;
         private TextMeshProUGUI levelLabel, xpLabel;
         private Image xpFill;
@@ -22,24 +24,26 @@ namespace Palace
         public void Build(RectTransform menuRoot, Action onBack)
         {
             screen = menuRoot.gameObject;
-            var panel = UIKit.Panel(menuRoot, new Vector2(1500f, 980f), Vector2.zero);
-            Transform p = panel.transform;
-            UIKit.Label(p, "Progress", 54f, new Vector2(600f, 80f), new Vector2(-380f, 425f), TextAlignmentOptions.Left, UIKit.Gold, true);
+            float width = FitScreen.WidthFor(980f, 1500f);
+            listScale = Mathf.Clamp((width - 60f) / 1440f, 1f, 1.36f);
+            Transform p = UIKit.FullPanel(menuRoot, new Vector2(width, 980f));
+            UIKit.Label(p, "Progress", 54f, new Vector2(600f, 80f), new Vector2(-width * 0.5f + 350f, 430f), TextAlignmentOptions.Left, UIKit.Gold, true);
 
-            levelLabel = UIKit.Label(p, "", 34f, new Vector2(300f, 50f), new Vector2(290f, 440f), TextAlignmentOptions.Right, UIKit.Gold, true);
-            xpLabel = UIKit.Label(p, "", 22f, new Vector2(300f, 34f), new Vector2(290f, 400f), TextAlignmentOptions.Right, UIKit.Muted);
-            xpFill = Bar(p, new Vector2(240f, 18f), new Vector2(580f, 420f));
+            levelLabel = UIKit.Label(p, "", 34f, new Vector2(300f, 50f), new Vector2(width * 0.5f - 480f, 450f), TextAlignmentOptions.Right, UIKit.Gold, true);
+            xpLabel = UIKit.Label(p, "", 22f, new Vector2(300f, 34f), new Vector2(width * 0.5f - 480f, 408f), TextAlignmentOptions.Right, UIKit.Muted);
+            xpFill = Bar(p, new Vector2(240f, 22f), new Vector2(width * 0.5f - 180f, 430f));
 
-            tabButtons = UIKit.Segmented(p, TabNames, 0, new Vector2(1240f, 64f), new Vector2(0f, 330f), i =>
+            tabButtons = UIKit.Segmented(p, TabNames, 0, new Vector2(width - 120f, 76f), new Vector2(0f, 340f), i =>
             {
                 tab = i;
                 Refresh();
             });
 
-            var view = UIBuild.Image("Viewport", p, null, new Color(0f, 0f, 0f, 0.001f), new Vector2(1420f, 660f), new Vector2(0f, -30f));
+            var view = UIBuild.Image("Viewport", p, null, new Color(0f, 0f, 0f, 0.001f), new Vector2(width - 50f, ViewHeight), new Vector2(0f, -42f));
             view.raycastTarget = true;
             view.gameObject.AddComponent<RectMask2D>();
-            content = UIBuild.Rect("Content", view.transform, new Vector2(1420f, 660f), Vector2.zero);
+            content = UIBuild.Rect("Content", view.transform, new Vector2(1420f, ViewHeight / listScale), Vector2.zero);
+            content.localScale = Vector3.one * listScale; // the rows are laid out 1420 wide and scaled up to fill the screen
             content.anchorMin = content.anchorMax = new Vector2(0.5f, 1f);
             content.pivot = new Vector2(0.5f, 1f);
             var scroll = view.gameObject.AddComponent<ScrollRect>();
@@ -49,7 +53,7 @@ namespace Palace
             scroll.movementType = ScrollRect.MovementType.Elastic;
             scroll.scrollSensitivity = 60f;
 
-            UIKit.Button(p, "Back", new Vector2(220f, 70f), new Vector2(0f, -435f), () => onBack());
+            UIKit.Button(p, "Back", new Vector2(260f, 82f), new Vector2(0f, -433f), () => onBack());
             Progress.Changed += OnChanged;
             Friends.Changed += OnChanged;
             Crew.Changed += OnChanged;
@@ -152,7 +156,7 @@ namespace Palace
             SetBar(xpFill, 240f, into / (float)needed);
 
             float h = tab == 0 ? BuildDaily() : tab == 1 ? BuildAchievements() : tab == 2 ? BuildStats() : tab == 3 ? BuildFriends() : BuildCrew();
-            content.sizeDelta = new Vector2(1420f, Mathf.Max(660f, h));
+            content.sizeDelta = new Vector2(1420f, Mathf.Max(ViewHeight / listScale, h));
         }
 
         private float BuildDaily()

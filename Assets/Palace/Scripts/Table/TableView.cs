@@ -91,7 +91,7 @@ namespace Palace
         private float PileTopY => DeckPosition.y + CardView.Height * 0.5f * pileCardScale;
         private float PileBottomY => DeckPosition.y - CardView.Height * 0.5f * pileCardScale;
         private float PileLabelY => PileTopY + 20f;
-        private float InfoLineY => PileLabelY + (GameSettings.LargeText ? 50f : 46f);
+        private float InfoLineY => PileLabelY + 50f;
         private Vector2 centerAreaOffset;
 
         // The table is built once in the scene, so the sizes are applied here when it wakes up: the deck and pile, your hand.

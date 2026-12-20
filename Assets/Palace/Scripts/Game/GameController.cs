@@ -275,9 +275,9 @@ namespace Palace
         {
             if (reconnectPanel != null) return;
             var layer = UIKit.Layer(hudRoot, "Reconnecting", UIKit.Scrim);
-            var panel = UIKit.Panel(layer, new Vector2(720f, 260f), Vector2.zero);
-            UIKit.Label(panel.transform, "Connection lost", 40f, new Vector2(660f, 60f), new Vector2(0f, 60f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            UIKit.Label(panel.transform, net.IsHost ? "Reconnecting... Everyone can get back in once you're connected again."
+            Transform panel = UIKit.PopupPanel(layer, new Vector2(720f, 260f));
+            UIKit.Label(panel, "Connection lost", 40f, new Vector2(660f, 60f), new Vector2(0f, 60f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            UIKit.Label(panel, net.IsHost ? "Reconnecting... Everyone can get back in once you're connected again."
                 : "Reconnecting... A computer player is playing for you until you're back.", 26f,
                 new Vector2(640f, 90f), new Vector2(0f, -30f), TextAlignmentOptions.Center, UIKit.Text).textWrappingMode = TextWrappingModes.Normal;
             reconnectPanel = layer.gameObject;
@@ -945,7 +945,8 @@ namespace Palace
             var box = UIKit.Panel(reactPanel, new Vector2(860f, 440f), Vector2.zero);
             var brt = box.rectTransform;
             brt.anchorMin = brt.anchorMax = new Vector2(1f, 1f);
-            brt.anchoredPosition = new Vector2(-470f, -330f);
+            brt.localScale = Vector3.one * 1.2f;
+            brt.anchoredPosition = new Vector2(-740f, -300f);
 
             // Scrolling list: emojis first, then the phrases.
             var view = UIBuild.Image("Viewport", box.transform, null, new Color(0f, 0f, 0f, 0.001f), new Vector2(830f, 410f), Vector2.zero);
@@ -2725,20 +2726,20 @@ namespace Palace
             // Buttons and prompts that belong to the table area (fixed 1920x1080 space).
             tableHud = UIBuild.Stretch("GameHud", table.transform);
 
-            statusText = UIKit.Label(tableHud, "", 30f, new Vector2(410f, 84f), new Vector2(733f, -358f), TextAlignmentOptions.Center, null, true);
+            statusText = UIKit.Label(tableHud, "", 31f, new Vector2(430f, 96f), new Vector2(733f, -346f), TextAlignmentOptions.Center, null, true);
             statusText.textWrappingMode = TextWrappingModes.Normal;
             TextBacking.Add(statusText);
 
-            playButton = UIKit.Button(tableHud, "PLAY", new Vector2(300f, 84f), new Vector2(735f, -462f), OnPlayPressed, true, 32f);
-            pickUpButton = UIKit.Button(tableHud, "PICK UP PILE", new Vector2(300f, 84f), new Vector2(735f, -462f), OnPickUpPressed, false, 30f);
+            playButton = UIKit.Button(tableHud, "PLAY", new Vector2(344f, 108f), new Vector2(737f, -464f), OnPlayPressed, true, 42f);
+            pickUpButton = UIKit.Button(tableHud, "PICK UP PILE", new Vector2(344f, 108f), new Vector2(737f, -464f), OnPickUpPressed, false, 36f);
             UIKit.SetButtonStyle(pickUpButton, false);
             ((Image)pickUpButton.targetGraphic).color = new Color(0.55f, 0.16f, 0.14f, 0.97f);
-            endRunButton = UIKit.Button(tableHud, "END TURN", new Vector2(300f, 84f), new Vector2(735f, -462f), OnEndRunPressed, true, 30f);
+            endRunButton = UIKit.Button(tableHud, "END TURN", new Vector2(344f, 108f), new Vector2(737f, -464f), OnEndRunPressed, true, 36f);
             endRunButton.gameObject.SetActive(false);
             // An 8 is about to skip you and you hold an 8: play it (PLAY appears when it's selected) or take the skip.
-            takeSkipButton = UIKit.Button(tableHud, "TAKE THE SKIP", new Vector2(300f, 84f), new Vector2(735f, -462f), OnTakeSkipPressed, false, 28f);
+            takeSkipButton = UIKit.Button(tableHud, "TAKE THE SKIP", new Vector2(344f, 108f), new Vector2(737f, -464f), OnTakeSkipPressed, false, 36f);
             takeSkipButton.gameObject.SetActive(false);
-            readyButton = UIKit.Button(tableHud, "READY", new Vector2(300f, 84f), new Vector2(735f, -462f), OnReadyPressed, true, 32f);
+            readyButton = UIKit.Button(tableHud, "READY", new Vector2(344f, 108f), new Vector2(737f, -464f), OnReadyPressed, true, 36f);
             // The corner action button pops in and glows while it waits, so it's never missed.
             ActionButtonGlow.Add(playButton, new Color(1f, 0.82f, 0.35f));
             ActionButtonGlow.Add(endRunButton, new Color(1f, 0.82f, 0.35f));
@@ -2752,6 +2753,7 @@ namespace Palace
             threeRunPanel = BuildChoice(RunThreeQuestion,
                 "PLAY IT", OnPlayRunAce, "KEEP IT", OnKeepRunAce);
             var ace = UIKit.Panel(tableHud, new Vector2(1000f, 320f), new Vector2(0f, 20f));
+            ace.rectTransform.localScale = Vector3.one * 1.12f;
             aceTitle = UIKit.Label(ace.transform, "", 28f, new Vector2(940f, 50f),
                 new Vector2(0f, 115f), TextAlignmentOptions.Center, UIKit.Text, true);
             aceButtons = UIBuild.Stretch("AceButtons", ace.transform);
@@ -2763,11 +2765,11 @@ namespace Palace
                 new Vector2(CardView.Width, CardView.Height) * table.PileCardScale + new Vector2(20f, 20f), table.DiscardPoint);
             pileTap.raycastTarget = true;
             pileTap.gameObject.AddComponent<Button>().onClick.AddListener(OpenPileViewer);
-            Vector2 viewPile = table.DiscardPoint + new Vector2(CardView.Width * 0.5f * table.PileCardScale + 82f, 0f);
-            viewPile.x = Mathf.Max(viewPile.x, 445f); // clear of the question pop-ups (720 wide), so it can still be tapped while one is up
-            UIKit.Button(tableHud, "View pile", new Vector2(140f, 52f), viewPile, OpenPileViewer, false, 22f);
+            Vector2 viewPile = table.DiscardPoint + new Vector2(CardView.Width * 0.5f * table.PileCardScale + 98f, 0f);
+            viewPile.x = Mathf.Max(viewPile.x, 466f); // clear of the question pop-ups (760 wide), so it can still be tapped while one is up
+            UIKit.Button(tableHud, "View pile", new Vector2(154f, 68f), viewPile, OpenPileViewer, false, 26f);
             // Pick up any time: in the corner where the other action buttons go (it was a small one by the pile that people missed).
-            pickUpChoiceButton = UIKit.Button(tableHud, "Pick up pile", new Vector2(300f, 84f), new Vector2(735f, -462f), OnPickUpByChoicePressed, false, 30f);
+            pickUpChoiceButton = UIKit.Button(tableHud, "Pick up pile", new Vector2(344f, 108f), new Vector2(737f, -464f), OnPickUpByChoicePressed, false, 36f);
             ((Image)pickUpChoiceButton.targetGraphic).color = new Color(0.5f, 0.17f, 0.13f, 0.95f);
             pickUpChoiceButton.gameObject.SetActive(false);
             // The choice panels (HIGHER / LOWER, the Ace) sit over the pile: keep them on top so their buttons get the tap.
@@ -2780,10 +2782,10 @@ namespace Palace
             cardLog = CardLog.Attach(hudRoot);
 
             // Menu button + pause menu live in the safe-area HUD.
-            var menu = UIKit.Button(hudRoot, "Menu", new Vector2(150f, 64f), Vector2.zero, TogglePause, false, 26f);
+            var menu = UIKit.Button(hudRoot, "Menu", new Vector2(186f, 82f), Vector2.zero, TogglePause, false, 31f);
             var mrt = (RectTransform)menu.transform;
             mrt.anchorMin = mrt.anchorMax = new Vector2(1f, 1f);
-            mrt.anchoredPosition = new Vector2(-95f, -48f);
+            mrt.anchoredPosition = new Vector2(-104f, -52f);
 
             // Speed-up stopwatch, top left (single player only): a plain black stopwatch.
             Color ink = new Color(0.07f, 0.07f, 0.08f), paper = new Color(0.96f, 0.96f, 0.94f);
@@ -2822,31 +2824,31 @@ namespace Palace
             speedButton.gameObject.SetActive(false);
 
             // Quick reactions, just under the Menu button.
-            reactButton = UIKit.Button(hudRoot, "React", new Vector2(150f, 64f), Vector2.zero, ToggleReactPanel, false, 26f);
+            reactButton = UIKit.Button(hudRoot, "React", new Vector2(186f, 82f), Vector2.zero, ToggleReactPanel, false, 31f);
             var rrt = (RectTransform)reactButton.transform;
             rrt.anchorMin = rrt.anchorMax = new Vector2(1f, 1f);
-            rrt.anchoredPosition = new Vector2(-95f, -124f);
+            rrt.anchoredPosition = new Vector2(-104f, -144f);
             reactButton.gameObject.SetActive(false);
 
             // Always there: what every card does, on one screen.
-            var help = UIKit.Button(hudRoot, "Help", new Vector2(150f, 64f), Vector2.zero, OpenHelp, false, 26f);
+            var help = UIKit.Button(hudRoot, "Help", new Vector2(186f, 82f), Vector2.zero, OpenHelp, false, 31f);
             var hrt = (RectTransform)help.transform;
             hrt.anchorMin = hrt.anchorMax = new Vector2(1f, 1f);
-            hrt.anchoredPosition = new Vector2(-95f, GameSettings.ShowReactions ? -200f : -124f);
+            hrt.anchoredPosition = new Vector2(-104f, GameSettings.ShowReactions ? -236f : -144f);
 
             // New players on their own: shows a good card to play.
-            hintButton = UIKit.Button(hudRoot, "Hint", new Vector2(150f, 64f), Vector2.zero, ShowHint, true, 28f);
+            hintButton = UIKit.Button(hudRoot, "Hint", new Vector2(186f, 82f), Vector2.zero, ShowHint, true, 31f);
             var nrt = (RectTransform)hintButton.transform;
             nrt.anchorMin = nrt.anchorMax = new Vector2(0f, 0f);
-            nrt.anchoredPosition = new Vector2(GameSettings.ShowCardLog ? 250f : 95f, 50f);
+            nrt.anchoredPosition = new Vector2(GameSettings.ShowCardLog ? 304f : 106f, 54f);
             hintButton.gameObject.SetActive(false);
 
             pausePanel = UIKit.Layer(hudRoot, "PauseMenu", UIKit.Scrim).gameObject;
-            var panel = UIKit.Panel(pausePanel.transform, new Vector2(520f, 470f), Vector2.zero);
-            UIKit.Label(panel.transform, "Paused", 48f, new Vector2(480f, 70f), new Vector2(0f, 165f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            UIKit.Button(panel.transform, "Resume", new Vector2(380f, 76f), new Vector2(0f, 65f), TogglePause, true);
-            restartButton = UIKit.Button(panel.transform, "Restart", new Vector2(380f, 76f), new Vector2(0f, -25f), StartNewGame);
-            leaveButton = UIKit.Button(panel.transform, "Main Menu", new Vector2(380f, 76f), new Vector2(0f, -115f), GoToMainMenu);
+            Transform panel = UIKit.PopupPanel(pausePanel.transform, new Vector2(520f, 470f), 1.6f);
+            UIKit.Label(panel, "Paused", 48f, new Vector2(480f, 70f), new Vector2(0f, 165f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            UIKit.Button(panel, "Resume", new Vector2(380f, 76f), new Vector2(0f, 65f), TogglePause, true);
+            restartButton = UIKit.Button(panel, "Restart", new Vector2(380f, 76f), new Vector2(0f, -25f), StartNewGame);
+            leaveButton = UIKit.Button(panel, "Main Menu", new Vector2(380f, 76f), new Vector2(0f, -115f), GoToMainMenu);
             pausePanel.SetActive(false);
 
             HidePrompts();
@@ -2869,19 +2871,19 @@ namespace Palace
             if (helpPanel != null) return;
             helpPanel = UIKit.Layer(hudRoot, "Help", UIKit.Scrim);
             helpPanel.SetAsLastSibling();
-            var panel = UIKit.Panel(helpPanel, new Vector2(1200f, 900f), Vector2.zero);
-            UIKit.Label(panel.transform, "Quick guide", 50f, new Vector2(1100f, 70f), new Vector2(0f, 392f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            HelpSheet.Build(UIBuild.Rect("Guide", panel.transform, HelpSheet.Size, new Vector2(0f, 20f)), Game?.Rules);
-            UIKit.Button(panel.transform, "Close", new Vector2(260f, 74f), new Vector2(-190f, -392f), CloseHelp, true);
+            Transform panel = UIKit.FullPanel(helpPanel, new Vector2(1540f, 900f));
+            UIKit.Label(panel, "Quick guide", 50f, new Vector2(1100f, 70f), new Vector2(0f, 392f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            HelpSheet.Build(UIBuild.Rect("Guide", panel, HelpSheet.Size, new Vector2(0f, 20f)), Game?.Rules);
+            UIKit.Button(panel, "Close", new Vector2(300f, 84f), new Vector2(-220f, -390f), CloseHelp, true);
             Button tips = null;
-            tips = UIKit.Button(panel.transform, TipsLabel, new Vector2(360f, 74f), new Vector2(160f, -392f), () =>
+            tips = UIKit.Button(panel, TipsLabel, new Vector2(430f, 84f), new Vector2(180f, -390f), () =>
             {
                 GameSettings.BeginnerHelp = !GameSettings.BeginnerHelp;
                 GameSettings.Save();
                 if (!GameSettings.BeginnerHelp && !isTutorial) { coach?.Dismiss(); coach = null; }
                 UIKit.SetButtonLabel(tips, TipsLabel);
                 if (Game != null) RefreshAll(); // the labels on your cards
-            }, false, 26f);
+            }, false, 29f);
         }
 
         private static string TipsLabel => GameSettings.BeginnerHelp ? "Beginner help: On" : "Beginner help: Off";
@@ -2963,7 +2965,7 @@ namespace Palace
             AudioManager.Play(Sfx.CardDraw, 0.6f);
 
             pileViewer = UIKit.Layer(hudRoot, "PileViewer", UIKit.Scrim);
-            var panel = UIKit.Panel(pileViewer, new Vector2(1560f, 920f), Vector2.zero, new Color(0.04f, 0.06f, 0.05f, 0.98f));
+            Transform panel = UIKit.FullPanel(pileViewer, new Vector2(1560f, 920f));
             int n = shownPile.Count;
 
             UIKit.Label(panel.transform, n == 0 ? Loc.T("The pile is empty") : n == 1 ? Loc.T("The pile: 1 card") : Loc.F("The pile: {0} cards", n),
@@ -2992,24 +2994,26 @@ namespace Palace
                 content.pivot = new Vector2(0.5f, 1f);
                 content.offsetMin = Vector2.zero;
                 content.offsetMax = Vector2.zero;
+                float big = n <= 20 ? 1.6f : n <= 36 ? 1.25f : 1f; // the fewer cards, the bigger they're shown
+                var cellSize = new Vector2(84f, 118f) * big;
                 var grid = content.gameObject.AddComponent<GridLayoutGroup>();
-                grid.cellSize = new Vector2(84f, 118f);
+                grid.cellSize = cellSize;
                 grid.spacing = new Vector2(8f, 12f);
                 grid.padding = new RectOffset(20, 20, 18, 18);
                 grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-                grid.constraintCount = 15;
+                grid.constraintCount = n <= 20 ? 10 : n <= 36 ? 12 : 15;
                 grid.childAlignment = TextAnchor.UpperCenter;
                 content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
                 for (int i = n - 1; i >= 0; i--)
                 {
-                    var cell = UIBuild.Rect("Cell", content, new Vector2(84f, 118f), Vector2.zero);
+                    var cell = UIBuild.Rect("Cell", content, cellSize, Vector2.zero);
                     if (i == n - 1)
-                        UIBuild.Image("TopGlow", cell, FxSprites.Dot, new Color(1f, 0.8f, 0.3f, 0.8f), new Vector2(150f, 190f), Vector2.zero);
+                        UIBuild.Image("TopGlow", cell, FxSprites.Dot, new Color(1f, 0.8f, 0.3f, 0.8f), new Vector2(150f, 190f) * big, Vector2.zero);
                     CardView card = CardFactory.Spawn(table.CardPrefab, table.CardTheme, cell);
                     card.SetInteractable(false);
                     card.ShowCard(shownPile[i], true);
-                    ((RectTransform)card.transform).localScale = Vector3.one * 0.6f;
+                    ((RectTransform)card.transform).localScale = Vector3.one * 0.6f * big;
                 }
 
                 var scroll = view.gameObject.AddComponent<ScrollRect>();
@@ -3026,7 +3030,7 @@ namespace Palace
                     new Vector2(0f, -310f), TextAlignmentOptions.Center, UIKit.Text);
             }
 
-            UIKit.Button(panel.transform, "Close", new Vector2(260f, 74f), new Vector2(0f, -392f), ClosePileViewer, true);
+            UIKit.Button(panel.transform, "Close", new Vector2(320f, 84f), new Vector2(0f, -392f), ClosePileViewer, true);
         }
 
         public void TestOpenPileViewer() => OpenPileViewer();   // used by the automated test harness
@@ -3125,14 +3129,14 @@ namespace Palace
 
         private GameObject BuildChoice(string title, string a, Action onA, string b, Action onB)
         {
-            var panel = UIKit.Panel(tableHud, new Vector2(720f, 240f), new Vector2(0f, 20f));
-            var question = UIKit.Label(panel.transform, title, 28f, new Vector2(660f, 76f), new Vector2(0f, 60f), TextAlignmentOptions.Center, UIKit.Text, true);
+            var panel = UIKit.Panel(tableHud, new Vector2(760f, 284f), new Vector2(0f, 20f));
+            var question = UIKit.Label(panel.transform, title, 30f, new Vector2(700f, 96f), new Vector2(0f, 74f), TextAlignmentOptions.Center, UIKit.Text, true);
             question.textWrappingMode = TextWrappingModes.Normal;
             question.enableAutoSizing = true;
             question.fontSizeMin = 20f;
-            question.fontSizeMax = 28f;
-            UIKit.Button(panel.transform, a, new Vector2(300f, 90f), new Vector2(-160f, -40f), onA, true, 30f);
-            UIKit.Button(panel.transform, b, new Vector2(300f, 90f), new Vector2(160f, -40f), onB, true, 30f);
+            question.fontSizeMax = 30f * GameSettings.TextScale;
+            UIKit.Button(panel.transform, a, new Vector2(344f, 118f), new Vector2(-180f, -54f), onA, true, 38f);
+            UIKit.Button(panel.transform, b, new Vector2(344f, 118f), new Vector2(180f, -54f), onB, true, 38f);
             panel.gameObject.SetActive(false);
             return panel.gameObject;
         }
@@ -3175,6 +3179,8 @@ namespace Palace
 
         private int crewBonus; // percent extra coins and XP this game for playing with Crewmates
 
+        private RectTransform resultsArea;
+
         private void ShowResults()
         {
             crewBonus = 0;
@@ -3184,7 +3190,11 @@ namespace Palace
             resultsLayer = UIKit.Layer(hudRoot, "Results", UIKit.Scrim);
             float height = 300f + n * 52f;
             bool showProgress = localPlayer >= 0;
-            var panel = UIKit.Panel(resultsLayer, new Vector2(760f, height), new Vector2(showProgress ? -300f : 0f, 0f));
+            // Both boxes sit on one area that's scaled up to fill the screen.
+            Vector2 room = FitScreen.Area;
+            resultsArea = UIBuild.Rect("ResultsArea", resultsLayer, Vector2.zero, Vector2.zero);
+            resultsArea.localScale = Vector3.one * Mathf.Min(1.45f, Mathf.Min(room.x / 1400f, room.y / Mathf.Max(height, 460f)));
+            var panel = UIKit.Panel(resultsArea, new Vector2(760f, height), new Vector2(showProgress ? -300f : 0f, 0f));
             float top = height * 0.5f;
 
             if (showProgress)
@@ -3298,7 +3308,7 @@ namespace Palace
             bool paid = DailyGames.DuelForCoins;
             var (coins, bonus, streak) = DailyGames.FinishDuel(won);
             resultsLayer = UIKit.Layer(hudRoot, "Results", UIKit.Scrim);
-            Transform p = UIKit.Panel(resultsLayer, new Vector2(860f, 520f), Vector2.zero).transform;
+            Transform p = UIKit.PopupPanel(resultsLayer, new Vector2(860f, 520f), 1.5f);
             UIKit.Label(p, won ? "You win the duel!" : "Beaten this time!", 60f, new Vector2(800f, 80f), new Vector2(0f, 186f), TextAlignmentOptions.Center, UIKit.Gold, true);
             UIKit.Label(p, paid ? Loc.F("+{0} coins  (you have {1})", coins, Cosmetics.Coins) : Loc.T("Just for fun: no coins for this one."), 36f, new Vector2(800f, 56f), new Vector2(0f, 92f), TextAlignmentOptions.Center, UIKit.Text, true);
             string line = !paid ? "" : won && bonus > 0 ? Loc.F("Win streak: {0} (+{1} coins included)", streak, bonus) : won ? Loc.T("Win again tomorrow to start a streak bonus.") : Loc.T("Come back tomorrow for another go.");
@@ -3313,7 +3323,7 @@ namespace Palace
         // Beside the results: level, the XP bar filling up, and everything earned this game.
         private void BuildProgressPanel(Progress.Report report, float height)
         {
-            var panel = UIKit.Panel(resultsLayer, new Vector2(560f, height), new Vector2(390f, 0f));
+            var panel = UIKit.Panel(resultsArea, new Vector2(560f, height), new Vector2(390f, 0f));
             float top = height * 0.5f;
             var levelText = UIKit.Label(panel.transform, Loc.F("Level {0}", report.LevelBefore), 48f, new Vector2(500f, 64f),
                 new Vector2(0f, top - 56f), TextAlignmentOptions.Center, UIKit.Gold, true);
@@ -3343,7 +3353,7 @@ namespace Palace
             float step = Mathf.Min(60f, (areaTop - areaBottom) / Mathf.Max(1, count));
             for (int i = 0; i < count; i++)
             {
-                var t = UIKit.Label(panel.transform, lines[i], 23f, new Vector2(500f, step - 4f), new Vector2(0f, areaTop - step * (i + 0.5f)),
+                var t = UIKit.Label(panel.transform, lines[i], 25f, new Vector2(510f, step - 4f), new Vector2(0f, areaTop - step * (i + 0.5f)),
                     TextAlignmentOptions.Center, UIKit.Muted);
                 t.textWrappingMode = TextWrappingModes.Normal;
                 t.rectTransform.sizeDelta = new Vector2(500f, step - 4f); // keep the row's height (Fit may have made it taller)
@@ -3398,7 +3408,7 @@ namespace Palace
             while (celebrations.Count > 0)
             {
                 var (head, detail) = celebrations.Dequeue();
-                var banner = UIKit.Panel(hudRoot, new Vector2(820f, 104f), Vector2.zero, new Color(0.10f, 0.07f, 0.03f, 0.96f));
+                var banner = UIKit.Panel(hudRoot, new Vector2(820f, 112f), Vector2.zero, new Color(0.10f, 0.07f, 0.03f, 0.96f));
                 celebrationBanner = banner.gameObject;
                 var rt = banner.rectTransform;
                 rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);

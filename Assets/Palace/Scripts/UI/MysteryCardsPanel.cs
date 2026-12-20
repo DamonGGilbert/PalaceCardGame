@@ -23,6 +23,7 @@ namespace Palace
             var canvas = parent.GetComponentInParent<Canvas>();
             var root = canvas != null ? canvas.rootCanvas.transform : parent;
             var layer = UIKit.Layer(root, "MysteryCards", UIKit.Scrim);
+            UIKit.Bleed(layer);
             layer.SetAsLastSibling();
             var panel = layer.gameObject.AddComponent<MysteryCardsPanel>();
             panel.cardTheme = cards;
@@ -32,7 +33,7 @@ namespace Palace
 
         private void Build(RectTransform layer)
         {
-            box = UIKit.Panel(layer, new Vector2(1180f, 820f), Vector2.zero).transform;
+            box = UIKit.FullPanel(layer, new Vector2(1180f, 820f));
             UIKit.Label(box, "Mystery cards", 50f, new Vector2(900f, 70f), new Vector2(0f, 355f), TextAlignmentOptions.Center, UIKit.Gold, true);
             UIKit.InfoButton(box, new Vector2(530f, 355f), "Mystery cards", MysteryCards.InfoText());
             subtitle = UIKit.Label(box, "", 26f, new Vector2(1080f, 44f), new Vector2(0f, 292f), TextAlignmentOptions.Center, UIKit.Text);
@@ -169,7 +170,7 @@ namespace Palace
         {
             if (chooser != null || !MysteryCards.CanPlace) return;
             chooser = UIBuild.Rect("Chooser", box, new Vector2(1180f, 820f), Vector2.zero);
-            var dim = UIBuild.Image("Dim", chooser, null, new Color(0.10f, 0.065f, 0.035f, 1f), new Vector2(1150f, 790f), Vector2.zero); // solid, so the slots behind don't show through
+            var dim = UIBuild.Image("Dim", chooser, null, new Color(0.10f, 0.065f, 0.035f, 1f), new Vector2(4000f, 3000f), Vector2.zero); // solid and past the screen's edges, so nothing behind shows through
 
             dim.raycastTarget = true;
             UIKit.Label(chooser, "Choose a card", 44f, new Vector2(900f, 60f), new Vector2(0f, 250f), TextAlignmentOptions.Center, UIKit.Gold, true);

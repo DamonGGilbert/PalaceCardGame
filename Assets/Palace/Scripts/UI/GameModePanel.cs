@@ -33,6 +33,7 @@ namespace Palace
             var canvas = parent.GetComponentInParent<Canvas>();
             var root = canvas != null ? canvas.rootCanvas.transform : parent;
             var layer = UIKit.Layer(root, "HouseRulesPanel", UIKit.Scrim);
+            UIKit.Bleed(layer);
             layer.SetAsLastSibling();
             Build(layer, players, changed);
         }
@@ -48,11 +49,11 @@ namespace Palace
                 Build(layer, players, changed);
             }
 
-            var panel = UIKit.Panel(layer, new Vector2(1100f, 1000f), Vector2.zero).transform;
-            UIKit.Label(panel, "House rules", 46f, new Vector2(900f, 64f), new Vector2(0f, 440f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            UIKit.Label(panel, "Tap a card power to switch it off or on (gold = on).", 24f, new Vector2(900f, 40f), new Vector2(0f, 382f),
+            Transform panel = UIKit.FullPanel(layer, new Vector2(1500f, 800f));
+            UIKit.Label(panel, "House rules", 46f, new Vector2(900f, 64f), new Vector2(0f, 345f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            UIKit.Label(panel, "Tap a card power to switch it off or on (gold = on).", 24f, new Vector2(1100f, 40f), new Vector2(0f, 290f),
                 TextAlignmentOptions.Center, UIKit.Muted);
-            UIKit.InfoButton(panel, new Vector2(470f, 440f), PowersInfoTitle, PowersInfoText);
+            UIKit.InfoButton(panel, new Vector2(660f, 340f), PowersInfoTitle, PowersInfoText);
 
             // The card powers: two columns of toggle buttons.
             var powers = GameModes.Powers;
@@ -61,27 +62,27 @@ namespace Palace
                 var power = powers[i];
                 bool on = power.On;
                 bool usable = (power != GameModes.EightOneVsOne && power != GameModes.EightPassOn) || GameModes.Eight.On; // only matter if 8s skip at all
-                // Six rows fit above the line at -72; a last odd one out sits in the middle.
-                bool alone = i == powers.Length - 1 && i % 2 == 0;
-                var pos = new Vector2(alone ? 0f : i % 2 == 0 ? -262f : 262f, 312f - (i / 2) * 66f);
+                // Three columns; the last row sits in the middle.
+                int inRow = Mathf.Min(3, powers.Length - i / 3 * 3);
+                var pos = new Vector2((i % 3 - (inRow - 1) * 0.5f) * 486f, 222f - (i / 3) * 76f);
                 string label = Loc.T(power.Label) + ":  " + Loc.T(on && usable ? "On" : "Off");
-                var button = UIKit.Button(panel, label, new Vector2(500f, 58f), pos, () => { power.On = !power.On; Changed(); }, on && usable, 24f);
+                var button = UIKit.Button(panel, label, new Vector2(474f, 68f), pos, () => { power.On = !power.On; Changed(); }, on && usable, 24f);
                 button.interactable = usable;
             }
 
-            UIBuild.Image("Line", panel, null, new Color(1f, 1f, 1f, 0.12f), new Vector2(980f, 3f), new Vector2(0f, -72f));
+            UIBuild.Image("Line", panel, null, new Color(1f, 1f, 1f, 0.12f), new Vector2(1400f, 3f), new Vector2(0f, -56f));
 
             // The table: decks, cards in hand, Swap before play.
-            Row(panel, "Decks", -120f, DecksInfoTitle, DecksInfoText);
-            UIKit.Segmented(panel, GameModes.DeckNames, GameModes.Decks, new Vector2(520f, 62f), new Vector2(230f, -120f),
+            Row(panel, "Decks", -104f, DecksInfoTitle, DecksInfoText);
+            UIKit.Segmented(panel, GameModes.DeckNames, GameModes.Decks, new Vector2(620f, 66f), new Vector2(330f, -104f),
                 i => { GameModes.Decks = i; Changed(); });
 
-            Row(panel, "Cards in hand", -196f, null, null);
-            UIKit.Segmented(panel, GameModes.HandNames, GameModes.HandCards - GameModes.MinHand, new Vector2(520f, 62f), new Vector2(230f, -196f),
+            Row(panel, "Cards in hand", -178f, null, null);
+            UIKit.Segmented(panel, GameModes.HandNames, GameModes.HandCards - GameModes.MinHand, new Vector2(620f, 66f), new Vector2(330f, -178f),
                 i => { GameModes.HandCards = GameModes.MinHand + i; Changed(); });
 
-            Row(panel, "Swap before play", -272f, UIKit.SwapInfoTitle, UIKit.SwapInfoText);
-            UIKit.Segmented(panel, GameSettings.OnOffNames, GameModes.Swap ? 1 : 0, new Vector2(520f, 62f), new Vector2(230f, -272f),
+            Row(panel, "Swap before play", -252f, UIKit.SwapInfoTitle, UIKit.SwapInfoText);
+            UIKit.Segmented(panel, GameSettings.OnOffNames, GameModes.Swap ? 1 : 0, new Vector2(620f, 66f), new Vector2(330f, -252f),
                 i => { GameModes.Swap = i == 1; Changed(); });
 
             // What that means for this table.
@@ -89,16 +90,16 @@ namespace Palace
             int n = Mathf.Clamp(players != null ? players() : 4, 2, 10);
             int decks = rules.DecksFor(n);
             string table = decks == 1 ? Loc.F("{0} players, 1 deck ({1} cards)", n, 52) : Loc.F("{0} players, {1} decks ({2} cards)", n, decks, decks * 52);
-            UIKit.Label(panel, table, 26f, new Vector2(940f, 44f), new Vector2(0f, -340f), TextAlignmentOptions.Center, UIKit.Text, false).text = table;
+            UIKit.Label(panel, table, 26f, new Vector2(480f, 44f), new Vector2(-470f, -338f), TextAlignmentOptions.Center, UIKit.Text, false).text = table;
 
-            UIKit.Button(panel, "Classic rules", new Vector2(300f, 80f), new Vector2(-170f, -425f), () => { GameModes.ResetToClassic(); Changed(); }, false, 28f);
-            UIKit.Button(panel, "Done", new Vector2(300f, 80f), new Vector2(170f, -425f), () => UnityEngine.Object.Destroy(layer.gameObject), true, 32f);
+            UIKit.Button(panel, "Classic rules", new Vector2(330f, 80f), new Vector2(60f, -338f), () => { GameModes.ResetToClassic(); Changed(); }, false, 28f);
+            UIKit.Button(panel, "Done", new Vector2(330f, 80f), new Vector2(430f, -338f), () => UnityEngine.Object.Destroy(layer.gameObject), true, 32f);
         }
 
         private static void Row(Transform panel, string label, float y, string infoTitle, string infoText)
         {
-            UIKit.Label(panel, label, 28f, new Vector2(400f, 56f), new Vector2(-300f, y), TextAlignmentOptions.Left, UIKit.Muted, true);
-            if (infoTitle != null) UIKit.InfoButton(panel, new Vector2(-75f, y), infoTitle, infoText);
+            UIKit.Label(panel, label, 28f, new Vector2(460f, 56f), new Vector2(-440f, y), TextAlignmentOptions.Left, UIKit.Muted, true);
+            if (infoTitle != null) UIKit.InfoButton(panel, new Vector2(-60f, y), infoTitle, infoText);
         }
     }
 }

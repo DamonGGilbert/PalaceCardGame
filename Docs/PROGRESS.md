@@ -223,7 +223,7 @@
 - [x] The picks go on the end of the room messages (LobbySeat.WriteExtras), so versions without them can still join (tested both ways round)
 
 ## Beginner help, cartoon burns and quieter opponents ✅ (code)
-- [x] Beginner help (on for the first 15 games, or switch it on in Help or Settings → Sound & speed): short tips the first time something comes up,
+- [x] Beginner help (on for the first 15 games, or switch it on in Help or Settings → Playing): short tips the first time something comes up,
       a Hint button on your turn (single player), and labels on special cards in hand. Help (always there, under React) opens a one-page quick guide
       (UI/HelpSheet.cs); How to Play opens on it too. The guided game is offered the first time either Play button is pressed. No rules changed
 - [x] Nearly every burn is now its own little show (Table/TableFxShows.cs, drawings in Visuals/BurnArt.cs, sounds in AudioManager.MakeBurnSounds): toxic goo melts
@@ -231,3 +231,17 @@
 - [x] Computer players speak about once every 40–65 seconds for the whole table (18–28 in the boss fight)
 - [x] Tests: `-palace-burnshots <dir> [ids]` photographs the burns; `-palace-beginner` turns beginner help on in a test game
 - [ ] Not yet tried on a phone, and the new sounds haven't been listened to
+
+## Near full-screen menus, card quiz and the shop lag ✅ (code)
+- [x] The lag after the shop: browsing left every painted card back, banner and frame in memory (measured: 731 pictures, 232 MB) and kept painting more. Now only
+      the tiles near the screen are built, and changing tab or leaving clears the rest (Cosmetics/DrawnArt.cs). Coming back from an ad or a payment
+      window re-sends pictures a few per frame. Measure it with `-palace-leavetest`
+- [x] Menus fill the safe area and scale up to fit (UI/FitScreen.cs: UIKit.FullPanel for screens, UIKit.PopupPanel for pop-ups). All text about 18% bigger, small print
+      more; Large is 32%. In-game buttons and questions about 25% bigger. Settings has a fourth tab, Playing (beginner help, hand order, reminders, reactions, card log)
+- [x] New main menu layout, with drifting suits, twinkles, light sweeping over gold buttons, sparkle bursts, and coins that fly to your total
+      (UI/MenuFx.cs, MenuDrift.cs, MenuShine.cs). Animations: Off in Settings turns them all off
+- [x] Card quiz (UI/CardQuiz.cs): 8 questions on the special cards, 1,000 coins once for a perfect score. On the main menu until it's won, then in How to Play.
+      Anyone who skips the guided game sees the whole game on one screen first, with the quiz one tap away
+- [x] Daily tip on the main menu (UI/DailyTip.cs); tap it for another
+- [x] Tests: `-palace-quizshots <dir>`, `-palace-leavetest`
+- [ ] Not yet tried on a phone

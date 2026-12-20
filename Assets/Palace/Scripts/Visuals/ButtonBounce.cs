@@ -15,7 +15,7 @@ namespace Palace
 
         public void OnPointerEnter(PointerEventData e) { over = true; Retarget(); }
         public void OnPointerExit(PointerEventData e) { over = false; down = false; Retarget(); }
-        public void OnPointerDown(PointerEventData e) { down = true; Retarget(); }
+        public void OnPointerDown(PointerEventData e) { down = true; Retarget(); if (selectable == null || selectable.IsInteractable()) MenuFx.Tap(transform); }
         public void OnPointerUp(PointerEventData e) { down = false; Retarget(); }
 
         private void Retarget()

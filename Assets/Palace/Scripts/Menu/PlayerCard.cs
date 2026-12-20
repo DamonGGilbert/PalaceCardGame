@@ -31,9 +31,7 @@ namespace Palace
             void Close() { if (overlay != null) UnityEngine.Object.Destroy(overlay); }
             shade.gameObject.AddComponent<Button>().onClick.AddListener(Close); // tapping outside the card closes it
 
-            var box = UIKit.Panel(shade.transform, new Vector2(1400f, 860f), Vector2.zero);
-            box.raycastTarget = true;
-            Transform b = box.transform;
+            Transform b = UIKit.PopupPanel(shade.transform, new Vector2(1400f, 860f));
 
             Portrait(b, p, 170f, new Vector2(-530f, 265f));
             NamePlate(b, p, lib, new Vector2(-170f, 305f));

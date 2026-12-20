@@ -56,7 +56,20 @@ namespace Palace
         {
             away = false;
             yield return null; // the graphics are back by the next frame
-            int n = Restore();
+            // A few each frame: sending them all at once froze the game after an ad or a payment window.
+            int n = 0;
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = all.Count - 1; i >= 0; i--)
+            {
+                if (i >= all.Count) continue;
+                Texture2D t = all[i];
+                if (t == null || !t.isReadable) { all.RemoveAt(i); continue; }
+                t.Apply(false, false);
+                n++;
+                if (watch.Elapsed.TotalMilliseconds < 6) continue;
+                yield return null;
+                watch.Restart();
+            }
             Debug.Log("[Palace] restored " + n + " drawn pictures after the game came back");
         }
     }

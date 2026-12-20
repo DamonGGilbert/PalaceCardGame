@@ -408,10 +408,10 @@ namespace Palace
         private Transform Panel(string title, Vector2 size, out GameObject screen)
         {
             screen = UIBuild.Stretch(title, root).gameObject;
-            var panel = UIKit.Panel(screen.transform, size, Vector2.zero);
-            UIKit.Label(panel.transform, title, 54f, new Vector2(size.x - 60f, 80f), new Vector2(0f, size.y * 0.5f - 60f),
+            Transform panel = UIKit.FullPanel(screen.transform, size);
+            UIKit.Label(panel, title, 54f, new Vector2(size.x - 60f, 80f), new Vector2(0f, size.y * 0.5f - 60f),
                 TextAlignmentOptions.Center, UIKit.Gold, true);
-            return panel.transform;
+            return panel;
         }
 
         // testing only

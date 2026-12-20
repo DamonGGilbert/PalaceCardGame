@@ -15,6 +15,7 @@ namespace Palace
         {
             public Func<Color32[]> paint;
             public Action<Color32[]> done;
+            public Action dropped;
             public Color32[] pixels;
         }
 
@@ -30,12 +31,27 @@ namespace Palace
         private static ArtPainter pump;
 
         // Paint in the background. paint must be pure maths (no Unity objects); done runs on the main thread.
-        public static void Queue(Func<Color32[]> paint, Action<Color32[]> done, bool isUrgent)
+        public static void Queue(Func<Color32[]> paint, Action<Color32[]> done, bool isUrgent, Action dropped)
         {
             Start();
-            var job = new Job { paint = paint, done = done };
+            var job = new Job { paint = paint, done = done, dropped = dropped };
             lock (gate) (isUrgent ? urgent : later).Enqueue(job);
             if (!noThreads) signal.Release();
+        }
+
+        // Forget everything still waiting to be painted (the screen that wanted it has closed).
+        public static void DropWaiting()
+        {
+            var gone = new List<Job>();
+            lock (gate)
+            {
+                gone.AddRange(urgent);
+                gone.AddRange(later);
+                urgent.Clear();
+                later.Clear();
+            }
+            while (finished.TryDequeue(out Job job)) gone.Add(job);
+            foreach (var job in gone) job.dropped?.Invoke();
         }
 
         private static void Start()

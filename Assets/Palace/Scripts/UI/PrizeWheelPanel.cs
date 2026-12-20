@@ -9,13 +9,14 @@ namespace Palace
     // The prize wheel screen: the wheel (drawn in code), a pointer at the top, SPIN, the spins left or the time until the next free one.
     public sealed class PrizeWheelPanel : MonoBehaviour
     {
-        private const float Radius = 290f, WheelY = 95f;
+        private const float Radius = 290f, WheelX = -370f, WheelY = -16f, SideX = 350f;
         private const int LightCount = 20;
         private const float LightRadius = Radius * (239f / 256f);   // the middle of the dark rim
         private static readonly Color LightOn = new Color(1f, 0.96f, 0.78f), LightOff = new Color(0.55f, 0.42f, 0.22f);
         private readonly Image[] lights = new Image[LightCount];
 
         private Transform box;
+        private GameObject rays;
         private RectTransform wheel;
         private RawImage face;
         private Texture2D faceTexture;
@@ -31,6 +32,7 @@ namespace Palace
             var canvas = parent.GetComponentInParent<Canvas>();
             var root = canvas != null ? canvas.rootCanvas.transform : parent;
             var layer = UIKit.Layer(root, "PrizeWheel", UIKit.Scrim);
+            UIKit.Bleed(layer);
             layer.SetAsLastSibling();
             var panel = layer.gameObject.AddComponent<PrizeWheelPanel>();
             panel.Build(layer);
@@ -39,14 +41,16 @@ namespace Palace
 
         private void Build(RectTransform layer)
         {
-            box = UIKit.Panel(layer, new Vector2(900f, 1040f), Vector2.zero).transform;
-            UIKit.Label(box, "Prize wheel", 50f, new Vector2(800f, 70f), new Vector2(0f, 470f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            box = UIKit.FullPanel(layer, new Vector2(1480f, 720f));
+            UIKit.Label(box, "Prize wheel", 60f, new Vector2(640f, 80f), new Vector2(SideX, 290f), TextAlignmentOptions.Center, UIKit.Gold, true);
+
+            rays = MenuFx.Rays(box, new Vector2(WheelX, WheelY), Radius * 3.1f, new Color(1f, 0.8f, 0.35f, 0.3f));
 
             // A soft shadow under the wheel lifts it off the panel.
-            UIBuild.Image("Shadow", box, FxSprites.Dot, new Color(0f, 0f, 0f, 0.55f), new Vector2(Radius * 2.25f, Radius * 2.25f), new Vector2(0f, WheelY - 16f)).raycastTarget = false;
+            UIBuild.Image("Shadow", box, FxSprites.Dot, new Color(0f, 0f, 0f, 0.55f), new Vector2(Radius * 2.25f, Radius * 2.25f), new Vector2(WheelX, WheelY - 16f)).raycastTarget = false;
 
             // The wheel and its labels turn together.
-            wheel = UIBuild.Rect("Wheel", box, new Vector2(Radius * 2f, Radius * 2f), new Vector2(0f, WheelY));
+            wheel = UIBuild.Rect("Wheel", box, new Vector2(Radius * 2f, Radius * 2f), new Vector2(WheelX, WheelY));
             face = wheel.gameObject.AddComponent<RawImage>();
             face.raycastTarget = false;
             ShowWheel(PrizeWheel.Prizes);
@@ -56,27 +60,28 @@ namespace Palace
             {
                 float a = i * Mathf.PI * 2f / LightCount;
                 var bulb = UIBuild.Image("Light", box, UIKit.CircleSprite, LightOff, new Vector2(13f, 13f),
-                    new Vector2(0f, WheelY) + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * LightRadius);
+                    new Vector2(WheelX, WheelY) + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * LightRadius);
                 bulb.raycastTarget = false;
                 lights[i] = bulb;
             }
 
             // The pointer: a gold pin at the top pointing down at the winning segment.
-            var pointer = UIBuild.Image("Pointer", box, PointerSprite(), Color.white, new Vector2(66f, 84f), new Vector2(0f, WheelY + Radius + 4f));
+            var pointer = UIBuild.Image("Pointer", box, PointerSprite(), Color.white, new Vector2(66f, 84f), new Vector2(WheelX, WheelY + Radius + 4f));
             pointer.raycastTarget = false;
 
             // The hub: a dark ring, a gold disc and a bright centre.
-            var hub = UIBuild.Image("Hub", box, UIKit.CircleSprite, new Color(0.12f, 0.10f, 0.10f), new Vector2(96f, 96f), new Vector2(0f, WheelY));
+            var hub = UIBuild.Image("Hub", box, UIKit.CircleSprite, new Color(0.12f, 0.10f, 0.10f), new Vector2(96f, 96f), new Vector2(WheelX, WheelY));
             UIBuild.Image("HubGold", hub.transform, UIKit.CircleSprite, UIKit.Gold, new Vector2(76f, 76f), Vector2.zero);
             UIBuild.Image("HubShine", hub.transform, UIKit.CircleSprite, new Color(1f, 0.95f, 0.78f), new Vector2(40f, 40f), new Vector2(0f, 3f));
             StartCoroutine(Twinkle());
 
-            result = UIKit.Label(box, "", 38f, new Vector2(840f, 56f), new Vector2(0f, -232f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            status = UIKit.Label(box, "", 22f, new Vector2(840f, 110f), new Vector2(0f, -318f), TextAlignmentOptions.Center, UIKit.Muted);
+            result = UIKit.Label(box, "", 38f, new Vector2(690f, 100f), new Vector2(SideX, 175f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            result.textWrappingMode = TextWrappingModes.Normal;
+            status = UIKit.Label(box, "", 24f, new Vector2(660f, 200f), new Vector2(SideX, 10f), TextAlignmentOptions.Center, UIKit.Muted);
             status.textWrappingMode = TextWrappingModes.Normal;
 
-            spinButton = UIKit.Button(box, "SPIN", new Vector2(300f, 84f), new Vector2(-170f, -430f), OnSpin, true, 36f);
-            closeButton = UIKit.Button(box, "Close", new Vector2(240f, 84f), new Vector2(170f, -430f), () => Destroy(gameObject), false, 30f);
+            spinButton = UIKit.Button(box, "SPIN", new Vector2(460f, 120f), new Vector2(SideX, -165f), OnSpin, true, 48f);
+            closeButton = UIKit.Button(box, "Close", new Vector2(300f, 80f), new Vector2(SideX, -285f), () => Destroy(gameObject), false, 30f);
 
             PrizeWheel.Changed += Refresh;
             Refresh();
@@ -116,7 +121,7 @@ namespace Palace
             }
 
             if (infoButton != null) Destroy(infoButton.gameObject);
-            infoButton = UIKit.InfoButton(box, new Vector2(390f, 470f), "Prize wheel", PrizeWheel.OddsText(prizes));
+            infoButton = UIKit.InfoButton(box, new Vector2(690f, 300f), "Prize wheel", PrizeWheel.OddsText(prizes));
         }
 
         private void OnDestroy()
@@ -139,6 +144,7 @@ namespace Palace
                 ? "<size=190%><b><color=#F2C24D>" + (spins == 1 ? Loc.T("1 SPIN READY") : Loc.F("{0} SPINS READY", spins)) + "</color></b></size>"
                 : "<size=130%><color=#E8DCC4>" + now + "</color></size>";
             status.text = big + "\n" + earn;
+            if (rays != null) rays.SetActive(spins > 0 || spinning);
             spinButton.interactable = !spinning && spins > 0;
             UIKit.SetButtonLabel(spinButton, spins > 1 ? Loc.F("SPIN  x{0}", spins) : "SPIN"); // how many are stored, on the button itself
             closeButton.interactable = !spinning;
@@ -248,6 +254,8 @@ namespace Palace
             result.text = message;
             result.color = prize.Jackpot ? new Color(1f, 0.85f, 0.3f) : UIKit.Gold;
             StartCoroutine(UIMotion.PopIn(new[] { result.transform }));
+            MenuFx.Prize(wheel, prize.Jackpot ? 60 : 26);
+            if (prize.Type == PrizeWheel.Kind.Coins) MenuFx.Coins(wheel, prize.Amount);
             if (prize.Jackpot) StartCoroutine(JackpotFlash());
         }
 

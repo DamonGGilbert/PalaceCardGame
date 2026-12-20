@@ -46,6 +46,13 @@ namespace Palace
             return img.rectTransform;
         }
 
+        // A backdrop inside the 1920 x 1080 menu area: runs past it so it covers wider and taller screens too.
+        public static void Bleed(RectTransform backdrop)
+        {
+            backdrop.offsetMin = Vector2.one * -900f;
+            backdrop.offsetMax = Vector2.one * 900f;
+        }
+
         public static Image Panel(Transform parent, Vector2 size, Vector2 position, Color? color = null)
         {
             var img = UIBuild.Image("Panel", parent, PanelSprite, color ?? Dark, size, position);
@@ -53,6 +60,12 @@ namespace Palace
             img.raycastTarget = true;
             return img;
         }
+
+        // A menu screen: wood over nearly the whole screen, with what you build on it (size units) scaled up to fit.
+        public static Transform FullPanel(Transform parent, Vector2 size) => FitScreen.Create(parent, size, true, 1.6f).Content;
+
+        // A pop-up: as big as it can comfortably be.
+        public static Transform PopupPanel(Transform parent, Vector2 size, float maxScale = 1.4f) => FitScreen.Create(parent, size, false, maxScale).Content;
 
         public static TextMeshProUGUI Label(Transform parent, string text, float size, Vector2 rectSize, Vector2 position,
             TextAlignmentOptions align = TextAlignmentOptions.Center, Color? color = null, bool bold = false)
@@ -156,11 +169,11 @@ namespace Palace
             var layer = Layer(parent, "InfoPopup", Scrim);
             layer.SetAsLastSibling();
             layer.gameObject.AddComponent<Button>().onClick.AddListener(() => UnityEngine.Object.Destroy(layer.gameObject));
-            var panel = Panel(layer, new Vector2(980f, 520f), Vector2.zero);
-            Label(panel.transform, title, 46f, new Vector2(900f, 64f), new Vector2(0f, 190f), TextAlignmentOptions.Center, Gold, true);
-            var text = Label(panel.transform, body, 28f, new Vector2(900f, 290f), new Vector2(0f, 10f), TextAlignmentOptions.Center, Text);
+            Transform panel = PopupPanel(layer, new Vector2(980f, 520f));
+            Label(panel, title, 46f, new Vector2(900f, 64f), new Vector2(0f, 190f), TextAlignmentOptions.Center, Gold, true);
+            var text = Label(panel, body, 28f, new Vector2(900f, 290f), new Vector2(0f, 10f), TextAlignmentOptions.Center, Text);
             text.textWrappingMode = TextWrappingModes.Normal;
-            Button(panel.transform, "OK", new Vector2(240f, 76f), new Vector2(0f, -190f), () => UnityEngine.Object.Destroy(layer.gameObject), true);
+            Button(panel, "OK", new Vector2(240f, 76f), new Vector2(0f, -190f), () => UnityEngine.Object.Destroy(layer.gameObject), true);
         }
 
         public const string SwapInfoTitle = "Swap before play";
@@ -240,7 +253,7 @@ namespace Palace
                 {
                     for (int b = 0; b < buttons.Length; b++) SetButtonStyle(buttons[b], b == index);
                     onChange?.Invoke(index);
-                }, i == selected, 24f);
+                }, i == selected, 27f);
             }
             return buttons;
         }

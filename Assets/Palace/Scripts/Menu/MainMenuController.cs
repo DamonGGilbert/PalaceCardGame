@@ -93,6 +93,7 @@ namespace Palace
             dailiesBadgeText.text = left.ToString();
             RefreshBossEye();
             RefreshCorners();
+            RefreshLearn();
         }
         // main menu corners and picture
 
@@ -123,7 +124,7 @@ namespace Palace
         {
             var label = button.GetComponentInChildren<TextMeshProUGUI>();
             if (label != null) label.rectTransform.anchoredPosition = new Vector2(30f, 13f);
-            var sub = UIKit.Label(button, "", 21f, new Vector2(button is RectTransform brt ? brt.sizeDelta.x - 70f : 240f, 28f), new Vector2(30f, -21f),
+            var sub = UIKit.Label(button, "", 21f, new Vector2(button is RectTransform brt ? brt.sizeDelta.x - 104f : 220f, 28f), new Vector2(30f, -21f),
                 TextAlignmentOptions.Center, UIKit.Text, false);
             sub.textWrappingMode = TextWrappingModes.NoWrap;
             sub.overflowMode = TextOverflowModes.Ellipsis;
@@ -226,6 +227,7 @@ namespace Palace
             if (menuColourArg >= 0 && menuColourArg + 1 < Environment.GetCommandLineArgs().Length
                 && int.TryParse(Environment.GetCommandLineArgs()[menuColourArg + 1], out int mc)) MenuColours.TestIndex = mc;
             UIKit.Init(tableTheme);
+            FitScreen.SuitSprites = new[] { cardTheme.spades, cardTheme.hearts, cardTheme.diamonds, cardTheme.clubs };
             int langArg = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-lang"); // testing only
             if (langArg >= 0 && langArg + 1 < Environment.GetCommandLineArgs().Length && int.TryParse(Environment.GetCommandLineArgs()[langArg + 1], out int lang)) Loc.TestLanguage = lang;
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-showcase") >= 0) Cosmetics.ShowcaseForTesting();
@@ -266,7 +268,7 @@ namespace Palace
             bool automated = Array.IndexOf(runArgs, "-palace-autoplay") >= 0 || Array.IndexOf(runArgs, "-palace-net") >= 0 || Array.IndexOf(runArgs, "-palace-nametest") >= 0
                              || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0 || Array.IndexOf(runArgs, "-palace-shoptest") >= 0
                              || Array.IndexOf(runArgs, "-palace-strikeshots") >= 0 || Array.IndexOf(runArgs, "-palace-liveshots") >= 0
-                             || Array.IndexOf(runArgs, "-palace-burnshots") >= 0 || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0;
+                             || Array.IndexOf(runArgs, "-palace-burnshots") >= 0 || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0 || Array.IndexOf(runArgs, "-palace-leavetest") >= 0 || Array.IndexOf(runArgs, "-palace-quizshots") >= 0;
             firstRunTest = Array.IndexOf(runArgs, "-palace-firstrun") >= 0; // testing only: the first-launch order
             if (firstRunTest) AdConsent.TestAsk = true;
             bool backFromGame = GameLaunch.SplashShown;
@@ -305,6 +307,8 @@ namespace Palace
             else if (Array.IndexOf(args, "-palace-strikeshots") >= 0) StartCoroutine(StrikeShots());
             else if (Array.IndexOf(args, "-palace-burnshots") >= 0) StartCoroutine(BurnShots());
             else if (Array.IndexOf(args, "-palace-custperf") >= 0) StartCoroutine(CustomisePerf());
+            else if (Array.IndexOf(args, "-palace-leavetest") >= 0) StartCoroutine(LeaveTest());
+            else if (Array.IndexOf(args, "-palace-quizshots") >= 0) StartCoroutine(QuizShots());
             else if (Array.IndexOf(args, "-palace-liveshots") >= 0) StartCoroutine(LiveShots());
             else if (Array.IndexOf(args, "-palace-wheeltest") >= 0)
             {
@@ -325,7 +329,11 @@ namespace Palace
             foreach (var p in new[] { mainPanel, singlePanel, multiPanel, howPanel, settingsPanel, creditsPanel, customisePanel, progressPanel })
                 p.SetActive(p == panel);
             if (panel == progressPanel) Progress.MarkSeen(); // clears the red dot on the Progress button
-            if (panel == mainPanel) RefreshBadges();
+            if (panel == mainPanel)
+            {
+                RefreshBadges();
+                StartCoroutine(ShowWinnings());
+            }
             if (panel != null)
             {
                 StartCoroutine(UIMotion.Appear(panel.transform));
@@ -341,17 +349,17 @@ namespace Palace
             ClosePopup();
             var layer = UIKit.Layer(root.parent, "Popup", UIKit.Scrim);
             popup = layer.gameObject;
-            var panel = UIKit.Panel(layer, new Vector2(900f, 420f), Vector2.zero);
-            StartCoroutine(UIMotion.Appear(panel.transform));
-            UIKit.Label(panel.transform, title, 48f, new Vector2(820f, 70f), new Vector2(0f, 140f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            var text = UIKit.Label(panel.transform, body, 30f, new Vector2(820f, 160f), new Vector2(0f, 20f), TextAlignmentOptions.Center, UIKit.Text);
+            Transform panel = UIKit.PopupPanel(layer, new Vector2(900f, 420f), 1.5f);
+            StartCoroutine(UIMotion.Appear(panel));
+            UIKit.Label(panel, title, 48f, new Vector2(820f, 70f), new Vector2(0f, 140f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            var text = UIKit.Label(panel, body, 30f, new Vector2(820f, 160f), new Vector2(0f, 20f), TextAlignmentOptions.Center, UIKit.Text);
             text.textWrappingMode = TextWrappingModes.Normal;
             if (b == null)
-                UIKit.Button(panel.transform, a, new Vector2(320f, 80f), new Vector2(0f, -140f), () => { ClosePopup(); onA?.Invoke(); }, true);
+                UIKit.Button(panel, a, new Vector2(320f, 80f), new Vector2(0f, -140f), () => { ClosePopup(); onA?.Invoke(); }, true);
             else
             {
-                UIKit.Button(panel.transform, a, new Vector2(360f, 80f), new Vector2(-195f, -140f), () => { ClosePopup(); onA?.Invoke(); }, true);
-                UIKit.Button(panel.transform, b, new Vector2(360f, 80f), new Vector2(195f, -140f), () => { ClosePopup(); onB?.Invoke(); });
+                UIKit.Button(panel, a, new Vector2(360f, 80f), new Vector2(-195f, -140f), () => { ClosePopup(); onA?.Invoke(); }, true);
+                UIKit.Button(panel, b, new Vector2(360f, 80f), new Vector2(195f, -140f), () => { ClosePopup(); onB?.Invoke(); });
             }
         }
 
@@ -464,6 +472,7 @@ namespace Palace
                     if (coinsLabel != null) coinsLabel.text = Loc.F("{0} coins", Cosmetics.Coins);
                     RefreshWheel();
                     ShowToast(line);
+                    if (coinsLabel != null) StartCoroutine(ShowWinnings());
                 });
         }
 
@@ -584,7 +593,7 @@ namespace Palace
             GameSettings.TutorialOffered = true;
             GameSettings.Save();
             Popup(Loc.T("New to Shedhead?"), Loc.T("The guided game teaches you as you play, and it's the easiest way to start. Or jump straight in: short tips will pop up, and you can press Help or Hint any time."),
-                "Teach me", StartTutorial, "Just play", carryOn);
+                "Teach me", StartTutorial, "Just play", () => ShowQuickGuide(carryOn));
         }
 
         private void StartTutorial()
@@ -779,10 +788,15 @@ namespace Palace
 
         private void BuildMain()
         {
-            mainPanel = UIBuild.Stretch("Main", root).gameObject;
+            mainPanel = UIBuild.Rect("Main", root, Vector2.zero, Vector2.zero).gameObject;
+            FitScreen.Cover((RectTransform)mainPanel.transform); // the whole screen, so the corner buttons sit in the real corners
             Transform p = mainPanel.transform;
+            Transform tl = Corner(p, 0f, 1f), tr = Corner(p, 1f, 1f), bl = Corner(p, 0f, 0f), br = Corner(p, 1f, 0f);
 
-            var title = UIKit.Label(p, "SHEDHEAD", 136f, new Vector2(1200f, 190f), new Vector2(0f, 330f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            MenuFx.Rays(p, new Vector2(0f, 400f), 1250f, new Color(1f, 0.78f, 0.35f, 0.17f));
+            // On squarer screens the corners are close, so the title is smaller and sits between your picture and the coins.
+            bool tight = FitScreen.Area.x < 2150f && FitScreen.Area.y < 1250f;
+            var title = UIKit.Label(p, "SHEDHEAD", tight ? 96f : 122f, new Vector2(tight ? 860f : 1100f, 190f), new Vector2(tight ? 40f : 0f, 420f), TextAlignmentOptions.Center, UIKit.Gold, true);
             title.characterSpacing = 16f;
             title.outlineWidth = 0.12f;
             title.outlineColor = new Color32(0, 0, 0, 180);
@@ -791,31 +805,33 @@ namespace Palace
             var titleTap = title.gameObject.AddComponent<Button>();
             titleTap.transition = Selectable.Transition.None;
             titleTap.onClick.AddListener(() => TapTitle(title.rectTransform));
-            var sub = UIKit.Label(p, "THE CLASSIC CARD GAME", 30f, new Vector2(1200f, 50f), new Vector2(0f, 222f), TextAlignmentOptions.Center, UIKit.Muted, true);
+            var sub = UIKit.Label(p, "THE CLASSIC CARD GAME", 26f, new Vector2(1100f, 44f), new Vector2(0f, 322f), TextAlignmentOptions.Center, UIKit.Muted, true);
             sub.characterSpacing = 6f;
 
-            BuildFan(p, new Vector2(-600f, -60f), new[] { new Card(0, Rank.Queen, Suit.Hearts), new Card(1, Rank.King, Suit.Clubs) }, -1f);
-            BuildFan(p, new Vector2(600f, -60f), new[] { new Card(2, Rank.Seven, Suit.Spades), new Card(3, Rank.Eight, Suit.Diamonds) }, 1f);
+            BuildFan(p, new Vector2(-630f, -110f), new[] { new Card(0, Rank.Queen, Suit.Hearts), new Card(1, Rank.King, Suit.Clubs) }, -1f);
+            BuildFan(p, new Vector2(630f, -110f), new[] { new Card(2, Rank.Seven, Suit.Spades), new Card(3, Rank.Eight, Suit.Diamonds) }, 1f);
 
             // Big, easy-to-tap buttons (Credits lives in Settings, which leaves room for them).
-            var size = new Vector2(580f, 88f);
-            const float top = 138f, step = 96f, font = 36f;
-            UIKit.Button(p, "Single Player", size, new Vector2(0f, top), OpenSinglePlayer, true, 40f);
-            UIKit.Button(p, "Multiplayer", size, new Vector2(0f, top - step), () => OfferTutorial(() => OpenMultiplayer()), false, font);
-            var progressButton = UIKit.Button(p, "Progress", size, new Vector2(0f, top - step * 2), OpenProgress, false, font);
-            UIKit.Button(p, "Customise", size, new Vector2(0f, top - step * 3), OpenCustomise, false, font);
-            UIKit.Button(p, "How to Play", size, new Vector2(0f, top - step * 4), () => Show(howPanel), false, font);
-            UIKit.Button(p, "Settings", size, new Vector2(0f, top - step * 5), () => Show(settingsPanel), false, font);
+            var big = new Vector2(700f, 122f);
+            var size = new Vector2(344f, 108f);
+            const float left = -178f, right = 178f, font = 38f;
+            MenuFx.Shine(UIKit.Button(p, "Single Player", big, new Vector2(0f, 226f), OpenSinglePlayer, true, 52f));
+            UIKit.Button(p, "Multiplayer", big, new Vector2(0f, 94f), () => OfferTutorial(() => OpenMultiplayer()), false, 48f);
+            var progressButton = UIKit.Button(p, "Progress", size, new Vector2(left, -32f), OpenProgress, false, font);
+            UIKit.Button(p, "Customise", size, new Vector2(right, -32f), OpenCustomise, false, font);
+            UIKit.Button(p, "How to Play", size, new Vector2(left, -150f), () => Show(howPanel), false, font);
+            UIKit.Button(p, "Settings", size, new Vector2(right, -150f), () => Show(settingsPanel), false, font);
+            BuildLearn(p);
 
             // Red dot with the number of daily challenges still to do.
-            var dot = ColourModes.AlertDot(progressButton.transform, 52f, new Vector2(size.x * 0.5f - 34f, 28f), "DailiesLeft");
+            var dot = ColourModes.AlertDot(progressButton.transform, 52f, new Vector2(size.x * 0.5f - 26f, 40f), "DailiesLeft");
             dailiesBadge = dot.gameObject;
             dot.gameObject.AddComponent<Pulse>();
             dailiesBadgeText = UIBuild.Text("Count", dot.transform, "", 28f, Color.white, new Vector2(52f, 52f), Vector2.zero,
                 TextAlignmentOptions.Center, UIKit.Font, true, false);
 
             // Level badge, top left: tap it to open Progress.
-            var badge = UIKit.Panel(p, new Vector2(340f, 108f), Vector2.zero);
+            var badge = UIKit.Panel(tl, new Vector2(340f, 108f), Vector2.zero);
             var brt = badge.rectTransform;
             brt.anchorMin = brt.anchorMax = new Vector2(0f, 1f);
             brt.anchoredPosition = new Vector2(200f, -66f);
@@ -835,7 +851,7 @@ namespace Palace
             badgeStreak = UIKit.Label(badge.transform, "", 22f, new Vector2(300f, 32f), new Vector2(0f, -36f), TextAlignmentOptions.Left, UIKit.Muted);
 
             // The player's own picture and frame beside the badge (tap to choose another in Customise).
-            var avHit = UIBuild.Image("MyPicture", p, UIKit.CircleSprite, new Color(0.3f, 0.22f, 0.14f), new Vector2(92f, 92f), Vector2.zero);
+            var avHit = UIBuild.Image("MyPicture", tl, UIKit.CircleSprite, new Color(0.3f, 0.22f, 0.14f), new Vector2(92f, 92f), Vector2.zero);
             var art = avHit.rectTransform;
             art.anchorMin = art.anchorMax = new Vector2(0f, 1f);
             art.anchoredPosition = new Vector2(436f, -66f);
@@ -849,7 +865,7 @@ namespace Palace
             menuAvatarFrame.raycastTarget = false;
 
             // Daily rewards, under the level badge: a red dot while today's reward is waiting.
-            var daily = UIKit.Button(p, "Daily rewards", new Vector2(300f, 64f), Vector2.zero, OpenDailyRewards, false, 26f);
+            var daily = UIKit.Button(tl, "Daily rewards", new Vector2(300f, 64f), Vector2.zero, OpenDailyRewards, false, 26f);
             var drt = (RectTransform)daily.transform;
             drt.anchorMin = drt.anchorMax = new Vector2(0f, 1f);
             drt.anchoredPosition = new Vector2(180f, -158f);
@@ -860,7 +876,7 @@ namespace Palace
             RefreshDaily();
 
             // The daily mini-games, under the daily rewards: a red dot while either is still to play today.
-            var gamesButton = UIKit.Button(p, "Daily games", new Vector2(300f, 64f), Vector2.zero, () => DailyGamesPanel.Open(root, cardTheme), false, 26f);
+            var gamesButton = UIKit.Button(tl, "Daily games", new Vector2(300f, 64f), Vector2.zero, () => DailyGamesPanel.Open(root, cardTheme), false, 26f);
             var grt = (RectTransform)gamesButton.transform;
             grt.anchorMin = grt.anchorMax = new Vector2(0f, 1f);
             grt.anchoredPosition = new Vector2(180f, -232f);
@@ -874,7 +890,7 @@ namespace Palace
             // The seasonal event (only while one is on): its name in the event's colour and the days left.
             if (SeasonalEvents.Active is SeasonalEvents.SeasonEvent ev)
             {
-                var evButton = UIKit.Button(p, ev.Name, new Vector2(300f, 76f), Vector2.zero, () => SeasonalEventPanel.Open(root), false, 24f);
+                var evButton = UIKit.Button(tl, ev.Name, new Vector2(300f, 76f), Vector2.zero, () => SeasonalEventPanel.Open(root), false, 24f);
                 eventButton = evButton.transform;
                 var ert = (RectTransform)evButton.transform;
                 ert.anchorMin = ert.anchorMax = new Vector2(0f, 1f);
@@ -903,7 +919,7 @@ namespace Palace
             }
 
 
-            coinsLabel = UIKit.Label(p, "", 32f, new Vector2(400f, 50f), new Vector2(0f, 0f), TextAlignmentOptions.Right, UIKit.Gold, true);
+            coinsLabel = UIKit.Label(tr, "", 34f, new Vector2(400f, 50f), new Vector2(0f, 0f), TextAlignmentOptions.Right, UIKit.Gold, true);
             var crt = coinsLabel.rectTransform;
             crt.anchorMin = crt.anchorMax = new Vector2(1f, 1f);
             crt.anchoredPosition = new Vector2(-230f, -50f);
@@ -911,7 +927,7 @@ namespace Palace
 
             // The prize wheel, under the coins: a little wheel that turns (faster when a spin is waiting), with a red dot counting spins waiting.
             const float wheelSize = 150f;
-            var wheelHit = UIBuild.Image("Prize wheel", p, UIKit.CircleSprite, new Color(0f, 0f, 0f, 0.35f), new Vector2(wheelSize + 12f, wheelSize + 12f), Vector2.zero);
+            var wheelHit = UIBuild.Image("Prize wheel", tr, UIKit.CircleSprite, new Color(0f, 0f, 0f, 0.35f), new Vector2(wheelSize + 12f, wheelSize + 12f), Vector2.zero);
             wheelHit.raycastTarget = true;
             var wrt = wheelHit.rectTransform;
             wrt.anchorMin = wrt.anchorMax = new Vector2(1f, 1f);
@@ -952,7 +968,7 @@ namespace Palace
             wheelBadgeText = UIBuild.Text("Count", wdot.transform, "", 28f, Color.white, new Vector2(186f, 50f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Font, true, false);
             wheelBadgeText.outlineWidth = 0.2f;
             wheelBadgeText.outlineColor = new Color32(80, 10, 5, 255);
-            wheelWait = UIKit.Label(p, "", 22f, new Vector2(320f, 32f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Muted);
+            wheelWait = UIKit.Label(tr, "", 22f, new Vector2(320f, 32f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Muted);
             var wwt = wheelWait.rectTransform;
             wwt.anchorMin = wwt.anchorMax = new Vector2(1f, 1f);
             wwt.anchoredPosition = new Vector2(-160f, -278f);
@@ -961,12 +977,16 @@ namespace Palace
             StartCoroutine(WheelClock());
 
             // Mystery cards, under the wheel: a card-back button with a badge when a pick or a card is waiting.
-            var mystery = UIKit.Button(p, "Mystery cards", new Vector2(240f, 70f), Vector2.zero, () => MysteryCardsPanel.Open(root, cardTheme), false, 23f);
+            var mystery = UIKit.Button(tr, "Mystery cards", new Vector2(240f, 70f), Vector2.zero, () => MysteryCardsPanel.Open(root, cardTheme), false, 23f);
             var mrt = (RectTransform)mystery.transform;
             mrt.anchorMin = mrt.anchorMax = new Vector2(1f, 1f);
             mrt.anchoredPosition = new Vector2(-160f, -362f);
             var mlabel = mystery.GetComponentInChildren<TextMeshProUGUI>();
-            if (mlabel != null) mlabel.rectTransform.anchoredPosition = new Vector2(22f, 0f);
+            if (mlabel != null)
+            {
+                mlabel.rectTransform.sizeDelta = new Vector2(172f, 70f);
+                mlabel.rectTransform.anchoredPosition = new Vector2(24f, 0f);
+            }
             Sprite mback = Cosmetics.Back != null ? Cosmetics.Back.Back : null;
             var micon = UIBuild.Image("Card", mystery.transform, mback, mback != null ? Color.white : new Color(0.55f, 0.15f, 0.12f), new Vector2(34f, 48f), new Vector2(-92f, 0f));
             micon.preserveAspect = true;
@@ -981,7 +1001,7 @@ namespace Palace
             RefreshMystery();
 
             // Bottom corners: the shop (left: today's deals, the coin bags and the free bonus coins are all in there, with a "New" dot until today's.
-            var shop = CornerButton(p, "Shop", new Vector2(0f, 0f), new Vector2(190f, 78f), new Vector2(310f, 92f), OpenShopFromMenu);
+            var shop = CornerButton(bl, "Shop", new Vector2(0f, 0f), new Vector2(190f, 78f), new Vector2(310f, 92f), OpenShopFromMenu);
             CornerIcon(shop.transform, FxSprites.Coin, new Color(1f, 0.82f, 0.3f), new Vector2(-112f, 0f), 46f);
             UIBuild.Image("Coin2", shop.transform, FxSprites.Coin, new Color(0.95f, 0.72f, 0.2f), new Vector2(34f, 34f), new Vector2(-94f, -14f)).raycastTarget = false;
             shopInfo = CornerSubtitle(shop.transform);
@@ -992,7 +1012,7 @@ namespace Palace
             dealsDot = sdot.gameObject;
             dealsDot.SetActive(DailyShop.IsNew);
 
-            var friends = CornerButton(p, "Friends", new Vector2(1f, 0f), new Vector2(-200f, 78f), new Vector2(340f, 92f), OpenFriendsFromMenu);
+            var friends = CornerButton(br, "Friends", new Vector2(1f, 0f), new Vector2(-200f, 78f), new Vector2(340f, 92f), OpenFriendsFromMenu);
             CornerIcon(friends.transform, UIKit.CircleSprite, new Color(0.55f, 0.75f, 0.95f), new Vector2(-128f, 6f), 26f);
             CornerIcon(friends.transform, UIKit.CircleSprite, new Color(0.55f, 0.75f, 0.95f), new Vector2(-128f, -18f), 40f, 0.55f);
             CornerIcon(friends.transform, UIKit.CircleSprite, new Color(0.95f, 0.8f, 0.5f), new Vector2(-108f, 2f), 26f);
@@ -1001,11 +1021,112 @@ namespace Palace
             RefreshCorners();
 
             bool canQuit = Application.platform != RuntimePlatform.IPhonePlayer && Application.platform != RuntimePlatform.WebGLPlayer;
-            if (canQuit) UIKit.Button(p, "Exit", size, new Vector2(0f, top - step * 6), Quit, false, font);
+            if (canQuit) UIKit.Button(p, "Exit", new Vector2(240f, 70f), new Vector2(0f, -478f), Quit, false, 32f);
 
             // The menu buttons pop in one after another each time the main menu appears.
             mainButtons.Clear();
-            foreach (Transform child in p) if (child.GetComponent<Button>() != null) mainButtons.Add(child);
+            foreach (Transform child in p) if (child.GetComponent<Button>() != null && child.GetComponent<Bob>() == null) mainButtons.Add(child);
+            foreach (Transform corner in new[] { tl, tr, bl, br })
+                foreach (Transform child in corner) if (child.GetComponent<Button>() != null) mainButtons.Add(child);
+            MenuFx.Attach(root, p, title.rectTransform, coinsLabel);
+        }
+
+        // A corner of the screen; everything in it is drawn a bit bigger.
+        private static Transform Corner(Transform parent, float x, float y)
+        {
+            var rt = UIBuild.Rect("Corner", parent, Vector2.zero, Vector2.zero, new Vector2(x, y));
+            rt.localScale = Vector3.one * 1.18f;
+            return rt;
+        }
+
+        private GameObject quizButton;
+        private RectTransform tipCard;
+        private TextMeshProUGUI tipText;
+
+        // Under the menu buttons: the card quiz (until its coins are won) and today's tip.
+        private void BuildLearn(Transform p)
+        {
+            var quiz = UIKit.Button(p, Loc.F("Card quiz: win {0} coins!", CardQuiz.Reward.ToString("N0")), new Vector2(700f, 88f), new Vector2(0f, -258f), OpenQuiz, true, 36f);
+            CornerIcon(quiz.transform, FxSprites.Coin, new Color(1f, 0.74f, 0.16f), new Vector2(-306f, 0f), 56f);
+            quiz.GetComponentInChildren<TextMeshProUGUI>().rectTransform.sizeDelta = new Vector2(550f, 88f);
+            quiz.GetComponentInChildren<TextMeshProUGUI>().rectTransform.anchoredPosition = new Vector2(30f, 0f);
+            MenuFx.Shine(quiz);
+            quizButton = quiz.gameObject;
+
+            var card = UIKit.Panel(p, new Vector2(820f, 116f), new Vector2(0f, -370f));
+            tipCard = card.rectTransform;
+            var button = card.gameObject.AddComponent<Button>();
+            card.gameObject.AddComponent<ButtonBounce>();
+            UIKit.Label(tipCard, "Daily tip", 26f, new Vector2(170f, 60f), new Vector2(-312f, 0f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            UIBuild.Image("Line", tipCard, null, new Color(1f, 0.85f, 0.5f, 0.35f), new Vector2(3f, 74f), new Vector2(-220f, 0f)).raycastTarget = false;
+            tipText = UIKit.Label(tipCard, "", 27f, new Vector2(590f, 96f), new Vector2(92f, 0f), TextAlignmentOptions.Left, UIKit.Text);
+            tipText.textWrappingMode = TextWrappingModes.Normal;
+            button.onClick.AddListener(() =>
+            {
+                AudioManager.Play(Sfx.Button, 0.7f);
+                DailyTip.Next();
+                tipText.text = DailyTip.Text;
+            });
+            RefreshLearn();
+        }
+
+        private void RefreshLearn()
+        {
+            if (quizButton == null) return;
+            bool show = !CardQuiz.Passed;
+            quizButton.SetActive(show);
+            tipCard.anchoredPosition = new Vector2(0f, show ? -370f : -300f);
+            tipText.text = DailyTip.Text;
+        }
+
+        private void OpenQuiz() => CardQuiz.Open(root, RefreshBadges);
+
+        // Skipped the lesson: the whole game on one screen, once, with the quiz one tap away.
+        private void ShowQuickGuide(Action carryOn)
+        {
+            ClosePopup();
+            var layer = UIKit.Layer(root.parent, "QuickGuide", UIKit.Scrim);
+            popup = layer.gameObject;
+            Transform panel = UIKit.FullPanel(layer, new Vector2(1540f, 900f));
+            StartCoroutine(UIMotion.Appear(panel));
+            UIKit.Label(panel, "The whole game in 20 seconds", 50f, new Vector2(1100f, 76f), new Vector2(0f, 395f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            HelpSheet.Build(UIBuild.Rect("Guide", panel, HelpSheet.Size, new Vector2(0f, 18f)), null);
+            MenuFx.Shine(UIKit.Button(panel, Loc.F("Card quiz: win {0} coins!", CardQuiz.Reward.ToString("N0")), new Vector2(580f, 88f), new Vector2(-250f, -390f), () =>
+            {
+                ClosePopup();
+                CardQuiz.Open(root, () => { RefreshBadges(); carryOn(); });
+            }, true, 32f));
+            UIKit.Button(panel, "Play now", new Vector2(400f, 88f), new Vector2(285f, -390f), () => { ClosePopup(); carryOn(); }, false, 34f);
+        }
+
+        private static int xpSeen = -1; // on the menu last time, so XP won since then can be shown arriving (coins: MenuFx.CoinsSeen)
+
+        private IEnumerator ShowWinnings()
+        {
+            int coins = Cosmetics.Coins, won = MenuFx.CoinsSeen < 0 ? 0 : coins - MenuFx.CoinsSeen;
+            int xp = Progress.TotalXp, xpBefore = xpSeen;
+            MenuFx.CoinsSeen = coins;
+            xpSeen = xp;
+            if (!UIMotion.Enabled) yield break;
+            if (xpBefore >= 0 && xp > xpBefore) StartCoroutine(FillXp(xpBefore, xp));
+            if (won <= 0) yield break;
+            yield return new WaitForSecondsRealtime(0.5f);
+            if (mainPanel.activeInHierarchy) MenuFx.Coins(mainPanel.transform, won);
+        }
+
+        // The level bar fills from where it was, and sparkles when it goes up a level.
+        private IEnumerator FillXp(int before, int after)
+        {
+            int oldLevel = Progress.LevelFor(before, out int was, out int wasNeeded), level = Progress.LevelFor(after, out int into, out int needed);
+            float from = oldLevel == level ? was / (float)wasNeeded : 0f, to = into / (float)needed;
+            var rt = badgeFill.rectTransform;
+            for (float t = 0f; t < 1f && badgeFill != null; t += Time.unscaledDeltaTime / 1.1f)
+            {
+                rt.sizeDelta = new Vector2(Mathf.Max(12f, 254f * Mathf.Lerp(from, to, 1f - (1f - t) * (1f - t))), rt.sizeDelta.y);
+                yield return null;
+            }
+            if (level > oldLevel && badgeLevel != null) MenuFx.Prize(badgeLevel.transform, 34);
+            RefreshBadges();
         }
 
         // Decorative fan: a card back (shows the Settings choice) plus two face cards.
@@ -1068,7 +1189,7 @@ namespace Palace
 
             // How well the computers play (same rules at every level).
             UIKit.Label(p, "Computer skill", 28f, new Vector2(260f, 50f), new Vector2(-280f, -20f), TextAlignmentOptions.Left, UIKit.Muted, true);
-            UIKit.Segmented(p, GameSettings.BotLevelNames, GameSettings.BotLevel, new Vector2(500f, 60f), new Vector2(130f, -20f), i =>
+            UIKit.Segmented(p, GameSettings.BotLevelNames, GameSettings.BotLevel, new Vector2(540f, 72f), new Vector2(150f, -18f), i =>
             {
                 GameSettings.BotLevel = i;
                 RefreshSkillNote();
@@ -1079,7 +1200,7 @@ namespace Palace
             // House rules: which card powers are on, decks, cards in hand (Classic = everything on).
             UIKit.Label(p, "House rules", 28f, new Vector2(240f, 50f), new Vector2(-290f, -130f), TextAlignmentOptions.Left, UIKit.Muted, true);
             modeLabel = UIKit.Label(p, "", 30f, new Vector2(330f, 50f), new Vector2(0f, -130f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            UIKit.Button(p, "Change", new Vector2(210f, 64f), new Vector2(300f, -130f),
+            UIKit.Button(p, "Change", new Vector2(230f, 72f), new Vector2(300f, -130f),
                 () => GameModePanel.Open(p, () => GameSettings.BotCount + 1, RefreshOpponents), false, 26f);
             RefreshOpponents();
 
@@ -1144,21 +1265,22 @@ namespace Palace
 
         private void BuildHowToPlay()
         {
-            Transform p = BuildScreen("How to Play", new Vector2(1200f, 900f), out howPanel, -390f);
+            Transform p = BuildScreen("How to Play", new Vector2(1540f, 900f), out howPanel, -390f);
             // The quick guide first; every detail is one tap away.
-            var full = UIKit.ScrollText(p, new Vector2(1100f, 640f), new Vector2(0f, 10f), RulesText, 26f).gameObject;
+            var full = UIKit.ScrollText(p, new Vector2(1460f, 640f), new Vector2(0f, 10f), RulesText, 26f).gameObject;
             var quick = UIBuild.Rect("Quick guide", p, HelpSheet.Size, new Vector2(0f, 10f));
             HelpSheet.Build(quick, null);
             full.SetActive(false);
-            ((RectTransform)lastBackButton.transform).anchoredPosition = new Vector2(-400f, -390f);
+            ((RectTransform)lastBackButton.transform).anchoredPosition = new Vector2(-590f, -394f);
             Button swap = null;
-            swap = UIKit.Button(p, "Full rules", new Vector2(300f, 70f), new Vector2(-110f, -390f), () =>
+            swap = UIKit.Button(p, "Full rules", new Vector2(320f, 84f), new Vector2(-280f, -394f), () =>
             {
                 full.SetActive(!full.activeSelf);
                 quick.gameObject.SetActive(!full.activeSelf);
                 UIKit.SetButtonLabel(swap, full.activeSelf ? "Quick guide" : "Full rules");
             }, false, 28f);
-            UIKit.Button(p, "Play the guided game", new Vector2(420f, 70f), new Vector2(280f, -390f), StartTutorial, true, 28f);
+            UIKit.Button(p, "Card quiz", new Vector2(320f, 84f), new Vector2(66f, -394f), OpenQuiz, false, 30f);
+            MenuFx.Shine(UIKit.Button(p, "Play the guided game", new Vector2(470f, 84f), new Vector2(486f, -394f), StartTutorial, true, 32f));
         }
 
         public const string RulesText =
@@ -1185,22 +1307,22 @@ namespace Palace
 
         private void BuildSettings()
         {
-            Transform p = BuildScreen("Settings", new Vector2(1100f, 980f), out settingsPanel, -420f);
-            const float step = 74f;
-            const float labelX = -330f, controlX = 150f;
-            var controlSize = new Vector2(600f, 60f);
-            var sliderSize = new Vector2(600f, 44f);
+            Transform p = BuildScreen("Settings", new Vector2(1300f, 780f), out settingsPanel, -336f);
+            const float step = 76f;
+            const float labelX = -430f, controlX = 190f;
+            var controlSize = new Vector2(800f, 66f);
+            var sliderSize = new Vector2(780f, 50f);
 
-            // Three tabs so nothing is cramped on a phone.
-            var tabs = new RectTransform[3];
+            // Four short tabs, so everything on them can be big.
+            var tabs = new RectTransform[4];
             for (int t = 0; t < tabs.Length; t++) tabs[t] = UIBuild.Stretch("Tab" + t, p);
             settingsTabs = tabs;
             int firstTab = Mathf.Max(0, GameLaunch.ReopenSettingsTab);
-            UIKit.Segmented(p, new[] { "Sound & speed", "Display", "Save & ads" }, firstTab, new Vector2(900f, 62f), new Vector2(0f, 330f), ShowSettingsTab);
+            UIKit.Segmented(p, new[] { "Sound & speed", "Display", "Playing", "Save & ads" }, firstTab, new Vector2(1220f, 66f), new Vector2(0f, 252f), ShowSettingsTab);
 
             // Sound & speed
-            Transform a = tabs[0];
-            float y = 226f;
+            Transform a = tabs[0], g = tabs[2];
+            float y = 164f;
             Row(a, "Sound effects", y);
             UIKit.Slider(a, sliderSize, new Vector2(controlX, y), 0f, 1f, GameSettings.SfxVolume, false, v => GameSettings.SfxVolume = v);
             y -= step;
@@ -1218,26 +1340,34 @@ namespace Palace
             Row(a, "Computer speed", y);
             UIKit.Segmented(a, GameSettings.BotSpeedNames, GameSettings.BotSpeed, controlSize, new Vector2(controlX, y), i => GameSettings.BotSpeed = i);
             y -= step;
-            Row(a, "Reminders", y);
-            UIKit.Segmented(a, GameSettings.OnOffNames, GameSettings.StreakReminders ? 1 : 0, controlSize, new Vector2(controlX, y), i =>
+            Row(a, "Frame rate", y);
+            UIKit.Segmented(a, GameSettings.FrameRateNames, GameSettings.FrameRateIndex, controlSize, new Vector2(controlX, y), i => GameSettings.FrameRateIndex = i);
+
+            // Playing
+            y = 164f;
+            Row(g, "Reminders", y);
+            UIKit.Segmented(g, GameSettings.OnOffNames, GameSettings.StreakReminders ? 1 : 0, controlSize, new Vector2(controlX, y), i =>
             {
                 if (i == 1) TurnOnReminders();
                 else GameSettings.StreakReminders = false;
             });
             y -= step;
-            Row(a, "Frame rate", y);
-            UIKit.Segmented(a, GameSettings.FrameRateNames, GameSettings.FrameRateIndex, controlSize, new Vector2(controlX, y), i => GameSettings.FrameRateIndex = i);
+            Row(g, "Beginner help", y);
+            UIKit.Segmented(g, GameSettings.OnOffNames, GameSettings.BeginnerHelp ? 1 : 0, controlSize, new Vector2(controlX, y), i => GameSettings.BeginnerHelp = i == 1);
             y -= step;
-            Row(a, "Beginner help", y);
-            UIKit.Segmented(a, GameSettings.OnOffNames, GameSettings.BeginnerHelp ? 1 : 0, controlSize, new Vector2(controlX, y), i => GameSettings.BeginnerHelp = i == 1);
+            Row(g, "Hand order", y);
+            UIKit.Segmented(g, GameSettings.HandOrderNames, GameSettings.HandOrder, controlSize, new Vector2(controlX, y), i => GameSettings.HandOrder = i);
             y -= step;
-            Row(a, "Hand order", y);
-            UIKit.Segmented(a, GameSettings.HandOrderNames, GameSettings.HandOrder, controlSize, new Vector2(controlX, y), i => GameSettings.HandOrder = i);
+            Row(g, "Reactions", y);
+            UIKit.Segmented(g, GameSettings.OnOffNames, GameSettings.ShowReactions ? 1 : 0, controlSize, new Vector2(controlX, y), i => GameSettings.ShowReactions = i == 1);
+            y -= step;
+            Row(g, "Card log", y);
+            UIKit.Segmented(g, GameSettings.OnOffNames, GameSettings.ShowCardLog ? 1 : 0, controlSize, new Vector2(controlX, y), i => GameSettings.ShowCardLog = i == 1);
 
             // Display
             Transform d = tabs[1];
-            const float dstep = 68f; // more rows than the other tabs, so a little tighter
-            y = 245f;
+            const float dstep = 70f; // more rows than the other tabs, so a little tighter
+            y = 174f;
             Row(d, "Language", y);
             UIKit.Segmented(d, GameSettings.LanguageNames, GameSettings.Language, controlSize, new Vector2(controlX, y), i =>
             {
@@ -1279,55 +1409,49 @@ namespace Palace
             Row(d, "Menu colour", y);
             MenuColourSwatches(d, new Vector2(controlX, y), controlSize.x);
             y -= dstep;
-            Row(d, "Reactions", y);
-            UIKit.Segmented(d, GameSettings.OnOffNames, GameSettings.ShowReactions ? 1 : 0, controlSize, new Vector2(controlX, y), i => GameSettings.ShowReactions = i == 1);
-            y -= dstep;
-            Row(d, "Card log", y);
-            UIKit.Segmented(d, GameSettings.OnOffNames, GameSettings.ShowCardLog ? 1 : 0, controlSize, new Vector2(controlX, y), i => GameSettings.ShowCardLog = i == 1);
-            y -= dstep;
-            var note = UIKit.Label(d, "4 colours: diamonds are blue and clubs are green, so every suit stands out. Colour-blind: ticks and new-item dots use colours that are easy to tell apart. Card log: every card played this game (tap Log beside the table).",
-                21f, new Vector2(960f, 70f), new Vector2(0f, y + 6f), TextAlignmentOptions.Center, UIKit.Muted);
+            var note = UIKit.Label(d, "4 colours: diamonds are blue and clubs are green, so every suit stands out.",
+                21f, new Vector2(1180f, 34f), new Vector2(0f, y + 24f), TextAlignmentOptions.Center, UIKit.Muted);
             note.textWrappingMode = TextWrappingModes.Normal;
 
             // Cloud save
-            Transform c = tabs[2];
+            Transform c = tabs[3];
             // Only offer the sign-in where this phone has one (the iPhone version has no Game Center plugin yet).
             var intro = UIKit.Label(c, CloudProgress.PlatformName == null && Application.platform == RuntimePlatform.IPhonePlayer
                     ? "Back up your coins, unlocks and purchases."
                     : "Back up your coins, unlocks and purchases. Sign in with Google Play Games (Android) or Game Center (iPhone) to take them to another phone.",
-                26f, new Vector2(900f, 110f), new Vector2(0f, 210f), TextAlignmentOptions.Center, UIKit.Text);
+                28f, new Vector2(1180f, 100f), new Vector2(0f, 150f), TextAlignmentOptions.Center, UIKit.Text);
             intro.textWrappingMode = TextWrappingModes.Normal;
-            cloudAccount = UIKit.Label(c, "", 26f, new Vector2(900f, 80f), new Vector2(0f, 90f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            cloudAccount = UIKit.Label(c, "", 28f, new Vector2(1180f, 60f), new Vector2(0f, 64f), TextAlignmentOptions.Center, UIKit.Gold, true);
             cloudAccount.textWrappingMode = TextWrappingModes.Normal;
-            cloudStatus = UIKit.Label(c, "", 24f, new Vector2(900f, 80f), new Vector2(0f, 10f), TextAlignmentOptions.Center, UIKit.Muted);
+            cloudStatus = UIKit.Label(c, "", 24f, new Vector2(1180f, 50f), new Vector2(0f, 8f), TextAlignmentOptions.Center, UIKit.Muted);
             cloudStatus.textWrappingMode = TextWrappingModes.Normal;
-            cloudSignIn = UIKit.Button(c, "Sync now", new Vector2(500f, 76f), new Vector2(-200f, -110f), CloudProgress.SignInWithAccount, true, 26f);
+            cloudSignIn = UIKit.Button(c, "Sync now", new Vector2(600f, 84f), new Vector2(-220f, -80f), CloudProgress.SignInWithAccount, true, 26f);
             UIKit.SetButtonLabel(cloudSignIn, Loc.F("Sign in with {0}", CloudProgress.PlatformName ?? "Google Play Games"));
-            cloudSync = UIKit.Button(c, "Sync now", new Vector2(300f, 76f), new Vector2(260f, -110f), CloudProgress.SyncNow, false, 28f);
+            cloudSync = UIKit.Button(c, "Sync now", new Vector2(360f, 84f), new Vector2(290f, -80f), CloudProgress.SyncNow, false, 28f);
             CloudProgress.Changed += RefreshCloud;
             RefreshCloud();
 
             // Personalised ads (phones only): the first-launch choice, changeable here. Ads show either way.
             if (LevelPlayAds.Supported)
             {
-                Row(c, "Personalised ads", -215f);
-                UIKit.Segmented(c, GameSettings.OnOffNames, AdConsent.Personalised ? 1 : 0, controlSize, new Vector2(controlX, -215f),
+                Row(c, "Personalised ads", -190f);
+                UIKit.Segmented(c, GameSettings.OnOffNames, AdConsent.Personalised ? 1 : 0, controlSize, new Vector2(controlX, -190f),
                     i => AdConsent.Set(i == 1));
             }
 
-            UIKit.Label(p, "Changes are saved automatically.", 22f, new Vector2(900f, 40f), new Vector2(0f, -345f), TextAlignmentOptions.Center, UIKit.Muted);
+            UIKit.Label(p, "Changes are saved automatically.", 20f, new Vector2(900f, 30f), new Vector2(0f, -280f), TextAlignmentOptions.Center, UIKit.Muted);
             // Credits live here rather than on the main menu: Back on the right, Credits on the left.
-            ((RectTransform)lastBackButton.transform).anchoredPosition = new Vector2(140f, -420f);
-            UIKit.Button(p, "Credits", new Vector2(240f, 70f), new Vector2(-140f, -420f), () => Show(creditsPanel));
+            ((RectTransform)lastBackButton.transform).anchoredPosition = new Vector2(155f, -336f);
+            UIKit.Button(p, "Credits", new Vector2(260f, 74f), new Vector2(-155f, -336f), () => Show(creditsPanel));
             // Rate the game and Send feedback, either side (the rating button waits for the App Store id on iPhone).
             if (RatePrompt.CanOpenStorePage)
-                UIKit.Button(p, "Rate Shedhead", new Vector2(250f, 70f), new Vector2(-405f, -420f), RatePrompt.OpenStorePage, false, 24f);
-            UIKit.Button(p, "Send feedback", new Vector2(250f, 70f), new Vector2(405f, -420f), RatePrompt.SendFeedback, false, 24f);
+                UIKit.Button(p, "Rate Shedhead", new Vector2(310f, 74f), new Vector2(-460f, -336f), RatePrompt.OpenStorePage, false, 27f);
+            UIKit.Button(p, "Send feedback", new Vector2(310f, 74f), new Vector2(460f, -336f), RatePrompt.SendFeedback, false, 27f);
             ShowSettingsTab(firstTab);
 
             void Row(Transform parent, string label, float rowY)
             {
-                UIKit.Label(parent, label, 28f, new Vector2(320f, 50f), new Vector2(labelX, rowY), TextAlignmentOptions.Left, UIKit.Text, true);
+                UIKit.Label(parent, label, 30f, new Vector2(340f, 56f), new Vector2(labelX, rowY), TextAlignmentOptions.Left, UIKit.Text, true);
             }
         }
 
@@ -1338,7 +1462,7 @@ namespace Palace
         private void ShowSettingsTab(int index)
         {
             for (int t = 0; t < settingsTabs.Length; t++) settingsTabs[t].gameObject.SetActive(t == index);
-            if (index == 2) RefreshCloud();
+            if (index == 3) RefreshCloud();
         }
 
         private void RefreshCloud()
@@ -1435,13 +1559,13 @@ namespace Palace
         private Transform BuildScreen(string title, Vector2 size, out GameObject screen, float backY = 0f)
         {
             screen = UIBuild.Stretch(title, root).gameObject;
-            var panel = UIKit.Panel(screen.transform, size, Vector2.zero);
-            UIKit.Label(panel.transform, title, 54f, new Vector2(size.x - 60f, 80f), new Vector2(0f, size.y * 0.5f - 60f),
+            Transform panel = UIKit.FullPanel(screen.transform, size);
+            UIKit.Label(panel, title, 54f, new Vector2(size.x - 60f, 80f), new Vector2(0f, size.y * 0.5f - 60f),
                 TextAlignmentOptions.Center, UIKit.Gold, true);
             float y = backY != 0f ? backY : -size.y * 0.5f + 60f;
-            lastBackButton = UIKit.Button(panel.transform, "Back", new Vector2(220f, 70f), new Vector2(0f, y), () => Show(mainPanel));
+            lastBackButton = UIKit.Button(panel, "Back", new Vector2(240f, 74f), new Vector2(0f, y), () => Show(mainPanel));
             screen.SetActive(false);
-            return panel.transform;
+            return panel;
         }
 
         // testing only
@@ -1829,6 +1953,135 @@ namespace Palace
                 }
             Debug.Log("[Perf] done");
             Application.Quit();
+        }
+
+        // Testing only (-palace-leavetest): the main menu's speed and memory before and after browsing every Customise tab.
+        private IEnumerator LeaveTest()
+        {
+            while (!mainPanel.activeSelf) yield return null;
+            yield return new WaitForSecondsRealtime(1f);
+            if (popup != null) ClosePopup();
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = -1;
+            yield return MenuSpeed("before browsing");
+            Show(customisePanel);
+            customise.Open();
+            foreach (CosmeticCategory cat in Enum.GetValues(typeof(CosmeticCategory)))
+            {
+                customise.TestShow(cat, 1f);
+                float worst = 0f, total = 0f;
+                int frames = 0;
+                while (total < 4f)
+                {
+                    customise.TestScrollShop(1f - Mathf.Clamp01(total / 3.8f));
+                    yield return null;
+                    worst = Mathf.Max(worst, Time.unscaledDeltaTime);
+                    total += Time.unscaledDeltaTime;
+                    frames++;
+                }
+                Debug.Log("[Leave] " + cat + ": " + (total / frames * 1000f).ToString("0.00") + " ms a frame, worst " + (worst * 1000f).ToString("0") + " ms");
+            }
+            customise.OpenShop();
+            yield return new WaitForSecondsRealtime(1f);
+            yield return MenuSpeed("in the shop");
+            customise.TestLeave();
+            yield return MenuSpeed("straight after leaving");
+            yield return MenuSpeed("a moment later");
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            int n = DrawnTextures.Restore();
+            Debug.Log("[Leave] coming back from a payment window: " + n + " pictures sent again in " + watch.ElapsedMilliseconds + " ms");
+            Application.Quit();
+        }
+
+        // Testing only (-palace-quizshots <dir>): the quick guide, the card quiz answered badly then perfectly, and the coins flying in.
+        // Puts this computer's quiz result and coins back afterwards.
+        private IEnumerator QuizShots()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(args, "-palace-quizshots");
+            string dir = i + 1 < args.Length ? args[i + 1] : "quizshots";
+            Directory.CreateDirectory(dir);
+            int n = 0;
+            IEnumerator Shot(string name, float wait)
+            {
+                yield return new WaitForSecondsRealtime(wait);
+                TestShots.Capture(Path.Combine(dir, "quiz_" + (n++) + "_" + name + ".png"));
+                yield return new WaitForSecondsRealtime(0.15f);
+            }
+            while (!mainPanel.activeSelf) yield return null;
+            bool passed = CardQuiz.Passed;
+            int coins = Cosmetics.Coins;
+            Progress.TestSetQuiz(false);
+            Show(mainPanel);
+            yield return Shot("menu", 1.5f);
+            ShowQuickGuide(() => Debug.Log("[Quiz] carried on to the game"));
+            yield return Shot("guide", 0.6f);
+            ClosePopup();
+            var quiz = CardQuiz.Open(root, RefreshBadges);
+            yield return Shot("question", 0.8f);
+            quiz.TestAnswer(true);
+            yield return Shot("right", 0.25f);
+            quiz.TestNext();
+            yield return new WaitForSecondsRealtime(0.4f);
+            quiz.TestAnswer(false);
+            yield return Shot("wrong", 0.3f);
+            for (int q = 2; q < quiz.TestCount; q++)
+            {
+                quiz.TestNext();
+                yield return null;
+                quiz.TestAnswer(q > 4);
+            }
+            quiz.TestNext();
+            yield return Shot("learn", 0.4f);
+            Debug.Log("[Quiz] after a bad go: passed " + CardQuiz.Passed + ", coins won " + (Cosmetics.Coins - coins));
+            quiz.TestAgain();
+            for (int q = 0; q < quiz.TestCount; q++)
+            {
+                quiz.TestAnswer(true);
+                yield return null;
+                quiz.TestNext();
+            }
+            yield return Shot("won", 0.35f);
+            yield return Shot("coins", 0.45f);
+            int won = Cosmetics.Coins - coins;
+            quiz.TestAgain();
+            for (int q = 0; q < quiz.TestCount; q++) { quiz.TestAnswer(true); quiz.TestNext(); }
+            Debug.Log("[Quiz] after a perfect go: passed " + CardQuiz.Passed + ", coins won " + won + ", after doing it twice " + (Cosmetics.Coins - coins));
+            Progress.TestSetQuiz(false);
+            quiz.TestAgain();
+            for (int q = 0; q < quiz.TestCount; q++) { quiz.TestAnswer(true); quiz.TestNext(); }
+            yield return new WaitForSecondsRealtime(1.2f);
+            quiz.TestClose();
+            yield return Shot("menu_flying", 0.75f);
+            yield return Shot("menu_after", 1.6f);
+            Cosmetics.AddCoins(coins - Cosmetics.Coins);
+            Progress.TestSetQuiz(passed);
+            yield return new WaitForSecondsRealtime(0.3f);
+            Application.Quit();
+        }
+
+        private static IEnumerator MenuSpeed(string when)
+        {
+            float worst = 0f, total = 0f;
+            int frames = 0;
+            while (total < 2.5f)
+            {
+                yield return null;
+                worst = Mathf.Max(worst, Time.unscaledDeltaTime);
+                total += Time.unscaledDeltaTime;
+                frames++;
+            }
+            long bytes = 0;
+            int drawn = 0;
+            foreach (var t in Resources.FindObjectsOfTypeAll<Texture2D>())
+            {
+                if (t.format != TextureFormat.RGBA32 || !t.isReadable) continue;
+                drawn++;
+                bytes += t.width * t.height * 8L; // one copy for the game, one for the graphics chip
+            }
+            Debug.Log("[Leave] " + when + ": " + (total / frames * 1000f).ToString("0.00") + " ms a frame, worst " + (worst * 1000f).ToString("0") + " ms, "
+                      + drawn + " drawn pictures using " + (bytes >> 20) + " MB, " + Resources.FindObjectsOfTypeAll<Graphic>().Length + " pieces on screen or hidden, game memory "
+                      + (UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() >> 20) + " MB");
         }
 
         private IEnumerator StrikeShots()
@@ -2226,7 +2479,7 @@ namespace Palace
 
             // The new screens: the other Settings tabs, and the scrolling flag items.
             Show(settingsPanel);
-            for (int tab = 1; tab < 3; tab++)
+            for (int tab = 1; tab < 4; tab++)
             {
                 ShowSettingsTab(tab);
                 yield return new WaitForSecondsRealtime(0.4f);

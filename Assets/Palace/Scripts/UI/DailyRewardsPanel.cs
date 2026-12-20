@@ -21,6 +21,7 @@ namespace Palace
             var canvas = parent.GetComponentInParent<Canvas>();
             var root = canvas != null ? canvas.rootCanvas.transform : parent;
             var layer = UIKit.Layer(root, "DailyRewards", UIKit.Scrim);
+            UIKit.Bleed(layer);
             layer.SetAsLastSibling();
             var panel = layer.gameObject.AddComponent<DailyRewardsPanel>();
             panel.onClosed = onClosed;
@@ -34,14 +35,15 @@ namespace Palace
 
         private void Build(RectTransform layer)
         {
-            box = UIKit.Panel(layer, new Vector2(1260f, 780f), Vector2.zero).transform;
+            box = UIKit.FullPanel(layer, new Vector2(1260f, 780f));
             UIKit.Label(box, "Daily rewards", 50f, new Vector2(1100f, 70f), new Vector2(0f, 335f), TextAlignmentOptions.Center, UIKit.Gold, true);
             subtitle = UIKit.Label(box, "", 28f, new Vector2(1100f, 44f), new Vector2(0f, 215f), TextAlignmentOptions.Center, UIKit.Text);
             weekLine = UIKit.Label(box, "", 24f, new Vector2(1100f, 36f), new Vector2(0f, 178f), TextAlignmentOptions.Center, UIKit.Gold, true);
 
             tiles = UIBuild.Rect("Tiles", box, new Vector2(1200f, TileH), new Vector2(0f, 40f));
-            result = UIKit.Label(box, "", 34f, new Vector2(1180f, 56f), new Vector2(0f, -168f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            foot = UIKit.Label(box, "", 23f, new Vector2(1120f, 84f), new Vector2(0f, -226f), TextAlignmentOptions.Center, UIKit.Muted);
+            tiles.localScale = Vector3.one * 1.15f;
+            result = UIKit.Label(box, "", 34f, new Vector2(1180f, 50f), new Vector2(0f, -180f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            foot = UIKit.Label(box, "", 23f, new Vector2(1320f, 70f), new Vector2(0f, -238f), TextAlignmentOptions.Center, UIKit.Muted);
             foot.textWrappingMode = TextWrappingModes.Normal;
 
             // Streak freezes held, top left: a snowflake per freeze (faint when empty).
@@ -85,7 +87,7 @@ namespace Palace
             BuildTabs();
             if (monthView) { RefreshMonth(); return; }
             tiles.sizeDelta = new Vector2(1200f, TileH);
-            tiles.anchoredPosition = new Vector2(0f, 40f);
+            tiles.anchoredPosition = new Vector2(0f, 15f);
             int streak = Progress.DayStreak;
             bool canClaim = DailyRewards.CanClaim;
             subtitle.text = canClaim
@@ -132,7 +134,7 @@ namespace Palace
             monthTileH = rows > 4 ? 50f : MonthTileH;
             float gap = rows > 4 ? 5f : MonthGap;
             tiles.sizeDelta = new Vector2(1200f, rows * monthTileH + (rows - 1) * gap);
-            tiles.anchoredPosition = new Vector2(0f, 12f);
+            tiles.anchoredPosition = new Vector2(0f, -4f);
             for (int day = 1; day <= days; day++)
             {
                 int col = (day - 1) % 7, row = (day - 1) / 7;
@@ -152,13 +154,13 @@ namespace Palace
             tile.type = Image.Type.Sliced;
             if (ready) tile.gameObject.AddComponent<Pulse>().Amount = 0.06f;
             Color ink = claimed ? new Color(0.85f, 0.85f, 0.85f) : UIKit.Text;
-            UIKit.Label(tile.transform, Loc.F("Day {0}", day), 17f * Mathf.Max(0.85f, k), new Vector2(MonthTileW - 10f, 22f), new Vector2(0f, 17f * k), TextAlignmentOptions.Center, ink, false);
-            float size = (r.Big ? 19f : 21f) * Mathf.Max(0.88f, k);
+            UIKit.Label(tile.transform, Loc.F("Day {0}", day), 19f * Mathf.Max(0.9f, k), new Vector2(MonthTileW - 10f, 24f), new Vector2(0f, 16f * k), TextAlignmentOptions.Center, ink, false);
+            float size = (r.Big ? 20f : 24f) * Mathf.Max(0.88f, k);
             var amount = UIKit.Label(tile.transform, MonthlyRewards.Short(r), size, new Vector2(MonthTileW - 12f, 28f), new Vector2(0f, -10f * k),
                 TextAlignmentOptions.Center, ink, true);
             amount.enableAutoSizing = true;
-            amount.fontSizeMin = 12f;
-            amount.fontSizeMax = size;
+            amount.fontSizeMin = 14f;
+            amount.fontSizeMax = size * GameSettings.TextScale;
             if (r.Spins > 0 && !claimed)
                 UIBuild.Image("Spin", tile.transform, FxSprites.Sparkle, new Color(1f, 0.85f, 0.35f), new Vector2(24f, 24f), new Vector2(MonthTileW * 0.5f - 14f, h * 0.5f - 13f)).raycastTarget = false;
             if (claimed)
@@ -275,10 +277,13 @@ namespace Palace
 
         private void OnClaim()
         {
+            int coinsBefore = Cosmetics.Coins;
             string line = monthView ? MonthlyRewards.Claim() : DailyRewards.Claim();
             if (line == null) { Refresh(); return; }
             AudioManager.Play(Sfx.Win, 0.8f);
             Haptics.Buzz();
+            MenuFx.Prize(tiles, 30);
+            MenuFx.Coins(tiles, Cosmetics.Coins - coinsBefore);
             // After the week's reward, move on to the month's if it's waiting too.
             bool moveToMonth = !monthView && MonthlyRewards.CanClaim;
             Refresh();

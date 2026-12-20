@@ -178,14 +178,15 @@ namespace Palace
             }
             panel = UIKit.Layer(hud, "Tip", new Color(0f, 0f, 0f, 0.45f));
             panel.SetAsLastSibling();
-            var box = UIKit.Panel(panel, new Vector2(1060f, 340f), new Vector2(0f, 90f));
+            var box = UIKit.Panel(panel, new Vector2(1060f, 340f), new Vector2(0f, 100f));
+            box.rectTransform.localScale = Vector3.one * 1.18f;
             UIKit.Label(box.transform, guided ? Loc.F("Tip {0}", tipNumber) : Loc.T("Tip"), 30f, new Vector2(980f, 46f), new Vector2(0f, 128f),
                 TextAlignmentOptions.Center, UIKit.Gold, true);
             var body = UIKit.Label(box.transform, Text(id), 32f, new Vector2(980f, 160f), new Vector2(0f, 26f), TextAlignmentOptions.Center, UIKit.Text);
             body.textWrappingMode = TextWrappingModes.Normal;
             body.enableAutoSizing = true; // a long tip (or a longer language) gets a slightly smaller size rather than spilling out
             body.fontSizeMin = 22f;
-            body.fontSizeMax = 32f;
+            body.fontSizeMax = 32f * GameSettings.TextScale;
             UIKit.Button(box.transform, "Got it", new Vector2(260f, 76f), new Vector2(130f, -112f), Dismiss, true, 30f);
             UIKit.Button(box.transform, "Skip tips", new Vector2(240f, 64f), new Vector2(-150f, -112f), SkipAll, false, 24f);
             AudioManager.Play(Sfx.Button, 0.5f);
@@ -195,7 +196,7 @@ namespace Palace
         private void ShowOnline(string id)
         {
             closeAt = Time.unscaledTime + OnlineSeconds;
-            var box = UIKit.Panel(hud, new Vector2(1080f, 150f), Vector2.zero);
+            var box = UIKit.Panel(hud, new Vector2(1080f, 160f), Vector2.zero);
             panel = box.rectTransform;
             panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 1f);
             panel.anchoredPosition = new Vector2(0f, -85f);
@@ -204,7 +205,7 @@ namespace Palace
             body.textWrappingMode = TextWrappingModes.Normal;
             body.enableAutoSizing = true;
             body.fontSizeMin = 17f;
-            body.fontSizeMax = 26f;
+            body.fontSizeMax = 26f * GameSettings.TextScale;
             UIKit.Button(box.transform, "Got it", new Vector2(180f, 60f), new Vector2(430f, 32f), Dismiss, true, 25f);
             UIKit.Button(box.transform, "Skip tips", new Vector2(180f, 50f), new Vector2(430f, -34f), SkipAll, false, 20f);
         }

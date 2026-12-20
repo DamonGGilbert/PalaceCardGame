@@ -230,7 +230,7 @@ namespace Palace
             set => PlayerPrefs.SetInt("palace.largetext", value ? 1 : 0);
         }
 
-        public static float TextScale => LargeText ? 1.18f : 1f;
+        public static float TextScale => LargeText ? 1.32f : 1.18f;
 
         // 0 = sort the hand by rank, 1 = group it by suit.
         public static int HandOrder

@@ -200,6 +200,16 @@ namespace Palace
             return Mathf.Max(Mathf.Clamp01(0.5f - frame), net);
         });
 
+        private static Sprite rays;
+
+        // A fan of soft light beams.
+        public static Sprite Rays => rays != null ? rays : rays = MakeAlpha("fx_rays", 256, (x, y) =>
+        {
+            float px = x - 128f, py = y - 128f, r = Length(px, py) / 128f;
+            float beam = Mathf.SmoothStep(0f, 1f, Mathf.Cos(Mathf.Atan2(px, py) * 12f) * 1.6f * r + 0.3f);
+            return Mathf.Clamp01(1f - r) * Mathf.Clamp01(1f - r) * 1.4f * Mathf.Max(beam, 1f - r * 2.6f);
+        });
+
         private static Sprite star;
 
         // A solid five-pointed star (favourite friends).

@@ -13,6 +13,7 @@ namespace Palace
         public static IEnumerator Appear(Transform screen)
         {
             if (!Enabled || screen == null) yield break;
+            if (screen.parent != null && screen.parent.TryGetComponent(out FitScreen fit)) screen = fit.transform; // the wood opens with what's on it
             // TryGetComponent, not "GetComponent ??
             if (!screen.TryGetComponent(out CanvasGroup group)) group = screen.gameObject.AddComponent<CanvasGroup>();
             float t = 0f;
