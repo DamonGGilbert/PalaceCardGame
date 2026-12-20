@@ -44,7 +44,6 @@ namespace Palace
         {
             lift = height;
             enabled = true;
-            if (height > 0f) Glint(0f);
         }
 
         // A little jump: "you can play me".
@@ -63,7 +62,7 @@ namespace Palace
             {
                 window = UIBuild.Rect("Glint", view.TagRoot, new Vector2(CardView.Width - 10f, CardView.Height - 10f), Vector2.zero);
                 window.gameObject.AddComponent<RectMask2D>();
-                band = UIBuild.Image("Band", window, FxSprites.Dot, new Color(1f, 1f, 0.94f, 0.85f), new Vector2(84f, CardView.Height * 2.2f), Vector2.zero).rectTransform;
+                band = UIBuild.Image("Band", window, FxSprites.Dot, new Color(1f, 1f, 0.94f, 0.4f), new Vector2(84f, CardView.Height * 2.2f), Vector2.zero).rectTransform;
                 band.localEulerAngles = new Vector3(0f, 0f, -24f);
             }
             window.gameObject.SetActive(false);

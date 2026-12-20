@@ -6,7 +6,7 @@ namespace Palace
     // A band of light that sweeps across a button every few seconds.
     public sealed class MenuShine : MonoBehaviour
     {
-        private const float Every = 3.4f, Takes = 0.75f;
+        private const float Every = 8f, Takes = 0.9f; // now and then, not all the time
         private RectTransform band;
         private Image image;
         private float width, start;
@@ -18,7 +18,7 @@ namespace Palace
             var window = UIBuild.Rect("Shine", transform, size - new Vector2(14f, 14f), Vector2.zero);
             window.gameObject.AddComponent<RectMask2D>();
             window.SetAsFirstSibling(); // under the words
-            image = UIBuild.Image("Band", window, FxSprites.Dot, new Color(1f, 1f, 0.92f, 0.75f), new Vector2(110f, size.y * 3.4f), Vector2.zero);
+            image = UIBuild.Image("Band", window, FxSprites.Dot, new Color(1f, 1f, 0.92f, 0.35f), new Vector2(110f, size.y * 3.4f), Vector2.zero);
             band = image.rectTransform;
             band.localEulerAngles = new Vector3(0f, 0f, -18f);
             image.enabled = false;

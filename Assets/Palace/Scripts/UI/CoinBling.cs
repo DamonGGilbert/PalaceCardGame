@@ -72,10 +72,10 @@ namespace Palace
         public static void Award(Transform panel, Vector2 at, int amount, int total)
         {
             var row = UIBuild.Rect("Coins", panel, new Vector2(700f, 56f), at);
-            var number = UIKit.Label(row, "+" + amount, 42f, new Vector2(230f, 56f), new Vector2(-40f, 0f), TextAlignmentOptions.Left, UIKit.Gold, true);
-            UIKit.Label(row, Loc.F("you have {0}", Cosmetics.Amount(total)), 25f, new Vector2(330f, 44f), new Vector2(180f, -2f), TextAlignmentOptions.Left, UIKit.Muted);
-            var glow = UIBuild.Image("Glow", row, FxSprites.Dot, new Color(1f, 0.75f, 0.25f, 0f), Vector2.one * 190f, new Vector2(-195f, 0f));
-            var coin = UIBuild.Image("Coin", row, BurnArt.BigCoin, Color.white, Vector2.one * 62f, new Vector2(-195f, 0f));
+            var number = UIKit.Label(row, "+" + amount, 40f, new Vector2(200f, 56f), new Vector2(-95f, 0f), TextAlignmentOptions.Left, UIKit.Gold, true);
+            UIKit.Label(row, Loc.F("you have {0}", Cosmetics.Amount(total)), 25f, new Vector2(300f, 44f), new Vector2(170f, -2f), TextAlignmentOptions.Left, UIKit.Muted);
+            var glow = UIBuild.Image("Glow", row, FxSprites.Dot, new Color(1f, 0.75f, 0.25f, 0f), Vector2.one * 170f, new Vector2(-240f, 0f));
+            var coin = UIBuild.Image("Coin", row, BurnArt.BigCoin, Color.white, Vector2.one * 56f, new Vector2(-240f, 0f));
             glow.raycastTarget = coin.raycastTarget = false;
             if (UIMotion.Enabled && amount > 0) CoroutineHost.Run(Pour(row, number, coin.rectTransform, glow, amount));
         }

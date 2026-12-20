@@ -665,6 +665,38 @@ namespace Palace
             return c;
         });
 
+        // The All-Seeing win's eyes, in three layers: the white, the iris that looks about, and the dark flesh round the opening.
+        private static float Almond(Vector2 p) => Mathf.Abs(p.x) >= 0.98f ? 1f : Mathf.Abs(p.y) - 0.46f * (1f - p.x * p.x / 0.96f); // < 0 inside the eye
+
+        public static Sprite EyeWhite => Get("eyewhite", 192, p =>
+        {
+            Color c = Color.clear;
+            float a = Almond(p);
+            Layer(ref c, Color.Lerp(C(0xFFF1EA), C(0xC9837C), Mathf.Clamp01(1f + a * 4f)), a);
+            return c;
+        });
+
+        public static Sprite EyeIris => Get("eyeiris", 160, p =>
+        {
+            Color c = Color.clear;
+            float r = p.magnitude;
+            Layer(ref c, C(0x3A0006), r - 0.92f);
+            Layer(ref c, Color.Lerp(C(0xFF4A3A), C(0x8A0010), Mathf.Clamp01(r * 1.2f)), r - 0.84f);
+            Layer(ref c, new Color(1f, 0.75f, 0.3f, 0.5f), Mathf.Abs(r - 0.42f) - 0.03f);
+            Layer(ref c, C(0x0A0002), Oval(p, 0f, 0f, 0.16f, 0.66f));
+            Layer(ref c, new Color(1f, 1f, 1f, 0.9f), Circle(p, V(-0.34f, 0.36f), 0.13f));
+            return c;
+        });
+
+        public static Sprite EyeSocket => Get("eyesocket", 192, p =>
+        {
+            Color c = Color.clear;
+            float a = Almond(p), blob = Oval(p, 0f, 0f, 0.99f, 0.66f);
+            Layer(ref c, C(0x14020A), Mathf.Max(blob, -a + 0.004f));
+            Layer(ref c, C(0x7A0A1A), Mathf.Max(Mathf.Abs(a - 0.03f) - 0.025f, blob));
+            return c;
+        });
+
         // A lucky horseshoe, open end up.
         public static Sprite BigShoe => Get("bigshoe", 256, p =>
         {

@@ -16,7 +16,6 @@ namespace Palace
             if (screen.parent != null && screen.parent.TryGetComponent(out FitScreen fit)) screen = fit.transform; // the wood opens with what's on it
             // TryGetComponent, not "GetComponent ??
             if (!screen.TryGetComponent(out CanvasGroup group)) group = screen.gameObject.AddComponent<CanvasGroup>();
-            Sheen(screen);
             float t = 0f;
             const float duration = 0.3f;
             while (t < duration && screen != null)

@@ -837,7 +837,6 @@ namespace Palace
             title.outlineWidth = 0.12f;
             title.outlineColor = new Color32(0, 0, 0, 180);
             title.gameObject.AddComponent<Bob>().Height = 7f;
-            TextGleam.Add(title, 4.5f, 1.2f, 1.1f);
             title.raycastTarget = true; // it's hiding something (Secrets)
             var titleTap = title.gameObject.AddComponent<Button>();
             titleTap.transition = Selectable.Transition.None;
@@ -1161,7 +1160,6 @@ namespace Palace
                 Place(v, at + new Vector2(side * i * 70f, -i * 8f), side * i * 14f);
                 var bob = v.gameObject.AddComponent<Bob>();
                 bob.Height = 5f; bob.Degrees = 2.5f; bob.Speed = 0.4f + i * 0.07f; bob.Phase = side * 0.3f + i * 0.25f;
-                v.gameObject.AddComponent<CardGlints>().Delay = 2f + i * 0.35f + (side > 0f ? 0.8f : 0f);
             }
         }
 

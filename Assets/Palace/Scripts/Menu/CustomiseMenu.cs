@@ -930,12 +930,13 @@ namespace Palace
                 case CelebrationStyle.Thunderclap: return (FxSprites.Shard, Color.white, new Color(0.4f, 0.75f, 1f), 40f, true);
                 case CelebrationStyle.PaintBomb: return (FxSprites.Splat, new Color(1f, 0.78f, 0.15f), new Color(1f, 0.45f, 0.1f), 40f, false);
                 case CelebrationStyle.HealingBloom: return (FxSprites.Leaf, new Color(0.6f, 1f, 0.75f), new Color(0.25f, 0.85f, 0.5f), 30f, true);
-                case CelebrationStyle.SmokeBomb: return (FxSprites.Puff, new Color(0.35f, 0.32f, 0.6f), new Color(0.75f, 0.75f, 0.95f), 60f, false);
+                case CelebrationStyle.SmokeBomb: return (FxSprites.Puff, new Color(0.4f, 0.38f, 0.5f), new Color(0.82f, 0.8f, 0.9f), 70f, false);
                 case CelebrationStyle.PearlTide: return (FxSprites.Dot, new Color(0.97f, 0.96f, 0.92f), new Color(0.95f, 0.78f, 0.3f), 20f, true);
                 case CelebrationStyle.Hoedown: return (FxSprites.Horseshoe, new Color(0.86f, 0.88f, 0.94f), new Color(1f, 0.82f, 0.38f), 34f, false);
                 case CelebrationStyle.Melody: return (FxSprites.Note(1), new Color(0.35f, 0.92f, 1f), new Color(1f, 0.5f, 0.8f), 40f, false);
                 case CelebrationStyle.RedGoal: return (FxSprites.Football, Color.white, new Color(1f, 0.72f, 0.72f), 34f, false);
                 case CelebrationStyle.BlueGoal: return (FxSprites.Football, Color.white, new Color(0.7f, 0.82f, 1f), 34f, false);
+                case CelebrationStyle.AllSeeing: return (FxSprites.Eye, new Color(1f, 0.25f, 0.2f), new Color(0.6f, 0f, 0.05f), 46f, false);
                 default: return (FxSprites.Streak, Color.white, new Color(0.35f, 0.9f, 0.85f), 70f, false);
             }
         }

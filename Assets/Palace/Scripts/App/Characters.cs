@@ -292,7 +292,7 @@ namespace Palace
             new Character
             {
                 Name = "SShedhead", Picture = "The Shed", Frame = "frame_thousand_eyes", Banner = "cbn_anim_all_seeing", Back = "cb_anim_all_seeing", NameStyle = "name_fire",
-                Burn = FxStyle.Eyes, Win = CelebrationStyle.SmokeBomb, Level = 99,
+                Burn = FxStyle.Eyes, Win = CelebrationStyle.AllSeeing, Level = 99,
                 Triggers = When.OthersBurn | When.OthersPickUp | When.OthersSkip | When.OthersPlay | When.SomeoneTalks, Chance = 0.7, Delay = 0.4f, Moves = Wobble.Grow,
                 Says = new[] { Character.Quirk, Character.Quirk2 },
                 Lines = new[]

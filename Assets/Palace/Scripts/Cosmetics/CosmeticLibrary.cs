@@ -23,7 +23,7 @@ namespace Palace
         Confetti, Fireworks, CoinShower, Starburst, Bubbles,
         // The Strike range (StrikeCollections)
         NeonSurge, Firestorm, CheckeredFlag, Blizzard, ToxicBloom, Thunderclap, PaintBomb, HealingBloom, SmokeBomb, GaleForce,
-        PearlTide, Hoedown, Melody, RedGoal, BlueGoal
+        PearlTide, Hoedown, Melody, RedGoal, BlueGoal, AllSeeing
     }
 
     [Serializable]
@@ -173,7 +173,8 @@ namespace Palace
             ("win_fireworks", "Fireworks", 500, CelebrationStyle.Fireworks),
             ("win_coins", "Coin Shower", 500, CelebrationStyle.CoinShower),
             ("win_starburst", "Starburst", 400, CelebrationStyle.Starburst),
-            ("win_bubbles", "Bubbles", 350, CelebrationStyle.Bubbles)
+            ("win_bubbles", "Bubbles", 350, CelebrationStyle.Bubbles),
+            ("win_all_seeing", "All-Seeing", 800, CelebrationStyle.AllSeeing)
         };
 
         private static readonly (string id, string name, Color face)[] FreeNameColours =
@@ -205,7 +206,7 @@ namespace Palace
                     effects.Add(new EffectSkin { id = id, displayName = name, price = price, style = style, premium = style == FxStyle.Quickdraw || style == FxStyle.Abduction });
             foreach (var (id, name, price, style) in CodeCelebrations)
                 if (!celebrations.Exists(c => c.id == id))
-                    celebrations.Add(new CelebrationSkin { id = id, displayName = name, price = price, style = style });
+                    celebrations.Add(new CelebrationSkin { id = id, displayName = name, price = price, style = style, premium = style == CelebrationStyle.AllSeeing });
 
             // The Strike range: a name style, burn and win for each collection.
             foreach (var set in StrikeCollections.All)

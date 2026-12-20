@@ -19,6 +19,7 @@ namespace Palace
             public Sprite Hero;
             public Enter How;
             public bool Rainbow;
+            public bool Smoky; // no light rays: the smoke is the show
         }
 
         private static Color Rgb(int hex) => new Color((hex >> 16 & 255) / 255f, (hex >> 8 & 255) / 255f, (hex & 255) / 255f);
@@ -43,7 +44,8 @@ namespace Palace
                 case CelebrationStyle.Thunderclap: return Win(0xE8F6FF, 0x4AA4FF, CharacterArt.Loose("Grumpy Cloud"), Enter.Slam, FxSprites.Shard, FxSprites.Sparkle);
                 case CelebrationStyle.PaintBomb: w = Win(0xFFC726, 0xFF6A1A, BurnArt.Bomb, Enter.Slam, FxSprites.Splat); w.Rainbow = true; return w;
                 case CelebrationStyle.HealingBloom: return Win(0xC6FFD8, 0x4FD98A, BurnArt.Flower, Enter.Pop, FxSprites.Leaf, FxSprites.Leaf, FxSprites.Sparkle);
-                case CelebrationStyle.SmokeBomb: return Win(0xD9D6FF, 0x6A5FC0, BurnArt.Moon, Enter.Pop, FxSprites.Puff, FxSprites.Sparkle, FxSprites.Star);
+                case CelebrationStyle.SmokeBomb: w = Win(0xE4E1EE, 0x56506A, null, Enter.Pop, FxSprites.Puff, FxSprites.Puff, FxSprites.Dot); w.Smoky = true; return w; // nothing but smoke
+                case CelebrationStyle.AllSeeing: return Win(0xFF3A30, 0x5A0010, null, Enter.Pop, FxSprites.Eye, FxSprites.Dot, FxSprites.Eye);
                 case CelebrationStyle.GaleForce: w = Win(0xE4FFFB, 0x4FE0D2, BurnArt.Vortex, Enter.Side, FxSprites.Leaf, FxSprites.Streak); w.Tint = Rgb(0xBDF5EE); return w;
                 case CelebrationStyle.PearlTide: return Win(0xE9FFFF, 0x38B6E0, BurnArt.Wave, Enter.Side, FxSprites.Dot, FxSprites.Ring, FxSprites.Sparkle);
                 case CelebrationStyle.Hoedown: return Win(0xFFD982, 0xD98A3A, BurnArt.BigShoe, Enter.Slam, FxSprites.Horseshoe, FxSprites.Star, FxSprites.Coin);
@@ -63,6 +65,7 @@ namespace Palace
             if (style == CelebrationStyle.PaintBomb) _ = BurnArt.BigSplat;
             if (style == CelebrationStyle.Confetti) _ = BurnArt.Balloon;
             if (style == CelebrationStyle.Thunderclap) _ = BurnArt.Bolt;
+            if (style == CelebrationStyle.AllSeeing) { _ = BurnArt.EyeWhite; _ = BurnArt.EyeIris; _ = BurnArt.EyeSocket; }
         }
 
         // The tune needs longer than the rest.
@@ -124,7 +127,7 @@ namespace Palace
             foreach (int side in full || ownShow ? new[] { -1, 1 } : new[] { 0 })
             {
                 homes.Add(new Vector2(side * aside, full ? 345f : ownShow ? 60f : 10f));
-                heroes.Add(Layered(root, w.Hero, Clear(w.Tint), Vector2.one * size, homes[homes.Count - 1]));
+                if (w.Hero != null) heroes.Add(Layered(root, w.Hero, Clear(w.Tint), Vector2.one * size, homes[homes.Count - 1]));
             }
             StartCoroutine(Heroes(root, w, heroes, homes, size, hh, LengthOf(style) - 1f));
             StartCoroutine(Signature(style, w, root, homes, middle, k, hw, hh, size));
@@ -177,9 +180,10 @@ namespace Palace
                 time += Time.unscaledDeltaTime;
                 float on = Mathf.Clamp01(time / 0.5f) * Mathf.Clamp01((length - time) / 0.5f), boom = Mathf.Exp(-Mathf.Abs(time - 0.75f) * 4f);
                 shade.color = new Color(0.01f, 0.01f, 0.03f, 0.66f * on);
-                back.color = new Color(w.B.r, w.B.g, w.B.b, on * (0.42f + 0.35f * boom));
-                front.color = new Color(w.A.r, w.A.g, w.A.b, on * (0.34f + 0.45f * boom));
-                glow.color = new Color(w.A.r, w.A.g, w.A.b, on * 0.8f);
+                float rays = w.Smoky ? 0f : 1f;
+                back.color = new Color(w.B.r, w.B.g, w.B.b, rays * on * (0.42f + 0.35f * boom));
+                front.color = new Color(w.A.r, w.A.g, w.A.b, rays * on * (0.34f + 0.45f * boom));
+                glow.color = new Color(w.A.r, w.A.g, w.A.b, on * (w.Smoky ? 0.3f : 0.8f));
                 back.rectTransform.localEulerAngles = new Vector3(0f, 0f, time * 16f);
                 front.rectTransform.localEulerAngles = new Vector3(0f, 0f, 15f - time * 24f);
                 back.rectTransform.localScale = Vector3.one * (1f + 0.25f * boom);
@@ -255,6 +259,71 @@ namespace Palace
                 yield return null;
             }
             foreach (var hero in heroes) if (hero != null) hero.gameObject.SetActive(false);
+        }
+
+        // Eyes slide in from every edge and open, look all about, then every one of them turns and stares straight out at the players.
+        private IEnumerator AllSeeing(RectTransform root, Vector2 middle, float k, float hw, float hh)
+        {
+            AudioManager.Play(Sfx.Dread, 0.5f);
+            var eyes = new List<(RectTransform group, RectTransform iris, Image glow, Vector2 home, Vector2 from, float delay, float size, Vector2 look, float nextLook)>();
+            int cols = k < 1f ? 4 : 7, rows = k < 1f ? 3 : 4;
+            for (int r = 0; r < rows; r++)
+                for (int c = 0; c < cols; c++)
+                {
+                    Vector2 home = new Vector2((c + 0.5f) / cols * 2f - 1f, (r + 0.5f) / rows * 2f - 1f) * new Vector2(hw * 0.92f, hh * 0.86f)
+                                   + Random.insideUnitCircle * new Vector2(hw / cols * 0.6f, hh / rows * 0.5f);
+                    if (Mathf.Abs(home.y - middle.y) < 130f * k && Mathf.Abs(home.x) < hw * 0.55f) home.y += (home.y >= middle.y ? 1f : -1f) * 150f * k; // keep clear of the banner
+                    Vector2 way = home - middle;
+                    if (way.sqrMagnitude < 1f) way = Vector2.up;
+                    float size = Random.Range(110f, 210f) * k * (0.8f + 0.4f * way.magnitude / hw);
+                    var group = UIBuild.Rect("Eye", root, Vector2.one * size, home);
+                    var glow = UIBuild.Image("Glow", group, FxSprites.Dot, Color.clear, Vector2.one * size * 1.2f, Vector2.zero);
+                    UIBuild.Image("White", group, BurnArt.EyeWhite, Color.white, Vector2.one * size, Vector2.zero);
+                    var iris = UIBuild.Image("Iris", group, BurnArt.EyeIris, Color.white, Vector2.one * size * 0.4f, Vector2.zero).rectTransform;
+                    UIBuild.Image("Socket", group, BurnArt.EyeSocket, Color.white, Vector2.one * size, Vector2.zero);
+                    foreach (var img in group.GetComponentsInChildren<Image>()) img.raycastTarget = false;
+                    group.localScale = new Vector3(1f, 0.02f, 1f);
+                    eyes.Add((group, iris, glow, home, home + way.normalized * (hw + size), Random.Range(0f, 0.55f), size, Vector2.zero, 0f));
+                }
+
+            float time = 0f;
+            bool stared = false;
+            const float stare = 1.7f, end = 2.95f;
+            while (root != null && time < end)
+            {
+                time += Time.unscaledDeltaTime;
+                if (!stared && time >= stare)
+                {
+                    stared = true;
+                    AudioManager.Play(Sfx.Boom, 0.3f);
+                    Haptics.Buzz();
+                }
+                for (int i = 0; i < eyes.Count; i++)
+                {
+                    var e = eyes[i];
+                    float come = Mathf.Clamp01((time - e.delay) / 0.55f), slide = 1f - Mathf.Pow(1f - come, 3f);
+                    e.group.anchoredPosition = Vector2.LerpUnclamped(e.from, e.home, slide) + new Vector2(0f, Mathf.Sin(time * 1.6f + i) * 4f * k);
+                    float open = Mathf.Clamp01((time - e.delay - 0.35f) / 0.25f), shut = Mathf.Clamp01((time - end + 0.25f) / 0.25f);
+                    float blink = time > e.delay + 0.9f && time < stare && Mathf.Repeat(time * 0.7f + i * 0.37f, 1f) < 0.06f ? 0.1f : 1f;
+                    e.group.localScale = new Vector3(1f, Mathf.Max(0.02f, UIMotion.BackOut(open) * blink * (1f - shut)), 1f);
+                    // Darting about, then every iris snaps to the middle and the pupils swell.
+                    if (time < stare)
+                    {
+                        if (time >= e.nextLook) { e.look = Random.insideUnitCircle * new Vector2(0.24f, 0.07f) * e.size; e.nextLook = time + Random.Range(0.18f, 0.45f); }
+                        e.iris.anchoredPosition = Vector2.Lerp(e.iris.anchoredPosition, e.look, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 22f));
+                    }
+                    else
+                    {
+                        float s = Mathf.Clamp01((time - stare) / 0.12f);
+                        e.iris.anchoredPosition = Vector2.Lerp(e.iris.anchoredPosition, Vector2.zero, s);
+                        e.iris.localScale = Vector3.one * (1f + 0.22f * s + 0.05f * Mathf.Sin(time * 9f));
+                        e.glow.color = new Color(1f, 0.1f, 0.08f, 0.3f * s * (1f - shut) * (0.75f + 0.25f * Mathf.Sin(time * 7f + i)));
+                    }
+                    eyes[i] = e;
+                }
+                yield return null;
+            }
+            foreach (var e in eyes) if (e.group != null) Destroy(e.group.gameObject);
         }
 
         // What makes each win its own: dragon fire, rockets, lightning, paint on the glass...
@@ -411,7 +480,34 @@ namespace Palace
                     }
                     break;
 
-                case CelebrationStyle.SmokeBomb: // smoke rolls in from both sides, glinting
+                case CelebrationStyle.SmokeBomb: // the bomb goes off: a ring of thick smoke bursts out, then it pours in from every side
+                {
+                    AudioManager.Play(Sfx.Boom, 0.4f);
+                    Color thick = new Color(0.42f, 0.40f, 0.50f, 0.9f), pale = new Color(0.78f, 0.76f, 0.86f, 0.75f);
+                    for (int i = 0; i < 34; i++)
+                    {
+                        float a = (i + Random.value) / 34f * Mathf.PI * 2f;
+                        Emit(middle, FxSprites.Puff, new Vector2(Mathf.Cos(a), Mathf.Sin(a) * 0.7f) * Random.Range(420f, 1000f) * k, Random.Range(1.6f, 2.4f), Random.Range(260f, 480f) * k,
+                            i % 3 == 0 ? pale : thick, new Color(0.3f, 0.28f, 0.36f, 0f), 30f, 25f, 40f);
+                    }
+                    while (Still())
+                    {
+                        Emit(new Vector2(Random.Range(-hw, hw), -hh - 80f * k), FxSprites.Puff, new Vector2(Random.Range(-60f, 60f), Random.Range(260f, 520f)) * k, 2f, Random.Range(300f, 520f) * k,
+                            Random.value < 0.5f ? thick : pale, new Color(0.3f, 0.28f, 0.36f, 0f), 60f, 20f, 50f);
+                        foreach (int side in new[] { -1, 1 })
+                            Emit(new Vector2(side * (hw + 60f * k), Random.Range(-hh, hh * 0.6f)), FxSprites.Puff, new Vector2(-side * Random.Range(300f, 700f), Random.Range(-40f, 80f)) * k, 1.6f, Random.Range(280f, 460f) * k,
+                                thick, new Color(0.3f, 0.28f, 0.36f, 0f), 20f, 30f, 40f);
+                        Emit(middle + Random.insideUnitCircle * hw * 0.5f, FxSprites.Puff, Random.insideUnitCircle * 120f * k, 1.2f, Random.Range(200f, 360f) * k,
+                            new Color(0.2f, 0.19f, 0.26f, 0.8f), new Color(0.2f, 0.19f, 0.26f, 0f), 10f, 40f, 30f);
+                        yield return new WaitForSecondsRealtime(0.045f);
+                    }
+                    break;
+                }
+
+                case CelebrationStyle.AllSeeing:
+                    yield return AllSeeing(root, middle, k, hw, hh);
+                    break;
+
                 case CelebrationStyle.ToxicBloom:
                     while (Still())
                     {

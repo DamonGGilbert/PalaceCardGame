@@ -3244,7 +3244,7 @@ namespace Palace
             int n = s.Players.Count;
             if (isDuel && localPlayer >= 0) { ShowDuelResults(s.Players[localPlayer].FinishPosition == 1); return; }
             resultsLayer = UIKit.Layer(hudRoot, "Results", UIKit.Scrim);
-            float height = 300f + n * 52f;
+            float height = 340f + n * 52f;
             bool showProgress = localPlayer >= 0;
             // Both boxes sit on one area that's scaled up to fill the screen.
             Vector2 room = FitScreen.Area;
@@ -3309,14 +3309,14 @@ namespace Palace
                 int reward = Cosmetics.RewardFor(s.Players[localPlayer].FinishPosition, n);
                 if (crewBonus > 0) reward += Mathf.RoundToInt(reward * crewBonus / 100f); // playing with your Crew
                 Cosmetics.AddCoins(reward);
-                CoinBling.Award(panel.transform, new Vector2(0f, top - 112f), reward, Cosmetics.Coins);
+                CoinBling.Award(panel.transform, new Vector2(0f, top - 128f), reward, Cosmetics.Coins);
             }
-            else UIKit.Label(panel.transform, subtitle, 26f, new Vector2(700f, 40f), new Vector2(0f, top - 112f), TextAlignmentOptions.Center, UIKit.Muted);
+            else UIKit.Label(panel.transform, subtitle, 26f, new Vector2(700f, 40f), new Vector2(0f, top - 128f), TextAlignmentOptions.Center, UIKit.Muted);
 
             for (int i = 0; i < s.FinishOrder.Count; i++)
             {
                 int p = s.FinishOrder[i];
-                float y = top - 165f - i * 52f;
+                float y = top - 205f - i * 52f;
                 Color c = i == 0 ? UIKit.Gold : (p == localPlayer ? new Color(0.6f, 0.85f, 1f) : UIKit.Text);
                 if (i == 0) // first place stands out: a gold plate and the crown
                 {

@@ -47,7 +47,7 @@ namespace Palace
                 {
                     Vector3 p = mesh.vertices[letter.vertexIndex + v];
                     float light = t > 1f ? 0f : Mathf.Clamp01(1f - Mathf.Abs(p.x + p.y * 0.35f - middle) / half);
-                    Color c = Color.Lerp(text.color, Color.white, light * light * (3f - 2f * light));
+                    Color c = Color.Lerp(text.color, Color.white, 0.6f * light * light * (3f - 2f * light));
                     c.a = text.color.a;
                     mesh.colors32[letter.vertexIndex + v] = c;
                 }
