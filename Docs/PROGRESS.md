@@ -263,8 +263,8 @@
 - [x] Friend codes (App/FriendsExtra.cs): add someone before you've played together; a mistyped code is caught
 - [x] The game room shows everyone as tiles (picture, frame, level, ready) and empty seats invite friends. "Friends can join" can be turned off there
 - [x] A daily streak and a friendship level with each friend (3, 10, 25, 50, 100 games: 50 to 1,000 coins, once each), and the 6pm reminder mentions a streak about to end
-- [x] Tap-to-join links (App/InviteLinks.cs, Docs/join.html, shedhead:// on Android and iPhone). **Off until join.html is on the website: then set InviteLinks.Live to true**
-- [ ] The privacy page on the website needs the new "Playing online" sentence (Docs/privacy-policy.html) before the next release
+- [x] Tap-to-join links (App/InviteLinks.cs, Docs/join.html, shedhead:// on Android and iPhone). On since 20 December 2026; the page is live at damonggilbert.github.io/PalaceCardGame/join.html
+- [x] The privacy page on the website has the new "Playing online" paragraph
 - [x] Tests: `-palace-net friend-host|friend-join` with `-palace-profile A|B` (two copies), `-palace-friendshots <dir>`
 
 ## Coins that feel good ✅ (code)

@@ -10,8 +10,8 @@ namespace Palace
     {
         public const string Scheme = "shedhead";
         private const string Page = "https://damonggilbert.github.io/PalaceCardGame/join.html";
-        // Turn on once join.html is on the website: until then messages carry the code only.
-        public static readonly bool Live = false;
+        // join.html is on the website (since 20 December 2026). False = messages carry the code only.
+        public static readonly bool Live = true;
 
         public static string JoinLink(string code) => Page + "#join=" + code;
         public static string FriendLink() => Page + "#friend=" + Uri.EscapeDataString(Friends.MyNamedCode);
