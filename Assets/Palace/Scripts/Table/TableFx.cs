@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace Palace
 {
     // Visual effects for the special cards: ripples, the skip symbol, the 7 arrow, the burn.
-    public class TableFx : MonoBehaviour
+    public partial class TableFx : MonoBehaviour
     {
         private class Particle
         {
@@ -193,6 +193,12 @@ namespace Palace
                 };
                 case FxStyle.RedStrike: return Strike(new Color(1f, 0.3f, 0.32f)); // Matchday Red: a ball smashed through the pile
                 case FxStyle.BlueStrike: return Strike(new Color(0.35f, 0.6f, 1f)); // Matchday Blue
+                case FxStyle.Quickdraw: return new Look // a raccoon shoots the cards to bits
+                {
+                    Edge = new Color(1f, 0.62f, 0.2f, 0.95f), Ripple = new Color(1f, 0.8f, 0.35f, 0.95f),
+                    Hot = new Color(1f, 0.86f, 0.3f, 1f), Cool = new Color(1f, 0.4f, 0.15f, 0f), Sprite = FxSprites.Star,
+                    SpeedX = new Vector2(-160f, 160f), SpeedY = new Vector2(60f, 260f), Life = new Vector2(0.5f, 0.9f), Size = new Vector2(16f, 34f), Gravity = -240f, Wobble = 0f, Spin = 300f
+                };
                 case FxStyle.Shadow: return new Look
                 {
                     Edge = new Color(0.5f, 0.25f, 0.7f, 0.9f), Ripple = new Color(0.35f, 0.15f, 0.5f, 0.9f),
@@ -217,7 +223,7 @@ namespace Palace
 
         // How loud the burning sound is: quieter for the styles that bring their own sounds.
         public static float BurnVolume(FxStyle style) =>
-            style == FxStyle.Crescendo ? 0.35f : style == FxStyle.RedStrike || style == FxStyle.BlueStrike ? 0.25f : 1f;
+            style == FxStyle.Crescendo ? 0.35f : style == FxStyle.Classic ? 1f : style == FxStyle.Inferno ? 0.6f : 0.25f;
 
         private static readonly Color[] Bright =
         {
@@ -227,7 +233,7 @@ namespace Palace
 
         // Your own effect theme (used for the direction ring); each burn passes the burner's style.
         public FxStyle Style = FxStyle.Classic;
-        private const int MaxParticles = 320;
+        private const int MaxParticles = 380;
 
         private TableView table;
         private readonly List<Particle> live = new List<Particle>();
@@ -383,40 +389,7 @@ namespace Palace
                 yield break;
             }
 
-            // 2. Burn from the bottom up
-            var flames = new List<Image>();
-            foreach (var _ in holders)
-                flames.Add(UIBuild.Image("Edge", Layer, FxSprites.Dot, look.Edge, new Vector2(w * 1.4f, 56f), Vector2.zero));
-
-            float duration = Mathf.Max(0.55f, Tween.Scaled(1.0f));
-            float time = 0f;
-            while (time < duration)
-            {
-                time += Time.unscaledDeltaTime;
-                float t = Mathf.Clamp01(time / duration);
-                float remaining = h * (1f - t * t * (3f - 2f * t));
-
-                for (int i = 0; i < n; i++)
-                {
-                    holders[i].sizeDelta = new Vector2(w, remaining);
-                    Vector2 edge = holders[i].anchoredPosition - new Vector2(0f, remaining);
-                    var flameRt = flames[i].rectTransform;
-                    flameRt.anchoredPosition = edge;
-                    float flicker = style == FxStyle.Lightning
-                        ? (Random.value < 0.3f ? 1.4f : 0.6f)
-                        : 0.75f + 0.25f * Mathf.Sin(time * 38f + i * 1.7f);
-                    flameRt.localScale = new Vector3(flicker, 0.8f + 0.4f * flicker, 1f);
-                    Color e = look.Edge;
-                    flames[i].color = new Color(e.r, e.g, e.b, e.a * Mathf.Clamp01(0.75f + 0.25f * flicker) * (1f - t * 0.3f));
-
-                    Spawn(look, edge + new Vector2(Random.Range(-w * 0.5f, w * 0.5f), 0f));
-                    if (Random.value < 0.5f) Spawn(look, edge + new Vector2(Random.Range(-w * 0.5f, w * 0.5f), 0f));
-                }
-                yield return null;
-            }
-
-            foreach (var holder in holders) Destroy(holder.gameObject);
-            foreach (var flame in flames) Destroy(flame.gameObject);
+            yield return RunShow(style, look, holders, cards, w, h, scale);
         }
 
         // The Encore burn: one after another the cards flip over into big bright notes, playing a rising chord, then dance off the table.
@@ -1102,6 +1075,7 @@ namespace Palace
             if (p == null) p = new Particle { Image = UIBuild.Image("Particle", Layer, null, Color.white, Vector2.one * 16f, Vector2.zero) };
             p.Image.gameObject.SetActive(true);
             p.Image.sprite = sprite; // null = a plain square (confetti)
+            p.Image.color = hot;
             var rt = p.Image.rectTransform;
             rt.SetAsLastSibling();
             rt.anchoredPosition = at;
@@ -1122,6 +1096,7 @@ namespace Palace
         private void Update()
         {
             float dt = Time.unscaledDeltaTime;
+            TickPieces(dt);
             for (int i = live.Count - 1; i >= 0; i--)
             {
                 Particle p = live[i];

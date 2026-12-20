@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    public enum Sfx { CardPlay, CardDraw, Reveal, PickUp, Burn, Skip, Reverse, Reset, Win, Select, Button, YourTurn, EventStart, Note, Honk, Horn, Boing, Dread, Kick, Crowd }
+    public enum Sfx { CardPlay, CardDraw, Reveal, PickUp, Burn, Skip, Reverse, Reset, Win, Select, Button, YourTurn, EventStart, Note, Honk, Horn, Boing, Dread, Kick, Crowd, Pew, Pop, Glug, Crack, Whoosh, Thunder, Laser, Splash, Chomp, Roar, Slash, Boom }
 
     // Plays sound effects (the game has no background music).
     public class AudioManager : MonoBehaviour
@@ -156,6 +156,7 @@ namespace Palace
                 for (int k = 0; k < 7; k++) voices += Mathf.Sin(Tau * (215f + k * 31f) * t + 2.4f * Mathf.Sin(Tau * (3.1f + k * 0.7f) * t + k));
                 return (Noise(rnd, 0.09f) * 0.75f + voices * 0.02f) * swell;
             });
+            MakeBurnSounds(rnd);
             clips[Sfx.Boing] = Make("boing", 0.4f, (t, i) => Mathf.Sin(Tau * (190f * t + 9f * Mathf.Sin(Tau * 7f * t) * Mathf.Exp(-t * 5f))) * Mathf.Exp(-t * 8f) * Mathf.Clamp01(t / 0.004f) * 0.5f);
             // One warm, bell-like piano note (C), played at different pitches for tunes.
             clips[Sfx.Note] = Make("note", 1.3f, (t, i) =>
@@ -164,6 +165,33 @@ namespace Palace
                 return (Mathf.Sin(w) * Mathf.Exp(-t * 3.2f) + 0.42f * Mathf.Sin(w * 2f) * Mathf.Exp(-t * 4.5f) + 0.18f * Mathf.Sin(w * 3f) * Mathf.Exp(-t * 7f)
                         + 0.1f * Mathf.Sin(w * 5f) * Mathf.Exp(-t * 14f)) * Mathf.Clamp01(t / 0.004f) * 0.3f;
             });
+        }
+
+        // The burn shows' own sounds: all short, round and fairly low, so they're never harsh on a phone.
+        private void MakeBurnSounds(System.Random rnd)
+        {
+            clips[Sfx.Pew] = Make("pew", 0.2f, (t, i) => Mathf.Sin(Tau * (260f * t + 34f * (1f - Mathf.Exp(-t * 20f)))) * Mathf.Exp(-t * 17f) * 0.5f);
+            clips[Sfx.Pop] = Make("pop", 0.12f, (t, i) => (Mathf.Sin(Tau * (300f * t + 900f * t * t)) * 0.5f + Noise(rnd, 0.3f) * 0.25f) * Mathf.Exp(-t * 42f));
+            clips[Sfx.Glug] = Make("glug", 1.1f, (t, i) =>
+            {
+                float beat = t % 0.16f; // a run of bubbles
+                return Mathf.Sin(Tau * ((170f + 40f * Mathf.Sin(t * 9f)) * beat + 700f * beat * beat)) * Mathf.Exp(-beat * 20f) * Mathf.Clamp01(beat / 0.006f) * Mathf.Clamp01((1.1f - t) * 3f) * 0.5f;
+            });
+            clips[Sfx.Crack] = Make("crack", 0.5f, (t, i) =>
+            {
+                float v = 0f;
+                foreach (float at in new[] { 0f, 0.05f, 0.11f, 0.2f })
+                    if (t >= at) v += (Noise(rnd, 0.55f) * 0.5f + Mathf.Sin(Tau * (900f + at * 2600f) * t) * 0.16f) * Mathf.Exp(-(t - at) * 32f) * (1f - at * 2.5f);
+                return v * 0.6f;
+            });
+            clips[Sfx.Whoosh] = Make("whoosh", 1f, (t, i) => Noise(rnd, 0.03f + 0.09f * Window(t, 1f)) * Window(t, 1f) * 0.9f);
+            clips[Sfx.Thunder] = Make("thunder", 0.8f, (t, i) => Noise(rnd, 0.05f) * Mathf.Exp(-t * 5f) * (1f + 0.4f * Mathf.Sin(t * 50f)) * 0.9f);
+            clips[Sfx.Laser] = Make("laser", 0.9f, (t, i) => (Mathf.Sin(Tau * 180f * t + 2.2f * Mathf.Sin(Tau * 90f * t)) * 0.6f + Mathf.Sin(Tau * 361f * t) * 0.25f) * Window(t, 0.9f) * 0.3f);
+            clips[Sfx.Splash] = Make("splash", 0.8f, (t, i) => Noise(rnd, 0.16f) * Mathf.Clamp01(t / 0.03f) * Mathf.Exp(-t * 5.5f) * 0.7f);
+            clips[Sfx.Chomp] = Make("chomp", 0.18f, (t, i) => (Mathf.Sin(Tau * (150f * t - 180f * t * t)) * 0.6f + Noise(rnd, 0.3f) * 0.35f) * Mathf.Exp(-t * 24f));
+            clips[Sfx.Roar] = Make("roar", 1.1f, (t, i) => Noise(rnd, 0.07f) * Mathf.Clamp01(t / 0.1f) * Mathf.Clamp01((1.1f - t) / 0.45f) * (0.85f + 0.15f * Mathf.Sin(Tau * 23f * t)) * 0.85f);
+            clips[Sfx.Slash] = Make("slash", 0.3f, (t, i) => Noise(rnd, 0.12f + 0.3f * Mathf.Clamp01(t * 6f)) * Window(t, 0.3f) * 0.55f);
+            clips[Sfx.Boom] = Make("boom", 0.9f, (t, i) => Mathf.Sin(Tau * (46f * t + 3.4f * (1f - Mathf.Exp(-t * 18f)))) * Mathf.Exp(-t * 5f) * 0.7f + Noise(rnd, 0.06f) * Mathf.Exp(-t * 6f) * 0.7f);
         }
 
         // synthesis helpers

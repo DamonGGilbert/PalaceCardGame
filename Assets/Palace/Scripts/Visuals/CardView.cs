@@ -42,6 +42,8 @@ namespace Palace
         public event Action<CardView> Clicked;
 
         public Card? CurrentCard => card;
+        // The part of the card that lifts when it's selected (the hand's power labels sit on it).
+        public Transform TagRoot { get { EnsureBuilt(); return visual; } }
 
         public CardTheme Theme
         {

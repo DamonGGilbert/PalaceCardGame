@@ -13,7 +13,7 @@ namespace Palace
         Classic, Water, Neon, Frost, GoldRush, Galaxy, Toxic, Confetti, Lightning, Shadow, Rift, Eyes, Snow, Bats,
         // The Strike range (StrikeCollections)
         Overload, Inferno, CarbonStrike, Frostbite, Biohazard, Thunderstrike, Kaboom, Sanctuary, ShadowVeil, Gale,
-        TidalWave, Stampede, Crescendo, RedStrike, BlueStrike
+        TidalWave, Stampede, Crescendo, RedStrike, BlueStrike, Quickdraw
     }
 
     // What plays when a player wins the round.
@@ -151,6 +151,7 @@ namespace Palace
             ("fx_shadow", "Shadow", 700, FxStyle.Shadow),
             ("fx_violet_rift", "Violet Rift", 800, FxStyle.Rift),
             ("fx_all_seeing", "All-Seeing", 800, FxStyle.Eyes),
+            ("fx_quickdraw", "Quickdraw", 1200, FxStyle.Quickdraw),
             // Seasonal event rewards (earned during the event, never sold)
             ("fx_event_winter", "Snowstorm", 1, FxStyle.Snow),
             ("fx_event_halloween", "Bat Swarm", 1, FxStyle.Bats)
@@ -191,7 +192,7 @@ namespace Palace
 
             foreach (var (id, name, price, style) in CodeEffects)
                 if (!effects.Exists(e => e.id == id))
-                    effects.Add(new EffectSkin { id = id, displayName = name, price = price, style = style });
+                    effects.Add(new EffectSkin { id = id, displayName = name, price = price, style = style, premium = style == FxStyle.Quickdraw });
             foreach (var (id, name, price, style) in CodeCelebrations)
                 if (!celebrations.Exists(c => c.id == id))
                     celebrations.Add(new CelebrationSkin { id = id, displayName = name, price = price, style = style });

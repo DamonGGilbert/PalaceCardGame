@@ -101,6 +101,7 @@ namespace Palace
 
             hand = new HandView(table);
             hand.CardTapped += OnHandCardTapped;
+            hand.Label = c => Game != null && (GameSettings.BeginnerHelp || isTutorial) ? HelpSheet.PowerWord(c.Rank, Game.Rules) : null;
             hand.CanDrag = c => BeginDrag(c, PlaySource.Hand);
             hand.CardDragged += (v, e) => { OnDragging(e); DragFollowers(v); }; // other selected cards travel with it
             hand.CardDropped += (v, e) => OnDropped(v, e, PlaySource.Hand, -1);
@@ -116,7 +117,7 @@ namespace Palace
             turnPrompt = TurnPrompt.Create(transform);
             turnPrompt.Glow = on => table.TickPileGlow(on);
             turnPrompt.IsWaiting = () => WaitingForMe;
-            turnPrompt.CanNudge = () => selected.Count == 0 && !paused && !viewingPile && (coach == null || !coach.Holding);
+            turnPrompt.CanNudge = () => selected.Count == 0 && !paused && !viewingPile && helpPanel == null && (coach == null || !coach.Holding);
             turnPrompt.Nudge = NudgeMe;
             Progress.Celebrate += OnCelebrate;
 
@@ -506,6 +507,7 @@ namespace Palace
             if (resultsLayer != null) Destroy(resultsLayer.gameObject);
             if (pausePanel != null) pausePanel.SetActive(false);
             ClosePileViewer();
+            CloseHelp();
             coach?.Dismiss();
             coach = null;
             swapSlot = -1;
@@ -601,6 +603,7 @@ namespace Palace
             if (isDuel) { shownPile.AddRange(Game.State.Discard); shownDeck -= shownPile.Count; } // the starter card
             if (IsNetHost) Broadcast(Game.StartEvents);
             if (isBoss) table.EnterVoid();
+            for (int i = 0; i < Game.State.Players.Count; i++) BurnArt.Warm(FxOf(i)); // the burn pictures, drawn while the loading screen is up
             StartCoroutine(isBoss ? MeetTheBoss(Game.StartEvents) : DealThenPlay(Game.StartEvents));
         }
 
@@ -689,8 +692,11 @@ namespace Palace
             CountPlayTime();
             TickTurnTimer();
             HandleKeyboard();
+            if (coach == null && WantsTips) coach = new TutorialCoach(this, hudRoot, localPlayer, false, IsNetworked);
             coach?.Tick();
-            bool singlePlayerPause = !IsNetworked && (paused || viewingPile || (coach != null && coach.Holding));
+            bool hintTime = HintAvailable;
+            if (hintButton.gameObject.activeSelf != hintTime) hintButton.gameObject.SetActive(hintTime);
+            bool singlePlayerPause = !IsNetworked && (paused || viewingPile || helpPanel != null || (coach != null && coach.Holding));
             if (busy || singlePlayerPause || Game.State.Phase == GamePhase.GameOver) return;
             if (Game.State.Phase == GamePhase.Swapping)
             {
@@ -793,6 +799,15 @@ namespace Palace
                 case FxStyle.Crescendo: word = "CRESCENDO!"; colour = new Color(1f, 0.62f, 0.88f); return true;
                 case FxStyle.RedStrike: word = "TOP CORNER!"; colour = new Color(1f, 0.42f, 0.42f); return true;
                 case FxStyle.BlueStrike: word = "SCREAMER!"; colour = new Color(0.5f, 0.75f, 1f); return true;
+                case FxStyle.Quickdraw: word = "BULLSEYE!"; colour = new Color(1f, 0.8f, 0.3f); return true;
+                case FxStyle.Toxic: word = "MELTED!"; colour = new Color(0.6f, 1f, 0.3f); return true;
+                case FxStyle.Frost: word = "FROZEN!"; colour = new Color(0.8f, 0.95f, 1f); return true;
+                case FxStyle.Neon: word = "ZAPPED!"; colour = new Color(0.4f, 1f, 0.95f); return true;
+                case FxStyle.GoldRush: word = "JACKPOT!"; colour = new Color(1f, 0.85f, 0.35f); return true;
+                case FxStyle.Galaxy: word = "BLACK HOLE!"; colour = new Color(0.8f, 0.65f, 1f); return true;
+                case FxStyle.Confetti: word = "POP!"; colour = new Color(1f, 0.6f, 0.85f); return true;
+                case FxStyle.Lightning: word = "THUNDER!"; colour = new Color(1f, 0.95f, 0.5f); return true;
+                case FxStyle.Shadow: word = "GOTCHA!"; colour = new Color(0.75f, 0.6f, 1f); return true;
                 default: word = null; colour = Color.white; return false;
             }
         }
@@ -1020,11 +1035,11 @@ namespace Palace
         // Computer players react now and then to what happens (host / single player only).
         private void MaybeBotReaction(GameEvent e)
         {
-            if (e.Type == GameEventType.GameStarted) helloAt = Time.unscaledTime + 2.5f;
+            if (e.Type == GameEventType.GameStarted) { helloAt = Time.unscaledTime + 2.5f; botReactAt = 0f; }
             if (IsNetClient || isTutorial || (AutoPlayHarness.Active && !AutoPlayHarness.Chatty)) return;
             if (VanTime(e)) return;
-            bool bigMoment = e.Type == GameEventType.PlayerFinished; // winning or losing is always worth a word
-            if (!bigMoment && Time.unscaledTime < botReactAt) return;
+            bool bigMoment = e.Type == GameEventType.PlayerFinished; // winning or losing is often worth a word
+            if (Time.unscaledTime < botReactAt && !(bigMoment && botRng.NextDouble() < 0.4)) return;
             var (who, index) = SayHello(e);
             if (index < 0) (who, index) = Reactions.CharacterLine(e, Game.State, botRng);
             if (index < 0)
@@ -1035,12 +1050,16 @@ namespace Palace
                 if (index >= 0) index = InCharacter(who, index);
             }
             if (index < 0) return;
-            botReactAt = Time.unscaledTime + 4f;
+            botReactAt = Time.unscaledTime + QuietTime();
             BotSays(who, index);
         }
 
+        // How long the whole table stays quiet after one of them speaks, so it's a treat and not a running commentary.
+        private float QuietTime() => isBoss ? UnityEngine.Random.Range(18f, 28f) : UnityEngine.Random.Range(40f, 65f);
+
         private void BotSays(int player, int index)
         {
+            if (AutoPlayHarness.Active) Debug.Log("[Chat] player " + player + " speaks at " + Time.unscaledTime.ToString("0") + "s");
             if (IsNetHost) net.SendBotReaction(player, index);
             else ShowReaction(player, index);
         }
@@ -1056,31 +1075,26 @@ namespace Palace
 
         private void StartQuirk(int player, Character c, int heard)
         {
-            botReactAt = Time.unscaledTime + 4.5f + c.Delay + c.Burst * 0.7f;
+            botReactAt = Time.unscaledTime + QuietTime();
             StartCoroutine(Quirk(player, c, heard));
         }
 
-        // The quirk itself: some say it once, some can't stop.
+        // The quirk itself, said once.
         private IEnumerator Quirk(int player, Character c, int heard)
         {
             yield return new WaitForSecondsRealtime(c.Delay);
-            int times = c.Burst > 1 ? 1 + botRng.Next(c.Burst) : 1;
-            for (int i = 0; i < times; i++)
-            {
-                if (Game == null || player >= Game.State.Players.Count) yield break;
-                BotSays(player, Characters.Say(c, quirkTurn++, heard));
-                yield return new WaitForSecondsRealtime(0.75f);
-            }
+            if (Game == null || player >= Game.State.Players.Count) yield break;
+            BotSays(player, Characters.Say(c, quirkTurn++, heard));
         }
 
         // Someone said something: a character who can't resist answering does (host / single player only). True if one did.
         private bool AnswerWithQuirk(int speaker, int index)
         {
-            if (isTutorial) return false;
+            if (isTutorial || Time.unscaledTime < botReactAt) return false;
             foreach (var p in Game.State.Players.OrderBy(_ => botRng.Next()))
             {
                 var c = p.Index == speaker ? null : CharacterAt(p.Index);
-                if (c == null || (c.Triggers & When.SomeoneTalks) == 0 || botRng.NextDouble() > c.Chance) continue;
+                if (c == null || (c.Triggers & When.SomeoneTalks) == 0 || botRng.NextDouble() > c.Chance * 0.4) continue;
                 StartQuirk(p.Index, c, index);
                 return true;
             }
@@ -1148,7 +1162,7 @@ namespace Palace
             int left = stan.TotalCards;
             if (left < 1 || left > 2 || botRng.NextDouble() > 0.25) return false;
             vanWasOut = true;
-            botReactAt = Time.unscaledTime + 6f;
+            botReactAt = Time.unscaledTime + QuietTime();
             BotSays(e.Player, Characters.VanIndex);
             return true;
         }
@@ -1393,6 +1407,11 @@ namespace Palace
             if (coach != null && coach.Showing)
             {
                 if (KeyInput.Confirm() || KeyInput.Escape()) coach.Dismiss(); // Enter / Space / Esc closes a tip
+                return;
+            }
+            if (helpPanel != null)
+            {
+                if (KeyInput.Confirm() || KeyInput.Escape()) CloseHelp();
                 return;
             }
             if (KeyInput.Escape())
@@ -2413,7 +2432,7 @@ namespace Palace
                         Haptics.Buzz();
                     }
                     else if (IsFourOfAKind(e.Cards)) table.Announce("FOUR OF A KIND!", UIKit.Gold, centre, 72f);
-                    else if (burnStyle == FxStyle.Water) table.Announce("SPLASH!", new Color(0.6f, 0.9f, 1f), centre, 84f);
+                    else if (burnStyle == FxStyle.Water) table.Announce("CHOMP!", new Color(0.6f, 0.9f, 1f), centre, 84f);
                     else if (burnStyle == FxStyle.Rift) table.Announce("SHATTER!", new Color(0.78f, 0.55f, 1f), centre, 84f);
                     else if (burnStyle == FxStyle.Eyes) table.Announce("SEEN!", new Color(1f, 0.3f, 0.3f), centre, 84f);
                     else if (burnStyle == FxStyle.Snow) table.Announce("SNOWSTORM!", new Color(0.85f, 0.95f, 1f), centre, 84f);
@@ -2809,6 +2828,19 @@ namespace Palace
             rrt.anchoredPosition = new Vector2(-95f, -124f);
             reactButton.gameObject.SetActive(false);
 
+            // Always there: what every card does, on one screen.
+            var help = UIKit.Button(hudRoot, "Help", new Vector2(150f, 64f), Vector2.zero, OpenHelp, false, 26f);
+            var hrt = (RectTransform)help.transform;
+            hrt.anchorMin = hrt.anchorMax = new Vector2(1f, 1f);
+            hrt.anchoredPosition = new Vector2(-95f, GameSettings.ShowReactions ? -200f : -124f);
+
+            // New players on their own: shows a good card to play.
+            hintButton = UIKit.Button(hudRoot, "Hint", new Vector2(150f, 64f), Vector2.zero, ShowHint, true, 28f);
+            var nrt = (RectTransform)hintButton.transform;
+            nrt.anchorMin = nrt.anchorMax = new Vector2(0f, 0f);
+            nrt.anchoredPosition = new Vector2(GameSettings.ShowCardLog ? 250f : 95f, 50f);
+            hintButton.gameObject.SetActive(false);
+
             pausePanel = UIKit.Layer(hudRoot, "PauseMenu", UIKit.Scrim).gameObject;
             var panel = UIKit.Panel(pausePanel.transform, new Vector2(520f, 470f), Vector2.zero);
             UIKit.Label(panel.transform, "Paused", 48f, new Vector2(480f, 70f), new Vector2(0f, 165f), TextAlignmentOptions.Center, UIKit.Gold, true);
@@ -2818,6 +2850,104 @@ namespace Palace
             pausePanel.SetActive(false);
 
             HidePrompts();
+        }
+
+        // help for new players
+
+        private Button hintButton;
+        private RectTransform helpPanel;
+
+        private bool WantsTips => GameSettings.BeginnerHelp && !isTutorial && localPlayer >= 0 && Game.State.Phase != GamePhase.GameOver
+                                  && (!AutoPlayHarness.Active || AutoPlayHarness.BeginnerTest);
+
+        private bool HintAvailable => GameSettings.BeginnerHelp && !IsNetworked && !busy && !paused && localPlayer >= 0 && selected.Count == 0 && resultsLayer == null
+                                      && Game.State.Phase != GamePhase.GameOver && Game.State.Phase != GamePhase.Swapping && Game.State.ActingPlayer == localPlayer;
+
+        // The quick guide over the table. Online the game carries on behind it.
+        private void OpenHelp()
+        {
+            if (helpPanel != null) return;
+            helpPanel = UIKit.Layer(hudRoot, "Help", UIKit.Scrim);
+            helpPanel.SetAsLastSibling();
+            var panel = UIKit.Panel(helpPanel, new Vector2(1200f, 900f), Vector2.zero);
+            UIKit.Label(panel.transform, "Quick guide", 50f, new Vector2(1100f, 70f), new Vector2(0f, 392f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            HelpSheet.Build(UIBuild.Rect("Guide", panel.transform, HelpSheet.Size, new Vector2(0f, 20f)), Game?.Rules);
+            UIKit.Button(panel.transform, "Close", new Vector2(260f, 74f), new Vector2(-190f, -392f), CloseHelp, true);
+            Button tips = null;
+            tips = UIKit.Button(panel.transform, TipsLabel, new Vector2(360f, 74f), new Vector2(160f, -392f), () =>
+            {
+                GameSettings.BeginnerHelp = !GameSettings.BeginnerHelp;
+                GameSettings.Save();
+                if (!GameSettings.BeginnerHelp && !isTutorial) { coach?.Dismiss(); coach = null; }
+                UIKit.SetButtonLabel(tips, TipsLabel);
+                if (Game != null) RefreshAll(); // the labels on your cards
+            }, false, 26f);
+        }
+
+        private static string TipsLabel => GameSettings.BeginnerHelp ? "Beginner help: On" : "Beginner help: Off";
+
+        private void CloseHelp()
+        {
+            if (helpPanel != null) Destroy(helpPanel.gameObject);
+            helpPanel = null;
+        }
+
+        // Testing only: press the buttons.
+        public void TestHelp(bool open) { if (open) OpenHelp(); else CloseHelp(); }
+        public bool TestHint() { if (!HintAvailable) return false; ShowHint(); return true; }
+
+        // Picks out a good card (or says what to press) and why. You still make the move yourself.
+        private void ShowHint()
+        {
+            if (!HintAvailable) return;
+            BotMove move = BotBrain.Decide(Game, localPlayer, new System.Random(), BotLevel.Hard);
+            string text;
+            switch (move.Type)
+            {
+                case BotMoveType.PlayCards:
+                    PlayerState me = Game.State.Players[localPlayer];
+                    var mine = move.Source == PlaySource.Hand ? me.Hand : me.FaceUp.Where(c => c.HasValue).Select(c => c.Value).ToList();
+                    var chosen = mine.Where(c => move.CardIds.Contains(c.Id)).ToList();
+                    if (chosen.Count == 0) return;
+                    selected.Clear();
+                    selectedSource = move.Source;
+                    foreach (var c in chosen) selected.Add(c.Id);
+                    RefreshAll();
+                    Rank main = chosen.Any(c => !IsWildInSet(c)) ? chosen.First(c => !IsWildInSet(c)).Rank : chosen[0].Rank;
+                    text = Loc.F("Try the {0}: {1}", Card.RankToLabel(main), Loc.T(HintReason(main, chosen.Count, mine)));
+                    break;
+                case BotMoveType.PickUp:
+                    text = Loc.T(Game.PickUpNeedsFaceUpChoice(localPlayer) ? "Nothing fits. Tap a face-up card to take it with the pile." : "Nothing fits. Press PICK UP PILE.");
+                    break;
+                case BotMoveType.PlayFaceDown: text = Loc.T("Tap any face-down card. It's pure luck!"); break;
+                case BotMoveType.EndRun: text = Loc.T("Press END TURN."); break;
+                case BotMoveType.DeclineSkip: text = Loc.T("Press TAKE THE SKIP."); break;
+                case BotMoveType.DeclareSeven: text = Loc.T(move.Call == SevenCall.Higher ? "Press HIGHER." : "Press LOWER."); break;
+                default: text = move.Burn ? Loc.T("Press BURN THE PILE.") : Loc.F("Choose {0}.", Card.RankToLabel(move.AceValue)); break;
+            }
+            AudioManager.Play(Sfx.Select, 0.7f);
+            toastMessage = text;
+            toastUntil = Time.unscaledTime + 7f;
+            nextStatusAt = 0f;
+            Debug.Log("[Hint] " + move.Type + ": " + text);
+        }
+
+        private string HintReason(Rank main, int count, List<Card> mine)
+        {
+            if (HelpSheet.PowerWord(main, Game.Rules) != null)
+                switch (main)
+                {
+                    case Rank.Two: return "it resets the pile";
+                    case Rank.Three: return "it copies the card under it";
+                    case Rank.Seven: return "you pick higher or lower";
+                    case Rank.Eight: return "the next player misses a turn";
+                    case Rank.Ten: return "it burns the pile and you go again";
+                    case Rank.Queen: return "it turns play around";
+                    case Rank.Ace: return "it can be what you need";
+                }
+            if (count > 1) return "more cards gone in one go";
+            bool lowest = !mine.Any(c => c.Rank < main && HelpSheet.PowerWord(c.Rank, Game.Rules) == null && CardCheck(c).Legal);
+            return lowest ? "your lowest card that fits" : "a good one to lose now";
         }
 
         // pile viewer

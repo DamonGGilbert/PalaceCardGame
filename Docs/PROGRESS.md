@@ -221,3 +221,13 @@
 - [x] Player cards (Menu/PlayerCard.cs): tap anyone on the Friends tab to see their picture, banner, level, how many items they've collected and up to
       four favourites (Cosmetics/Showcase.cs). Pick yours with Show off on an item's big picture in Customise. Someone with no picks shows what they wear
 - [x] The picks go on the end of the room messages (LobbySeat.WriteExtras), so versions without them can still join (tested both ways round)
+
+## Beginner help, cartoon burns and quieter opponents ✅ (code)
+- [x] Beginner help (on for the first 15 games, or switch it on in Help or Settings → Sound & speed): short tips the first time something comes up,
+      a Hint button on your turn (single player), and labels on special cards in hand. Help (always there, under React) opens a one-page quick guide
+      (UI/HelpSheet.cs); How to Play opens on it too. The guided game is offered the first time either Play button is pressed. No rules changed
+- [x] Nearly every burn is now its own little show (Table/TableFxShows.cs, drawings in Visuals/BurnArt.cs, sounds in AudioManager.MakeBurnSounds): toxic goo melts
+      the cards, a shark eats them, a dragon, a tornado, a black hole, balloons and more. New: Quickdraw (12,000 coins), a raccoon with a star blaster
+- [x] Computer players speak about once every 40–65 seconds for the whole table (18–28 in the boss fight)
+- [x] Tests: `-palace-burnshots <dir> [ids]` photographs the burns; `-palace-beginner` turns beginner help on in a test game
+- [ ] Not yet tried on a phone, and the new sounds haven't been listened to

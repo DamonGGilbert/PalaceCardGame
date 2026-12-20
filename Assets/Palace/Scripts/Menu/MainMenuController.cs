@@ -266,7 +266,7 @@ namespace Palace
             bool automated = Array.IndexOf(runArgs, "-palace-autoplay") >= 0 || Array.IndexOf(runArgs, "-palace-net") >= 0 || Array.IndexOf(runArgs, "-palace-nametest") >= 0
                              || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0 || Array.IndexOf(runArgs, "-palace-shoptest") >= 0
                              || Array.IndexOf(runArgs, "-palace-strikeshots") >= 0 || Array.IndexOf(runArgs, "-palace-liveshots") >= 0
-                             || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0;
+                             || Array.IndexOf(runArgs, "-palace-burnshots") >= 0 || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0;
             firstRunTest = Array.IndexOf(runArgs, "-palace-firstrun") >= 0; // testing only: the first-launch order
             if (firstRunTest) AdConsent.TestAsk = true;
             bool backFromGame = GameLaunch.SplashShown;
@@ -303,6 +303,7 @@ namespace Palace
             }
             else if (Array.IndexOf(args, "-palace-menushots") >= 0) StartCoroutine(MenuShots());
             else if (Array.IndexOf(args, "-palace-strikeshots") >= 0) StartCoroutine(StrikeShots());
+            else if (Array.IndexOf(args, "-palace-burnshots") >= 0) StartCoroutine(BurnShots());
             else if (Array.IndexOf(args, "-palace-custperf") >= 0) StartCoroutine(CustomisePerf());
             else if (Array.IndexOf(args, "-palace-liveshots") >= 0) StartCoroutine(LiveShots());
             else if (Array.IndexOf(args, "-palace-wheeltest") >= 0)
@@ -570,17 +571,20 @@ namespace Palace
         }
 
         // Single Player: the first time, offer the guided game.
-        private void OpenSinglePlayer()
+        private void OpenSinglePlayer() => OfferTutorial(() => Show(singlePanel));
+
+        // Single Player or Multiplayer, whichever a new player presses first.
+        private void OfferTutorial(Action carryOn)
         {
             if (GameSettings.TutorialDone || GameSettings.TutorialOffered)
             {
-                Show(singlePanel);
+                carryOn();
                 return;
             }
             GameSettings.TutorialOffered = true;
             GameSettings.Save();
-            Popup(Loc.T("New to Shedhead?"), Loc.T("Play a short guided game first. It explains every special card the moment it comes up."),
-                "Teach me", StartTutorial, "I know how to play", () => Show(singlePanel));
+            Popup(Loc.T("New to Shedhead?"), Loc.T("The guided game teaches you as you play, and it's the easiest way to start. Or jump straight in: short tips will pop up, and you can press Help or Hint any time."),
+                "Teach me", StartTutorial, "Just play", carryOn);
         }
 
         private void StartTutorial()
@@ -797,7 +801,7 @@ namespace Palace
             var size = new Vector2(580f, 88f);
             const float top = 138f, step = 96f, font = 36f;
             UIKit.Button(p, "Single Player", size, new Vector2(0f, top), OpenSinglePlayer, true, 40f);
-            UIKit.Button(p, "Multiplayer", size, new Vector2(0f, top - step), () => OpenMultiplayer(), false, font);
+            UIKit.Button(p, "Multiplayer", size, new Vector2(0f, top - step), () => OfferTutorial(() => OpenMultiplayer()), false, font);
             var progressButton = UIKit.Button(p, "Progress", size, new Vector2(0f, top - step * 2), OpenProgress, false, font);
             UIKit.Button(p, "Customise", size, new Vector2(0f, top - step * 3), OpenCustomise, false, font);
             UIKit.Button(p, "How to Play", size, new Vector2(0f, top - step * 4), () => Show(howPanel), false, font);
@@ -1141,9 +1145,20 @@ namespace Palace
         private void BuildHowToPlay()
         {
             Transform p = BuildScreen("How to Play", new Vector2(1200f, 900f), out howPanel, -390f);
-            UIKit.ScrollText(p, new Vector2(1100f, 640f), new Vector2(0f, 10f), RulesText, 26f);
-            ((RectTransform)lastBackButton.transform).anchoredPosition = new Vector2(-170f, -390f);
-            UIKit.Button(p, "Play the guided game", new Vector2(380f, 70f), new Vector2(170f, -390f), StartTutorial, true, 28f);
+            // The quick guide first; every detail is one tap away.
+            var full = UIKit.ScrollText(p, new Vector2(1100f, 640f), new Vector2(0f, 10f), RulesText, 26f).gameObject;
+            var quick = UIBuild.Rect("Quick guide", p, HelpSheet.Size, new Vector2(0f, 10f));
+            HelpSheet.Build(quick, null);
+            full.SetActive(false);
+            ((RectTransform)lastBackButton.transform).anchoredPosition = new Vector2(-400f, -390f);
+            Button swap = null;
+            swap = UIKit.Button(p, "Full rules", new Vector2(300f, 70f), new Vector2(-110f, -390f), () =>
+            {
+                full.SetActive(!full.activeSelf);
+                quick.gameObject.SetActive(!full.activeSelf);
+                UIKit.SetButtonLabel(swap, full.activeSelf ? "Quick guide" : "Full rules");
+            }, false, 28f);
+            UIKit.Button(p, "Play the guided game", new Vector2(420f, 70f), new Vector2(280f, -390f), StartTutorial, true, 28f);
         }
 
         public const string RulesText =
@@ -1171,7 +1186,7 @@ namespace Palace
         private void BuildSettings()
         {
             Transform p = BuildScreen("Settings", new Vector2(1100f, 980f), out settingsPanel, -420f);
-            const float step = 84f;
+            const float step = 74f;
             const float labelX = -330f, controlX = 150f;
             var controlSize = new Vector2(600f, 60f);
             var sliderSize = new Vector2(600f, 44f);
@@ -1185,7 +1200,7 @@ namespace Palace
 
             // Sound & speed
             Transform a = tabs[0];
-            float y = 210f;
+            float y = 226f;
             Row(a, "Sound effects", y);
             UIKit.Slider(a, sliderSize, new Vector2(controlX, y), 0f, 1f, GameSettings.SfxVolume, false, v => GameSettings.SfxVolume = v);
             y -= step;
@@ -1212,6 +1227,9 @@ namespace Palace
             y -= step;
             Row(a, "Frame rate", y);
             UIKit.Segmented(a, GameSettings.FrameRateNames, GameSettings.FrameRateIndex, controlSize, new Vector2(controlX, y), i => GameSettings.FrameRateIndex = i);
+            y -= step;
+            Row(a, "Beginner help", y);
+            UIKit.Segmented(a, GameSettings.OnOffNames, GameSettings.BeginnerHelp ? 1 : 0, controlSize, new Vector2(controlX, y), i => GameSettings.BeginnerHelp = i == 1);
             y -= step;
             Row(a, "Hand order", y);
             UIKit.Segmented(a, GameSettings.HandOrderNames, GameSettings.HandOrder, controlSize, new Vector2(controlX, y), i => GameSettings.HandOrder = i);
@@ -1427,6 +1445,37 @@ namespace Palace
         }
 
         // testing only
+
+        // Testing only (-palace-burnshots <dir> [id]): several moments of every burn in its big preview.
+        private IEnumerator BurnShots()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            int at = Array.IndexOf(args, "-palace-burnshots");
+            string dir = at + 1 < args.Length ? args[at + 1] : "burnshots", only = at + 2 < args.Length && !args[at + 2].StartsWith("-") ? args[at + 2] : null;
+            Directory.CreateDirectory(dir);
+            while (!mainPanel.activeSelf) yield return null;
+            yield return new WaitForSecondsRealtime(0.8f);
+            if (popup != null) ClosePopup();
+            Show(customisePanel);
+            customise.TestShow(CosmeticCategory.Effects, 1f);
+            foreach (var item in CosmeticLibrary.Instance.Items(CosmeticCategory.Effects).ToList())
+            {
+                if (only != null && !only.Split(',').Contains(item.id)) continue;
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                BurnArt.Warm(((EffectSkin)item).style);
+                Debug.Log("[BurnShots] " + item.id + " pictures drawn in " + watch.ElapsedMilliseconds + " ms");
+                customise.TestPreviewId(CosmeticCategory.Effects, item.id);
+                yield return new WaitForSecondsRealtime(0.3f);
+                for (int shot = 0; shot < 8; shot++)
+                {
+                    yield return new WaitForSecondsRealtime(0.2f);
+                    TestShots.Capture(Path.Combine(dir, item.id + "_" + shot + ".png"));
+                }
+                yield return new WaitForSecondsRealtime(0.4f);
+                customise.TestPreview(CosmeticCategory.Table, -1);
+            }
+            Application.Quit();
+        }
 
         // Testing only (-palace-wallettest): checks WalletGuard in the real game.
         private IEnumerator WalletTest()

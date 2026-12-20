@@ -25,6 +25,7 @@ namespace Palace
         private int errors;
         private string shotsDir;
         private bool midShotTaken, lateShotTaken;
+        public static bool BeginnerTest => Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-beginner") >= 0; // new-player tips in ordinary games
         private float tipTimer;
         private int tipShots;
 
@@ -145,6 +146,12 @@ namespace Palace
             {
                 pileShotTaken = true;
                 StartCoroutine(PileViewerShot());
+            }
+            if (BeginnerTest && !helpShotTaken && game.State.TurnNumber >= 8 && game.State.Phase == GamePhase.Playing
+                && game.State.Current == controller.LocalPlayerIndex && !controller.IsBusy)
+            {
+                helpShotTaken = true;
+                StartCoroutine(HelpShots());
             }
             if (!turnShotTaken && !idleTurnTest && game.State.TurnNumber >= 6 && game.State.Phase == GamePhase.Playing
                 && game.State.Current == controller.LocalPlayerIndex && !controller.IsBusy)
@@ -488,6 +495,27 @@ namespace Palace
             Shot("card_log");
             yield return new WaitForSecondsRealtime(0.2f);
             controller.TestToggleCardLog();
+        }
+
+        private bool helpShotTaken;
+
+        // The quick guide over the table, then the Hint button pressed.
+        private IEnumerator HelpShots()
+        {
+            controller.HoldAutoPlay = true;
+            controller.TestHelp(true);
+            yield return new WaitForSecondsRealtime(0.6f);
+            Shot("help_panel");
+            yield return new WaitForSecondsRealtime(0.2f);
+            controller.TestHelp(false);
+            yield return new WaitForSecondsRealtime(0.6f);
+            Shot("hint_before");
+            yield return new WaitForSecondsRealtime(0.2f);
+            Debug.Log("[AutoPlay] hint pressed: " + controller.TestHint());
+            yield return new WaitForSecondsRealtime(0.5f);
+            Shot("hint_after");
+            yield return new WaitForSecondsRealtime(0.2f);
+            controller.HoldAutoPlay = false;
         }
 
         private IEnumerator PileViewerShot()

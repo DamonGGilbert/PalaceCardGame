@@ -761,6 +761,9 @@ namespace Palace
                     new Vector2((float)rng.NextDouble() * 240f - 120f, -40f + k * 100f));
                 p.rectTransform.localEulerAngles = new Vector3(0f, 0f, sprite == FxSprites.Dot || sprite == FxSprites.Streak ? 0f : FxSprites.IsNote(sprite) ? rng.Next(-14, 15) : rng.Next(360));
             }
+            var star = UIBuild.Image("Star", box.transform, null, Color.clear, Vector2.one * (area.y * 0.82f), Vector2.zero);
+            star.raycastTarget = false;
+            star.gameObject.AddComponent<BurnStar>().Style = style;
         }
 
         // A still of the win celebration.

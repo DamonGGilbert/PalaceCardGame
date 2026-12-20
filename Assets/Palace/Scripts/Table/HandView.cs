@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Palace.Core;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Palace
 {
@@ -18,6 +20,10 @@ namespace Palace
         private readonly Dictionary<int, CardView> byId = new Dictionary<int, CardView>();
 
         public event Action<Card> CardTapped;
+
+        // A short label for a special card ("BURN"), or null. Shown on your hand while beginner help is on.
+        public Func<Card, string> Label;
+        private readonly List<Image> tags = new List<Image>();
 
         // Asked when the player starts dragging a hand card; return false to refuse.
         public Func<Card, bool> CanDrag;
@@ -72,7 +78,36 @@ namespace Palace
                 rt.anchoredPosition = new Vector2(x, -k * k * FanDip);
                 rt.localScale = Vector3.one;
                 rt.localEulerAngles = new Vector3(0f, 0f, -k * FanAngle);
+                ShowTag(i, view, Label?.Invoke(card), card.Rank, Mathf.Min(spacing > 0f ? spacing - 6f : 130f, 130f));
             }
+        }
+
+        // The label sits on the card's top edge and moves with it.
+        private void ShowTag(int i, CardView view, string word, Rank rank, float width)
+        {
+            while (tags.Count <= i) tags.Add(null);
+            bool show = word != null && width > 44f; // no room in a very full hand
+            if (tags[i] == null)
+            {
+                if (!show) return;
+                var tag = UIBuild.Image("Power", view.TagRoot, FxSprites.Bubble, Color.white, new Vector2(130f, 32f), Vector2.zero);
+                tag.type = Image.Type.Sliced;
+                tag.pixelsPerUnitMultiplier = 2.6f;
+                tag.raycastTarget = false;
+                var text = UIBuild.Text("Word", tag.transform, "", 21f, Color.white, new Vector2(120f, 30f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Font, true, false);
+                text.enableAutoSizing = true;
+                text.fontSizeMin = 9f;
+                text.fontSizeMax = 21f;
+                tags[i] = tag;
+            }
+            tags[i].gameObject.SetActive(show);
+            if (!show) return;
+            tags[i].color = HelpSheet.PowerColour(rank);
+            tags[i].rectTransform.sizeDelta = new Vector2(width, 32f);
+            tags[i].rectTransform.anchoredPosition = new Vector2((width - CardView.Width) * 0.5f + 5f, CardView.Height * 0.5f - 2f); // from the left corner, so the next card never covers it
+            var label = tags[i].GetComponentInChildren<TextMeshProUGUI>();
+            label.rectTransform.sizeDelta = new Vector2(width - 8f, 30f);
+            label.text = Loc.T(word);
         }
 
         private void OnClicked(CardView view)

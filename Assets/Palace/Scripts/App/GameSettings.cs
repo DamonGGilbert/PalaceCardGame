@@ -144,6 +144,31 @@ namespace Palace
             set => PlayerPrefs.SetInt("palace.introseen", value ? 1 : 0);
         }
 
+        // Help for new players: tips the first time something comes up, the Hint button and the labels on special cards.
+        // On until you've played a few games, unless you choose otherwise.
+        public static bool BeginnerHelp
+        {
+            get
+            {
+                if (AutoPlayHarness.BeginnerTest) return true;
+                if (!PlayerPrefs.HasKey("palace.beginnerhelp")) PlayerPrefs.SetInt("palace.beginnerhelp", Progress.Get(Progress.Stat.GamesPlayed) < 15 ? 1 : 0);
+                return PlayerPrefs.GetInt("palace.beginnerhelp") == 1;
+            }
+            set
+            {
+                if (value && !BeginnerHelp) foreach (string id in TutorialCoach.TipIds) PlayerPrefs.DeleteKey("palace.tip." + id); // switched back on: show them all again
+                PlayerPrefs.SetInt("palace.beginnerhelp", value ? 1 : 0);
+            }
+        }
+
+        public static bool TipSeen(string id) => AutoPlayHarness.BeginnerTest ? testTips.Contains(id) : PlayerPrefs.GetInt("palace.tip." + id, 0) == 1;
+        public static void MarkTipSeen(string id)
+        {
+            if (AutoPlayHarness.BeginnerTest) testTips.Add(id); // a test leaves this computer's own settings alone
+            else PlayerPrefs.SetInt("palace.tip." + id, 1);
+        }
+        private static readonly System.Collections.Generic.HashSet<string> testTips = new System.Collections.Generic.HashSet<string>();
+
         // Has the player been offered the guided game yet?
         public static bool TutorialOffered
         {

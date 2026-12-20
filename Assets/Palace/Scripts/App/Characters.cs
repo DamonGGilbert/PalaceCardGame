@@ -13,11 +13,10 @@ namespace Palace
         public int Level;
         public (string en, string pl, string es)[] Lines;     // one for each Moment, in order
 
-        // The quirk: what sets them off, what they come out with (a Reactions index, or one of the specials below), how likely it is and how many times in a row.
+        // The quirk: what sets them off, what they come out with (a Reactions index, or one of the specials below) and how likely it is.
         public When Triggers;
         public int[] Says;
         public double Chance = 0.5;
-        public int Burst = 1;
         public float Delay = 0.5f;
         public Wobble Moves;                                  // how their portrait moves when they talk
         public Sfx? Voice;
@@ -41,7 +40,7 @@ namespace Palace
             {
                 Name = "Big Van Stan", Picture = "Monster Van", Frame = "frame_caution", Banner = "cbn_racing", Back = "cb_flames", NameStyle = "name_fire",
                 Burn = FxStyle.Kaboom, Win = CelebrationStyle.CheckeredFlag, Level = 34,
-                Triggers = When.OthersBurn | When.OthersPickUp | When.OthersSkip | When.OthersPlay | When.SomeoneTalks, Chance = 0.75, Burst = 3, Delay = 0.4f, Moves = Wobble.Rumble, Voice = Sfx.Horn,
+                Triggers = When.OthersBurn | When.OthersPickUp | When.OthersSkip | When.OthersPlay | When.SomeoneTalks, Chance = 0.75, Delay = 0.4f, Moves = Wobble.Rumble, Voice = Sfx.Horn,
                 Says = new[] { Reactions.NiceShot, Reactions.WhatASave, Reactions.NiceShot, Reactions.WhatASave, Character.Quirk, Character.Quirk2 },
                 Lines = new[]
                 {
@@ -62,7 +61,7 @@ namespace Palace
             {
                 Name = "Granny Smash", Picture = "Granny Apple", Frame = "frame_pearl", Banner = "cbn_flowers", Back = "cb_flowers", NameStyle = "name_gold",
                 Burn = FxStyle.Sanctuary, Win = CelebrationStyle.HealingBloom, Level = 48,
-                Triggers = When.OthersPickUp | When.OthersPlay, Chance = 0.6, Burst = 1, Delay = 0.8f, Moves = Wobble.Nod,
+                Triggers = When.OthersPickUp | When.OthersPlay, Chance = 0.6, Delay = 0.8f, Moves = Wobble.Nod,
                 Says = new[] { Character.Quirk, Character.Quirk2, Reactions.Emoji(Reactions.Heart) },
                 Lines = new[]
                 {
@@ -83,7 +82,7 @@ namespace Palace
             {
                 Name = "Gary the Goose", Picture = "Goose", Frame = "frame_ocean", Banner = "cbn_ocean", Back = "cb_waves", NameStyle = "name_ice",
                 Burn = FxStyle.Water, Win = CelebrationStyle.Bubbles, Level = 13,
-                Triggers = When.SomeoneTalks | When.OthersPlay | When.OthersSkip, Chance = 0.8, Burst = 3, Delay = 0.3f, Moves = Wobble.Lunge, Voice = Sfx.Honk,
+                Triggers = When.SomeoneTalks | When.OthersPlay | When.OthersSkip, Chance = 0.8, Delay = 0.3f, Moves = Wobble.Lunge, Voice = Sfx.Honk,
                 Says = new[] { Character.Quirk, Character.Quirk2, Character.Quirk },
                 Lines = new[]
                 {
@@ -104,7 +103,7 @@ namespace Palace
             {
                 Name = "Sir Losealot", Picture = "Knight", Frame = "frame_double_silver", Banner = "cbn_tartan", Back = "cb_harlequin", NameStyle = "name_royal",
                 Burn = FxStyle.CarbonStrike, Win = CelebrationStyle.Starburst, Level = 3,
-                Triggers = When.OthersBurn | When.OthersPickUp | When.OthersPlay | When.OwnPlay, Chance = 0.5, Burst = 1, Delay = 0.7f, Moves = Wobble.Shake,
+                Triggers = When.OthersBurn | When.OthersPickUp | When.OthersPlay | When.OwnPlay, Chance = 0.5, Delay = 0.7f, Moves = Wobble.Shake,
                 Says = new[] { Character.Quirk, Reactions.GoodGame, Character.Quirk2 },
                 Lines = new[]
                 {
@@ -125,7 +124,7 @@ namespace Palace
             {
                 Name = "Count Cardula", Picture = "Vampire", Frame = "frame_ruby", Banner = "cbn_starry", Back = "cb_moonlit", NameStyle = "name_neon",
                 Burn = FxStyle.Bats, Win = CelebrationStyle.SmokeBomb, Level = 31,
-                Triggers = When.OthersPickUp | When.SomeoneTalks, Chance = 0.6, Burst = 1, Delay = 0.9f, Moves = Wobble.Grow,
+                Triggers = When.OthersPickUp | When.SomeoneTalks, Chance = 0.6, Delay = 0.9f, Moves = Wobble.Grow,
                 Says = new[] { Character.Quirk, Character.Quirk2, Reactions.Emoji(Reactions.Wink) },
                 Lines = new[]
                 {
@@ -146,7 +145,7 @@ namespace Palace
             {
                 Name = "Professor Oops", Picture = "Potion", Frame = "frame_teal", Banner = "cbn_mint", Back = "cb_bubbles", NameStyle = "name_ice",
                 Burn = FxStyle.Toxic, Win = CelebrationStyle.PaintBomb, Level = 22,
-                Triggers = When.OwnPlay, Chance = 0.9, Burst = 1, Delay = 0.3f, Moves = Wobble.Jitter,
+                Triggers = When.OwnPlay, Chance = 0.9, Delay = 0.3f, Moves = Wobble.Jitter,
                 Says = new[] { Reactions.Oops, Character.Quirk, Reactions.Oops, Character.Quirk2 },
                 Lines = new[]
                 {
@@ -167,7 +166,7 @@ namespace Palace
             {
                 Name = "Captain Crumbs", Picture = "Pirate Cookie", Frame = "frame_rope", Banner = "cbn_waves", Back = "cb_tartan", NameStyle = "name_gold",
                 Burn = FxStyle.GoldRush, Win = CelebrationStyle.CoinShower, Level = 17,
-                Triggers = When.OthersBurn | When.OthersPickUp | When.OthersSkip, Chance = 0.65, Burst = 2, Delay = 0.5f, Moves = Wobble.Sway,
+                Triggers = When.OthersBurn | When.OthersPickUp | When.OthersSkip, Chance = 0.65, Delay = 0.5f, Moves = Wobble.Sway,
                 Says = new[] { Character.Quirk, Character.Quirk2 },
                 Lines = new[]
                 {
@@ -188,7 +187,7 @@ namespace Palace
             {
                 Name = "Disco Dave", Picture = "Disco Ball", Frame = "frame_rainbow_spin", Banner = "cbn_anim_glitter", Back = "cb_anim_glitter", NameStyle = "name_neon",
                 Burn = FxStyle.Crescendo, Win = CelebrationStyle.Melody, Level = 27,
-                Triggers = When.OthersBurn | When.OthersPlay | When.OwnPlay, Chance = 0.6, Burst = 3, Delay = 0.3f, Moves = Wobble.Spin,
+                Triggers = When.OthersBurn | When.OthersPlay | When.OwnPlay, Chance = 0.6, Delay = 0.3f, Moves = Wobble.Spin,
                 Says = new[] { Character.Quirk, Character.Quirk2, Character.Quirk },
                 Lines = new[]
                 {
@@ -209,7 +208,7 @@ namespace Palace
             {
                 Name = "Zen Ben", Picture = "Zen Panda", Frame = "frame_mint", Banner = "cbn_clouds", Back = "cb_clouds", NameStyle = "name_plain",
                 Burn = FxStyle.Gale, Win = CelebrationStyle.HealingBloom, Level = 29,
-                Triggers = When.SomeoneTalks | When.OthersPickUp, Chance = 0.7, Burst = 1, Delay = 2.2f, Moves = Wobble.Float,
+                Triggers = When.SomeoneTalks | When.OthersPickUp, Chance = 0.7, Delay = 2.2f, Moves = Wobble.Float,
                 Says = new[] { Character.Quirk, Reactions.Respect, Character.Quirk2, Character.Quirk },
                 Lines = new[]
                 {
@@ -230,7 +229,7 @@ namespace Palace
             {
                 Name = "Moody Trudy", Picture = "Grumpy Cloud", Frame = "frame_storm", Banner = "cbn_thunder", Back = "cb_thunder", NameStyle = "name_plain",
                 Burn = FxStyle.Thunderstrike, Win = CelebrationStyle.Thunderclap, Level = 19,
-                Triggers = When.OthersBurn | When.OthersSkip | When.OthersPlay | When.SomeoneTalks, Chance = 0.5, Burst = 1, Delay = 0.9f, Moves = Wobble.Sulk,
+                Triggers = When.OthersBurn | When.OthersSkip | When.OthersPlay | When.SomeoneTalks, Chance = 0.5, Delay = 0.9f, Moves = Wobble.Sulk,
                 Says = new[] { Character.Quirk, Reactions.NotAgain, Character.Quirk2 },
                 Lines = new[]
                 {
@@ -251,7 +250,7 @@ namespace Palace
             {
                 Name = "Robo Rob", Picture = "Robot", Frame = "frame_silver_dashes", Banner = "cbn_carbon", Back = "cb_circuit", NameStyle = "name_ice",
                 Burn = FxStyle.Overload, Win = CelebrationStyle.NeonSurge, Level = 42,
-                Triggers = When.SomeoneTalks | When.OthersPickUp, Chance = 0.9, Burst = 1, Delay = 0.7f, Moves = Wobble.Click,
+                Triggers = When.SomeoneTalks | When.OthersPickUp, Chance = 0.9, Delay = 0.7f, Moves = Wobble.Click,
                 Says = new[] { Character.Echo, Character.Echo, Character.Quirk, Character.Quirk2 },
                 Lines = new[]
                 {
@@ -272,7 +271,7 @@ namespace Palace
             {
                 Name = "Lil Pickle", Picture = "Pickle", Frame = "frame_forest", Banner = "cbn_camo", Back = "cb_camo", NameStyle = "name_gold",
                 Burn = FxStyle.Biohazard, Win = CelebrationStyle.ToxicBloom, Level = 8,
-                Triggers = When.OwnPlay | When.OthersPickUp, Chance = 0.7, Burst = 1, Delay = 0.4f, Moves = Wobble.Hop,
+                Triggers = When.OwnPlay | When.OthersPickUp, Chance = 0.7, Delay = 0.4f, Moves = Wobble.Hop,
                 Says = new[] { Reactions.MyTurn, Character.Quirk, Character.Quirk2 },
                 Lines = new[]
                 {
@@ -294,7 +293,7 @@ namespace Palace
             {
                 Name = "SShedhead", Picture = "The Shed", Frame = "frame_thousand_eyes", Banner = "cbn_anim_all_seeing", Back = "cb_anim_all_seeing", NameStyle = "name_fire",
                 Burn = FxStyle.Eyes, Win = CelebrationStyle.SmokeBomb, Level = 99,
-                Triggers = When.OthersBurn | When.OthersPickUp | When.OthersSkip | When.OthersPlay | When.SomeoneTalks, Chance = 0.7, Burst = 1, Delay = 0.4f, Moves = Wobble.Grow,
+                Triggers = When.OthersBurn | When.OthersPickUp | When.OthersSkip | When.OthersPlay | When.SomeoneTalks, Chance = 0.7, Delay = 0.4f, Moves = Wobble.Grow,
                 Says = new[] { Character.Quirk, Character.Quirk2 },
                 Lines = new[]
                 {

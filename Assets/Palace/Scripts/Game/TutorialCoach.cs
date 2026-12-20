@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The guided first game.
+    // The tips: all of them in the guided first game, and once each in a new player's ordinary games (GameSettings.BeginnerHelp).
     public sealed class TutorialCoach
     {
         private readonly GameController game;
@@ -18,15 +18,32 @@ namespace Palace
         private bool skipped;
         private int tipNumber;
 
-        public TutorialCoach(GameController game, RectTransform hud, int localPlayer)
+        private readonly bool guided;
+        private readonly bool online;     // the others can't wait for you: the tips sit at the top and close by themselves
+        private const float OnlineSeconds = 11f;
+        private float closeAt;
+
+        public TutorialCoach(GameController game, RectTransform hud, int localPlayer, bool guided = true, bool online = false)
         {
             this.game = game;
             this.hud = hud;
             local = localPlayer;
+            this.guided = guided;
+            this.online = online;
+            if (guided) return;
+            Want("welcome");
+            Want("stages");
         }
 
+        // Every tip there is (so they can be shown again).
+        public static readonly string[] TipIds =
+        {
+            "welcome", "stages", "play", "multi", "draw", "two", "seven", "eight", "three", "facedownrun", "ten", "queen", "ace",
+            "pickup", "faceup", "pickupfaceup", "facedown", "viewpile", "finish", "help"
+        };
+
         // True while a tip is on screen or waiting: the computer players hold off.
-        public bool Holding => !skipped && (panel != null || queue.Count > 0);
+        public bool Holding => !skipped && !online && (panel != null || queue.Count > 0);
         public bool Showing => panel != null;
 
         // the tips
@@ -53,6 +70,7 @@ namespace Palace
                 case "pickupfaceup": return "None of your face-up cards can go on the pile. Tap the one you want to take into your hand, and you pick up the whole pile with it.";
                 case "facedown": return "Last stage! Tap one of your face-down cards to turn it over. If it can't go on the pile, you pick up the pile and that card.";
                 case "viewpile": return "Tip: tap the pile (or View pile) to see every card in it and plan your next move.";
+                case "help": return "Stuck? Press Hint and the game shows you a good card to play. Press Help to see what every special card does.";
                 case "finish": return "Someone has played all their cards and is out! The game carries on until only one player is left holding cards.";
                 default: return id;
             }
@@ -61,12 +79,14 @@ namespace Palace
         private void Want(string id)
         {
             if (skipped || shown.Contains(id) || queue.Contains(id)) return;
+            if (!guided && GameSettings.TipSeen(id)) return;
             queue.Enqueue(id);
         }
 
         // The rank tip for a card, or null if it isn't a special card.
-        private static string RankTip(Rank r)
+        private string RankTip(Rank r)
         {
+            if (HelpSheet.PowerWord(r, game.Game.Rules) == null) return null; // switched off in the house rules
             switch (r)
             {
                 case Rank.Two: return "two";
@@ -113,6 +133,7 @@ namespace Palace
         // Every frame: tips about your own turn, and showing the next tip once the table is still.
         public void Tick()
         {
+            if (online && panel != null && Time.unscaledTime > closeAt) Dismiss();
             if (skipped || game.Game == null || game.IsBusy) return;
             GameState s = game.Game.State;
 
@@ -121,6 +142,7 @@ namespace Palace
             {
                 PlayerState me = s.Players[local];
                 Want("play");
+                if (!guided && !online) Want("help");
                 if (me.ActiveSource == PlaySource.FaceUp) Want("faceup");
                 if (me.ActiveSource == PlaySource.FaceDown) Want("facedown");
                 if (game.Game.MustPickUp(local)) Want(game.Game.PickUpNeedsFaceUpChoice(local) ? "pickupfaceup" : "pickup");
@@ -135,7 +157,7 @@ namespace Palace
                     }
                     if (legal.GroupBy(c => c.Rank).Any(g => g.Count() > 1)) Want("multi");
                 }
-                if (s.Discard.Count >= 5 && shown.Count >= 6) Want("viewpile");
+                if (s.Discard.Count >= 5 && (shown.Count >= 6 || !guided)) Want("viewpile");
             }
 
             if (panel == null && queue.Count > 0) Show(queue.Dequeue());
@@ -146,12 +168,18 @@ namespace Palace
         private void Show(string id)
         {
             shown.Add(id);
+            GameSettings.MarkTipSeen(id);
             tipNumber++;
             Debug.Log("[Tutorial] tip " + tipNumber + ": " + id);
+            if (online)
+            {
+                ShowOnline(id);
+                return;
+            }
             panel = UIKit.Layer(hud, "Tip", new Color(0f, 0f, 0f, 0.45f));
             panel.SetAsLastSibling();
             var box = UIKit.Panel(panel, new Vector2(1060f, 340f), new Vector2(0f, 90f));
-            UIKit.Label(box.transform, Loc.F("Tip {0}", tipNumber), 30f, new Vector2(980f, 46f), new Vector2(0f, 128f),
+            UIKit.Label(box.transform, guided ? Loc.F("Tip {0}", tipNumber) : Loc.T("Tip"), 30f, new Vector2(980f, 46f), new Vector2(0f, 128f),
                 TextAlignmentOptions.Center, UIKit.Gold, true);
             var body = UIKit.Label(box.transform, Text(id), 32f, new Vector2(980f, 160f), new Vector2(0f, 26f), TextAlignmentOptions.Center, UIKit.Text);
             body.textWrappingMode = TextWrappingModes.Normal;
@@ -163,6 +191,24 @@ namespace Palace
             AudioManager.Play(Sfx.Button, 0.5f);
         }
 
+        // Online: a slim strip at the top that never stops you playing.
+        private void ShowOnline(string id)
+        {
+            closeAt = Time.unscaledTime + OnlineSeconds;
+            var box = UIKit.Panel(hud, new Vector2(1080f, 150f), Vector2.zero);
+            panel = box.rectTransform;
+            panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 1f);
+            panel.anchoredPosition = new Vector2(0f, -85f);
+            panel.SetAsLastSibling();
+            var body = UIKit.Label(box.transform, Text(id), 26f, new Vector2(820f, 126f), new Vector2(-110f, 0f), TextAlignmentOptions.Left, UIKit.Text);
+            body.textWrappingMode = TextWrappingModes.Normal;
+            body.enableAutoSizing = true;
+            body.fontSizeMin = 17f;
+            body.fontSizeMax = 26f;
+            UIKit.Button(box.transform, "Got it", new Vector2(180f, 60f), new Vector2(430f, 32f), Dismiss, true, 25f);
+            UIKit.Button(box.transform, "Skip tips", new Vector2(180f, 50f), new Vector2(430f, -34f), SkipAll, false, 20f);
+        }
+
         public void Dismiss()
         {
             if (panel != null) Object.Destroy(panel.gameObject);
@@ -172,6 +218,7 @@ namespace Palace
         private void SkipAll()
         {
             skipped = true;
+            if (!guided) foreach (string id in TipIds) GameSettings.MarkTipSeen(id); // the Hint button and the card labels stay
             queue.Clear();
             Dismiss();
         }
