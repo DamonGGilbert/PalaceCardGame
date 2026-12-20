@@ -93,7 +93,7 @@ namespace Palace
             dailiesBadgeText.text = left.ToString();
             RefreshBossEye();
             RefreshCorners();
-            RefreshLearn();
+            if (tipText != null) tipText.text = DailyTip.Text;
         }
         // main menu corners and picture
 
@@ -268,7 +268,7 @@ namespace Palace
             bool automated = Array.IndexOf(runArgs, "-palace-autoplay") >= 0 || Array.IndexOf(runArgs, "-palace-net") >= 0 || Array.IndexOf(runArgs, "-palace-nametest") >= 0
                              || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0 || Array.IndexOf(runArgs, "-palace-shoptest") >= 0
                              || Array.IndexOf(runArgs, "-palace-strikeshots") >= 0 || Array.IndexOf(runArgs, "-palace-liveshots") >= 0
-                             || Array.IndexOf(runArgs, "-palace-burnshots") >= 0 || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0 || Array.IndexOf(runArgs, "-palace-leavetest") >= 0 || Array.IndexOf(runArgs, "-palace-quizshots") >= 0;
+                             || Array.IndexOf(runArgs, "-palace-burnshots") >= 0 || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0 || Array.IndexOf(runArgs, "-palace-leavetest") >= 0;
             firstRunTest = Array.IndexOf(runArgs, "-palace-firstrun") >= 0; // testing only: the first-launch order
             if (firstRunTest) AdConsent.TestAsk = true;
             bool backFromGame = GameLaunch.SplashShown;
@@ -308,7 +308,6 @@ namespace Palace
             else if (Array.IndexOf(args, "-palace-burnshots") >= 0) StartCoroutine(BurnShots());
             else if (Array.IndexOf(args, "-palace-custperf") >= 0) StartCoroutine(CustomisePerf());
             else if (Array.IndexOf(args, "-palace-leavetest") >= 0) StartCoroutine(LeaveTest());
-            else if (Array.IndexOf(args, "-palace-quizshots") >= 0) StartCoroutine(QuizShots());
             else if (Array.IndexOf(args, "-palace-liveshots") >= 0) StartCoroutine(LiveShots());
             else if (Array.IndexOf(args, "-palace-wheeltest") >= 0)
             {
@@ -821,7 +820,7 @@ namespace Palace
             UIKit.Button(p, "Customise", size, new Vector2(right, -32f), OpenCustomise, false, font);
             UIKit.Button(p, "How to Play", size, new Vector2(left, -150f), () => Show(howPanel), false, font);
             UIKit.Button(p, "Settings", size, new Vector2(right, -150f), () => Show(settingsPanel), false, font);
-            BuildLearn(p);
+            BuildTip(p);
 
             // Red dot with the number of daily challenges still to do.
             var dot = ColourModes.AlertDot(progressButton.transform, 52f, new Vector2(size.x * 0.5f - 26f, 40f), "DailiesLeft");
@@ -1039,22 +1038,13 @@ namespace Palace
             return rt;
         }
 
-        private GameObject quizButton;
-        private RectTransform tipCard;
         private TextMeshProUGUI tipText;
 
-        // Under the menu buttons: the card quiz (until its coins are won) and today's tip.
-        private void BuildLearn(Transform p)
+        // Today's tip, under the menu buttons. Tap it for another.
+        private void BuildTip(Transform p)
         {
-            var quiz = UIKit.Button(p, Loc.F("Card quiz: win {0} coins!", CardQuiz.Reward.ToString("N0")), new Vector2(700f, 88f), new Vector2(0f, -258f), OpenQuiz, true, 36f);
-            CornerIcon(quiz.transform, FxSprites.Coin, new Color(1f, 0.74f, 0.16f), new Vector2(-306f, 0f), 56f);
-            quiz.GetComponentInChildren<TextMeshProUGUI>().rectTransform.sizeDelta = new Vector2(550f, 88f);
-            quiz.GetComponentInChildren<TextMeshProUGUI>().rectTransform.anchoredPosition = new Vector2(30f, 0f);
-            MenuFx.Shine(quiz);
-            quizButton = quiz.gameObject;
-
-            var card = UIKit.Panel(p, new Vector2(820f, 116f), new Vector2(0f, -370f));
-            tipCard = card.rectTransform;
+            var card = UIKit.Panel(p, new Vector2(820f, 124f), new Vector2(0f, -310f));
+            var tipCard = card.rectTransform;
             var button = card.gameObject.AddComponent<Button>();
             card.gameObject.AddComponent<ButtonBounce>();
             UIKit.Label(tipCard, "Daily tip", 26f, new Vector2(170f, 60f), new Vector2(-312f, 0f), TextAlignmentOptions.Center, UIKit.Gold, true);
@@ -1067,21 +1057,10 @@ namespace Palace
                 DailyTip.Next();
                 tipText.text = DailyTip.Text;
             });
-            RefreshLearn();
-        }
-
-        private void RefreshLearn()
-        {
-            if (quizButton == null) return;
-            bool show = !CardQuiz.Passed;
-            quizButton.SetActive(show);
-            tipCard.anchoredPosition = new Vector2(0f, show ? -370f : -300f);
             tipText.text = DailyTip.Text;
         }
 
-        private void OpenQuiz() => CardQuiz.Open(root, RefreshBadges);
-
-        // Skipped the lesson: the whole game on one screen, once, with the quiz one tap away.
+        // Skipped the lesson: the whole game on one screen, once.
         private void ShowQuickGuide(Action carryOn)
         {
             ClosePopup();
@@ -1091,12 +1070,7 @@ namespace Palace
             StartCoroutine(UIMotion.Appear(panel));
             UIKit.Label(panel, "The whole game in 20 seconds", 50f, new Vector2(1100f, 76f), new Vector2(0f, 395f), TextAlignmentOptions.Center, UIKit.Gold, true);
             HelpSheet.Build(UIBuild.Rect("Guide", panel, HelpSheet.Size, new Vector2(0f, 18f)), null);
-            MenuFx.Shine(UIKit.Button(panel, Loc.F("Card quiz: win {0} coins!", CardQuiz.Reward.ToString("N0")), new Vector2(580f, 88f), new Vector2(-250f, -390f), () =>
-            {
-                ClosePopup();
-                CardQuiz.Open(root, () => { RefreshBadges(); carryOn(); });
-            }, true, 32f));
-            UIKit.Button(panel, "Play now", new Vector2(400f, 88f), new Vector2(285f, -390f), () => { ClosePopup(); carryOn(); }, false, 34f);
+            MenuFx.Shine(UIKit.Button(panel, "Play now", new Vector2(480f, 92f), new Vector2(0f, -390f), () => { ClosePopup(); carryOn(); }, true, 38f));
         }
 
         private static int xpSeen = -1; // on the menu last time, so XP won since then can be shown arriving (coins: MenuFx.CoinsSeen)
@@ -1271,16 +1245,15 @@ namespace Palace
             var quick = UIBuild.Rect("Quick guide", p, HelpSheet.Size, new Vector2(0f, 10f));
             HelpSheet.Build(quick, null);
             full.SetActive(false);
-            ((RectTransform)lastBackButton.transform).anchoredPosition = new Vector2(-590f, -394f);
+            ((RectTransform)lastBackButton.transform).anchoredPosition = new Vector2(-500f, -394f);
             Button swap = null;
-            swap = UIKit.Button(p, "Full rules", new Vector2(320f, 84f), new Vector2(-280f, -394f), () =>
+            swap = UIKit.Button(p, "Full rules", new Vector2(360f, 84f), new Vector2(-160f, -394f), () =>
             {
                 full.SetActive(!full.activeSelf);
                 quick.gameObject.SetActive(!full.activeSelf);
                 UIKit.SetButtonLabel(swap, full.activeSelf ? "Quick guide" : "Full rules");
             }, false, 28f);
-            UIKit.Button(p, "Card quiz", new Vector2(320f, 84f), new Vector2(66f, -394f), OpenQuiz, false, 30f);
-            MenuFx.Shine(UIKit.Button(p, "Play the guided game", new Vector2(470f, 84f), new Vector2(486f, -394f), StartTutorial, true, 32f));
+            MenuFx.Shine(UIKit.Button(p, "Play the guided game", new Vector2(560f, 84f), new Vector2(345f, -394f), StartTutorial, true, 32f));
         }
 
         public const string RulesText =
@@ -1993,73 +1966,6 @@ namespace Palace
             Application.Quit();
         }
 
-        // Testing only (-palace-quizshots <dir>): the quick guide, the card quiz answered badly then perfectly, and the coins flying in.
-        // Puts this computer's quiz result and coins back afterwards.
-        private IEnumerator QuizShots()
-        {
-            string[] args = Environment.GetCommandLineArgs();
-            int i = Array.IndexOf(args, "-palace-quizshots");
-            string dir = i + 1 < args.Length ? args[i + 1] : "quizshots";
-            Directory.CreateDirectory(dir);
-            int n = 0;
-            IEnumerator Shot(string name, float wait)
-            {
-                yield return new WaitForSecondsRealtime(wait);
-                TestShots.Capture(Path.Combine(dir, "quiz_" + (n++) + "_" + name + ".png"));
-                yield return new WaitForSecondsRealtime(0.15f);
-            }
-            while (!mainPanel.activeSelf) yield return null;
-            bool passed = CardQuiz.Passed;
-            int coins = Cosmetics.Coins;
-            Progress.TestSetQuiz(false);
-            Show(mainPanel);
-            yield return Shot("menu", 1.5f);
-            ShowQuickGuide(() => Debug.Log("[Quiz] carried on to the game"));
-            yield return Shot("guide", 0.6f);
-            ClosePopup();
-            var quiz = CardQuiz.Open(root, RefreshBadges);
-            yield return Shot("question", 0.8f);
-            quiz.TestAnswer(true);
-            yield return Shot("right", 0.25f);
-            quiz.TestNext();
-            yield return new WaitForSecondsRealtime(0.4f);
-            quiz.TestAnswer(false);
-            yield return Shot("wrong", 0.3f);
-            for (int q = 2; q < quiz.TestCount; q++)
-            {
-                quiz.TestNext();
-                yield return null;
-                quiz.TestAnswer(q > 4);
-            }
-            quiz.TestNext();
-            yield return Shot("learn", 0.4f);
-            Debug.Log("[Quiz] after a bad go: passed " + CardQuiz.Passed + ", coins won " + (Cosmetics.Coins - coins));
-            quiz.TestAgain();
-            for (int q = 0; q < quiz.TestCount; q++)
-            {
-                quiz.TestAnswer(true);
-                yield return null;
-                quiz.TestNext();
-            }
-            yield return Shot("won", 0.35f);
-            yield return Shot("coins", 0.45f);
-            int won = Cosmetics.Coins - coins;
-            quiz.TestAgain();
-            for (int q = 0; q < quiz.TestCount; q++) { quiz.TestAnswer(true); quiz.TestNext(); }
-            Debug.Log("[Quiz] after a perfect go: passed " + CardQuiz.Passed + ", coins won " + won + ", after doing it twice " + (Cosmetics.Coins - coins));
-            Progress.TestSetQuiz(false);
-            quiz.TestAgain();
-            for (int q = 0; q < quiz.TestCount; q++) { quiz.TestAnswer(true); quiz.TestNext(); }
-            yield return new WaitForSecondsRealtime(1.2f);
-            quiz.TestClose();
-            yield return Shot("menu_flying", 0.75f);
-            yield return Shot("menu_after", 1.6f);
-            Cosmetics.AddCoins(coins - Cosmetics.Coins);
-            Progress.TestSetQuiz(passed);
-            yield return new WaitForSecondsRealtime(0.3f);
-            Application.Quit();
-        }
-
         private static IEnumerator MenuSpeed(string when)
         {
             float worst = 0f, total = 0f;
@@ -2465,6 +2371,13 @@ namespace Palace
                 ShowSignInSuggestion("Google Play Games"); // the one-time "Keep your progress safe?" (not counted as asked)
                 yield return new WaitForSecondsRealtime(0.6f);
                 TestShots.Capture(Path.Combine(dir, "menu_signin.png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+                ClosePopup();
+            }
+            {
+                ShowQuickGuide(() => { }); // what you see after "Just play"
+                yield return new WaitForSecondsRealtime(0.6f);
+                TestShots.Capture(Path.Combine(dir, "menu_quick_guide.png"));
                 yield return new WaitForSecondsRealtime(0.3f);
                 ClosePopup();
             }

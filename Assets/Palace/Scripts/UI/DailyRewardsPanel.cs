@@ -9,7 +9,7 @@ namespace Palace
     // The daily rewards calendar: Day 1 to Day 7 in a row, today's tile glowing, days already collected ticked.
     public sealed class DailyRewardsPanel : MonoBehaviour
     {
-        private const float TileW = 150f, BigTileW = 190f, TileH = 200f, Gap = 14f;
+        private const float TileW = 150f, BigTileW = 190f, TileH = 200f, Gap = 14f, TilesWidth = 6f * TileW + BigTileW + 6f * Gap;
 
         private Action onClosed;
         private RectTransform tiles;
@@ -41,10 +41,15 @@ namespace Palace
             weekLine = UIKit.Label(box, "", 24f, new Vector2(1100f, 36f), new Vector2(0f, 178f), TextAlignmentOptions.Center, UIKit.Gold, true);
 
             tiles = UIBuild.Rect("Tiles", box, new Vector2(1200f, TileH), new Vector2(0f, 40f));
-            tiles.localScale = Vector3.one * 1.15f;
+            // As big as the screen has room for: on squarer screens the wood is barely wider than the seven days.
+            float room = FitScreen.WidthFor(780f, 1260f) - 70f;
+            tiles.localScale = Vector3.one * Mathf.Min(1.15f, room / TilesWidth);
             result = UIKit.Label(box, "", 34f, new Vector2(1180f, 50f), new Vector2(0f, -180f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            foot = UIKit.Label(box, "", 23f, new Vector2(1320f, 70f), new Vector2(0f, -238f), TextAlignmentOptions.Center, UIKit.Muted);
+            foot = UIKit.Label(box, "", 23f, new Vector2(Mathf.Min(1320f, room), 76f), new Vector2(0f, -236f), TextAlignmentOptions.Center, UIKit.Muted);
             foot.textWrappingMode = TextWrappingModes.Normal;
+            foot.enableAutoSizing = true; // the streak freeze line is long
+            foot.fontSizeMin = 14f;
+            foot.fontSizeMax = 23f * GameSettings.TextScale;
 
             // Streak freezes held, top left: a snowflake per freeze (faint when empty).
             UIKit.Label(box, "Streak freezes", 20f, new Vector2(220f, 28f), new Vector2(-490f, 356f), TextAlignmentOptions.Center, UIKit.Muted, true);
@@ -180,7 +185,7 @@ namespace Palace
         {
             for (int i = tiles.childCount - 1; i >= 0; i--) Destroy(tiles.GetChild(i).gameObject);
             int today = DailyRewards.Today;
-            float total = 6f * TileW + BigTileW + 6f * Gap;
+            float total = TilesWidth;
             float x = -total * 0.5f;
             for (int day = 1; day <= 7; day++)
             {

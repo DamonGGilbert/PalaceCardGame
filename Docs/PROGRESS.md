@@ -232,7 +232,7 @@
 - [x] Tests: `-palace-burnshots <dir> [ids]` photographs the burns; `-palace-beginner` turns beginner help on in a test game
 - [ ] Not yet tried on a phone, and the new sounds haven't been listened to
 
-## Near full-screen menus, card quiz and the shop lag ✅ (code)
+## Near full-screen menus, daily tip and the shop lag ✅ (code)
 - [x] The lag after the shop: browsing left every painted card back, banner and frame in memory (measured: 731 pictures, 232 MB) and kept painting more. Now only
       the tiles near the screen are built, and changing tab or leaving clears the rest (Cosmetics/DrawnArt.cs). Coming back from an ad or a payment
       window re-sends pictures a few per frame. Measure it with `-palace-leavetest`
@@ -240,8 +240,8 @@
       more; Large is 32%. In-game buttons and questions about 25% bigger. Settings has a fourth tab, Playing (beginner help, hand order, reminders, reactions, card log)
 - [x] New main menu layout, with drifting suits, twinkles, light sweeping over gold buttons, sparkle bursts, and coins that fly to your total
       (UI/MenuFx.cs, MenuDrift.cs, MenuShine.cs). Animations: Off in Settings turns them all off
-- [x] Card quiz (UI/CardQuiz.cs): 8 questions on the special cards, 1,000 coins once for a perfect score. On the main menu until it's won, then in How to Play.
-      Anyone who skips the guided game sees the whole game on one screen first, with the quiz one tap away
+- [x] Anyone who skips the guided game sees the whole game on one screen first (a card quiz was tried here too, then taken out)
 - [x] Daily tip on the main menu (UI/DailyTip.cs); tap it for another
-- [x] Tests: `-palace-quizshots <dir>`, `-palace-leavetest`
+- [x] Daily rewards fits squarer screens too (it ran off the sides). Check menus at 1400 x 900 and 1200 x 900 as well as phone shape
+- [x] Tests: `-palace-leavetest`
 - [ ] Not yet tried on a phone

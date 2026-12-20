@@ -20,18 +20,7 @@ namespace Palace
             // Streak freezes held, and days of all-3-dailies towards the next one
             StreakFreezes, FreezeProgress,
             // Seconds spent at the table (counted while a game is on, not paused)
-            SecondsPlayed,
-            // The card quiz's coins have been won
-            QuizPassed
-        }
-
-        public static void TestSetQuiz(bool passed) => Set(Stat.QuizPassed, passed ? 1 : 0); // testing only
-        public static bool QuizPassed => Get(Stat.QuizPassed) > 0;
-
-        public static void PassQuiz()
-        {
-            Set(Stat.QuizPassed, 1);
-            PlayerPrefs.Save();
+            SecondsPlayed
         }
 
         // A challenge or achievement target: reach Target in one stat.

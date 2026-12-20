@@ -47,7 +47,7 @@ namespace Palace
             public bool on;
         }
 
-        // Every special card: what's on it, the name of its power and what it does. Also the questions in the card quiz.
+        // Every special card: what's on it, the name of its power and what it does.
         public static Power[] Powers(HouseRules rules)
         {
             rules = rules ?? new HouseRules();

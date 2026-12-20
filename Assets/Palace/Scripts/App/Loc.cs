@@ -985,24 +985,8 @@ namespace Palace
             Add("The best card. Pick which number it counts as.", "Najlepsza karta. Wybierz, jaką ma wartość.", "La mejor carta. Elige qué número vale.");
             Add("Four of one number in a row burns the pile too.", "Cztery takie same pod rząd też palą stos.", "Cuatro del mismo número seguidas también queman el montón.");
             Add("Switched off in this game.", "Wyłączone w tej grze.", "Desactivado en esta partida.");
-            // Card quiz, daily tip, quick guide after skipping the lesson
+            // Daily tip, quick guide after skipping the lesson
             Add("Playing", "Gra", "Partida");
-            Add("Card quiz", "Quiz o kartach", "Test de cartas");
-            Add("Card quiz: win {0} coins!", "Quiz: wygraj {0} monet!", "Test: ¡gana {0} monedas!");
-            Add("What does this card do?", "Co robi ta karta?", "¿Qué hace esta carta?");
-            Add("What happens when four the same are played in a row?", "Co się dzieje, gdy zagrane zostaną cztery takie same pod rząd?", "¿Qué pasa cuando se juegan cuatro iguales seguidas?");
-            Add("Get all {0} right to win {1} coins!", "Odpowiedz dobrze na wszystkie {0}, a wygrasz {1} monet!", "¡Acierta las {0} y gana {1} monedas!");
-            Add("Just for fun: you've already won the coins.", "Dla zabawy: monety już masz.", "Por diversión: ya ganaste las monedas.");
-            Add("Right!", "Dobrze!", "¡Correcto!");
-            Add("Not quite!", "Nie tym razem!", "¡Casi!");
-            Add("Next", "Dalej", "Siguiente");
-            Add("See how you did", "Zobacz wynik", "Ver resultado");
-            Add("You know them all!", "Znasz je wszystkie!", "¡Te las sabes todas!");
-            Add("Nearly there!", "Już prawie!", "¡Ya casi!");
-            Add("You got {0} of {1} right.", "Dobre odpowiedzi: {0} z {1}.", "Has acertado {0} de {1}.");
-            Add("You've already won the coins, but well played!", "Monety już masz, ale brawo!", "Ya ganaste las monedas, ¡pero bien jugado!");
-            Add("These are the ones to learn:", "Tych jeszcze się naucz:", "Estas son las que te faltan:");
-            Add("Try again", "Spróbuj ponownie", "Otra vez");
             Add("The whole game in 20 seconds", "Cała gra w 20 sekund", "Todo el juego en 20 segundos");
             Add("Play now", "Graj teraz", "Jugar ya");
             Add("Daily tip", "Rada dnia", "Consejo del día");
