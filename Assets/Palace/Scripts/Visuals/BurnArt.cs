@@ -38,6 +38,9 @@ namespace Palace
                 case FxStyle.Shredder: return Shredder;
                 case FxStyle.Bonk: return Mallet;
                 case FxStyle.Frog: return Frog;
+                case FxStyle.NightDrive: return RetroSun;
+                case FxStyle.HeartPop: return Chibi;
+                case FxStyle.Katana: return Katana;
                 case FxStyle.Abduction: return Saucer;
                 case FxStyle.Water: return Shark;
                 case FxStyle.Inferno: return Dragon;
@@ -64,6 +67,9 @@ namespace Palace
                 case FxStyle.Shredder: _ = Shredder; break;
                 case FxStyle.Bonk: _ = Mallet; break;
                 case FxStyle.Frog: _ = Frog; break;
+                case FxStyle.NightDrive: _ = RetroSun; break;
+                case FxStyle.HeartPop: _ = Chibi; _ = ChibiWink; _ = FxSprites.Heart; _ = FxSprites.Petal; break;
+                case FxStyle.Katana: _ = Katana; _ = FxSprites.Petal; break;
                 case FxStyle.Abduction: _ = Saucer; _ = Beam; break;
                 case FxStyle.Biohazard: _ = Flask; _ = Goo; break;
                 case FxStyle.Water: _ = Shark; break;
@@ -715,6 +721,16 @@ namespace Palace
             Layer(ref c, C(0x7A0A1A), Mathf.Max(Mathf.Abs(a - 0.03f) - 0.025f, blob));
             return c;
         });
+
+        // The themed sets (ThemeArt): Momo, her wink, a koi, the oni mask, a lantern, a katana, the striped sun and a palm.
+        public static Sprite Chibi => Get("chibi", 256, p => ThemeArt.Chibi(p, 2f / 256f, false, false));
+        public static Sprite ChibiWink => Get("chibiwink", 256, p => ThemeArt.Chibi(p, 2f / 256f, true, false));
+        public static Sprite Koi => Get("koi", 256, p => ThemeArt.Koi(p, 2f / 256f, 0f, C(0xC8162C), C(0xFFF6EC)));
+        public static Sprite OniMask => Get("oni", 256, p => ThemeArt.Oni(p, 2f / 256f));
+        public static Sprite Lantern => Get("lantern", 192, p => ThemeArt.Lantern(p, 2f / 192f));
+        public static Sprite Katana => Get("katana", 256, p => ThemeArt.Katana(p, 2f / 256f));
+        public static Sprite RetroSun => Get("retrosun", 256, p => ThemeArt.RetroSun(p, 2f / 256f, 0f));
+        public static Sprite Palm => Get("palm", 256, p => new Color(1f, 1f, 1f, Mathf.Clamp01(0.5f - ThemeArt.PalmDistance(p, 0f) / (2f / 256f))));
 
         // A lucky horseshoe, open end up.
         public static Sprite BigShoe => Get("bigshoe", 256, p =>

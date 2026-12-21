@@ -14,7 +14,8 @@ namespace Palace
         // The Strike range (StrikeCollections)
         Overload, Inferno, CarbonStrike, Frostbite, Biohazard, Thunderstrike, Kaboom, Sanctuary, ShadowVeil, Gale,
         TidalWave, Stampede, Crescendo, RedStrike, BlueStrike, Quickdraw,
-        Shredder, Bonk, Frog, Abduction
+        Shredder, Bonk, Frog, Abduction,
+        NightDrive, Glitch, HeartPop, Katana // Sunset Drive, Vapor Dream, Momo Pop, Crimson Clan
     }
 
     // What plays when a player wins the round.
@@ -23,7 +24,8 @@ namespace Palace
         Confetti, Fireworks, CoinShower, Starburst, Bubbles,
         // The Strike range (StrikeCollections)
         NeonSurge, Firestorm, CheckeredFlag, Blizzard, ToxicBloom, Thunderclap, PaintBomb, HealingBloom, SmokeBomb, GaleForce,
-        PearlTide, Hoedown, Melody, RedGoal, BlueGoal, AllSeeing
+        PearlTide, Hoedown, Melody, RedGoal, BlueGoal, AllSeeing,
+        SunsetRush, VaporDream, KawaiiParty, OniRising
     }
 
     [Serializable]

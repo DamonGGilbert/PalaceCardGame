@@ -937,6 +937,10 @@ namespace Palace
                 case CelebrationStyle.RedGoal: return (FxSprites.Football, Color.white, new Color(1f, 0.72f, 0.72f), 34f, false);
                 case CelebrationStyle.BlueGoal: return (FxSprites.Football, Color.white, new Color(0.7f, 0.82f, 1f), 34f, false);
                 case CelebrationStyle.AllSeeing: return (FxSprites.Eye, new Color(1f, 0.25f, 0.2f), new Color(0.6f, 0f, 0.05f), 46f, false);
+                case CelebrationStyle.SunsetRush: return (FxSprites.Streak, new Color(0.25f, 0.95f, 1f), new Color(1f, 0.25f, 0.65f), 60f, false);
+                case CelebrationStyle.VaporDream: return (null, new Color(1f, 0.45f, 0.8f), new Color(0.4f, 0.95f, 1f), 18f, true);
+                case CelebrationStyle.KawaiiParty: return (FxSprites.Heart, new Color(1f, 0.45f, 0.75f), Color.white, 34f, false);
+                case CelebrationStyle.OniRising: return (FxSprites.Petal, new Color(0.85f, 0.12f, 0.2f), new Color(1f, 0.78f, 0.3f), 30f, false);
                 default: return (FxSprites.Streak, Color.white, new Color(0.35f, 0.9f, 0.85f), 70f, false);
             }
         }

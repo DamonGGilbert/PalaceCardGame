@@ -806,6 +806,10 @@ namespace Palace
                 case FxStyle.Bonk: word = "BONK!"; colour = new Color(1f, 0.82f, 0.4f); return true;
                 case FxStyle.Frog: word = "GULP!"; colour = new Color(0.6f, 1f, 0.45f); return true;
                 case FxStyle.Abduction: word = "BEAMED UP!"; colour = new Color(0.6f, 1f, 0.78f); return true;
+                case FxStyle.NightDrive: word = "NIGHT DRIVE!"; colour = new Color(1f, 0.45f, 0.8f); return true;
+                case FxStyle.Glitch: word = "GLITCHED!"; colour = new Color(0.45f, 0.95f, 1f); return true;
+                case FxStyle.HeartPop: word = "KAWAII!"; colour = new Color(1f, 0.6f, 0.85f); return true;
+                case FxStyle.Katana: word = "SLICED!"; colour = new Color(1f, 0.4f, 0.45f); return true;
                 case FxStyle.Neon: word = "ZAPPED!"; colour = new Color(0.4f, 1f, 0.95f); return true;
                 case FxStyle.GoldRush: word = "JACKPOT!"; colour = new Color(1f, 0.85f, 0.35f); return true;
                 case FxStyle.Galaxy: word = "BLACK HOLE!"; colour = new Color(0.8f, 0.65f, 1f); return true;

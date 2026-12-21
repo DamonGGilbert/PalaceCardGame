@@ -68,6 +68,10 @@ namespace Palace
                 case FxStyle.Bonk: yield return BonkShow(s); break;
                 case FxStyle.Frog: yield return FrogShow(s); break;
                 case FxStyle.Abduction: yield return BeamShow(s); break;
+                case FxStyle.NightDrive: yield return DriveShow(s); break;
+                case FxStyle.Glitch: yield return GlitchShow(s); break;
+                case FxStyle.HeartPop: yield return HeartShow(s); break;
+                case FxStyle.Katana: yield return KatanaShow(s); break;
                 case FxStyle.Galaxy: yield return VortexShow(s); break;
                 case FxStyle.Gale: yield return TornadoShow(s); break;
                 case FxStyle.Shadow: yield return GrabShow(s); break;

@@ -413,6 +413,46 @@ MonoBehaviour:
     tablePath: Tables/strike_table_matchblue
     animatedWater: 0
     life: 0
+  - id: table_strike_sunset
+    displayName: Sunset Drive
+    price: 1500
+    preview: {fileID: 21300000, guid: c5f53b9e2f41ee94580c830095c9216d, type: 3}
+    storeOnly: 0
+    premium: 1
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_sunset
+    animatedWater: 0
+    life: 0
+  - id: table_strike_vapor
+    displayName: Vapor Dream
+    price: 1500
+    preview: {fileID: 21300000, guid: a821f1d60f89073458ae40361c842173, type: 3}
+    storeOnly: 0
+    premium: 1
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_vapor
+    animatedWater: 0
+    life: 0
+  - id: table_strike_momo
+    displayName: Momo Pop
+    price: 1500
+    preview: {fileID: 21300000, guid: 08c3b6d0755b0b24f82cf6a2bb4b9b8d, type: 3}
+    storeOnly: 0
+    premium: 1
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_momo
+    animatedWater: 0
+    life: 0
+  - id: table_strike_clan
+    displayName: Crimson Clan
+    price: 1500
+    preview: {fileID: 21300000, guid: 8e67e8545cb97dd4192d31a1439a912d, type: 3}
+    storeOnly: 0
+    premium: 1
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_clan
+    animatedWater: 0
+    life: 0
   - id: table_flag_england
     displayName: England
     price: 250
@@ -1330,6 +1370,70 @@ MonoBehaviour:
     king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
     red: {r: 0.78, g: 0.07, b: 0.16, a: 1}
     black: {r: 0.04, g: 0.12, b: 0.33, a: 1}
+  - id: deck_strike_sunset
+    displayName: Sunset Drive
+    price: 700
+    preview: {fileID: 21300000, guid: 37645d2191681a54eb272d0879547a4d, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: 37645d2191681a54eb272d0879547a4d, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 1, g: 0.35, b: 0.7, a: 1}
+    black: {r: 0.45, g: 0.95, b: 1, a: 1}
+  - id: deck_strike_vapor
+    displayName: Vapor Dream
+    price: 700
+    preview: {fileID: 21300000, guid: d66cab63c456e374d930e83e4b00c541, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: d66cab63c456e374d930e83e4b00c541, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 0.95, g: 0.22, b: 0.6, a: 1}
+    black: {r: 0.22, g: 0.12, b: 0.48, a: 1}
+  - id: deck_strike_momo
+    displayName: Momo Pop
+    price: 700
+    preview: {fileID: 21300000, guid: d3912ff869175e0409ebb11469e05bdf, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: d3912ff869175e0409ebb11469e05bdf, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 0.92, g: 0.22, b: 0.5, a: 1}
+    black: {r: 0.35, g: 0.2, b: 0.55, a: 1}
+  - id: deck_strike_clan
+    displayName: Crimson Clan
+    price: 700
+    preview: {fileID: 21300000, guid: a9bac1eb3b08eb7489f8f6b21e835577, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: a9bac1eb3b08eb7489f8f6b21e835577, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 1, g: 0.32, b: 0.38, a: 1}
+    black: {r: 0.94, g: 0.9, b: 0.82, a: 1}
   backs:
   - id: back_oxblood
     displayName: Oxblood Rosette

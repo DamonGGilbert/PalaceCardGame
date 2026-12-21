@@ -209,6 +209,12 @@
       CharacterArt.Names (its order is what saves and online games use for the secret pictures)
 - [x] Test games: `-palace-chatty` lets the computer players talk and tries the secrets
 
+## Four new sets: Sunset Drive, Vapor Dream, Momo Pop, Crimson Clan ✅ (code)
+- [x] Two synthwave sets (a striped sun over wire mountains and a grid road; a pastel sunset with palms, a neon triangle and a checked floor),
+      Momo Pop (our own chibi girl with pink twin tails, sakura and hearts) and Crimson Clan (koi under a red moon, gold waves, lanterns, an oni mask).
+      Each has a card back, table, deck, banner, name style, frame, burn (Night Drive, Glitch Out, Heart Pop, Katana) and win
+      (Horizon Rush, Dreamwave, Kawaii Party, Oni Rising). All drawn in code (Visuals/ThemeArt.cs, Cosmetics/ThemeMotifs.cs, Table/TableFxThemes.cs)
+
 ## Matchday sets and softer sounds ✅ (code)
 - [x] Matchday Red and Matchday Blue (StrikeCollections, drawing in Visuals/FootballArt.cs and CodeCosmetics): card back, table, deck, banner,
       name style, frame, burn (Top Corner / Screamer) and win (Red Roar / Blue Roar). No real club's name, badge or kit

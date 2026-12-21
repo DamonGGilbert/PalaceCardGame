@@ -21,7 +21,8 @@ namespace Palace
         Mermaid, TailScales,                 // Syrenka (the mermaid collection)
         Cowboy, Rodeo,                       // Wild West (the cowboy collection)
         Melody, Keyboard,                    // Encore (the music collection)
-        Stadium, Pitch, Scarf                // Matchday Red and Matchday Blue (the football collections)
+        Stadium, Pitch, Scarf,               // Matchday Red and Matchday Blue (the football collections)
+        Outrun, Vapor, Sakura, Chibi, Koi    // Sunset Drive, Vapor Dream, Momo Pop, Crimson Clan (ThemeMotifs)
     }
 
     // How an animated design moves (the animated ones are the expensive ones).
@@ -135,7 +136,7 @@ namespace Palace
     }
 
     // Card backs and banners drawn entirely in code (no image files): cute, girly, cool and classic designs at the lowest prices.
-    public static class CodeCosmetics
+    public static partial class CodeCosmetics
     {
         private static List<BackSkin> backs;
         private static List<BannerSkin> banners;
@@ -1050,6 +1051,11 @@ namespace Palace
                 case Motif.Stadium: return Stadium(s, q, cell);
                 case Motif.Pitch: return Pitch(s, q * cell);
                 case Motif.Scarf: return Scarf(s, u, v);
+                case Motif.Outrun: return Outrun(s, q, cell);
+                case Motif.Vapor: return Vapor(s, q, cell);
+                case Motif.Sakura: return Sakura(s, q, cell);
+                case Motif.Chibi: return ChibiScene(s, q, cell);
+                case Motif.Koi: return Koi(s, q, cell);
                 case Motif.TailScales:
                 {
                     // Mermaid-tail scales: rounded scales with gold rims, a sheen of colour rolling across them and a few glints.

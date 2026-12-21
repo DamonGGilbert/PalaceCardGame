@@ -205,6 +205,30 @@ namespace Palace
                     Hot = new Color(0.8f, 1f, 0.9f, 0.95f), Cool = new Color(0.3f, 0.8f, 0.5f, 0f), Sprite = FxSprites.Bubble,
                     SpeedX = new Vector2(-40f, 40f), SpeedY = new Vector2(40f, 120f), Life = new Vector2(0.7f, 1.2f), Size = new Vector2(14f, 32f), Gravity = 20f, Wobble = 70f
                 };
+                case FxStyle.NightDrive: return new Look // Sunset Drive: neon sparks off the road
+                {
+                    Edge = new Color(1f, 0.25f, 0.65f, 0.95f), Ripple = new Color(0.25f, 0.95f, 1f, 0.95f),
+                    Hot = new Color(0.75f, 1f, 1f, 1f), Cool = new Color(1f, 0.25f, 0.65f, 0f), Sprite = FxSprites.Sparkle,
+                    SpeedX = new Vector2(-80f, 80f), SpeedY = new Vector2(60f, 200f), Life = new Vector2(0.5f, 0.9f), Size = new Vector2(12f, 26f), Gravity = 30f, Wobble = 40f, Spin = 120f
+                };
+                case FxStyle.Glitch: return new Look // Vapor Dream: stray pixels
+                {
+                    Edge = new Color(0.3f, 0.95f, 1f, 0.95f), Ripple = new Color(1f, 0.4f, 0.8f, 0.95f),
+                    Hot = new Color(1f, 0.6f, 0.9f, 1f), Cool = new Color(0.3f, 0.95f, 1f, 0f), Sprite = null,
+                    SpeedX = new Vector2(-150f, 150f), SpeedY = new Vector2(40f, 160f), Life = new Vector2(0.4f, 0.8f), Size = new Vector2(8f, 16f), Gravity = 0f, Wobble = 0f
+                };
+                case FxStyle.HeartPop: return new Look // Momo Pop: hearts floating up
+                {
+                    Edge = new Color(1f, 0.5f, 0.78f, 0.95f), Ripple = new Color(1f, 0.6f, 0.85f, 0.95f),
+                    Hot = new Color(1f, 0.45f, 0.75f, 1f), Cool = new Color(1f, 0.85f, 0.95f, 0f), Sprite = FxSprites.Heart,
+                    SpeedX = new Vector2(-60f, 60f), SpeedY = new Vector2(80f, 200f), Life = new Vector2(0.7f, 1.2f), Size = new Vector2(16f, 32f), Gravity = 40f, Wobble = 60f
+                };
+                case FxStyle.Katana: return new Look // Crimson Clan: red petals tumbling down
+                {
+                    Edge = new Color(1f, 0.3f, 0.36f, 0.95f), Ripple = new Color(0.9f, 0.7f, 0.3f, 0.9f),
+                    Hot = new Color(1f, 0.35f, 0.42f, 1f), Cool = new Color(0.4f, 0f, 0.05f, 0f), Sprite = FxSprites.Petal,
+                    SpeedX = new Vector2(-120f, 120f), SpeedY = new Vector2(40f, 160f), Life = new Vector2(0.8f, 1.4f), Size = new Vector2(14f, 26f), Gravity = -60f, Wobble = 90f, Spin = 200f
+                };
                 case FxStyle.Abduction: return new Look // lights from the saucer
                 {
                     Edge = new Color(0.45f, 1f, 0.65f, 0.95f), Ripple = new Color(0.5f, 1f, 0.7f, 0.95f),
@@ -795,7 +819,7 @@ namespace Palace
             var rt = p.Image.rectTransform;
             rt.SetAsLastSibling();
             rt.anchoredPosition = at;
-            rt.localEulerAngles = new Vector3(0f, 0f, sprite == FxSprites.Dot || sprite == FxSprites.Eye || sprite == FxSprites.Bat || sprite == FxSprites.Streak ? 0f
+            rt.localEulerAngles = new Vector3(0f, 0f, sprite == FxSprites.Dot || sprite == FxSprites.Eye || sprite == FxSprites.Bat || sprite == FxSprites.Streak || sprite == FxSprites.Heart ? 0f
                 : FxSprites.IsNote(sprite) ? Random.Range(-14f, 14f) : Random.Range(0f, 360f)); // eyes, bats and notes stay upright, streaks stay level
             p.Velocity = velocity;
             p.MaxLife = p.Life = life;

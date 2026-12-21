@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The Strike range: fifteen themed collections (tactical, neon, explosive, healing, stealth, the mermaid, the cowboy, music, football...), each with a matching table.
+    // The Strike range: nineteen themed collections (tactical, neon, explosive, healing, stealth, the mermaid, the cowboy, music, football, synthwave, anime, the clan...), each with a matching table.
     public static class StrikeCollections
     {
         // Prices before Cosmetics.PriceMultiplier (x10): 5,000 to 20,000 coins in the game.
@@ -230,6 +230,58 @@ namespace Palace
                 nameFace = C(0xE6F0FF), nameOutline = C(0x0F3A94), nameOutlineWidth = 0.34f,
                 framePattern = FramePattern.Football, frameAnim = FrameAnimation.Spin, frameA = C(0x1F62E0), frameB = C(0xF2F6FC),
                 burn = FxStyle.BlueStrike, burnName = "Screamer", win = CelebrationStyle.BlueGoal, winName = "Blue Roar"
+            },
+            new Set
+            {
+                // Synthwave: a striped sun behind neon wire mountains and a grid road rushing towards you.
+                key = "sunset", name = "Sunset Drive",
+                back = S(Motif.Outrun, 0x1A0838, 0xFF2E9A, 0x29F3FF, 100, ArtMotion.Tide),
+                banner = S(Motif.Outrun, 0x1A0838, 0xFF2E9A, 0x29F3FF, 44, ArtMotion.Tide),
+                felt = S(Motif.Outrun, 0x1E0A40, 0xE82A8E, 0x2AD8F0, 330),
+                paper = 0x150A2A, shade = 0x0C0618, edge = 0xFF2E9A, ink = 0x29F3FF,
+                red = new Color(1f, 0.35f, 0.7f), black = new Color(0.45f, 0.95f, 1f),
+                nameFace = C(0xFF6EC8), nameOutline = C(0x1A0630), nameOutlineWidth = 0.32f,
+                framePattern = FramePattern.Gradient, frameAnim = FrameAnimation.Pulse, frameA = C(0xFF2E9A), frameB = C(0x29F3FF),
+                burn = FxStyle.NightDrive, burnName = "Night Drive", win = CelebrationStyle.SunsetRush, winName = "Horizon Rush"
+            },
+            new Set
+            {
+                // Vaporwave: a pastel sunset, a neon triangle, palm trees, a checked floor and a glitch rolling through.
+                key = "vapor", name = "Vapor Dream",
+                back = S(Motif.Vapor, 0x3A1D7A, 0xFF6EC7, 0x3AF0FF, 100, ArtMotion.Tide),
+                banner = S(Motif.Vapor, 0x3A1D7A, 0xFF6EC7, 0x3AF0FF, 44, ArtMotion.Tide),
+                felt = S(Motif.Vapor, 0x34196E, 0xE85FB4, 0x34D8E8, 330),
+                paper = 0xFFF2FA, shade = 0xF2D8EE, edge = 0xB967FF, ink = 0x7A3AD0,
+                red = new Color(0.95f, 0.22f, 0.6f), black = new Color(0.22f, 0.12f, 0.48f),
+                nameFace = C(0x8FF8FF), nameOutline = C(0x5A1E8A), nameOutlineWidth = 0.32f,
+                framePattern = FramePattern.Checker, frameAnim = FrameAnimation.Shimmer, frameA = C(0xFF6EC7), frameB = C(0x3AF0FF),
+                burn = FxStyle.Glitch, burnName = "Glitch Out", win = CelebrationStyle.VaporDream, winName = "Dreamwave"
+            },
+            new Set
+            {
+                // Momo, our own chibi girl: pink twin tails, sakura petals and hearts.
+                key = "momo", name = "Momo Pop",
+                back = S(Motif.Chibi, 0xFFD6E8, 0xFF8EC0, 0xFFFFFF, 100, ArtMotion.Tide),
+                banner = S(Motif.Chibi, 0xFFD6E8, 0xFF8EC0, 0xFFFFFF, 44, ArtMotion.Tide),
+                felt = S(Motif.Sakura, 0xD884B4, 0xFF5FA8, 0xFFE6F2, 300),
+                paper = 0xFFF8FB, shade = 0xFBE0EC, edge = 0xFF86C2, ink = 0xD9579C,
+                red = new Color(0.92f, 0.22f, 0.5f), black = new Color(0.35f, 0.2f, 0.55f),
+                nameFace = C(0xFFB8DC), nameOutline = C(0x7A2A6A), nameOutlineWidth = 0.32f,
+                framePattern = FramePattern.Hearts, frameAnim = FrameAnimation.Sparkle, frameA = C(0xFF86C2), frameB = C(0xFFFFFF),
+                burn = FxStyle.HeartPop, burnName = "Heart Pop", win = CelebrationStyle.KawaiiParty, winName = "Kawaii Party"
+            },
+            new Set
+            {
+                // A dark underworld look: koi circling under a blood-red moon, gold waves, red lanterns and an oni mask.
+                key = "clan", name = "Crimson Clan",
+                back = S(Motif.Koi, 0x0B0912, 0xB0102A, 0xE2B04A, 100, ArtMotion.Tide),
+                banner = S(Motif.Koi, 0x0B0912, 0xB0102A, 0xE2B04A, 44, ArtMotion.Tide),
+                felt = S(Motif.Koi, 0x0E0B14, 0x9A0E24, 0xD8A84A, 330),
+                paper = 0x15111A, shade = 0x0B080E, edge = 0xE2B04A, ink = 0xE2B04A,
+                red = new Color(1f, 0.32f, 0.38f), black = new Color(0.94f, 0.9f, 0.82f),
+                nameFace = C(0xF2C76A), nameOutline = C(0x3A0610), nameOutlineWidth = 0.32f,
+                framePattern = FramePattern.Double, frameAnim = FrameAnimation.Flicker, frameA = C(0xB0102A), frameB = C(0xE2B04A),
+                burn = FxStyle.Katana, burnName = "Katana", win = CelebrationStyle.OniRising, winName = "Oni Rising"
             }
         };
     }

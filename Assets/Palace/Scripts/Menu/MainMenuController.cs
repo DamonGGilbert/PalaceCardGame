@@ -2097,7 +2097,7 @@ namespace Palace
             string dir = i + 1 < args.Length ? args[i + 1] : "strikeshots";
             Directory.CreateDirectory(dir);
             string only = i + 2 < args.Length && !args[i + 2].StartsWith("-") ? args[i + 2] : null; // one collection, e.g. "syrenka"
-            var sets = only == null ? StrikeCollections.All : StrikeCollections.All.FindAll(x => x.key == only);
+            var sets = only == null ? StrikeCollections.All : StrikeCollections.All.FindAll(x => only.Split(',').Contains(x.key));
             while (!mainPanel.activeSelf) yield return null;
             yield return new WaitForSecondsRealtime(0.8f);
             if (popup != null) ClosePopup();
