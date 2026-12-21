@@ -22,8 +22,9 @@ namespace Palace.EditorTools
             string plistPath = Path.Combine(pathToBuiltProject, "Info.plist");
             var plist = new PlistDocument();
             plist.ReadFromFile(plistPath);
-            // Apple's "Allow tracking?" prompt (only shown to players who chose personalised ads; see IosTracking).
-            plist.root.SetString("NSUserTrackingUsageDescription", TrackingReason);
+            // Apple's "Allow tracking?" prompt. Left out while the iPhone version has no ads: Apple rejects the text if the app says it doesn't track.
+            if (string.IsNullOrEmpty(AdsConfig.IosAppKey)) plist.root.values.Remove("NSUserTrackingUsageDescription");
+            else plist.root.SetString("NSUserTrackingUsageDescription", TrackingReason);
             // Same-Wi-Fi games find each other on the local network (Net/LanDiscovery), which iPhones ask about first.
             plist.root.SetString("NSLocalNetworkUsageDescription", LocalNetworkReason);
             // Only the standard encryption built into iOS (HTTPS), so App Store Connect doesn't ask about it on every upload.

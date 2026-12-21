@@ -8,7 +8,7 @@ Replace the [bracketed] parts. Character limits are noted; everything below fits
 - **App Store subtitle** (max 30): `Play friends, beat the bots` (27)
 
 ## Short description – Google Play (max 80)
-`The classic shedding card game. Play bots or friends online. Don't be the Shedhead!` (79)
+`A fast-paced burning card game for 2–8 players. Don't be the Shedhead!` (70)
 
 ## Promotional text – App Store (max 170)
 `New: premium card backs, decks and tables, plus 42 country flags. Win games, level up and complete daily challenges for coins!`
@@ -20,7 +20,7 @@ stars), with the new collections added.
 
 Don't be the last one holding cards!
 
-Shedhead is the classic shedding card game you played at school – the one with special cards, sneaky burns and that
+Shedhead is a fast-paced burning card game for 2–8 players. It's the one you played at school, with special cards, sneaky burns and that
 one friend who always ends up with the whole pile. Get rid of your hand, then your face-up cards, then gamble on your
 face-down cards. The last player left is the Shedhead.
 

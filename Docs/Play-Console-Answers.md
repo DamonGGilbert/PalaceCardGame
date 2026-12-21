@@ -32,7 +32,7 @@ ad for bonus coins).
 **Content rating (IARC questionnaire)**
 - Category: **Game**.
 - Violence, fear, sexuality, language, drugs: **No** to all.
-- Gambling: **No** real-money gambling and **no** simulated gambling. It's a shedding card game with no
+- Gambling: **No** real-money gambling and **no** simulated gambling. It's a fast-paced burning card game with no
   betting; coins only buy cosmetics.
 - Users can interact or exchange content: **Yes**, online games with friends **and random players** (if the form asks
   about interacting with strangers, answer Yes). Players see each other's chosen

@@ -99,7 +99,7 @@ The first iPhone version has no ads. If ads are added later, this section and th
 - **Screenshots:** iPhone 6.9" display: drag in the 8 files from `Docs/StoreAssets/Screenshots/iPhone_6.7in_2796x1290`
   in name order. Then iPad 13" display: the 8 files from `Docs/StoreAssets/Screenshots/iPad_13in_2732x2048`, also in name order.
 - Description: all of `Docs/App-Store-Paste.txt`. Promotional text and keywords: from `Docs/Store-Listing.md`.
-- Support URL: a web page with a way to contact you (I can add a small support page next to the privacy policy).
+- Support URL: https://damonggilbert.github.io/PalaceCardGame/support.html
   Marketing URL: leave empty. Privacy policy: https://damonggilbert.github.io/PalaceCardGame/privacy.html
 - **Build:** click **+** and pick the one you uploaded.
 - **App Review information:** sign-in required: **No**. Notes: `Single player works offline. Online games need a
