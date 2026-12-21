@@ -31,6 +31,7 @@ namespace Palace
         public TableView Table => table;
         public bool TipShowing => coach != null && coach.Showing;     // tests only
         public void TestDismissTip() => coach?.Dismiss();
+        public void TestSkipTips() => coach?.SkipAll();
 
         // A hand card the local player could drag onto the pile right now, or null.
         public CardView FindPlayableHandCard()
@@ -2918,7 +2919,7 @@ namespace Palace
         private Button hintButton;
         private RectTransform helpPanel;
 
-        private bool WantsTips => GameSettings.BeginnerHelp && !isTutorial && localPlayer >= 0 && Game.State.Phase != GamePhase.GameOver
+        private bool WantsTips => (IsNetworked ? GameSettings.BeginnerHelp : GameSettings.Tips) && !isTutorial && localPlayer >= 0 && Game.State.Phase != GamePhase.GameOver
                                   && (!AutoPlayHarness.Active || AutoPlayHarness.BeginnerTest);
 
         private bool HintAvailable => GameSettings.BeginnerHelp && !IsNetworked && !busy && !paused && localPlayer >= 0 && selected.Count == 0 && resultsLayer == null

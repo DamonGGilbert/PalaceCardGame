@@ -98,7 +98,8 @@ namespace Palace
                 if (before < 0.5f && tipTimer >= 0.5f && tipShots < 16 && !string.IsNullOrEmpty(shotsDir)) Shot("tutorial_tip_" + tipShots++);
                 if (tipTimer > 0.9f)
                 {
-                    controller.TestDismissTip();
+                    if (Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-skiptips") >= 0) controller.TestSkipTips();
+                    else controller.TestDismissTip();
                     tipTimer = 0f;
                 }
                 return;

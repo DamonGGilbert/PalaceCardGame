@@ -187,8 +187,8 @@ namespace Palace
             body.enableAutoSizing = true; // a long tip (or a longer language) gets a slightly smaller size rather than spilling out
             body.fontSizeMin = 22f;
             body.fontSizeMax = 32f * GameSettings.TextScale;
-            UIKit.Button(box.transform, "Got it", new Vector2(260f, 76f), new Vector2(130f, -112f), Dismiss, true, 30f);
-            UIKit.Button(box.transform, "Skip tips", new Vector2(240f, 64f), new Vector2(-150f, -112f), SkipAll, false, 24f);
+            UIKit.Button(box.transform, "Got it", new Vector2(260f, 76f), new Vector2(160f, -112f), Dismiss, true, 30f);
+            UIKit.Button(box.transform, "Skip all tips", new Vector2(300f, 76f), new Vector2(-150f, -112f), SkipAll, false, 28f);
             AudioManager.Play(Sfx.Button, 0.5f);
         }
 
@@ -207,7 +207,7 @@ namespace Palace
             body.fontSizeMin = 17f;
             body.fontSizeMax = 26f * GameSettings.TextScale;
             UIKit.Button(box.transform, "Got it", new Vector2(180f, 60f), new Vector2(430f, 32f), Dismiss, true, 25f);
-            UIKit.Button(box.transform, "Skip tips", new Vector2(180f, 50f), new Vector2(430f, -34f), SkipAll, false, 20f);
+            UIKit.Button(box.transform, "Skip all tips", new Vector2(180f, 50f), new Vector2(430f, -34f), SkipAll, false, 20f);
         }
 
         public void Dismiss()
@@ -216,10 +216,12 @@ namespace Palace
             panel = null;
         }
 
-        private void SkipAll()
+        public void SkipAll()
         {
             skipped = true;
-            if (!guided) foreach (string id in TipIds) GameSettings.MarkTipSeen(id); // the Hint button and the card labels stay
+            foreach (string id in TipIds) GameSettings.MarkTipSeen(id); // the Hint button and the card labels stay
+            if (!online) GameSettings.Tips = false; // no more in single player, until switched back on
+            GameSettings.Save();
             queue.Clear();
             Dismiss();
         }

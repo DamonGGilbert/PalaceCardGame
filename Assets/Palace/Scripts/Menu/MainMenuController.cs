@@ -303,7 +303,7 @@ namespace Palace
             bool automated = Array.IndexOf(runArgs, "-palace-autoplay") >= 0 || Array.IndexOf(runArgs, "-palace-net") >= 0 || Array.IndexOf(runArgs, "-palace-nametest") >= 0
                              || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0 || Array.IndexOf(runArgs, "-palace-shoptest") >= 0
                              || Array.IndexOf(runArgs, "-palace-strikeshots") >= 0 || Array.IndexOf(runArgs, "-palace-friendshots") >= 0 || Array.IndexOf(runArgs, "-palace-liveshots") >= 0
-                             || Array.IndexOf(runArgs, "-palace-burnshots") >= 0 || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0 || Array.IndexOf(runArgs, "-palace-leavetest") >= 0;
+                             || Array.IndexOf(runArgs, "-palace-burnshots") >= 0 || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-tipstest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0 || Array.IndexOf(runArgs, "-palace-leavetest") >= 0;
             firstRunTest = Array.IndexOf(runArgs, "-palace-firstrun") >= 0; // testing only: the first-launch order
             if (firstRunTest) AdConsent.TestAsk = true;
             bool backFromGame = GameLaunch.SplashShown;
@@ -345,6 +345,29 @@ namespace Palace
             else if (Array.IndexOf(args, "-palace-custperf") >= 0) StartCoroutine(CustomisePerf());
             else if (Array.IndexOf(args, "-palace-leavetest") >= 0) StartCoroutine(LeaveTest());
             else if (Array.IndexOf(args, "-palace-liveshots") >= 0) StartCoroutine(LiveShots());
+            else if (Array.IndexOf(args, "-palace-tipstest") >= 0)
+            {
+                // Testing: the pop-up tips switch and Skip all tips, then puts this computer's own settings back.
+                int help = PlayerPrefs.GetInt("palace.beginnerhelp", -1), tips = PlayerPrefs.GetInt("palace.tips", -1);
+                var seen = TutorialCoach.TipIds.Where(GameSettings.TipSeen).ToList();
+                GameSettings.BeginnerHelp = false;
+                GameSettings.BeginnerHelp = true;
+                bool ok = GameSettings.Tips && !GameSettings.TipSeen("play");
+                new TutorialCoach(null, null, 0, false).SkipAll();
+                ok &= !GameSettings.Tips && GameSettings.BeginnerHelp && TutorialCoach.TipIds.All(GameSettings.TipSeen);
+                GameSettings.Tips = true;
+                ok &= GameSettings.Tips && !GameSettings.TipSeen("play");
+                GameSettings.BeginnerHelp = false;
+                ok &= !GameSettings.Tips;
+                GameSettings.Tips = true;
+                ok &= GameSettings.Tips && GameSettings.BeginnerHelp;
+                Debug.Log("[TipsTest] " + (ok ? "OK" : "FAILED"));
+                foreach (string id in TutorialCoach.TipIds) PlayerPrefs.SetInt("palace.tip." + id, seen.Contains(id) ? 1 : 0);
+                if (help < 0) PlayerPrefs.DeleteKey("palace.beginnerhelp"); else PlayerPrefs.SetInt("palace.beginnerhelp", help);
+                if (tips < 0) PlayerPrefs.DeleteKey("palace.tips"); else PlayerPrefs.SetInt("palace.tips", tips);
+                PlayerPrefs.Save();
+                Application.Quit();
+            }
             else if (Array.IndexOf(args, "-palace-wheeltest") >= 0)
             {
                 // Testing: once everything is collected the wheel shows only coins, XP and spins.
@@ -616,7 +639,11 @@ namespace Palace
         }
 
         // Single Player: the first time, offer the guided game.
-        private void OpenSinglePlayer() => OfferTutorial(() => Show(singlePanel));
+        private void OpenSinglePlayer() => OfferTutorial(() =>
+        {
+            RefreshTipsSwitch();
+            Show(singlePanel);
+        });
 
         // Single Player or Multiplayer, whichever a new player presses first.
         private void OfferTutorial(Action carryOn)
@@ -628,7 +655,7 @@ namespace Palace
             }
             GameSettings.TutorialOffered = true;
             GameSettings.Save();
-            Popup(Loc.T("New to Shedhead?"), Loc.T("The guided game teaches you as you play, and it's the easiest way to start. Or jump straight in: short tips will pop up, and you can press Help or Hint any time."),
+            Popup(Loc.T("New to Shedhead?"), Loc.T("The guided game teaches you as you play, and it's the easiest way to start. Or jump straight in: short tips will pop up (you can skip them all), and you can press Help or Hint any time."),
                 "Teach me", StartTutorial, "Just play", () => ShowQuickGuide(carryOn));
         }
 
@@ -1191,37 +1218,52 @@ namespace Palace
             UIKit.Label(p, "Your name", 28f, new Vector2(300f, 50f), new Vector2(-250f, 222f), TextAlignmentOptions.Left, UIKit.Muted, true);
             UIKit.NameInput(p, new Vector2(420f, 64f), new Vector2(160f, 222f));
 
-            opponentsLabel = UIKit.Label(p, "", 30f, new Vector2(700f, 50f), new Vector2(0f, 148f), TextAlignmentOptions.Center, UIKit.Text, true);
-            UIKit.Slider(p, new Vector2(640f, 44f), new Vector2(0f, 98f), 1, 9, GameSettings.BotCount, true, v =>
+            opponentsLabel = UIKit.Label(p, "", 30f, new Vector2(700f, 50f), new Vector2(0f, 146f), TextAlignmentOptions.Center, UIKit.Text, true);
+            UIKit.Slider(p, new Vector2(640f, 44f), new Vector2(0f, 104f), 1, 9, GameSettings.BotCount, true, v =>
             {
                 GameSettings.BotCount = Mathf.RoundToInt(v);
                 RefreshOpponents();
             });
-            tableSizeLabel = UIKit.Label(p, "", 24f, new Vector2(700f, 40f), new Vector2(0f, 54f), TextAlignmentOptions.Center, UIKit.Muted);
+            tableSizeLabel = UIKit.Label(p, "", 24f, new Vector2(700f, 40f), new Vector2(0f, 68f), TextAlignmentOptions.Center, UIKit.Muted);
             RefreshOpponents();
 
             // How well the computers play (same rules at every level).
-            UIKit.Label(p, "Computer skill", 28f, new Vector2(260f, 50f), new Vector2(-280f, -20f), TextAlignmentOptions.Left, UIKit.Muted, true);
-            UIKit.Segmented(p, GameSettings.BotLevelNames, GameSettings.BotLevel, new Vector2(540f, 72f), new Vector2(150f, -18f), i =>
+            UIKit.Label(p, "Computer skill", 28f, new Vector2(260f, 50f), new Vector2(-280f, 14f), TextAlignmentOptions.Left, UIKit.Muted, true);
+            UIKit.Segmented(p, GameSettings.BotLevelNames, GameSettings.BotLevel, new Vector2(540f, 60f), new Vector2(150f, 16f), i =>
             {
                 GameSettings.BotLevel = i;
                 RefreshSkillNote();
             });
-            skillNote = UIKit.Label(p, "", 22f, new Vector2(780f, 36f), new Vector2(0f, -68f), TextAlignmentOptions.Center, UIKit.Muted);
+            skillNote = UIKit.Label(p, "", 22f, new Vector2(780f, 36f), new Vector2(0f, -28f), TextAlignmentOptions.Center, UIKit.Muted);
             RefreshSkillNote();
 
             // House rules: which card powers are on, decks, cards in hand (Classic = everything on).
-            UIKit.Label(p, "House rules", 28f, new Vector2(240f, 50f), new Vector2(-290f, -130f), TextAlignmentOptions.Left, UIKit.Muted, true);
-            modeLabel = UIKit.Label(p, "", 30f, new Vector2(330f, 50f), new Vector2(0f, -130f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            UIKit.Button(p, "Change", new Vector2(230f, 72f), new Vector2(300f, -130f),
+            UIKit.Label(p, "House rules", 28f, new Vector2(240f, 50f), new Vector2(-290f, -78f), TextAlignmentOptions.Left, UIKit.Muted, true);
+            modeLabel = UIKit.Label(p, "", 30f, new Vector2(330f, 50f), new Vector2(0f, -78f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            UIKit.Button(p, "Change", new Vector2(230f, 60f), new Vector2(300f, -78f),
                 () => GameModePanel.Open(p, () => GameSettings.BotCount + 1, RefreshOpponents), false, 26f);
             RefreshOpponents();
 
+            // The pop-up tips, all on or all off.
+            UIKit.Label(p, "Pop-up tips", 28f, new Vector2(240f, 50f), new Vector2(-290f, -148f), TextAlignmentOptions.Left, UIKit.Muted, true);
+            tipsSwitch = UIKit.Segmented(p, GameSettings.OnOffNames, GameSettings.Tips ? 1 : 0, new Vector2(360f, 60f), new Vector2(240f, -148f), i =>
+            {
+                GameSettings.Tips = i == 1;
+                GameSettings.Save();
+            });
+
             // The guided game lives in How to play.
-            UIKit.Button(p, "Start Game", new Vector2(380f, 84f), new Vector2(0f, -225f), StartSinglePlayer, true, 36f);
+            UIKit.Button(p, "Start Game", new Vector2(380f, 78f), new Vector2(0f, -228f), StartSinglePlayer, true, 36f);
         }
 
         private TextMeshProUGUI skillNote, modeLabel;
+        private Button[] tipsSwitch;
+
+        // Beginner help in Settings switches the tips too.
+        private void RefreshTipsSwitch()
+        {
+            for (int i = 0; i < tipsSwitch.Length; i++) UIKit.SetButtonStyle(tipsSwitch[i], i == (GameSettings.Tips ? 1 : 0));
+        }
 
         private void RefreshSkillNote()
         {

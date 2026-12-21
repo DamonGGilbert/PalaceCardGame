@@ -156,8 +156,25 @@ namespace Palace
             }
             set
             {
-                if (value && !BeginnerHelp) foreach (string id in TutorialCoach.TipIds) PlayerPrefs.DeleteKey("palace.tip." + id); // switched back on: show them all again
+                if (value && !BeginnerHelp) // switched back on: show them all again
+                {
+                    foreach (string id in TutorialCoach.TipIds) PlayerPrefs.DeleteKey("palace.tip." + id);
+                    PlayerPrefs.SetInt("palace.tips", 1);
+                }
                 PlayerPrefs.SetInt("palace.beginnerhelp", value ? 1 : 0);
+            }
+        }
+
+        // The tips that pop up in single player (the Hint button and card labels have their own switch, Beginner help).
+        public static bool Tips
+        {
+            get => AutoPlayHarness.BeginnerTest || (BeginnerHelp && PlayerPrefs.GetInt("palace.tips", 1) == 1);
+            set
+            {
+                if (AutoPlayHarness.BeginnerTest || value == Tips) return;
+                if (value) foreach (string id in TutorialCoach.TipIds) PlayerPrefs.DeleteKey("palace.tip." + id);
+                if (value && !BeginnerHelp) BeginnerHelp = true;
+                PlayerPrefs.SetInt("palace.tips", value ? 1 : 0);
             }
         }
 
