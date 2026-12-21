@@ -829,7 +829,8 @@ namespace Palace
             Transform p = mainPanel.transform;
             Transform tl = Corner(p, 0f, 1f), tr = Corner(p, 1f, 1f), bl = Corner(p, 0f, 0f), br = Corner(p, 1f, 0f);
 
-            MenuFx.Rays(p, new Vector2(0f, 400f), 1250f, new Color(1f, 0.78f, 0.35f, 0.17f));
+            var halo = UIBuild.Image("Halo", p, FxSprites.Dot, new Color(1f, 0.78f, 0.35f, 0.13f), new Vector2(1300f, 420f), new Vector2(0f, 410f)); // a soft glow behind the title
+            halo.raycastTarget = false;
             // On squarer screens the corners are close, so the title is smaller and sits between your picture and the coins.
             bool tight = FitScreen.Area.x < 2150f && FitScreen.Area.y < 1250f;
             var title = UIKit.Label(p, "SHEDHEAD", tight ? 96f : 122f, new Vector2(tight ? 860f : 1100f, 190f), new Vector2(tight ? 40f : 0f, 420f), TextAlignmentOptions.Center, UIKit.Gold, true);

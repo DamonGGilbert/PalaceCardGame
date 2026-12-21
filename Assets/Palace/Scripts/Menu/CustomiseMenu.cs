@@ -1075,15 +1075,23 @@ namespace Palace
                 int fill = product.Coins < 5000 ? 1 : product.Coins < 20000 ? 2 : 3;
                 var window = UIBuild.Rect("Light", t, new Vector2(336f, 286f), Vector2.zero);
                 window.gameObject.AddComponent<RectMask2D>();
-                var rays = UIBuild.Image("Rays", window, FxSprites.Rays, new Color(1f, 0.78f, 0.3f, 0.30f + 0.12f * fill), Vector2.one * 520f, new Vector2(0f, 20f));
-                rays.raycastTarget = false;
-                rays.gameObject.AddComponent<SpinAround>().Speed = 10f;
+                var glow = UIBuild.Image("Glow", window, FxSprites.Dot, new Color(1f, 0.8f, 0.35f, 0.22f + 0.08f * fill), new Vector2(300f, 250f), new Vector2(0f, 22f)); // a soft warm light, no spinning rays
+                glow.raycastTarget = false;
+                glow.gameObject.AddComponent<Pulse>().Amount = 0.04f;
                 var sack = UIBuild.Image("Bag", t, BurnArt.CoinBag(fill), Color.white, Vector2.one * 170f, new Vector2(0f, 22f));
                 sack.raycastTarget = false;
                 sack.gameObject.AddComponent<Pulse>().Amount = 0.05f;
             }
-            UIKit.Label(t, product.Title, 28f, new Vector2(330f, 40f), new Vector2(0f, bag ? 124f : 95f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            var desc = UIKit.Label(t, product.Description, bag ? 22f : 24f, new Vector2(320f, bag ? 34f : 100f), new Vector2(0f, bag ? -64f : 15f), TextAlignmentOptions.Center, UIKit.Text, bag);
+            else // the no-ads badge: AD crossed out
+            {
+                var disc = UIBuild.Image("NoAds", t, BurnArt.NoAdsDisc, Color.white, Vector2.one * 84f, new Vector2(0f, 52f));
+                disc.raycastTarget = false;
+                var letters = UIKit.Label(disc.transform, "AD", 30f, new Vector2(80f, 50f), new Vector2(0f, -1f), TextAlignmentOptions.Center, new Color(0.13f, 0.10f, 0.15f), true);
+                letters.characterSpacing = -4f;
+                UIBuild.Image("Slash", disc.transform, BurnArt.NoAdsSlash, Color.white, Vector2.one * 84f, Vector2.zero).raycastTarget = false;
+            }
+            UIKit.Label(t, product.Title, 28f, new Vector2(330f, 40f), new Vector2(0f, bag ? 124f : 120f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            var desc = UIKit.Label(t, product.Description, bag ? 22f : 22f, new Vector2(320f, bag ? 34f : 66f), new Vector2(0f, bag ? -64f : -24f), TextAlignmentOptions.Center, UIKit.Text, bag);
             desc.textWrappingMode = TextWrappingModes.Normal;
 
             if (owned)

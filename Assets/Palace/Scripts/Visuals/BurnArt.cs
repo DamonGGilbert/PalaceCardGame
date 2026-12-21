@@ -475,6 +475,25 @@ namespace Palace
         });
 
         // A sack of coins for the shop: 1 small, 2 medium, 3 bursting.
+        // The Remove Ads badge: a white disc in a red ring (the letters AD go on top), then the red slash over them.
+        public static Sprite NoAdsDisc => Get("noadsdisc", 256, p =>
+        {
+            Color c = Color.clear;
+            float r = p.magnitude;
+            Layer(ref c, Ink, r - 0.96f);
+            Layer(ref c, C(0xE0262E), r - 0.9f);
+            Layer(ref c, Color.Lerp(Color.white, C(0xE9E2DA), Mathf.Clamp01(0.5f - p.y * 0.6f)), r - 0.7f);
+            return c;
+        });
+
+        public static Sprite NoAdsSlash => Get("noadsslash", 256, p =>
+        {
+            Color c = Color.clear;
+            Layer(ref c, Ink, Line(p, -0.6f, 0.6f, 0.6f, -0.6f, 0.13f));
+            Layer(ref c, C(0xE0262E), Line(p, -0.62f, 0.62f, 0.62f, -0.62f, 0.08f));
+            return c;
+        });
+
         public static Sprite CoinBag(int fill) => Get("coinbag" + fill, 256, p =>
         {
             Color c = Color.clear;

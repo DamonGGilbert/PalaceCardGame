@@ -7,7 +7,7 @@
 | Product ID (use exactly this) | Type | What the player gets | Suggested price |
 |---|---|---|---|
 | `palace.coins.small` | Consumable | 2,500 coins | £0.99 |
-| `palace.coins.medium` | Consumable | 10,000 coins (most popular) | £2.99 |
+| `palace.coins.medium` | Consumable | 10,000 coins | £2.99 |
 | `palace.coins.big` | Consumable | 30,000 coins (best value) | £5.99 |
 | `palace.removeads` | Non-consumable | No ads after matches, and bonus coins with no ad to watch (same daily limit) | £2.99 |
 

@@ -200,6 +200,8 @@ namespace Palace
                 if (item.id == "banner_supporter" && item.storeOnly) { item.storeOnly = false; item.price = 800; item.displayName = "Royal Gold"; }
             foreach (var item in nameStyles)
                 if (item.id == "name_royal" && item.storeOnly) { item.storeOnly = false; item.price = 600; item.displayName = "Royal"; }
+            foreach (var item in fonts)
+                if (item.displayName == "Black Ops") item.displayName = "Commando"; // our own name for this font
 
             foreach (var (id, name, price, style) in CodeEffects)
                 if (!effects.Exists(e => e.id == id))

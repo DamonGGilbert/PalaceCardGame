@@ -22,7 +22,7 @@ namespace Palace.EditorTools
             ("Lobster-Regular", "Lobster", 200, 1.05f),
             ("Pacifico-Regular", "Pacifico", 200, 0.9f),
             ("SpecialElite-Regular", "Typewriter", 150, 1f),
-            ("BlackOpsOne-Regular", "Black Ops", 200, 0.95f),
+            ("BlackOpsOne-Regular", "Commando", 200, 0.95f),
             ("Bungee-Regular", "Bungee", 200, 0.9f),
             ("Creepster-Regular", "Creepster", 250, 1.05f),
             ("Monoton-Regular", "Monoton", 250, 0.9f),
