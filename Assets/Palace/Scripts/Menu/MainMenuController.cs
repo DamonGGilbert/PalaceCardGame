@@ -964,12 +964,12 @@ namespace Palace
             CoinBling.Dress(coinsLabel);
 
             // The prize wheel, under the coins: a little wheel that turns (faster when a spin is waiting), with a red dot counting spins waiting.
-            const float wheelSize = 150f;
+            const float wheelSize = 140f;
             var wheelHit = UIBuild.Image("Prize wheel", tr, UIKit.CircleSprite, new Color(0f, 0f, 0f, 0.35f), new Vector2(wheelSize + 12f, wheelSize + 12f), Vector2.zero);
             wheelHit.raycastTarget = true;
             var wrt = wheelHit.rectTransform;
             wrt.anchorMin = wrt.anchorMax = new Vector2(1f, 1f);
-            wrt.anchoredPosition = new Vector2(-160f, -175f);
+            wrt.anchoredPosition = new Vector2(-160f, -195f);
             wheelButton = wheelHit.gameObject.AddComponent<Button>();
             wheelButton.targetGraphic = wheelHit;
             wheelHit.gameObject.AddComponent<ButtonBounce>();
@@ -1009,7 +1009,7 @@ namespace Palace
             wheelWait = UIKit.Label(tr, "", 22f, new Vector2(320f, 32f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Muted);
             var wwt = wheelWait.rectTransform;
             wwt.anchorMin = wwt.anchorMax = new Vector2(1f, 1f);
-            wwt.anchoredPosition = new Vector2(-160f, -278f);
+            wwt.anchoredPosition = new Vector2(-160f, -292f);
             PrizeWheel.Changed += RefreshWheel;
             RefreshWheel();
             StartCoroutine(WheelClock());
@@ -1018,7 +1018,7 @@ namespace Palace
             var mystery = UIKit.Button(tr, "Mystery cards", new Vector2(240f, 70f), Vector2.zero, () => MysteryCardsPanel.Open(root, cardTheme), false, 23f);
             var mrt = (RectTransform)mystery.transform;
             mrt.anchorMin = mrt.anchorMax = new Vector2(1f, 1f);
-            mrt.anchoredPosition = new Vector2(-160f, -362f);
+            mrt.anchoredPosition = new Vector2(-160f, -378f);
             var mlabel = mystery.GetComponentInChildren<TextMeshProUGUI>();
             if (mlabel != null)
             {
