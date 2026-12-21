@@ -118,10 +118,9 @@ namespace Palace
             return Mathf.Max(outline, Mathf.Max(white, iris * (1f - pupil)));
         });
 
-        private static Sprite heart, petal;
+        private static Sprite petal;
 
-        // A heart and a sakura petal (Momo Pop, Crimson Clan).
-        public static Sprite Heart => heart != null ? heart : heart = MakeAlpha("fx_heart", 64, (x, y) => Mathf.Clamp01(0.5f - ThemeArt.HeartDistance(new Vector2((x - 32f) / 29f, (y - 32f) / 29f)) * 29f));
+        // A sakura petal (Crimson Clan).
         public static Sprite Petal => petal != null ? petal : petal = MakeAlpha("fx_petal", 64, (x, y) => Mathf.Clamp01(0.5f - ThemeArt.PetalDistance(new Vector2((x - 32f) / 36f, (y - 32f) / 36f)) * 36f));
 
         private static Sprite sparkle, coin;

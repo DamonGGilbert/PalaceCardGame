@@ -6,7 +6,7 @@ using Random = UnityEngine.Random;
 
 namespace Palace
 {
-    // The burns and wins of Sunset Drive, Vapor Dream, Momo Pop and Crimson Clan.
+    // The burns and wins of Sunset Drive, Vapor Dream and Crimson Clan.
     public partial class TableFx
     {
         private static readonly Color NeonPink = new Color(1f, 0.25f, 0.65f), NeonCyan = new Color(0.25f, 0.95f, 1f), NeonMint = new Color(0.4f, 1f, 0.7f);
@@ -97,53 +97,6 @@ namespace Palace
                     popped = true;
                     AudioManager.Play(Sfx.Pop, 0.4f);
                     foreach (var h in s.Homes) Spray(h, FxSprites.Sparkle, NeonCyan, 6, u * 2f, u * 0.18f);
-                }
-            });
-        }
-
-        // Heart Pop: Momo pops up, winks, and blows hearts at the cards, which burst into hearts and petals.
-        private IEnumerator HeartShow(Show s)
-        {
-            float u = s.H;
-            Vector2 home = s.C + new Vector2(0f, u * 1.1f);
-            var girl = s.Prop(BurnArt.Chibi, Color.white, Vector2.one * (u * 1.3f), home);
-            girl.rectTransform.localScale = Vector3.zero;
-            Color pink = new Color(1f, 0.5f, 0.78f), deep = new Color(1f, 0.25f, 0.5f);
-            AudioManager.Play(Sfx.Pop, 0.5f);
-            AudioManager.PlayNote(12, 0.3f);
-            bool winked = false, opened = false, sent = false;
-            var popped = new bool[s.N];
-            yield return Act(s, 1.6f, t =>
-            {
-                float pop = UIMotion.BackOut(Part(t, 0f, 0.18f)), leave = Part(t, 0.85f, 1f);
-                girl.rectTransform.localScale = Vector3.one * (pop * (1f - leave));
-                girl.rectTransform.anchoredPosition = home + new Vector2(0f, Mathf.Sin(t * 18f) * u * 0.03f);
-                girl.rectTransform.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * 9f) * 6f);
-                if (!winked && t > 0.28f) { winked = true; girl.sprite = BurnArt.ChibiWink; AudioManager.PlayNote(16, 0.3f); }
-                if (!opened && t > 0.5f) { opened = true; girl.sprite = BurnArt.Chibi; }
-                if (!sent && t > 0.3f)
-                {
-                    sent = true;
-                    for (int i = 0; i < s.N; i++)
-                        for (int k = 0; k < 4; k++)
-                            Emit(home + new Vector2(u * 0.1f, -u * 0.2f), FxSprites.Heart, (s.Homes[i] - home) / 0.3f + Random.insideUnitCircle * u * 0.6f, 0.32f,
-                                u * Random.Range(0.18f, 0.28f), deep, Clear(pink), 0f, 0f, 0f);
-                }
-                for (int i = 0; i < s.N; i++)
-                {
-                    float k = Part(t, 0.55f + 0.05f * i, 0.75f + 0.05f * i);
-                    float swell = k < 0.4f ? 1f + 0.3f * (k / 0.4f) : 1.3f * (1f - (k - 0.4f) / 0.6f);
-                    s.Cards[i].localScale = Vector3.one * Mathf.Max(0f, swell);
-                    s.Cards[i].localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * 30f + i) * 6f * k);
-                    if (!popped[i] && k >= 0.6f)
-                    {
-                        popped[i] = true;
-                        AudioManager.Play(Sfx.Pop, 0.35f);
-                        AudioManager.PlayNote(12 + i * 4, 0.2f);
-                        Spray(s.Homes[i], FxSprites.Heart, pink, 8, u * 2.4f, u * 0.2f, 0.9f, 120f);
-                        Spray(s.Homes[i], FxSprites.Petal, Color.white, 8, u * 2f, u * 0.16f, 1f, -150f);
-                        Ripple(s.Homes[i], pink);
-                    }
                 }
             });
         }

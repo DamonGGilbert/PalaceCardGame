@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Original drawings for the Sunset Drive, Vapor Dream, Momo Pop and Crimson Clan sets, shared by their sprites and their card backs.
+    // Original drawings for the Sunset Drive, Vapor Dream and Crimson Clan sets, shared by their sprites and their card backs.
     // p runs -1 to 1 across the picture; px is one pixel in those units. Each returns a colour with its own alpha.
     public static class ThemeArt
     {
@@ -29,82 +29,6 @@ namespace Palace
             Mathf.Lerp(under.r, art.r, art.a), Mathf.Lerp(under.g, art.g, art.a), Mathf.Lerp(under.b, art.b, art.a), under.a);
 
         private static readonly Color Ink = new Color(0.16f, 0.08f, 0.16f);
-
-        // Momo: a chibi girl with pink twin tails, big violet eyes and a star clip. wink closes her left eye; blink closes both.
-        public static Color Chibi(Vector2 p, float px, bool wink, bool blink)
-        {
-            Color c = Color.clear, hair = C(0xFF86C2), hairDark = C(0xD9579C), skin = C(0xFFE8DC); float edge = px * 2.2f;
-            // twin tails, tied with red bows
-            for (int side = -1; side <= 1; side += 2)
-            {
-                Vector2 t = Turn(p - V(side * 0.62f, -0.12f), side * -14f);
-                float tail = Oval(t, 0f, 0f, 0.2f, 0.44f);
-                Lay(ref c, Ink, tail - edge, px);
-                Lay(ref c, Color.Lerp(hair, hairDark, Mathf.Clamp01(-t.y * 1.2f + 0.3f)), tail, px);
-                float bow = Min(Oval(p, side * 0.52f, 0.3f, 0.1f, 0.07f), Oval(p, side * 0.66f, 0.36f, 0.08f, 0.06f));
-                Lay(ref c, Ink, bow - edge, px);
-                Lay(ref c, C(0xE8364A), bow, px);
-            }
-            // a little hoodie
-            float body = Oval(p, 0f, -0.86f, 0.36f, 0.28f);
-            Lay(ref c, Ink, body - edge, px);
-            Lay(ref c, Color.Lerp(C(0xBFA8FF), C(0x9A80F0), Mathf.Clamp01(-0.9f - p.y + 0.2f)), body, px);
-            float neckBow = Min(Oval(p, -0.08f, -0.66f, 0.08f, 0.05f), Oval(p, 0.08f, -0.66f, 0.08f, 0.05f));
-            Lay(ref c, Ink, neckBow - edge, px);
-            Lay(ref c, C(0xE8364A), neckBow, px);
-            Lay(ref c, C(0xB8202E), Circle(p, 0f, -0.66f, 0.035f), px);
-            // hair behind the face, then the face
-            float back = Circle(p, 0f, 0.12f, 0.6f);
-            Lay(ref c, Ink, back - edge, px);
-            Lay(ref c, hairDark, back, px);
-            float face = Oval(p, 0f, -0.02f, 0.47f, 0.44f);
-            Lay(ref c, Ink, face - edge, px);
-            Lay(ref c, skin, face, px);
-            // side locks and bangs
-            for (int side = -1; side <= 1; side += 2)
-            {
-                float lockD = Oval(p, side * 0.43f, -0.08f, 0.09f, 0.3f);
-                Lay(ref c, Ink, lockD - edge, px);
-                Lay(ref c, hair, lockD, px);
-            }
-            float fringe = Mathf.Max(back + 0.02f, (0.2f - 0.09f * Mathf.Abs(Mathf.Sin(p.x * 7.5f + 0.4f))) - p.y);
-            Lay(ref c, Ink, fringe - edge, px);
-            Lay(ref c, Color.Lerp(hair, Color.white, Mathf.Clamp01((p.y - 0.45f) * 1.5f) * 0.35f), fringe, px);
-            Lay(ref c, new Color(1f, 1f, 1f, 0.55f), Line(p, -0.3f, 0.5f, -0.12f, 0.6f, 0.025f), px); // shine on the hair
-            // the star clip
-            {
-                Vector2 s = p - V(0.33f, 0.42f);
-                float a = Mathf.Atan2(s.y, s.x), r = s.magnitude, k = Mathf.Cos(5f * (a - Mathf.PI * 0.5f));
-                float star = r - (0.075f + 0.035f * k);
-                Lay(ref c, Ink, star - edge, px);
-                Lay(ref c, C(0xFFD84A), star, px);
-            }
-            // eyes
-            for (int side = -1; side <= 1; side += 2)
-            {
-                float x = side * 0.19f, y = -0.06f;
-                bool shut = blink || (wink && side < 0);
-                if (shut)
-                {
-                    // a happy closed eye: ^
-                    Lay(ref c, Ink, Min(Line(p, x - 0.09f, y - 0.02f, x, y + 0.05f, 0.022f), Line(p, x, y + 0.05f, x + 0.09f, y - 0.02f, 0.022f)), px);
-                    continue;
-                }
-                float eye = Oval(p, x, y, 0.105f, 0.135f);
-                Lay(ref c, Ink, eye - edge * 1.4f, px);
-                Lay(ref c, Color.Lerp(C(0xD9C2FF), C(0x6A3CD8), Mathf.Clamp01((y + 0.1f - p.y) * 4f)), eye, px);
-                Lay(ref c, C(0x2A1250), Oval(p, x, y - 0.01f, 0.055f, 0.075f), px);
-                Lay(ref c, Color.white, Circle(p, x - 0.035f, y + 0.05f, 0.035f), px);
-                Lay(ref c, Color.white, Circle(p, x + 0.04f, y - 0.06f, 0.018f), px);
-                Lay(ref c, Ink, Line(p, x - 0.1f, y + 0.12f, x + 0.08f, y + 0.15f, 0.016f), px); // lash line
-            }
-            // blush and a small open smile
-            for (int side = -1; side <= 1; side += 2) Lay(ref c, new Color(1f, 0.45f, 0.6f, 0.55f), Oval(p, side * 0.31f, -0.2f, 0.08f, 0.04f), px);
-            float mouth = Mathf.Max(Oval(p, 0f, -0.25f, 0.06f, 0.05f), p.y + 0.25f);
-            Lay(ref c, Ink, mouth - px * 1.2f, px);
-            Lay(ref c, C(0xE4566E), mouth, px);
-            return c;
-        }
 
         // A koi swimming right: white with red patches, fins and a forked tail. sway bends it.
         public static Color Koi(Vector2 p, float px, float sway, Color patch, Color body)
@@ -256,17 +180,6 @@ namespace Palace
             float body = Oval(p, 0f, -0.05f, 0.5f, 0.78f);
             float notch = Circle(p, 0f, 0.86f, 0.22f);
             return Mathf.Max(body, -notch);
-        }
-
-        // A heart, as a distance (about the size of a unit circle).
-        public static float HeartDistance(Vector2 p)
-        {
-            p.y -= 0.1f;
-            p.x = Mathf.Abs(p.x);
-            float lobe = Circle(p, 0.38f, 0.22f, 0.42f);
-            float point = Vector2.Dot(p - V(0f, -0.9f), V(0.78f, -0.62f).normalized);
-            float wedge = Mathf.Max(point, -p.y - 0.95f);
-            return Min(lobe, Mathf.Max(wedge, p.y - 0.4f));
         }
     }
 }

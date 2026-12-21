@@ -217,12 +217,6 @@ namespace Palace
                     Hot = new Color(1f, 0.6f, 0.9f, 1f), Cool = new Color(0.3f, 0.95f, 1f, 0f), Sprite = null,
                     SpeedX = new Vector2(-150f, 150f), SpeedY = new Vector2(40f, 160f), Life = new Vector2(0.4f, 0.8f), Size = new Vector2(8f, 16f), Gravity = 0f, Wobble = 0f
                 };
-                case FxStyle.HeartPop: return new Look // Momo Pop: hearts floating up
-                {
-                    Edge = new Color(1f, 0.5f, 0.78f, 0.95f), Ripple = new Color(1f, 0.6f, 0.85f, 0.95f),
-                    Hot = new Color(1f, 0.45f, 0.75f, 1f), Cool = new Color(1f, 0.85f, 0.95f, 0f), Sprite = FxSprites.Heart,
-                    SpeedX = new Vector2(-60f, 60f), SpeedY = new Vector2(80f, 200f), Life = new Vector2(0.7f, 1.2f), Size = new Vector2(16f, 32f), Gravity = 40f, Wobble = 60f
-                };
                 case FxStyle.Katana: return new Look // Crimson Clan: red petals tumbling down
                 {
                     Edge = new Color(1f, 0.3f, 0.36f, 0.95f), Ripple = new Color(0.9f, 0.7f, 0.3f, 0.9f),
@@ -819,7 +813,7 @@ namespace Palace
             var rt = p.Image.rectTransform;
             rt.SetAsLastSibling();
             rt.anchoredPosition = at;
-            rt.localEulerAngles = new Vector3(0f, 0f, sprite == FxSprites.Dot || sprite == FxSprites.Eye || sprite == FxSprites.Bat || sprite == FxSprites.Streak || sprite == FxSprites.Heart ? 0f
+            rt.localEulerAngles = new Vector3(0f, 0f, sprite == FxSprites.Dot || sprite == FxSprites.Eye || sprite == FxSprites.Bat || sprite == FxSprites.Streak ? 0f
                 : FxSprites.IsNote(sprite) ? Random.Range(-14f, 14f) : Random.Range(0f, 360f)); // eyes, bats and notes stay upright, streaks stay level
             p.Velocity = velocity;
             p.MaxLife = p.Life = life;

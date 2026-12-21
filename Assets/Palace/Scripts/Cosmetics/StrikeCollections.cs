@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The Strike range: nineteen themed collections (tactical, neon, explosive, healing, stealth, the mermaid, the cowboy, music, football, synthwave, anime, the clan...), each with a matching table.
+    // The Strike range: eighteen themed collections (tactical, neon, explosive, healing, stealth, the mermaid, the cowboy, music, football, synthwave, the clan...), each with a matching table.
     public static class StrikeCollections
     {
         // Prices before Cosmetics.PriceMultiplier (x10): 5,000 to 20,000 coins in the game.
@@ -256,19 +256,6 @@ namespace Palace
                 nameFace = C(0x8FF8FF), nameOutline = C(0x5A1E8A), nameOutlineWidth = 0.32f,
                 framePattern = FramePattern.Checker, frameAnim = FrameAnimation.Shimmer, frameA = C(0xFF6EC7), frameB = C(0x3AF0FF),
                 burn = FxStyle.Glitch, burnName = "Glitch Out", win = CelebrationStyle.VaporDream, winName = "Dreamwave"
-            },
-            new Set
-            {
-                // Momo, our own chibi girl: pink twin tails, sakura petals and hearts.
-                key = "momo", name = "Momo Pop",
-                back = S(Motif.Chibi, 0xFFD6E8, 0xFF8EC0, 0xFFFFFF, 100, ArtMotion.Tide),
-                banner = S(Motif.Chibi, 0xFFD6E8, 0xFF8EC0, 0xFFFFFF, 44, ArtMotion.Tide),
-                felt = S(Motif.Sakura, 0xD884B4, 0xFF5FA8, 0xFFE6F2, 300),
-                paper = 0xFFF8FB, shade = 0xFBE0EC, edge = 0xFF86C2, ink = 0xD9579C,
-                red = new Color(0.92f, 0.22f, 0.5f), black = new Color(0.35f, 0.2f, 0.55f),
-                nameFace = C(0xFFB8DC), nameOutline = C(0x7A2A6A), nameOutlineWidth = 0.32f,
-                framePattern = FramePattern.Hearts, frameAnim = FrameAnimation.Sparkle, frameA = C(0xFF86C2), frameB = C(0xFFFFFF),
-                burn = FxStyle.HeartPop, burnName = "Heart Pop", win = CelebrationStyle.KawaiiParty, winName = "Kawaii Party"
             },
             new Set
             {

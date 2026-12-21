@@ -48,7 +48,6 @@ namespace Palace
                 case CelebrationStyle.AllSeeing: return Win(0xFF3A30, 0x5A0010, null, Enter.Pop, FxSprites.Eye, FxSprites.Dot, FxSprites.Eye);
                 case CelebrationStyle.SunsetRush: return Win(0x29F3FF, 0xFF2E9A, null, Enter.Pop, FxSprites.Streak, FxSprites.Dot, FxSprites.Sparkle);
                 case CelebrationStyle.VaporDream: w = Win(0x7FF6FF, 0xFF6EC7, BurnArt.Palm, Enter.Side, null, null, FxSprites.Sparkle); w.Tint = Rgb(0x3A1466); return w;
-                case CelebrationStyle.KawaiiParty: return Win(0xFFD6EC, 0xFF5FA8, BurnArt.Chibi, Enter.Pop, FxSprites.Heart, FxSprites.Petal, FxSprites.Sparkle);
                 case CelebrationStyle.OniRising: return Win(0xFFC94A, 0xC8162C, BurnArt.OniMask, Enter.Slam, FxSprites.Petal, FxSprites.Dot, FxSprites.Sparkle);
                 case CelebrationStyle.GaleForce: w = Win(0xE4FFFB, 0x4FE0D2, BurnArt.Vortex, Enter.Side, FxSprites.Leaf, FxSprites.Streak); w.Tint = Rgb(0xBDF5EE); return w;
                 case CelebrationStyle.PearlTide: return Win(0xE9FFFF, 0x38B6E0, BurnArt.Wave, Enter.Side, FxSprites.Dot, FxSprites.Ring, FxSprites.Sparkle);
@@ -472,7 +471,6 @@ namespace Palace
                     break;
                 }
 
-                case CelebrationStyle.KawaiiParty:  // or of hearts
                 case CelebrationStyle.HealingBloom: // ribbons of leaves spiral out
                 case CelebrationStyle.Starburst:    // or of stars
                     while (Still())

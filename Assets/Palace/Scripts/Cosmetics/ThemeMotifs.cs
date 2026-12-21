@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The pictures on the Sunset Drive, Vapor Dream, Momo Pop and Crimson Clan card backs, banners and tables.
+    // The pictures on the Sunset Drive, Vapor Dream and Crimson Clan card backs, banners and tables.
     public static partial class CodeCosmetics
     {
         private static float Now => loopT < 0f ? 0f : loopT;
@@ -109,48 +109,6 @@ namespace Palace
             if (glitch) col = Color.Lerp(col, l.y > glitchY ? c : b, 0.35f);
             col *= 0.94f + 0.06f * (Frac(l.y * cell / 3f) > 0.5f ? 1f : 0f); // faint scan lines
             return col;
-        }
-
-        // Momo Pop's pattern: pink with tumbling sakura petals, little hearts and sparkles.
-        private static Color Sakura(ArtStyle s, Vector2 l, float cell)
-        {
-            Color a = s.a, b = s.b, c = s.c;
-            float T = Now;
-            Color col = Color.Lerp(a, Color.Lerp(a, c, 0.45f), Mathf.Clamp01(0.5f + l.y * 0.25f));
-            Vector2 dots = Local(l * 2.4f, true);
-            col = Color.Lerp(col, Color.Lerp(a, Color.white, 0.5f), Cover((dots.magnitude - 0.09f) * cell / 2.4f) * 0.5f);
-            const float k = 1.5f;
-            Vector2 pq = l * k + new Vector2(0f, T * 2f);
-            int ix = Mathf.FloorToInt(pq.x + ((Mathf.FloorToInt(pq.y) & 1) == 1 ? 0.5f : 0f)), iy = Mathf.FloorToInt(pq.y) & 1;
-            Vector2 local = Local(pq, true);
-            float h = Hash(ix + 17, iy + 3);
-            Vector2 at = local - new Vector2(Hash(ix, iy + 9) - 0.5f, Hash(ix + 4, iy) - 0.5f) * 0.4f;
-            float px = cell / k;
-            if (h < 0.5f)
-            {
-                Vector2 r = EmojiArt.Rotate(at, h * 720f + T * 360f) / 0.17f;
-                float d = ThemeArt.PetalDistance(r) * 0.17f;
-                col = Part(col, d, Color.Lerp(b, Color.white, Hash(ix + 2, iy + 5) * 0.45f), Color.Lerp(b, Color.black, 0.35f), px, 0.4f);
-            }
-            else if (h < 0.68f)
-            {
-                float d = ThemeArt.HeartDistance(at / 0.13f) * 0.13f;
-                col = Part(col, d, Color.Lerp(b, ThemeArt.C(0xFF3E7E), 0.6f), Color.Lerp(b, Color.black, 0.4f), px, 0.4f);
-            }
-            return col + Sparkles(l * 1.8f + new Vector2(0.4f, 0.7f), Color.white, 0.14f, 0.09f, T);
-        }
-
-        // Momo herself in the middle of the petals, blinking now and then.
-        private static Color ChibiScene(ArtStyle s, Vector2 l, float cell)
-        {
-            Color col = Sakura(s, l, cell);
-            float T = Now;
-            const float size = 0.95f;
-            Vector2 g = (l - new Vector2(0f, -0.04f + Mathf.Sin(T * Mathf.PI * 4f) * 0.025f)) / size;
-            bool blink = T > 0.46f && T < 0.5f;
-            Color glow = new Color(1f, 1f, 1f, 0.5f * Mathf.Clamp01(1.2f - g.magnitude));
-            col = ThemeArt.Over(col, glow);
-            return ThemeArt.Over(col, ThemeArt.Chibi(g, 1f / (cell * size), false, blink));
         }
 
         // Crimson Clan: two koi circling under a blood-red moon, over gold-lined waves, with dark red petals falling.

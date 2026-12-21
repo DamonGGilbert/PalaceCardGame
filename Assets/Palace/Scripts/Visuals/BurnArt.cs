@@ -39,7 +39,6 @@ namespace Palace
                 case FxStyle.Bonk: return Mallet;
                 case FxStyle.Frog: return Frog;
                 case FxStyle.NightDrive: return RetroSun;
-                case FxStyle.HeartPop: return Chibi;
                 case FxStyle.Katana: return Katana;
                 case FxStyle.Abduction: return Saucer;
                 case FxStyle.Water: return Shark;
@@ -68,7 +67,6 @@ namespace Palace
                 case FxStyle.Bonk: _ = Mallet; break;
                 case FxStyle.Frog: _ = Frog; break;
                 case FxStyle.NightDrive: _ = RetroSun; break;
-                case FxStyle.HeartPop: _ = Chibi; _ = ChibiWink; _ = FxSprites.Heart; _ = FxSprites.Petal; break;
                 case FxStyle.Katana: _ = Katana; _ = FxSprites.Petal; break;
                 case FxStyle.Abduction: _ = Saucer; _ = Beam; break;
                 case FxStyle.Biohazard: _ = Flask; _ = Goo; break;
@@ -722,9 +720,7 @@ namespace Palace
             return c;
         });
 
-        // The themed sets (ThemeArt): Momo, her wink, a koi, the oni mask, a lantern, a katana, the striped sun and a palm.
-        public static Sprite Chibi => Get("chibi", 256, p => ThemeArt.Chibi(p, 2f / 256f, false, false));
-        public static Sprite ChibiWink => Get("chibiwink", 256, p => ThemeArt.Chibi(p, 2f / 256f, true, false));
+        // The themed sets (ThemeArt): a koi, the oni mask, a lantern, a katana, the striped sun and a palm.
         public static Sprite Koi => Get("koi", 256, p => ThemeArt.Koi(p, 2f / 256f, 0f, C(0xC8162C), C(0xFFF6EC)));
         public static Sprite OniMask => Get("oni", 256, p => ThemeArt.Oni(p, 2f / 256f));
         public static Sprite Lantern => Get("lantern", 192, p => ThemeArt.Lantern(p, 2f / 192f));

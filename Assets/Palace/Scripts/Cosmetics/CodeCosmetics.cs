@@ -22,7 +22,7 @@ namespace Palace
         Cowboy, Rodeo,                       // Wild West (the cowboy collection)
         Melody, Keyboard,                    // Encore (the music collection)
         Stadium, Pitch, Scarf,               // Matchday Red and Matchday Blue (the football collections)
-        Outrun, Vapor, Sakura, Chibi, Koi    // Sunset Drive, Vapor Dream, Momo Pop, Crimson Clan (ThemeMotifs)
+        Outrun, Vapor, Koi                   // Sunset Drive, Vapor Dream, Crimson Clan (ThemeMotifs)
     }
 
     // How an animated design moves (the animated ones are the expensive ones).
@@ -1053,8 +1053,6 @@ namespace Palace
                 case Motif.Scarf: return Scarf(s, u, v);
                 case Motif.Outrun: return Outrun(s, q, cell);
                 case Motif.Vapor: return Vapor(s, q, cell);
-                case Motif.Sakura: return Sakura(s, q, cell);
-                case Motif.Chibi: return ChibiScene(s, q, cell);
                 case Motif.Koi: return Koi(s, q, cell);
                 case Motif.TailScales:
                 {
