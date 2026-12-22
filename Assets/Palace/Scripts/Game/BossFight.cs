@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Palace
 {
     // The secret boss, SShedhead. Once every achievement is unlocked, an eye opens on the main menu: tap it and you're pulled into the void,
-    // with four of the characters on your side. Normal rules, played fairly. Finish before SShedhead and their picture is yours.
+    // with four of the characters on your side. Normal rules, played fairly. Finish before SShedhead to win.
     public static class BossFight
     {
         public const int Allies = 4;                          // two each side, with the boss at the top of the table

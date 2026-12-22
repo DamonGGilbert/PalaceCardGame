@@ -1183,7 +1183,7 @@ namespace Palace
             if (count < Secrets.PokesNeeded) return;
             pokes[player] = (0, 0f);
             int secret = Array.IndexOf(CharacterArt.Names, c.Picture);
-            bool first = c != Characters.Boss && Secrets.Find(secret); // the boss has to be beaten
+            bool first = Secrets.Find(secret); // never for the boss, whose picture can't be worn
             ShowReaction(player, Characters.LineIndex(c, Moment.Poked));
             SeatFor(player).MovePortrait(Wobble.Spin);
             if (first) SecretFound(secret);
@@ -1797,18 +1797,15 @@ namespace Palace
             }
         }
 
-        // "YOUR TURN" over the middle of the table, which is always on screen.
         private int passedFrom = -1; // whose go it was last, for the light that flies to the next player
         private int comboPlayer = -1, combo; // cards played one go after another by the same player
-
-        private void AnnounceYourTurn() => table.Announce("YOUR TURN", UIKit.Gold, new Vector2(0f, table.DiscardPoint.y), 80f);
 
         // You've been sitting on your go for a while: chime again and bounce the cards you can play.
         private void NudgeMe()
         {
             AudioManager.Play(Sfx.YourTurn, 0.45f);
             Haptics.Buzz();
-            AnnounceYourTurn();
+            turnCall.Pop();
             if (GameSettings.AnimationScale <= 0f || Game.State.Phase != GamePhase.Playing || Game.MustPickUp(localPlayer)) return;
 
             PlayerState me = Game.State.Players[localPlayer];
@@ -2195,8 +2192,21 @@ namespace Palace
         }
 
         private float nextStatusAt;
+        private TurnCall turnCall;
+        private string turnNeed; // what YOUR TURN says underneath; null when it isn't showing
 
         private void UpdateStatus()
+        {
+            turnNeed = null;
+            FillStatus();
+            if (turnNeed != null) statusText.text = "";
+            turnCall.Set(turnNeed);
+            // Below the table, unless one of the big buttons is there.
+            bool bigButton = playButton.gameObject.activeSelf || endRunButton.gameObject.activeSelf || takeSkipButton.gameObject.activeSelf || readyButton.gameObject.activeSelf;
+            statusText.rectTransform.anchoredPosition = new Vector2(733f, bigButton ? -346f : -408f);
+        }
+
+        private void FillStatus()
         {
             if (Time.unscaledTime < toastUntil && !string.IsNullOrEmpty(toastMessage))
             {
@@ -2274,11 +2284,11 @@ namespace Palace
             string need = Loc.T(Game.Requirement());
             if (Game.MustPickUp(localPlayer) && Game.PickUpNeedsFaceUpChoice(localPlayer))
                 statusText.text = Loc.T("No card can be played. Tap a face-up card to take it with the pile.");
-            else if (Game.MustPickUp(localPlayer)) statusText.text = Loc.T("No card can be played. Pick up the pile.");
-            else if (me.ActiveSource == PlaySource.FaceDown) statusText.text = Loc.T("Your turn: tap a face-down card");
-            else if (me.ActiveSource == PlaySource.FaceUp) statusText.text = Loc.F("Your turn: play a face-up card ({0})", need);
-            else statusText.text = Game.CanPickUpByChoice(localPlayer) ? Loc.F("Your turn: play {0}, or pick up the pile", need)
-                : Loc.F("Your turn: play {0}", need);
+            else if (Game.MustPickUp(localPlayer)) turnNeed = Loc.T("Nothing to play: pick up the pile");
+            else if (selected.Count > 0) statusText.text = ""; // PLAY is there instead
+            else if (me.ActiveSource == PlaySource.FaceDown) turnNeed = Loc.T("Tap a face-down card");
+            else if (me.ActiveSource == PlaySource.FaceUp) turnNeed = Loc.F("Play a face-up card ({0})", need);
+            else turnNeed = Loc.F("Play {0}", need);
         }
 
         private void Toast(string message)
@@ -2722,7 +2732,6 @@ namespace Palace
                     {
                         AudioManager.Play(Sfx.YourTurn, 0.6f);
                         Haptics.Buzz();
-                        AnnounceYourTurn();
                     }
                     break;
 
@@ -2898,9 +2907,11 @@ namespace Palace
             statusText = UIKit.Label(tableHud, "", 31f, new Vector2(430f, 96f), new Vector2(733f, -346f), TextAlignmentOptions.Center, null, true);
             statusText.textWrappingMode = TextWrappingModes.Normal;
             TextBacking.Add(statusText);
+            turnCall = TurnCall.Create(tableHud, new Vector2(737f, -414f));
 
             playButton = UIKit.Button(tableHud, "PLAY", new Vector2(344f, 108f), new Vector2(737f, -464f), OnPlayPressed, true, 42f);
-            pickUpButton = UIKit.Button(tableHud, "PICK UP PILE", new Vector2(344f, 108f), new Vector2(737f, -464f), OnPickUpPressed, false, 36f);
+            pickUpButton = UIKit.Button(tableHud, "PICK UP PILE", new Vector2(250f, 66f), new Vector2(737f, -494f), OnPickUpPressed, false, 28f);
+            pickUpButton.targetGraphic.raycastPadding = new Vector4(-24f, -14f, -24f, -10f); // small to look at, still easy to hit
             UIKit.SetButtonStyle(pickUpButton, false);
             ((Image)pickUpButton.targetGraphic).color = new Color(0.55f, 0.16f, 0.14f, 0.97f);
             endRunButton = UIKit.Button(tableHud, "END TURN", new Vector2(344f, 108f), new Vector2(737f, -464f), OnEndRunPressed, true, 36f);
@@ -2938,7 +2949,8 @@ namespace Palace
             viewPile.x = Mathf.Max(viewPile.x, 466f); // clear of the question pop-ups (760 wide), so it can still be tapped while one is up
             UIKit.Button(tableHud, "View pile", new Vector2(154f, 68f), viewPile, OpenPileViewer, false, 26f);
             // Pick up any time: in the corner where the other action buttons go (it was a small one by the pile that people missed).
-            pickUpChoiceButton = UIKit.Button(tableHud, "Pick up pile", new Vector2(344f, 108f), new Vector2(737f, -464f), OnPickUpByChoicePressed, false, 36f);
+            pickUpChoiceButton = UIKit.Button(tableHud, "Pick up pile", new Vector2(250f, 66f), new Vector2(737f, -494f), OnPickUpByChoicePressed, false, 28f);
+            pickUpChoiceButton.targetGraphic.raycastPadding = new Vector4(-24f, -14f, -24f, -10f);
             ((Image)pickUpChoiceButton.targetGraphic).color = new Color(0.5f, 0.17f, 0.13f, 0.95f);
             pickUpChoiceButton.gameObject.SetActive(false);
             // The choice panels (HIGHER / LOWER, the Ace) sit over the pile: keep them on top so their buttons get the tap.
@@ -3405,7 +3417,7 @@ namespace Palace
                 BuildProgressPanel(report, Mathf.Max(height, 460f));
             }
 
-            if (BossBeaten && Secrets.Find(Secrets.Boss)) OnCelebrate(Loc.T("SShedhead defeated!"), Loc.F("New picture: {0}!", Characters.Boss.Name));
+            if (BossBeaten) OnCelebrate(Loc.T("SShedhead defeated!"), Loc.T("Nobody saw that coming."));
             int winner = s.FinishOrder[0];
             string title = isTutorial ? Loc.T("Guided game complete!")
                 : isBoss ? Loc.T(BossBeaten ? "You beat SShedhead!" : "SShedhead saw it coming")

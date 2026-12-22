@@ -11,7 +11,7 @@ namespace Palace
         public static readonly string[] Names =
         {
             "Monster Van", "Granny Apple", "Goose", "Knight", "Vampire", "Potion", "Pirate Cookie", "Disco Ball", "Zen Panda", "Grumpy Cloud", "Robot", "Pickle",
-            "Golden Goose", "Golden Van", "The Shed" // secrets (Secrets): the goose and the van in gold, and the boss. Add new ones at the end
+            "Golden Goose", "Golden Van", "The Shed" // secrets (Secrets): the goose and the van in gold, and the boss, who can't be worn and must stay last (Secrets.Count)
         };
 
         private static readonly Color[] Backgrounds =
