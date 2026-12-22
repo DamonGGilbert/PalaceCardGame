@@ -2951,10 +2951,7 @@ namespace Palace
             cardLog = CardLog.Attach(hudRoot);
 
             // Menu button + pause menu live in the safe-area HUD.
-            var menu = UIKit.Button(hudRoot, "Menu", new Vector2(186f, 82f), Vector2.zero, TogglePause, false, 31f);
-            var mrt = (RectTransform)menu.transform;
-            mrt.anchorMin = mrt.anchorMax = new Vector2(1f, 1f);
-            mrt.anchoredPosition = new Vector2(-104f, -52f);
+            UIKit.CornerButton(hudRoot, "Menu", Vector2.one, new Vector2(-80f, -44f), TogglePause);
 
             // Speed-up stopwatch, top left (single player only): a plain black stopwatch.
             Color ink = new Color(0.07f, 0.07f, 0.08f), paper = new Color(0.96f, 0.96f, 0.94f);
@@ -2993,30 +2990,18 @@ namespace Palace
             speedButton.gameObject.SetActive(false);
 
             // Under the clock, once you've finished: straight to the results.
-            skipButton = UIKit.Button(hudRoot, "Skip", new Vector2(170f, 72f), Vector2.zero, OnSkipPressed, true, 32f);
-            var skipRt = (RectTransform)skipButton.transform;
-            skipRt.anchorMin = skipRt.anchorMax = new Vector2(0f, 1f);
-            skipRt.anchoredPosition = new Vector2(103f, -182f);
+            skipButton = UIKit.CornerButton(hudRoot, "Skip", new Vector2(0f, 1f), new Vector2(82f, -174f), OnSkipPressed, true);
             skipButton.gameObject.SetActive(false);
 
             // Quick reactions, just under the Menu button.
-            reactButton = UIKit.Button(hudRoot, "React", new Vector2(186f, 82f), Vector2.zero, ToggleReactPanel, false, 31f);
-            var rrt = (RectTransform)reactButton.transform;
-            rrt.anchorMin = rrt.anchorMax = new Vector2(1f, 1f);
-            rrt.anchoredPosition = new Vector2(-104f, -144f);
+            reactButton = UIKit.CornerButton(hudRoot, "React", Vector2.one, new Vector2(-80f, -116f), ToggleReactPanel);
             reactButton.gameObject.SetActive(false);
 
             // Always there: what every card does, on one screen.
-            var help = UIKit.Button(hudRoot, "Help", new Vector2(186f, 82f), Vector2.zero, OpenHelp, false, 31f);
-            var hrt = (RectTransform)help.transform;
-            hrt.anchorMin = hrt.anchorMax = new Vector2(1f, 1f);
-            hrt.anchoredPosition = new Vector2(-104f, GameSettings.ShowReactions ? -236f : -144f);
+            var help = UIKit.CornerButton(hudRoot, "Help", Vector2.one, new Vector2(-80f, GameSettings.ShowReactions ? -188f : -116f), OpenHelp);
 
             // New players on their own: shows a good card to play.
-            hintButton = UIKit.Button(hudRoot, "Hint", new Vector2(186f, 82f), Vector2.zero, ShowHint, true, 31f);
-            var nrt = (RectTransform)hintButton.transform;
-            nrt.anchorMin = nrt.anchorMax = new Vector2(0f, 0f);
-            nrt.anchoredPosition = new Vector2(GameSettings.ShowCardLog ? 304f : 106f, 54f);
+            hintButton = UIKit.CornerButton(hudRoot, "Hint", Vector2.zero, new Vector2(GameSettings.ShowCardLog ? 236f : 80f, 44f), ShowHint, true);
             hintButton.gameObject.SetActive(false);
 
             pausePanel = UIKit.Layer(hudRoot, "PauseMenu", UIKit.Scrim).gameObject;

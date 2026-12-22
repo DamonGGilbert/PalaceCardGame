@@ -114,6 +114,17 @@ namespace Palace
         // "Done" green for ticks and finished rows (a blue in the colour-blind modes, see GameSettings.ColourMode).
         public static Color Good => ColourModes.Good;
 
+        // A small button in a corner of the table screen, a third smaller than the rest. It can be pressed a little outside its edges, so it's still easy to hit.
+        public static Button CornerButton(Transform parent, string label, Vector2 corner, Vector2 position, Action onClick, bool primary = false)
+        {
+            var button = Button(parent, label, new Vector2(130f, 58f), Vector2.zero, onClick, primary, 26f);
+            button.targetGraphic.raycastPadding = new Vector4(-12f, -7f, -12f, -7f);
+            var rt = (RectTransform)button.transform;
+            rt.anchorMin = rt.anchorMax = corner;
+            rt.anchoredPosition = position;
+            return button;
+        }
+
         public static Button Button(Transform parent, string label, Vector2 size, Vector2 position, Action onClick,
             bool primary = false, float fontSize = 30f)
         {

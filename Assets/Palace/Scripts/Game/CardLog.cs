@@ -39,10 +39,7 @@ namespace Palace
 
         private void BuildToggle()
         {
-            toggle = UIKit.Button(hud, "Log", new Vector2(170f, 82f), Vector2.zero, Toggle, false, 31f);
-            var rt = (RectTransform)toggle.transform;
-            rt.anchorMin = rt.anchorMax = new Vector2(0f, 0f);
-            rt.anchoredPosition = new Vector2(97f, 54f);
+            toggle = UIKit.CornerButton(hud, "Log", Vector2.zero, new Vector2(80f, 44f), Toggle);
             toggle.gameObject.SetActive(GameSettings.ShowCardLog);
         }
 
