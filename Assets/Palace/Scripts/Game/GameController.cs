@@ -533,7 +533,7 @@ namespace Palace
             remoteClients.Clear();
             takenOver.Clear();
             isBoss = false;
-            skipFailed = false;
+            skipFailed = skipAsked = false;
             vanWasOut = false;
 
             if (IsNetHost)
@@ -707,7 +707,7 @@ namespace Palace
                 return;
             }
 
-            if (LocalPlayerDone)
+            if (skipAsked && CanSkip)
             {
                 StartCoroutine(SkipToResults());
                 return;
@@ -733,11 +733,21 @@ namespace Palace
 
         // skip to the results
 
-        private bool skipFailed;
+        private bool skipFailed, skipAsked;
+        private Button skipButton;
 
-        // Single player: you've finished, so there's nothing left but computers playing each other.
-        private bool LocalPlayerDone =>
-            !IsNetworked && !isTutorial && !isDuel && !skipFailed && localPlayer >= 0 && Game.State.Players[localPlayer].IsFinished;
+        // Single player: you've finished and only computers are still playing, so Skip appears under the clock.
+        public bool CanSkip =>
+            !IsNetworked && !isTutorial && !isDuel && !skipFailed && localPlayer >= 0 && Game != null
+            && Game.State.Phase != GamePhase.GameOver && Game.State.Players[localPlayer].IsFinished;
+
+        // The move on the table finishes first, then the rest is skipped.
+        public void OnSkipPressed()
+        {
+            if (!CanSkip || skipAsked) return;
+            skipAsked = true;
+            RefreshAll();
+        }
 
         // Plays the computers' remaining goes straight away, unseen, then shows the results.
         private IEnumerator SkipToResults()
@@ -765,6 +775,7 @@ namespace Palace
             shownDeck = game.State.DrawPile.Count;
             if (over != null) yield return AnimateEvent(over, null, null);
             else skipFailed = true;
+            skipAsked = false;
             busy = false;
             RefreshAll();
         }
@@ -1185,6 +1196,30 @@ namespace Palace
         {
             HoldAutoPlay = AceTesting = true;
             PlayerState me = Game.State.Players[localPlayer];
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-aceoffer") >= 0)
+            {
+                // The other case: the card just drawn is an Ace. One question, and keeping it ends the turn.
+                me.Hand[0] = new Card(me.Hand[0].Id, Rank.Two, Suit.Clubs);
+                me.Hand[1] = new Card(me.Hand[1].Id, Rank.Jack, Suit.Spades);
+                me.Hand[2] = new Card(me.Hand[2].Id, Rank.King, Suit.Hearts);
+                for (int i = 0; i < Game.State.DrawPile.Count; i++) Game.State.DrawPile[i] = new Card(Game.State.DrawPile[i].Id, Rank.Ace, Suit.Diamonds);
+                RefreshAll();
+                OnHandCardTapped(me.Hand[0]);
+                OnPlayPressed();
+                yield return null;
+                while (busy) yield return null;
+                yield return new WaitForSecondsRealtime(1.2f);
+                bool asked = aceRunPanel.activeSelf, one = !endRunButton.gameObject.activeSelf;
+                shot("ace_offer_calm");
+                yield return new WaitForSecondsRealtime(0.4f);
+                OnKeepRunAce();
+                yield return null;
+                while (busy) yield return null;
+                bool held = me.Hand.Exists(c => c.Rank == Rank.Ace), over = Game.State.ActingPlayer != localPlayer;
+                Debug.Log("[AceTest] " + (asked && one && held && over ? "OK" : "FAILED") + ": asked " + asked + ", no END TURN beside it " + one + ", Ace kept " + held + ", turn over " + over);
+                HoldAutoPlay = AceTesting = false;
+                yield break;
+            }
             int aceId = me.Hand[1].Id;
             me.Hand[0] = new Card(me.Hand[0].Id, Rank.Two, Suit.Clubs);
             me.Hand[1] = new Card(aceId, Rank.Ace, Suit.Spades);
@@ -2120,12 +2155,14 @@ namespace Palace
             bool choosePickUp = myTurn && !mustPickUp && Game.CanPickUpByChoice(localPlayer) && !isTutorial;
             if (!choosePickUp && pickUpConfirmUntil > 0f) ResetPickUpConfirm();
             pickUpChoiceButton.gameObject.SetActive(choosePickUp && selected.Count == 0); // PLAY is there instead once a card is selected
-            endRunButton.gameObject.SetActive(LocalCanFlip && !Game.MustTurnOver(localPlayer) && selected.Count == 0); // a run from the hand or face-up row can be stopped (face-down ones can't)
+            endRunButton.gameObject.SetActive(LocalCanFlip && !Game.MustTurnOver(localPlayer) && selected.Count == 0 && !RunAceOffer().HasValue); // not beside the Ace question, where KEEP IT ends the turn; a run from the hand or face-up row can be stopped (face-down ones can't)
             takeSkipButton.gameObject.SetActive(LocalCanPassSkip && selected.Count == 0); // an 8 is about to skip you: or pass it on
 
             bool myChoice = !busy && localPlayer >= 0 && s.PendingPlayer == localPlayer;
             sevenPanel.SetActive(myChoice && s.Phase == GamePhase.AwaitingSevenCall);
             speedButton.gameObject.SetActive(CanFastForward);
+            skipButton.gameObject.SetActive(CanSkip);
+            skipButton.interactable = !skipAsked;
 
             Card? runOffer = myChoice ? RunAceOffer() : null;
             aceRunPanel.SetActive(runOffer.HasValue && runOffer.Value.Rank == Rank.Ace);
@@ -2134,7 +2171,7 @@ namespace Palace
             {
                 bool isAce = runOffer.Value.Rank == Rank.Ace;
                 string question = s.Players[localPlayer].TotalCards == 1
-                    ? (isAce ? "It's an Ace, and it's your last card! Play it now to finish, or keep hold of it?" : "It's a 3, and it's your last card! Play it now to finish, or keep hold of it?")
+                    ? (isAce ? "It's an Ace, and it's your last card. Keep hold of it, or play it now to finish?" : "It's a 3, and it's your last card. Keep hold of it, or play it now to finish?")
                     : (isAce ? RunAceQuestion : RunThreeQuestion);
                 (isAce ? aceRunPanel : threeRunPanel).GetComponentInChildren<TextMeshProUGUI>().text = Loc.T(question);
             }
@@ -2215,13 +2252,7 @@ namespace Palace
             if (busy) { statusText.text = ""; return; }
             if (s.Phase == GamePhase.FaceDownRun)
             {
-                Card? offered = RunAceOffer();
-                if (offered.HasValue)
-                {
-                    statusText.text = Loc.T(offered.Value.Rank == Rank.Ace ? "Play the Ace to keep the run going, or keep it for later?"
-                        : "Play the 3 to keep the run going, or keep it for later?");
-                    return;
-                }
+                if (RunAceOffer().HasValue) { statusText.text = ""; return; } // the pop-up asks, once
                 PlaySource runFrom = s.Players[localPlayer].ActiveSource;
                 string rank = Card.RankToLabel(s.RunRank);
                 statusText.text = runFrom == PlaySource.Hand ? Loc.F("You drew a {0}! Play it to keep the run going, or END TURN", rank)
@@ -2856,8 +2887,8 @@ namespace Palace
 
         // HUD
 
-        private const string RunAceQuestion = "You picked up an Ace! Play it now to keep the run going, or keep hold of it for later?";
-        private const string RunThreeQuestion = "You picked up a 3! Play it now to keep the run going, or keep hold of it for later?";
+        private const string RunAceQuestion = "You picked up an Ace. Keep it for later, or play it now to carry on?";
+        private const string RunThreeQuestion = "You picked up a 3. Keep it for later, or play it now to carry on?";
 
         private void BuildHud()
         {
@@ -2887,9 +2918,9 @@ namespace Palace
             sevenPanel = BuildChoice("You played a 7. The next player must play...", "HIGHER", () => OnSevenCall(SevenCall.Higher),
                 "LOWER", () => OnSevenCall(SevenCall.Lower));
             aceRunPanel = BuildChoice(RunAceQuestion,
-                "PLAY IT", OnPlayRunAce, "KEEP IT", OnKeepRunAce);
+                "KEEP IT", OnKeepRunAce, "PLAY IT", OnPlayRunAce, true);
             threeRunPanel = BuildChoice(RunThreeQuestion,
-                "PLAY IT", OnPlayRunAce, "KEEP IT", OnKeepRunAce);
+                "KEEP IT", OnKeepRunAce, "PLAY IT", OnPlayRunAce, true);
             var ace = UIKit.Panel(tableHud, new Vector2(1000f, 320f), new Vector2(0f, 20f));
             ace.rectTransform.localScale = Vector3.one * 1.12f;
             aceTitle = UIKit.Label(ace.transform, "", 28f, new Vector2(940f, 50f),
@@ -2960,6 +2991,13 @@ namespace Palace
             speedLabel.outlineWidth = 0.3f;
             speedLabel.outlineColor = new Color32(0, 0, 0, 220);
             speedButton.gameObject.SetActive(false);
+
+            // Under the clock, once you've finished: straight to the results.
+            skipButton = UIKit.Button(hudRoot, "Skip", new Vector2(170f, 72f), Vector2.zero, OnSkipPressed, true, 32f);
+            var skipRt = (RectTransform)skipButton.transform;
+            skipRt.anchorMin = skipRt.anchorMax = new Vector2(0f, 1f);
+            skipRt.anchoredPosition = new Vector2(103f, -182f);
+            skipButton.gameObject.SetActive(false);
 
             // Quick reactions, just under the Menu button.
             reactButton = UIKit.Button(hudRoot, "React", new Vector2(186f, 82f), Vector2.zero, ToggleReactPanel, false, 31f);
@@ -3265,16 +3303,20 @@ namespace Palace
             }
         }
 
-        private GameObject BuildChoice(string title, string a, Action onA, string b, Action onB)
+        private GameObject BuildChoice(string title, string a, Action onA, string b, Action onB, bool calm = false)
         {
+            // calm: the question is the big part and the two answers are smaller, plain and equal, so neither feels like the one to press.
+            float letters = calm ? 40f : 30f;
             var panel = UIKit.Panel(tableHud, new Vector2(760f, 284f), new Vector2(0f, 20f));
-            var question = UIKit.Label(panel.transform, title, 30f, new Vector2(700f, 96f), new Vector2(0f, 74f), TextAlignmentOptions.Center, UIKit.Text, true);
+            var question = UIKit.Label(panel.transform, title, letters, new Vector2(700f, calm ? 136f : 96f), new Vector2(0f, calm ? 56f : 74f), TextAlignmentOptions.Center, UIKit.Text, true);
             question.textWrappingMode = TextWrappingModes.Normal;
             question.enableAutoSizing = true;
             question.fontSizeMin = 20f;
-            question.fontSizeMax = 30f * GameSettings.TextScale;
-            UIKit.Button(panel.transform, a, new Vector2(344f, 118f), new Vector2(-180f, -54f), onA, true, 38f);
-            UIKit.Button(panel.transform, b, new Vector2(344f, 118f), new Vector2(180f, -54f), onB, true, 38f);
+            question.fontSizeMax = letters * GameSettings.TextScale;
+            var size = new Vector2(calm ? 270f : 344f, calm ? 82f : 118f);
+            float x = calm ? 150f : 180f, y = calm ? -76f : -54f;
+            UIKit.Button(panel.transform, a, size, new Vector2(-x, y), onA, !calm, calm ? 27f : 38f);
+            UIKit.Button(panel.transform, b, size, new Vector2(x, y), onB, !calm, calm ? 27f : 38f);
             panel.gameObject.SetActive(false);
             return panel.gameObject;
         }

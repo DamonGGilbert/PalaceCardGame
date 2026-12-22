@@ -106,6 +106,13 @@ namespace Palace
             }
 
             if (controller.AceTesting) return;
+            // You've finished: photograph the Skip button a moment later, let the computers play on a little, then press it.
+            if (!skipPressed && controller.CanSkip)
+            {
+                skipTimer += Time.unscaledDeltaTime;
+                if (!skipShot && skipTimer > 4f) { skipShot = true; if (!string.IsNullOrEmpty(shotsDir)) Shot("skip_button"); }
+                if (skipTimer > 5f) { skipPressed = true; Debug.Log("[AutoPlay] pressing Skip at turn " + game.State.TurnNumber); controller.OnSkipPressed(); }
+            }
             if (!aceTestDone && game.State.Phase == GamePhase.Playing && game.State.Current == controller.LocalPlayerIndex && !controller.IsBusy
                 && game.State.DrawPile.Count > 3 && game.CheckRank(Rank.Two).Legal && Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-acetest") >= 0)
             {
@@ -226,7 +233,8 @@ namespace Palace
 
         // new rules
 
-        private bool aceTestDone, runShotTaken, threeShotTaken, aceRunShotTaken, timerShotTaken, loadingShotTaken;
+        private float skipTimer;
+        private bool skipShot, skipPressed, aceTestDone, runShotTaken, threeShotTaken, aceRunShotTaken, timerShotTaken, loadingShotTaken;
 
         private IEnumerator TimerShots()
         {
