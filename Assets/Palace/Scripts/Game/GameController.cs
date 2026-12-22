@@ -765,6 +765,7 @@ namespace Palace
                 {
                     if (e.Type == GameEventType.GameOver) { over = e; break; } // AnimateEvent handles this one
                     Progress.OnLocalEvent(e, localPlayer);
+                    playCoins.OnEvent(e, localPlayer);
                     cardLog?.Add(e, game.State, localPlayer);
                 }
                 if (++moves % 100 == 0) yield return null;
@@ -2438,8 +2439,12 @@ namespace Palace
             EventStarted?.Invoke(e);
             if (localPlayer >= 0 && !isDuel)
             {
-                if (e.Type == GameEventType.GameStarted) Progress.StartGame();
+                if (e.Type == GameEventType.GameStarted) { Progress.StartGame(); playCoins = new PlayCoins(); }
                 Progress.OnLocalEvent(e, localPlayer); // stats, achievements and daily challenges
+                var paid = playCoins.OnEvent(e, localPlayer);
+                if (paid != null && !isTutorial)
+                    for (int i = 0; i < paid.Count; i++)
+                        CoinBling.Pop(table.FxRoot, new Vector2(-330f, -128f + i * 50f), PlayCoins.CoinsFor(paid[i], CoinLevel), Loc.T(PlayCoins.NameOf(paid[i])));
             }
             cardLog?.Add(e, s, localPlayer); // the card log (single player and online alike)
             coach?.OnEvent(e);
@@ -3365,6 +3370,9 @@ namespace Palace
             GameFinished?.Invoke(Game);
         }
 
+        private PlayCoins playCoins = new PlayCoins(); // the good plays made this game
+        private int CoinLevel => IsNetworked ? -1 : isBoss ? (int)BotLevel.Normal : (int)botLevel;
+
         private int crewBonus; // percent extra coins and XP this game for playing with Crewmates
 
         private RectTransform resultsArea;
@@ -3376,8 +3384,9 @@ namespace Palace
             int n = s.Players.Count;
             if (isDuel && localPlayer >= 0) { ShowDuelResults(s.Players[localPlayer].FinishPosition == 1); return; }
             resultsLayer = UIKit.Layer(hudRoot, "Results", UIKit.Scrim);
-            float height = 340f + n * 52f;
             bool showProgress = localPlayer >= 0;
+            float height = Mathf.Max(340f + n * 52f, showProgress ? 600f : 0f); // room for the coins beside it
+            int reward = 0;
             // Both boxes sit on one area that's scaled up to fill the screen.
             Vector2 room = FitScreen.Area;
             resultsArea = UIBuild.Rect("ResultsArea", resultsLayer, Vector2.zero, Vector2.zero);
@@ -3389,7 +3398,24 @@ namespace Palace
             {
                 int position = s.Players[localPlayer].FinishPosition;
                 crewBonus = IsNetworked && !isTutorial ? Crew.BonusPercent(Crew.CrewmatesIn(net.Seats)) : 0; // extra coins and XP with Crewmates
-                Progress.Report report = Progress.FinishGame(position, n, IsNetworked ? -1 : (int)botLevel, IsNetworked, isTutorial, crewBonus);
+                // Coins: the place, the good plays, then the day streak and Crew on top.
+                playCoins.Finish(position, n);
+                int playXp = playCoins.Xp(CoinLevel);
+                var coins = new List<(string text, int amount)> { (Loc.F("{0} place", Loc.Ordinal(position)), PlayCoins.PlaceCoins(position, n, CoinLevel)) };
+                foreach (var line in playCoins.Lines(CoinLevel)) coins.Add((Loc.T(line.Name) + (line.Times > 1 ? "  x" + line.Times : ""), line.Coins));
+                int earned = coins.Sum(c => c.amount), streakBonus = Mathf.RoundToInt(earned * Progress.StreakPercent / 100f), mateBonus = Mathf.RoundToInt(earned * crewBonus / 100f);
+                if (coins.Count > 5) // the smallest ones share a line
+                {
+                    int rest = coins.Skip(4).Sum(c => c.amount), others = coins.Count - 4;
+                    coins.RemoveRange(4, others);
+                    coins.Add((Loc.F("{0} more good plays", others), rest));
+                }
+                if (streakBonus > 0) coins.Add((Loc.F("{0} days in a row, +{1}%", Progress.DayStreak, Progress.StreakPercent), streakBonus));
+                if (mateBonus > 0) coins.Add((Loc.F("Crew bonus, +{0}%", crewBonus), mateBonus));
+                reward = earned + streakBonus + mateBonus;
+                Debug.Log("[Coins] " + reward + " = " + string.Join(", ", coins.Select(c => c.text + " " + c.amount)) + "; play XP " + playXp);
+                playCoins = new PlayCoins();
+                Progress.Report report = Progress.FinishGame(position, n, IsNetworked ? -1 : (int)botLevel, IsNetworked, isTutorial, crewBonus, playXp);
                 if (!IsNetworked && !isTutorial) InterstitialAds.SinglePlayerGameFinished(); // counts towards the after-match ad
                 if (!isTutorial)
                 {
@@ -3425,7 +3451,7 @@ namespace Palace
                     coach?.Dismiss();
                     coach = null;
                 }
-                BuildProgressPanel(report, Mathf.Max(height, 460f));
+                BuildProgressPanel(report, coins, height);
             }
 
             if (BossBeaten) OnCelebrate(Loc.T("SShedhead defeated!"), Loc.T("Nobody saw that coming."));
@@ -3438,8 +3464,6 @@ namespace Palace
             if (localPlayer >= 0)
             {
                 // Coins for finishing, spent on the Customise screen.
-                int reward = Cosmetics.RewardFor(s.Players[localPlayer].FinishPosition, n, IsNetworked ? -1 : isBoss ? (int)BotLevel.Normal : (int)botLevel);
-                if (crewBonus > 0) reward += Mathf.RoundToInt(reward * crewBonus / 100f); // playing with your Crew
                 Cosmetics.AddCoins(reward);
                 CoinBling.Award(panel.transform, new Vector2(0f, top - 128f), reward, Cosmetics.Coins);
             }
@@ -3521,7 +3545,7 @@ namespace Palace
         }
 
         // Beside the results: level, the XP bar filling up, and everything earned this game.
-        private void BuildProgressPanel(Progress.Report report, float height)
+        private void BuildProgressPanel(Progress.Report report, List<(string text, int amount)> coins, float height)
         {
             var panel = UIKit.Panel(resultsArea, new Vector2(560f, height), new Vector2(390f, 0f));
             float top = height * 0.5f;
@@ -3547,9 +3571,18 @@ namespace Palace
             int left = Progress.DailiesLeft;
             lines.Add(left == 0 ? Loc.T("All daily challenges done. New ones tomorrow!")
                 : left == 1 ? Loc.T("1 daily challenge left today") : Loc.F("{0} daily challenges left today", left));
-            // The lines share the space under the XP line, so a busy game.
-            int count = Mathf.Min(lines.Count, 8);
-            float areaTop = top - 182f, areaBottom = -top + 22f;
+            // Where the coins came from: what for on the left, how many on the right.
+            for (int i = 0; i < coins.Count; i++)
+            {
+                float y = top - 204f - i * 32f;
+                UIKit.Label(panel.transform, coins[i].text, 24f, new Vector2(360f, 32f), new Vector2(-65f, y), TextAlignmentOptions.Left, UIKit.Text);
+                UIKit.Label(panel.transform, "+" + coins[i].amount, 24f, new Vector2(110f, 32f), new Vector2(180f, y), TextAlignmentOptions.Right, UIKit.Gold, true);
+            }
+            float under = top - 204f - coins.Count * 32f;
+            UIBuild.Image("Rule", panel.transform, null, new Color(1f, 0.82f, 0.4f, 0.3f), new Vector2(480f, 2f), new Vector2(-5f, under + 8f)).raycastTarget = false;
+            // The other lines share the space that's left.
+            int count = Mathf.Min(lines.Count, 6);
+            float areaTop = under - 2f, areaBottom = -top + 22f;
             float step = Mathf.Min(60f, (areaTop - areaBottom) / Mathf.Max(1, count));
             for (int i = 0; i < count; i++)
             {

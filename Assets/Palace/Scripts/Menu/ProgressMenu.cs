@@ -187,8 +187,8 @@ namespace Palace
         {
             float y = -20f;
             int streak = Progress.DayStreak;
-            Text(Loc.F("Day streak: {0}", streak), 34f, UIKit.Gold, new Vector2(0f, y - 25f), true);
-            Text(Loc.F("Play every day for bigger daily rewards. Tomorrow: {0}.", DailyRewards.Describe(DailyRewards.Tomorrow)), 24f, UIKit.Muted, new Vector2(0f, y - 70f));
+            Text(Loc.F("Day streak: {0}", streak) + (Progress.StreakPercent > 0 ? "   " + Loc.F("Games pay +{0}% coins", Progress.StreakPercent) : ""), 34f, UIKit.Gold, new Vector2(0f, y - 25f), true);
+            Text(Loc.F("Play every day for more coins from every game and bigger daily rewards. Tomorrow: {0}.", DailyRewards.Describe(DailyRewards.Tomorrow)), 24f, UIKit.Muted, new Vector2(0f, y - 70f));
             y -= 120f;
 
             var dailies = Progress.Dailies;

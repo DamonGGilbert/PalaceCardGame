@@ -421,7 +421,7 @@ namespace Palace
             switch (e.Type)
             {
                 case GameEventType.GameStarted: if (Chatty) StartCoroutine(ChattyShots()); break;
-                case GameEventType.PileBurned: EffectShot("fx_burn", 0.55f); EffectShot("fx_burn_later", 1.1f); break;
+                case GameEventType.PileBurned: if (e.Player == 0) EffectShot("play_coins", 0.7f); EffectShot("fx_burn", 0.55f); EffectShot("fx_burn_later", 1.1f); break;
                 case GameEventType.PlayerFinished:
                     if (e.Position == 1) for (int i = 0; i < 4; i++) EffectShot("fx_win_" + i, 0.6f + i * 0.8f);
                     break;

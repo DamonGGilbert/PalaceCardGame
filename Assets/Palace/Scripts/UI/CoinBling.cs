@@ -80,6 +80,37 @@ namespace Palace
             if (UIMotion.Enabled && amount > 0) CoroutineHost.Run(Pour(row, number, coin.rectTransform, glow, amount));
         }
 
+        // A good play at the table: a coin, how many and what for, drifting up and fading.
+        public static void Pop(Transform parent, Vector2 at, int amount, string what)
+        {
+            var row = UIBuild.Rect("PlayCoins", parent, new Vector2(460f, 48f), at);
+            var group = row.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = group.interactable = false;
+            var text = UIKit.Label(row, "<color=#FFD152>+" + amount + "</color>  " + what, 28f, new Vector2(400f, 46f), new Vector2(28f, 0f), TextAlignmentOptions.Left, Color.white, true);
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            TextBacking.Add(text);
+            var coin = UIBuild.Image("Coin", row, BurnArt.BigCoin, Color.white, Vector2.one * 48f, new Vector2(-204f, 0f));
+            coin.raycastTarget = false;
+            CoroutineHost.Run(Drift(row, group, coin.rectTransform, at));
+        }
+
+        private static IEnumerator Drift(RectTransform row, CanvasGroup group, RectTransform coin, Vector2 at)
+        {
+            const float lasts = 2.2f;
+            for (float t = 0f; t < lasts; t += Time.unscaledDeltaTime)
+            {
+                if (row == null) yield break;
+                group.alpha = Mathf.Clamp01(Mathf.Min(t / 0.15f, (lasts - t) / 0.5f));
+                if (UIMotion.Enabled)
+                {
+                    row.anchoredPosition = at + new Vector2(0f, 26f * t / lasts);
+                    coin.localScale = new Vector3(Mathf.Max(0.15f, Mathf.Abs(Mathf.Cos(Mathf.Min(t, 0.9f) / 0.9f * Mathf.PI * 2f))), 1f, 1f); // one full turn
+                }
+                yield return null;
+            }
+            if (row != null) Destroy(row.gameObject);
+        }
+
         private static IEnumerator Pour(RectTransform row, TextMeshProUGUI number, RectTransform target, Image glow, int amount)
         {
             int count = Mathf.Clamp(amount / 4, 8, 22), landed = 0;

@@ -83,7 +83,7 @@ namespace Palace
             if (this == null || badgeLevel == null) return;
             int level = Progress.LevelFor(Progress.TotalXp, out int into, out int needed);
             badgeLevel.text = Loc.F("Level {0}", level);
-            badgeStreak.text = Loc.F("Day streak: {0}", Progress.DayStreak);
+            badgeStreak.text = Loc.F("Day streak: {0}", Progress.DayStreak) + (Progress.StreakPercent > 0 ? "  " + Loc.F("(+{0}% coins)", Progress.StreakPercent) : "");
             if (dealsDot != null) dealsDot.SetActive(DailyShop.IsNew);
             var rt = badgeFill.rectTransform;
             rt.sizeDelta = new Vector2(Mathf.Max(12f, 254f * into / needed), rt.sizeDelta.y); // (12 = the smallest the rounded bar can draw)
@@ -1268,9 +1268,9 @@ namespace Palace
         private void RefreshSkillNote()
         {
             int level = GameSettings.BotLevel;
-            skillNote.text = Loc.F(level == 0 ? "Easy: they often waste their best cards. Win for {0} coins."
-                : level == 2 ? "Hard: they save their best cards and target the leader. Win for {0} coins."
-                : "Normal: they play sensibly. Win for {0} coins.", Cosmetics.RewardFor(1, 4, level));
+            skillNote.text = Loc.F(level == 0 ? "Easy: they waste their best cards. A win is about {0} coins, more for good plays."
+                : level == 2 ? "Hard: they target the leader. A win is about {0} coins, more for good plays."
+                : "Normal: they play sensibly. A win is about {0} coins, more for good plays.", PlayCoins.TypicalWinCoins(level));
         }
 
         private void RefreshOpponents()
@@ -1352,6 +1352,7 @@ namespace Palace
             "<b>Four of a kind</b>  Four cards of the same value in a row on the pile (played together, or one after another by different players) burn it, and whoever completes the four goes again.\n\n" +
             "<b><color=#F2C24D>The three stages</color></b>\n1. Play from your hand until the deck runs out and your hand is empty. When your last hand cards empty your hand, you can keep the run going with face-up cards of the same rank (a 3 or an Ace joins too), or face-down cards if your face-up row is empty: J J A and then a face-up J make four Jacks. And if a card you draw from the deck matches what you just played, you can play it too (the game tells you).\n" +
             "2. Then play your face-up cards. If none of them can be played, pick up the pile and take one face-up card of your choice into your hand with it. When you play your last face-up card, you may turn over a face-down card to keep the run going: the same rank (or a 3) is played too; anything else goes into your hand (with an Ace or a 3 you choose: play it or keep it).\n3. Finally your face-down cards, turned over one at a time without looking. If the card can't be played, you pick up the pile with it and must clear your hand again. If it can, you may turn over another: the same rank (or a 3) is played too and you can keep going; anything else goes into your hand. Or press END TURN.\n\n" +
+            "<b><color=#F2C24D>Coins and XP</color></b>\nThe higher you finish the more you earn, and good plays add to it wherever you finish: burns (four of a kind and big piles most of all), every 3 reverses, every 3 players skipped, 3 or more cards at once, passing a skip on, never picking up, and winning after a big pick-up. Everything is worth more against Normal computers, and much more against Hard. Playing every day adds 2% more coins a day, up to 20%.\n\n" +
             "<b><color=#F2C24D>House rules</color></b>\nEvery card power can be switched off in House rules (Single Player, or the host's game room). A switched-off card plays as a normal card of its value.\n\n" +
             "<b><color=#F2C24D>Optional: Swap before play</color></b>\nTurn it on in Single Player (or as the host in a game room). After the deal, swap any of your hand cards with your face-up cards: tap a hand card, then a face-up card. Press READY when you're happy; play starts when everyone is ready.\n\n" +
             "<b><color=#F2C24D>Controls</color></b>\nDrag a card onto the pile to play it. Or tap cards to select them (tap again to deselect) and press PLAY. To play several of the same rank, tap them all, then drag one. Cards you can't play are darkened; tap one to see why. The arrows around the table show the direction of play. Tap the pile to see every card in it.\n\n" +

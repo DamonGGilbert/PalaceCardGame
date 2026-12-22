@@ -333,7 +333,7 @@ namespace Palace
         }
 
         // The local player finished in position of players. botLevel is -1 for multiplayer games.
-        public static Report FinishGame(int position, int players, int botLevel, bool multiplayer, bool tutorial, int bonusPercent = 0)
+        public static Report FinishGame(int position, int players, int botLevel, bool multiplayer, bool tutorial, int bonusPercent = 0, int playXp = 0)
         {
             var report = new Report();
             int xpBefore = TotalXp - gameXp; // XP already earned this game (mid-game level-ups) is shown as part of it
@@ -382,6 +382,7 @@ namespace Palace
             // XP: everyone gets some, more for finishing higher.
             int xp = tutorial ? TutorialXp : 20 + Mathf.RoundToInt(30f * (players - position) / Mathf.Max(1, players - 1));
             if (won && Get(Stat.WinStreak) >= 2) xp += 10; // streak bonus
+            if (!tutorial) xp += playXp; // good plays (PlayCoins)
             if (bonusPercent > 0) xp += Mathf.RoundToInt(xp * bonusPercent / 100f); // playing with your Crew
             AddXp(xp);
 
@@ -541,6 +542,10 @@ namespace Palace
         // daily streak
 
         public static int DayStreak => Get(Stat.DayStreak);
+
+        // Playing every day: games pay 2% more coins for each day in a row after the first, up to 20%.
+        public const int StreakPercentStep = 2, StreakPercentMax = 20;
+        public static int StreakPercent => Mathf.Clamp((DayStreak - 1) * StreakPercentStep, 0, StreakPercentMax);
 
         // Call when the menu opens.
         public static bool CheckIn()

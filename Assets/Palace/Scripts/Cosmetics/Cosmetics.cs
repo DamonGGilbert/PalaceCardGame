@@ -32,15 +32,6 @@ namespace Palace
 
         public static void NotifyChanged() => Changed?.Invoke();
 
-        // Coins for a finishing place: winning pays best, but every finish earns something.
-        // botLevel: 0 Easy, 1 Normal, 2 Hard, -1 online. Tougher computers pay far more, but the Shedhead always gets the same.
-        public static int RewardFor(int position, int players, int botLevel = -1)
-        {
-            if (position == players) return 10;
-            int coins = position == 1 ? 50 : Mathf.Max(15, 40 - (position - 2) * 5);
-            return botLevel == 2 ? coins * 6 : botLevel == 1 ? coins * 5 / 2 : coins;
-        }
-
         // prices
 
         // Every coin price in the catalogue (Generate Art) is multiplied by this.

@@ -96,8 +96,8 @@ namespace Palace
             int streak = Progress.DayStreak;
             bool canClaim = DailyRewards.CanClaim;
             subtitle.text = canClaim
-                ? (streak <= 1 ? Loc.T("Welcome back! Here's today's reward.") : Loc.F("Day {0} in a row! Here's today's reward.", streak))
-                : Loc.T("Today's reward is collected.");
+                ? (streak <= 1 ? Loc.T("Welcome back! Here's today's reward.") : Loc.F("Day {0} in a row! Your games pay +{1}% coins today.", streak, Progress.StreakPercent))
+                : streak <= 1 ? Loc.T("Today's reward is collected.") : Loc.F("Today's reward is collected. Your games pay +{0}% coins today.", Progress.StreakPercent);
             int week = DailyRewards.CurrentWeek;
             weekLine.text = Loc.F("Week {0} of your streak: Day 7 prize {1} coins", week, DailyRewards.BigPrize(week).ToString("N0"))
                             + (DailyRewards.BigPrize(week) < DailyRewards.BigPrizeMax

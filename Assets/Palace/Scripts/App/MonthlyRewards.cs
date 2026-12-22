@@ -25,15 +25,15 @@ namespace Palace
         private static readonly Reward[] Month =
         {
             // Week 1
-            R(coins: 50), R(xp: 50), R(coins: 75), R(spins: 1), R(coins: 100), R(xp: 100), R(coins: 250, spins: 1, big: true),
+            R(coins: 75), R(xp: 75), R(coins: 100), R(spins: 1), R(coins: 125), R(xp: 125), R(coins: 300, spins: 1, big: true),
             // Week 2
-            R(coins: 100), R(xp: 150), R(coins: 125), R(spins: 1), R(coins: 150), R(xp: 200), R(coins: 400, spins: 2, item: true, big: true),
+            R(coins: 125), R(xp: 175), R(coins: 150), R(spins: 1), R(coins: 200), R(xp: 250), R(coins: 500, spins: 2, item: true, big: true),
             // Week 3
-            R(coins: 150), R(xp: 200), R(coins: 175), R(spins: 2), R(coins: 200), R(xp: 300), R(coins: 600, spins: 2, big: true),
+            R(coins: 200), R(xp: 250), R(coins: 225), R(spins: 2), R(coins: 250), R(xp: 350), R(coins: 750, spins: 2, big: true),
             // Week 4 and the last few days
-            R(coins: 250), R(xp: 300), R(coins: 300), R(spins: 3), R(coins: 350), R(xp: 500), R(coins: 400, spins: 1), R(xp: 400), R(coins: 450)
+            R(coins: 300), R(xp: 350), R(coins: 375), R(spins: 3), R(coins: 450), R(xp: 600), R(coins: 500, spins: 1), R(xp: 500), R(coins: 550)
         };
-        private static readonly Reward Finale = R(coins: 1000, xp: 500, spins: 3, item: true, big: true);
+        private static readonly Reward Finale = R(coins: 1250, xp: 600, spins: 3, item: true, big: true);
 
         private const string MonthKey = "palace.month.id", DaysKey = "palace.month.days", LastKey = "palace.month.last";
 
