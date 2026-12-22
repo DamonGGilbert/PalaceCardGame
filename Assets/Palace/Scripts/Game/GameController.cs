@@ -2203,8 +2203,19 @@ namespace Palace
             turnCall.Set(turnNeed);
             // Below the table, unless one of the big buttons is there.
             bool bigButton = playButton.gameObject.activeSelf || endRunButton.gameObject.activeSelf || takeSkipButton.gameObject.activeSelf || readyButton.gameObject.activeSelf;
+            // View pile steps aside while a question pop-up (760 wide) covers its place, so you can still look before you answer.
+            bool asking = sevenPanel.activeSelf || aceRunPanel.activeSelf || threeRunPanel.activeSelf;
+            viewPileButton.anchoredPosition = asking ? new Vector2(Mathf.Max(viewPileHome.x, 466f), viewPileHome.y) : viewPileHome;
             statusText.rectTransform.anchoredPosition = new Vector2(733f, bigButton ? -346f : -408f);
+            // The table keeps its shape, so squarer screens have room under it: the corner moves down to sit level with the Log button.
+            float floor = tableHud.InverseTransformPoint(hudRoot.TransformPoint(new Vector3(0f, hudRoot.rect.yMin))).y;
+            actionCorner.anchoredPosition = new Vector2(0f, Mathf.Min(0f, floor + 540f));
         }
+
+        private RectTransform viewPileButton;
+        private Vector2 viewPileHome; // right beside the pile
+
+        private RectTransform actionCorner; // bottom right: YOUR TURN, the status line and the action buttons
 
         private void FillStatus()
         {
@@ -2284,7 +2295,7 @@ namespace Palace
             string need = Loc.T(Game.Requirement());
             if (Game.MustPickUp(localPlayer) && Game.PickUpNeedsFaceUpChoice(localPlayer))
                 statusText.text = Loc.T("No card can be played. Tap a face-up card to take it with the pile.");
-            else if (Game.MustPickUp(localPlayer)) turnNeed = Loc.T("Nothing to play: pick up the pile");
+            else if (Game.MustPickUp(localPlayer)) turnNeed = Loc.T("Nothing you can play");
             else if (selected.Count > 0) statusText.text = ""; // PLAY is there instead
             else if (me.ActiveSource == PlaySource.FaceDown) turnNeed = Loc.T("Tap a face-down card");
             else if (me.ActiveSource == PlaySource.FaceUp) turnNeed = Loc.F("Play a face-up card ({0})", need);
@@ -2904,22 +2915,23 @@ namespace Palace
             // Buttons and prompts that belong to the table area (fixed 1920x1080 space).
             tableHud = UIBuild.Stretch("GameHud", table.transform);
 
-            statusText = UIKit.Label(tableHud, "", 31f, new Vector2(430f, 96f), new Vector2(733f, -346f), TextAlignmentOptions.Center, null, true);
+            actionCorner = UIBuild.Stretch("ActionCorner", tableHud);
+            statusText = UIKit.Label(actionCorner, "", 31f, new Vector2(430f, 96f), new Vector2(733f, -346f), TextAlignmentOptions.Center, null, true);
             statusText.textWrappingMode = TextWrappingModes.Normal;
             TextBacking.Add(statusText);
-            turnCall = TurnCall.Create(tableHud, new Vector2(737f, -414f));
+            turnCall = TurnCall.Create(actionCorner, new Vector2(737f, -414f));
 
-            playButton = UIKit.Button(tableHud, "PLAY", new Vector2(344f, 108f), new Vector2(737f, -464f), OnPlayPressed, true, 42f);
-            pickUpButton = UIKit.Button(tableHud, "PICK UP PILE", new Vector2(250f, 66f), new Vector2(737f, -494f), OnPickUpPressed, false, 28f);
+            playButton = UIKit.Button(actionCorner, "PLAY", new Vector2(344f, 108f), new Vector2(737f, -464f), OnPlayPressed, true, 42f);
+            pickUpButton = UIKit.Button(actionCorner, "PICK UP PILE", new Vector2(250f, 66f), new Vector2(737f, -494f), OnPickUpPressed, false, 28f);
             pickUpButton.targetGraphic.raycastPadding = new Vector4(-24f, -14f, -24f, -10f); // small to look at, still easy to hit
             UIKit.SetButtonStyle(pickUpButton, false);
             ((Image)pickUpButton.targetGraphic).color = new Color(0.55f, 0.16f, 0.14f, 0.97f);
-            endRunButton = UIKit.Button(tableHud, "END TURN", new Vector2(344f, 108f), new Vector2(737f, -464f), OnEndRunPressed, true, 36f);
+            endRunButton = UIKit.Button(actionCorner, "END TURN", new Vector2(344f, 108f), new Vector2(737f, -464f), OnEndRunPressed, true, 36f);
             endRunButton.gameObject.SetActive(false);
             // An 8 is about to skip you and you hold an 8: play it (PLAY appears when it's selected) or take the skip.
-            takeSkipButton = UIKit.Button(tableHud, "TAKE THE SKIP", new Vector2(344f, 108f), new Vector2(737f, -464f), OnTakeSkipPressed, false, 36f);
+            takeSkipButton = UIKit.Button(actionCorner, "TAKE THE SKIP", new Vector2(344f, 108f), new Vector2(737f, -464f), OnTakeSkipPressed, false, 36f);
             takeSkipButton.gameObject.SetActive(false);
-            readyButton = UIKit.Button(tableHud, "READY", new Vector2(344f, 108f), new Vector2(737f, -464f), OnReadyPressed, true, 36f);
+            readyButton = UIKit.Button(actionCorner, "READY", new Vector2(344f, 108f), new Vector2(737f, -464f), OnReadyPressed, true, 36f);
             // The corner action button pops in and glows while it waits, so it's never missed.
             ActionButtonGlow.Add(playButton, new Color(1f, 0.82f, 0.35f));
             ActionButtonGlow.Add(endRunButton, new Color(1f, 0.82f, 0.35f));
@@ -2945,11 +2957,10 @@ namespace Palace
                 new Vector2(CardView.Width, CardView.Height) * table.PileCardScale + new Vector2(20f, 20f), table.DiscardPoint);
             pileTap.raycastTarget = true;
             pileTap.gameObject.AddComponent<Button>().onClick.AddListener(OpenPileViewer);
-            Vector2 viewPile = table.DiscardPoint + new Vector2(CardView.Width * 0.5f * table.PileCardScale + 98f, 0f);
-            viewPile.x = Mathf.Max(viewPile.x, 466f); // clear of the question pop-ups (760 wide), so it can still be tapped while one is up
-            UIKit.Button(tableHud, "View pile", new Vector2(154f, 68f), viewPile, OpenPileViewer, false, 26f);
+            viewPileHome = table.DiscardPoint + new Vector2(CardView.Width * 0.5f * table.PileCardScale + 104f, 0f);
+            viewPileButton = (RectTransform)UIKit.Button(tableHud, "View pile", new Vector2(154f, 68f), viewPileHome, OpenPileViewer, false, 26f).transform;
             // Pick up any time: in the corner where the other action buttons go (it was a small one by the pile that people missed).
-            pickUpChoiceButton = UIKit.Button(tableHud, "Pick up pile", new Vector2(250f, 66f), new Vector2(737f, -494f), OnPickUpByChoicePressed, false, 28f);
+            pickUpChoiceButton = UIKit.Button(actionCorner, "Pick up pile", new Vector2(250f, 66f), new Vector2(737f, -494f), OnPickUpByChoicePressed, false, 28f);
             pickUpChoiceButton.targetGraphic.raycastPadding = new Vector4(-24f, -14f, -24f, -10f);
             ((Image)pickUpChoiceButton.targetGraphic).color = new Color(0.5f, 0.17f, 0.13f, 0.95f);
             pickUpChoiceButton.gameObject.SetActive(false);
@@ -3010,10 +3021,10 @@ namespace Palace
             reactButton.gameObject.SetActive(false);
 
             // Always there: what every card does, on one screen.
-            var help = UIKit.CornerButton(hudRoot, "Help", Vector2.one, new Vector2(-80f, GameSettings.ShowReactions ? -188f : -116f), OpenHelp);
+            UIKit.CornerButton(hudRoot, "Help", Vector2.zero, new Vector2(GameSettings.ShowCardLog ? 236f : 80f, 44f), OpenHelp);
 
             // New players on their own: shows a good card to play.
-            hintButton = UIKit.CornerButton(hudRoot, "Hint", Vector2.zero, new Vector2(GameSettings.ShowCardLog ? 236f : 80f, 44f), ShowHint, true);
+            hintButton = UIKit.CornerButton(hudRoot, "Hint", Vector2.zero, new Vector2(GameSettings.ShowCardLog ? 392f : 236f, 44f), ShowHint, true); // after Help, as it comes and goes
             hintButton.gameObject.SetActive(false);
 
             pausePanel = UIKit.Layer(hudRoot, "PauseMenu", UIKit.Scrim).gameObject;
