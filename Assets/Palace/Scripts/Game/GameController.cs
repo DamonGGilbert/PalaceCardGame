@@ -2439,7 +2439,7 @@ namespace Palace
             EventStarted?.Invoke(e);
             if (localPlayer >= 0 && !isDuel)
             {
-                if (e.Type == GameEventType.GameStarted) { Progress.StartGame(); playCoins = new PlayCoins(); }
+                if (e.Type == GameEventType.GameStarted) { Progress.StartGame(); playCoins = new PlayCoins(); onlineCoins = IsNetworked ? OnlineCoinLevel() : (int?)null; }
                 Progress.OnLocalEvent(e, localPlayer); // stats, achievements and daily challenges
                 var paid = playCoins.OnEvent(e, localPlayer);
                 if (paid != null && !isTutorial)
@@ -3371,7 +3371,18 @@ namespace Palace
         }
 
         private PlayCoins playCoins = new PlayCoins(); // the good plays made this game
-        private int CoinLevel => IsNetworked ? -1 : isBoss ? (int)BotLevel.Normal : (int)botLevel;
+        private int CoinLevel => IsNetworked ? (onlineCoins ?? (onlineCoins = OnlineCoinLevel())).Value : isBoss ? (int)BotLevel.Normal : (int)botLevel;
+        private int? onlineCoins; // settled once as the game starts, so somebody dropping out never lowers it
+
+        // A game with a join code is friends playing, and so is any table with a friend or Crewmate at it. Other random games are strangers.
+        private int OnlineCoinLevel()
+        {
+            var people = net.Seats.Where(seat => seat != null && !seat.IsBot && seat.PlayerId != Friends.MyId).ToList();
+            int level = people.Count == 0 ? -1
+                : !net.IsRandom || Crew.CrewmatesIn(net.Seats) > 0 || people.Any(seat => Friends.Find(seat.PlayerId) != null) ? PlayCoins.WithFriends : PlayCoins.WithStrangers;
+            Debug.Log("[Coins] online with " + people.Count + " other people: " + (level < 0 ? "only computers" : level == PlayCoins.WithFriends ? "friends" : "strangers"));
+            return level;
+        }
 
         private int crewBonus; // percent extra coins and XP this game for playing with Crewmates
 
@@ -3415,6 +3426,7 @@ namespace Palace
                 reward = earned + streakBonus + mateBonus;
                 Debug.Log("[Coins] " + reward + " = " + string.Join(", ", coins.Select(c => c.text + " " + c.amount)) + "; play XP " + playXp);
                 playCoins = new PlayCoins();
+                onlineCoins = null;
                 Progress.Report report = Progress.FinishGame(position, n, IsNetworked ? -1 : (int)botLevel, IsNetworked, isTutorial, crewBonus, playXp);
                 if (!IsNetworked && !isTutorial) InterstitialAds.SinglePlayerGameFinished(); // counts towards the after-match ad
                 if (!isTutorial)

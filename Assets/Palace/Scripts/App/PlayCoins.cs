@@ -26,6 +26,9 @@ namespace Palace
             ("Big table win", 10, 1)
         };
 
+        // What a game is worth: the computers' skill (0 Easy, 1 Normal, 2 Hard), or online, who you're playing. -1 (online with only computers) pays like Easy.
+        public const int WithFriends = 3, WithStrangers = 4;
+
         public const int WinCoins = 30, LastCoins = 10, MostPlayCoins = 80;
         private const int TypicalWin = 50; // what most wins come to with their good plays (checked over thousands of games)
 
@@ -109,7 +112,7 @@ namespace Palace
         }
 
         // Good plays are worth XP as well, a little more against tougher computers.
-        public int Xp(int botLevel) => points * (botLevel == 2 ? 4 : botLevel == 1 ? 3 : 2) / 4;
+        public int Xp(int botLevel) => points * (botLevel == 2 || botLevel == WithFriends ? 4 : botLevel == 1 || botLevel == WithStrangers ? 3 : 2) / 4;
 
         public static string NameOf(Play play) => Table[(int)play].name;
         public static int CoinsFor(Play play, int botLevel) => Scale(Table[(int)play].coins, botLevel);
@@ -119,7 +122,7 @@ namespace Palace
         public static int PlaceCoins(int position, int players, int botLevel) =>
             position == players ? LastCoins : Scale(position == 1 ? WinCoins : Math.Max(10, 22 - (position - 2) * 3), botLevel);
 
-        // botLevel: 0 Easy, 1 Normal, 2 Hard, -1 online. Easy and online x1, Normal x2.5, Hard x6.
-        private static int Scale(int coins, int botLevel) => botLevel == 2 ? coins * 6 : botLevel == 1 ? (coins * 5 + 1) / 2 : coins;
+        // Easy x1, Normal x2.5, Hard and friends x6, strangers x5.
+        private static int Scale(int coins, int botLevel) => botLevel == 2 || botLevel == WithFriends ? coins * 6 : botLevel == WithStrangers ? coins * 5 : botLevel == 1 ? (coins * 5 + 1) / 2 : coins;
     }
 }

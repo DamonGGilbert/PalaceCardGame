@@ -79,12 +79,12 @@ namespace Palace
             UIBuild.Image("Divider", p, null, new Color(1f, 1f, 1f, 0.14f), new Vector2(3f, 330f), new Vector2(0f, 82f)).raycastTarget = false;
             void Side(string title, string info, float x, Color colour)
             {
-                UIKit.Label(p, title, 36f, new Vector2(560f, 50f), new Vector2(x, 224f), TextAlignmentOptions.Center, colour, true);
-                var label = UIKit.Label(p, info, 22f, new Vector2(540f, 64f), new Vector2(x, 176f), TextAlignmentOptions.Center, UIKit.Muted);
+                UIKit.Label(p, title, 36f, new Vector2(560f, 50f), new Vector2(x, 234f), TextAlignmentOptions.Center, colour, true);
+                var label = UIKit.Label(p, info, 21f, new Vector2(540f, 60f), new Vector2(x, 175f), TextAlignmentOptions.Center, UIKit.Muted);
                 label.textWrappingMode = TextWrappingModes.Normal;
             }
-            Side("Play with friends", "Your friends can join with one tap, or share a code.", left, UIKit.Gold);
-            Side("Play a random game", "Play with anyone. It starts 30 seconds after someone joins.", right, UIKit.Text);
+            Side("Play with friends", "Join with one tap, or share a code.\nPays the same coins as Hard.", left, UIKit.Gold);
+            Side("Play a random game", "Starts 30 seconds after someone joins.\nPays slightly less than Hard.", right, UIKit.Text);
             homeButtons = new[]
             {
                 UIKit.Button(p, "Host a game", new Vector2(480f, 96f), new Vector2(left, 92f), HostOnline, true, 34f),
