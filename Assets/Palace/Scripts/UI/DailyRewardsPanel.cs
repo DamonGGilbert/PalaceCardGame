@@ -279,6 +279,7 @@ namespace Palace
 
         // Testing only: press CLAIM.
         public void TestClaim() => OnClaim();
+        public bool TestOnMonth => monthView;
 
         private void OnClaim()
         {
@@ -289,20 +290,21 @@ namespace Palace
             Haptics.Buzz();
             MenuFx.Prize(tiles, 30);
             MenuFx.Coins(tiles, Cosmetics.Coins - coinsBefore);
-            // After the week's reward, move on to the month's if it's waiting too.
+            // After the week's reward, go straight to the month's if it's waiting too.
             bool moveToMonth = !monthView && MonthlyRewards.CanClaim;
+            if (moveToMonth) monthView = true;
             Refresh();
-            result.text = line;
+            result.text = moveToMonth ? Loc.F("Daily reward: {0}", line) : line;
             StartCoroutine(UIMotion.PopIn(new[] { result.transform }));
-            if (moveToMonth) StartCoroutine(ShowMonthSoon());
+            if (moveToMonth) StartCoroutine(HoldClaim());
         }
 
-        private IEnumerator ShowMonthSoon()
+        // CLAIM is in the same place on both calendars: a quick double tap mustn't collect the month's reward unseen.
+        private IEnumerator HoldClaim()
         {
-            yield return new WaitForSecondsRealtime(1.4f);
-            if (this == null || monthView) yield break;
-            monthView = true;
-            Refresh();
+            claimButton.interactable = false;
+            yield return new WaitForSecondsRealtime(0.5f);
+            if (claimButton != null) claimButton.interactable = true;
         }
 
         // Testing only: show a tab.

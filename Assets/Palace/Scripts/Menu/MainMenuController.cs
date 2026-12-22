@@ -2440,15 +2440,21 @@ namespace Palace
 
             // Daily rewards: the calendar with today's reward waiting, then claimed.
             Progress.CheckIn();
+            PlayerPrefs.DeleteKey("palace.daily.claimed"); // both calendars waiting
+            PlayerPrefs.DeleteKey("palace.month.last");
             RefreshDaily();
             var daily = DailyRewardsPanel.Open(root);
             yield return new WaitForSecondsRealtime(0.7f);
             TestShots.Capture(Path.Combine(dir, "menu_daily.png"));
             yield return new WaitForSecondsRealtime(0.3f);
+            bool startedOnWeek = !daily.TestOnMonth;
             daily.TestClaim();
+            Debug.Log("[DailyTest] " + (startedOnWeek && daily.TestOnMonth && MonthlyRewards.CanClaim ? "OK" : "FAILED") + ": week first " + startedOnWeek + ", straight to the month " + daily.TestOnMonth + ", month still to collect " + MonthlyRewards.CanClaim);
             yield return new WaitForSecondsRealtime(0.8f);
             TestShots.Capture(Path.Combine(dir, "menu_daily_claimed.png"));
             yield return new WaitForSecondsRealtime(0.3f);
+            daily.TestClaim();
+            yield return new WaitForSecondsRealtime(0.8f);
             daily.TestShowMonth(true);
             yield return new WaitForSecondsRealtime(0.6f);
             TestShots.Capture(Path.Combine(dir, "menu_monthly.png"));
