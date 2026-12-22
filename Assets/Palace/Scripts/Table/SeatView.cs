@@ -12,7 +12,7 @@ namespace Palace
         public enum PlateSide { Below, Above, Left }
 
         public const float TableCardScale = 0.85f;   // table cards (was 0.6): bigger for everyone
-        public static readonly Vector2 StackedSize = new Vector2(390f, 316f);   // plate above or below the cards
+        public static readonly Vector2 StackedSize = new Vector2(390f, 340f);   // plate above or below the cards
         public static readonly Vector2 SideBySideSize = new Vector2(630f, 264f); // plate to the left of the cards
 
         // Two rows, like cards laid out on a real table: the face-up row on top and the face-down row below it.
@@ -300,7 +300,8 @@ namespace Palace
             if (nameBacking == null)
             {
                 // A dark rounded pill behind the name, so it reads clearly on even the busiest banner.
-                nameBacking = UIBuild.Image("NameBacking", nameText.transform.parent, FxSprites.Bubble, TextBacking.Dark, Vector2.zero, Vector2.zero);
+                var saved = nameText.transform.parent.Find("NameBacking"); // one saved with the seat is used again, never doubled
+                nameBacking = saved != null ? saved.GetComponent<Image>() : UIBuild.Image("NameBacking", nameText.transform.parent, FxSprites.Bubble, TextBacking.Dark, Vector2.zero, Vector2.zero);
                 nameBacking.type = Image.Type.Sliced;
                 nameBacking.pixelsPerUnitMultiplier = 1.5f;
                 nameBacking.raycastTarget = false;
@@ -308,7 +309,7 @@ namespace Palace
             }
             var rt = nameBacking.rectTransform;
             var nameRt = nameText.rectTransform;
-            rt.anchorMin = rt.anchorMax = new Vector2(0f, 0.5f);
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 0f);
             rt.pivot = new Vector2(0f, 0.5f);
             float room = nameRt.rect.width;
             fittedRoom = room;
@@ -318,8 +319,8 @@ namespace Palace
             nameText.ForceMeshUpdate();
             float width = Mathf.Min(room, Mathf.Max(nameText.GetRenderedValues(true).x, 0f)) + 20f;
             if (string.IsNullOrEmpty(nameText.text)) width = 0f;
-            rt.sizeDelta = new Vector2(width, Mathf.Max(28f, nameText.fontSize + 8f));
-            rt.anchoredPosition = new Vector2(nameRt.offsetMin.x - 8f, 0f); // starts just right of the picture
+            rt.sizeDelta = new Vector2(width, Mathf.Clamp(nameText.fontSize + 8f, 28f, NameStrip));
+            rt.anchoredPosition = new Vector2(nameRt.offsetMin.x - 8f, NameLift + NameStrip * 0.5f); // starts just right of the picture
             int nameAt = nameText.transform.GetSiblingIndex();
             if (nameBacking.transform.GetSiblingIndex() > nameAt) nameBacking.transform.SetSiblingIndex(nameAt); // behind the name (only ever moved back)
         }
@@ -419,7 +420,8 @@ namespace Palace
         // Your name lettering from the Customise screen.
         private TMPro.TMP_FontAsset defaultNameFont;
         private const float NameSize = 29f, NameSizeMin = 17f; // long names shrink to fit before they're cut short
-        private const float PlateHeight = 50f;
+        private const float PlateHeight = 80f, OwnPlateHeight = 96f, OwnPlateWidth = 390f; // big enough to show the banner off
+        private const float NameStrip = 36f, NameLift = 7f; // the name sits along the bottom edge, so the picture shows above it
 
         // A name font from the Customise screen (null or the default puts the game font back).
         public void ApplyFont(FontSkin skin)
@@ -583,7 +585,7 @@ namespace Palace
             EnsureBuilt();
             EnsureHandStack();
             handStack.gameObject.SetActive(visible);
-            nameText.rectTransform.offsetMax = new Vector2(visible ? -144f : -14f, 0f);
+            nameText.rectTransform.offsetMax = new Vector2(visible ? -144f : -14f, NameLift + NameStrip);
             FitNameBacking();
         }
 
@@ -652,21 +654,28 @@ namespace Palace
                 case PlateSide.Below:
                     cardsBlock.anchoredPosition = new Vector2(0f, StackedSize.y * 0.5f - BlockSize.y * 0.5f);
                     plateRt.sizeDelta = new Vector2(StackedSize.x, PlateHeight);
-                    plateRt.anchoredPosition = new Vector2(0f, -StackedSize.y * 0.5f + 22f);
+                    plateRt.anchoredPosition = new Vector2(0f, -StackedSize.y * 0.5f + 28f);
                     break;
                 case PlateSide.Above:
                     cardsBlock.anchoredPosition = new Vector2(0f, -StackedSize.y * 0.5f + BlockSize.y * 0.5f);
                     plateRt.sizeDelta = new Vector2(StackedSize.x, PlateHeight);
-                    plateRt.anchoredPosition = new Vector2(0f, StackedSize.y * 0.5f - 22f);
+                    plateRt.anchoredPosition = new Vector2(0f, StackedSize.y * 0.5f - 28f);
                     break;
                 default:
                     // Name plate on the left, the two rows of cards to its right.
                     cardsBlock.anchoredPosition = new Vector2(SideBySideSize.x * 0.5f - BlockSize.x * 0.5f - 8f, 0f);
                     // It grows to the left, so it never touches the cards.
-                    plateRt.sizeDelta = new Vector2(270f, PlateHeight);
-                    plateRt.anchoredPosition = new Vector2(-SideBySideSize.x * 0.5f + 95f, 0f);
+                    plateRt.sizeDelta = new Vector2(OwnPlateWidth, OwnPlateHeight);
+                    plateRt.anchoredPosition = new Vector2(-SideBySideSize.x * 0.5f + 230f - OwnPlateWidth * 0.5f, 0f);
                     break;
             }
+
+            var nameRt = nameText.rectTransform;
+            nameRt.anchorMin = Vector2.zero;
+            nameRt.anchorMax = new Vector2(1f, 0f);
+            nameRt.offsetMin = new Vector2(66f, NameLift); // clear of the level badge
+            nameRt.offsetMax = new Vector2(nameRt.offsetMax.x, NameLift + NameStrip);
+            FitNameBacking();
 
             turnGlow.rectTransform.sizeDelta = Size + new Vector2(150f, 120f);
         }

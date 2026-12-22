@@ -1268,9 +1268,9 @@ namespace Palace
         private void RefreshSkillNote()
         {
             int level = GameSettings.BotLevel;
-            skillNote.text = Loc.T(level == 0 ? "Easy: relaxed computers that often waste their best cards."
-                : level == 2 ? "Hard: computers that save their best cards and target whoever is winning."
-                : "Normal: computers that play sensibly.");
+            skillNote.text = Loc.F(level == 0 ? "Easy: they often waste their best cards. Win for {0} coins."
+                : level == 2 ? "Hard: they save their best cards and target the leader. Win for {0} coins."
+                : "Normal: they play sensibly. Win for {0} coins.", Cosmetics.RewardFor(1, 4, level));
         }
 
         private void RefreshOpponents()

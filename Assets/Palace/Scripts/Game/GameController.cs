@@ -76,7 +76,6 @@ namespace Palace
         private GameObject acePanel;
         private GameObject aceRunPanel;  // an Ace picked up during a run: play it for the run, or keep it
         private GameObject threeRunPanel; // the same for a 3
-        private int keptRunAceId = -1;   // an Ace the player chose to keep while other cards could still carry the run
         private RectTransform aceButtons;
         private TextMeshProUGUI aceTitle;
         private DirectionRing ring;
@@ -534,6 +533,7 @@ namespace Palace
             remoteClients.Clear();
             takenOver.Clear();
             isBoss = false;
+            skipFailed = false;
             vanWasOut = false;
 
             if (IsNetHost)
@@ -707,6 +707,12 @@ namespace Palace
                 return;
             }
 
+            if (LocalPlayerDone)
+            {
+                StartCoroutine(SkipToResults());
+                return;
+            }
+
             int actor = Game.State.ActingPlayer;
             bool autoPlayLocal = AutoPlayHarness.Active && actor == localPlayer && !HoldAutoPlay; // test builds only
 
@@ -723,6 +729,44 @@ namespace Palace
             BotLevel level = LevelFor(actor);
             BotMove move = BotBrain.Decide(Game, actor, botRng, level);
             Execute(BotBrain.Execute(Game, actor, move));
+        }
+
+        // skip to the results
+
+        private bool skipFailed;
+
+        // Single player: you've finished, so there's nothing left but computers playing each other.
+        private bool LocalPlayerDone =>
+            !IsNetworked && !isTutorial && !isDuel && !skipFailed && localPlayer >= 0 && Game.State.Players[localPlayer].IsFinished;
+
+        // Plays the computers' remaining goes straight away, unseen, then shows the results.
+        private IEnumerator SkipToResults()
+        {
+            busy = true;
+            PalaceGame game = Game;
+            GameEvent over = null;
+            int moves = 0;
+            while (over == null && moves < 20000)
+            {
+                int actor = game.State.ActingPlayer;
+                CommandResult result = BotBrain.Execute(game, actor, BotBrain.Decide(game, actor, botRng, LevelFor(actor)));
+                if (!result.Ok) break;
+                foreach (var e in result.Events)
+                {
+                    if (e.Type == GameEventType.GameOver) { over = e; break; } // AnimateEvent handles this one
+                    Progress.OnLocalEvent(e, localPlayer);
+                    cardLog?.Add(e, game.State, localPlayer);
+                }
+                if (++moves % 100 == 0) yield return null;
+            }
+            Debug.Log("[Palace] you've finished: skipped " + moves + " computer moves" + (over == null ? " (stopped, carrying on normally)" : ""));
+            shownPile.Clear();
+            shownPile.AddRange(game.State.Discard);
+            shownDeck = game.State.DrawPile.Count;
+            if (over != null) yield return AnimateEvent(over, null, null);
+            else skipFailed = true;
+            busy = false;
+            RefreshAll();
         }
 
         // cards in the air Cards being drawn or picked up only appear in a hand (and in a hand count) once they land.
@@ -1135,6 +1179,39 @@ namespace Palace
         }
 
         // Test games only: poke a character until they snap, then bring the van out. The secrets found are forgotten again.
+        // Testing: an Ace is held, a 2 is played and another 2 is drawn. The game must not mention the Ace, and PLAY must play the 2.
+        public bool AceTesting { get; private set; }
+        public IEnumerator TestHeldAce(Action<string> shot)
+        {
+            HoldAutoPlay = AceTesting = true;
+            PlayerState me = Game.State.Players[localPlayer];
+            int aceId = me.Hand[1].Id;
+            me.Hand[0] = new Card(me.Hand[0].Id, Rank.Two, Suit.Clubs);
+            me.Hand[1] = new Card(aceId, Rank.Ace, Suit.Spades);
+            me.Hand[2] = new Card(me.Hand[2].Id, Rank.King, Suit.Hearts);
+            for (int i = 0; i < Game.State.DrawPile.Count; i++) Game.State.DrawPile[i] = new Card(Game.State.DrawPile[i].Id, Rank.Two, Suit.Diamonds);
+            RefreshAll();
+            OnHandCardTapped(me.Hand[0]);
+            OnPlayPressed();
+            yield return null;
+            while (busy) yield return null;
+            yield return new WaitForSecondsRealtime(0.5f);
+            bool run = Game.State.Phase == GamePhase.FaceDownRun, quiet = !RunAceOfferShowing;
+            shot("held_ace_drew_2");
+            yield return new WaitForSecondsRealtime(0.3f);
+            OnHandCardTapped(me.Hand.Find(c => c.Rank == Rank.Two));
+            bool clear = playButton.gameObject.activeSelf && !endRunButton.gameObject.activeSelf;
+            yield return new WaitForSecondsRealtime(0.3f);
+            shot("held_ace_picked_2");
+            yield return new WaitForSecondsRealtime(0.3f);
+            OnPlayPressed();
+            yield return null;
+            while (busy) yield return null;
+            bool kept = me.Hand.Exists(c => c.Id == aceId), twos = Game.State.Discard.Count >= 2 && Game.State.Discard[Game.State.Discard.Count - 1].Rank == Rank.Two;
+            Debug.Log("[AceTest] " + (run && quiet && clear && kept && twos ? "OK" : "FAILED") + ": run " + run + ", no Ace question " + quiet + ", PLAY not covered " + clear + ", Ace kept " + kept + ", 2 played " + twos);
+            HoldAutoPlay = AceTesting = false;
+        }
+
         public IEnumerator TestSecrets(Action<string> shot)
         {
             int before = Secrets.Bits;
@@ -1315,6 +1392,7 @@ namespace Palace
         // A move by the person at this device.
         private bool Submit(NetCommand command)
         {
+            toastUntil = 0f; // the last message was about the move before this one
             if (IsNetClient)
             {
                 if (awaitingHost) return false;
@@ -1700,9 +1778,11 @@ namespace Palace
 
             PlayerState me = Game.State.Players[localPlayer];
             SeatView seat = SeatFor(localPlayer);
+            // Aces are for saving: one only hops when nothing else can be played.
+            bool others = shownHand.Exists(c => c.Rank != Rank.Ace && Game.CheckRank(c.Rank).Legal);
             for (int i = 0; i < shownHand.Count && me.ActiveSource == PlaySource.Hand; i++)
             {
-                if (!Game.CheckRank(shownHand[i].Rank).Legal) continue;
+                if (!Game.CheckRank(shownHand[i].Rank).Legal || (others && shownHand[i].Rank == Rank.Ace)) continue;
                 CardView view = hand.Find(shownHand[i].Id);
                 if (view != null) StartCoroutine(Hop(view.transform, i * 0.05f));
             }
@@ -1797,7 +1877,7 @@ namespace Palace
             if (LocalCanPassSkip) Submit(new NetCommand { Type = NetCommandType.DeclineSkip });
         }
 
-        // An Ace or a 3 in the hand during this player's run (picked up, or held) that could carry the run on.
+        // An Ace or a 3 picked up just now, when it's the only thing keeping this player's run open. One already held is never mentioned.
         private Card? RunAceOffer()
         {
             var s = Game?.State;
@@ -1806,9 +1886,11 @@ namespace Palace
             if (me.ActiveSource != PlaySource.Hand) return null;
             bool aces = Game.Rules.AceChoice && s.RunRank != Rank.Ace;     // an Ace carries the run as a copy
             bool threes = Game.Rules.ThreeCopies && s.RunRank != Rank.Three; // so does a 3
-            foreach (var c in me.Hand)
-                if (c.Id != keptRunAceId && ((aces && c.Rank == Rank.Ace) || (threes && c.Rank == Rank.Three))) return c;
-            return null;
+            if (me.Hand.Exists(c => c.Rank == s.RunRank)) return null; // a match was drawn: the run is about that card
+            int ace = aces ? me.Hand.FindLastIndex(c => c.Rank == Rank.Ace) : -1; // new cards go on the end of the hand
+            if (ace >= 0) return me.Hand[ace];
+            int three = threes ? me.Hand.FindLastIndex(c => c.Rank == Rank.Three) : -1;
+            return three >= 0 ? me.Hand[three] : (Card?)null;
         }
 
         // Testing: the play-it-or-keep-it question for a picked-up Ace is on screen.
@@ -1825,11 +1907,7 @@ namespace Palace
 
         private void OnKeepRunAce()
         {
-            Card? ace = RunAceOffer();
-            if (!ace.HasValue) return;
-            // Another card in the hand can still carry the run (a match just drawn): keep the Ace and let them carry on.
-            if (Game.State.Players[localPlayer].Hand.Exists(c => c.Rank == Game.State.RunRank)) { keptRunAceId = ace.Value.Id; return; }
-            Submit(new NetCommand { Type = NetCommandType.EndRun });
+            if (RunAceOffer().HasValue) Submit(new NetCommand { Type = NetCommandType.EndRun });
         }
 
         private void OnEndRunPressed()
@@ -2042,7 +2120,7 @@ namespace Palace
             bool choosePickUp = myTurn && !mustPickUp && Game.CanPickUpByChoice(localPlayer) && !isTutorial;
             if (!choosePickUp && pickUpConfirmUntil > 0f) ResetPickUpConfirm();
             pickUpChoiceButton.gameObject.SetActive(choosePickUp && selected.Count == 0); // PLAY is there instead once a card is selected
-            endRunButton.gameObject.SetActive(LocalCanFlip && !Game.MustTurnOver(localPlayer)); // a run from the hand or face-up row can be stopped (face-down ones can't)
+            endRunButton.gameObject.SetActive(LocalCanFlip && !Game.MustTurnOver(localPlayer) && selected.Count == 0); // a run from the hand or face-up row can be stopped (face-down ones can't)
             takeSkipButton.gameObject.SetActive(LocalCanPassSkip && selected.Count == 0); // an 8 is about to skip you: or pass it on
 
             bool myChoice = !busy && localPlayer >= 0 && s.PendingPlayer == localPlayer;
@@ -3310,7 +3388,7 @@ namespace Palace
             if (localPlayer >= 0)
             {
                 // Coins for finishing, spent on the Customise screen.
-                int reward = Cosmetics.RewardFor(s.Players[localPlayer].FinishPosition, n);
+                int reward = Cosmetics.RewardFor(s.Players[localPlayer].FinishPosition, n, IsNetworked ? -1 : isBoss ? (int)BotLevel.Normal : (int)botLevel);
                 if (crewBonus > 0) reward += Mathf.RoundToInt(reward * crewBonus / 100f); // playing with your Crew
                 Cosmetics.AddCoins(reward);
                 CoinBling.Award(panel.transform, new Vector2(0f, top - 128f), reward, Cosmetics.Coins);

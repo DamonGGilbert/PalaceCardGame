@@ -105,6 +105,15 @@ namespace Palace
                 return;
             }
 
+            if (controller.AceTesting) return;
+            if (!aceTestDone && game.State.Phase == GamePhase.Playing && game.State.Current == controller.LocalPlayerIndex && !controller.IsBusy
+                && game.State.DrawPile.Count > 3 && game.CheckRank(Rank.Two).Legal && Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-acetest") >= 0)
+            {
+                aceTestDone = true;
+                controller.StartCoroutine(controller.TestHeldAce(Shot));
+                return;
+            }
+
             // Long-running network tests.
             if (idleAll && Palace.Net.NetSession.Instance != null && Palace.Net.NetSession.Instance.InGame) controller.HoldAutoPlay = true;
             if (freezeSeconds > 0 && !frozen && game.State.TurnNumber >= freezeAtTurn)
@@ -217,7 +226,7 @@ namespace Palace
 
         // new rules
 
-        private bool runShotTaken, threeShotTaken, aceRunShotTaken, timerShotTaken, loadingShotTaken;
+        private bool aceTestDone, runShotTaken, threeShotTaken, aceRunShotTaken, timerShotTaken, loadingShotTaken;
 
         private IEnumerator TimerShots()
         {
