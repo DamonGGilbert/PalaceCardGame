@@ -84,15 +84,16 @@ namespace Palace
                     new Vector2(120f, 56f), Vector2.zero, TextAlignmentOptions.Center, tableTheme != null ? tableTheme.font : null, true);
             }
 
-            // The place sits on the banner itself, like a tab on its top edge, where the hand count was.
             if (placeBadge.transform.parent != plate.transform)
             {
                 placeBadge.transform.SetParent(plate.transform, false);
                 var rt = placeBadge.rectTransform;
-                rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
-                rt.pivot = new Vector2(1f, 0f);
+                // Where the hand count was; on your own seat, where your table cards were.
+                bool own = plateSide == PlateSide.Left;
+                rt.anchorMin = rt.anchorMax = new Vector2(1f, 0.5f);
+                rt.pivot = new Vector2(own ? 0f : 0.5f, 0.5f);
                 rt.sizeDelta = new Vector2(104f, 44f);
-                rt.anchoredPosition = new Vector2(-10f, -6f);
+                rt.anchoredPosition = new Vector2(own ? 10f : -72f, 0f);
                 placeText.rectTransform.sizeDelta = new Vector2(104f, 44f);
                 placeText.fontSize = 28f;
                 placeText.fontSizeMax = 28f;
@@ -115,7 +116,6 @@ namespace Palace
             EnsureBuilt();
             nameText.overflowMode = TextOverflowModes.Ellipsis; // long names end in "…" instead of spilling over
             nameText.text = playerName;
-            FitNameBacking();
             avatarInitial.text = string.IsNullOrEmpty(playerName) ? "?" : playerName.Substring(0, 1).ToUpperInvariant();
             avatar.color = tableTheme != null ? tableTheme.GetAvatarColor(avatarIndex) : Color.gray;
         }
@@ -218,7 +218,7 @@ namespace Palace
                 timerRing.fillOrigin = (int)Image.Origin360.Top;
                 timerRing.fillClockwise = false;
                 // The seconds sit in a small gold-edged badge just above the picture, clear of the name and the level badge.
-                float size = avatar.rectTransform.sizeDelta.y;
+                float size = avatar.rectTransform.sizeDelta.y * PortraitScale;
                 timerShade = UIBuild.Image("TimerBadge", parent, UIKit.CircleSprite, UIKit.Gold, new Vector2(70f, 40f), Vector2.zero);
                 timerInner = UIBuild.Image("Inner", timerShade.transform, UIKit.CircleSprite, TimerInnerColour, new Vector2(64f, 34f), Vector2.zero);
                 timerText = UIBuild.Text("TimerText", timerShade.transform, "", 26f, Color.white, new Vector2(60f, 34f), Vector2.zero,
@@ -256,7 +256,7 @@ namespace Palace
             timerShade.rectTransform.localScale = Vector3.one * (1f + 0.12f * beat);
         }
 
-        private const float TimerSize = 84f;    // a thin ring hugging the picture and its frame
+        private const float TimerSize = 108f;    // a thin ring hugging the picture and its frame
         private const int RedSeconds = 10;
 
         public void SetTurn(bool value)
@@ -265,65 +265,14 @@ namespace Palace
             isTurn = value;
             UIBuild.SetActive(turnGlow, value);
             UIBuild.SetActive(avatarRing, value);
-            if (banner != null)
-            {
-                plate.color = value ? Color.Lerp(banner.tint, tableTheme != null ? tableTheme.panelTurnColor : Color.yellow, 0.5f) : banner.tint;
-            }
-            else if (tableTheme != null)
-            {
-                plate.color = value ? tableTheme.panelTurnColor : tableTheme.panelColor;
-            }
+            EnsureBadge();
+            badgeRim.color = value ? new Color(1f, 0.8f, 0.32f) : new Color(0.5f, 0.38f, 0.2f); // the edge lights up on their go
+            if (banner == null && tableTheme != null) flag.color = tableTheme.panelColor;
             if (nameStyle == null && tableTheme != null)
-                nameText.color = value ? Color.white : (banner != null ? banner.text : tableTheme.textColor);
+                nameText.color = value ? Color.white : (banner != null ? OnDark(banner.text) : tableTheme.textColor);
         }
 
         // cosmetics (your own seat)
-
-        private Image nameBacking;
-
-        // Sizes the dark strip to the name itself (not the whole space it may use).
-        private float fittedRoom = -1f, fittedSize;
-        private string fittedText;
-
-        // The seat's size, the name and its lettering can all change after it's built: keep the strip fitted.
-        private void LateUpdate()
-        {
-            if (nameText == null) return;
-            if (nameBacking == null) FitNameBacking();
-            if (fittedText != nameText.text || Mathf.Abs(fittedRoom - nameText.rectTransform.rect.width) > 0.5f || fittedSize != nameText.fontSize)
-                FitNameBacking();
-        }
-
-        private void FitNameBacking()
-        {
-            if (nameText == null) return;
-            if (nameBacking == null)
-            {
-                // A dark rounded pill behind the name, so it reads clearly on even the busiest banner.
-                var saved = nameText.transform.parent.Find("NameBacking"); // one saved with the seat is used again, never doubled
-                nameBacking = saved != null ? saved.GetComponent<Image>() : UIBuild.Image("NameBacking", nameText.transform.parent, FxSprites.Bubble, TextBacking.Dark, Vector2.zero, Vector2.zero);
-                nameBacking.type = Image.Type.Sliced;
-                nameBacking.pixelsPerUnitMultiplier = 1.5f;
-                nameBacking.raycastTarget = false;
-                fittedRoom = -1f;
-            }
-            var rt = nameBacking.rectTransform;
-            var nameRt = nameText.rectTransform;
-            rt.anchorMin = rt.anchorMax = new Vector2(0f, 0f);
-            rt.pivot = new Vector2(0f, 0.5f);
-            float room = nameRt.rect.width;
-            fittedRoom = room;
-            fittedText = nameText.text;
-            fittedSize = nameText.fontSize;
-            if (room < 1f) return; // not laid out yet: LateUpdate tries again
-            nameText.ForceMeshUpdate();
-            float width = Mathf.Min(room, Mathf.Max(nameText.GetRenderedValues(true).x, 0f)) + 20f;
-            if (string.IsNullOrEmpty(nameText.text)) width = 0f;
-            rt.sizeDelta = new Vector2(width, Mathf.Clamp(nameText.fontSize + 8f, 28f, NameStrip));
-            rt.anchoredPosition = new Vector2(nameRt.offsetMin.x - 8f, NameLift + NameStrip * 0.5f); // starts just right of the picture
-            int nameAt = nameText.transform.GetSiblingIndex();
-            if (nameBacking.transform.GetSiblingIndex() > nameAt) nameBacking.transform.SetSiblingIndex(nameAt); // behind the name (only ever moved back)
-        }
 
         private BannerSkin banner;
         private NameStyle nameStyle;
@@ -342,11 +291,11 @@ namespace Palace
             }
             if (levelBadge == null)
             {
-                float size = avatar.rectTransform.sizeDelta.x;
+                float size = avatar.rectTransform.sizeDelta.x * PortraitScale;
                 levelBadge = UIBuild.Image("LevelBadge", avatar.transform.parent, UIKit.CircleSprite, new Color(0.12f, 0.08f, 0.04f), new Vector2(34f, 34f), Vector2.zero);
                 var r = levelBadge.rectTransform;
                 r.anchorMin = r.anchorMax = avatar.rectTransform.anchorMin;
-                r.anchoredPosition = avatar.rectTransform.anchoredPosition + new Vector2(size * 0.42f, -size * 0.42f);
+                r.anchoredPosition = avatar.rectTransform.anchoredPosition + new Vector2(-size * 0.38f, -size * 0.38f); // bottom left, clear of the name
                 levelBadge.raycastTarget = false;
                 var ring = UIBuild.Image("Ring", levelBadge.transform, UIKit.CircleSprite, UIKit.Gold, new Vector2(30f, 30f), Vector2.zero);
                 ring.raycastTarget = false;
@@ -387,7 +336,7 @@ namespace Palace
             if (frameImage == null)
             {
                 // Sized so the ring hugs the picture (its inner edge just round it), keeping it off the cards nearby.
-                float size = avatar.rectTransform.sizeDelta.x / AvatarFrames.Inner * 1.04f;
+                float size = avatar.rectTransform.sizeDelta.x * PortraitScale / AvatarFrames.Inner * 1.04f;
                 frameImage = UIBuild.Image("AvatarFrame", avatar.transform.parent, sprite, Color.white, new Vector2(size, size), Vector2.zero);
                 var r = frameImage.rectTransform;
                 r.anchorMin = r.anchorMax = avatar.rectTransform.anchorMin;
@@ -405,10 +354,12 @@ namespace Palace
             EnsureBuilt();
             if (skin == null || skin.Plate == null) return; // no picture: keep the plain dark plate (never a white one)
             banner = skin;
-            plate.sprite = skin.Plate;
-            CosmeticAnimator.Apply(plate, skin); // animated banners shimmer, twinkle or pulse
-            plate.type = Image.Type.Sliced;
-            nameText.color = skin.text;
+            EnsureBadge();
+            flag.type = Image.Type.Simple; // the window has the picture's own shape, so it all shows and nothing is squashed
+            flag.sprite = skin.Plate;
+            flag.color = skin.tint;
+            CosmeticAnimator.Apply(flag, skin); // animated banners shimmer, twinkle or pulse
+            nameText.color = OnDark(skin.text);
             if (skin.textOutline > 0f)
             {
                 nameText.outlineWidth = skin.textOutline;
@@ -419,9 +370,73 @@ namespace Palace
 
         // Your name lettering from the Customise screen.
         private TMPro.TMP_FontAsset defaultNameFont;
-        private const float NameSize = 29f, NameSizeMin = 17f; // long names shrink to fit before they're cut short
-        private const float PlateHeight = 80f, OwnPlateHeight = 96f, OwnPlateWidth = 390f; // big enough to show the banner off
-        private const float NameStrip = 36f, NameLift = 7f; // the name sits along the bottom edge, so the picture shows above it
+        private const float NameSizeMin = 17f; // long names shrink to fit before they're cut short
+        private float NameSize => plateSide == PlateSide.Left ? 38f : 32f;
+
+        // The seat badge, laid out like the player badges at a casino table: a big round portrait, the banner picture in its own window
+        // beside it, and the name on a solid bar underneath, so neither covers the other.
+        private const float PortraitX = 34f, PortraitScale = 1.3f, PictureEdge = 76f, BadgePad = 5f;
+        private float FlagWidth => plateSide == PlateSide.Left ? 212f : 164f;
+        private float FlagHeight => FlagWidth * 0.25f; // every banner picture is 4 wide to 1 high
+        private float NameBar => plateSide == PlateSide.Left ? 42f : 34f;
+        private float BadgeWidth => PictureEdge + FlagWidth + BadgePad;
+        private float BadgeHeight => BadgePad + NameBar + FlagHeight + BadgePad;
+
+        private Image badgeRim, badgeBody, flag;
+
+        // One part of the badge. A saved seat may already have it, without its picture (those are drawn while the game runs).
+        private Image BadgePart(string partName, Sprite sprite, Color colour)
+        {
+            var saved = plate.transform.Find(partName);
+            Image part = saved != null ? saved.GetComponent<Image>() : UIBuild.Image(partName, plate.transform, sprite, colour, Vector2.zero, Vector2.zero);
+            part.sprite = sprite;
+            part.color = colour;
+            part.type = Image.Type.Sliced;
+            part.raycastTarget = false;
+            return part;
+        }
+
+        private void EnsureBadge()
+        {
+            if (flag != null) return;
+            plate.enabled = false; // the old full-width plate only holds the parts together now
+            badgeRim = BadgePart("BadgeRim", FxSprites.Bubble, Color.white);
+            badgeBody = BadgePart("BadgeBody", FxSprites.Bubble, new Color(0.075f, 0.055f, 0.045f));
+            flag = BadgePart("BannerPicture", tableTheme != null ? tableTheme.panel : null, Color.white);
+            badgeRim.pixelsPerUnitMultiplier = badgeBody.pixelsPerUnitMultiplier = 1.5f;
+            badgeRim.transform.SetSiblingIndex(0);
+            badgeBody.transform.SetSiblingIndex(1);
+            flag.transform.SetSiblingIndex(2);
+        }
+
+        private void LayoutBadge()
+        {
+            EnsureBadge();
+            var left = new Vector2(0f, 0.5f);
+            float width = BadgeWidth - PortraitX, height = BadgeHeight;
+            foreach (var img in new[] { badgeRim, badgeBody, flag }) img.rectTransform.pivot = left;
+            SetAnchor(badgeRim.rectTransform, left, new Vector2(PortraitX - 2f, 0f));
+            badgeRim.rectTransform.sizeDelta = new Vector2(width + 4f, height + 4f);
+            SetAnchor(badgeBody.rectTransform, left, new Vector2(PortraitX, 0f));
+            badgeBody.rectTransform.sizeDelta = new Vector2(width, height);
+            SetAnchor(flag.rectTransform, left, new Vector2(PictureEdge, (height - FlagHeight) * 0.5f - BadgePad));
+            flag.rectTransform.sizeDelta = new Vector2(FlagWidth, FlagHeight);
+
+            foreach (var img in new[] { avatarRing, avatar })
+            {
+                SetAnchor(img.rectTransform, left, new Vector2(PortraitX, 0f));
+                img.rectTransform.localScale = Vector3.one * PortraitScale;
+            }
+
+            var nameRt = nameText.rectTransform;
+            nameRt.pivot = left;
+            SetAnchor(nameRt, left, new Vector2(PictureEdge + 2f, (NameBar - height) * 0.5f + BadgePad * 0.5f));
+            nameRt.sizeDelta = new Vector2(FlagWidth - 4f, NameBar + 14f); // taller than the bar, so only a long name makes the letters shrink
+            nameText.alignment = TextAlignmentOptions.Center;
+        }
+
+        // The name sits on a dark bar: a banner's dark lettering would be lost there.
+        private static Color OnDark(Color c) => c.grayscale < 0.5f ? new Color(1f, 0.95f, 0.84f) : c;
 
         // A name font from the Customise screen (null or the default puts the game font back).
         public void ApplyFont(FontSkin skin)
@@ -441,7 +456,6 @@ namespace Palace
             nameText.enableAutoSizing = true;
             nameText.fontSizeMin = NameSizeMin;
             nameText.fontSizeMax = size;
-            FitNameBacking();
         }
 
         // The name's outline: the name style's if it has one, otherwise the banner's.
@@ -585,8 +599,6 @@ namespace Palace
             EnsureBuilt();
             EnsureHandStack();
             handStack.gameObject.SetActive(visible);
-            nameText.rectTransform.offsetMax = new Vector2(visible ? -144f : -14f, NameLift + NameStrip);
-            FitNameBacking();
         }
 
         private System.Collections.IEnumerator PopCount()
@@ -653,29 +665,24 @@ namespace Palace
             {
                 case PlateSide.Below:
                     cardsBlock.anchoredPosition = new Vector2(0f, StackedSize.y * 0.5f - BlockSize.y * 0.5f);
-                    plateRt.sizeDelta = new Vector2(StackedSize.x, PlateHeight);
+                    plateRt.sizeDelta = new Vector2(StackedSize.x, BadgeHeight);
                     plateRt.anchoredPosition = new Vector2(0f, -StackedSize.y * 0.5f + 28f);
                     break;
                 case PlateSide.Above:
                     cardsBlock.anchoredPosition = new Vector2(0f, -StackedSize.y * 0.5f + BlockSize.y * 0.5f);
-                    plateRt.sizeDelta = new Vector2(StackedSize.x, PlateHeight);
+                    plateRt.sizeDelta = new Vector2(StackedSize.x, BadgeHeight);
                     plateRt.anchoredPosition = new Vector2(0f, StackedSize.y * 0.5f - 28f);
                     break;
                 default:
                     // Name plate on the left, the two rows of cards to its right.
                     cardsBlock.anchoredPosition = new Vector2(SideBySideSize.x * 0.5f - BlockSize.x * 0.5f - 8f, 0f);
                     // It grows to the left, so it never touches the cards.
-                    plateRt.sizeDelta = new Vector2(OwnPlateWidth, OwnPlateHeight);
-                    plateRt.anchoredPosition = new Vector2(-SideBySideSize.x * 0.5f + 230f - OwnPlateWidth * 0.5f, 0f);
+                    plateRt.sizeDelta = new Vector2(BadgeWidth, BadgeHeight);
+                    plateRt.anchoredPosition = new Vector2(-SideBySideSize.x * 0.5f + 230f - BadgeWidth * 0.5f, 0f);
                     break;
             }
 
-            var nameRt = nameText.rectTransform;
-            nameRt.anchorMin = Vector2.zero;
-            nameRt.anchorMax = new Vector2(1f, 0f);
-            nameRt.offsetMin = new Vector2(66f, NameLift); // clear of the level badge
-            nameRt.offsetMax = new Vector2(nameRt.offsetMax.x, NameLift + NameStrip);
-            FitNameBacking();
+            LayoutBadge();
 
             turnGlow.rectTransform.sizeDelta = Size + new Vector2(150f, 120f);
         }
@@ -737,7 +744,6 @@ namespace Palace
             nameRt.anchorMax = new Vector2(1f, 1f);
             nameRt.offsetMin = new Vector2(52f, 0f);
             nameRt.offsetMax = new Vector2(-84f, 0f);
-            FitNameBacking();
 
             handBadge = UIBuild.Rect("HandBadge", plate.transform, new Vector2(80f, 44f), Vector2.zero);
             SetAnchor(handBadge, right, new Vector2(-42f, 0f));
