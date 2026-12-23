@@ -40,6 +40,11 @@ namespace Palace
                 case FxStyle.Frog: return Frog;
                 case FxStyle.NightDrive: return RetroSun;
                 case FxStyle.Katana: return Katana;
+                case FxStyle.VanishingAct: return RabbitHat;
+                case FxStyle.CogCrusher: return BigCog;
+                case FxStyle.Downpour: return Umbrella;
+                case FxStyle.VeinSurge: return VeinWeb;
+                case FxStyle.KrakenGrip: return Kraken;
                 case FxStyle.Abduction: return Saucer;
                 case FxStyle.Water: return Shark;
                 case FxStyle.Inferno: return Dragon;
@@ -68,6 +73,11 @@ namespace Palace
                 case FxStyle.Frog: _ = Frog; break;
                 case FxStyle.NightDrive: _ = RetroSun; break;
                 case FxStyle.Katana: _ = Katana; _ = FxSprites.Petal; break;
+                case FxStyle.VanishingAct: _ = HatBack; _ = HatFront; _ = Rabbit; _ = Wand; break;
+                case FxStyle.CogCrusher: _ = BigCog; break;
+                case FxStyle.Downpour: _ = FxSprites.RainLine; _ = FxSprites.Puff; break;
+                case FxStyle.VeinSurge: _ = VeinWeb; break;
+                case FxStyle.KrakenGrip: _ = Whirlpool; for (int i = 0; i < ThemeArt.ArmFrames; i++) _ = Tentacle(i); break;
                 case FxStyle.Abduction: _ = Saucer; _ = Beam; break;
                 case FxStyle.Biohazard: _ = Flask; _ = Goo; break;
                 case FxStyle.Water: _ = Shark; break;
@@ -724,9 +734,39 @@ namespace Palace
         public static Sprite Koi => Get("koi", 256, p => ThemeArt.Koi(p, 2f / 256f, 0f, C(0xC8162C), C(0xFFF6EC)));
         public static Sprite OniMask => Get("oni", 256, p => ThemeArt.Oni(p, 2f / 256f));
         public static Sprite Lantern => Get("lantern", 192, p => ThemeArt.Lantern(p, 2f / 192f));
-        public static Sprite Katana => Get("katana", 256, p => ThemeArt.Katana(p, 2f / 256f));
+        public static Sprite Katana => Get("katana", 512, p => ThemeArt.Katana(p, 2f / 512f));
         public static Sprite RetroSun => Get("retrosun", 256, p => ThemeArt.RetroSun(p, 2f / 256f, 0f));
         public static Sprite Palm => Get("palm", 256, p => new Color(1f, 1f, 1f, Mathf.Clamp01(0.5f - ThemeArt.PalmDistance(p, 0f) / (2f / 256f))));
+
+        // Grand Illusion, Clockwork, Downpour and Azure Veins (ThemeArtSets).
+        public static Sprite HatBack => Get("hatback", 256, p => ThemeArt.Hat(p, 2f / 256f, false));
+        public static Sprite HatFront => Get("hatfront", 256, p => ThemeArt.Hat(p, 2f / 256f, true));
+        public static Sprite Rabbit => Get("rabbit", 256, p => ThemeArt.Rabbit(p, 2f / 256f));
+        public static Sprite RabbitHat => Get("rabbithat", 256, p => ThemeArt.RabbitInHat(p, 2f / 256f, 1f));
+        public static Sprite Wand => Get("wand", 192, p => ThemeArt.Wand(p, 2f / 192f));
+        public static Sprite TrickCard => Get("trickcard", 128, p => ThemeArt.TrickCard(p, 2f / 128f));
+        public static Sprite BigCog => Get("bigcog", 256, p => ThemeArt.Cog(p, 2f / 256f, 0.83f, 14, 0f, C(0xE0AE4E)));
+        public static Sprite Umbrella => Get("umbrella", 256, p => ThemeArt.Umbrella(p, 2f / 256f, C(0xFFC22E)));
+        public static Sprite VeinWeb => Get("veinweb", 512, p => ThemeArt.VeinWeb(p, 2f / 512f));
+
+        // Kraken (KrakenArt): the beast, one tentacle in eight stages of curling, and the whirlpool.
+        public static Sprite Kraken => Get("kraken", 256, p => ThemeArt.KrakenWhole(p, 2f / 256f));
+        public static Sprite Whirlpool => Get("whirlpool", 256, p => ThemeArt.Whirlpool(p));
+        public static Sprite Tentacle(int frame)
+        {
+            frame = Mathf.Clamp(frame, 0, ThemeArt.ArmFrames - 1);
+            return Get("tentacle" + frame, 256, p => ThemeArt.ArmFrame(frame, p, 2f / 256f));
+        }
+
+        // One velvet curtain: deep folds, gold along its right-hand edge.
+        public static Sprite Curtain => Get("curtain", 256, p =>
+        {
+            float fold = 0.5f + 0.5f * Mathf.Sin(p.x * 24f + Mathf.Sin(p.y * 2f) * 0.6f), edge = 0.94f + 0.03f * Mathf.Sin(p.y * 7f);
+            Color c = Color.Lerp(C(0x23083E), C(0x7E2ACC), fold * fold);
+            if (p.x > edge - 0.07f) c = Color.Lerp(C(0xA8741C), C(0xFFE08A), fold);
+            c.a = Mathf.Clamp01((edge - p.x) * 128f);
+            return c;
+        });
 
         // A lucky horseshoe, open end up.
         public static Sprite BigShoe => Get("bigshoe", 256, p =>

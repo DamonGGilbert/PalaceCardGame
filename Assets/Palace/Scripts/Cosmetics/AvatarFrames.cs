@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Palace
 {
     // How a frame is drawn.
-    public enum FramePattern { Solid, Double, Dotted, Dashed, Gradient, Rainbow, Studs, Laurel, Rift, Eyes, Hazard, Bolt, Waves, Hearts, Stars, Checker, Rope, Vinyl, Football }
+    public enum FramePattern { Solid, Double, Dotted, Dashed, Gradient, Rainbow, Studs, Laurel, Rift, Eyes, Hazard, Bolt, Waves, Hearts, Stars, Checker, Rope, Vinyl, Football, Cog, Tentacle }
 
     // How a frame moves (most don't).
     public enum FrameAnimation { None, Pulse, Spin, Sparkle, Flicker, Shimmer }
@@ -142,7 +142,7 @@ namespace Palace
             // The Strike range (animated, 11,000 coins), before the seasonal rewards.
             int at = list.FindIndex(x => x.id.StartsWith("frame_event_"));
             var strike = StrikeCollections.All.ConvertAll(set =>
-                (CosmeticItem)F(set.FrameId, set.name, StrikeCollections.FramePrice, set.framePattern, set.frameA, set.frameB, set.frameAnim, true));
+                (CosmeticItem)F(set.FrameId, set.name, set.Price(StrikeCollections.FramePrice), set.framePattern, set.frameA, set.frameB, set.frameAnim, true));
             list.InsertRange(at < 0 ? list.Count : at, strike);
             return list;
         }
@@ -397,6 +397,39 @@ namespace Palace
                     baseCol = Color.Lerp(baseCol, f.colour * 0.3f, Mathf.Clamp01(1.8f - d) * 0.85f);
                     if (d < 1f) baseCol = Color.Lerp(baseCol, FootballArt.SmallBall(p / size, f.colour * 0.3f, size), Mathf.Clamp01(0.5f - d));
                     alpha = Mathf.Max(band, Mathf.Clamp01(1f - d));
+                    break;
+                }
+                case FramePattern.Tentacle:
+                {
+                    // A tentacle wrapped right round: suckers along the outside, a shine along the inside.
+                    const int cups = 18;
+                    float across = (r - mid) / (width * 0.75f), d = Mathf.Abs(r - mid) - width * 0.75f;
+                    alpha = Mathf.Clamp01(0.5f - d);
+                    baseCol = Color.Lerp(f.colour * 0.6f, Color.Lerp(f.colour, Color.white, 0.25f), Mathf.Exp(-(across + 0.4f) * (across + 0.4f) * 5f));
+                    baseCol = Color.Lerp(baseCol, f.colour2 * 0.88f, Mathf.Clamp01((across - 0.05f) * 6f));
+                    float seg = ang * cups, along = (seg - Mathf.Floor(seg) - 0.5f) * (2f * Mathf.PI * mid / cups);
+                    float cup = Mathf.Sqrt(along * along + (r - mid - width * 0.36f) * (r - mid - width * 0.36f));
+                    baseCol = Color.Lerp(baseCol, f.colour * 0.7f, Mathf.Clamp01(width * 0.36f - cup + 0.5f));
+                    baseCol = Color.Lerp(baseCol, Color.Lerp(f.colour2, Color.white, 0.5f), Mathf.Clamp01(width * 0.24f - cup + 0.5f));
+                    baseCol = Color.Lerp(baseCol, f.colour * 0.25f, Mathf.Clamp01(1.2f - Mathf.Abs(d + 0.7f)) * 0.8f);
+                    baseCol.a = 1f;
+                    break;
+                }
+                case FramePattern.Cog:
+                {
+                    // A brass cog: teeth round the outside, a bright bevel, and rivets set in the band.
+                    const int teeth = 18;
+                    float f1 = 1f - Mathf.Abs(Mathf.Repeat(ang * teeth, 1f) - 0.5f) * 2f, rise = Mathf.Clamp01((f1 - 0.36f) / 0.2f);
+                    float outer = Mathf.Lerp(r1 - width * 0.1f, r1 + width * 0.75f, rise), d = Mathf.Max(r - outer, r0 - r);
+                    alpha = Mathf.Clamp01(0.5f - d);
+                    float lit = 0.5f + 0.5f * Mathf.Cos((ang - 0.35f) * Mathf.PI * 2f);
+                    baseCol = Color.Lerp(f.colour * 0.55f, f.colour2, lit * 0.8f);
+                    baseCol = Color.Lerp(baseCol, f.colour * 0.3f, Mathf.Clamp01(1.4f - Mathf.Abs(d + 0.8f)) * 0.8f);
+                    float seg = ang * 9f, along = (seg - Mathf.Floor(seg) - 0.5f) * (2f * Mathf.PI * mid / 9f);
+                    float rivet = Mathf.Sqrt(along * along + (r - mid) * (r - mid)) - width * 0.42f;
+                    baseCol = Color.Lerp(baseCol, f.colour * 0.3f, Mathf.Clamp01(1.4f - rivet) * 0.8f);
+                    baseCol = Color.Lerp(baseCol, Color.Lerp(f.colour2, Color.white, 0.45f), Mathf.Clamp01(0.5f - rivet));
+                    baseCol.a = 1f;
                     break;
                 }
                 case FramePattern.Rope:

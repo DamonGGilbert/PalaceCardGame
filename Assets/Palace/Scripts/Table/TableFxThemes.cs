@@ -101,26 +101,6 @@ namespace Palace
             });
         }
 
-        // Katana: a blade flashes across the row in a swirl of red petals, and the cards fall apart along the cut.
-        private IEnumerator KatanaShow(Show s)
-        {
-            float u = s.H, length = s.Half * 2f + u * 1.6f;
-            var sword = s.Prop(BurnArt.Katana, Color.white, Vector2.one * (u * 2.6f), s.C);
-            Vector2 way = new Vector2(Mathf.Cos(7f * Mathf.Deg2Rad), Mathf.Sin(7f * Mathf.Deg2Rad));
-            AudioManager.Play(Sfx.Whoosh, 0.6f);
-            yield return Act(s, 0.35f, t =>
-            {
-                float go = Tween.EaseOutCubic(t);
-                sword.rectTransform.anchoredPosition = s.C + way * (length * (go - 0.5f)) + new Vector2(0f, u * 0.15f);
-                sword.rectTransform.localEulerAngles = new Vector3(0f, 0f, -38f - go * 20f); // the drawing points up and right: turn it along the cut
-                sword.color = new Color(1f, 1f, 1f, 1f - Part(t, 0.7f, 1f));
-                Emit(sword.rectTransform.anchoredPosition, FxSprites.Petal, Random.insideUnitCircle * u * 1.5f, 0.6f, u * 0.14f, new Color(1f, 0.3f, 0.36f), new Color(0.5f, 0f, 0.05f, 0f), -80f, 200f, 60f);
-            });
-            if (s.Root == null) yield break;
-            Destroy(sword.gameObject);
-            yield return SliceShow(s);
-        }
-
         // Horizon Rush: a huge striped sun climbs behind the banner while grid lines race towards you.
         private IEnumerator SunsetSignature(RectTransform root, Vector2 middle, float k, float hw, float hh)
         {

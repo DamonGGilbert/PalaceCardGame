@@ -132,6 +132,28 @@ namespace Palace
 
         private bool closing; // the ad has closed and we're giving a late reward a moment to arrive
 
+        // The game is back on screen but the ad never said it closed (the player left through the ad and came back by the game's icon): settle up and carry on.
+        private void OnApplicationPause(bool paused)
+        {
+            if (back != null) StopCoroutine(back);
+            back = null;
+            if (!paused && showing && !hasClosed && Application.platform == RuntimePlatform.Android) back = StartCoroutine(BackWithoutWord());
+        }
+
+        private Coroutine back;
+
+        private IEnumerator BackWithoutWord()
+        {
+            yield return new WaitForSecondsRealtime(2.5f); // the usual message normally arrives first
+            back = null;
+            if (!showing || hasClosed) yield break;
+            Debug.Log("[Ads] Back in the game with no word from the bonus ad: carrying on");
+            hasClosed = true;
+            closedAt = DateTime.UtcNow;
+            Finish(); // pays only if the reward was confirmed
+            LoadAd();
+        }
+
         private void OnAdClosed(LevelPlayAdInfo info)
         {
             Debug.Log("[Ads] Rewarded closed");

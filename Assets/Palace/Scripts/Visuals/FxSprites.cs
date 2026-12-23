@@ -123,6 +123,22 @@ namespace Palace
         // A sakura petal (Crimson Clan).
         public static Sprite Petal => petal != null ? petal : petal = MakeAlpha("fx_petal", 64, (x, y) => Mathf.Clamp01(0.5f - ThemeArt.PetalDistance(new Vector2((x - 32f) / 36f, (y - 32f) / 36f)) * 36f));
 
+        private static Sprite rainLine, smallCog;
+
+        // A falling raindrop's streak, leaning a little, brightest at the bottom (Downpour).
+        public static Sprite RainLine => rainLine != null ? rainLine : rainLine = MakeAlpha("fx_rain", 128, (x, y) =>
+        {
+            float up = y / 127f, line = Mathf.Abs(x - 64f - (up - 0.5f) * 14f), half = 1.7f + 0.8f * (1f - up);
+            return Mathf.Clamp01(half + 0.5f - line) * Mathf.Clamp01(up * 14f) * Mathf.Pow(1f - up, 0.8f);
+        });
+
+        // A little cog (Clockwork).
+        public static Sprite SmallCog => smallCog != null ? smallCog : smallCog = MakeAlpha("fx_cog", 64, (x, y) =>
+        {
+            var p = new Vector2(x - 32f, y - 32f);
+            return Mathf.Clamp01(0.5f - Mathf.Max(ThemeArt.CogDistance(p, 23f, 9, 0f), 8f - p.magnitude));
+        });
+
         private static Sprite sparkle, coin;
 
         // A four-pointed twinkle (frost, gold, galaxy, starburst).

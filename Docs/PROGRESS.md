@@ -286,3 +286,10 @@
 - [x] Big words (BURN!, YOUR TURN...) slam in with a flare and a gleam; the menu title and the fanned cards gleam every few seconds (Visuals/TextGleam.cs, CardGlints.cs)
 - [x] Buttons spring back and light up where you touch them; screens open with a sweep of light
 - [x] All of it follows Settings → Animations: Fast is quicker, Off turns it off
+
+## Six new sets, a real katana and coming back after ads ✅ (code)
+- [x] Grand Illusion (magician), Clockwork (machine cogs), Downpour (heavy rain) and Azure Veins (glowing blue veins): every item about 10,000 coins (9,000 to 11,000, `Set.aroundTen`), each with its own burn and win (Table/TableFxSets.cs, Cosmetics/ThemeMotifsSets.cs, Visuals/ThemeArtSets.cs)
+- [x] Kraken, a sixth new set at the same prices: tentacles rise from a whirlpool and drag the cards under (Visuals/KrakenArt.cs, Cosmetics/KrakenMotif.cs, Table/TableFxKraken.cs)
+- [x] Matchday White: the same pieces and the same prices as Matchday Red and Blue
+- [x] Crimson Clan's katana is a proper curved sword: it waits, cuts the whole row in one fast slash, then the cards slide apart along the cut
+- [x] Ads: if the player leaves through an ad and comes back by the game's icon, the game carries on instead of waiting for the ad for ever (still to try on a real Android phone)

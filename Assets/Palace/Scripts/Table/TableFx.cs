@@ -181,6 +181,7 @@ namespace Palace
                 };
                 case FxStyle.RedStrike: return Strike(new Color(1f, 0.3f, 0.32f)); // Matchday Red: a ball smashed through the pile
                 case FxStyle.BlueStrike: return Strike(new Color(0.35f, 0.6f, 1f)); // Matchday Blue
+                case FxStyle.WhiteStrike: return Strike(new Color(0.9f, 0.93f, 1f)); // Matchday White
                 case FxStyle.Quickdraw: return new Look // a raccoon shoots the cards to bits
                 {
                     Edge = new Color(1f, 0.62f, 0.2f, 0.95f), Ripple = new Color(1f, 0.8f, 0.35f, 0.95f),
@@ -222,6 +223,36 @@ namespace Palace
                     Edge = new Color(1f, 0.3f, 0.36f, 0.95f), Ripple = new Color(0.9f, 0.7f, 0.3f, 0.9f),
                     Hot = new Color(1f, 0.35f, 0.42f, 1f), Cool = new Color(0.4f, 0f, 0.05f, 0f), Sprite = FxSprites.Petal,
                     SpeedX = new Vector2(-120f, 120f), SpeedY = new Vector2(40f, 160f), Life = new Vector2(0.8f, 1.4f), Size = new Vector2(14f, 26f), Gravity = -60f, Wobble = 90f, Spin = 200f
+                };
+                case FxStyle.VanishingAct: return new Look // Grand Illusion: gold and violet twinkles
+                {
+                    Edge = new Color(0.75f, 0.4f, 1f, 0.95f), Ripple = new Color(1f, 0.85f, 0.4f, 0.95f),
+                    Hot = new Color(1f, 0.88f, 0.5f, 1f), Cool = new Color(0.7f, 0.35f, 1f, 0f), Sprite = FxSprites.Sparkle,
+                    SpeedX = new Vector2(-90f, 90f), SpeedY = new Vector2(80f, 220f), Life = new Vector2(0.5f, 1f), Size = new Vector2(14f, 30f), Gravity = 0f, Wobble = 40f, Spin = 200f
+                };
+                case FxStyle.CogCrusher: return new Look // Clockwork: sparks off the teeth
+                {
+                    Edge = new Color(0.95f, 0.7f, 0.3f, 0.95f), Ripple = new Color(1f, 0.8f, 0.45f, 0.9f),
+                    Hot = new Color(1f, 0.92f, 0.6f, 1f), Cool = new Color(1f, 0.4f, 0.05f, 0f), Sprite = FxSprites.Sparkle,
+                    SpeedX = new Vector2(-220f, 220f), SpeedY = new Vector2(80f, 300f), Life = new Vector2(0.4f, 0.7f), Size = new Vector2(10f, 22f), Gravity = -700f, Wobble = 0f
+                };
+                case FxStyle.Downpour: return new Look // Downpour: drops
+                {
+                    Edge = new Color(0.5f, 0.78f, 1f, 0.95f), Ripple = new Color(0.7f, 0.9f, 1f, 0.9f),
+                    Hot = new Color(0.8f, 0.94f, 1f, 0.95f), Cool = new Color(0.35f, 0.62f, 0.95f, 0f), Sprite = FxSprites.Dot,
+                    SpeedX = new Vector2(-70f, 70f), SpeedY = new Vector2(40f, 160f), Life = new Vector2(0.4f, 0.8f), Size = new Vector2(8f, 16f), Gravity = -600f, Wobble = 0f
+                };
+                case FxStyle.KrakenGrip: return new Look // Kraken: spray off the whirlpool
+                {
+                    Edge = new Color(0.95f, 0.42f, 0.3f, 0.95f), Ripple = new Color(0.45f, 0.95f, 0.9f, 0.9f),
+                    Hot = new Color(0.8f, 1f, 0.96f, 0.95f), Cool = new Color(0.1f, 0.5f, 0.6f, 0f), Sprite = FxSprites.Dot,
+                    SpeedX = new Vector2(-120f, 120f), SpeedY = new Vector2(80f, 240f), Life = new Vector2(0.4f, 0.8f), Size = new Vector2(8f, 18f), Gravity = -500f, Wobble = 0f
+                };
+                case FxStyle.VeinSurge: return new Look // Azure Veins: rising blue light
+                {
+                    Edge = new Color(0.25f, 0.6f, 1f, 0.95f), Ripple = new Color(0.45f, 0.8f, 1f, 0.95f),
+                    Hot = new Color(0.8f, 0.97f, 1f, 1f), Cool = new Color(0.1f, 0.4f, 1f, 0f), Sprite = FxSprites.Dot,
+                    SpeedX = new Vector2(-40f, 40f), SpeedY = new Vector2(90f, 240f), Life = new Vector2(0.5f, 1f), Size = new Vector2(8f, 20f), Gravity = 60f, Wobble = 70f
                 };
                 case FxStyle.Abduction: return new Look // lights from the saucer
                 {
@@ -413,7 +444,7 @@ namespace Palace
                 yield break;
             }
 
-            if (style == FxStyle.RedStrike || style == FxStyle.BlueStrike)
+            if (style == FxStyle.RedStrike || style == FxStyle.BlueStrike || style == FxStyle.WhiteStrike)
             {
                 yield return KickAway(look, holders, pile + new Vector2(0f, 50f), h);
                 yield break;
@@ -813,7 +844,8 @@ namespace Palace
             var rt = p.Image.rectTransform;
             rt.SetAsLastSibling();
             rt.anchoredPosition = at;
-            rt.localEulerAngles = new Vector3(0f, 0f, sprite == FxSprites.Dot || sprite == FxSprites.Eye || sprite == FxSprites.Bat || sprite == FxSprites.Streak ? 0f
+            rt.sizeDelta = new Vector2(size, size * aspect); // not the size it last had, even for one frame
+            rt.localEulerAngles = new Vector3(0f, 0f, sprite == FxSprites.Dot || sprite == FxSprites.Eye || sprite == FxSprites.Bat || sprite == FxSprites.Streak || sprite == FxSprites.RainLine || sprite == FxSprites.Ring ? 0f
                 : FxSprites.IsNote(sprite) ? Random.Range(-14f, 14f) : Random.Range(0f, 360f)); // eyes, bats and notes stay upright, streaks stay level
             p.Velocity = velocity;
             p.MaxLife = p.Life = life;

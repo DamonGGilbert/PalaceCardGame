@@ -15,7 +15,8 @@ namespace Palace
         Overload, Inferno, CarbonStrike, Frostbite, Biohazard, Thunderstrike, Kaboom, Sanctuary, ShadowVeil, Gale,
         TidalWave, Stampede, Crescendo, RedStrike, BlueStrike, Quickdraw,
         Shredder, Bonk, Frog, Abduction,
-        NightDrive, Glitch, Katana // Sunset Drive, Vapor Dream, Crimson Clan
+        NightDrive, Glitch, Katana, // Sunset Drive, Vapor Dream, Crimson Clan
+        VanishingAct, CogCrusher, Downpour, VeinSurge, WhiteStrike, KrakenGrip // Grand Illusion, Clockwork, Downpour, Azure Veins, Matchday White, Kraken
     }
 
     // What plays when a player wins the round.
@@ -25,7 +26,8 @@ namespace Palace
         // The Strike range (StrikeCollections)
         NeonSurge, Firestorm, CheckeredFlag, Blizzard, ToxicBloom, Thunderclap, PaintBomb, HealingBloom, SmokeBomb, GaleForce,
         PearlTide, Hoedown, Melody, RedGoal, BlueGoal, AllSeeing,
-        SunsetRush, VaporDream, OniRising
+        SunsetRush, VaporDream, OniRising,
+        GrandFinale, FullSteam, Cloudburst, AzureAwakening, WhiteGoal, FromTheDeep
     }
 
     [Serializable]
@@ -218,13 +220,13 @@ namespace Palace
                 if (!nameStyles.Exists(n => n.id == set.NameId))
                     nameStyles.Add(new NameStyle
                     {
-                        id = set.NameId, displayName = set.name, price = StrikeCollections.NamePrice, premium = true,
+                        id = set.NameId, displayName = set.name, price = set.Price(StrikeCollections.NamePrice), premium = true,
                         face = set.nameFace, outline = set.nameOutline, outlineWidth = set.nameOutlineWidth
                     });
                 if (!effects.Exists(e => e.id == set.BurnId))
-                    effects.Add(new EffectSkin { id = set.BurnId, displayName = set.burnName, price = StrikeCollections.BurnPrice, style = set.burn, premium = true });
+                    effects.Add(new EffectSkin { id = set.BurnId, displayName = set.burnName, price = set.Price(StrikeCollections.BurnPrice), style = set.burn, premium = true });
                 if (!celebrations.Exists(c => c.id == set.WinId))
-                    celebrations.Add(new CelebrationSkin { id = set.WinId, displayName = set.winName, price = StrikeCollections.WinPrice, style = set.win, premium = true });
+                    celebrations.Add(new CelebrationSkin { id = set.WinId, displayName = set.winName, price = set.Price(StrikeCollections.WinPrice), style = set.win, premium = true });
             }
 
             // Card backs and banners drawn in code (cute, girly, cool and classic designs; the animated ones are dear).

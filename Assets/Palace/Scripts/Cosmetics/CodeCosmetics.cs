@@ -22,7 +22,9 @@ namespace Palace
         Cowboy, Rodeo,                       // Wild West (the cowboy collection)
         Melody, Keyboard,                    // Encore (the music collection)
         Stadium, Pitch, Scarf,               // Matchday Red and Matchday Blue (the football collections)
-        Outrun, Vapor, Koi                   // Sunset Drive, Vapor Dream, Crimson Clan (ThemeMotifs)
+        Outrun, Vapor, Koi,                  // Sunset Drive, Vapor Dream, Crimson Clan (ThemeMotifs)
+        Magician, Cogs, Rain, Veins,         // Grand Illusion, Clockwork, Downpour, Azure Veins (ThemeMotifsSets)
+        Kraken                               // Kraken (KrakenMotif)
     }
 
     // How an animated design moves (the animated ones are the expensive ones).
@@ -160,7 +162,7 @@ namespace Palace
             var list = BuildBackList(B, E);
             // The Strike range (animated, 12,000 coins), before the seasonal rewards.
             int at = list.FindIndex(x => x.id.StartsWith("cb_event_"));
-            var strike = StrikeCollections.All.ConvertAll(set => (BackSkin)B(set.BackId, set.name, StrikeCollections.BackPrice, set.back));
+            var strike = StrikeCollections.All.ConvertAll(set => (BackSkin)B(set.BackId, set.name, set.Price(StrikeCollections.BackPrice), set.back));
             list.InsertRange(at < 0 ? list.Count : at, strike);
             return list;
         }
@@ -255,7 +257,7 @@ namespace Palace
             var list = BuildBannerList(N, EN);
             // The Strike range (animated, 10,000 coins), before the seasonal rewards.
             int at = list.FindIndex(x => x.id.StartsWith("cbn_event_"));
-            var strike = StrikeCollections.All.ConvertAll(set => (BannerSkin)N(set.BannerId, set.name, StrikeCollections.BannerPrice, set.banner));
+            var strike = StrikeCollections.All.ConvertAll(set => (BannerSkin)N(set.BannerId, set.name, set.Price(StrikeCollections.BannerPrice), set.banner));
             list.InsertRange(at < 0 ? list.Count : at, strike);
             return list;
         }
@@ -1054,6 +1056,11 @@ namespace Palace
                 case Motif.Outrun: return Outrun(s, q, cell);
                 case Motif.Vapor: return Vapor(s, q, cell);
                 case Motif.Koi: return Koi(s, q, cell);
+                case Motif.Magician: return Magician(s, q, cell);
+                case Motif.Cogs: return Cogs(s, q, cell);
+                case Motif.Rain: return Rain(s, q, cell);
+                case Motif.Veins: return Veins(s, q, cell);
+                case Motif.Kraken: return Kraken(s, q, cell);
                 case Motif.TailScales:
                 {
                     // Mermaid-tail scales: rounded scales with gold rims, a sheen of colour rolling across them and a few glints.
@@ -1783,7 +1790,7 @@ namespace Palace
             }
         }
 
-        private static float Noise(Vector2 p)
+        internal static float Noise(Vector2 p)
         {
             int ix = Mathf.FloorToInt(p.x), iy = Mathf.FloorToInt(p.y);
             float fx = p.x - ix, fy = p.y - iy;

@@ -939,6 +939,12 @@ namespace Palace
                 case CelebrationStyle.AllSeeing: return (FxSprites.Eye, new Color(1f, 0.25f, 0.2f), new Color(0.6f, 0f, 0.05f), 46f, false);
                 case CelebrationStyle.SunsetRush: return (FxSprites.Streak, new Color(0.25f, 0.95f, 1f), new Color(1f, 0.25f, 0.65f), 60f, false);
                 case CelebrationStyle.VaporDream: return (null, new Color(1f, 0.45f, 0.8f), new Color(0.4f, 0.95f, 1f), 18f, true);
+                case CelebrationStyle.FromTheDeep: return (FxSprites.Ring, new Color(0.8f, 1f, 0.96f), new Color(1f, 0.5f, 0.38f), 34f, true);
+                case CelebrationStyle.WhiteGoal: return (FxSprites.Football, Color.white, new Color(0.8f, 0.83f, 0.9f), 34f, false);
+                case CelebrationStyle.GrandFinale: return (FxSprites.Star, new Color(1f, 0.85f, 0.4f), new Color(0.75f, 0.4f, 1f), 34f, true);
+                case CelebrationStyle.FullSteam: return (FxSprites.SmallCog, new Color(1f, 0.8f, 0.4f), new Color(0.9f, 0.55f, 0.35f), 36f, false);
+                case CelebrationStyle.Cloudburst: return (FxSprites.RainLine, new Color(0.8f, 0.94f, 1f), new Color(0.4f, 0.7f, 1f), 54f, false);
+                case CelebrationStyle.AzureAwakening: return (FxSprites.Dot, new Color(0.75f, 0.95f, 1f), new Color(0.15f, 0.5f, 1f), 26f, true);
                 case CelebrationStyle.OniRising: return (FxSprites.Petal, new Color(0.85f, 0.12f, 0.2f), new Color(1f, 0.78f, 0.3f), 30f, false);
                 default: return (FxSprites.Streak, Color.white, new Color(0.35f, 0.9f, 0.85f), 70f, false);
             }

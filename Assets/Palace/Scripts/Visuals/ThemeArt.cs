@@ -4,7 +4,7 @@ namespace Palace
 {
     // Original drawings for the Sunset Drive, Vapor Dream and Crimson Clan sets, shared by their sprites and their card backs.
     // p runs -1 to 1 across the picture; px is one pixel in those units. Each returns a colour with its own alpha.
-    public static class ThemeArt
+    public static partial class ThemeArt
     {
         private static Vector2 V(float x, float y) => new Vector2(x, y);
         public static Color C(int hex) => new Color((hex >> 16 & 255) / 255f, (hex >> 8 & 255) / 255f, (hex & 255) / 255f);
@@ -108,24 +108,44 @@ namespace Palace
             return c;
         }
 
-        // A katana pointing up and right: steel blade with a bright edge, a gold guard and a wrapped black grip.
+        // A real katana pointing up and right: a long curved blade, dark along its back and polished along the edge with a wavy temper line,
+        // a gold collar, a thin iron guard, and a long grip of ray skin under crossed silk wrap.
         public static Color Katana(Vector2 p, float px)
         {
             Color c = Color.clear;
-            Vector2 q = Turn(p, -45f); // along the blade is +y
-            float bend = q.y * q.y * 0.03f;
-            float blade = Mathf.Max(Mathf.Abs(q.x - bend) - 0.045f, Mathf.Max(-q.y - 0.42f, q.y - 1.25f + Mathf.Abs(q.x - bend) * 2f));
-            Lay(ref c, Ink, blade - px * 1.6f, px);
-            Lay(ref c, Color.Lerp(C(0xC9D2DC), Color.white, Mathf.Clamp01((q.x - bend) * 12f + 0.5f)), blade, px);
-            Lay(ref c, new Color(1f, 1f, 1f, 0.9f), Mathf.Max(Mathf.Abs(q.x - bend - 0.03f) - 0.008f, blade), px);
-            float guard = Oval(q, 0f, -0.44f, 0.12f, 0.04f);
-            Lay(ref c, Ink, guard - px * 1.6f, px);
-            Lay(ref c, C(0xE2B24A), guard, px);
-            float grip = Mathf.Max(Mathf.Abs(q.x) - 0.05f, Mathf.Max(q.y + 0.47f, -q.y - 0.95f));
-            Lay(ref c, Ink, grip - px * 1.6f, px);
-            Lay(ref c, C(0x2A2030), grip, px);
-            float wrap = Mathf.Abs(Mathf.Repeat(q.y * 14f + q.x * 10f, 1f) - 0.5f) - 0.25f;
-            Lay(ref c, C(0x8A1020), Mathf.Max(grip + 0.012f, wrap * 0.05f), px);
+            Vector2 q = Turn(p, -45f); // along the sword is +y, the cutting edge is on +x
+            const float guardY = -0.56f, tipY = 1.3f, half = 0.042f;
+            float along = Mathf.Clamp01((q.y - guardY) / (tipY - guardY));
+            float bend = -0.10f * along * along;                                  // the curve, away from the edge
+            float x = q.x - bend, w = half * (1f - 0.22f * along);                 // a touch slimmer towards the tip
+            float point = (q.y - (tipY - 0.13f)) / 0.13f;                         // the angled point: the edge sweeps up to meet the back
+            float right = point > 0f ? Mathf.Lerp(w, -w, point * point * 0.55f + point * 0.45f) : w;
+            float blade = Mathf.Max(Mathf.Max(x - right, -w - x), Mathf.Max(guardY - q.y, q.y - tipY));
+            Lay(ref c, new Color(0.05f, 0.06f, 0.09f, 0.9f), blade - px * 0.9f, px);
+            float ridge = -w * 0.15f, temper = w * 0.42f + 0.0055f * Mathf.Sin(q.y * 46f) + 0.003f * Mathf.Sin(q.y * 101f + 1f);
+            float sheen = 0.5f + 0.5f * Mathf.Sin(q.y * 5.2f + 0.6f);               // light lying unevenly along the steel
+            Color back = Color.Lerp(C(0x3E4652), C(0x8C98A8), sheen * 0.7f), flat = Color.Lerp(C(0x8E9AAA), C(0xD4DDE8), sheen), edge = Color.Lerp(C(0xE4EBF2), Color.white, sheen);
+            Color steel = x < ridge ? back : Color.Lerp(flat, edge, Mathf.Clamp01((x - temper) / 0.008f + 0.5f));
+            Lay(ref c, steel, blade, px);
+            Lay(ref c, new Color(1f, 1f, 1f, 0.75f), Mathf.Max(Mathf.Abs(x - ridge) - px * 0.35f, blade), px); // the ridge catches the light
+            if (point > -0.1f) Lay(ref c, new Color(1f, 1f, 1f, 0.6f), Mathf.Max(Mathf.Abs(q.y - (tipY - 0.13f) - x * 0.4f) - px * 0.35f, blade), px);
+
+            float collar = Mathf.Max(Mathf.Abs(q.x) - 0.05f, Mathf.Abs(q.y - (guardY + 0.035f)) - 0.04f);
+            Lay(ref c, Color.Lerp(C(0x9A6A1E), C(0xFFE39A), Mathf.Clamp01(q.x * 9f + 0.5f)), collar, px);
+            float guard = Oval(q, 0f, guardY - 0.02f, 0.155f, 0.022f);
+            Lay(ref c, Color.Lerp(C(0x15151B), C(0x5A5A68), Mathf.Clamp01(q.x * 4f + 0.5f)), guard, px);
+            Lay(ref c, C(0xC8973A), Mathf.Abs(guard) - px * 0.5f, px);
+
+            const float gripTop = guardY - 0.045f, gripEnd = -1.3f;
+            float gx = q.x + 0.025f * Mathf.Clamp01((gripTop - q.y) / 0.8f), g = 0.047f;
+            float grip = Mathf.Max(Mathf.Abs(gx) - g, Mathf.Max(q.y - gripTop, gripEnd - q.y));
+            Lay(ref c, new Color(0.04f, 0.03f, 0.05f, 0.9f), grip - px * 0.8f, px);
+            float dy = Mathf.Repeat(q.y, 0.1f) - 0.05f, diamond = Mathf.Abs(gx) / 0.03f + Mathf.Abs(dy) / 0.034f - 1f;
+            Color silk = Color.Lerp(C(0x3A0810), C(0x9A1426), Mathf.Clamp01(0.6f - Mathf.Abs(gx) * 12f + 0.3f * Mathf.Sin((q.y + Mathf.Abs(gx)) * 190f)));
+            Lay(ref c, silk, grip, px);
+            Lay(ref c, C(0xEFE6D2), Mathf.Max(grip, diamond * 0.022f), px);        // ray skin in the gaps
+            float cap = Mathf.Max(Mathf.Abs(gx) - g - 0.006f, Mathf.Abs(q.y - (gripEnd + 0.02f)) - 0.03f);
+            Lay(ref c, C(0xC8973A), cap, px);
             return c;
         }
 

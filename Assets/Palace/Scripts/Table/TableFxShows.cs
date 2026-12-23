@@ -55,7 +55,7 @@ namespace Palace
             }
             s.C = (s.Homes[0] + s.Homes[s.N - 1]) * 0.5f;
             s.Half = s.Homes[s.N - 1].x - s.C.x + w * 0.5f;
-            bool cropped = style == FxStyle.Neon || style == FxStyle.Overload || style == FxStyle.Inferno || style == FxStyle.Eyes || style == FxStyle.Classic || style == FxStyle.Shredder;
+            bool cropped = style == FxStyle.Neon || style == FxStyle.Overload || style == FxStyle.Inferno || style == FxStyle.Eyes || style == FxStyle.Classic || style == FxStyle.Shredder || style == FxStyle.VeinSurge || style == FxStyle.KrakenGrip;
             if (!cropped) foreach (var card in s.Cards) card.GetComponent<RectMask2D>().enabled = false; // a mask can't follow a turning card
 
             switch (style)
@@ -71,6 +71,11 @@ namespace Palace
                 case FxStyle.NightDrive: yield return DriveShow(s); break;
                 case FxStyle.Glitch: yield return GlitchShow(s); break;
                 case FxStyle.Katana: yield return KatanaShow(s); break;
+                case FxStyle.VanishingAct: yield return HatShow(s); break;
+                case FxStyle.CogCrusher: yield return CogShow(s); break;
+                case FxStyle.Downpour: yield return RainShow(s); break;
+                case FxStyle.VeinSurge: yield return VeinShow(s); break;
+                case FxStyle.KrakenGrip: yield return KrakenShow(s); break;
                 case FxStyle.Galaxy: yield return VortexShow(s); break;
                 case FxStyle.Gale: yield return TornadoShow(s); break;
                 case FxStyle.Shadow: yield return GrabShow(s); break;

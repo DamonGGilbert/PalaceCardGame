@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using Unity.Services.LevelPlay;
 using UnityEngine;
 
@@ -59,6 +60,22 @@ namespace Palace
             }
             pendingClosed = closed;
             interstitialAd.ShowAd();
+        }
+
+        // The game is back on screen but the ad never said it closed (the player left through the ad and came back by the game's icon): carry on, don't wait for ever.
+        private void OnApplicationPause(bool paused)
+        {
+            StopAllCoroutines();
+            if (!paused && pendingClosed != null && Application.platform == RuntimePlatform.Android) StartCoroutine(BackWithoutWord());
+        }
+
+        private IEnumerator BackWithoutWord()
+        {
+            yield return new WaitForSecondsRealtime(1.5f); // the usual message normally arrives first
+            if (pendingClosed == null) yield break;
+            Debug.Log("[Ads] Back in the game with no word from the ad: carrying on");
+            Finish();
+            LoadAd();
         }
 
         private void Finish()

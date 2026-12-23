@@ -69,7 +69,7 @@ namespace Palace.EditorTools
             {
                 Sprite s = LoadSprite(TablePrefix + set.key);
                 if (s != null)
-                    tables.Add(new TableSkin { id = set.TableId, displayName = set.name, price = StrikeCollections.TablePrice, table = s, preview = s, premium = true });
+                    tables.Add(new TableSkin { id = set.TableId, displayName = set.name, price = set.Price(StrikeCollections.TablePrice), table = s, preview = s, premium = true });
             }
             int at = lib.tables.FindIndex(t => t.id.StartsWith("table_flag_"));
             lib.tables.InsertRange(at < 0 ? lib.tables.Count : at, tables);
@@ -80,7 +80,7 @@ namespace Palace.EditorTools
                 if (face == null) continue;
                 lib.decks.Add(new DeckSkin
                 {
-                    id = set.DeckId, displayName = set.name, price = StrikeCollections.DeckPrice, face = face, preview = face, premium = true,
+                    id = set.DeckId, displayName = set.name, price = set.Price(StrikeCollections.DeckPrice), face = face, preview = face, premium = true,
                     hearts = LoadSprite("pub_suit_hearts"), diamonds = LoadSprite("pub_suit_diamonds"),
                     spades = LoadSprite("pub_suit_spades"), clubs = LoadSprite("pub_suit_clubs"),
                     jack = LoadSprite("pub_icon_jack"), queen = LoadSprite("pub_icon_queen"), king = LoadSprite("pub_icon_king"),

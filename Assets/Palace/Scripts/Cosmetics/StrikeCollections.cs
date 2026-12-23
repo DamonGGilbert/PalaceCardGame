@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The Strike range: eighteen themed collections (tactical, neon, explosive, healing, stealth, the mermaid, the cowboy, music, football, synthwave, the clan...), each with a matching table.
+    // The Strike range: twenty-four themed collections (tactical, neon, explosive, healing, stealth, the mermaid, the cowboy, music, football, synthwave, the clan...), each with a matching table.
     public static class StrikeCollections
     {
         // Prices before Cosmetics.PriceMultiplier (x10): 5,000 to 20,000 coins in the game.
@@ -25,6 +25,9 @@ namespace Palace
             public string burnName;
             public CelebrationStyle win;
             public string winName;
+            public bool aroundTen; // every item costs about 10,000 coins (9,000 to 11,000), instead of the usual 5,000 to 20,000
+
+            public int Price(int usual) => aroundTen ? Mathf.Clamp(usual, 900, 1100) : usual;
 
             public string BackId => "cb_strike_" + key;
             public string BannerId => "cbn_strike_" + key;
@@ -233,6 +236,19 @@ namespace Palace
             },
             new Set
             {
+                // ...and the white team, with black and gold.
+                key = "matchwhite", name = "Matchday White",
+                back = S(Motif.Stadium, 0x10131C, 0xD9DFEA, 0xFFE2A0, 100, ArtMotion.Tide),
+                banner = S(Motif.Scarf, 0x1A1E2A, 0xF1F3F7, 0x1E2330, 40, ArtMotion.Tide),
+                felt = S(Motif.Pitch, 0x3A4152, 0xA9B2C2, 0xFFFFFF, 100),
+                paper = 0xFDFDFB, shade = 0xE3E6EC, edge = 0x1E2330, ink = 0x1E2330,
+                red = new Color(0.80f, 0.07f, 0.13f), black = new Color(0.07f, 0.08f, 0.12f),
+                nameFace = Color.white, nameOutline = C(0x1E2330), nameOutlineWidth = 0.34f,
+                framePattern = FramePattern.Football, frameAnim = FrameAnimation.Spin, frameA = C(0x1E2330), frameB = C(0xF6F7FA),
+                burn = FxStyle.WhiteStrike, burnName = "Worldie", win = CelebrationStyle.WhiteGoal, winName = "White Roar"
+            },
+            new Set
+            {
                 // Synthwave: a striped sun behind neon wire mountains and a grid road rushing towards you.
                 key = "sunset", name = "Sunset Drive",
                 back = S(Motif.Outrun, 0x1A0838, 0xFF2E9A, 0x29F3FF, 100, ArtMotion.Tide),
@@ -269,6 +285,71 @@ namespace Palace
                 nameFace = C(0xF2C76A), nameOutline = C(0x3A0610), nameOutlineWidth = 0.32f,
                 framePattern = FramePattern.Double, frameAnim = FrameAnimation.Flicker, frameA = C(0xB0102A), frameB = C(0xE2B04A),
                 burn = FxStyle.Katana, burnName = "Katana", win = CelebrationStyle.OniRising, winName = "Oni Rising"
+            },
+            new Set
+            {
+                // A magician's stage: velvet curtains, a spotlight, trick cards and a rabbit popping out of a top hat.
+                key = "magic", name = "Grand Illusion", aroundTen = true,
+                back = S(Motif.Magician, 0x140A30, 0x6A1FB0, 0xF2C84B, 100, ArtMotion.Tide),
+                banner = S(Motif.Magician, 0x140A30, 0x6A1FB0, 0xF2C84B, 44, ArtMotion.Tide),
+                felt = S(Motif.Magician, 0x180C38, 0x5E1C9C, 0xE8BC44, 330),
+                paper = 0xFFF9EC, shade = 0xEDE0F2, edge = 0x7A2AC8, ink = 0x5A1A9A,
+                red = new Color(0.80f, 0.06f, 0.28f), black = new Color(0.17f, 0.06f, 0.32f),
+                nameFace = C(0xFFE08A), nameOutline = C(0x3A0E66), nameOutlineWidth = 0.32f,
+                framePattern = FramePattern.Stars, frameAnim = FrameAnimation.Sparkle, frameA = C(0x5A1A9A), frameB = C(0xF2C84B),
+                burn = FxStyle.VanishingAct, burnName = "Vanishing Act", win = CelebrationStyle.GrandFinale, winName = "Grand Finale"
+            },
+            new Set
+            {
+                // A machine of brass, copper and steel cogs, all turning together over riveted iron.
+                key = "cog", name = "Clockwork", aroundTen = true,
+                back = S(Motif.Cogs, 0x1D1A1C, 0xC2683A, 0xE0AE4E, 100, ArtMotion.Tide),
+                banner = S(Motif.Cogs, 0x1D1A1C, 0xC2683A, 0xE0AE4E, 44, ArtMotion.Tide),
+                felt = S(Motif.Cogs, 0x211D1F, 0xA85A32, 0xC4963F, 330),
+                paper = 0xEFE2C8, shade = 0xD3BE96, edge = 0x8A5A22, ink = 0x5A3A16,
+                red = new Color(0.66f, 0.15f, 0.05f), black = new Color(0.16f, 0.12f, 0.09f),
+                nameFace = C(0xF0C268), nameOutline = C(0x3A2210), nameOutlineWidth = 0.32f,
+                framePattern = FramePattern.Cog, frameAnim = FrameAnimation.Spin, frameA = C(0x9A5A2A), frameB = C(0xF0C66A),
+                burn = FxStyle.CogCrusher, burnName = "Cog Crusher", win = CelebrationStyle.FullSteam, winName = "Full Steam"
+            },
+            new Set
+            {
+                // Heavy rain in the dark, bouncing off a yellow umbrella and ringing in the puddles.
+                key = "rain", name = "Downpour", aroundTen = true,
+                back = S(Motif.Rain, 0x0A1424, 0x2C5A8C, 0xCDEBFF, 100, ArtMotion.Tide),
+                banner = S(Motif.Rain, 0x0A1424, 0x2C5A8C, 0xCDEBFF, 44, ArtMotion.Tide),
+                felt = S(Motif.Rain, 0x0C182A, 0x2A5480, 0xC0E2F8, 330),
+                paper = 0x101C2E, shade = 0x0A1220, edge = 0x7CC4F0, ink = 0xA8DCFF,
+                red = new Color(1f, 0.72f, 0.22f), black = new Color(0.78f, 0.93f, 1f),
+                nameFace = C(0xCDEBFF), nameOutline = C(0x123456), nameOutlineWidth = 0.32f,
+                framePattern = FramePattern.Waves, frameAnim = FrameAnimation.Spin, frameA = C(0x2C5A8C), frameB = C(0xCDEBFF),
+                burn = FxStyle.Downpour, burnName = "Downpour", win = CelebrationStyle.Cloudburst, winName = "Cloudburst"
+            },
+            new Set
+            {
+                // Glowing blue veins forking out of a beating core.
+                key = "vein", name = "Azure Veins", aroundTen = true,
+                back = S(Motif.Veins, 0x040A1C, 0x1E7BFF, 0xC4F2FF, 100, ArtMotion.Tide),
+                banner = S(Motif.Veins, 0x040A1C, 0x1E7BFF, 0xC4F2FF, 44, ArtMotion.Tide),
+                felt = S(Motif.Veins, 0x060E24, 0x1C6CE0, 0xB4E8FF, 330),
+                paper = 0x070D1E, shade = 0x040814, edge = 0x3A9AFF, ink = 0x7CCBFF,
+                red = new Color(1f, 0.45f, 0.6f), black = new Color(0.62f, 0.9f, 1f),
+                nameFace = C(0x8ADCFF), nameOutline = C(0x06205A), nameOutlineWidth = 0.32f,
+                framePattern = FramePattern.Rift, frameAnim = FrameAnimation.Pulse, frameA = C(0x061030), frameB = C(0x5AB8FF),
+                burn = FxStyle.VeinSurge, burnName = "Vein Surge", win = CelebrationStyle.AzureAwakening, winName = "Azure Awakening"
+            },
+            new Set
+            {
+                // The sea monster of old sailors' tales: coral-red arms curling through deep green water.
+                key = "kraken", name = "Kraken", aroundTen = true,
+                back = S(Motif.Kraken, 0x052A34, 0xE8503A, 0xFFD9B8, 100, ArtMotion.Tide),
+                banner = S(Motif.Kraken, 0x052A34, 0xE8503A, 0xFFD9B8, 44, ArtMotion.Tide),
+                felt = S(Motif.Kraken, 0x06303A, 0xC24634, 0xE8BFA0, 330),
+                paper = 0x0A2A33, shade = 0x051A21, edge = 0xE8644A, ink = 0xFFB59A,
+                red = new Color(1f, 0.5f, 0.38f), black = new Color(0.62f, 0.95f, 0.9f),
+                nameFace = C(0xFF9A7A), nameOutline = C(0x05303A), nameOutlineWidth = 0.32f,
+                framePattern = FramePattern.Tentacle, frameAnim = FrameAnimation.Spin, frameA = C(0xE8503A), frameB = C(0xFFD9B8),
+                burn = FxStyle.KrakenGrip, burnName = "Kraken's Grip", win = CelebrationStyle.FromTheDeep, winName = "From the Deep"
             }
         };
     }
