@@ -16,7 +16,9 @@ namespace Palace
         TidalWave, Stampede, Crescendo, RedStrike, BlueStrike, Quickdraw,
         Shredder, Bonk, Frog, Abduction,
         NightDrive, Glitch, Katana, // Sunset Drive, Vapor Dream, Crimson Clan
-        VanishingAct, CogCrusher, Downpour, VeinSurge, WhiteStrike, KrakenGrip // Grand Illusion, Clockwork, Downpour, Azure Veins, Matchday White, Kraken
+        VanishingAct, CogCrusher, Downpour, VeinSurge, WhiteStrike, KrakenGrip, // Grand Illusion, Clockwork, Downpour, Azure Veins, Matchday White, Kraken
+        Gobstopper, SealedTomb, DragonBite, Spaghettified, // Sugar Rush, Pharaoh's Gold, Emerald Dragon, Event Horizon
+        PaperCranes, AllAboard // Origami Garden, Ghost Train
     }
 
     // What plays when a player wins the round.
@@ -27,7 +29,8 @@ namespace Palace
         NeonSurge, Firestorm, CheckeredFlag, Blizzard, ToxicBloom, Thunderclap, PaintBomb, HealingBloom, SmokeBomb, GaleForce,
         PearlTide, Hoedown, Melody, RedGoal, BlueGoal, AllSeeing,
         SunsetRush, VaporDream, OniRising,
-        GrandFinale, FullSteam, Cloudburst, AzureAwakening, WhiteGoal, FromTheDeep
+        GrandFinale, FullSteam, Cloudburst, AzureAwakening, WhiteGoal, FromTheDeep,
+        SweetVictory, PharaohRise, DragonRoar, Supernova, ThousandCranes, MidnightArrival
     }
 
     [Serializable]

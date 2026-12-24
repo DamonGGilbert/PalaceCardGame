@@ -50,6 +50,12 @@ namespace Palace
                 case CelebrationStyle.VaporDream: w = Win(0x7FF6FF, 0xFF6EC7, BurnArt.Palm, Enter.Side, null, null, FxSprites.Sparkle); w.Tint = Rgb(0x3A1466); return w;
                 case CelebrationStyle.OniRising: return Win(0xFFC94A, 0xC8162C, BurnArt.OniMask, Enter.Slam, FxSprites.Petal, FxSprites.Dot, FxSprites.Sparkle);
                 case CelebrationStyle.WhiteGoal: return Win(0xFFFFFF, 0xC4CCDA, BurnArt.Trophy, Enter.Slam, null, null, FxSprites.Star);
+                case CelebrationStyle.ThousandCranes: return Win(0xFFD9A8, 0xF0705E, BurnArt.BigCrane, Enter.Pop, FxSprites.Petal, FxSprites.Sparkle, FxSprites.Petal);
+                case CelebrationStyle.MidnightArrival: return Win(0x9CFFE8, 0x0E5A60, null, Enter.Pop, FxSprites.Puff, FxSprites.Sparkle, FxSprites.Dot);
+                case CelebrationStyle.SweetVictory: return Win(0xFFC2DE, 0xFF5AA0, BurnArt.Gobstopper, Enter.Pop, FxSprites.Dot, null, FxSprites.Dot);
+                case CelebrationStyle.PharaohRise: return Win(0xFFD35A, 0x1D49B8, BurnArt.Scarab, Enter.Pop, FxSprites.Sparkle, FxSprites.Dot, FxSprites.Dot);
+                case CelebrationStyle.DragonRoar: return Win(0xB8FF8A, 0x0E9A5A, BurnArt.Emerald, Enter.Pop, FxSprites.Dot, FxSprites.Sparkle, FxSprites.Dot);
+                case CelebrationStyle.Supernova: return Win(0xFFB45A, 0x6A2AD8, null, Enter.Pop, FxSprites.Sparkle, FxSprites.Star, FxSprites.Dot);
                 case CelebrationStyle.FromTheDeep: return Win(0x9FF0E4, 0xE8503A, BurnArt.Kraken, Enter.Pop, FxSprites.Dot, FxSprites.Ring, FxSprites.Dot);
                 case CelebrationStyle.GrandFinale: return Win(0xFFD766, 0x8A3AE0, BurnArt.RabbitHat, Enter.Pop, FxSprites.Star, FxSprites.Sparkle, FxSprites.Dot);
                 case CelebrationStyle.FullSteam: return Win(0xFFD27A, 0xC2683A, BurnArt.BigCog, Enter.Slam, FxSprites.SmallCog, FxSprites.SmallCog, FxSprites.Sparkle);
@@ -79,6 +85,13 @@ namespace Palace
             if (style == CelebrationStyle.SunsetRush) _ = BurnArt.RetroSun;
             if (style == CelebrationStyle.GrandFinale) { _ = BurnArt.Curtain; _ = BurnArt.TrickCard; }
             if (style == CelebrationStyle.FullSteam) _ = BurnArt.BigCog;
+            if (style == CelebrationStyle.ThousandCranes) { _ = BurnArt.BigCrane; for (int i = 0; i < BurnArt.CraneFrames; i++) _ = BurnArt.Crane(i); for (int i = 0; i < 4; i++) _ = BurnArt.PaperHill(i); }
+            if (style == CelebrationStyle.MidnightArrival) _ = BurnArt.TrainFront;
+            if (style == CelebrationStyle.SweetVictory) { _ = BurnArt.Lollipop; for (int i = 0; i < 5; i++) _ = BurnArt.Sweet(i); }
+            if (style == CelebrationStyle.PharaohRise) { _ = BurnArt.Slab; _ = BurnArt.SlabGlow; _ = BurnArt.Scarab; }
+            if (style == CelebrationStyle.DragonRoar) _ = BurnArt.Emerald;
+            if (style == CelebrationStyle.DragonRoar) for (int i = 0; i < BurnArt.DragonFrames; i++) _ = BurnArt.EmeraldDragon(i);
+            if (style == CelebrationStyle.Supernova) { _ = BurnArt.GasDisc; _ = BurnArt.BlackHole; }
             if (style == CelebrationStyle.FromTheDeep) for (int i = 0; i < ThemeArt.ArmFrames; i++) _ = BurnArt.Tentacle(i);
             if (style == CelebrationStyle.Cloudburst) _ = FxSprites.RainLine;
             if (style == CelebrationStyle.AzureAwakening) _ = BurnArt.VeinWeb;
@@ -534,6 +547,30 @@ namespace Palace
 
                 case CelebrationStyle.OniRising:
                     yield return OniSignature(root, middle, k, hw, hh);
+                    break;
+
+                case CelebrationStyle.ThousandCranes:
+                    yield return CraneSignature(root, middle, k, hw, hh);
+                    break;
+
+                case CelebrationStyle.MidnightArrival:
+                    yield return TrainSignature(root, middle, k, hw, hh);
+                    break;
+
+                case CelebrationStyle.SweetVictory:
+                    yield return CandySignature(root, middle, k, hw, hh);
+                    break;
+
+                case CelebrationStyle.PharaohRise:
+                    yield return PharaohSignature(root, middle, k, hw, hh);
+                    break;
+
+                case CelebrationStyle.DragonRoar:
+                    yield return DragonSignature(root, middle, k, hw, hh);
+                    break;
+
+                case CelebrationStyle.Supernova:
+                    yield return HoleSignature(root, middle, k, hw, hh);
                     break;
 
                 case CelebrationStyle.FromTheDeep:

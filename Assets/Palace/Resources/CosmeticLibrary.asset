@@ -503,6 +503,66 @@ MonoBehaviour:
     tablePath: Tables/strike_table_kraken
     animatedWater: 0
     life: 0
+  - id: table_strike_candy
+    displayName: Sugar Rush
+    price: 1100
+    preview: {fileID: 21300000, guid: 9feadb85baec40242bfa9a9831ffb7f5, type: 3}
+    storeOnly: 0
+    premium: 1
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_candy
+    animatedWater: 0
+    life: 0
+  - id: table_strike_pharaoh
+    displayName: Pharaoh's Gold
+    price: 1100
+    preview: {fileID: 21300000, guid: 37d82eaaa734998418bd32966c0c4668, type: 3}
+    storeOnly: 0
+    premium: 1
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_pharaoh
+    animatedWater: 0
+    life: 0
+  - id: table_strike_dragon
+    displayName: Emerald Dragon
+    price: 1300
+    preview: {fileID: 21300000, guid: fed889de76fb726488385d8df64f5860, type: 3}
+    storeOnly: 0
+    premium: 1
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_dragon
+    animatedWater: 0
+    life: 0
+  - id: table_strike_hole
+    displayName: Event Horizon
+    price: 1300
+    preview: {fileID: 21300000, guid: 9f1e49b192b2fdb498104881c190f442, type: 3}
+    storeOnly: 0
+    premium: 1
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_hole
+    animatedWater: 0
+    life: 0
+  - id: table_strike_paper
+    displayName: Origami Garden
+    price: 1500
+    preview: {fileID: 21300000, guid: 98e3184bd43ea5248994bf10074cad60, type: 3}
+    storeOnly: 0
+    premium: 1
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_paper
+    animatedWater: 0
+    life: 0
+  - id: table_strike_train
+    displayName: Ghost Train
+    price: 1500
+    preview: {fileID: 21300000, guid: 42d43e6a7fc53ec43b10dc284bd412d2, type: 3}
+    storeOnly: 0
+    premium: 1
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_train
+    animatedWater: 0
+    life: 0
   - id: table_flag_england
     displayName: England
     price: 250
@@ -1564,6 +1624,102 @@ MonoBehaviour:
     king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
     red: {r: 1, g: 0.5, b: 0.38, a: 1}
     black: {r: 0.62, g: 0.95, b: 0.9, a: 1}
+  - id: deck_strike_candy
+    displayName: Sugar Rush
+    price: 900
+    preview: {fileID: 21300000, guid: 726c2b2d27071e94ca690d07bfff8ca2, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: 726c2b2d27071e94ca690d07bfff8ca2, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 0.93, g: 0.13, b: 0.42, a: 1}
+    black: {r: 0.05, g: 0.46, b: 0.44, a: 1}
+  - id: deck_strike_pharaoh
+    displayName: Pharaoh's Gold
+    price: 900
+    preview: {fileID: 21300000, guid: bcfffa7bfc4241c49b2e9d9bf63b4e16, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: bcfffa7bfc4241c49b2e9d9bf63b4e16, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 0.72, g: 0.16, b: 0.1, a: 1}
+    black: {r: 0.07, g: 0.14, b: 0.38, a: 1}
+  - id: deck_strike_dragon
+    displayName: Emerald Dragon
+    price: 1100
+    preview: {fileID: 21300000, guid: ad8f8592b0457c64797effe6c4edc500, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: ad8f8592b0457c64797effe6c4edc500, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 1, g: 0.62, b: 0.25, a: 1}
+    black: {r: 0.62, g: 1, b: 0.74, a: 1}
+  - id: deck_strike_hole
+    displayName: Event Horizon
+    price: 1100
+    preview: {fileID: 21300000, guid: db2d430f0df3d4e48a9375ccf540d53a, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: db2d430f0df3d4e48a9375ccf540d53a, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 1, g: 0.42, b: 0.55, a: 1}
+    black: {r: 1, g: 0.84, b: 0.58, a: 1}
+  - id: deck_strike_paper
+    displayName: Origami Garden
+    price: 1300
+    preview: {fileID: 21300000, guid: 3feb3810a4942a3488cfd6bcb15704e3, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: 3feb3810a4942a3488cfd6bcb15704e3, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 0.9, g: 0.29, b: 0.22, a: 1}
+    black: {r: 0.25, g: 0.15, b: 0.4, a: 1}
+  - id: deck_strike_train
+    displayName: Ghost Train
+    price: 1300
+    preview: {fileID: 21300000, guid: 6b543df770ca9184ea9fa6b2d4c347ae, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: 6b543df770ca9184ea9fa6b2d4c347ae, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 1, g: 0.45, b: 0.42, a: 1}
+    black: {r: 0.55, g: 1, b: 0.89, a: 1}
   backs:
   - id: back_oxblood
     displayName: Oxblood Rosette

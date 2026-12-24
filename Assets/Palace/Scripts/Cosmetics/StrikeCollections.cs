@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The Strike range: twenty-four themed collections (tactical, neon, explosive, healing, stealth, the mermaid, the cowboy, music, football, synthwave, the clan...), each with a matching table.
+    // The Strike range: thirty themed collections (tactical, neon, explosive, healing, stealth, the mermaid, the cowboy, music, football, synthwave, the clan...), each with a matching table.
     public static class StrikeCollections
     {
         // Prices before Cosmetics.PriceMultiplier (x10): 5,000 to 20,000 coins in the game.
@@ -25,9 +25,9 @@ namespace Palace
             public string burnName;
             public CelebrationStyle win;
             public string winName;
-            public bool aroundTen; // every item costs about 10,000 coins (9,000 to 11,000), instead of the usual 5,000 to 20,000
+            public int about; // 10 = every item costs about 10,000 coins (9,000 to 11,000), 12 = about 12,000 (11,000 to 13,000), 14 = about 14,000 (13,000 to 15,000); 0 = the usual 5,000 to 20,000
 
-            public int Price(int usual) => aroundTen ? Mathf.Clamp(usual, 900, 1100) : usual;
+            public int Price(int usual) => about > 0 ? Mathf.Clamp(usual, about * 100 - 100, about * 100 + 100) : usual;
 
             public string BackId => "cb_strike_" + key;
             public string BannerId => "cbn_strike_" + key;
@@ -289,7 +289,7 @@ namespace Palace
             new Set
             {
                 // A magician's stage: velvet curtains, a spotlight, trick cards and a rabbit popping out of a top hat.
-                key = "magic", name = "Grand Illusion", aroundTen = true,
+                key = "magic", name = "Grand Illusion", about = 10,
                 back = S(Motif.Magician, 0x140A30, 0x6A1FB0, 0xF2C84B, 100, ArtMotion.Tide),
                 banner = S(Motif.Magician, 0x140A30, 0x6A1FB0, 0xF2C84B, 44, ArtMotion.Tide),
                 felt = S(Motif.Magician, 0x180C38, 0x5E1C9C, 0xE8BC44, 330),
@@ -302,7 +302,7 @@ namespace Palace
             new Set
             {
                 // A machine of brass, copper and steel cogs, all turning together over riveted iron.
-                key = "cog", name = "Clockwork", aroundTen = true,
+                key = "cog", name = "Clockwork", about = 10,
                 back = S(Motif.Cogs, 0x1D1A1C, 0xC2683A, 0xE0AE4E, 100, ArtMotion.Tide),
                 banner = S(Motif.Cogs, 0x1D1A1C, 0xC2683A, 0xE0AE4E, 44, ArtMotion.Tide),
                 felt = S(Motif.Cogs, 0x211D1F, 0xA85A32, 0xC4963F, 330),
@@ -315,7 +315,7 @@ namespace Palace
             new Set
             {
                 // Heavy rain in the dark, bouncing off a yellow umbrella and ringing in the puddles.
-                key = "rain", name = "Downpour", aroundTen = true,
+                key = "rain", name = "Downpour", about = 10,
                 back = S(Motif.Rain, 0x0A1424, 0x2C5A8C, 0xCDEBFF, 100, ArtMotion.Tide),
                 banner = S(Motif.Rain, 0x0A1424, 0x2C5A8C, 0xCDEBFF, 44, ArtMotion.Tide),
                 felt = S(Motif.Rain, 0x0C182A, 0x2A5480, 0xC0E2F8, 330),
@@ -328,7 +328,7 @@ namespace Palace
             new Set
             {
                 // Glowing blue veins forking out of a beating core.
-                key = "vein", name = "Azure Veins", aroundTen = true,
+                key = "vein", name = "Azure Veins", about = 10,
                 back = S(Motif.Veins, 0x040A1C, 0x1E7BFF, 0xC4F2FF, 100, ArtMotion.Tide),
                 banner = S(Motif.Veins, 0x040A1C, 0x1E7BFF, 0xC4F2FF, 44, ArtMotion.Tide),
                 felt = S(Motif.Veins, 0x060E24, 0x1C6CE0, 0xB4E8FF, 330),
@@ -341,7 +341,7 @@ namespace Palace
             new Set
             {
                 // The sea monster of old sailors' tales: coral-red arms curling through deep green water.
-                key = "kraken", name = "Kraken", aroundTen = true,
+                key = "kraken", name = "Kraken", about = 10,
                 back = S(Motif.Kraken, 0x052A34, 0xE8503A, 0xFFD9B8, 100, ArtMotion.Tide),
                 banner = S(Motif.Kraken, 0x052A34, 0xE8503A, 0xFFD9B8, 44, ArtMotion.Tide),
                 felt = S(Motif.Kraken, 0x06303A, 0xC24634, 0xE8BFA0, 330),
@@ -350,6 +350,84 @@ namespace Palace
                 nameFace = C(0xFF9A7A), nameOutline = C(0x05303A), nameOutlineWidth = 0.32f,
                 framePattern = FramePattern.Tentacle, frameAnim = FrameAnimation.Spin, frameA = C(0xE8503A), frameB = C(0xFFD9B8),
                 burn = FxStyle.KrakenGrip, burnName = "Kraken's Grip", win = CelebrationStyle.FromTheDeep, winName = "From the Deep"
+            },
+            new Set
+            {
+                // A sweet shop: spiral lollipops, wrapped sweets and a giant gobstopper.
+                key = "candy", name = "Sugar Rush", about = 10,
+                back = S(Motif.Candy, 0xFF9CC8, 0xFFD3E6, 0xFFFFFF, 100, ArtMotion.Tide),
+                banner = S(Motif.Candy, 0xF586B8, 0xFFBEDA, 0xFFFFFF, 44, ArtMotion.Tide),
+                felt = S(Motif.Candy, 0xD8709E, 0xE896BA, 0xFFE4F0, 330),
+                paper = 0xFFF7FB, shade = 0xFFDCEB, edge = 0xFF5AA0, ink = 0xE0307E,
+                red = new Color(0.93f, 0.13f, 0.42f), black = new Color(0.05f, 0.46f, 0.44f),
+                nameFace = C(0xFF7AB8), nameOutline = C(0x7A1050), nameOutlineWidth = 0.32f,
+                framePattern = FramePattern.Hazard, frameAnim = FrameAnimation.Spin, frameA = C(0xFF4C98), frameB = C(0xFFF4F8),
+                burn = FxStyle.Gobstopper, burnName = "Gobstopper", win = CelebrationStyle.SweetVictory, winName = "Sweet Victory"
+            },
+            new Set
+            {
+                // Pyramids under a golden sun, winged scarabs and carved sandstone.
+                key = "pharaoh", name = "Pharaoh's Gold", about = 10,
+                back = S(Motif.Pyramids, 0x101A4E, 0xD9912E, 0xFFDF8A, 100, ArtMotion.Tide),
+                banner = S(Motif.Pyramids, 0x101A4E, 0xD9912E, 0xFFDF8A, 44, ArtMotion.Tide),
+                felt = S(Motif.Pyramids, 0x121C50, 0xB87828, 0xE8C672, 330),
+                paper = 0xF7E6BE, shade = 0xE2C587, edge = 0x1D49B8, ink = 0x173A94,
+                red = new Color(0.72f, 0.16f, 0.10f), black = new Color(0.07f, 0.14f, 0.38f),
+                nameFace = C(0xFFD35A), nameOutline = C(0x12256E), nameOutlineWidth = 0.32f,
+                framePattern = FramePattern.Checker, frameAnim = FrameAnimation.Sparkle, frameA = C(0x1D49B8), frameB = C(0xF2BE3C),
+                burn = FxStyle.SealedTomb, burnName = "Sealed Tomb", win = CelebrationStyle.PharaohRise, winName = "Rise of the Pharaoh"
+            },
+            new Set
+            {
+                // Glittering green scales, a great golden eye and cards bitten into gems.
+                key = "dragon", name = "Emerald Dragon", about = 12,
+                back = S(Motif.DragonEye, 0x03291E, 0x18A868, 0xC8FF9A, 100, ArtMotion.Tide),
+                banner = S(Motif.DragonEye, 0x03291E, 0x18A868, 0xC8FF9A, 44, ArtMotion.Tide),
+                felt = S(Motif.DragonEye, 0x042A20, 0x138A56, 0xA8E080, 330),
+                paper = 0x07281E, shade = 0x03170F, edge = 0xE0B040, ink = 0xF0C85A,
+                red = new Color(1f, 0.62f, 0.25f), black = new Color(0.62f, 1f, 0.74f),
+                nameFace = C(0x7CFFB0), nameOutline = C(0x04402A), nameOutlineWidth = 0.32f,
+                framePattern = FramePattern.DragonScales, frameAnim = FrameAnimation.Shimmer, frameA = C(0x0E7A4A), frameB = C(0x9AFFB8),
+                burn = FxStyle.DragonBite, burnName = "Dragon's Bite", win = CelebrationStyle.DragonRoar, winName = "Dragon's Roar"
+            },
+            new Set
+            {
+                // A black hole ringed with burning gas, dragging the stars in.
+                key = "hole", name = "Event Horizon", about = 12,
+                back = S(Motif.Hole, 0x07040F, 0x3A1A6E, 0xFF9A6A, 100, ArtMotion.Tide),
+                banner = S(Motif.Hole, 0x07040F, 0x3A1A6E, 0xFF9A6A, 44, ArtMotion.Tide),
+                felt = S(Motif.Hole, 0x0A0616, 0x341862, 0xE88A60, 330),
+                paper = 0x0D0818, shade = 0x06030C, edge = 0xFFA050, ink = 0xFFC48A,
+                red = new Color(1f, 0.42f, 0.55f), black = new Color(1f, 0.84f, 0.58f),
+                nameFace = C(0xFFB45A), nameOutline = C(0x4A1060), nameOutlineWidth = 0.32f,
+                framePattern = FramePattern.Gas, frameAnim = FrameAnimation.Spin, frameA = C(0xFF8A40), frameB = C(0x7A30E0),
+                burn = FxStyle.Spaghettified, burnName = "Spaghettified", win = CelebrationStyle.Supernova, winName = "Supernova"
+            },
+            new Set
+            {
+                // A world of cut and folded paper, and cards that turn into cranes and fly off.
+                key = "paper", name = "Origami Garden", about = 14,
+                back = S(Motif.Origami, 0x4A2A66, 0xF08A7A, 0xFFE2B4, 100, ArtMotion.Tide),
+                banner = S(Motif.Origami, 0x4A2A66, 0xF08A7A, 0xFFE2B4, 44, ArtMotion.Tide),
+                felt = S(Motif.Origami, 0x3E2458, 0xC86E68, 0xE8BE94, 330),
+                paper = 0xFFFAF0, shade = 0xF6E6D4, edge = 0xF0705E, ink = 0x4A2A66,
+                red = new Color(0.90f, 0.29f, 0.22f), black = new Color(0.25f, 0.15f, 0.40f),
+                nameFace = C(0xFF8A74), nameOutline = C(0x3A1A52), nameOutlineWidth = 0.32f,
+                framePattern = FramePattern.Folds, frameAnim = FrameAnimation.Shimmer, frameA = C(0xF0705E), frameB = C(0xFFD27A),
+                burn = FxStyle.PaperCranes, burnName = "Paper Cranes", win = CelebrationStyle.ThousandCranes, winName = "Thousand Cranes"
+            },
+            new Set
+            {
+                // A spectral steam train out of a moonlit wood.
+                key = "train", name = "Ghost Train", about = 14,
+                back = S(Motif.GhostTrain, 0x060D1C, 0x1F7C7C, 0xB8FFE8, 100, ArtMotion.Tide),
+                banner = S(Motif.GhostTrain, 0x060D1C, 0x1F7C7C, 0xB8FFE8, 44, ArtMotion.Tide),
+                felt = S(Motif.GhostTrain, 0x07101E, 0x1B6668, 0x9CDCC8, 330),
+                paper = 0x0C1722, shade = 0x060D15, edge = 0x39E6C8, ink = 0xB8FFE8,
+                red = new Color(1f, 0.45f, 0.42f), black = new Color(0.55f, 1f, 0.89f),
+                nameFace = C(0x7CFFE4), nameOutline = C(0x06323A), nameOutlineWidth = 0.32f,
+                framePattern = FramePattern.Rails, frameAnim = FrameAnimation.Spin, frameA = C(0xB07850), frameB = C(0x39E6C8),
+                burn = FxStyle.AllAboard, burnName = "All Aboard", win = CelebrationStyle.MidnightArrival, winName = "Midnight Arrival"
             }
         };
     }

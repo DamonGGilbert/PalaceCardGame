@@ -242,6 +242,42 @@ namespace Palace
                     Hot = new Color(0.8f, 0.94f, 1f, 0.95f), Cool = new Color(0.35f, 0.62f, 0.95f, 0f), Sprite = FxSprites.Dot,
                     SpeedX = new Vector2(-70f, 70f), SpeedY = new Vector2(40f, 160f), Life = new Vector2(0.4f, 0.8f), Size = new Vector2(8f, 16f), Gravity = -600f, Wobble = 0f
                 };
+                case FxStyle.PaperCranes: return new Look // Origami Garden: blossom
+                {
+                    Edge = new Color(1f, 0.55f, 0.45f, 0.95f), Ripple = new Color(1f, 0.8f, 0.7f, 0.9f),
+                    Hot = new Color(1f, 0.85f, 0.9f, 1f), Cool = new Color(1f, 0.6f, 0.75f, 0f), Sprite = FxSprites.Petal,
+                    SpeedX = new Vector2(-60f, 140f), SpeedY = new Vector2(20f, 160f), Life = new Vector2(0.5f, 1f), Size = new Vector2(12f, 24f), Gravity = -60f, Wobble = 80f
+                };
+                case FxStyle.AllAboard: return new Look // Ghost Train: ghostly steam
+                {
+                    Edge = new Color(0.25f, 0.95f, 0.82f, 0.95f), Ripple = new Color(0.6f, 1f, 0.9f, 0.9f),
+                    Hot = new Color(0.7f, 1f, 0.92f, 0.8f), Cool = new Color(0.1f, 0.5f, 0.5f, 0f), Sprite = FxSprites.Puff,
+                    SpeedX = new Vector2(-120f, 20f), SpeedY = new Vector2(60f, 180f), Life = new Vector2(0.4f, 0.9f), Size = new Vector2(24f, 52f), Gravity = 40f, Wobble = 40f
+                };
+                case FxStyle.Gobstopper: return new Look // Sugar Rush: sprinkles
+                {
+                    Edge = new Color(1f, 0.45f, 0.7f, 0.95f), Ripple = new Color(1f, 0.75f, 0.88f, 0.9f),
+                    Hot = new Color(1f, 0.85f, 0.93f, 1f), Cool = new Color(1f, 0.35f, 0.63f, 0f), Sprite = FxSprites.Dot,
+                    SpeedX = new Vector2(-160f, 160f), SpeedY = new Vector2(100f, 280f), Life = new Vector2(0.4f, 0.8f), Size = new Vector2(8f, 16f), Gravity = -600f, Wobble = 0f
+                };
+                case FxStyle.SealedTomb: return new Look // Pharaoh's Gold: blown sand
+                {
+                    Edge = new Color(0.95f, 0.72f, 0.28f, 0.95f), Ripple = new Color(1f, 0.85f, 0.5f, 0.9f),
+                    Hot = new Color(1f, 0.87f, 0.55f, 0.95f), Cool = new Color(0.8f, 0.55f, 0.2f, 0f), Sprite = FxSprites.Dot,
+                    SpeedX = new Vector2(20f, 200f), SpeedY = new Vector2(10f, 120f), Life = new Vector2(0.5f, 0.9f), Size = new Vector2(6f, 14f), Gravity = -200f, Wobble = 60f
+                };
+                case FxStyle.DragonBite: return new Look // Emerald Dragon: green embers
+                {
+                    Edge = new Color(0.2f, 0.95f, 0.55f, 0.95f), Ripple = new Color(0.55f, 1f, 0.7f, 0.9f),
+                    Hot = new Color(0.93f, 1f, 0.7f, 1f), Cool = new Color(0.05f, 0.6f, 0.3f, 0f), Sprite = FxSprites.Dot,
+                    SpeedX = new Vector2(-50f, 90f), SpeedY = new Vector2(90f, 260f), Life = new Vector2(0.4f, 0.9f), Size = new Vector2(8f, 20f), Gravity = 60f, Wobble = 80f
+                };
+                case FxStyle.Spaghettified: return new Look // Event Horizon: stray sparks of gas
+                {
+                    Edge = new Color(1f, 0.6f, 0.35f, 0.95f), Ripple = new Color(0.8f, 0.45f, 1f, 0.9f),
+                    Hot = new Color(1f, 0.92f, 0.75f, 1f), Cool = new Color(0.95f, 0.25f, 0.55f, 0f), Sprite = FxSprites.Sparkle,
+                    SpeedX = new Vector2(-90f, 90f), SpeedY = new Vector2(-90f, 90f), Life = new Vector2(0.4f, 0.8f), Size = new Vector2(10f, 24f), Gravity = 0f, Wobble = 0f
+                };
                 case FxStyle.KrakenGrip: return new Look // Kraken: spray off the whirlpool
                 {
                     Edge = new Color(0.95f, 0.42f, 0.3f, 0.95f), Ripple = new Color(0.45f, 0.95f, 0.9f, 0.9f),

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Palace
 {
     // How a frame is drawn.
-    public enum FramePattern { Solid, Double, Dotted, Dashed, Gradient, Rainbow, Studs, Laurel, Rift, Eyes, Hazard, Bolt, Waves, Hearts, Stars, Checker, Rope, Vinyl, Football, Cog, Tentacle }
+    public enum FramePattern { Solid, Double, Dotted, Dashed, Gradient, Rainbow, Studs, Laurel, Rift, Eyes, Hazard, Bolt, Waves, Hearts, Stars, Checker, Rope, Vinyl, Football, Cog, Tentacle, DragonScales, Gas, Folds, Rails }
 
     // How a frame moves (most don't).
     public enum FrameAnimation { None, Pulse, Spin, Sparkle, Flicker, Shimmer }
@@ -397,6 +397,48 @@ namespace Palace
                     baseCol = Color.Lerp(baseCol, f.colour * 0.3f, Mathf.Clamp01(1.8f - d) * 0.85f);
                     if (d < 1f) baseCol = Color.Lerp(baseCol, FootballArt.SmallBall(p / size, f.colour * 0.3f, size), Mathf.Clamp01(0.5f - d));
                     alpha = Mathf.Max(band, Mathf.Clamp01(1f - d));
+                    break;
+                }
+                case FramePattern.DragonScales:
+                {
+                    // Two rows of overlapping scales, bright at the tips.
+                    const float around = 26f;
+                    float edge = ThemeArt.ScaleTile(new Vector2(ang * around, t * 1.7f), out float id), d = Mathf.Abs(r - mid) - (r1 - r0) * 0.5f;
+                    baseCol = Color.Lerp(f.colour * 0.75f, f.colour2, 0.15f + 0.45f * (1f - edge) + 0.35f * id);
+                    baseCol = Color.Lerp(baseCol, f.colour * 0.25f, Mathf.Clamp01((edge - 0.76f) * 5f));
+                    baseCol = Color.Lerp(baseCol, f.colour * 0.2f, Mathf.Clamp01(1.4f + d) * 0.7f);
+                    baseCol.a = 1f;
+                    break;
+                }
+                case FramePattern.Folds:
+                {
+                    // Folded paper: a ring of triangles, each side of a crease catching the light differently.
+                    float turn = ang * 20f, x = turn - Mathf.Floor(turn), y = Mathf.Clamp01((r - r0) / (r1 - r0));
+                    bool point = Mathf.Abs(x - 0.5f) * 2f < 1f - y; // pointing out, or in
+                    float crease = Mathf.Abs(Mathf.Abs(x - 0.5f) * 2f - (1f - y));
+                    baseCol = point ? Color.Lerp(f.colour, Color.white, x < 0.5f ? 0.18f : 0f) : Color.Lerp(f.colour2, f.colour, x < 0.5f ? 0.12f : 0.3f);
+                    baseCol = Color.Lerp(baseCol, Color.white, Mathf.Clamp01(1f - crease * 9f) * 0.7f);
+                    baseCol.a = 1f;
+                    break;
+                }
+                case FramePattern.Rails:
+                {
+                    // A railway running round: two glowing rails laid over dark sleepers.
+                    float tie = Mathf.Abs(Mathf.Repeat(ang * 26f, 1f) - 0.5f), y = Mathf.Abs(r - mid) / width;
+                    baseCol = Color.Lerp(f.colour * 0.35f, f.colour, Mathf.Clamp01((0.27f - tie) * 12f));
+                    float rail = Mathf.Abs(y - 0.62f);
+                    baseCol = Color.Lerp(baseCol, f.colour2 * 0.6f, Mathf.Clamp01(1f - rail * 2.6f) * 0.6f);
+                    baseCol = Color.Lerp(baseCol, Color.Lerp(f.colour2, Color.white, 0.35f), Mathf.Clamp01((0.2f - rail) * 9f));
+                    baseCol.a = 1f;
+                    break;
+                }
+                case FramePattern.Gas:
+                {
+                    // Burning gas racing round: white-hot at the head, cooling as it trails away.
+                    float head = Mathf.Repeat(ang * 2f + t * 0.12f, 1f), streak = 0.5f + 0.5f * Mathf.Sin(ang * Mathf.PI * 2f * 9f + t * 9f);
+                    baseCol = ThemeArt.Gas(Mathf.Lerp(0.95f, 0.36f, Mathf.Pow(head, 1.6f)));
+                    baseCol = Color.Lerp(baseCol, baseCol * 0.6f, streak * 0.45f);
+                    baseCol.a = 1f;
                     break;
                 }
                 case FramePattern.Tentacle:

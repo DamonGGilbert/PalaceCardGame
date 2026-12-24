@@ -24,7 +24,9 @@ namespace Palace
         Stadium, Pitch, Scarf,               // Matchday Red and Matchday Blue (the football collections)
         Outrun, Vapor, Koi,                  // Sunset Drive, Vapor Dream, Crimson Clan (ThemeMotifs)
         Magician, Cogs, Rain, Veins,         // Grand Illusion, Clockwork, Downpour, Azure Veins (ThemeMotifsSets)
-        Kraken                               // Kraken (KrakenMotif)
+        Kraken,                              // Kraken (KrakenMotif)
+        Candy, Pyramids, DragonEye, Hole,    // Sugar Rush, Pharaoh's Gold, Emerald Dragon, Event Horizon (ThemeMotifsMore)
+        Origami, GhostTrain                  // Origami Garden, Ghost Train (ThemeMotifsStory)
     }
 
     // How an animated design moves (the animated ones are the expensive ones).
@@ -1061,6 +1063,12 @@ namespace Palace
                 case Motif.Rain: return Rain(s, q, cell);
                 case Motif.Veins: return Veins(s, q, cell);
                 case Motif.Kraken: return Kraken(s, q, cell);
+                case Motif.Origami: return Origami(s, q, cell);
+                case Motif.GhostTrain: return GhostTrain(s, q, cell);
+                case Motif.Candy: return Candy(s, q, cell);
+                case Motif.Pyramids: return Pyramids(s, q, cell);
+                case Motif.DragonEye: return DragonEye(s, q, cell);
+                case Motif.Hole: return Hole(s, q, cell);
                 case Motif.TailScales:
                 {
                     // Mermaid-tail scales: rounded scales with gold rims, a sheen of colour rolling across them and a few glints.

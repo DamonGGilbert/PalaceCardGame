@@ -288,8 +288,14 @@
 - [x] All of it follows Settings → Animations: Fast is quicker, Off turns it off
 
 ## Six new sets, a real katana and coming back after ads ✅ (code)
-- [x] Grand Illusion (magician), Clockwork (machine cogs), Downpour (heavy rain) and Azure Veins (glowing blue veins): every item about 10,000 coins (9,000 to 11,000, `Set.aroundTen`), each with its own burn and win (Table/TableFxSets.cs, Cosmetics/ThemeMotifsSets.cs, Visuals/ThemeArtSets.cs)
+- [x] Grand Illusion (magician), Clockwork (machine cogs), Downpour (heavy rain) and Azure Veins (glowing blue veins): every item about 10,000 coins (9,000 to 11,000, `Set.about = 10`), each with its own burn and win (Table/TableFxSets.cs, Cosmetics/ThemeMotifsSets.cs, Visuals/ThemeArtSets.cs)
 - [x] Kraken, a sixth new set at the same prices: tentacles rise from a whirlpool and drag the cards under (Visuals/KrakenArt.cs, Cosmetics/KrakenMotif.cs, Table/TableFxKraken.cs)
 - [x] Matchday White: the same pieces and the same prices as Matchday Red and Blue
 - [x] Crimson Clan's katana is a proper curved sword: it waits, cuts the whole row in one fast slash, then the cards slide apart along the cut
 - [x] Ads: if the player leaves through an ad and comes back by the game's icon, the game carries on instead of waiting for the ad for ever (still to try on a real Android phone)
+
+## Six more sets: two at 10k, two at 12k, two at 14k ✅ (code)
+- [x] About 10,000 coins a piece (9,000 to 11,000): Sugar Rush (a bouncing gobstopper squashes the cards into sweets) and Pharaoh's Gold (two carved slabs slam shut and pour away as sand)
+- [x] About 12,000 coins a piece (11,000 to 13,000): Emerald Dragon (the cards freeze into emerald and a dragon bites through them) and Event Horizon (a black hole draws the cards out into strands)
+- [x] About 14,000 coins a piece (13,000 to 15,000): Origami Garden (the cards fold themselves into paper cranes and fly off) and Ghost Train (the cards leap into the wagons of a ghost train)
+- [x] Drawn in code: Visuals/ThemeArtMore.cs and ThemeArtStory.cs, Cosmetics/ThemeMotifsMore.cs and ThemeMotifsStory.cs, Table/TableFxMore.cs and TableFxStory.cs. `Set.about` sets the price range. Thirty sets in all

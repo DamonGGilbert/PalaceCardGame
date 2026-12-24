@@ -940,6 +940,12 @@ namespace Palace
                 case CelebrationStyle.SunsetRush: return (FxSprites.Streak, new Color(0.25f, 0.95f, 1f), new Color(1f, 0.25f, 0.65f), 60f, false);
                 case CelebrationStyle.VaporDream: return (null, new Color(1f, 0.45f, 0.8f), new Color(0.4f, 0.95f, 1f), 18f, true);
                 case CelebrationStyle.FromTheDeep: return (FxSprites.Ring, new Color(0.8f, 1f, 0.96f), new Color(1f, 0.5f, 0.38f), 34f, true);
+                case CelebrationStyle.ThousandCranes: return (BurnArt.Crane(3), new Color(1f, 0.55f, 0.45f), new Color(1f, 0.85f, 0.5f), 56f, true);
+                case CelebrationStyle.MidnightArrival: return (FxSprites.Puff, new Color(0.62f, 1f, 0.9f), new Color(0.25f, 0.75f, 0.7f), 54f, true);
+                case CelebrationStyle.SweetVictory: return (BurnArt.Sweet(0), Color.white, new Color(0.8f, 1f, 0.95f), 50f, false);
+                case CelebrationStyle.PharaohRise: return (FxSprites.Sparkle, new Color(1f, 0.87f, 0.5f), new Color(0.3f, 0.55f, 1f), 36f, false);
+                case CelebrationStyle.DragonRoar: return (FxSprites.Dot, new Color(0.9f, 1f, 0.65f), new Color(0.15f, 0.9f, 0.5f), 30f, true);
+                case CelebrationStyle.Supernova: return (FxSprites.Star, new Color(1f, 0.82f, 0.5f), new Color(0.8f, 0.45f, 1f), 32f, true);
                 case CelebrationStyle.WhiteGoal: return (FxSprites.Football, Color.white, new Color(0.8f, 0.83f, 0.9f), 34f, false);
                 case CelebrationStyle.GrandFinale: return (FxSprites.Star, new Color(1f, 0.85f, 0.4f), new Color(0.75f, 0.4f, 1f), 34f, true);
                 case CelebrationStyle.FullSteam: return (FxSprites.SmallCog, new Color(1f, 0.8f, 0.4f), new Color(0.9f, 0.55f, 0.35f), 36f, false);

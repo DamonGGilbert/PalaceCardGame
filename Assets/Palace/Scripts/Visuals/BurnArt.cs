@@ -45,6 +45,12 @@ namespace Palace
                 case FxStyle.Downpour: return Umbrella;
                 case FxStyle.VeinSurge: return VeinWeb;
                 case FxStyle.KrakenGrip: return Kraken;
+                case FxStyle.PaperCranes: return Crane(CraneFrames - 1);
+                case FxStyle.AllAboard: return TrainFront;
+                case FxStyle.Gobstopper: return Gobstopper;
+                case FxStyle.SealedTomb: return Scarab;
+                case FxStyle.DragonBite: return EmeraldDragon(DragonFrames - 1);
+                case FxStyle.Spaghettified: return BlackHoleWhole;
                 case FxStyle.Abduction: return Saucer;
                 case FxStyle.Water: return Shark;
                 case FxStyle.Inferno: return Dragon;
@@ -77,6 +83,12 @@ namespace Palace
                 case FxStyle.CogCrusher: _ = BigCog; break;
                 case FxStyle.Downpour: _ = FxSprites.RainLine; _ = FxSprites.Puff; break;
                 case FxStyle.VeinSurge: _ = VeinWeb; break;
+                case FxStyle.PaperCranes: for (int i = 0; i < 3; i++) _ = Folded(i); for (int i = 0; i < CraneFrames; i++) _ = Crane(i); break;
+                case FxStyle.AllAboard: _ = TrainSide; _ = Wagon; _ = TrainWheel; break;
+                case FxStyle.Gobstopper: _ = Gobstopper; for (int i = 0; i < 5; i++) _ = Sweet(i); break;
+                case FxStyle.SealedTomb: _ = Slab; _ = SlabGlow; break;
+                case FxStyle.DragonBite: _ = Crystal; _ = Gem; for (int i = 0; i < DragonFrames; i++) _ = EmeraldDragon(i); break;
+                case FxStyle.Spaghettified: _ = GasDisc; _ = BlackHole; break;
                 case FxStyle.KrakenGrip: _ = Whirlpool; for (int i = 0; i < ThemeArt.ArmFrames; i++) _ = Tentacle(i); break;
                 case FxStyle.Abduction: _ = Saucer; _ = Beam; break;
                 case FxStyle.Biohazard: _ = Flask; _ = Goo; break;
@@ -757,6 +769,54 @@ namespace Palace
             frame = Mathf.Clamp(frame, 0, ThemeArt.ArmFrames - 1);
             return Get("tentacle" + frame, 256, p => ThemeArt.ArmFrame(frame, p, 2f / 256f));
         }
+
+        // Sugar Rush, Pharaoh's Gold, Emerald Dragon and Event Horizon (ThemeArtMore).
+        private static readonly int[] Sweets = { 0xFF5AA0, 0x3CC8B4, 0xFFB52E, 0x8A6AF0, 0xFF6A4A };
+        public static Sprite Gobstopper => Get("gobstopper", 256, p => ThemeArt.Gobstopper(p, 2f / 256f, C(0xFF5AA0), C(0xFFF6FA)));
+        public static Sprite Lollipop => Get("lollipop", 256, p => ThemeArt.Lollipop(p, 2f / 256f, 0f, C(0xFF4C98), C(0xFFF4F8)));
+        public static Sprite Sweet(int kind)
+        {
+            kind = Mathf.Abs(kind) % Sweets.Length;
+            return Get("sweet" + kind, 128, p => ThemeArt.Sweet(p, 2f / 128f, C(Sweets[kind])));
+        }
+        public static Sprite Scarab => Get("scarab", 256, p => ThemeArt.Scarab(p, 2f / 256f, 1f));
+        public static Sprite Slab => Get("slab", 256, p => ThemeArt.Slab(p, 2f / 256f, false));
+        public static Sprite SlabGlow => Get("slabglow", 256, p => ThemeArt.Slab(p, 2f / 256f, true));
+        public const int DragonFrames = 3; // the jaw, from shut to wide open
+        public static Sprite EmeraldDragon(int frame)
+        {
+            frame = Mathf.Clamp(frame, 0, DragonFrames - 1);
+            return Get("emeralddragon" + frame, 320, p => ThemeArt.Dragon(p, 2f / 320f, frame / (DragonFrames - 1f), C(0x18A868), C(0xE8B840)));
+        }
+        public static Sprite Crystal => Get("crystal", 256, p => ThemeArt.Crystal(p));
+        public static Sprite Emerald => Get("emerald", 256, p => ThemeArt.Gem(p, 2f / 256f) * new Color(0.2f, 0.95f, 0.55f));
+        public static Sprite Gem => Get("gem", 64, p => ThemeArt.Gem(p, 2f / 64f));
+        public static Sprite GasDisc => Get("gasdisc", 256, p => ThemeArt.GasDisc(p, 0f));
+        public static Sprite BlackHole => Get("blackhole", 384, p => ThemeArt.BlackHole(p, 2f / 384f, 0f, false)); // the turning gas behind it is a picture of its own
+        public static Sprite BlackHoleWhole => Get("blackholewhole", 256, p => ThemeArt.BlackHole(p, 2f / 256f, 0f, true));
+
+        // Origami Garden and Ghost Train (ThemeArtStory). The paper is white, to be tinted.
+        public const int CraneFrames = 5; // wings down to wings up
+        public static Sprite Crane(int frame)
+        {
+            frame = Mathf.Clamp(frame, 0, CraneFrames - 1);
+            return Get("crane" + frame, 192, p => ThemeArt.Crane(p, 2f / 192f, frame / (CraneFrames - 1f), Color.white));
+        }
+        public static Sprite BigCrane => Get("bigcrane", 320, p => ThemeArt.Crane(p, 2f / 320f, 0.95f, C(0xFF6A5A)));
+        public static Sprite Folded(int step) => Get("folded" + step, 192, p => ThemeArt.Folded(p, 2f / 192f, step, Color.white));
+        public static Sprite PaperHill(int layer) => Get("paperhill" + layer, 256, p =>
+        {
+            float x = p.x * 2.6f, d = p.y - 0.72f - ThemeArt.Ridge(x, layer) * 0.9f, crease = Mathf.Repeat(x * 1.3f + d * 0.9f, 1f);
+            var paper = Color.white * (crease < 0.5f ? 1f : 0.9f);
+            paper = Color.Lerp(paper, Color.white, Mathf.Clamp01(1.4f - Mathf.Abs(d) / 0.012f));
+            float cover = Mathf.Clamp01(0.5f - d * 128f);
+            paper.a = cover;
+            return cover > 0f ? paper : new Color(0f, 0f, 0f, 0.35f * Mathf.Clamp01(1f - d / 0.07f)); // its shadow on the hill behind
+        });
+        public static Sprite TrainFront => Get("trainfront", 384, p => ThemeArt.TrainFront(p, 2f / 384f, 1f));
+        public static Sprite TrainSide => Get("trainside", 320, p => ThemeArt.TrainSide(p, 2f / 320f));
+        public static Sprite Wagon => Get("wagon", 256, p => ThemeArt.Wagon(p, 2f / 256f));
+        public static Sprite TrainWheel => Get("trainwheel", 128, p => ThemeArt.TrainWheel(p, 2f / 128f));
 
         // One velvet curtain: deep folds, gold along its right-hand edge.
         public static Sprite Curtain => Get("curtain", 256, p =>
