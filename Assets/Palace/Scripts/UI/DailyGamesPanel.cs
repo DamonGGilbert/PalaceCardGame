@@ -7,10 +7,10 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // The Daily games screen: Higher or Lower on the left (played right here) and the Quick Duel on the right (opens the table).
+    // The Daily games screen: Higher or Lower (played right here), the Quick Duel (opens the table), Don't Get Burned and Card Sudoku (screens of their own).
     public sealed class DailyGamesPanel : MonoBehaviour
     {
-        private const float CardW = 150f, CardH = 210f;
+        private const float CardW = 128f, CardH = 179f, TextX = 146f, TextW = 590f; // each tile: the picture on the left, the words on the right
 
         private CardTheme cardTheme;
         private Transform box, callBox;
@@ -32,11 +32,13 @@ namespace Palace
 
         private void Build(RectTransform layer)
         {
-            box = UIKit.FullPanel(layer, new Vector2(1320f, 840f));
+            box = UIKit.FullPanel(layer, new Vector2(1860f, 840f));
             UIKit.Label(box, "Daily games", 50f, new Vector2(900f, 70f), new Vector2(0f, 366f), TextAlignmentOptions.Center, UIKit.Gold, true);
             resets = UIKit.Label(box, "", 24f, new Vector2(900f, 36f), new Vector2(0f, 316f), TextAlignmentOptions.Center, UIKit.Muted);
             BuildCalls();
             BuildDuel();
+            BuildField();
+            BuildSudoku();
             UIKit.Button(box, "Close", new Vector2(260f, 72f), new Vector2(0f, -368f), () => Destroy(gameObject), false, 30f);
             StartCoroutine(Clock());
             StartCoroutine(UIMotion.Appear(box));
@@ -54,19 +56,33 @@ namespace Palace
             }
         }
 
+        // One game's tile in the 2 x 2 grid, with its name and how to play.
+        private Transform Tile(int place, string title, string about)
+        {
+            Transform p = UIKit.Panel(box, new Vector2(912f, 296f), new Vector2(place % 2 == 0 ? -464f : 464f, place < 2 ? 138f : -170f), new Color(0f, 0f, 0f, 0.35f)).transform;
+            UIKit.Label(p, title, 36f, new Vector2(TextW, 46f), new Vector2(TextX, 122f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            UIKit.Label(p, about, 22f, new Vector2(TextW, 60f), new Vector2(TextX, 67f), TextAlignmentOptions.Center, UIKit.Text).textWrappingMode = TextWrappingModes.Normal;
+            return p;
+        }
+
+        // A tile's prize, a small line under it, and its PLAY button (a quieter one once today's prize is gone).
+        private void Prize(Transform p, string prizeText, string note, bool forCoins, Action play)
+        {
+            UIKit.Label(p, prizeText, 27f, new Vector2(TextW, 40f), new Vector2(TextX, 18f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            UIKit.Label(p, note, 21f, new Vector2(TextW, 54f), new Vector2(TextX, -28f), TextAlignmentOptions.Center, UIKit.Muted).textWrappingMode = TextWrappingModes.Normal;
+            UIKit.Button(p, forCoins ? "PLAY" : "Play for fun", new Vector2(320f, 76f), new Vector2(TextX, -97f), play, forCoins, 30f);
+        }
+
         // Higher or Lower
 
         private void BuildCalls()
         {
-            callBox = UIKit.Panel(box, new Vector2(620f, 610f), new Vector2(-325f, -14f), new Color(0f, 0f, 0f, 0.35f)).transform;
-            UIKit.Label(callBox, "Higher or Lower", 38f, new Vector2(560f, 50f), new Vector2(0f, 264f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            UIKit.Label(callBox, "Will the next card be higher or lower than 7?", 23f, new Vector2(580f, 34f), new Vector2(0f, 222f), TextAlignmentOptions.Center, UIKit.Text);
-            steps = UIBuild.Rect("Steps", callBox, new Vector2(580f, 60f), new Vector2(0f, 168f));
-            cards = UIBuild.Rect("Cards", callBox, new Vector2(580f, CardH), new Vector2(0f, 14f));
-            callMessage = UIKit.Label(callBox, "", 26f, new Vector2(590f, 70f), new Vector2(0f, -146f), TextAlignmentOptions.Center, UIKit.Text, true);
-            callMessage.textWrappingMode = TextWrappingModes.Normal;
-            higher = UIKit.Button(callBox, "HIGHER", new Vector2(250f, 84f), new Vector2(-140f, -240f), () => Call(true), true, 32f);
-            lower = UIKit.Button(callBox, "LOWER", new Vector2(250f, 84f), new Vector2(140f, -240f), () => Call(false), true, 32f);
+            callBox = Tile(0, "Higher or Lower", "Will the next card be higher or lower than 7?");
+            steps = UIBuild.Rect("Steps", callBox, new Vector2(TextW, 56f), new Vector2(TextX, 24f));
+            cards = UIBuild.Rect("Cards", callBox, new Vector2(270f, CardH), new Vector2(-300f, 0f));
+            callMessage = UIKit.Label(callBox, "", 24f, new Vector2(TextW, 36f), new Vector2(TextX, -30f), TextAlignmentOptions.Center, UIKit.Text, true);
+            higher = UIKit.Button(callBox, "HIGHER", new Vector2(250f, 76f), new Vector2(TextX - 134f, -97f), () => Call(true), true, 30f);
+            lower = UIKit.Button(callBox, "LOWER", new Vector2(250f, 76f), new Vector2(TextX + 134f, -97f), () => Call(false), true, 30f);
             RefreshCalls();
             ShowCards(null);
         }
@@ -78,7 +94,7 @@ namespace Palace
             for (int i = 0; i < DailyGames.CallPrizes.Length; i++)
             {
                 bool done = i < right;
-                var pill = UIKit.Panel(steps, new Vector2(180f, 56f), new Vector2((i - 1) * 194f, 0f), done ? new Color(0.16f, 0.42f, 0.22f, 0.95f) : new Color(0f, 0f, 0f, 0.4f));
+                var pill = UIKit.Panel(steps, new Vector2(180f, 56f), new Vector2((i - 1) * 190f, 0f), done ? new Color(0.16f, 0.42f, 0.22f, 0.95f) : new Color(0f, 0f, 0f, 0.4f));
                 UIKit.Label(pill.transform, (i + 1) + ":  " + Loc.F("{0} coins", DailyGames.CallPrizes[i]), 22f, new Vector2(172f, 40f), Vector2.zero, TextAlignmentOptions.Center, done ? Color.white : UIKit.Gold, true);
             }
             bool can = DailyGames.CanCall;
@@ -93,9 +109,9 @@ namespace Palace
         private void ShowCards(Card? next)
         {
             foreach (Transform c in cards) Destroy(c.gameObject);
-            Face(new Card(-1, Rank.Seven, Suit.Hearts), new Vector2(-110f, 0f));
-            if (next.HasValue) { StartCoroutine(UIMotion.PopIn(new[] { Face(next.Value, new Vector2(110f, 0f)) })); return; }
-            Back(cards, new Vector2(110f, 0f), CardW, CardH);
+            Face(new Card(-1, Rank.Seven, Suit.Hearts), new Vector2(-68f, 0f));
+            if (next.HasValue) { StartCoroutine(UIMotion.PopIn(new[] { Face(next.Value, new Vector2(68f, 0f)) })); return; }
+            Back(cards, new Vector2(68f, 0f), CardW, CardH);
         }
 
         private void Call(bool up)
@@ -127,24 +143,31 @@ namespace Palace
         private Transform Face(Card card, Vector2 at)
         {
             var holder = UIBuild.Rect("Card", cards, new Vector2(CardW, CardH), at);
-            CardView face = CardFactory.Spawn(null, cardTheme, holder);
+            RealCard(holder, cardTheme, card, CardH);
+            return holder;
+        }
+
+        // A real playing card in the equipped deck.
+        internal static void RealCard(Transform holder, CardTheme theme, Card card, float height)
+        {
+            CardView face = CardFactory.Spawn(null, theme, holder);
             face.SetInteractable(false);
             face.ShowCard(card, true);
             var rt = (RectTransform)face.transform;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = Vector2.zero;
-            rt.localScale = Vector3.one * (CardH / CardView.Height);
+            rt.localScale = Vector3.one * (height / CardView.Height);
             foreach (var g in face.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
-            return holder;
         }
 
-        private static Image Back(Transform parent, Vector2 at, float w, float h)
+        internal static Image Back(Transform parent, Vector2 at, float w, float h)
         {
             Sprite back = Cosmetics.Back != null ? Cosmetics.Back.Back : null;
             if (back == null && CosmeticLibrary.Instance != null && CosmeticLibrary.Instance.backs.Count > 0) back = CosmeticLibrary.Instance.backs[0].Back;
             var img = UIBuild.Image("Back", parent, back, back != null ? Color.white : new Color(0.5f, 0.15f, 0.12f), new Vector2(w, h), at);
             img.preserveAspect = true;
             img.raycastTarget = false;
+            if (Cosmetics.Back != null) CosmeticAnimator.Apply(img, Cosmetics.Back); // moving backs move here too
             return img;
         }
 
@@ -152,27 +175,87 @@ namespace Palace
 
         private void BuildDuel()
         {
-            Transform p = UIKit.Panel(box, new Vector2(620f, 610f), new Vector2(325f, -14f), new Color(0f, 0f, 0f, 0.35f)).transform;
-            UIKit.Label(p, "Quick Duel", 38f, new Vector2(560f, 50f), new Vector2(0f, 264f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            var info = UIKit.Label(p, Loc.F("You against one computer: 3 face-down cards and {0} in your hand. No deck. First to run out of cards wins!", DailyGames.DuelHand), 23f, new Vector2(580f, 68f), new Vector2(0f, 206f), TextAlignmentOptions.Center, UIKit.Text);
-            info.textWrappingMode = TextWrappingModes.Normal;
+            Transform p = Tile(1, "Quick Duel", Loc.F("You against one computer: 3 face-down cards and {0} in your hand. First to run out of cards wins!", DailyGames.DuelHand));
             for (int i = 0; i < 3; i++)
             {
-                var b = Back(p, new Vector2((i - 1) * 118f, 60f + (i == 1 ? 8f : 0f)), 106f, 148f);
+                var b = Back(p, new Vector2(-300f + (i - 1) * 84f, i == 1 ? 8f : 0f), 106f, 148f);
                 b.rectTransform.localEulerAngles = new Vector3(0f, 0f, (1 - i) * 7f);
             }
             bool forCoins = DailyGames.CanDuel;
-            UIKit.Label(p, Loc.F("Win: {0} coins", DailyGames.DuelWin) + "      " + Loc.F("Lose: {0} coins", DailyGames.DuelLose), 28f, new Vector2(580f, 42f), new Vector2(0f, -66f), TextAlignmentOptions.Center, UIKit.Gold, true);
             int streak = DailyGames.DuelStreak;
             string line = streak > 0 ? Loc.F("Win streak: {0}. Win the next one for +{1} extra coins.", streak, DailyGames.StreakBonus(streak + 1))
                 : Loc.F("Win on more than one day in a row for up to +{0} extra coins.", DailyGames.DuelStreakMax);
             if (!forCoins) line += "\n" + Loc.T("Today's prize is used. You can still play for fun.");
-            UIKit.Label(p, line, 21f, new Vector2(580f, 72f), new Vector2(0f, -136f), TextAlignmentOptions.Center, UIKit.Muted).textWrappingMode = TextWrappingModes.Normal;
-            UIKit.Button(p, forCoins ? "PLAY" : "Play for fun", new Vector2(340f, 84f), new Vector2(0f, -240f), () =>
+            Prize(p, Loc.F("Win: {0} coins", DailyGames.DuelWin) + "      " + Loc.F("Lose: {0} coins", DailyGames.DuelLose), line, forCoins, () =>
             {
                 DailyGames.StartDuel();
                 GameLaunch.LoadGame();
-            }, forCoins, 32f);
+            });
+        }
+
+        // Don't Get Burned
+
+        private void BuildField()
+        {
+            Transform p = Tile(2, "Don't Get Burned", "Find the four hidden 10s by thinking, not guessing.");
+            var glow = UIBuild.Image("Glow", p, FxSprites.Dot, new Color(1f, 0.42f, 0.08f, 0.55f), new Vector2(330f, 250f), new Vector2(-300f, 0f));
+            glow.raycastTarget = false;
+            for (int i = 0; i < 3; i++) // two backs with a burn card between them
+            {
+                var at = new Vector2(-300f + (i - 1) * 84f, i == 1 ? 8f : 0f);
+                if (i != 1) { Back(p, at, 106f, 148f).rectTransform.localEulerAngles = new Vector3(0f, 0f, (1 - i) * 7f); continue; }
+                RealCard(UIBuild.Rect("Burn card", p, new Vector2(106f, 148f), at), cardTheme, new Card(-1, Rank.Ten, Suit.Hearts), 148f);
+                UIBuild.Image("Flame", p, EmojiArt.Get(8), Color.white, new Vector2(80f, 80f), at).raycastTarget = false;
+            }
+            bool forCoins = DailyGames.CanFieldPay;
+            Prize(p, Loc.F("Clear the table: {0} coins", DailyGames.FieldPrize), forCoins ? "Once a day. If you get burned, just try again." : "Today's prize is won. You can still play for fun.", forCoins, () =>
+            {
+                BurnFieldPanel.Open(transform.parent, cardTheme);
+                Destroy(gameObject);
+            });
+        }
+
+        // Card Sudoku
+
+        private void BuildSudoku()
+        {
+            Transform p = Tile(3, "Card Sudoku", "Fill the table so every row, column and box has the numbers 1 to 6.");
+            for (int i = 0; i < 6; i++) // one box of six, with two cards still to find
+            {
+                var at = new Vector2(-300f + (i % 3 - 1) * 82f, i < 3 ? 56f : -56f);
+                if (i == 1 || i == 5) Back(p, at, 76f, 105f);
+                else NumberCard(UIBuild.Rect("Card", p, new Vector2(76f, 105f), at), cardTheme, i + 1, CardSudokuPanel.SuitOf(i + 1), new Vector2(76f, 105f), Color.white);
+            }
+            bool forCoins = DailyGames.CanSudokuPay;
+            Prize(p, Loc.F("Finish the puzzle: {0} coins", DailyGames.SudokuPrize), forCoins ? "A new puzzle every day. It's kept if you leave part way." : "Today's prize is won. You can still play for fun.", forCoins, () =>
+            {
+                CardSudokuPanel.Open(transform.parent, cardTheme);
+                Destroy(gameObject);
+            });
+        }
+
+        // A card from the player's own deck with one big number on it (the minigames' cards).
+        internal static void NumberCard(Transform holder, CardTheme theme, int number, Suit suit, Vector2 size, Color paper, float up = 0f)
+        {
+            float k = size.y / 170f;
+            Color ink = theme.InkFor(suit);
+            bool wash = theme.DarkDeck && paper != Color.white; // tinting a dark card doesn't show, so lay the colour over it
+            UIBuild.Image("Card", holder, theme.Face, wash ? Color.white : paper, size, Vector2.zero).raycastTarget = false;
+            if (wash)
+            {
+                UIBuild.Image("Tint", holder, null, new Color(paper.r, paper.g, paper.b, paper.a * 0.45f), size - new Vector2(12f, 12f) * k, Vector2.zero).raycastTarget = false;
+                ink = Color.Lerp(ink, Color.white, 0.55f);
+            }
+            foreach (int side in new[] { -1, 1 })
+            {
+                var pip = UIBuild.Image("Suit", holder, theme.GetSuitSprite(suit), ink, new Vector2(24f, 24f) * k, new Vector2(side * 40f, side * -62f) * k);
+                pip.preserveAspect = true;
+                pip.raycastTarget = false;
+                if (side > 0) pip.rectTransform.localEulerAngles = new Vector3(0f, 0f, 180f);
+            }
+            var label = UIKit.Label(holder, number.ToString(), 84f * k, new Vector2(size.x, 100f * k), new Vector2(0f, up * k), TextAlignmentOptions.Center, ink, true);
+            if (theme.rankFont != null) label.font = theme.rankFont;
+            label.raycastTarget = false;
         }
 
         // Testing only: make a call as if HIGHER was tapped.

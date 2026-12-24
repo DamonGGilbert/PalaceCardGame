@@ -4,15 +4,16 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The two daily mini-games: Higher or Lower (call a 7, up to 3 in a row) and the Quick Duel (a very short 1v1).
+    // The daily mini-games: Higher or Lower (call a 7, up to 3 in a row), the Quick Duel (a very short 1v1), Don't Get Burned (find the burn cards) and Card Sudoku.
     public static class DailyGames
     {
         // Higher or Lower: the total won for 1, 2 and 3 right in a row.
-        public static readonly int[] CallPrizes = { 20, 50, 100 };
-        public const int DuelWin = 100, DuelLose = 10, DuelStreakStep = 10, DuelStreakMax = 50, DuelHand = 2;
+        public static readonly int[] CallPrizes = { 100, 200, 300 };
+        public const int DuelWin = 250, DuelLose = 10, DuelStreakStep = 10, DuelStreakMax = 50, DuelHand = 2;
 
         private const string CallDay = "palace.hilo.day", CallRight = "palace.hilo.right", CallOver = "palace.hilo.over",
-            DuelDay = "palace.duel.day", DuelStreakKey = "palace.duel.streak", DuelOpen = "palace.duel.open";
+            DuelDay = "palace.duel.day", DuelStreakKey = "palace.duel.streak", DuelOpen = "palace.duel.open", FieldDay = "palace.field.day",
+            SudokuDay = "palace.sudoku.day", SudokuSaveDay = "palace.sudoku.saveday", SudokuSave = "palace.sudoku.save", SudokuLeft = "palace.sudoku.hints";
 
         private static readonly System.Random Rng = new System.Random();
         public static event Action Changed;
@@ -20,7 +21,7 @@ namespace Palace
         // A clock moved backwards counts as "already played", so it can't be used to play again.
         private static bool NewDay(string key) => PlayerPrefs.GetInt(key, -10) < Progress.Today;
 
-        public static int Waiting => (CanCall ? 1 : 0) + (CanDuel ? 1 : 0);
+        public static int Waiting => (CanCall ? 1 : 0) + (CanDuel ? 1 : 0) + (CanFieldPay ? 1 : 0) + (CanSudokuPay ? 1 : 0);
 
         // Higher or Lower
 
@@ -89,10 +90,44 @@ namespace Palace
             return (coins, bonus, streak);
         }
 
-        // Testing only: both games ready to play again.
+        // Don't Get Burned: the first table cleared each day pays; there's no cost for getting burned and no limit on tries.
+        public const int FieldPrize = 500;
+        public static bool CanFieldPay => NewDay(FieldDay);
+
+        // A table was cleared: pays today's prize if it hasn't been won yet. Returns the coins won.
+        public static int ClearedField() => PayOnceToday(FieldDay, FieldPrize);
+
+        private static int PayOnceToday(string key, int prize)
+        {
+            if (!NewDay(key)) return 0;
+            PlayerPrefs.SetInt(key, Progress.Today);
+            Cosmetics.AddCoins(prize);
+            PlayerPrefs.Save();
+            Changed?.Invoke();
+            return prize;
+        }
+
+        // Card Sudoku: one puzzle a day pays when it's finished; more can be played for fun.
+        public const int SudokuPrize = 100, SudokuHints = 3;
+        public static bool CanSudokuPay => NewDay(SudokuDay);
+        public static int FinishSudoku() => PayOnceToday(SudokuDay, SudokuPrize);
+
+        // Today's puzzle as it was left: its numbers (null if not started) and the hints left.
+        public static (string numbers, int hints) SavedSudoku => PlayerPrefs.GetInt(SudokuSaveDay, -10) == Progress.Today
+            ? (PlayerPrefs.GetString(SudokuSave, null), PlayerPrefs.GetInt(SudokuLeft, SudokuHints)) : (null, SudokuHints);
+
+        public static void SaveSudoku(int day, string numbers, int hints)
+        {
+            PlayerPrefs.SetInt(SudokuSaveDay, day);
+            PlayerPrefs.SetString(SudokuSave, numbers);
+            PlayerPrefs.SetInt(SudokuLeft, hints);
+            PlayerPrefs.Save();
+        }
+
+        // Testing only: all the games ready to play again.
         public static void ResetForTesting()
         {
-            foreach (string k in new[] { CallDay, CallRight, CallOver, DuelDay, DuelStreakKey, DuelOpen }) PlayerPrefs.DeleteKey(k);
+            foreach (string k in new[] { CallDay, CallRight, CallOver, DuelDay, DuelStreakKey, DuelOpen, FieldDay, SudokuDay, SudokuSaveDay, SudokuSave, SudokuLeft }) PlayerPrefs.DeleteKey(k);
             Changed?.Invoke();
         }
     }

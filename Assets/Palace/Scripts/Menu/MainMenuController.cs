@@ -303,7 +303,7 @@ namespace Palace
             bool automated = Array.IndexOf(runArgs, "-palace-autoplay") >= 0 || Array.IndexOf(runArgs, "-palace-net") >= 0 || Array.IndexOf(runArgs, "-palace-nametest") >= 0
                              || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0 || Array.IndexOf(runArgs, "-palace-shoptest") >= 0
                              || Array.IndexOf(runArgs, "-palace-strikeshots") >= 0 || Array.IndexOf(runArgs, "-palace-friendshots") >= 0 || Array.IndexOf(runArgs, "-palace-liveshots") >= 0
-                             || Array.IndexOf(runArgs, "-palace-burnshots") >= 0 || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-tipstest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0 || Array.IndexOf(runArgs, "-palace-leavetest") >= 0;
+                             || Array.IndexOf(runArgs, "-palace-burnshots") >= 0 || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-tipstest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0 || Array.IndexOf(runArgs, "-palace-field") >= 0 || Array.IndexOf(runArgs, "-palace-leavetest") >= 0;
             firstRunTest = Array.IndexOf(runArgs, "-palace-firstrun") >= 0; // testing only: the first-launch order
             if (firstRunTest) AdConsent.TestAsk = true;
             bool backFromGame = GameLaunch.SplashShown;
@@ -342,6 +342,7 @@ namespace Palace
             else if (Array.IndexOf(args, "-palace-strikeshots") >= 0) StartCoroutine(StrikeShots());
             else if (Array.IndexOf(args, "-palace-friendshots") >= 0) StartCoroutine(FriendShots());
             else if (Array.IndexOf(args, "-palace-burnshots") >= 0) StartCoroutine(BurnShots());
+            else if (Array.IndexOf(args, "-palace-field") >= 0) StartCoroutine(FieldShots());
             else if (Array.IndexOf(args, "-palace-custperf") >= 0) StartCoroutine(CustomisePerf());
             else if (Array.IndexOf(args, "-palace-leavetest") >= 0) StartCoroutine(LeaveTest());
             else if (Array.IndexOf(args, "-palace-liveshots") >= 0) StartCoroutine(LiveShots());
@@ -2032,6 +2033,62 @@ namespace Palace
             MenuFx.Coins(mainPanel.transform, 250);
             for (int i = 0; i < 3; i++) yield return Shot("c3_main_coins" + i, 0.2f);
             yield return new WaitForSecondsRealtime(1f);
+            Application.Quit();
+        }
+
+        // Testing only (-palace-field folder): Don't Get Burned played by itself: burned, cleared for coins, then cleared for fun. Then Card Sudoku twice.
+        private IEnumerator FieldShots()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            string dir = args[Array.IndexOf(args, "-palace-field") + 1];
+            Directory.CreateDirectory(dir);
+            void Shot(string name) => TestShots.Capture(Path.Combine(dir, name + ".png"));
+            while (!mainPanel.activeSelf) yield return null;
+            yield return new WaitForSecondsRealtime(1f);
+            if (popup != null) ClosePopup();
+            DailyGames.ResetForTesting();
+            var games = DailyGamesPanel.Open(root, cardTheme);
+            yield return new WaitForSecondsRealtime(0.8f);
+            Shot("menu");
+            yield return new WaitForSecondsRealtime(0.4f);
+            Destroy(games.gameObject);
+            int coins = Cosmetics.Coins;
+            for (int go = 0; go < 3; go++)
+            {
+                int n = go;
+                var field = BurnFieldPanel.Open(root, cardTheme);
+                yield return new WaitForSecondsRealtime(0.9f);
+                yield return field.TestPlay(name => Shot(n + "_" + name), go == 0);
+                Destroy(field.gameObject);
+                Debug.Log("[BurnField] coins won by go " + (go + 1) + ": " + (Cosmetics.Coins - coins));
+                coins = Cosmetics.Coins;
+            }
+            for (int go = 0; go < 2; go++)
+            {
+                int n = go;
+                var sudoku = CardSudokuPanel.Open(root, cardTheme);
+                yield return new WaitForSecondsRealtime(0.9f);
+                yield return sudoku.TestPlay(name => Shot("s" + n + "_" + name));
+                Destroy(sudoku.gameObject);
+                Debug.Log("[Sudoku] coins won by go " + (go + 1) + ": " + (Cosmetics.Coins - coins));
+                coins = Cosmetics.Coins;
+            }
+            games = DailyGamesPanel.Open(root, cardTheme);
+            yield return new WaitForSecondsRealtime(0.8f);
+            games.TestCall();
+            yield return new WaitForSecondsRealtime(2f);
+            string won = "";
+            for (int tries = 0; tries < 500 && DailyGames.RightToday < 3; tries++)
+            {
+                DailyGames.ResetForTesting();
+                won = "";
+                while (DailyGames.CanCall) won += DailyGames.Call(true).coins + " ";
+            }
+            Debug.Log("[BurnField] three calls right won " + won);
+            Shot("after");
+            yield return new WaitForSecondsRealtime(0.4f);
+            DailyGames.ResetForTesting();
+            Debug.Log("[BurnField] TEST DONE");
             Application.Quit();
         }
 

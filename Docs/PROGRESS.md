@@ -299,3 +299,12 @@
 - [x] About 12,000 coins a piece (11,000 to 13,000): Emerald Dragon (the cards freeze into emerald and a dragon bites through them) and Event Horizon (a black hole draws the cards out into strands)
 - [x] About 14,000 coins a piece (13,000 to 15,000): Origami Garden (the cards fold themselves into paper cranes and fly off) and Ghost Train (the cards leap into the wagons of a ghost train)
 - [x] Drawn in code: Visuals/ThemeArtMore.cs and ThemeArtStory.cs, Cosmetics/ThemeMotifsMore.cs and ThemeMotifsStory.cs, Table/TableFxMore.cs and TableFxStory.cs. `Set.about` sets the price range. Thirty sets in all
+
+
+## Two new daily games and bigger prizes ✅ (code)
+- [x] Don't Get Burned: 24 cards face down with the four 10s hidden among them. Turn over the rest, using the numbers to work out where the 10s are; never a guess. The first table cleared each day pays 500 coins, and getting burned costs nothing (Core/BurnField.cs, UI/BurnFieldPanel.cs)
+- [x] Turning over a 10 sweeps every card into a pile, which burns with the player's own burn effect
+- [x] Card Sudoku: a 6 x 6 puzzle, a new one every day, worked out without guessing. 100 coins once a day; a half-finished puzzle is kept until midnight; three hints (Core/CardSudoku.cs, UI/CardSudokuPanel.cs)
+- [x] Both use the player's own deck and card back, and neither has a clock
+- [x] Higher or Lower pays 100, 200 or 300 coins for 1, 2 or 3 in a row, and winning the Quick Duel pays 250
+- [x] The Daily games screen shows all four in a 2 x 2 grid. Test: `-palace-field <dir>`

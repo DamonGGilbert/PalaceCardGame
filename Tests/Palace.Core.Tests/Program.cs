@@ -19,6 +19,8 @@ internal static class Program
         SwapBeforePlay();
         GameModes();
         QuickDuel();
+        DontGetBurned();
+        Sudoku();
         Console.WriteLine();
         Console.WriteLine($"RESULT: {passed} passed, {failed} failed");
         return failed == 0 ? 0 : 1;
@@ -1712,6 +1714,141 @@ internal static class Program
         var old = new BinaryReader(new MemoryStream(lobby, 1, lobby.Length - 1 - 11)); // without the mode (9 bytes) and the countdown (2)
         Palace.Net.NetProtocol.ReadLobby(old);
         Check(Palace.Net.NetProtocol.ReadMode(old) == null, "a room from an older version (no mode sent) is treated as Classic");
+    }
+
+    // The daily card game Don't Get Burned.
+    private static void DontGetBurned()
+    {
+        Console.WriteLine("\nDon't Get Burned");
+        var rng = new Random(5);
+        bool opens = true, seven = true, numbers = true, solvable = true, together = true;
+        int tries = 0, worst = 0;
+        long slowest = 0, slowHint = 0;
+        for (int t = 0; t < 1500; t++)
+        {
+            var f = new BurnField(t);
+            int first = rng.Next(BurnField.Cells);
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var turned = f.Turn(first);
+            slowest = Math.Max(slowest, watch.ElapsedMilliseconds);
+            tries += f.Tries;
+            worst = Math.Max(worst, f.Tries);
+            if (f.State == BurnField.Result.Burned || f.Number(first) != 0 || turned.Count < 4 || turned[0] != first || f.SafeLeft < 5) opens = false;
+            int burns = 0;
+            for (int i = 0; i < BurnField.Cells; i++)
+            {
+                if (f.IsBurn(i)) burns++;
+                int n = 0;
+                for (int j = 0; j < BurnField.Cells; j++)
+                    if (j != i && f.IsBurn(j) && Math.Abs(i % BurnField.Columns - j % BurnField.Columns) <= 1 && Math.Abs(i / BurnField.Columns - j / BurnField.Columns) <= 1) n++;
+                if (f.Number(i) != n) numbers = false;
+            }
+            if (burns != BurnField.BurnCards) seven = false;
+            // play it only with cards that can be proved safe
+            while (f.State == BurnField.Result.Playing)
+            {
+                watch.Restart();
+                int c = f.SafeCard();
+                slowHint = Math.Max(slowHint, watch.ElapsedMilliseconds);
+                if (c < 0 || f.IsBurn(c) || f.IsOpen(c)) { solvable = false; break; }
+                f.Turn(c);
+            }
+            if (f.State != BurnField.Result.Cleared || f.SafeLeft != 0) together = false;
+        }
+        Check(opens, "the first card is never a burn card and always opens up some of the table");
+        Check(seven, $"every table has {BurnField.BurnCards} burn cards");
+        Check(numbers, "every number is right");
+        Check(solvable, "every table can be cleared without guessing, and a hint is never a burn card");
+        Check(together, "turning over every safe card clears the table");
+        Check(slowest < 400, $"dealing is quick (slowest {slowest} ms; {tries / 1500f:0.0} deals on average, {worst} at most)");
+
+        Check(slowHint < 200, $"a hint is quick (slowest {slowHint} ms)");
+
+        var g = new BurnField(3);
+        Check(g.SafeCard() == -1, "no hint before the first card");
+        g.Turn(0);
+        int burn = -1;
+        for (int i = 0; i < BurnField.Cells; i++) if (g.IsBurn(i)) burn = i;
+        g.ToggleMark(burn);
+        Check(g.IsMarked(burn) && g.Turn(burn).Count == 0 && g.State == BurnField.Result.Playing, "a marked card can't be turned over by accident");
+        g.ToggleMark(burn);
+        Check(!g.IsMarked(burn) && g.Turn(burn).Count == 1 && g.State == BurnField.Result.Burned && g.Hit == burn, "turning over a burn card ends the table");
+        Check(g.Turn(BurnField.Cells - 1).Count == 0 && !g.ToggleMark(1), "nothing can be turned or marked once it's over");
+    }
+
+    // The daily 6 x 6 Card Sudoku.
+    private static void Sudoku()
+    {
+        Console.WriteLine("\nCard Sudoku");
+        bool rules = true, clues = true, hints = true, one = true, same = true;
+        int most = 0;
+        long slowest = 0;
+        for (int day = 0; day < 1500; day++)
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var s = new CardSudoku(day);
+            slowest = Math.Max(slowest, watch.ElapsedMilliseconds);
+            string start = s.Save();
+            if (start != new CardSudoku(day).Save()) same = false;
+            int given = 0;
+            for (int i = 0; i < CardSudoku.Cells; i++) if (s.IsGiven(i)) given++;
+            most = Math.Max(most, given);
+            if (given < CardSudoku.Clues || given > 20) clues = false;
+            if (day < 300 && Answers(start.Select(c => c - '0').ToArray()) != 1) one = false;
+            int steps = 0;
+            while (!s.Done && steps++ < 40) if (s.Hint() < 0) break;
+            if (!s.Done || !s.Full || steps != CardSudoku.Cells - given) hints = false;
+            for (int k = 0; k < 6; k++)
+                for (int n = 1; n <= 6; n++)
+                {
+                    int row = 0, col = 0, box = 0;
+                    for (int c = 0; c < 36; c++)
+                    {
+                        if (s.At(c) != n) continue;
+                        if (c / 6 == k) row++;
+                        if (c % 6 == k) col++;
+                        if (c / 12 * 2 + c % 6 / 3 == k) box++;
+                    }
+                    if (row != 1 || col != 1 || box != 1) rules = false;
+                }
+        }
+        Check(rules, "every row, column and box holds 1 to 6 once");
+        Check(clues, $"every puzzle starts with {CardSudoku.Clues} to 20 numbers (most {most})");
+        Check(one, "every puzzle has exactly one answer");
+        Check(hints, "hints finish every puzzle, one right number at a time");
+        Check(same, "everyone gets the same puzzle on the same day");
+        Check(slowest < 300, $"a puzzle is made quickly (slowest {slowest} ms)");
+
+        var p = new CardSudoku(7);
+        int fixedCell = -1, empty = -1;
+        for (int i = 0; i < 36; i++) if (p.IsGiven(i)) fixedCell = i; else empty = i;
+        Check(!p.Set(fixedCell, 1) && !p.Set(empty, 7) && p.Set(empty, 3) && p.At(empty) == 3, "only empty cards can be filled, with 1 to 6");
+        var q = new CardSudoku(7);
+        q.Load(p.Save());
+        q.Load("rubbish");
+        Check(q.Save() == p.Save(), "a half-finished puzzle comes back as it was left");
+        var w = new CardSudoku(7);
+        int row0 = empty / 6 * 6, there = 0;
+        for (int i = row0; i < row0 + 6; i++) if (w.At(i) > 0) there = w.At(i);
+        if (there > 0) { w.Set(empty, there); Check(w.Clashes(empty) && w.Hint() == empty && !w.Clashes(empty), "a repeated number clashes, and a hint puts the mistake right first"); }
+    }
+
+    private static int Answers(int[] grid, int cell = 0)
+    {
+        while (cell < 36 && grid[cell] > 0) cell++;
+        if (cell == 36) return 1;
+        int found = 0;
+        for (int n = 1; n <= 6 && found < 2; n++)
+        {
+            bool fits = true;
+            for (int c = 0; c < 36; c++)
+                if (grid[c] == n && (c / 6 == cell / 6 || c % 6 == cell % 6 || (c / 12 == cell / 12 && c % 6 / 3 == cell % 6 / 3))) fits = false;
+            if (!fits) continue;
+            grid[cell] = n;
+            found += Answers(grid, cell + 1);
+            grid[cell] = 0;
+        }
+        return found;
     }
 
     private static int CountCards(GameState s)
