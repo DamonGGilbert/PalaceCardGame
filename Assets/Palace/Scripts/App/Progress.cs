@@ -37,7 +37,7 @@ namespace Palace
 
         // tuning
 
-        public const int DailyBonusCoins = 75, DailyBonusXp = 50, TutorialXp = 60;
+        public const int DailyBonusCoins = 200, DailyBonusXp = 50, TutorialXp = 60;
         public static int XpToNextLevel(int level) => 100 + 25 * (level - 1);
         public static int LevelUpCoins(int newLevel) => 40 + 10 * newLevel;
 
@@ -95,33 +95,34 @@ namespace Palace
             }
         }
 
+        // Easy ones pay 80 to 100 coins, harder ones 150 to 200.
         public static readonly Daily[] DailyPool =
         {
-            new Daily("games3", "Play 3 games", Track.Games, 3, 40),
-            new Daily("games5", "Play 5 games", Track.Games, 5, 70),
-            new Daily("win1", "Win a game", Track.Wins, 1, 50),
-            new Daily("win2", "Win 2 games", Track.Wins, 2, 80),
-            new Daily("burn3", "Burn the pile 3 times", Track.Burns, 3, 50),
-            new Daily("burn5", "Burn the pile 5 times", Track.Burns, 5, 80),
-            new Daily("skip3", "Skip 3 players with 8s", Track.Skips, 3, 40),
-            new Daily("rev2", "Reverse play twice with a Queen", Track.Reverses, 2, 40),
-            new Daily("multi4", "Play 2 or more cards together, 4 times", Track.MultiPlays, 4, 40),
-            new Daily("top2", "Be one of the first half of players to finish, twice (like 1st or 2nd of 4)", Track.TopHalf, 2, 60),
-            new Daily("clean1", "Finish a game without picking up the pile", Track.NoPickUpGame, 1, 70),
-            new Daily("seven3", "Call HIGHER or LOWER with a 7, 3 times", Track.Sevens, 3, 40),
-            new Daily("ace1", "Burn the pile with an Ace", Track.AceBurns, 1, 50),
-            new Daily("big1", "Play a game with 5 or more players to the end", Track.BigTableGame, 1, 50),
-            new Daily("hard1", "Win a game against Hard computers", Track.HardWin, 1, 90),
-            new Daily("special5", "Play 5 special cards (2, 7, 8, 10, Q or A)", Track.SpecialCards, 5, 40),
-            new Daily("cards30", "Play 30 cards", Track.CardsPlayed, 30, 40),
-            new Daily("two3", "Reset the pile with a 2, 3 times", Track.Twos, 3, 40),
-            new Daily("ten2", "Burn the pile with a 10, twice", Track.Tens, 2, 50),
-            new Daily("quad1", "Burn the pile with four of a kind", Track.FourOfAKind, 1, 80),
-            new Daily("three3", "Copy the card below with a 3, 3 times", Track.Threes, 3, 40),
-            new Daily("down3", "Play 3 of your face-down cards", Track.FaceDownPlays, 3, 50),
-            new Daily("dskip1", "Skip 2 players at once with two 8s", Track.DoubleSkip, 1, 60),
-            new Daily("spin1", "Spin the prize wheel", Track.WheelSpins, 1, 30),
-            new Daily("normal1", "Win a game against Normal or Hard computers (or friends)", Track.NormalWin, 1, 70)
+            new Daily("games3", "Play 3 games", Track.Games, 3, 90),
+            new Daily("games5", "Play 5 games", Track.Games, 5, 170),
+            new Daily("win1", "Win a game", Track.Wins, 1, 100),
+            new Daily("win2", "Win 2 games", Track.Wins, 2, 180),
+            new Daily("burn3", "Burn the pile 3 times", Track.Burns, 3, 100),
+            new Daily("burn5", "Burn the pile 5 times", Track.Burns, 5, 180),
+            new Daily("skip3", "Skip 3 players with 8s", Track.Skips, 3, 90),
+            new Daily("rev2", "Reverse play twice with a Queen", Track.Reverses, 2, 90),
+            new Daily("multi4", "Play 2 or more cards together, 4 times", Track.MultiPlays, 4, 90),
+            new Daily("top2", "Be one of the first half of players to finish, twice (like 1st or 2nd of 4)", Track.TopHalf, 2, 150),
+            new Daily("clean1", "Finish a game without picking up the pile", Track.NoPickUpGame, 1, 170),
+            new Daily("seven3", "Call HIGHER or LOWER with a 7, 3 times", Track.Sevens, 3, 90),
+            new Daily("ace1", "Burn the pile with an Ace", Track.AceBurns, 1, 100),
+            new Daily("big1", "Play a game with 5 or more players to the end", Track.BigTableGame, 1, 100),
+            new Daily("hard1", "Win a game against Hard computers", Track.HardWin, 1, 200),
+            new Daily("special5", "Play 5 special cards (2, 7, 8, 10, Q or A)", Track.SpecialCards, 5, 90),
+            new Daily("cards30", "Play 30 cards", Track.CardsPlayed, 30, 90),
+            new Daily("two3", "Reset the pile with a 2, 3 times", Track.Twos, 3, 90),
+            new Daily("ten2", "Burn the pile with a 10, twice", Track.Tens, 2, 100),
+            new Daily("quad1", "Burn the pile with four of a kind", Track.FourOfAKind, 1, 180),
+            new Daily("three3", "Copy the card below with a 3, 3 times", Track.Threes, 3, 90),
+            new Daily("down3", "Play 3 of your face-down cards", Track.FaceDownPlays, 3, 100),
+            new Daily("dskip1", "Skip 2 players at once with two 8s", Track.DoubleSkip, 1, 150),
+            new Daily("spin1", "Spin the prize wheel", Track.WheelSpins, 1, 80),
+            new Daily("normal1", "Win a game against Normal or Hard computers (or friends)", Track.NormalWin, 1, 170)
         };
 
         // events

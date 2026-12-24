@@ -154,8 +154,13 @@ namespace Palace
             friendsInfo.text = open != null ? Loc.F("{0} is waiting. Join!", open.Name) : Friends.All.Count == 0 ? Loc.T("Play online to add friends")
                 : leader == null ? (best > 0 ? Loc.T("You're top this week!") : Loc.T("This week's leaderboard"))
                 : Loc.F("Top: {0} ({1} pts)", leader, best.ToString("N0"));
+            RefreshPicture();
+        }
 
-            // Your picture and frame beside the level badge.
+        // Your picture and frame in the corner.
+        private void RefreshPicture()
+        {
+            if (menuAvatarPic == null) return;
             Sprite pic = GameSettings.AvatarIfUnlocked >= 0 ? AvatarArt.Get(GameSettings.AvatarIfUnlocked) : null;
             menuAvatarPic.sprite = pic;
             menuAvatarPic.enabled = pic != null;
@@ -222,6 +227,7 @@ namespace Palace
             if (this == null) return;
             Cosmetics.ApplyThemes(tableTheme, cardTheme);
             if (felt != null) felt.sprite = tableTheme.CurrentTable;
+            RefreshPicture(); // a new picture or frame shows straight away
             foreach (var b in decorBacks) if (b != null) b.Theme = cardTheme;
             if (coinsLabel != null) coinsLabel.text = Loc.F("{0} coins", Cosmetics.Coins);
         }
@@ -303,7 +309,7 @@ namespace Palace
             bool automated = Array.IndexOf(runArgs, "-palace-autoplay") >= 0 || Array.IndexOf(runArgs, "-palace-net") >= 0 || Array.IndexOf(runArgs, "-palace-nametest") >= 0
                              || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0 || Array.IndexOf(runArgs, "-palace-shoptest") >= 0
                              || Array.IndexOf(runArgs, "-palace-strikeshots") >= 0 || Array.IndexOf(runArgs, "-palace-friendshots") >= 0 || Array.IndexOf(runArgs, "-palace-liveshots") >= 0
-                             || Array.IndexOf(runArgs, "-palace-burnshots") >= 0 || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-tipstest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0 || Array.IndexOf(runArgs, "-palace-field") >= 0 || Array.IndexOf(runArgs, "-palace-leavetest") >= 0;
+                             || Array.IndexOf(runArgs, "-palace-burnshots") >= 0 || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-tipstest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0 || Array.IndexOf(runArgs, "-palace-field") >= 0 || Array.IndexOf(runArgs, "-palace-equip") >= 0 || Array.IndexOf(runArgs, "-palace-leavetest") >= 0;
             firstRunTest = Array.IndexOf(runArgs, "-palace-firstrun") >= 0; // testing only: the first-launch order
             if (firstRunTest) AdConsent.TestAsk = true;
             bool backFromGame = GameLaunch.SplashShown;
@@ -343,6 +349,7 @@ namespace Palace
             else if (Array.IndexOf(args, "-palace-friendshots") >= 0) StartCoroutine(FriendShots());
             else if (Array.IndexOf(args, "-palace-burnshots") >= 0) StartCoroutine(BurnShots());
             else if (Array.IndexOf(args, "-palace-field") >= 0) StartCoroutine(FieldShots());
+            else if (Array.IndexOf(args, "-palace-equip") >= 0) StartCoroutine(EquipCheck());
             else if (Array.IndexOf(args, "-palace-custperf") >= 0) StartCoroutine(CustomisePerf());
             else if (Array.IndexOf(args, "-palace-leavetest") >= 0) StartCoroutine(LeaveTest());
             else if (Array.IndexOf(args, "-palace-liveshots") >= 0) StartCoroutine(LiveShots());
@@ -2033,6 +2040,62 @@ namespace Palace
             MenuFx.Coins(mainPanel.transform, 250);
             for (int i = 0; i < 3; i++) yield return Shot("c3_main_coins" + i, 0.2f);
             yield return new WaitForSecondsRealtime(1f);
+            Application.Quit();
+        }
+
+        // Testing only (-palace-equip folder): wins one item of every kind and two pictures, presses Equip Item on each, and checks it's worn. Puts everything back after.
+        private IEnumerator EquipCheck()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            string dir = args[Array.IndexOf(args, "-palace-equip") + 1];
+            Directory.CreateDirectory(dir);
+            while (!mainPanel.activeSelf) yield return null;
+            yield return new WaitForSecondsRealtime(1f);
+            if (popup != null) ClosePopup();
+            while (ItemReveal.Take() != null) { }
+            int wasPicture = GameSettings.Avatar, xp = PlayerPrefs.GetInt("palace.xp", 0), bad = 0;
+            PlayerPrefs.SetInt("palace.xp", 10000000); // every picture unlocked
+            foreach (CosmeticCategory c in Enum.GetValues(typeof(CosmeticCategory)))
+            {
+                var items = CosmeticLibrary.Instance.Items(c);
+                if (items == null || items.Count < 3) continue;
+                string worn = PlayerPrefs.GetString("palace.equip." + c, "");
+                var item = items[items.Count - 2];
+                if (Cosmetics.IsEquipped(c, item)) item = items[items.Count - 3];
+                bool owned = Cosmetics.Owns(item);
+                if (!owned) PlayerPrefs.SetInt("palace.own." + item.id, 1);
+                ItemReveal.Won(item);
+                yield return new WaitForSecondsRealtime(1.8f);
+                bool pressed = customise.TestPressEquip(), ok = pressed && Cosmetics.IsEquipped(c, item);
+                if (item is FrameSkin f) ok &= menuAvatarFrame.sprite == f.Sprite;
+                if (item is TableSkin) ok &= felt.sprite == tableTheme.CurrentTable;
+                if (!ok) bad++;
+                Debug.Log("[Equip] " + c + ": " + item.displayName + (ok ? " worn" : " NOT WORN, pressed " + pressed));
+                PlayerPrefs.SetString("palace.equip." + c, worn);
+                if (!owned) PlayerPrefs.DeleteKey("palace.own." + item.id);
+            }
+            foreach (string name in new[] { "Vinyl Record", "Horseshoe" })
+            {
+                int i = Array.FindIndex(AvatarArt.Pictures, p => p.name == name);
+                ItemReveal.NewPicture(i);
+                yield return new WaitForSecondsRealtime(1.8f);
+                TestShots.Capture(Path.Combine(dir, name + " prompt.png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+                bool ok = customise.TestPressEquip() && GameSettings.AvatarIfUnlocked == i && menuAvatarPic.sprite == AvatarArt.Get(i);
+                if (!ok) bad++;
+                Debug.Log("[Equip] Picture: " + name + (ok ? " worn and showing on the menu" : " NOT WORN"));
+                yield return new WaitForSecondsRealtime(0.3f);
+                TestShots.Capture(Path.Combine(dir, name + " worn.png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
+            PlayerPrefs.SetInt("palace.xp", xp);
+            Cosmetics.EquipPicture(wasPicture);
+            OpenFriendsFromMenu();
+            progressMenu.OpenTab(0);
+            yield return new WaitForSecondsRealtime(0.8f);
+            TestShots.Capture(Path.Combine(dir, "daily.png"));
+            yield return new WaitForSecondsRealtime(0.4f);
+            Debug.Log("[Equip] TEST DONE, wrong: " + bad);
             Application.Quit();
         }
 

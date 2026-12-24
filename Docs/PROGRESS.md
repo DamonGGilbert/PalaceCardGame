@@ -308,3 +308,5 @@
 - [x] Both use the player's own deck and card back, and neither has a clock
 - [x] Higher or Lower pays 100, 200 or 300 coins for 1, 2 or 3 in a row, and winning the Quick Duel pays 250
 - [x] The Daily games screen shows all four in a 2 x 2 grid. Test: `-palace-field <dir>`
+- [x] Daily challenges pay 80 to 100 coins for easy ones and 150 to 200 for harder ones, plus 200 for finishing all three (Progress.DailyPool)
+- [x] Equip Item (was "Equip it"): a new picture or frame shows on the menu straight away. Test: `-palace-equip <dir>`

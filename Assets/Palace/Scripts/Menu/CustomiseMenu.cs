@@ -440,8 +440,7 @@ namespace Palace
             else if (unlocked)
                 UIKit.Button(t, "Equip", new Vector2(220f, 60f), new Vector2(0f, -112f), () =>
                 {
-                    GameSettings.Avatar = index;
-                    GameSettings.Save();
+                    Cosmetics.EquipPicture(index);
                     AudioManager.Play(Sfx.Select, 0.7f);
                     Refresh();
                 }, true, 26f);
@@ -665,6 +664,18 @@ namespace Palace
             else OpenPicturePrompt(entry.Value.Picture);
         }
 
+        // Testing only: presses the open prompt's Equip Item button. False if there isn't one.
+        public bool TestPressEquip()
+        {
+            if (previewOverlay == null) return false;
+            foreach (var b in previewOverlay.GetComponentsInChildren<Button>())
+            {
+                var label = b.GetComponentInChildren<TextMeshProUGUI>();
+                if (b.transform != previewOverlay.transform && label != null && label.text == Loc.T("Equip Item")) { b.onClick.Invoke(); return true; }
+            }
+            return false;
+        }
+
         private void OpenPreview(CosmeticItem item) => OpenPreview(item, false);
 
         // Over the Customise screen while it's open (the menu area would sit behind it), otherwise over the whole menu.
@@ -754,7 +765,7 @@ namespace Palace
                 }
                 float x = canReplay ? -300f : -150f;
                 if (canReplay) { UIKit.Button(b, "Play again", new Vector2(260f, 70f), new Vector2(x, -362f), () => replay(), false, 28f); x += 300f; }
-                UIKit.Button(b, "Equip it", new Vector2(260f, 70f), new Vector2(x, -362f), () =>
+                UIKit.Button(b, "Equip Item", new Vector2(260f, 70f), new Vector2(x, -362f), () =>
                 {
                     Cosmetics.Equip(itemCategory, item);
                     AudioManager.Play(Sfx.Select);
@@ -810,10 +821,9 @@ namespace Palace
             glow.raycastTarget = false;
             UIBuild.Image("Picture", b, AvatarArt.Get(index), Color.white, new Vector2(260f, 260f), new Vector2(0f, 10f)).raycastTarget = false;
             UIKit.Label(b, "Do you want to equip it?", 34f, new Vector2(820f, 46f), new Vector2(0f, -190f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            UIKit.Button(b, "Equip it", new Vector2(260f, 70f), new Vector2(-150f, -262f), () =>
+            UIKit.Button(b, "Equip Item", new Vector2(260f, 70f), new Vector2(-150f, -262f), () =>
             {
-                GameSettings.Avatar = index;
-                GameSettings.Save();
+                Cosmetics.EquipPicture(index);
                 AudioManager.Play(Sfx.Select);
                 ClosePreview();
                 if (screen != null && screen.activeSelf)

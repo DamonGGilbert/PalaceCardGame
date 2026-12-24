@@ -104,6 +104,14 @@ namespace Palace
             Changed?.Invoke();
         }
 
+        // Wear a profile picture (-1 = your initial).
+        public static void EquipPicture(int index)
+        {
+            GameSettings.Avatar = index;
+            GameSettings.Save();
+            Changed?.Invoke(); // the menu redraws your picture
+        }
+
         private static T Equipped<T>(CosmeticCategory category, List<T> items) where T : CosmeticItem
         {
             if (items == null || items.Count == 0) return null;
