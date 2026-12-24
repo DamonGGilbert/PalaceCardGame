@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
 
@@ -97,8 +98,18 @@ namespace Palace
             }
         }
 
+        [ThreadStatic] private static bool painter; // true on the painter threads
+
+        // Runs row(y) for every row of a picture. On the main thread the spare cores help, because the game is waiting for it.
+        public static void Rows(int count, Action<int> row)
+        {
+            if (painter) for (int y = 0; y < count; y++) row(y);
+            else Parallel.For(0, count, new ParallelOptions { MaxDegreeOfParallelism = Mathf.Clamp(SystemInfo.processorCount - 1, 1, 8) }, row);
+        }
+
         private static void Work()
         {
+            painter = true;
             while (running)
             {
                 if (!signal.Wait(500)) continue; // wake now and then so the thread can stop when the game closes

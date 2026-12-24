@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace Palace
@@ -18,7 +19,28 @@ namespace Palace
         private static bool IsJingle(Sfx s) => s == Sfx.Win || s == Sfx.EventStart || s == Sfx.YourTurn || s == Sfx.Skip || s == Sfx.Reverse || s == Sfx.Reset || s == Sfx.Horn || s == Sfx.Crowd;
 
         private static AudioManager instance;
-        private readonly Dictionary<Sfx, AudioClip> clips = new Dictionary<Sfx, AudioClip>();
+        private static readonly Dictionary<Sfx, AudioClip> clips = new Dictionary<Sfx, AudioClip>();
+        private static readonly Dictionary<Sfx, float[]> sounds = new Dictionary<Sfx, float[]>(); // worked out, not yet needed
+        private static Task making;
+
+        // Works out every sound in the background as the game opens, so the first tap doesn't freeze while they're made.
+        public static void Warm()
+        {
+            if (making == null && !Application.isBatchMode) making = Task.Run(MakeSounds);
+        }
+
+        private static AudioClip Clip(Sfx sfx)
+        {
+            if (clips.TryGetValue(sfx, out AudioClip clip) && clip != null) return clip;
+            Warm();
+            if (!making.IsCompleted) Task.WaitAny(making); // only if a sound is wanted in the first moments
+            if (!sounds.TryGetValue(sfx, out float[] data)) return null;
+            clip = AudioClip.Create(sfx.ToString(), data.Length, 1, SampleRate, false);
+            clip.SetData(data, 0);
+            sounds.Remove(sfx);
+            return clips[sfx] = clip;
+        }
+
         private AudioSource[] sfxSources;
         private AudioSource[] noteSources; // their own, so a new note never bends one that's still ringing
         private int nextSource;
@@ -43,7 +65,8 @@ namespace Palace
         {
             if (Application.isBatchMode) return;
             AudioManager a = Instance;
-            if (!a.clips.TryGetValue(sfx, out AudioClip clip)) return;
+            AudioClip clip = Clip(sfx);
+            if (clip == null) return;
             AudioSource src = a.sfxSources[a.nextSource];
             a.nextSource = (a.nextSource + 1) % a.sfxSources.Length;
             src.pitch = 1f + UnityEngine.Random.Range(-0.04f, 0.04f); // tiny variation so repeats don't sound robotic
@@ -58,7 +81,7 @@ namespace Palace
             AudioSource src = a.noteSources[a.nextNote];
             a.nextNote = (a.nextNote + 1) % a.noteSources.Length;
             src.pitch = Mathf.Pow(2f, semitone / 12f);
-            src.PlayOneShot(a.clips[Sfx.Note], volume * GameSettings.SfxVolume * Master * Jingle);
+            src.PlayOneShot(Clip(Sfx.Note), volume * GameSettings.SfxVolume * Master * Jingle);
         }
 
         private static readonly int[] CoinSteps = { 0, 2, 4, 7, 9 }; // a scale with no sour notes
@@ -72,7 +95,7 @@ namespace Palace
             a.nextNote = (a.nextNote + 1) % a.noteSources.Length;
             step = Mathf.Clamp(step, 0, 11);
             src.pitch = Mathf.Pow(2f, (CoinSteps[step % 5] + step / 5 * 12 - 7) / 12f);
-            src.PlayOneShot(a.clips[Sfx.Coin], volume * GameSettings.SfxVolume * Master * Jingle);
+            src.PlayOneShot(Clip(Sfx.Coin), volume * GameSettings.SfxVolume * Master * Jingle);
         }
 
         private void Init()
@@ -90,14 +113,17 @@ namespace Palace
                 noteSources[i] = gameObject.AddComponent<AudioSource>();
                 noteSources[i].playOnAwake = false;
             }
+        }
 
+        private static void MakeSounds()
+        {
             var rnd = new System.Random(42);
-            clips[Sfx.CardPlay] = Make("card_play", 0.10f, (t, i) => Noise(rnd, 0.35f) * Mathf.Exp(-t * 55f) * 0.8f
+            sounds[Sfx.CardPlay] = Make(0.10f, (t, i) => Noise(rnd, 0.35f) * Mathf.Exp(-t * 55f) * 0.8f
                                                                        + Mathf.Sin(Tau * 150f * t) * Mathf.Exp(-t * 40f) * 0.45f);
-            clips[Sfx.CardDraw] = Make("card_draw", 0.16f, (t, i) => Noise(rnd, 0.2f) * Window(t, 0.16f) * 0.55f);
-            clips[Sfx.Reveal] = Make("reveal", 0.12f, (t, i) => Noise(rnd, 0.5f) * Mathf.Exp(-t * 30f) * 0.95f
+            sounds[Sfx.CardDraw] = Make(0.16f, (t, i) => Noise(rnd, 0.2f) * Window(t, 0.16f) * 0.55f);
+            sounds[Sfx.Reveal] = Make(0.12f, (t, i) => Noise(rnd, 0.5f) * Mathf.Exp(-t * 30f) * 0.95f
                                                                + Mathf.Sin(Tau * 2200f * t) * Mathf.Exp(-t * 120f) * 0.2f);
-            clips[Sfx.PickUp] = Make("pick_up", 0.5f, (t, i) =>
+            sounds[Sfx.PickUp] = Make(0.5f, (t, i) =>
             {
                 float v = 0f;
                 for (int k = 0; k < 4; k++)
@@ -107,16 +133,16 @@ namespace Palace
                 }
                 return Noise(rnd, 0.25f) * v * 0.5f;
             });
-            clips[Sfx.Burn] = Make("burn", 0.85f, (t, i) =>
+            sounds[Sfx.Burn] = Make(0.85f, (t, i) =>
             {
                 float env = Mathf.Clamp01(t / 0.03f) * Mathf.Exp(-t * 3.5f);
                 float crackle = rnd.NextDouble() < 0.004 ? (float)(rnd.NextDouble() * 2 - 1) * 0.7f : 0f;
                 return (Noise(rnd, 0.15f + 0.3f * Mathf.Exp(-t * 4f)) * 0.7f + crackle + Mathf.Sin(Tau * 60f * t) * 0.35f) * env;
             });
-            clips[Sfx.Skip] = Make("skip", 0.22f, (t, i) => Blip(t, 0f, 0.08f, 880f) + Blip(t, 0.11f, 0.08f, 660f));
-            clips[Sfx.Reverse] = MakeSweep("reverse", 0.35f, t => 450f + 450f * Mathf.Sin(Mathf.PI * t / 0.35f));
-            clips[Sfx.Reset] = MakeSweep("reset", 0.25f, t => 300f + 2000f * t);
-            clips[Sfx.Win] = Make("win", 1.1f, (t, i) =>
+            sounds[Sfx.Skip] = Make(0.22f, (t, i) => Blip(t, 0f, 0.08f, 880f) + Blip(t, 0.11f, 0.08f, 660f));
+            sounds[Sfx.Reverse] = MakeSweep(0.35f, t => 450f + 450f * Mathf.Sin(Mathf.PI * t / 0.35f));
+            sounds[Sfx.Reset] = MakeSweep(0.25f, t => 300f + 2000f * t);
+            sounds[Sfx.Win] = Make(1.1f, (t, i) =>
             {
                 float[] notes = { 523.25f, 659.25f, 783.99f, 1046.5f };
                 float v = 0f;
@@ -127,11 +153,11 @@ namespace Palace
                 }
                 return v;
             });
-            clips[Sfx.Select] = Make("select", 0.04f, (t, i) => Mathf.Sin(Tau * 1800f * t) * Mathf.Exp(-t * 180f) * 0.35f);
-            clips[Sfx.Button] = Make("button", 0.06f, (t, i) => (Mathf.Sin(Tau * 1200f * t) + Mathf.Sin(Tau * 600f * t)) * Mathf.Exp(-t * 90f) * 0.25f);
-            clips[Sfx.YourTurn] = Make("your_turn", 0.5f, (t, i) => Blip(t, 0f, 0.35f, 784f) * 0.6f + Blip(t, 0.12f, 0.38f, 1046.5f) * 0.6f);
+            sounds[Sfx.Select] = Make(0.04f, (t, i) => Mathf.Sin(Tau * 1800f * t) * Mathf.Exp(-t * 180f) * 0.35f);
+            sounds[Sfx.Button] = Make(0.06f, (t, i) => (Mathf.Sin(Tau * 1200f * t) + Mathf.Sin(Tau * 600f * t)) * Mathf.Exp(-t * 90f) * 0.25f);
+            sounds[Sfx.YourTurn] = Make(0.5f, (t, i) => Blip(t, 0f, 0.35f, 784f) * 0.6f + Blip(t, 0.12f, 0.38f, 1046.5f) * 0.6f);
             // A seasonal event has started: a bright bell arpeggio with a sparkle on top.
-            clips[Sfx.EventStart] = Make("event_start", 1.6f, (t, i) =>
+            sounds[Sfx.EventStart] = Make(1.6f, (t, i) =>
             {
                 float[] notes = { 783.99f, 987.77f, 1174.66f, 1567.98f };
                 float v = 0f;
@@ -145,9 +171,9 @@ namespace Palace
                 return v;
             });
             // Two goose honks: a nasal buzz that cracks upwards.
-            clips[Sfx.Honk] = Make("honk", 0.5f, (t, i) => Honk(t, 0f, 0.17f, 290f) + Honk(t, 0.23f, 0.24f, 330f));
+            sounds[Sfx.Honk] = Make(0.5f, (t, i) => Honk(t, 0f, 0.17f, 290f) + Honk(t, 0.23f, 0.24f, 330f));
             // Beep beep! A cheerful two-tone van horn.
-            clips[Sfx.Horn] = Make("horn", 0.55f, (t, i) =>
+            sounds[Sfx.Horn] = Make(0.55f, (t, i) =>
             {
                 float env = Mathf.Clamp01(t / 0.01f) * Mathf.Clamp01((0.16f - t) / 0.02f);
                 if (t > 0.22f) env = Mathf.Clamp01((t - 0.22f) / 0.01f) * Mathf.Clamp01((0.52f - t) / 0.03f);
@@ -157,7 +183,7 @@ namespace Palace
                 return v * env * 0.16f;
             });
             // Something enormous waking up: a low, beating drone that swells, with a slow heartbeat.
-            clips[Sfx.Dread] = Make("dread", 4.2f, (t, i) =>
+            sounds[Sfx.Dread] = Make(4.2f, (t, i) =>
             {
                 float swell = Mathf.Clamp01(t / 2.2f) * Mathf.Clamp01((4.2f - t) / 1.2f);
                 float drone = Mathf.Sin(Tau * 55f * t) + 0.8f * Mathf.Sin(Tau * 58.3f * t) + 0.5f * Mathf.Sin(Tau * 82.4f * t) + 0.35f * Mathf.Sin(Tau * 116.5f * t) + 0.2f * Mathf.Sin(Tau * 233f * t);
@@ -165,10 +191,10 @@ namespace Palace
                 return drone * swell * 0.14f + thump * 0.4f + Noise(rnd, 0.04f) * swell * 0.35f;
             });
             // A football being struck: a deep thump with a soft slap of leather.
-            clips[Sfx.Kick] = Make("kick", 0.22f, (t, i) => Mathf.Sin(Tau * (62f * t + 2.6f * (1f - Mathf.Exp(-t * 26f)))) * Mathf.Exp(-t * 17f) * 0.75f
+            sounds[Sfx.Kick] = Make(0.22f, (t, i) => Mathf.Sin(Tau * (62f * t + 2.6f * (1f - Mathf.Exp(-t * 26f)))) * Mathf.Exp(-t * 17f) * 0.75f
                                                              + Noise(rnd, 0.18f) * Mathf.Exp(-t * 60f) * 0.5f);
             // A crowd cheering: a warm roar that swells and dies away.
-            clips[Sfx.Crowd] = Make("crowd", 2.2f, (t, i) =>
+            sounds[Sfx.Crowd] = Make(2.2f, (t, i) =>
             {
                 float swell = Mathf.Clamp01(t / 0.28f) * Mathf.Pow(Mathf.Clamp01((2.2f - t) / 1.7f), 1.4f);
                 float voices = 0f;
@@ -176,7 +202,7 @@ namespace Palace
                 return (Noise(rnd, 0.09f) * 0.75f + voices * 0.02f) * swell;
             });
             // One coin dropping on others: a small, warm "ching".
-            clips[Sfx.Coin] = Make("coin", 0.42f, (t, i) =>
+            sounds[Sfx.Coin] = Make(0.42f, (t, i) =>
             {
                 float v = 0f;
                 foreach (float start in new[] { 0f, 0.055f })
@@ -187,9 +213,9 @@ namespace Palace
                 return v * 0.34f;
             });
             MakeBurnSounds(rnd);
-            clips[Sfx.Boing] = Make("boing", 0.4f, (t, i) => Mathf.Sin(Tau * (190f * t + 9f * Mathf.Sin(Tau * 7f * t) * Mathf.Exp(-t * 5f))) * Mathf.Exp(-t * 8f) * Mathf.Clamp01(t / 0.004f) * 0.5f);
+            sounds[Sfx.Boing] = Make(0.4f, (t, i) => Mathf.Sin(Tau * (190f * t + 9f * Mathf.Sin(Tau * 7f * t) * Mathf.Exp(-t * 5f))) * Mathf.Exp(-t * 8f) * Mathf.Clamp01(t / 0.004f) * 0.5f);
             // One warm, bell-like piano note (C), played at different pitches for tunes.
-            clips[Sfx.Note] = Make("note", 1.3f, (t, i) =>
+            sounds[Sfx.Note] = Make(1.3f, (t, i) =>
             {
                 float w = Tau * 523.25f * t;
                 return (Mathf.Sin(w) * Mathf.Exp(-t * 3.2f) + 0.42f * Mathf.Sin(w * 2f) * Mathf.Exp(-t * 4.5f) + 0.18f * Mathf.Sin(w * 3f) * Mathf.Exp(-t * 7f)
@@ -198,38 +224,38 @@ namespace Palace
         }
 
         // The burn shows' own sounds: all short, round and fairly low, so they're never harsh on a phone.
-        private void MakeBurnSounds(System.Random rnd)
+        private static void MakeBurnSounds(System.Random rnd)
         {
-            clips[Sfx.Pew] = Make("pew", 0.2f, (t, i) => Mathf.Sin(Tau * (260f * t + 34f * (1f - Mathf.Exp(-t * 20f)))) * Mathf.Exp(-t * 17f) * 0.5f);
-            clips[Sfx.Pop] = Make("pop", 0.12f, (t, i) => (Mathf.Sin(Tau * (300f * t + 900f * t * t)) * 0.5f + Noise(rnd, 0.3f) * 0.25f) * Mathf.Exp(-t * 42f));
-            clips[Sfx.Glug] = Make("glug", 1.1f, (t, i) =>
+            sounds[Sfx.Pew] = Make(0.2f, (t, i) => Mathf.Sin(Tau * (260f * t + 34f * (1f - Mathf.Exp(-t * 20f)))) * Mathf.Exp(-t * 17f) * 0.5f);
+            sounds[Sfx.Pop] = Make(0.12f, (t, i) => (Mathf.Sin(Tau * (300f * t + 900f * t * t)) * 0.5f + Noise(rnd, 0.3f) * 0.25f) * Mathf.Exp(-t * 42f));
+            sounds[Sfx.Glug] = Make(1.1f, (t, i) =>
             {
                 float beat = t % 0.16f; // a run of bubbles
                 return Mathf.Sin(Tau * ((170f + 40f * Mathf.Sin(t * 9f)) * beat + 700f * beat * beat)) * Mathf.Exp(-beat * 20f) * Mathf.Clamp01(beat / 0.006f) * Mathf.Clamp01((1.1f - t) * 3f) * 0.5f;
             });
-            clips[Sfx.Crack] = Make("crack", 0.5f, (t, i) =>
+            sounds[Sfx.Crack] = Make(0.5f, (t, i) =>
             {
                 float v = 0f;
                 foreach (float at in new[] { 0f, 0.05f, 0.11f, 0.2f })
                     if (t >= at) v += (Noise(rnd, 0.55f) * 0.5f + Mathf.Sin(Tau * (900f + at * 2600f) * t) * 0.16f) * Mathf.Exp(-(t - at) * 32f) * (1f - at * 2.5f);
                 return v * 0.6f;
             });
-            clips[Sfx.Whoosh] = Make("whoosh", 1f, (t, i) => Noise(rnd, 0.03f + 0.09f * Window(t, 1f)) * Window(t, 1f) * 0.9f);
-            clips[Sfx.Thunder] = Make("thunder", 0.8f, (t, i) => Noise(rnd, 0.05f) * Mathf.Exp(-t * 5f) * (1f + 0.4f * Mathf.Sin(t * 50f)) * 0.9f);
-            clips[Sfx.Laser] = Make("laser", 0.9f, (t, i) => (Mathf.Sin(Tau * 180f * t + 2.2f * Mathf.Sin(Tau * 90f * t)) * 0.6f + Mathf.Sin(Tau * 361f * t) * 0.25f) * Window(t, 0.9f) * 0.3f);
-            clips[Sfx.Splash] = Make("splash", 0.8f, (t, i) => Noise(rnd, 0.16f) * Mathf.Clamp01(t / 0.03f) * Mathf.Exp(-t * 5.5f) * 0.7f);
-            clips[Sfx.Chomp] = Make("chomp", 0.18f, (t, i) => (Mathf.Sin(Tau * (150f * t - 180f * t * t)) * 0.6f + Noise(rnd, 0.3f) * 0.35f) * Mathf.Exp(-t * 24f));
-            clips[Sfx.Roar] = Make("roar", 1.1f, (t, i) => Noise(rnd, 0.07f) * Mathf.Clamp01(t / 0.1f) * Mathf.Clamp01((1.1f - t) / 0.45f) * (0.85f + 0.15f * Mathf.Sin(Tau * 23f * t)) * 0.85f);
-            clips[Sfx.Slash] = Make("slash", 0.3f, (t, i) => Noise(rnd, 0.12f + 0.3f * Mathf.Clamp01(t * 6f)) * Window(t, 0.3f) * 0.55f);
-            clips[Sfx.Boom] = Make("boom", 0.9f, (t, i) => Mathf.Sin(Tau * (46f * t + 3.4f * (1f - Mathf.Exp(-t * 18f)))) * Mathf.Exp(-t * 5f) * 0.7f + Noise(rnd, 0.06f) * Mathf.Exp(-t * 6f) * 0.7f);
+            sounds[Sfx.Whoosh] = Make(1f, (t, i) => Noise(rnd, 0.03f + 0.09f * Window(t, 1f)) * Window(t, 1f) * 0.9f);
+            sounds[Sfx.Thunder] = Make(0.8f, (t, i) => Noise(rnd, 0.05f) * Mathf.Exp(-t * 5f) * (1f + 0.4f * Mathf.Sin(t * 50f)) * 0.9f);
+            sounds[Sfx.Laser] = Make(0.9f, (t, i) => (Mathf.Sin(Tau * 180f * t + 2.2f * Mathf.Sin(Tau * 90f * t)) * 0.6f + Mathf.Sin(Tau * 361f * t) * 0.25f) * Window(t, 0.9f) * 0.3f);
+            sounds[Sfx.Splash] = Make(0.8f, (t, i) => Noise(rnd, 0.16f) * Mathf.Clamp01(t / 0.03f) * Mathf.Exp(-t * 5.5f) * 0.7f);
+            sounds[Sfx.Chomp] = Make(0.18f, (t, i) => (Mathf.Sin(Tau * (150f * t - 180f * t * t)) * 0.6f + Noise(rnd, 0.3f) * 0.35f) * Mathf.Exp(-t * 24f));
+            sounds[Sfx.Roar] = Make(1.1f, (t, i) => Noise(rnd, 0.07f) * Mathf.Clamp01(t / 0.1f) * Mathf.Clamp01((1.1f - t) / 0.45f) * (0.85f + 0.15f * Mathf.Sin(Tau * 23f * t)) * 0.85f);
+            sounds[Sfx.Slash] = Make(0.3f, (t, i) => Noise(rnd, 0.12f + 0.3f * Mathf.Clamp01(t * 6f)) * Window(t, 0.3f) * 0.55f);
+            sounds[Sfx.Boom] = Make(0.9f, (t, i) => Mathf.Sin(Tau * (46f * t + 3.4f * (1f - Mathf.Exp(-t * 18f)))) * Mathf.Exp(-t * 5f) * 0.7f + Noise(rnd, 0.06f) * Mathf.Exp(-t * 6f) * 0.7f);
         }
 
         // synthesis helpers
 
         private const float Tau = Mathf.PI * 2f;
-        private float lowpassState;
+        private static float lowpassState;
 
-        private float Noise(System.Random rnd, float smoothing)
+        private static float Noise(System.Random rnd, float smoothing)
         {
             float white = (float)(rnd.NextDouble() * 2.0 - 1.0);
             lowpassState += (white - lowpassState) * smoothing;
@@ -271,7 +297,7 @@ namespace Palace
             }
         }
 
-        private static AudioClip Make(string name, float seconds, Func<float, int, float> sample, bool fadeEnd = true)
+        private static float[] Make(float seconds, Func<float, int, float> sample, bool fadeEnd = true)
         {
             int count = Mathf.CeilToInt(seconds * SampleRate);
             var data = new float[count];
@@ -281,15 +307,13 @@ namespace Palace
                 data[i] = sample(i / (float)SampleRate, i) * fade;
             }
             Soften(data);
-            var clip = AudioClip.Create(name, count, 1, SampleRate, false);
-            clip.SetData(data, 0);
-            return clip;
+            return data;
         }
 
-        private static AudioClip MakeSweep(string name, float seconds, Func<float, float> frequency)
+        private static float[] MakeSweep(float seconds, Func<float, float> frequency)
         {
             float phase = 0f;
-            return Make(name, seconds, (t, i) =>
+            return Make(seconds, (t, i) =>
             {
                 phase += Tau * frequency(t) / SampleRate;
                 return Mathf.Sin(phase) * Window(t, seconds) * 0.35f;

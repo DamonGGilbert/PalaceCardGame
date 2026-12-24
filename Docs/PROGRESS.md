@@ -318,3 +318,10 @@
 - [x] Android's back button (Esc on a computer) closes menu screens one at a time and asks before leaving the game (UI/BackKey.cs)
 - [x] A sudoku finished just after midnight pays for its own day and leaves the new day's prize
 - [x] Test: `-palace-fixes <picture file>`. Still to try with a real sign-in and back button on a phone
+
+## Faster and smoother ✅ (code)
+- [x] Same 5-player test game on the PC: the table appears in 4.8 s (was 6.3), and frames over 8 ms fell from 165 to 17
+- [x] Pictures are painted on spare processor cores, sounds are made in the background, and letters are drawn once up front
+- [x] A card's face is only redrawn when it would look different; guided tips only look again when something changed
+- [x] Opening the Burns tab no longer freezes (300 ms down to 26 ms); 553 pictures checked, none changed
+- [ ] Not yet timed on a real phone

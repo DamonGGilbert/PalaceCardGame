@@ -14,7 +14,7 @@ namespace Palace
     {
         public static bool Active { get; private set; }
         // "-palace-chatty": computer players talk during a test game too, for pictures.
-        public static bool Chatty => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-palace-chatty") >= 0;
+        public static readonly bool Chatty = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-chatty") >= 0;
 
         // "-palace-netagain" (network tests): after the game, both copies go back to the main menu and play a second online game.
         public static int AgainRound;
@@ -25,7 +25,8 @@ namespace Palace
         private int errors;
         private string shotsDir;
         private bool midShotTaken, lateShotTaken;
-        public static bool BeginnerTest => Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-beginner") >= 0; // new-player tips in ordinary games
+        private static readonly bool AceTest = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-acetest") >= 0;
+        public static readonly bool BeginnerTest = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-beginner") >= 0; // new-player tips in ordinary games
         private float tipTimer;
         private int tipShots;
 
@@ -114,7 +115,7 @@ namespace Palace
                 if (skipTimer > 5f) { skipPressed = true; Debug.Log("[AutoPlay] pressing Skip at turn " + game.State.TurnNumber); controller.OnSkipPressed(); }
             }
             if (!aceTestDone && game.State.Phase == GamePhase.Playing && game.State.Current == controller.LocalPlayerIndex && !controller.IsBusy
-                && game.State.DrawPile.Count > 3 && game.CheckRank(Rank.Two).Legal && Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-acetest") >= 0)
+                && game.State.DrawPile.Count > 3 && game.CheckRank(Rank.Two).Legal && AceTest)
             {
                 aceTestDone = true;
                 controller.StartCoroutine(controller.TestHeldAce(Shot));
@@ -410,6 +411,7 @@ namespace Palace
 
         private void OnEventStarted(GameEvent e)
         {
+            if (stats != null) stats.Doing(e.Type + (e.Cards != null ? " x" + e.Cards.Count : "") + " by " + e.Player);
             if (string.IsNullOrEmpty(shotsDir) || clean) return;
             if (e.Type == GameEventType.CardsPlayed)
             {

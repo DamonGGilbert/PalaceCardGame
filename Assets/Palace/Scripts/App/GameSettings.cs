@@ -285,6 +285,8 @@ namespace Palace
         public static void ApplyFrameRate()
         {
             Application.targetFrameRate = FrameRateIndex == 0 ? 30 : 60;
+            // Nothing here is brighter than white, so skip the extra-bright copy of the screen: less work and battery on phones.
+            if (Camera.main != null) Camera.main.allowHDR = false;
         }
 
         public static void Save() => PlayerPrefs.Save();

@@ -14,6 +14,8 @@ namespace Palace
         // Testing: the loading screen is up.
         public static bool Showing => current != null;
 
+        public static bool Painting; // the burn and win pictures aren't ready yet
+
         private CanvasGroup group;
         private TextMeshProUGUI line;
         private RectTransform[] cards;
@@ -23,6 +25,7 @@ namespace Palace
         public static void Show()
         {
             if (current != null) return;
+            Painting = false;
             var go = new GameObject("LoadingCover");
             DontDestroyOnLoad(go);
             var canvas = go.AddComponent<Canvas>();
@@ -95,9 +98,9 @@ namespace Palace
         {
             hiding = true;
             // Wait for a few smooth frames in a row (the first frames after building the table are slow), but never more than a few seconds.
-            float giveUp = Time.realtimeSinceStartup + 4f;
+            float giveUp = Time.realtimeSinceStartup + 4f, latest = giveUp + 11f;
             int smooth = 0;
-            while ((smooth < 4 || !picturesReady) && Time.realtimeSinceStartup < giveUp)
+            while (Painting && Time.realtimeSinceStartup < latest || (smooth < 4 || !picturesReady) && Time.realtimeSinceStartup < giveUp)
             {
                 yield return null;
                 smooth = Time.unscaledDeltaTime < 0.05f ? smooth + 1 : 0;

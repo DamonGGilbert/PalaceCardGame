@@ -15,6 +15,7 @@ namespace Palace
             Application.targetFrameRate = targetFrameRate;
             // A card game has long thinking pauses; don't let the phone dim mid-game.
             if (keepScreenAwake) Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            AudioManager.Warm();
             // Connect to the store early so unfinished purchases are delivered and prices are ready.
             Shop.Initialize();
             // Ads (Android / iPhone): LevelPlay starts once the player has answered the personalised-ads question.

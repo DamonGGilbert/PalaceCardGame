@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 using static Palace.EmojiArt;
 
@@ -86,14 +88,74 @@ namespace Palace
             return cache[index] = Make("avatar_" + index, (u, v) => Paint(index, u, v));
         }
 
+        private static List<(string name, System.Func<float, float, Color> paint, int size)> wanted; // set while PaintAhead asks what's needed
+        private static readonly Dictionary<string, Color[]> painted = new Dictionary<string, Color[]>();     // painted ahead, waiting to be made into pictures
+        private static Task painting;
+
+        // Paints every picture that `ask` asks for on the spare processor cores. Ask again once it's finished to get them straight away.
+        public static Task PaintAhead(System.Action ask)
+        {
+            painted.Clear();
+            var jobs = wanted = new List<(string name, System.Func<float, float, Color> paint, int size)>();
+            try { ask(); }
+            finally { wanted = null; }
+            if (jobs.Count == 0) return Task.CompletedTask;
+            var strips = new List<(int job, int from)>(); // 16 rows at a time, so a big picture is shared out too
+            var pixels = new Color[jobs.Count][];
+            for (int j = 0; j < jobs.Count; j++)
+            {
+                pixels[j] = new Color[jobs[j].size * jobs[j].size];
+                painted[jobs[j].name] = pixels[j];
+                for (int y = 0; y < jobs[j].size; y += 16) strips.Add((j, y));
+            }
+            // Leave a core for the game, so the loading screen keeps moving.
+            var cores = new ParallelOptions { MaxDegreeOfParallelism = Mathf.Clamp(SystemInfo.processorCount - 1, 1, 8) };
+            return painting = Task.Run(() => Parallel.ForEach(strips, cores, s =>
+                PaintRows(jobs[s.job].paint, jobs[s.job].size, pixels[s.job], s.from, Mathf.Min(s.from + 16, jobs[s.job].size))));
+        }
+
+        // Paints one picture in the background, then hands it over (straight away if it's already drawn).
+        public static void PaintSoon(System.Func<Sprite> ask, System.Action<Sprite> done)
+        {
+            var jobs = wanted = new List<(string name, System.Func<float, float, Color> paint, int size)>();
+            Sprite ready;
+            try { ready = ask(); }
+            finally { wanted = null; }
+            if (jobs.Count == 0) { done(ready); return; }
+            var (name, paint, size) = jobs[0];
+            var pixels = new Color[size * size];
+            ArtPainter.Queue(() => { PaintRows(paint, size, pixels, 0, size); return System.Array.Empty<Color32>(); }, ok =>
+            {
+                if (ok != null) painted[name] = pixels;
+                done(ask());
+            }, true, () => { });
+        }
+
+        // Finished with what PaintAhead painted (or it went wrong: anything missing is painted when it's needed).
+        public static void PaintedAheadDone() => painted.Clear();
+
+        private static void PaintRows(System.Func<float, float, Color> paint, int size, Color[] pixels, int from, int to)
+        {
+            for (int y = from; y < to; y++)
+                for (int x = 0; x < size; x++)
+                    pixels[y * size + x] = paint((x + 0.5f) / size * 2f - 1f, (y + 0.5f) / size * 2f - 1f);
+        }
+
         // A round picture painted pixel by pixel; u and v run from -1 to 1. Also used for the computer characters (CharacterArt).
         public static Sprite Make(string name, System.Func<float, float, Color> paint, int size = N)
         {
+            if (wanted != null)
+            {
+                if (!wanted.Exists(w => w.name == name)) wanted.Add((name, paint, size));
+                return null;
+            }
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, name = name };
-            var pixels = new Color[size * size];
-            for (int y = 0; y < size; y++)
-                for (int x = 0; x < size; x++)
-                    pixels[y * size + x] = paint((x + 0.5f) / size * 2f - 1f, (y + 0.5f) / size * 2f - 1f);
+            if ((painting == null || painting.IsCompleted) && painted.TryGetValue(name, out Color[] pixels)) painted.Remove(name);
+            else
+            {
+                var px = pixels = new Color[size * size];
+                ArtPainter.Rows(size, y => PaintRows(paint, size, px, y, y + 1));
+            }
             tex.SetPixels(pixels);
             tex.Apply(false, false); // keep a copy in memory: Android can wipe graphics memory when the game is paused (an ad, switching apps) and restores from it
             DrawnTextures.Track(tex); // restored if the phone wipes graphics memory

@@ -131,6 +131,18 @@ namespace Palace
         }
 
         // Every frame: tips about your own turn, and showing the next tip once the table is still.
+        private (int, int, int, PlaySource, int) lastLook;
+
+        // False when nothing has happened since the last look, so there's nothing new to explain.
+        private bool Changed(GameState s)
+        {
+            var me = s.Players[local];
+            var look = (s.TurnNumber, s.Discard.Count, me.TotalCards, me.ActiveSource, shown.Count);
+            if (look == lastLook) return false;
+            lastLook = look;
+            return true;
+        }
+
         public void Tick()
         {
             if (online && panel != null && Time.unscaledTime > closeAt) Dismiss();
@@ -138,7 +150,7 @@ namespace Palace
             GameState s = game.Game.State;
 
             if (panel == null && s.Phase == GamePhase.FaceDownRun && s.PendingPlayer == local) Want("facedownrun");
-            if (panel == null && s.Phase == GamePhase.Playing && s.Current == local && !s.Players[local].IsFinished)
+            if (panel == null && s.Phase == GamePhase.Playing && s.Current == local && !s.Players[local].IsFinished && Changed(s))
             {
                 PlayerState me = s.Players[local];
                 Want("play");

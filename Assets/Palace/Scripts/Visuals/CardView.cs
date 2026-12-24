@@ -275,6 +275,7 @@ namespace Palace
 
         private void ApplyTheme()
         {
+            drawnLook = -1;
             if (theme == null || visual == null) return;
 
             shadow.sprite = theme.shadow;
@@ -297,6 +298,8 @@ namespace Palace
             }
         }
 
+        [System.NonSerialized] private int drawnLook = -1; // the face that's drawn now
+
         private void Refresh()
         {
             if (visual == null) return;
@@ -318,6 +321,10 @@ namespace Palace
             if (!showFace) return;
 
             Card c = card.Value;
+            // Drawing the face is the slow part, so it's only done when it would look different.
+            int look = ((int)c.Rank * 4 + (int)c.Suit) * 4 + (GameSettings.ClassicFaces ? 2 : 0) + (GameSettings.LargeText ? 1 : 0);
+            if (look == drawnLook) return;
+            drawnLook = look;
             Color ink = theme != null ? theme.InkFor(c.Suit) : (c.IsRed ? Color.red : Color.black);
             Sprite suitSprite = theme != null ? theme.GetSuitSprite(c.Suit) : null;
 
@@ -326,11 +333,8 @@ namespace Palace
             rankTop.color = ink;
             rankBottom.color = ink;
 
-            foreach (var img in new[] { suitTop, suitBottom, suitCenter })
-            {
-                img.sprite = suitSprite;
-                img.color = ink;
-            }
+            suitTop.sprite = suitBottom.sprite = suitCenter.sprite = suitSprite;
+            suitTop.color = suitBottom.color = suitCenter.color = ink;
 
             // Classic faces: compact corners, pip patterns and court pictures, like a real deck.
             EnsureClassicParts();

@@ -23,6 +23,16 @@ namespace Palace
         public static Sprite SecondarySprite;
         public static TMP_FontAsset Font;
 
+        private static TMP_FontAsset warmed;
+
+        // Draws every letter the game uses in one go. One at a time, as each first appears, made small stutters all through a game.
+        private static void WarmFont()
+        {
+            if (Font == null || warmed == Font || !Application.isPlaying) return;
+            warmed = Font;
+            Font.TryAddCharacters("etaoinshrdlucmfwypvbgkjqxzETAOINSHRDLUCMFWYPVBGKJQXZ0123456789.,!?':;-+%()/&\"£•×…–’=#@* ");
+        }
+
         public static void Init(TableTheme theme)
         {
             if (theme == null) return;
@@ -31,6 +41,7 @@ namespace Palace
             PrimarySprite = theme.buttonPrimary;
             SecondarySprite = MenuColours.Apply(theme.buttonSecondary);
             Font = theme.font;
+            WarmFont();
             Gold = theme.uiAccentColor;
             Text = theme.uiTextColor;
             Muted = theme.uiMutedColor;

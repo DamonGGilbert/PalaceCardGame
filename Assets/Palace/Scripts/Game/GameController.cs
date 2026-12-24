@@ -231,6 +231,7 @@ namespace Palace
                 BuildTable();
                 shownPile.Clear();
                 shownDeck = state.TotalCards;
+                StartCoroutine(PaintPictures());
                 StartCoroutine(DealThenPlay(events));
             }
             else
@@ -332,6 +333,7 @@ namespace Palace
             SavePlayTime();
             Progress.Celebrate -= OnCelebrate;
             Tween.SpeedMultiplier = 1f; // never carry fast-forward into the menu
+            LoadingCover.Painting = false;
             if (net == null) return;
             net.Disconnected -= OnNetDisconnected;
             net.ErrorReceived -= OnNetError;
@@ -606,8 +608,31 @@ namespace Palace
             if (isDuel) { shownPile.AddRange(Game.State.Discard); shownDeck -= shownPile.Count; } // the starter card
             if (IsNetHost) Broadcast(Game.StartEvents);
             if (isBoss) table.EnterVoid();
-            for (int i = 0; i < Game.State.Players.Count; i++) { BurnArt.Warm(FxOf(i)); TableFx.WarmWin(CelebrationOf(i)); } // the burn and win pictures, drawn while the loading screen is up
+            StartCoroutine(PaintPictures());
             StartCoroutine(isBoss ? MeetTheBoss(Game.StartEvents) : DealThenPlay(Game.StartEvents));
+        }
+
+        private bool picturesReady = true;
+
+        // Everyone's burn and win pictures, painted while the loading screen is up so the big moments don't stutter.
+        private IEnumerator PaintPictures()
+        {
+            picturesReady = false;
+            var burns = Enumerable.Range(0, Game.State.Players.Count).Select(FxOf).Distinct().ToList();
+            var wins = Enumerable.Range(0, Game.State.Players.Count).Select(CelebrationOf).Distinct().ToList();
+            var painting = AvatarArt.PaintAhead(() => { burns.ForEach(BurnArt.Warm); wins.ForEach(TableFx.WarmWin); });
+            if (!painting.IsCompleted)
+            {
+                LoadingCover.Painting = true;
+                while (!painting.IsCompleted) yield return null;
+                if (painting.IsFaulted) { Debug.LogWarning("[Palace] painting ahead: " + painting.Exception?.GetBaseException().Message); AvatarArt.PaintedAheadDone(); }
+                // Made into pictures a few at a time, so the loading screen keeps moving.
+                foreach (var b in burns) { BurnArt.Warm(b); yield return null; }
+                foreach (var w in wins) { TableFx.WarmWin(w); yield return null; }
+            }
+            AvatarArt.PaintedAheadDone();
+            LoadingCover.Painting = false;
+            picturesReady = true;
         }
 
         private bool isBoss; // the secret fight against SShedhead (BossFight)
@@ -2350,6 +2375,7 @@ namespace Palace
             table.SetDirection(s.Direction);
             hand.Show(new List<Card>(), null, null, false);
             HidePrompts();
+            while (!picturesReady) yield return null;
 
             // Nine quick rounds: face-down, face-up, then hand cards.
             for (int r = 0; r < 9; r++)

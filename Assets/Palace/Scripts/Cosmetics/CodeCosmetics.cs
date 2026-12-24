@@ -360,7 +360,8 @@ namespace Palace
         {
             var px = new Color32[BackW * BackH];
             float hw = BackW * 0.5f, hh = BackH * 0.5f;
-            for (int y = 0; y < BackH; y++)
+            ArtPainter.Rows(BackH, y =>
+            {
                 for (int x = 0; x < BackW; x++)
                 {
                     var p = new Vector2(x + 0.5f - hw, y + 0.5f - hh);
@@ -376,6 +377,7 @@ namespace Palace
                     col.a = Mathf.Clamp01(0.5f - outer);
                     px[y * BackW + x] = col;
                 }
+            });
             return px;
         }
 
@@ -388,7 +390,8 @@ namespace Palace
         {
             var px = new Color32[BannerW * BannerH];
             float hw = BannerW * 0.5f, hh = BannerH * 0.5f;
-            for (int y = 0; y < BannerH; y++)
+            ArtPainter.Rows(BannerH, y =>
+            {
                 for (int x = 0; x < BannerW; x++)
                 {
                     var p = new Vector2(x + 0.5f - hw, y + 0.5f - hh);
@@ -409,6 +412,7 @@ namespace Palace
                     col.a = Mathf.Clamp01(0.5f - outer);
                     px[y * BannerW + x] = col;
                 }
+            });
             return px;
         }
 
