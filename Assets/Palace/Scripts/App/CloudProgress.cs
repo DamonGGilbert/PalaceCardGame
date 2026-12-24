@@ -17,6 +17,9 @@ namespace Palace
     {
         private const string CloudKey = "palace_progress";
         private const string SavedAtKey = "palace.cloud.savedAt";
+        private const string SyncedKey = "palace.cloud.synced.";   // + player id: how many of that cloud save's coins are already counted here
+        private const string SendingKey = "palace.cloud.sending";  // "player|coins|stamp" of the last upload, in case its answer never arrived
+        private const string OldSaveKey = "palace.cloud.oldsave";  // 1 = this save was here before coins were counted this way
 
         public static string Status { get; private set; } = "";
         public static bool Busy { get; private set; }
@@ -33,6 +36,9 @@ namespace Palace
             public List<string> equipped = new List<string>(); // "Category=itemId"
             public string progress;                            // stats, XP and achievements (Progress.ExportJson)
             public int secrets;                                // easter eggs found (Secrets.Bits)
+            public string name;                                // the player's name, once they've chosen one
+            public int avatar = -2;                            // profile picture (-1 = initial, -2 = not saved by older versions)
+            public string stamp;                               // marks which upload this is
         }
 
 #if PALACE_CLOUDSAVE
@@ -67,8 +73,14 @@ namespace Palace
         // Call whenever progress changes locally (coins, unlocks, equips, purchases).
         public static void MarkLocalChange()
         {
+            NoteOldSave();
             PlayerPrefs.SetString(SavedAtKey, DateTime.UtcNow.Ticks.ToString());
             ScheduleUpload();
+        }
+
+        private static void NoteOldSave()
+        {
+            if (!PlayerPrefs.HasKey(OldSaveKey)) PlayerPrefs.SetInt(OldSaveKey, PlayerPrefs.HasKey(SavedAtKey) ? 1 : 0);
         }
 
         private static long LocalSavedAt => long.TryParse(PlayerPrefs.GetString(SavedAtKey, "0"), out long t) ? t : 0;
@@ -89,32 +101,83 @@ namespace Palace
             }
             foreach (string id in CosmeticLibrary.Retired.Keys)
                 if (PlayerPrefs.GetInt("palace.own." + id, 0) == 1) snap.owned.Add(id);
+            string name = GameSettings.PlayerName;
+            snap.name = name == GameSettings.NoName ? "" : name;
+            snap.avatar = GameSettings.Avatar;
             if (Showcase.CloudPair != null) snap.equipped.Add(Showcase.CloudPair); // restored along with what you wear
             foreach (var p in ShopCatalog.Products)
                 if (Shop.IsOwned(p.Id)) snap.purchases.Add(p.Id);
             return snap;
         }
 
-        private static void Merge(Snapshot remote)
+        // Coins are added up, not overwritten: the cloud's coins, plus what was won or spent here since this save last matched it.
+        private static int MergedCoins(string player, Snapshot remote, bool firstTime)
+        {
+            int here = Cosmetics.Coins;
+            if (!firstTime) return Mathf.Max(0, remote.coins + here - PlayerPrefs.GetInt(SyncedKey + player));
+            // A save from an older version most likely holds the same coins already, so keep the bigger amount.
+            return PlayerPrefs.GetInt(OldSaveKey, 0) == 1 ? Mathf.Max(remote.coins, here) : remote.coins + here;
+        }
+
+        private static void Merge(string player, Snapshot remote)
         {
             if (remote == null) return;
+            NoteOldSave();
+            // The last upload did arrive, even if we never heard back.
+            string[] sent = PlayerPrefs.GetString(SendingKey, "").Split('|');
+            if (sent.Length == 3 && sent[0] == player && sent[2] == remote.stamp && int.TryParse(sent[1], out int sentCoins)) PlayerPrefs.SetInt(SyncedKey + player, sentCoins);
+            bool firstTime = !PlayerPrefs.HasKey(SyncedKey + player);
             WalletGuard.EnsureChecked(); // check the local save before mixing in the cloud copy
             foreach (string id in remote.owned) PlayerPrefs.SetInt("palace.own." + id, 1);           // never lose unlocks
             foreach (string id in remote.purchases) PlayerPrefs.SetInt("palace.iap.owned." + id, 1); // never lose purchases
             Progress.ImportJson(remote.progress);                                                     // keeps the copy with more XP
             Secrets.MergeFromCloud(remote.secrets);
 
-            if (remote.savedAt > LocalSavedAt)
+            int coins = MergedCoins(player, remote, firstTime);
+            PlayerPrefs.SetInt(SyncedKey + player, remote.coins);
+            Cosmetics.SetCoinsFromCloud(coins); // saves both together
+
+            // What you wear, your name and picture: the newer copy, and always the cloud's when signing in on a new phone.
+            if (remote.savedAt > LocalSavedAt || (firstTime && PlayerPrefs.GetInt(OldSaveKey, 0) == 0))
             {
-                Cosmetics.SetCoinsFromCloud(remote.coins);
                 foreach (string pair in remote.equipped)
                 {
                     int eq = pair.IndexOf('=');
                     if (eq > 0) PlayerPrefs.SetString("palace.equip." + pair.Substring(0, eq), pair.Substring(eq + 1));
                 }
-                PlayerPrefs.SetString(SavedAtKey, remote.savedAt.ToString());
+                if (!string.IsNullOrEmpty(remote.name)) GameSettings.RestoreName(remote.name);
+                if (remote.avatar >= -1) GameSettings.Avatar = remote.avatar;
+                if (remote.savedAt > LocalSavedAt) PlayerPrefs.SetString(SavedAtKey, remote.savedAt.ToString());
             }
             WalletGuard.Resign(); // fingerprints the merged unlocks and coins, and saves
+        }
+
+        // This save, ready to send, with a note of what's being sent.
+        private static string PackForCloud(string player)
+        {
+            NoteOldSave();
+            var snap = Capture();
+            snap.stamp = Guid.NewGuid().ToString("N");
+            PlayerPrefs.SetString(SendingKey, player + "|" + snap.coins + "|" + snap.stamp);
+            PlayerPrefs.Save();
+            return JsonUtility.ToJson(snap);
+        }
+
+        private static void ArrivedInCloud()
+        {
+            string[] sent = PlayerPrefs.GetString(SendingKey, "").Split('|');
+            if (sent.Length != 3 || !int.TryParse(sent[1], out int coins)) return;
+            PlayerPrefs.SetInt(SyncedKey + sent[0], coins);
+            PlayerPrefs.Save();
+        }
+
+        // Testing only: one sync with a pretend cloud. answered = false: the upload arrives but the phone never hears back.
+        public static void TestSync(string player, Dictionary<string, string> cloud, bool arrives = true, bool answered = true)
+        {
+            if (cloud.TryGetValue(player, out string json)) Merge(player, JsonUtility.FromJson<Snapshot>(json));
+            string mine = PackForCloud(player);
+            if (arrives) cloud[player] = mine;
+            if (arrives && answered) ArrivedInCloud();
         }
 
         // syncing
@@ -217,16 +280,18 @@ namespace Palace
         private static async Task SyncAsync()
         {
             await EnsureSignedInAsync();
+            string player = AuthenticationService.Instance.PlayerId;
             var data = await CloudSaveService.Instance.Data.Player.LoadAsync(new HashSet<string> { CloudKey });
             if (data.TryGetValue(CloudKey, out var item))
             {
                 Snapshot remote = JsonUtility.FromJson<Snapshot>(item.Value.GetAs<string>());
-                Merge(remote);
+                Merge(player, remote);
                 Cosmetics.NotifyChanged();
                 Shop.NotifyChanged();
             }
-            string json = JsonUtility.ToJson(Capture());
+            string json = PackForCloud(player);
             await CloudSaveService.Instance.Data.Player.SaveAsync(new Dictionary<string, object> { { CloudKey, json } });
+            ArrivedInCloud();
         }
 
         // Gets the phone's own sign-in (Google Play Games / Game Center) and uses it for Unity's sign-in.

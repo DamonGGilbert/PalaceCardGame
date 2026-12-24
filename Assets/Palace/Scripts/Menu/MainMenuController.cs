@@ -197,6 +197,7 @@ namespace Palace
         // A link opened the game: into the room, or the friend's code ready to add.
         private void Update()
         {
+            if (KeyInput.Escape()) GoBack();
             if (!InviteLinks.Waiting || !menuReady || popup != null || Net.NetSession.Active) return;
             string code = InviteLinks.TakeJoin();
             if (code != null) { OpenMultiplayer(); multi.JoinCode(code); return; }
@@ -204,6 +205,21 @@ namespace Palace
             if (code == null) return;
             OpenFriendsFromMenu();
             FriendsUI.AddFriend(progressPanel.transform, code);
+        }
+
+        // Android's back button, or Esc: closes what's open, one screen at a time. On the main menu it asks before leaving.
+        private void GoBack()
+        {
+            if (BackKey.Typing) return;
+            if (popup != null)
+            {
+                if (popupCanClose) ClosePopup(); // a question that needs an answer stays
+                return;
+            }
+            var button = BackKey.InFront(root.parent);
+            if (button == null) return;
+            if (button.name == "Button Exit") Popup(Loc.T("Leave Shedhead?"), Loc.T("Your coins and progress are saved."), "Exit", Quit, "Stay", null);
+            else button.onClick.Invoke();
         }
 
         private void OpenFriendsFromMenu()
@@ -309,7 +325,7 @@ namespace Palace
             bool automated = Array.IndexOf(runArgs, "-palace-autoplay") >= 0 || Array.IndexOf(runArgs, "-palace-net") >= 0 || Array.IndexOf(runArgs, "-palace-nametest") >= 0
                              || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0 || Array.IndexOf(runArgs, "-palace-shoptest") >= 0
                              || Array.IndexOf(runArgs, "-palace-strikeshots") >= 0 || Array.IndexOf(runArgs, "-palace-friendshots") >= 0 || Array.IndexOf(runArgs, "-palace-liveshots") >= 0
-                             || Array.IndexOf(runArgs, "-palace-burnshots") >= 0 || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-tipstest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0 || Array.IndexOf(runArgs, "-palace-field") >= 0 || Array.IndexOf(runArgs, "-palace-equip") >= 0 || Array.IndexOf(runArgs, "-palace-leavetest") >= 0;
+                             || Array.IndexOf(runArgs, "-palace-burnshots") >= 0 || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-tipstest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0 || Array.IndexOf(runArgs, "-palace-field") >= 0 || Array.IndexOf(runArgs, "-palace-equip") >= 0 || Array.IndexOf(runArgs, "-palace-fixes") >= 0 || Array.IndexOf(runArgs, "-palace-leavetest") >= 0;
             firstRunTest = Array.IndexOf(runArgs, "-palace-firstrun") >= 0; // testing only: the first-launch order
             if (firstRunTest) AdConsent.TestAsk = true;
             bool backFromGame = GameLaunch.SplashShown;
@@ -350,6 +366,7 @@ namespace Palace
             else if (Array.IndexOf(args, "-palace-burnshots") >= 0) StartCoroutine(BurnShots());
             else if (Array.IndexOf(args, "-palace-field") >= 0) StartCoroutine(FieldShots());
             else if (Array.IndexOf(args, "-palace-equip") >= 0) StartCoroutine(EquipCheck());
+            else if (Array.IndexOf(args, "-palace-fixes") >= 0) StartCoroutine(FixesCheck());
             else if (Array.IndexOf(args, "-palace-custperf") >= 0) StartCoroutine(CustomisePerf());
             else if (Array.IndexOf(args, "-palace-leavetest") >= 0) StartCoroutine(LeaveTest());
             else if (Array.IndexOf(args, "-palace-liveshots") >= 0) StartCoroutine(LiveShots());
@@ -416,6 +433,7 @@ namespace Palace
             ClosePopup();
             var layer = UIKit.Layer(root.parent, "Popup", UIKit.Scrim);
             popup = layer.gameObject;
+            popupCanClose = b == null ? onA == null : onB == null;
             Transform panel = UIKit.PopupPanel(layer, new Vector2(900f, 420f), 1.5f);
             StartCoroutine(UIMotion.Appear(panel));
             UIKit.Label(panel, title, 48f, new Vector2(820f, 70f), new Vector2(0f, 140f), TextAlignmentOptions.Center, UIKit.Gold, true);
@@ -435,6 +453,8 @@ namespace Palace
             if (popup != null) Destroy(popup);
             popup = null;
         }
+
+        private bool popupCanClose; // back can close the pop-up: its last button does nothing else
 
         private bool menuReady, firstRunTest;
 
@@ -990,7 +1010,6 @@ namespace Palace
                 }
             }
 
-
             coinsLabel = UIKit.Label(tr, "", 34f, new Vector2(400f, 50f), new Vector2(0f, 0f), TextAlignmentOptions.Right, UIKit.Gold, true);
             var crt = coinsLabel.rectTransform;
             crt.anchorMin = crt.anchorMax = new Vector2(1f, 1f);
@@ -1140,6 +1159,7 @@ namespace Palace
             ClosePopup();
             var layer = UIKit.Layer(root.parent, "QuickGuide", UIKit.Scrim);
             popup = layer.gameObject;
+            popupCanClose = false;
             Transform panel = UIKit.FullPanel(layer, new Vector2(1540f, 900f));
             StartCoroutine(UIMotion.Appear(panel));
             UIKit.Label(panel, "The whole game in 20 seconds", 50f, new Vector2(1100f, 76f), new Vector2(0f, 395f), TextAlignmentOptions.Center, UIKit.Gold, true);
@@ -2040,6 +2060,135 @@ namespace Palace
             MenuFx.Coins(mainPanel.transform, 250);
             for (int i = 0; i < 3; i++) yield return Shot("c3_main_coins" + i, 0.2f);
             yield return new WaitForSecondsRealtime(1f);
+            Application.Quit();
+        }
+
+        // Testing only (-palace-fixes): coins after signing in, name and picture backup, the back button and sudoku at midnight. Puts everything back after.
+        private IEnumerator FixesCheck()
+        {
+            while (!mainPanel.activeSelf) yield return null;
+            yield return new WaitForSecondsRealtime(1f);
+            ClosePopup();
+            while (ItemReveal.Take() != null) { }
+            int bad = 0;
+            void Check(string what, bool ok) { if (!ok) bad++; Debug.Log("[Fixes] " + (ok ? "ok: " : "WRONG: ") + what); }
+
+            int realCoins = Cosmetics.Coins, realPicture = GameSettings.Avatar;
+            string realName = GameSettings.PlayerName, realSaved = PlayerPrefs.GetString("palace.cloud.savedAt", "0");
+            bool hadOld = PlayerPrefs.HasKey("palace.cloud.oldsave");
+            int realOld = PlayerPrefs.GetInt("palace.cloud.oldsave", 0);
+            string[] ids = { "tA", "tB", "tG" };
+            void NewPhone(int coins, bool old = false)
+            {
+                foreach (string id in ids) PlayerPrefs.DeleteKey("palace.cloud.synced." + id);
+                PlayerPrefs.DeleteKey("palace.cloud.sending");
+                PlayerPrefs.SetInt("palace.cloud.oldsave", old ? 1 : 0);
+                Cosmetics.SetCoinsFromCloud(coins);
+                GameSettings.RestoreName(GameSettings.NoName);
+                GameSettings.Avatar = -1;
+            }
+            var cloud = new Dictionary<string, string>();
+            NewPhone(5000);
+            GameSettings.PlayerName = "Tester";
+            Cosmetics.EquipPicture(0);
+            CloudProgress.TestSync("tG", cloud);
+            CloudProgress.TestSync("tG", cloud);
+            Check("syncing twice changes nothing: " + Cosmetics.Coins, Cosmetics.Coins == 5000);
+            NewPhone(0);
+            CloudProgress.TestSync("tA", cloud);
+            Cosmetics.AddCoins(120);
+            CloudProgress.TestSync("tA", cloud);
+            CloudProgress.TestSync("tG", cloud);
+            Check("new phone, won 120, then signed in: " + Cosmetics.Coins, Cosmetics.Coins == 5120);
+            Check("name and picture came back: " + GameSettings.PlayerName, GameSettings.PlayerName == "Tester" && GameSettings.Avatar == 0);
+            Cosmetics.AddCoins(-1000);
+            CloudProgress.TestSync("tG", cloud, true, false); // the answer never arrives
+            CloudProgress.TestSync("tG", cloud);
+            Check("spent 1,000, the answer got lost: " + Cosmetics.Coins, Cosmetics.Coins == 4120);
+            Cosmetics.AddCoins(50);
+            CloudProgress.TestSync("tG", cloud, false); // the upload fails
+            Cosmetics.AddCoins(50);
+            CloudProgress.TestSync("tG", cloud);
+            Check("won 100 with a failed upload between: " + Cosmetics.Coins, Cosmetics.Coins == 4220);
+            CloudProgress.TestSync("tB", cloud);
+            Cosmetics.AddCoins(30);
+            CloudProgress.TestSync("tG", cloud);
+            Check("a spell without the account, then back: " + Cosmetics.Coins, Cosmetics.Coins == 4250);
+            NewPhone(4200, true);
+            CloudProgress.TestSync("tG", cloud);
+            Check("updating from an older version doesn't double coins: " + Cosmetics.Coins, Cosmetics.Coins == 4250);
+            GameSettings.PlayerName = "Newer";
+            CloudProgress.TestSync("tG", cloud);
+            Check("a new name is kept: " + GameSettings.PlayerName, GameSettings.PlayerName == "Newer");
+            foreach (string id in ids) PlayerPrefs.DeleteKey("palace.cloud.synced." + id);
+            PlayerPrefs.DeleteKey("palace.cloud.sending");
+            if (hadOld) PlayerPrefs.SetInt("palace.cloud.oldsave", realOld); else PlayerPrefs.DeleteKey("palace.cloud.oldsave");
+            PlayerPrefs.SetString("palace.cloud.savedAt", realSaved);
+            GameSettings.RestoreName(realName);
+            GameSettings.Avatar = realPicture;
+            Cosmetics.SetCoinsFromCloud(realCoins);
+
+            // Sudoku: yesterday's puzzle finished today, then today's.
+            DailyGames.ResetForTesting();
+            int yesterday = DailyGames.FinishSudoku(Progress.Today - 1), twice = DailyGames.FinishSudoku(Progress.Today - 1);
+            bool open = DailyGames.CanSudokuPay;
+            int today = DailyGames.FinishSudoku(Progress.Today);
+            Check("sudoku over midnight paid " + yesterday + ", again " + twice + ", today " + today, yesterday == 100 && twice == 0 && open && today == 100 && !DailyGames.CanSudokuPay);
+            DailyGames.ResetForTesting();
+            Cosmetics.SetCoinsFromCloud(realCoins);
+            Cosmetics.NotifyChanged();
+
+            // Back: every screen closes and leaves the main menu.
+            var wait = new WaitForSecondsRealtime(0.7f);
+
+            var screens = new (string name, Action open)[]
+            {
+                ("Single Player", () => Show(singlePanel)), ("Multiplayer", () => OpenMultiplayer()), ("How to Play", () => Show(howPanel)), ("Settings", () => Show(settingsPanel)),
+                ("Customise", OpenCustomise), ("Shop", OpenShopFromMenu), ("Friends", OpenFriendsFromMenu),
+                ("Daily games", () => DailyGamesPanel.Open(root, cardTheme)), ("Daily rewards", () => DailyRewardsPanel.Open(root)),
+                ("Prize wheel", () => PrizeWheelPanel.Open(root)), ("Mystery cards", () => MysteryCardsPanel.Open(root, cardTheme)),
+                ("Item won", () => ItemReveal.Won(CosmeticLibrary.Instance.banners[1])), ("New picture", () => ItemReveal.NewPicture(0))
+            };
+            foreach (var s in screens)
+            {
+                s.open();
+                yield return wait;
+                if (s.name == "Item won" || s.name == "New picture") yield return new WaitForSecondsRealtime(1f);
+                var front = BackKey.InFront(root.parent);
+                bool covered = front != null && front.name != "Button Exit";
+                GoBack();
+                yield return wait;
+                front = BackKey.InFront(root.parent);
+                Check("back closes " + s.name, covered && mainPanel.activeSelf && popup == null && front != null && front.name == "Button Exit");
+                if (popup != null) ClosePopup();
+                Show(mainPanel);
+                yield return wait;
+            }
+            foreach (bool sudoku in new[] { true, false })
+            {
+                if (sudoku) CardSudokuPanel.Open(root, cardTheme); else BurnFieldPanel.Open(root, cardTheme);
+                yield return wait;
+                GoBack();
+                yield return wait;
+                bool list = root.parent.GetComponentInChildren<DailyGamesPanel>() != null;
+                GoBack();
+                yield return wait;
+                Check("back twice from " + (sudoku ? "Card Sudoku" : "Don't Get Burned"), list && root.parent.GetComponentInChildren<DailyGamesPanel>() == null && popup == null);
+            }
+            GoBack();
+            yield return wait;
+            bool asked = popup != null;
+            string[] args = Environment.GetCommandLineArgs();
+            TestShots.Capture(args[Array.IndexOf(args, "-palace-fixes") + 1]);
+            yield return wait;
+            GoBack();
+            Check("back on the main menu asks first, and back again stays", asked && popup == null);
+            Popup("Test", "A question", "Yes", () => { }, "No", () => { });
+            GoBack();
+            Check("back can't answer a real question", popup != null);
+            ClosePopup();
+            Debug.Log("[Fixes] TEST DONE, wrong: " + bad);
+            yield return null;
             Application.Quit();
         }
 

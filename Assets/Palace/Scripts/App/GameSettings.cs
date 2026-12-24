@@ -64,11 +64,21 @@ namespace Palace
             set => PlayerPrefs.SetInt("palace.back", value);
         }
 
+        public const string NoName = "You"; // until the player types one
+
         public static string PlayerName
         {
-            get => PlayerNames.Clean(PlayerPrefs.GetString("palace.name", "You"), "You");
-            set => PlayerPrefs.SetString("palace.name", PlayerNames.Clean(value, "You"));
+            get => PlayerNames.Clean(PlayerPrefs.GetString("palace.name", NoName), NoName);
+            set
+            {
+                string old = PlayerName;
+                RestoreName(value);
+                if (PlayerName != old) CloudProgress.MarkLocalChange();
+            }
         }
+
+        // From the cloud: sets the name without counting it as a new change here.
+        public static void RestoreName(string name) => PlayerPrefs.SetString("palace.name", PlayerNames.Clean(name, NoName));
 
         public static int BotCount
         {

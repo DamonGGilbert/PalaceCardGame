@@ -109,6 +109,7 @@ namespace Palace
         {
             GameSettings.Avatar = index;
             GameSettings.Save();
+            CloudProgress.MarkLocalChange();
             Changed?.Invoke(); // the menu redraws your picture
         }
 

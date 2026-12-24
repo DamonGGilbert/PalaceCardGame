@@ -311,3 +311,10 @@
 - [x] Daily challenges pay 80 to 100 coins for easy ones and 150 to 200 for harder ones, plus 200 for finishing all three (Progress.DailyPool)
 - [x] Equip Item (was "Equip it"): a new picture or frame shows on the menu straight away. Test: `-palace-equip <dir>`
 - [x] The month calendar shows a coin beside every coin reward, and the ticks no longer cover the words
+
+## Four fixes ✅ (code)
+- [x] Signing in on a new phone no longer replaces your saved coins: the cloud's coins and the ones won since are added together, even if an upload's answer gets lost (App/CloudProgress.cs)
+- [x] Your name and profile picture are backed up with the rest, and the privacy policy says so
+- [x] Android's back button (Esc on a computer) closes menu screens one at a time and asks before leaving the game (UI/BackKey.cs)
+- [x] A sudoku finished just after midnight pays for its own day and leaves the new day's prize
+- [x] Test: `-palace-fixes <picture file>`. Still to try with a real sign-in and back button on a phone

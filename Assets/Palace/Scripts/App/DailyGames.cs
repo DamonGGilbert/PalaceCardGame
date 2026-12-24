@@ -95,12 +95,12 @@ namespace Palace
         public static bool CanFieldPay => NewDay(FieldDay);
 
         // A table was cleared: pays today's prize if it hasn't been won yet. Returns the coins won.
-        public static int ClearedField() => PayOnceToday(FieldDay, FieldPrize);
+        public static int ClearedField() => PayOnce(FieldDay, Progress.Today, FieldPrize);
 
-        private static int PayOnceToday(string key, int prize)
+        private static int PayOnce(string key, int day, int prize)
         {
-            if (!NewDay(key)) return 0;
-            PlayerPrefs.SetInt(key, Progress.Today);
+            if (PlayerPrefs.GetInt(key, -10) >= day) return 0;
+            PlayerPrefs.SetInt(key, day);
             Cosmetics.AddCoins(prize);
             PlayerPrefs.Save();
             Changed?.Invoke();
@@ -110,7 +110,9 @@ namespace Palace
         // Card Sudoku: one puzzle a day pays when it's finished; more can be played for fun.
         public const int SudokuPrize = 100, SudokuHints = 3;
         public static bool CanSudokuPay => NewDay(SudokuDay);
-        public static int FinishSudoku() => PayOnceToday(SudokuDay, SudokuPrize);
+
+        // day = the day the puzzle belongs to: one finished just after midnight pays for its own day and leaves the new day's prize.
+        public static int FinishSudoku(int day) => PayOnce(SudokuDay, day, SudokuPrize);
 
         // Today's puzzle as it was left: its numbers (null if not started) and the hints left.
         public static (string numbers, int hints) SavedSudoku => PlayerPrefs.GetInt(SudokuSaveDay, -10) == Progress.Today

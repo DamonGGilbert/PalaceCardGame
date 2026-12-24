@@ -184,7 +184,7 @@ namespace Palace
         private IEnumerator Won()
         {
             busy = true;
-            int coins = daily ? DailyGames.FinishSudoku() : 0; // paid straight away, so closing the game now loses nothing
+            int coins = daily ? DailyGames.FinishSudoku(day) : 0; // paid straight away, so closing the game now loses nothing
             picked = -1;
             Refresh();
             yield return new WaitForSecondsRealtime(0.25f);
