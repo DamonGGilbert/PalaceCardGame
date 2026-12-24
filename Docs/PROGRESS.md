@@ -310,3 +310,4 @@
 - [x] The Daily games screen shows all four in a 2 x 2 grid. Test: `-palace-field <dir>`
 - [x] Daily challenges pay 80 to 100 coins for easy ones and 150 to 200 for harder ones, plus 200 for finishing all three (Progress.DailyPool)
 - [x] Equip Item (was "Equip it"): a new picture or frame shows on the menu straight away. Test: `-palace-equip <dir>`
+- [x] The month calendar shows a coin beside every coin reward, and the ticks no longer cover the words

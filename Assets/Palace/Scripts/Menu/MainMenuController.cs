@@ -2095,6 +2095,17 @@ namespace Palace
             yield return new WaitForSecondsRealtime(0.8f);
             TestShots.Capture(Path.Combine(dir, "daily.png"));
             yield return new WaitForSecondsRealtime(0.4f);
+            var rewards = DailyRewardsPanel.Open(root);
+            int days = PlayerPrefs.GetInt("palace.month.days", 0);
+            foreach (int n in new[] { 13, 31 }) // part way through, then every day collected
+            {
+                PlayerPrefs.SetInt("palace.month.days", n);
+                rewards.TestShowMonth(true);
+                yield return new WaitForSecondsRealtime(0.8f);
+                TestShots.Capture(Path.Combine(dir, "month" + n + ".png"));
+                yield return new WaitForSecondsRealtime(0.4f);
+            }
+            PlayerPrefs.SetInt("palace.month.days", days);
             Debug.Log("[Equip] TEST DONE, wrong: " + bad);
             Application.Quit();
         }

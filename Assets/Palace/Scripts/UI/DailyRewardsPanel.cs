@@ -163,6 +163,8 @@ namespace Palace
             float size = (r.Big ? 20f : 24f) * Mathf.Max(0.88f, k);
             var amount = UIKit.Label(tile.transform, MonthlyRewards.Short(r), size, new Vector2(MonthTileW - 12f, 28f), new Vector2(0f, -10f * k),
                 TextAlignmentOptions.Center, ink, true);
+            bool longText = amount.GetPreferredValues(amount.text).x > MonthTileW; // its tick goes up beside the day, so it doesn't cover the words
+            PlaceAmount(tile.transform, amount, r.Coins > 0, claimed && !longText, k);
             amount.enableAutoSizing = true;
             amount.fontSizeMin = 14f;
             amount.fontSizeMax = size * GameSettings.TextScale;
@@ -170,7 +172,8 @@ namespace Palace
                 UIBuild.Image("Spin", tile.transform, FxSprites.Sparkle, new Color(1f, 0.85f, 0.35f), new Vector2(24f, 24f), new Vector2(MonthTileW * 0.5f - 14f, h * 0.5f - 13f)).raycastTarget = false;
             if (claimed)
             {
-                var badge = UIBuild.Image("Claimed", tile.transform, UIKit.CircleSprite, UIKit.Good, new Vector2(28f, 28f), new Vector2(MonthTileW * 0.5f - 18f, 0f));
+                var badge = UIBuild.Image("Claimed", tile.transform, UIKit.CircleSprite, UIKit.Good, new Vector2(28f, 28f), new Vector2(MonthTileW * 0.5f - 18f, longText ? 11f * k : 0f));
+                if (longText) badge.transform.localScale = Vector3.one * 0.75f;
                 badge.raycastTarget = false;
                 // A tick drawn from two bars (the fonts have no tick symbol).
                 var shortArm = UIBuild.Image("Tick1", badge.transform, null, Color.white, new Vector2(4f, 10f), new Vector2(-4f, -2f));
@@ -179,6 +182,22 @@ namespace Palace
                 longArm.rectTransform.localEulerAngles = new Vector3(0f, 0f, -40f);
                 shortArm.raycastTarget = longArm.raycastTarget = false;
             }
+        }
+
+        // Puts a coin in front of the amount, the pair in the middle of the tile and clear of the tick. A long amount keeps the full width, with the coin up beside the day.
+        private static void PlaceAmount(Transform tile, TextMeshProUGUI amount, bool coins, bool claimed, float k)
+        {
+            float left = -MonthTileW * 0.5f + 7f, right = claimed ? MonthTileW * 0.5f - 34f : -left;
+            float coin = coins ? 23f * k : 0f, gap = coins ? 4f : 0f, y = amount.rectTransform.anchoredPosition.y;
+            float wanted = amount.GetPreferredValues(amount.text).x + 2f;
+            bool beside = coins && (coin + gap + wanted) * 0.8f <= right - left; // it may shrink a little to fit
+            float taken = beside ? coin + gap : 0f, width = Mathf.Min(wanted, right - left - taken);
+            float start = Mathf.Clamp(-(taken + width) * 0.5f, left, right - taken - width);
+            amount.rectTransform.sizeDelta = new Vector2(width, amount.rectTransform.sizeDelta.y);
+            amount.rectTransform.anchoredPosition = new Vector2(start + taken + width * 0.5f, y);
+            if (!coins) return;
+            var at = beside ? new Vector2(start + coin * 0.5f, y) : new Vector2(left + 14f, 15f * k);
+            UIBuild.Image("Coin", tile, BurnArt.BigCoin, claimed ? new Color(0.8f, 0.8f, 0.8f) : Color.white, Vector2.one * coin, at).raycastTarget = false;
         }
 
         private void BuildTiles(bool canClaim)
