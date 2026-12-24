@@ -31,8 +31,8 @@ namespace Palace
             new Set { key = "reef", name = "Coral Reef", life = TableLife.Reef, felt = S(Motif.Waves, 0x0A4A5E, 0x0F6C80, 0x9AF0F0, 170) },
         });
 
-        // True for an animated table (bought with coins only, never won).
-        public static bool IsLive(CosmeticItem item) => item is TableSkin t && t.life != TableLife.None;
+        // True for an animated table or a no-table world (bought with coins only, never won).
+        public static bool IsLive(CosmeticItem item) => item is TableSkin t && (t.life != TableLife.None || t.world != TableWorld.None);
 
         private static ArtStyle S(Motif m, int a, int b, int c, float cell) =>
             new ArtStyle { motif = m, a = StrikeCollections.C(a), b = StrikeCollections.C(b), c = StrikeCollections.C(c), cell = cell };

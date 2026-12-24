@@ -325,3 +325,13 @@
 - [x] A card's face is only redrawn when it would look different; guided tips only look again when something changed
 - [x] Opening the Burns tab no longer freezes (300 ms down to 26 ms); 553 pictures checked, none changed
 - [ ] Not yet timed on a real phone
+
+## Worlds without a table ✅ (code)
+- [x] Twenty living worlds to play in, sold on the Table tab for 30,000 coins each (coins only, never a prize)
+- [x] Kraken's Deep, Dragon's Hollow, Edge of Nothing, Firefly Forest, Wizard's Circle, Floating Isles, Crimson Moon,
+      Valley of Gold, Midnight Line, Paper Sky, Moonlit Lotus, Frostlight Cavern, Ember Falls, Clockwork Heart,
+      Ghost Ship Bay, Sugar Kingdom, Neon Horizon, Midnight Carnival, Eye of the Storm, Hollow Manor
+- [x] They look towards whoever's turn it is, stir when the pile burns, and show behind the main menu when equipped
+- [x] All drawn in code (`Worlds.cs`, `WorldView*.cs`, `WorldArt*.cs`); the watching eyes stay special to the secret boss
+- [x] Full test games in seven of them with no errors; painted in under 3 s each on the PC
+- [ ] Not yet tried on a real phone

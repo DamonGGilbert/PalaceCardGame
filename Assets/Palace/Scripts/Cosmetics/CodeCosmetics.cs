@@ -1791,7 +1791,7 @@ namespace Palace
 
         private static float Box(Vector2 p, Vector2 half, float radius) => EmojiArt.Box(p, half, radius);
 
-        private static float Hash(int x, int y)
+        internal static float Hash(int x, int y)
         {
             unchecked
             {
@@ -1812,6 +1812,6 @@ namespace Palace
             return Mathf.Lerp(Mathf.Lerp(a, b, fx), Mathf.Lerp(c, d, fx), fy);
         }
 
-        private static float Fbm(Vector2 p) => Noise(p) * 0.55f + Noise(p * 2.1f + new Vector2(3.1f, 7.7f)) * 0.3f + Noise(p * 4.3f + new Vector2(11.2f, 2.3f)) * 0.15f;
+        internal static float Fbm(Vector2 p) => Noise(p) * 0.55f + Noise(p * 2.1f + new Vector2(3.1f, 7.7f)) * 0.3f + Noise(p * 4.3f + new Vector2(11.2f, 2.3f)) * 0.15f;
     }
 }

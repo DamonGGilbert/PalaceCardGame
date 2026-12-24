@@ -20,6 +20,7 @@ namespace Palace
         [SerializeField] private RectTransform root;   // 1920x1080 reference area, centred on the canvas
 
         private Image felt;
+        private WorldView menuWorld;
         private readonly List<CardView> decorBacks = new List<CardView>();
         private GameObject mainPanel, singlePanel, multiPanel, howPanel, settingsPanel, creditsPanel, customisePanel, progressPanel;
         private ProgressMenu progressMenu;
@@ -237,12 +238,24 @@ namespace Palace
             customise.Open();
         }
 
+        // The equipped table behind the menu, or the world you've chosen instead of one.
+        private void ShowTable()
+        {
+            if (felt == null) return;
+            TableWorld want = tableTheme.tableSkin != null ? tableTheme.tableSkin.world : TableWorld.None;
+            if (menuWorld != null && menuWorld.World != want) { Destroy(menuWorld.gameObject); menuWorld = null; }
+            if (menuWorld == null && want != TableWorld.None) menuWorld = WorldView.Create(felt.transform.parent, felt.transform.GetSiblingIndex() + 1, want);
+            felt.sprite = tableTheme.CurrentTable;
+            felt.enabled = menuWorld == null;
+            WorldView.Tidy();
+        }
+
         // Something was bought or equipped: update the menu's felt, card backs and coins.
         private void OnCosmeticsChanged()
         {
             if (this == null) return;
             Cosmetics.ApplyThemes(tableTheme, cardTheme);
-            if (felt != null) felt.sprite = tableTheme.CurrentTable;
+            ShowTable();
             RefreshPicture(); // a new picture or frame shows straight away
             foreach (var b in decorBacks) if (b != null) b.Theme = cardTheme;
             if (coinsLabel != null) coinsLabel.text = Loc.F("{0} coins", Cosmetics.Coins);
@@ -289,6 +302,7 @@ namespace Palace
             GameSettings.ApplyFrameRate();
 
             felt = UIBuild.Image("Felt", root, tableTheme.CurrentTable, new Color(1f, 1f, 1f, 0.55f), new Vector2(1800f, 900f), new Vector2(0f, 20f));
+            ShowTable();
             UIBuild.StretchImage("Shade", root, null, new Color(0f, 0f, 0f, 0.35f));
 
             BuildMain();
@@ -325,7 +339,7 @@ namespace Palace
             bool automated = Array.IndexOf(runArgs, "-palace-autoplay") >= 0 || Array.IndexOf(runArgs, "-palace-net") >= 0 || Array.IndexOf(runArgs, "-palace-nametest") >= 0
                              || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0 || Array.IndexOf(runArgs, "-palace-shoptest") >= 0
                              || Array.IndexOf(runArgs, "-palace-strikeshots") >= 0 || Array.IndexOf(runArgs, "-palace-friendshots") >= 0 || Array.IndexOf(runArgs, "-palace-liveshots") >= 0
-                             || Array.IndexOf(runArgs, "-palace-burnshots") >= 0 || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-tipstest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0 || Array.IndexOf(runArgs, "-palace-field") >= 0 || Array.IndexOf(runArgs, "-palace-equip") >= 0 || Array.IndexOf(runArgs, "-palace-fixes") >= 0 || Array.IndexOf(runArgs, "-palace-leavetest") >= 0;
+                             || Array.IndexOf(runArgs, "-palace-burnshots") >= 0 || Array.IndexOf(runArgs, "-palace-worlds") >= 0 || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-tipstest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0 || Array.IndexOf(runArgs, "-palace-field") >= 0 || Array.IndexOf(runArgs, "-palace-equip") >= 0 || Array.IndexOf(runArgs, "-palace-fixes") >= 0 || Array.IndexOf(runArgs, "-palace-leavetest") >= 0;
             firstRunTest = Array.IndexOf(runArgs, "-palace-firstrun") >= 0; // testing only: the first-launch order
             if (firstRunTest) AdConsent.TestAsk = true;
             bool backFromGame = GameLaunch.SplashShown;
@@ -365,6 +379,7 @@ namespace Palace
             else if (Array.IndexOf(args, "-palace-friendshots") >= 0) StartCoroutine(FriendShots());
             else if (Array.IndexOf(args, "-palace-burnshots") >= 0) StartCoroutine(BurnShots());
             else if (Array.IndexOf(args, "-palace-field") >= 0) StartCoroutine(FieldShots());
+            else if (Array.IndexOf(args, "-palace-worlds") >= 0) StartCoroutine(WorldShots());
             else if (Array.IndexOf(args, "-palace-equip") >= 0) StartCoroutine(EquipCheck());
             else if (Array.IndexOf(args, "-palace-fixes") >= 0) StartCoroutine(FixesCheck());
             else if (Array.IndexOf(args, "-palace-custperf") >= 0) StartCoroutine(CustomisePerf());
@@ -2256,6 +2271,68 @@ namespace Palace
             }
             PlayerPrefs.SetInt("palace.month.days", days);
             Debug.Log("[Equip] TEST DONE, wrong: " + bad);
+            Application.Quit();
+        }
+
+        // Testing only (-palace-worlds folder [part of a name]): every no-table world, calm and stirring, with how long it takes to paint and to draw.
+        private IEnumerator WorldShots()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            int at = Array.IndexOf(args, "-palace-worlds");
+            string dir = args[at + 1], only = at + 2 < args.Length && !args[at + 2].StartsWith("-") ? args[at + 2] : "";
+            Directory.CreateDirectory(dir);
+            while (!mainPanel.activeSelf) yield return null;
+            yield return new WaitForSecondsRealtime(1.5f);
+            if (popup != null) ClosePopup();
+            Transform root = mainPanel.transform.parent;
+            foreach (var skin in CosmeticLibrary.Instance.tables.Where(t => t.world != TableWorld.None && only.Split(',').Any(t.id.Contains)))
+            {
+                float start = Time.realtimeSinceStartup, worst = 0f;
+                var world = WorldView.Create(root, root.childCount, skin.world);
+                while (!world.Ready) { worst = Mathf.Max(worst, Time.unscaledDeltaTime); yield return null; }
+                float painted = Time.realtimeSinceStartup - start;
+                yield return new WaitForSecondsRealtime(0.9f);
+                float from = Time.realtimeSinceStartup;
+                int frames = Time.frameCount;
+                yield return new WaitForSecondsRealtime(1f);
+                Debug.Log("[World] " + skin.id + ": painted in " + painted.ToString("0.00") + " s, worst frame " + (worst * 1000f).ToString("0") + " ms, then " + ((Time.realtimeSinceStartup - from) * 1000f / (Time.frameCount - frames)).ToString("0.00") + " ms a frame, " + world.GetComponentsInChildren<Image>().Length + " pieces");
+                TestShots.Capture(Path.Combine(dir, skin.world + "_calm.png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+                world.LookAt(new Vector2(700f, 300f));
+                world.Stir();
+                yield return new WaitForSecondsRealtime(0.45f);
+                TestShots.Capture(Path.Combine(dir, skin.world + "_stir.png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+                Destroy(world.gameObject);
+            }
+            if (only == "")
+            {
+                Show(customisePanel);
+                customise.TestIdFilter = Worlds.IdPrefix;
+                foreach (float scroll in new[] { 1f, 0f })
+                {
+                    customise.TestShow(CosmeticCategory.Table, scroll);
+                    yield return new WaitForSecondsRealtime(2f);
+                    TestShots.Capture(Path.Combine(dir, "tiles_" + scroll + ".png"));
+                    yield return new WaitForSecondsRealtime(0.3f);
+                }
+                customise.TestPreviewId(CosmeticCategory.Table, "table_world_circle");
+                yield return new WaitForSecondsRealtime(2f);
+                TestShots.Capture(Path.Combine(dir, "big.png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+                customise.TestClosePreview();
+                customise.TestIdFilter = null;
+                Show(mainPanel);
+                var before = Cosmetics.Table;
+                tableTheme.tableSkin = CosmeticLibrary.Instance.tables.First(t => t.world == TableWorld.Forest);
+                ShowTable();
+                yield return new WaitForSecondsRealtime(2f);
+                TestShots.Capture(Path.Combine(dir, "menu.png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+                tableTheme.tableSkin = before;
+                ShowTable();
+            }
+            Debug.Log("[World] TEST DONE");
             Application.Quit();
         }
 

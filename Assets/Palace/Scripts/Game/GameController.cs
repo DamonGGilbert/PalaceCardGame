@@ -631,6 +631,12 @@ namespace Palace
                 foreach (var w in wins) { TableFx.WarmWin(w); yield return null; }
             }
             AvatarArt.PaintedAheadDone();
+            // The world you play in is painted before the loading screen lifts.
+            for (float waited = 0f; table != null && table.World != null && !table.World.Ready && waited < 8f; waited += Time.unscaledDeltaTime)
+            {
+                LoadingCover.Painting = true;
+                yield return null;
+            }
             LoadingCover.Painting = false;
             picturesReady = true;
         }
@@ -2490,6 +2496,11 @@ namespace Palace
             {
                 if (e.Type == GameEventType.TurnChanged) table.Void.LookAt(SeatPointFor(e.Player)); // every eye on whoever's turn it is
                 if (e.Type == GameEventType.PileBurned || e.Type == GameEventType.PlayerFinished) table.Void.Startle();
+            }
+            if (table.World != null)
+            {
+                if (e.Type == GameEventType.TurnChanged) table.World.LookAt(SeatPointFor(e.Player));
+                if (e.Type == GameEventType.PileBurned || e.Type == GameEventType.PlayerFinished) table.World.Stir();
             }
             MaybeBotReaction(e);
             string who = e.Player >= 0 && e.Player < s.Players.Count ? s.Players[e.Player].Name : "";

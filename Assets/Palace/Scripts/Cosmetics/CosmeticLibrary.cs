@@ -51,6 +51,8 @@ namespace Palace
         public bool animatedWater;   // shimmering caustics over the felt
         public TableLife life;       // an animated table (LiveTables): what moves over the felt
 
+        [NonSerialized] public TableWorld world; // no table at all: a world to play in (Worlds; listed in code, never saved in the library)
+
         // Tables are big (2048 x 1024), so only the one you're using is in memory: it's loaded when first needed and released when you switch to another.
         [NonSerialized] private Sprite loaded;
 
@@ -231,6 +233,8 @@ namespace Palace
                 if (!celebrations.Exists(c => c.id == set.WinId))
                     celebrations.Add(new CelebrationSkin { id = set.WinId, displayName = set.winName, price = set.Price(StrikeCollections.WinPrice), style = set.win, premium = true });
             }
+
+            Worlds.AddTo(tables); // the no-table worlds
 
             // Card backs and banners drawn in code (cute, girly, cool and classic designs; the animated ones are dear).
             backs.RemoveAll(x => !(x is CodeBack) && CodeCosmetics.Backs.Exists(b => b.id == x.id));

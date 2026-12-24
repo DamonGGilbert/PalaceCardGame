@@ -114,6 +114,8 @@ namespace Palace
                 PaintRows(jobs[s.job].paint, jobs[s.job].size, pixels[s.job], s.from, Mathf.Min(s.from + 16, jobs[s.job].size))));
         }
 
+        private static readonly Dictionary<string, List<System.Action>> soon = new Dictionary<string, List<System.Action>>(); // being painted, and who else wants it
+
         // Paints one picture in the background, then hands it over (straight away if it's already drawn).
         public static void PaintSoon(System.Func<Sprite> ask, System.Action<Sprite> done)
         {
@@ -123,12 +125,21 @@ namespace Palace
             finally { wanted = null; }
             if (jobs.Count == 0) { done(ready); return; }
             var (name, paint, size) = jobs[0];
+            if (soon.TryGetValue(name, out var others)) { others.Add(() => done(ask())); return; }
+            soon[name] = new List<System.Action> { () => done(ask()) };
+            PaintSoon(name, paint, size);
+        }
+
+        private static void PaintSoon(string name, System.Func<float, float, Color> paint, int size)
+        {
             var pixels = new Color[size * size];
             ArtPainter.Queue(() => { PaintRows(paint, size, pixels, 0, size); return System.Array.Empty<Color32>(); }, ok =>
             {
                 if (ok != null) painted[name] = pixels;
-                done(ask());
-            }, true, () => { });
+                var waiting = soon[name];
+                soon.Remove(name);
+                foreach (var show in waiting) show();
+            }, true, () => PaintSoon(name, paint, size)); // someone may still want it after its screen has closed
         }
 
         // Finished with what PaintAhead painted (or it went wrong: anything missing is painted when it's needed).

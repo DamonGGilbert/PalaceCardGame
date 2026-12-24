@@ -606,6 +606,16 @@ namespace Palace
                     CosmeticAnimator.Apply(img, backSkin, true); // painted in the background (131 backs would freeze the screen)
                     break;
                 }
+                case TableSkin place when place.world != TableWorld.None:
+                {
+                    // A no-table world: the whole place, standing still.
+                    var window = UIBuild.Rect("World", tile, area, centre);
+                    window.gameObject.AddComponent<RectMask2D>();
+                    var view = UIBuild.Rect("View", window, new Vector2(1920f, 960f), Vector2.zero);
+                    view.localScale = Vector3.one * (area.x / 1920f);
+                    WorldView.Create(view, 0, place.world, true);
+                    break;
+                }
                 default:
                 {
                     var img = UIBuild.Image("Preview", tile, item.preview, Color.white, area, centre);
@@ -734,6 +744,14 @@ namespace Palace
                 else
                     UIKit.Label(b, "Animations are off in Settings, so this can't play.", 28f, new Vector2(1000f, 44f), Vector2.zero,
                         TextAlignmentOptions.Center, UIKit.Muted);
+            }
+            else if (item is TableSkin place && place.world != TableWorld.None)
+            {
+                // A no-table world, alive.
+                var view = UIBuild.Rect("View", stage, new Vector2(1920f, 943f), Vector2.zero);
+                view.localScale = Vector3.one * (1100f / 1920f);
+                var world = WorldView.Create(view, 0, place.world);
+                stage.gameObject.AddComponent<WorldTour>().World = world;
             }
             else if (item is TableSkin live && live.life != TableLife.None && CosmeticLibrary.Instance != null && CosmeticLibrary.Instance.feltMask != null)
             {
