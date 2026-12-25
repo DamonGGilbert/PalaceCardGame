@@ -82,52 +82,28 @@ namespace Palace
             });
             var rays = Soft(FxSprites.Rays, Hex(0xD0A8FF, 0.2f), Vector2.one * 1700f, centre);
             Turning(rays.rectTransform, 5f);
-            // The great mirror. Its glass cracks and shatters, and there's another place behind it; every burn breaks it too.
-            const float cracks = 1.9f, bursts = 3.7f, settled = bursts + GlassPane.Over + 0.7f;
+            // The great mirror. Now and then what it shows melts into another place.
+            const float rest = 16f, melt = 3.5f;
             var frame = Holder(centre + new Vector2(0f, 30f), Vector2.one);
-            var greats = new Image[still ? 2 : 3];
+            var greats = new Image[still ? 1 : 3];
             for (int i = 0; i < greats.Length; i++)
             {
                 int kind = ThemeArt.MirrorKinds + i;
                 greats[i] = Pic("great_mirror" + kind, 448, (p, px) => ThemeArt.Mirror(p, px, kind), 940f, Vector2.zero, i == 0 ? Color.white : Color.clear, frame);
             }
-            var blow = new Vector2(-46f, 84f);
-            float Reach(float a)
-            {
-                float r = 0f;
-                while (r < 940f && ThemeArt.InMirror((blow + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r) / 470f)) r += 2f;
-                return r;
-            }
-            var pane = GlassPane.Create(frame, blow, Reach, null, 34, 7, 5f);
-            var burst = Glow(Color.clear, 1500f, Vector2.zero, frame);
-            float clock = still ? bursts + 0.3f : 0f, before = 0f;
-            int place = 0;
-            bool struck = false;
+            var shine = Glow(Color.clear, 1300f, Vector2.zero, frame);
+            float begun = -1f;
             moves.Add(t =>
             {
-                if (!still) clock += Mathf.Clamp(t - before, 0f, 0.05f);
-                before = t;
-                if (stir > 0.8f && !struck && clock < bursts) clock = Mathf.Max(clock, bursts - 0.2f); // a burn breaks it at once
-                struck = stir > 0.4f;
-                if (clock >= settled)
-                {
-                    clock = 0f;
-                    place = (place + 1) % greats.Length;
-                }
-                int next = (place + 1) % greats.Length;
-                bool breaking = clock >= cracks && greats[place].sprite != null && greats[next].sprite != null;
-                for (int i = 0; i < greats.Length; i++) greats[i].color = i == (breaking ? next : place) ? Color.white : Color.clear;
-                if (breaking)
-                {
-                    pane.SetPicture(greats[place].sprite.texture, Vector2.one * 940f);
-                    float run = Mathf.Max(Mathf.Clamp01((clock - cracks) / (bursts - cracks - 0.15f)), clock > bursts - 0.2f ? 1f : 0f);
-                    pane.Pose(Mathf.Floor(run * 5f + 0.999f) / 5f * 0.75f + run * 0.25f, clock - bursts, 0f); // it goes in jumps, like real glass
-                }
-                else pane.Hide();
-                float since = clock - bursts;
-                burst.color = Hex(0xE0B0FF, since < 0f ? 0f : 0.75f * Mathf.Clamp01(1f - since / 0.45f));
-                float jolt = since < 0f ? 0f : 0.05f * Mathf.Clamp01(1f - since / 0.3f);
-                frame.localScale = new Vector3(1.05f + 0.03f * Mathf.Sin(t * 0.7f), 1f + 0.015f * Mathf.Sin(t * 0.9f), 1f) * (1f + jolt);
+                if (begun < 0f) begun = t;
+                float clock = (t - begun) / rest;
+                int place = Mathf.FloorToInt(clock) % greats.Length, next = (place + 1) % greats.Length;
+                float turn = greats.Length > 1 && greats[next].sprite != null ? Mathf.Clamp01(((clock - Mathf.Floor(clock)) * rest - rest + melt) / melt) : 0f;
+                for (int i = 0; i < greats.Length; i++)
+                    greats[i].color = new Color(1f, 1f, 1f, i == place ? 1f - Mathf.SmoothStep(0f, 1f, turn * 2f - 1f) : i == next ? Mathf.SmoothStep(0f, 1f, turn * 2f) : 0f);
+                float waver = Mathf.Sin(turn * Mathf.PI) + 0.8f * stir; // it wavers like water as it changes, and when the pile burns
+                shine.color = Hex(0xE0B0FF, 0.3f * waver);
+                frame.localScale = new Vector3(1.05f + 0.03f * Mathf.Sin(t * 0.7f) + 0.02f * waver * Mathf.Sin(t * 7f), 1f + 0.015f * Mathf.Sin(t * 0.9f), 1f);
                 rays.color = Hex(0xD0A8FF, 0.17f + 0.04f * Mathf.Sin(t) + 0.4f * stir);
             });
             const int count = 9;
@@ -166,16 +142,6 @@ namespace Palace
                 });
             }
             Motes(26, FxSprites.Sparkle, () => Color.Lerp(Hex(0xFFC4D8, 0.9f), Hex(0xB4FFF0, 0.9f), R(0f, 1f)), 10f, 26f, new Vector2(6f, 14f), 30f, 0.9f);
-            if (still) return;
-            // When the pile burns, the hall itself turns out to be glass: all of it cracks and falls away.
-            var hall = GlassPane.Oblong(transform, SceneSize, new Vector2(0f, 40f), 30, 11, 7f);
-            moves.Add(t =>
-            {
-                float since = stir <= 0f || backdrop.sprite == null ? -1f : (1f - stir) * StirLength;
-                if (since < 0f) { hall.Hide(); return; }
-                hall.SetPicture(backdrop.sprite.texture, SceneSize);
-                hall.Pose(Mathf.Clamp01(since / 0.16f), since - 0.24f, 0f, since > 0.24f);
-            });
         }
 
         // The star comes down in a column of fire; the ground breaks and the stones go up.

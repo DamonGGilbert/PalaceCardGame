@@ -598,6 +598,7 @@ namespace Palace
             }
             isTutorial = tutorial;
             if (tutorial) isDuel = false;
+            isWave = GameLaunch.Wave && !IsNetworked && !isBoss && !tutorial && localPlayer >= 0;
             cardLog?.SetAvailable(!isTutorial); // kept out of the guided game
             SetSpeed(IsNetworked || isTutorial ? 0 : GameSettings.GameSpeed); // your last choice, single player only
             botRng = new System.Random(seed * 31 + 7);
@@ -609,7 +610,7 @@ namespace Palace
             if (IsNetHost) Broadcast(Game.StartEvents);
             if (isBoss) table.EnterVoid();
             StartCoroutine(PaintPictures());
-            StartCoroutine(isBoss ? MeetTheBoss(Game.StartEvents) : DealThenPlay(Game.StartEvents));
+            StartCoroutine(isBoss ? MeetTheBoss(Game.StartEvents) : isWave ? MeetTheWave(Game.StartEvents) : DealThenPlay(Game.StartEvents));
         }
 
         private bool picturesReady = true;
@@ -652,6 +653,23 @@ namespace Palace
             yield return DealThenPlay(startEvents);
         }
 
+        private bool isWave; // one game of the daily Five Waves (WaveRun)
+
+        private IEnumerator MeetTheWave(IReadOnlyList<GameEvent> startEvents)
+        {
+            busy = true;
+            while (!picturesReady || LoadingCover.Showing) yield return null;
+            yield return WaveIntro.Show((RectTransform)hudRoot, cardTheme, WaveRun.Current, WaveRun.ChanceUsed);
+            yield return DealThenPlay(startEvents);
+        }
+
+        // The next wave, or the same one again after a loss.
+        public void NextWave()
+        {
+            WaveRun.Launch();
+            StartNewGame();
+        }
+
         // Seats in this screen's order (you at the bottom) plus your card taps and drags.
         private readonly Dictionary<int, int> lastTotals = new Dictionary<int, int>(); // cards each player had last refresh
 
@@ -669,6 +687,7 @@ namespace Palace
             for (int k = 0; k < n; k++) seatNames.Add(Game.State.Players[PlayerAtSeat(k)].Name);
 
             IReadOnlyList<SeatView> seats = table.BuildSeats(seatNames);
+            foreach (var seat in seats) seat.SetFaceDownCount(Game.State.Players[0].FaceDown.Length);
             for (int k = 0; k < n; k++)
             {
                 seats[k].SetPlayer(seatNames[k], PlayerAtSeat(k)); // same colours on every device
@@ -697,7 +716,10 @@ namespace Palace
                 up.CanDrag = v => v.CurrentCard.HasValue && BeginDrag(v.CurrentCard.Value, PlaySource.FaceUp);
                 up.DragMoved += (v, e) => OnDragging(e);
                 up.DragEnded += (v, e) => OnDropped(v, e, PlaySource.FaceUp, slot);
-
+            }
+            for (int k = 0; k < Game.State.Players[0].FaceDown.Length; k++)
+            {
+                int slot = k;
                 CardView down = seats[0].FaceDownCards[k];
                 down.Clicked += _ => OnFaceDownTapped(slot);
                 down.CanDrag = _ => (LocalCanAct && Game.State.Players[localPlayer].ActiveSource == PlaySource.FaceDown) || LocalRunDown;
@@ -1636,7 +1658,7 @@ namespace Palace
             {
                 if (me.ActiveSource == PlaySource.Hand && digit <= shownHand.Count) ToggleSelection(shownHand[digit - 1], PlaySource.Hand);
                 else if (me.ActiveSource == PlaySource.FaceUp && digit <= HouseRules.TableCards) OnFaceUpTapped(digit - 1);
-                else if (me.ActiveSource == PlaySource.FaceDown && digit <= HouseRules.TableCards && me.FaceDown[digit - 1].HasValue) OnFaceDownTapped(digit - 1);
+                else if (me.ActiveSource == PlaySource.FaceDown && digit <= me.FaceDown.Length && me.FaceDown[digit - 1].HasValue) OnFaceDownTapped(digit - 1);
             }
             if (KeyInput.Pressed('p')) OnPickUpPressed();
             else if (KeyInput.Confirm())
@@ -1867,6 +1889,9 @@ namespace Palace
             {
                 if (me.ActiveSource == PlaySource.FaceUp && me.FaceUp[k].HasValue && Game.CheckRank(me.FaceUp[k].Value.Rank).Legal)
                     StartCoroutine(Hop(seat.FaceUpCards[k].transform, k * 0.05f));
+            }
+            for (int k = 0; k < me.FaceDown.Length; k++)
+            {
                 if (me.ActiveSource == PlaySource.FaceDown && me.FaceDown[k].HasValue)
                     StartCoroutine(Hop(seat.FaceDownCards[k].transform, k * 0.05f));
             }
@@ -2120,9 +2145,16 @@ namespace Palace
                 SeatView seat = SeatFor(i);
                 bool mine = i == localPlayer;
 
-                for (int k = 0; k < HouseRules.TableCards; k++)
+                bool playing = !p.IsFinished && s.Phase != GamePhase.GameOver;
+                for (int k = 0; k < p.FaceDown.Length; k++)
                 {
                     seat.SetFaceDownSlot(k, p.FaceDown[k].HasValue);
+                    CardView down = seat.FaceDownCards[k];
+                    down.SetResting(!swapping && playing && p.ActiveSource != PlaySource.FaceDown);
+                    down.SetInteractable(!swapping && mine && ((myTurn && mySource == PlaySource.FaceDown) || LocalRunDown));
+                }
+                for (int k = 0; k < HouseRules.TableCards; k++)
+                {
                     seat.SetFaceUpSlot(k, p.FaceUp[k]);
 
                     CardView up = seat.FaceUpCards[k];
@@ -2133,8 +2165,6 @@ namespace Palace
                         up.SetSelected(canTap && swapSlot == k);
                         up.SetDimmed(false);
                         up.SetResting(false);
-                        seat.FaceDownCards[k].SetResting(false);
-                        seat.FaceDownCards[k].SetInteractable(false);
                         continue;
                     }
                     bool upActive = mine && (myTurn || LocalRunUp || LocalCanPassSkip) && mySource == PlaySource.FaceUp && p.FaceUp[k].HasValue;
@@ -2143,12 +2173,7 @@ namespace Palace
                     up.SetDimmed(upActive && !takeChoice && !CardCheck(p.FaceUp[k].Value).Legal);
 
                     // Every player's rows they can't play from yet are slightly darker.
-                    bool playing = !p.IsFinished && s.Phase != GamePhase.GameOver;
                     up.SetResting(playing && p.ActiveSource == PlaySource.Hand);
-
-                    CardView down = seat.FaceDownCards[k];
-                    down.SetResting(playing && p.ActiveSource != PlaySource.FaceDown);
-                    down.SetInteractable(mine && ((myTurn && mySource == PlaySource.FaceDown) || LocalRunDown));
                 }
 
                 seat.SetHandCount(Mathf.Max(0, p.Hand.Count - (pendingCards.TryGetValue(i, out int flying) ? flying : 0)));
@@ -2367,11 +2392,8 @@ namespace Palace
             // Empty table, full deck.
             foreach (var seat in seats)
             {
-                for (int k = 0; k < HouseRules.TableCards; k++)
-                {
-                    seat.SetFaceDownSlot(k, false);
-                    seat.SetFaceUpSlot(k, null);
-                }
+                for (int k = 0; k < seat.FaceDownCards.Length; k++) seat.SetFaceDownSlot(k, false);
+                for (int k = 0; k < HouseRules.TableCards; k++) seat.SetFaceUpSlot(k, null);
                 seat.SetHandCount(0);
                 seat.SetTurn(false);
                 seat.SetFinished(0);
@@ -2384,25 +2406,26 @@ namespace Palace
             HidePrompts();
             while (!picturesReady) yield return null;
 
-            // Nine quick rounds: face-down, face-up, then hand cards.
-            for (int r = 0; r < 9; r++)
+            // Quick rounds (nine, usually): face-down, face-up, then hand cards.
+            int ups = Game.Rules.FaceDownCards, hands = ups + 3; // the rounds where the face-up and the hand cards start
+            for (int r = 0; r < hands + 3; r++)
             {
                 int round = r;   // copy: the lambdas below run later, after the loop has moved on
-                int k = round % 3;
-                if (isDuel && ((round >= 3 && round < 6) || round >= 6 + Game.Rules.DuelHand)) continue; // no face-up cards, a small hand
+                int k = round < ups ? round : (round - ups) % 3;
+                if (isDuel && ((round >= ups && round < hands) || round >= hands + Game.Rules.DuelHand)) continue; // no face-up cards, a small hand
                 for (int i = 0; i < seats.Count; i++)
                 {
                     PlayerState p = s.Players[i];
                     SeatView seat = SeatFor(i);
-                    Transform target = round < 3 ? seat.FaceDownCards[k].transform
-                        : round < 6 ? seat.FaceUpCards[k].transform
+                    Transform target = round < ups ? seat.FaceDownCards[k].transform
+                        : round < hands ? seat.FaceUpCards[k].transform
                         : (i == localPlayer ? table.HandRoot : seat.transform);
                     shownDeck--;
                     StartCoroutine(FlyCard(null, table.DeckPoint, table.ToLocal(target), table.PileCardScale, ScaleOf(target), 0.22f, () =>
                     {
-                        if (round < 3) seat.SetFaceDownSlot(k, true);
-                        else if (round < 6) seat.SetFaceUpSlot(k, p.FaceUp[k]);
-                        else seat.SetHandCount(round - 5);
+                        if (round < ups) seat.SetFaceDownSlot(k, true);
+                        else if (round < hands) seat.SetFaceUpSlot(k, p.FaceUp[k]);
+                        else seat.SetHandCount(round - hands + 1);
                     }));
                 }
                 table.SetDeckCount(shownDeck);
@@ -3088,10 +3111,13 @@ namespace Palace
             UIKit.Button(panel, "Resume", new Vector2(380f, 76f), new Vector2(0f, 65f), TogglePause, true);
             restartButton = UIKit.Button(panel, "Restart", new Vector2(380f, 76f), new Vector2(0f, -25f), StartNewGame);
             leaveButton = UIKit.Button(panel, "Main Menu", new Vector2(380f, 76f), new Vector2(0f, -115f), GoToMainMenu);
+            pauseNote = UIKit.Label(panel, "", 24f, new Vector2(480f, 36f), new Vector2(0f, -180f), TextAlignmentOptions.Center, UIKit.Muted);
             pausePanel.SetActive(false);
 
             HidePrompts();
         }
+
+        private TextMeshProUGUI pauseNote;
 
         // help for new players
 
@@ -3277,6 +3303,7 @@ namespace Palace
 
         // Testing only: leave for the main menu, as the Leave / Main menu buttons do.
         public void TestLeaveToMenu() => GoToMainMenu();
+        public void TestPause() => TogglePause();
         public void TestClosePileViewer() => ClosePileViewer();
 
         private void ClosePileViewer()
@@ -3392,13 +3419,16 @@ namespace Palace
             paused = !paused;
             pausePanel.SetActive(paused);
             pausePanel.transform.SetAsLastSibling();
-            restartButton.gameObject.SetActive(!IsNetClient && !isDuel);
-            UIKit.SetButtonLabel(leaveButton, IsNetworked ? "Leave game" : "Main Menu");
+            bool wavePlaying = isWave && Game.State.Phase != GamePhase.GameOver;
+            restartButton.gameObject.SetActive(!IsNetClient && !isDuel && !isWave);
+            UIKit.SetButtonLabel(leaveButton, IsNetworked ? "Leave game" : wavePlaying ? "Give up wave" : "Main Menu");
+            pauseNote.text = wavePlaying ? Loc.T("Giving up counts as losing the wave.") : "";
         }
 
         private void GoToMainMenu()
         {
             if (IsNetworked) net.Leave();
+            if (isWave && Game != null && Game.State.Phase != GamePhase.GameOver) WaveRun.Finish(true);
             SceneManager.LoadScene(GameLaunch.MainMenuScene);
         }
 
@@ -3455,6 +3485,8 @@ namespace Palace
             resultsArea.localScale = Vector3.one * Mathf.Min(1.45f, 0.97f * Mathf.Min(room.x / width, room.y / height));
             Progress.Report report = null;
             List<(string text, int amount)> coins = null;
+            int waveNumber = isWave ? WaveRun.Wave : 0;
+            WaveRun.Result? wave = isWave ? WaveRun.Finish(s.Players[localPlayer].FinishPosition == n) : (WaveRun.Result?)null;
 
             if (showProgress)
             {
@@ -3474,7 +3506,8 @@ namespace Palace
                 }
                 if (streakBonus > 0) coins.Add((Loc.F("{0} days in a row, +{1}%", Progress.DayStreak, Progress.StreakPercent), streakBonus));
                 if (mateBonus > 0) coins.Add((Loc.F("Crew bonus, +{0}%", crewBonus), mateBonus));
-                reward = earned + streakBonus + mateBonus;
+                if (wave == WaveRun.Result.Won) coins.Add((Loc.T("Five Waves prize"), WaveRun.Prize));
+                reward = coins.Sum(c => c.amount);
                 Debug.Log("[Coins] " + reward + " = " + string.Join(", ", coins.Select(c => c.text + " " + c.amount)) + "; play XP " + playXp);
                 playCoins = new PlayCoins();
                 onlineCoins = null;
@@ -3520,12 +3553,20 @@ namespace Palace
             int winner = s.FinishOrder[0];
             string title = isTutorial ? Loc.T("Guided game complete!")
                 : isBoss ? Loc.T(BossBeaten ? "You beat SShedhead!" : "SShedhead saw it coming")
+                : wave == WaveRun.Result.Won ? Loc.T("All five waves beaten!")
+                : wave == WaveRun.Result.Next ? Loc.F("Wave {0} beaten!", waveNumber)
+                : wave == WaveRun.Result.Again ? Loc.F("Wave {0} got you!", waveNumber)
+                : wave == WaveRun.Result.Lost ? Loc.F("Out at wave {0}", waveNumber)
                 : winner == localPlayer ? Loc.T("You win!") : Loc.F("{0} wins!", s.Players[winner].Name);
             string subtitle = Loc.F("{0} players", n);
             if (localPlayer >= 0)
             {
                 int place = s.Players[localPlayer].FinishPosition;
                 subtitle = place == 1 ? Loc.F("First out of {0}. Brilliant!", n) : place == n ? Loc.T("Last one holding cards. Get them back next time!") : Loc.F("You came {0} out of {1}", Loc.Ordinal(place), n);
+                if (wave == WaveRun.Result.Won) subtitle = Loc.F("Brilliant! The next run opens in {0}", WaveRun.TimeText(WaveRun.Left));
+                else if (wave == WaveRun.Result.Next) subtitle = Loc.F("{0} place. Next up: wave {1} of {2}", Loc.Ordinal(place), WaveRun.Wave, WaveRules.Count);
+                else if (wave == WaveRun.Result.Again) subtitle = Loc.T("That was your one loss. You can try this wave again.");
+                else if (wave == WaveRun.Result.Lost) subtitle = Loc.F("Two losses ends the run. The next one opens in {0}", WaveRun.TimeText(WaveRun.Left));
                 Cosmetics.AddCoins(reward); // spent on the Customise screen
                 ResultsScreen.Rewards(resultsArea, (ResultsScreen.LeftWidth + ResultsScreen.Gap) * 0.5f, height, reward, coins, report);
             }
@@ -3545,14 +3586,16 @@ namespace Palace
                     () => AskForRematch(ask), true, 26f);
                 ask.interactable = !rematchAsked;
             }
-            else
+            else if (wave == WaveRun.Result.Next || wave == WaveRun.Result.Again)
+                UIKit.Button(panel.transform, wave == WaveRun.Result.Next ? "Next wave" : "Try again", new Vector2(340f, 78f), new Vector2(-184f, -top + 58f), AfterMatchAd(NextWave), true);
+            else if (!isWave)
                 UIKit.Button(panel.transform, isTutorial ? "Play a game" : "Rematch", new Vector2(340f, 78f), new Vector2(-184f, -top + 58f), AfterMatchAd(StartNewGame), true);
             if (IsNetworked)
             {
                 rematchLabel = UIKit.Label(panel.transform, rematchNames.Count > 0 ? Loc.T("Rematch:") + " " + string.Join(", ", rematchNames) : "",
                     22f, new Vector2(700f, 36f), new Vector2(0f, -top + 122f), TextAlignmentOptions.Center, UIKit.Gold);
             }
-            UIKit.Button(panel.transform, IsNetworked ? "Leave game" : "Main Menu", new Vector2(340f, 78f), new Vector2(184f, -top + 58f), AfterMatchAd(GoToMainMenu));
+            UIKit.Button(panel.transform, IsNetworked ? "Leave game" : "Main Menu", new Vector2(340f, 78f), new Vector2(wave == WaveRun.Result.Won || wave == WaveRun.Result.Lost ? 0f : 184f, -top + 58f), AfterMatchAd(GoToMainMenu));
             AudioManager.Play(Sfx.Win);
         }
 

@@ -23,7 +23,7 @@ namespace Palace
             "fx_galaxy", "fx_lightning", "fx_quickdraw", "fx_strike_carbon", "fx_abduction", "fx_all_seeing", "fx_strike_sanctuary", "fx_strike_frontier", "fx_strike_ronin", "fx_strike_encore",
             "fx_strike_candy", "fx_strike_sunset", "fx_strike_veil", "fx_strike_syrenka", "fx_strike_cog", "fx_strike_rain", "fx_strike_inferno", "fx_strike_magic", "fx_violet_rift",
             "fx_strike_circuit", "fx_strike_pharaoh", "fx_strike_vein", "fx_strike_clan", "fx_strike_paper", "fx_strike_train", "fx_strike_thunder", "fx_strike_frost", "fx_strike_dragon",
-            "fx_strike_kraken", "fx_strike_hole", "fx_illusion"
+            "fx_strike_kraken", "fx_strike_hole"
         };
         private static readonly string[] SmallWins =
         {
@@ -109,7 +109,7 @@ namespace Palace
             {
                 var sold = library.Items(c).Where(x => x.price > 0 && !x.storeOnly && !x.id.Contains("_flag_") && !SeasonalEvents.IsEventItem(x.id)).ToList();
                 foreach (var item in sold) item.premium = Of(item) == Moves.Scene || Of(item) == Moves.Little && !(item is EffectSkin) && !(item is CelebrationSkin); // the PREMIUM tag is for things that move
-                foreach (var kind in sold.Where(x => x.id != "table_lagoon").GroupBy(Of))
+                foreach (var kind in sold.Where(x => x.id != "table_lagoon" && x.id != "fx_illusion").GroupBy(Of))
                 {
                     var (from, to) = Range(c, kind.Key);
                     var row = kind.OrderBy(Rank).ThenBy(x => x.price).ThenBy(x => Scatter(x.id)).ToList();
@@ -122,6 +122,8 @@ namespace Palace
             }
             var lagoon = library.tables.Find(t => t.id == "table_lagoon"); // only its water shimmers, so it sits between the still tables and the animated ones
             if (lagoon != null) lagoon.price = 1000;
+            var illusion = library.effects.Find(e => e.id == "fx_illusion"); // it takes the whole screen with it: the dearest thing in the shop
+            if (illusion != null) illusion.price = 2500;
         }
     }
 }

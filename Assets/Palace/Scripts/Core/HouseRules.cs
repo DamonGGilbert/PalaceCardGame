@@ -9,6 +9,9 @@ namespace Palace.Core
         // Game mode option: cards kept in hand while the deck lasts (3 = the school rule; 4 or 5 give more choice each turn).
         public int HandCards = HandSize;
 
+        // Five Waves: face-down cards each (3 = the school rule).
+        public int FaceDownCards = TableCards;
+
         // Game mode option: how many 52-card decks are shuffled together. 0 = automatic (one, or two from SecondDeckFromPlayers players).
         public int DeckCount = 0;
 
@@ -77,7 +80,7 @@ namespace Palace.Core
         public int DecksFor(int playerCount)
         {
             int chosen = DeckCount > 0 ? DeckCount : (playerCount >= SecondDeckFromPlayers ? 2 : 1);
-            int dealt = playerCount * (TableCards * 2 + System.Math.Max(1, HandCards)); // the deal must fit
+            int dealt = playerCount * (FaceDownCards + TableCards + System.Math.Max(1, HandCards)); // the deal must fit
             int needed = (dealt + 51) / 52;
             return System.Math.Max(chosen, needed);
         }

@@ -21,7 +21,7 @@ namespace Palace
         // A clock moved backwards counts as "already played", so it can't be used to play again.
         private static bool NewDay(string key) => PlayerPrefs.GetInt(key, -10) < Progress.Today;
 
-        public static int Waiting => (CanCall ? 1 : 0) + (CanDuel ? 1 : 0) + (CanFieldPay ? 1 : 0) + (CanSudokuPay ? 1 : 0);
+        public static int Waiting => (CanCall ? 1 : 0) + (CanDuel ? 1 : 0) + (CanFieldPay ? 1 : 0) + (CanSudokuPay ? 1 : 0) + (WaveRun.CanPlay ? 1 : 0);
 
         // Higher or Lower
 

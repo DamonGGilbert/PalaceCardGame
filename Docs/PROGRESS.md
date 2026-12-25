@@ -307,7 +307,7 @@
 - [x] Card Sudoku: a 6 x 6 puzzle, a new one every day, worked out without guessing. 100 coins once a day; a half-finished puzzle is kept until midnight; three hints (Core/CardSudoku.cs, UI/CardSudokuPanel.cs)
 - [x] Both use the player's own deck and card back, and neither has a clock
 - [x] Higher or Lower pays 100, 200 or 300 coins for 1, 2 or 3 in a row, and winning the Quick Duel pays 250
-- [x] The Daily games screen shows all four in a 2 x 2 grid. Test: `-palace-field <dir>`
+- [x] The Daily games screen shows these four in a 2 x 2 grid, with Five Waves across the top. Test: `-palace-field <dir>`
 - [x] Daily challenges pay 80 to 100 coins for easy ones and 150 to 200 for harder ones, plus 200 for finishing all three (Progress.DailyPool)
 - [x] Equip Item (was "Equip it"): a new picture or frame shows on the menu straight away. Test: `-palace-equip <dir>`
 - [x] The month calendar shows a coin beside every coin reward, and the ticks no longer cover the words
@@ -333,8 +333,8 @@
       Ghost Ship Bay, Sugar Kingdom, Neon Horizon, Midnight Carnival, Eye of the Storm, Hollow Manor
 - [x] Five deep-sky ones after Edge of Nothing: Total Eclipse, Twin Abyss, Heart of a Star, The Wormhole, Shattered World (`WorldArtSky.cs`, `WorldViewScenesSky.cs`)
 - [x] Three of overwhelming power, listed first: Starbreaker, Thousand Fates, Hall of Illusions (`WorldArtPower.cs`, `WorldViewScenesPower.cs`)
-- [x] The Hall of Illusions shatters: the great mirror cracks and bursts into violet glass every few seconds, and the whole hall does when the pile burns (`Visuals/GlassPane.cs`)
-- [x] Shattered Illusion burn (20,000 coins) made from the same glass
+- [x] The Hall of Illusions is calm: the great mirror melts from one place to another, and wavers when the pile burns (it used to shatter, which was too often)
+- [x] Shattered Illusion burn (25,000 coins, the dearest thing in the shop): glass closes over the whole screen, cracks right across it and bursts out at you (`Visuals/GlassPane.cs`)
 - [x] They look towards whoever's turn it is, stir when the pile burns, and show behind the main menu when equipped
 - [x] All drawn in code (`Worlds.cs`, `WorldView*.cs`, `WorldArt*.cs`); the watching eyes stay special to the secret boss
 - [x] Full test games in the newer ones and seven of the first twenty with no errors; painted in under 3 s each on the PC
@@ -367,4 +367,12 @@
 - [x] The All-Seeing card back and banner have one great living eye with smaller ones opening round it
 - [x] Burns, wins and worlds open straight away in the shop: their pictures are painted ahead in the background (84 previews: longest wait 19 ms, was 300). Test: `-palace-previewtimes`
 - [x] Fixed the "no CanvasRenderer attached to Picture" error that only showed in the Unity editor
+- [ ] Not yet tried on a real phone
+
+## Five Waves, a daily run with changing rules ✅ (code)
+- [x] Five games in a row, from Daily games. Every wave switches 1 to 3 card powers off and deals 1, 3 or 5 face-down cards each (`Core/WaveRules.cs`)
+- [x] 4, 4, 3, 3 then 2 players, and the computers go from easy to hard. Only coming last loses a wave
+- [x] One loss lets you try that wave again (same rules, new cards); a second loss ends the run. Beating all five pays 1,000 coins, on top of what each game earns
+- [x] The next run opens 24 hours after a run is started, and a run has to be finished in that time (`App/WaveRun.cs`). It's kept if the app is closed; giving up from the pause menu counts as a loss
+- [x] A card before each wave shows its rules (`Game/WaveIntro.cs`). Every other game still deals three face-down cards. Test: `-palace-autoplay 9 -palace-waves`
 - [ ] Not yet tried on a real phone

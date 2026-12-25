@@ -25,7 +25,7 @@ namespace Palace.Core
 
         public readonly List<Card> Hand = new List<Card>();
         public readonly Card?[] FaceUp = new Card?[HouseRules.TableCards];
-        public readonly Card?[] FaceDown = new Card?[HouseRules.TableCards];
+        public readonly Card?[] FaceDown;
 
         // 1 = first to finish. 0 = still playing.
         public int FinishPosition;
@@ -33,8 +33,9 @@ namespace Palace.Core
         // Swap-before-play mode: this player has finished swapping.
         public bool SwapReady;
 
-        public PlayerState(int index, string name, bool isBot)
+        public PlayerState(int index, string name, bool isBot, int faceDownCards = HouseRules.TableCards)
         {
+            FaceDown = new Card?[faceDownCards];
             Index = index;
             Name = name;
             IsBot = isBot;

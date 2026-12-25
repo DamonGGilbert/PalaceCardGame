@@ -21,7 +21,7 @@ namespace Palace
 
         private readonly List<Shard> shards = new List<Shard>();
         private Sheet picture, glass;
-        private float reachMost, edge, crack, fly = -1f, haze;
+        private float reachMost, edge, crack, fly = -1f, haze, faded = 1f;
 
         // reach: how far the glass goes in each direction from the blow. corners: directions that must be exact.
         public static GlassPane Create(Transform parent, Vector2 blow, Func<float, float> reach, float[] corners, int spokes, int seed, float edge)
@@ -111,6 +111,8 @@ namespace Palace
             }
         }
 
+        public float PictureFade = 1f, Growth = 0.7f; // how solid the picture is before it bursts, and how far the pieces come towards you
+
         // The picture in the glass (or null for clear glass), and the size it is shown at.
         public void SetPicture(Texture texture, Vector2 size)
         {
@@ -128,19 +130,20 @@ namespace Palace
         }
 
         // cracks: 0 to 1, how far the cracks have run. flying: seconds since it burst (below 0: not yet). sheen: how strongly the whole sheet shows, 0 to 1.
-        public void Pose(float cracks, float flying, float sheen, bool showPicture = true)
+        public void Pose(float cracks, float flying, float sheen)
         {
             if (flying > Over || cracks <= 0f && sheen <= 0f && flying < 0f)
             {
                 if (glass.enabled) Hide();
                 return;
             }
-            if (glass.enabled && flying < 0f && fly < 0f && Mathf.Approximately(cracks, crack) && Mathf.Approximately(sheen, haze) && picture.enabled == (showPicture && picture.Shown != null)) return;
+            if (glass.enabled && flying < 0f && fly < 0f && Mathf.Approximately(cracks, crack) && Mathf.Approximately(sheen, haze) && Mathf.Approximately(faded, PictureFade)) return;
             crack = cracks;
             fly = flying;
             haze = sheen;
+            faded = PictureFade;
             glass.enabled = true;
-            picture.enabled = showPicture && picture.Shown != null;
+            picture.enabled = picture.Shown != null;
             glass.SetVerticesDirty();
             if (picture.enabled) picture.SetVerticesDirty();
         }
@@ -171,7 +174,7 @@ namespace Palace
                     facing = Mathf.Cos(s.Flip * age);
                     glint = Mathf.Pow(Mathf.Abs(Mathf.Sin(s.Flip * age + s.Shade * 3f)), 10f);
                     Vector2 middle = s.Middle + s.Way * (reachMost * s.Speed * (1f - Mathf.Exp(-2.6f * age))) - new Vector2(0f, reachMost * 0.55f * age * age);
-                    float grow = 1f + 0.7f * s.Shade * age, ax = Mathf.Cos(s.Axis), ay = Mathf.Sin(s.Axis), cos = Mathf.Cos(turn), sin = Mathf.Sin(turn);
+                    float grow = 1f + Growth * s.Shade * age, ax = Mathf.Cos(s.Axis), ay = Mathf.Sin(s.Axis), cos = Mathf.Cos(turn), sin = Mathf.Sin(turn);
                     for (int k = 0; k < n; k++)
                     {
                         Vector2 p = s.Points[k] - s.Middle;
@@ -190,7 +193,7 @@ namespace Palace
                     {
                         float dark = age > 0f ? 0.72f + 0.28f * Mathf.Abs(facing) : 1f - 0.22f * s.Shade * seen;
                         c = Color.Lerp(Color.white, new Color(0.80f, 0.62f, 1f), age > 0f ? 0.7f : 0.35f * seen) * dark;
-                        c.a = alpha;
+                        c.a = age > 0f ? alpha : alpha * PictureFade;
                     }
                     else
                     {

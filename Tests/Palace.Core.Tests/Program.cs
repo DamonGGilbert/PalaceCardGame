@@ -19,6 +19,7 @@ internal static class Program
         SwapBeforePlay();
         GameModes();
         QuickDuel();
+        FiveWaves();
         DontGetBurned();
         Sudoku();
         Console.WriteLine();
@@ -1717,6 +1718,53 @@ internal static class Program
     }
 
     // The daily card game Don't Get Burned.
+    private static void FiveWaves()
+    {
+        Console.WriteLine();
+        Console.WriteLine("Five Waves: changing powers and 1, 3 or 5 face-down cards");
+
+        var plain = PalaceGame.Create(new List<string> { "A", "B" }, new List<bool> { true, true }, new HouseRules(), 1);
+        Check(plain.State.Players.All(p => p.FaceDownCount == 3 && p.FaceUpCount == 3 && p.Hand.Count == 3), "a normal game still deals 3 face-down, 3 face-up and 3 in hand");
+
+        bool sizes = true, mix = true, same = true, ends = true, dealt = true;
+        int games = 0, longest = 0;
+        for (int seed = 1; seed <= 200; seed++)
+        {
+            var downs = new List<int>();
+            for (int number = 1; number <= WaveRules.Count; number++)
+            {
+                var wave = WaveRules.Build(seed, number);
+                var again = WaveRules.Build(seed, number);
+                downs.Add(wave.Rules.FaceDownCards);
+                int off = Enumerable.Range(0, WaveRules.Names.Length).Count(k => !WaveRules.IsOn(wave.Rules, k));
+                if (off < 1 || off > 3 || (!wave.Rules.TwoResets && !wave.Rules.TenBurns)) mix = false;
+                if (again.Rules.FaceDownCards != wave.Rules.FaceDownCards || Enumerable.Range(0, WaveRules.Names.Length).Any(k => WaveRules.IsOn(wave.Rules, k) != WaveRules.IsOn(again.Rules, k))) same = false;
+
+                var names = Enumerable.Range(0, wave.Players).Select(i => "P" + i).ToList();
+                var g = PalaceGame.Create(names, names.Select(_ => true).ToList(), wave.Rules, seed * 10 + number);
+                if (g.State.Players.Any(p => p.FaceDownCount != wave.Rules.FaceDownCards || p.FaceUpCount != 3 || p.Hand.Count != 3)) dealt = false;
+                var rng = new Random(seed);
+                int turns = 0;
+                while (g.State.Phase != GamePhase.GameOver && turns < 20000)
+                {
+                    int who = g.State.ActingPlayer;
+                    if (!BotBrain.Execute(g, who, BotBrain.Decide(g, who, rng, (BotLevel)wave.Level)).Ok) break;
+                    turns++;
+                }
+                longest = Math.Max(longest, turns);
+                games++;
+                if (g.State.Phase != GamePhase.GameOver || g.State.FinishOrder.Count != wave.Players) ends = false;
+            }
+            downs.Sort();
+            if (!downs.SequenceEqual(new[] { 1, 1, 3, 5, 5 })) sizes = false;
+        }
+        Check(sizes, "every run has waves with 1, 3 and 5 face-down cards");
+        Check(mix, "each wave switches 1 to 3 powers off, never both the 2 and the 10");
+        Check(same, "trying a wave again keeps its rules");
+        Check(dealt, "each wave deals its own number of face-down cards");
+        Check(ends, $"{games} waves played by computers all finish (longest {longest} moves)");
+    }
+
     private static void DontGetBurned()
     {
         Console.WriteLine("\nDon't Get Burned");

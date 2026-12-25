@@ -267,6 +267,7 @@ namespace Palace
             PrizeWheel.Changed -= RefreshWheel;
             DailyRewards.Changed -= RefreshDaily;
             DailyGames.Changed -= RefreshDaily;
+            WaveRun.Changed -= RefreshDaily;
             MonthlyRewards.Changed -= RefreshDaily;
             MysteryCards.Changed -= RefreshMystery;
             CloudProgress.Changed -= RefreshCloud;
@@ -287,6 +288,7 @@ namespace Palace
         {
             GameLaunch.Duel = false;
             GameLaunch.Boss = false;
+            GameLaunch.Wave = false;
             int menuColourArg = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-menucolour"); // testing only
             if (menuColourArg >= 0 && menuColourArg + 1 < Environment.GetCommandLineArgs().Length
                 && int.TryParse(Environment.GetCommandLineArgs()[menuColourArg + 1], out int mc)) MenuColours.TestIndex = mc;
@@ -994,6 +996,7 @@ namespace Palace
             gdot.gameObject.AddComponent<Pulse>();
             dailyGamesDot = gdot.gameObject;
             DailyGames.Changed += RefreshDaily;
+            WaveRun.Changed += RefreshDaily;
             RefreshDaily();
 
             // The seasonal event (only while one is on): its name in the event's colour and the days left.
@@ -2186,6 +2189,24 @@ namespace Palace
             Cosmetics.SetCoinsFromCloud(realCoins);
 
             // Sudoku: yesterday's puzzle finished today, then today's.
+            // Five Waves: one loss is forgiven, two end the run, and the next one opens a day after it was started. GameLaunch is put back after.
+            WaveRun.ResetForTesting();
+            bool ready = WaveRun.Now == WaveRun.State.Ready;
+            WaveRun.Launch();
+            bool again = WaveRun.Finish(true) == WaveRun.Result.Again && WaveRun.Wave == 1, on = WaveRun.Finish(false) == WaveRun.Result.Next && WaveRun.Wave == 2;
+            bool lost = WaveRun.Finish(true) == WaveRun.Result.Lost && !WaveRun.CanPlay;
+            WaveRun.TestHoursPassed(23.9);
+            bool shut = !WaveRun.CanPlay;
+            WaveRun.TestHoursPassed(0.2);
+            bool open24 = WaveRun.Now == WaveRun.State.Ready;
+            WaveRun.Launch();
+            bool fresh = WaveRun.Wave == 1 && !WaveRun.ChanceUsed;
+            for (int i = 0; i < 4; i++) WaveRun.Finish(false);
+            bool won = WaveRun.Finish(false) == WaveRun.Result.Won && !WaveRun.CanPlay;
+            Check("five waves: ready " + ready + ", again " + again + ", next " + on + ", lost " + lost + ", shut " + shut + ", open after a day " + open24 + ", fresh " + fresh + ", won " + won, ready && again && on && lost && shut && open24 && fresh && won);
+            WaveRun.ResetForTesting();
+            GameLaunch.Wave = false;
+
             DailyGames.ResetForTesting();
             int yesterday = DailyGames.FinishSudoku(Progress.Today - 1), twice = DailyGames.FinishSudoku(Progress.Today - 1);
             bool open = DailyGames.CanSudokuPay;

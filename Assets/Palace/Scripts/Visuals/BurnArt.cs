@@ -124,6 +124,7 @@ namespace Palace
                 case FxStyle.Galaxy: _ = Galaxy; break;
                 case FxStyle.Gale: for (int i = 0; i < TornadoFrames; i++) _ = Tornado(i); break;
                 case FxStyle.CarbonStrike: _ = RaceCar; _ = RaceWheel; break;
+                case FxStyle.Illusion: _ = IllusionHall; break;
                 case FxStyle.TidalWave: _ = Wave; break;
                 case FxStyle.Frostbite: _ = Ice; break;
                 case FxStyle.Lightning: case FxStyle.Thunderstrike: _ = CharacterArt.Loose("Grumpy Cloud"); break;
@@ -729,6 +730,9 @@ namespace Palace
             Layer(ref c, C(0xFFE067), Circle(p, V(-0.03f, 0.03f), 0.15f));
             return c;
         });
+
+        // The hall seen in the glass of Shattered Illusion (shown twice as wide as it is tall).
+        public static Sprite IllusionHall => Get("illusionhall", 512, p => ThemeArt.Hall(V(p.x, p.y * 0.5f)));
 
         // Violet glass, bursting: the pieces part further the nearer they are to the edge.
         public static Sprite BrokenGlass => Get("brokenglass", 256, p =>

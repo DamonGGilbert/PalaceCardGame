@@ -1,0 +1,66 @@
+using System;
+using System.Collections.Generic;
+
+namespace Palace.Core
+{
+    // Five Waves: five games in a row, each with its own mix of card powers and face-down cards. The same seed always gives the same five.
+    public sealed class WaveRules
+    {
+        public const int Count = 5;
+
+        // The powers a wave can switch off, in the order they're shown.
+        public static readonly string[] Names = { "2 resets", "3 copies", "7 higher/lower", "8 skips", "10 burns", "Queen reverses", "Ace: any value", "Four of a kind" };
+
+        private static readonly int[] TableSizes = { 4, 4, 3, 3, 2 }, Levels = { 0, 1, 1, 2, 2 }, SwitchedOff = { 1, 2, 2, 3, 3 };
+
+        public int Number, Players, Level; // Number: 1 to 5. Level: 0 easy to 2 hard
+        public HouseRules Rules;
+
+        public static WaveRules Build(int seed, int number)
+        {
+            int i = Math.Min(Math.Max(number, 1), Count) - 1;
+            var downs = new List<int> { 1, 1, 3, 5, 5 };
+            Shuffle(downs, new Random(seed)); // shuffled once for the whole run, so every run has all three sizes
+            var rules = new HouseRules { FaceDownCards = downs[i] };
+            var rng = new Random(unchecked(seed * 31 + number * 7919));
+            var order = new List<int>();
+            for (int k = 0; k < Names.Length; k++) order.Add(k);
+            Shuffle(order, rng);
+            for (int k = 0, off = 0; k < order.Count && off < SwitchedOff[i]; k++)
+            {
+                if ((order[k] == 0 && !rules.TenBurns) || (order[k] == 4 && !rules.TwoResets)) continue; // one of the 2 and the 10 always works, so nobody gets stuck
+                Set(rules, order[k], false);
+                off++;
+            }
+            return new WaveRules { Number = i + 1, Players = TableSizes[i], Level = Levels[i], Rules = rules };
+        }
+
+        public static bool IsOn(HouseRules r, int power) =>
+            power == 0 ? r.TwoResets : power == 1 ? r.ThreeCopies : power == 2 ? r.SevenHigherLower : power == 3 ? r.EightSkips
+            : power == 4 ? r.TenBurns : power == 5 ? r.QueenReverses : power == 6 ? r.AceChoice : r.FourOfAKindBurns;
+
+        private static void Set(HouseRules r, int power, bool on)
+        {
+            switch (power)
+            {
+                case 0: r.TwoResets = on; break;
+                case 1: r.ThreeCopies = on; break;
+                case 2: r.SevenHigherLower = on; break;
+                case 3: r.EightSkips = on; break;
+                case 4: r.TenBurns = on; break;
+                case 5: r.QueenReverses = on; break;
+                case 6: r.AceChoice = on; break;
+                default: r.FourOfAKindBurns = on; break;
+            }
+        }
+
+        private static void Shuffle(List<int> list, Random rng)
+        {
+            for (int i = list.Count - 1; i > 0; i--)
+            {
+                int j = rng.Next(i + 1);
+                (list[i], list[j]) = (list[j], list[i]);
+            }
+        }
+    }
+}

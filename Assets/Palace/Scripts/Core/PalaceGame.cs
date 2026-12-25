@@ -45,7 +45,7 @@ namespace Palace.Core
 
             rules = rules ?? new HouseRules();
             var state = new GameState();
-            for (int i = 0; i < n; i++) state.Players.Add(new PlayerState(i, names[i], isBot[i]));
+            for (int i = 0; i < n; i++) state.Players.Add(new PlayerState(i, names[i], isBot[i], rules.FaceDownCards));
 
             var game = new PalaceGame(state, rules, seed);
 
@@ -60,7 +60,7 @@ namespace Palace.Core
             if (dealOrder != null) game.Stack(dealOrder);
 
             // Deal like at a real table: a round of face-down, a round of face-up, then hands.
-            for (int slot = 0; slot < HouseRules.TableCards; slot++)
+            for (int slot = 0; slot < rules.FaceDownCards; slot++)
                 foreach (var p in state.Players) p.FaceDown[slot] = game.DrawTop();
             for (int slot = 0; slot < HouseRules.TableCards && !rules.Duel; slot++)
                 foreach (var p in state.Players) p.FaceUp[slot] = game.DrawTop();

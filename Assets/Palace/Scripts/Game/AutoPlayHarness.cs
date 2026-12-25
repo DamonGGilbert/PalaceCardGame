@@ -44,6 +44,13 @@ namespace Palace
             GameLaunch.SwapMode = Array.IndexOf(args, "-palace-swap") >= 0;    // the optional swap-before-play mode
             GameLaunch.Boss = Array.IndexOf(args, "-palace-boss") >= 0; // the secret boss
             if (Array.IndexOf(args, "-palace-duel") >= 0) { DailyGames.ResetForTesting(); DailyGames.StartDuel(); } // the daily Quick Duel
+            if (Array.IndexOf(args, "-palace-waves") >= 0) // the daily Five Waves to the end of the run ("-palace-waves 5" starts at wave 5, on the last try)
+            {
+                WaveRun.ResetForTesting();
+                WaveRun.Launch();
+                int from = IntArg(args, "-palace-waves", 0);
+                if (from > 0) { WaveRun.TestAt(from); WaveRun.Launch(); }
+            }
             GameSettings.AnimationOverride = GameSettings.AnimationSpeed.Fast; // not saved to the player's settings
 
             var harness = controller.gameObject.AddComponent<AutoPlayHarness>();
@@ -68,7 +75,22 @@ namespace Palace
             Application.logMessageReceived += harness.OnLog;
             if (FrameStats.Wanted) { GameLaunch.Seed = 4242; harness.stats = FrameStats.Begin("table"); } // the same game every time, to compare
             if (GameLaunch.Boss && !string.IsNullOrEmpty(harness.shotsDir)) BossFight.IntroShown = () => harness.EffectShot("boss_intro", 0.8f);
+            if (GameLaunch.Wave && !string.IsNullOrEmpty(harness.shotsDir)) WaveIntro.Shown = () => harness.EffectShot("wave_intro_" + WaveRun.Wave + (WaveRun.ChanceUsed ? "b" : ""), 0.9f);
+            if (Array.IndexOf(args, "-palace-wavequit") >= 0) harness.StartCoroutine(harness.GiveUpWave());
             Debug.Log($"[AutoPlay] starting {games} games with {GameLaunch.BotCount + 1} players");
+        }
+
+        // "-palace-wavequit": gives up part way through a wave from the pause menu.
+        private IEnumerator GiveUpWave()
+        {
+            while (controller.Game == null || controller.Game.State.TurnNumber < 3) yield return null;
+            controller.TestPause();
+            yield return new WaitForSecondsRealtime(0.6f);
+            Shot("wave_pause");
+            yield return new WaitForSecondsRealtime(0.5f);
+            controller.TestLeaveToMenu();
+            Debug.Log("[Waves] gave up: " + WaveRun.Now + ", wave " + WaveRun.Wave + ", extra try used " + WaveRun.ChanceUsed);
+            Quit();
         }
 
         private void OnLog(string message, string stackTrace, LogType type)
@@ -423,7 +445,7 @@ namespace Palace
             switch (e.Type)
             {
                 case GameEventType.GameStarted: if (Chatty) StartCoroutine(ChattyShots()); break;
-                case GameEventType.PileBurned: if (e.Player == 0) EffectShot("play_coins", 0.7f); EffectShot("fx_burn", 0.55f); EffectShot("fx_burn_later", 1.1f); break;
+                case GameEventType.PileBurned: if (e.Player == 0) { EffectShot("play_coins", 0.7f); for (int i = 0; i < 12; i++) EffectShot("mv_burn_" + i, 0.2f + i * 0.25f); } EffectShot("fx_burn", 0.55f); EffectShot("fx_burn_later", 1.1f); break;
                 case GameEventType.PlayerFinished:
                     if (e.Position == 1) for (int i = 0; i < 4; i++) EffectShot("fx_win_" + i, 0.6f + i * 0.8f);
                     break;
@@ -575,6 +597,17 @@ namespace Palace
             yield return new WaitForSecondsRealtime(0.6f);
             if (gamesPlayed == 1 && !string.IsNullOrEmpty(shotsDir)) { Shot("results"); yield return new WaitForSecondsRealtime(3.4f); Shot("results_done"); }
             yield return new WaitForSecondsRealtime(0.4f);
+
+            if (GameLaunch.Wave)
+            {
+                yield return new WaitForSecondsRealtime(1.5f);
+                if (!string.IsNullOrEmpty(shotsDir)) { Shot("wave_results_" + gamesPlayed); yield return new WaitForSecondsRealtime(0.4f); }
+                Debug.Log("[Waves] now " + WaveRun.Now + ", wave " + WaveRun.Wave + ", coins " + Cosmetics.Coins);
+                if (WaveRun.Now != WaveRun.State.Playing) { Quit(); yield break; }
+                skipPressed = false;
+                controller.NextWave();
+                yield break;
+            }
 
             bool networkClient = Net.NetSession.Active && !Net.NetSession.Instance.IsHost;
             if (gamesPlayed >= gamesWanted && AgainRound == 0 && Net.NetSession.Instance != null

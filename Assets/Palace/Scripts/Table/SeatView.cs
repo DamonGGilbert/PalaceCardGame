@@ -637,6 +637,22 @@ namespace Palace
 
         private TextMeshProUGUI countLabel;
 
+        // How many face-down cards this game deals (3, unless a Five Waves game says otherwise). Call once the seat is in its place.
+        public void SetFaceDownCount(int count)
+        {
+            EnsureBuilt();
+            int had = faceDownCards.Length;
+            if (count > had)
+            {
+                System.Array.Resize(ref faceDownCards, count);
+                for (int i = had; i < count; i++) faceDownCards[i] = SpawnCard("FaceDown" + (i + 1), Vector2.zero);
+            }
+            faceDownCount = count;
+            LayoutTableCards();
+        }
+
+        private int faceDownCount = 3;
+
         // slot 0-2. present = false means that face-down card has been played.
         public void SetFaceDownSlot(int slot, bool present)
         {
@@ -764,11 +780,12 @@ namespace Palace
         {
             if (cardsBlock == null) return;
             cardsBlock.sizeDelta = BlockSize;
-            for (int i = 0; i < 3; i++)
-            {
-                Place(faceDownCards[i], new Vector2((i - 1) * CardStep, -RowGap * 0.5f));
-                Place(faceUpCards[i], new Vector2((i - 1) * CardStep, RowGap * 0.5f));
-            }
+            // More than three: yours spread out to the right, where there is room; everyone else's overlap in the same width.
+            bool wide = plateSide == PlateSide.Left && faceDownCount > 3;
+            float step = faceDownCount <= 3 ? CardStep : wide ? 100f : CardStep * 2f / (faceDownCount - 1);
+            float first = wide ? -CardStep : -step * (faceDownCount - 1) * 0.5f;
+            for (int i = 0; i < faceDownCards.Length; i++) Place(faceDownCards[i], new Vector2(first + i * step, -RowGap * 0.5f));
+            for (int i = 0; i < 3; i++) Place(faceUpCards[i], new Vector2((i - 1) * CardStep, RowGap * 0.5f));
             // Face-down cards first, so the face-up row is drawn over the top edge of the row below.
             foreach (var c in faceDownCards) if (c != null) c.transform.SetSiblingIndex(0);
         }

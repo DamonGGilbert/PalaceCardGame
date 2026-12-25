@@ -89,6 +89,8 @@ namespace Palace
             return c;
         }
 
+        public static Color Hall(Vector2 p) { Color c = MirrorHall(p); c.a = 1f; return c; } // for the burn that goes with it
+
         // Hall of Illusions: arches inside arches for ever, over a floor of black glass.
         private static Color MirrorHall(Vector2 p)
         {
@@ -127,7 +129,6 @@ namespace Palace
         // A standing mirror; each one shows a different place, with still water in front. The last three are for the great mirror.
         public const int MirrorKinds = 6;
         private static float MirrorShape(Vector2 q) => (q.y > 0.28f ? V(q.x, (q.y - 0.28f) / 0.64f).magnitude - 1f : q.y < -0.6f ? V(q.x, (q.y + 0.6f) / 0.32f).magnitude - 1f : Mathf.Abs(q.x) - 1f) * 0.5f;
-        public static bool InMirror(Vector2 p) => MirrorShape(V(p.x / 0.56f, p.y)) < -0.085f; // on the glass, or just over its edge
 
         public static Color Mirror(Vector2 p, float px, int kind)
         {

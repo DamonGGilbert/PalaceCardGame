@@ -32,14 +32,15 @@ namespace Palace
 
         private void Build(RectTransform layer)
         {
-            box = UIKit.FullPanel(layer, new Vector2(1860f, 840f));
-            UIKit.Label(box, "Daily games", 50f, new Vector2(900f, 70f), new Vector2(0f, 366f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            resets = UIKit.Label(box, "", 24f, new Vector2(900f, 36f), new Vector2(0f, 316f), TextAlignmentOptions.Center, UIKit.Muted);
+            box = UIKit.FullPanel(layer, new Vector2(1860f, 1010f));
+            UIKit.Label(box, "Daily games", 50f, new Vector2(900f, 70f), new Vector2(0f, 456f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            resets = UIKit.Label(box, "", 24f, new Vector2(900f, 36f), new Vector2(0f, 410f), TextAlignmentOptions.Center, UIKit.Muted);
+            BuildWaves();
             BuildCalls();
             BuildDuel();
             BuildField();
             BuildSudoku();
-            UIKit.Button(box, "Close", new Vector2(260f, 72f), new Vector2(0f, -368f), () => Destroy(gameObject), false, 30f);
+            UIKit.Button(box, "Close", new Vector2(260f, 72f), new Vector2(0f, -456f), () => Destroy(gameObject), false, 30f);
             StartCoroutine(Clock());
             StartCoroutine(UIMotion.Appear(box));
         }
@@ -52,6 +53,7 @@ namespace Palace
                 TimeSpan left = Progress.UntilTomorrow;
                 resets.text = Loc.F("New games in {0}h {1}m", (int)left.TotalHours, left.Minutes);
                 yield return new WaitForSecondsRealtime(5f);
+                RefreshWaves();
                 if (day != Progress.Today && !busy) { Open(transform.parent, cardTheme); Destroy(gameObject); }
             }
         }
@@ -59,7 +61,7 @@ namespace Palace
         // One game's tile in the 2 x 2 grid, with its name and how to play.
         private Transform Tile(int place, string title, string about)
         {
-            Transform p = UIKit.Panel(box, new Vector2(912f, 296f), new Vector2(place % 2 == 0 ? -464f : 464f, place < 2 ? 138f : -170f), new Color(0f, 0f, 0f, 0.35f)).transform;
+            Transform p = UIKit.Panel(box, new Vector2(912f, 296f), new Vector2(place % 2 == 0 ? -464f : 464f, place < 2 ? 48f : -260f), new Color(0f, 0f, 0f, 0.35f)).transform;
             UIKit.Label(p, title, 36f, new Vector2(TextW, 46f), new Vector2(TextX, 122f), TextAlignmentOptions.Center, UIKit.Gold, true);
             UIKit.Label(p, about, 22f, new Vector2(TextW, 60f), new Vector2(TextX, 67f), TextAlignmentOptions.Center, UIKit.Text).textWrappingMode = TextWrappingModes.Normal;
             return p;
@@ -71,6 +73,43 @@ namespace Palace
             UIKit.Label(p, prizeText, 27f, new Vector2(TextW, 40f), new Vector2(TextX, 18f), TextAlignmentOptions.Center, UIKit.Gold, true);
             UIKit.Label(p, note, 21f, new Vector2(TextW, 54f), new Vector2(TextX, -28f), TextAlignmentOptions.Center, UIKit.Muted).textWrappingMode = TextWrappingModes.Normal;
             UIKit.Button(p, forCoins ? "PLAY" : "Play for fun", new Vector2(320f, 76f), new Vector2(TextX, -97f), play, forCoins, 30f);
+        }
+
+        // Five Waves: a strip across the top
+
+        private Transform waves;
+        private string wavesShown;
+
+        private void BuildWaves()
+        {
+            waves = UIKit.Panel(box, new Vector2(1840f, 176f), new Vector2(0f, 292f), new Color(0.30f, 0.10f, 0.02f, 0.6f)).transform;
+            RefreshWaves();
+        }
+
+        private void RefreshWaves()
+        {
+            WaveRun.State now = WaveRun.Now;
+            string left = WaveRun.TimeText(WaveRun.Left), note = now == WaveRun.State.Ready ? Loc.T("Come last once and you can try that wave again. Come last twice and the run is over.")
+                : now == WaveRun.State.Won ? Loc.F("All five beaten! The next run opens in {0}", left) : now == WaveRun.State.Lost ? Loc.F("Out at wave {0}. The next run opens in {1}", WaveRun.Wave, left)
+                : Loc.T(WaveRun.ChanceUsed ? "Your extra try is used." : "You still have your extra try.") + " " + Loc.F("{0} left to finish.", left);
+            if (note == wavesShown) return;
+            wavesShown = note;
+            foreach (Transform c in waves) Destroy(c.gameObject);
+            for (int i = 0; i < 5; i++)
+                Back(waves, new Vector2(-790f + (i - 2) * 38f, -Mathf.Abs(i - 2) * 5f), 84f, 118f).rectTransform.localEulerAngles = new Vector3(0f, 0f, (2 - i) * 8f);
+            UIKit.Label(waves, "Five Waves", 42f, new Vector2(330f, 54f), new Vector2(-468f, 48f), TextAlignmentOptions.Left, UIKit.Gold, true);
+            int done = now == WaveRun.State.Won ? 5 : now == WaveRun.State.Ready ? 0 : WaveRun.Wave - 1;
+            WaveIntro.Pips(waves, new Vector2(-136f, 48f), 46f, done, now == WaveRun.State.Playing ? WaveRun.Wave : 0, false);
+            UIKit.Label(waves, "Five games, and the rules change every time: card powers on or off, and 1, 3 or 5 face-down cards.", 23f, new Vector2(1130f, 34f), new Vector2(-68f, -4f), TextAlignmentOptions.Left, UIKit.Text);
+            UIKit.Label(waves, note, 23f, new Vector2(1130f, 34f), new Vector2(-68f, -44f), TextAlignmentOptions.Left, UIKit.Muted);
+            UIKit.Label(waves, Loc.F("Beat all five: {0} coins", WaveRun.Prize), 27f, new Vector2(360f, 40f), new Vector2(716f, 50f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            bool can = WaveRun.CanPlay;
+            var play = UIKit.Button(waves, now == WaveRun.State.Playing ? Loc.F("Play wave {0}", WaveRun.Wave) : can ? "PLAY" : now == WaveRun.State.Won ? "Done!" : "Come back later", new Vector2(320f, 80f), new Vector2(716f, -22f), () =>
+            {
+                WaveRun.Launch();
+                GameLaunch.LoadGame();
+            }, can, 30f);
+            play.interactable = can;
         }
 
         // Higher or Lower
