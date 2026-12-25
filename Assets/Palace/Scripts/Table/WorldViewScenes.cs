@@ -504,15 +504,17 @@ namespace Palace
                     rune.color = Fade(tint, Mathf.Sin(k * Mathf.PI) * (0.55f + 0.45f * stir));
                 });
             }
-            for (int i = 0; i < 14; i++)
+            float[] round = { 0f, 25f, 47f, 66f }; // degrees up or down from the side
+            for (int i = 0; i < 14; i++) // candles just outside the ring, the same on the left and right, and above and below
             {
-                float side = i % 2 == 0 ? -1f : 1f, phase = i * 1.3f, size = R(74f, 118f);
-                var home = new Vector2(side * (260f + (i / 2) * 150f + R(-30f, 30f)), R(150f, 440f) - (i / 2) * 28f);
+                int row = (i / 2 + 1) / 2;
+                float side = i % 2 == 0 ? -1f : 1f, up = i / 2 % 2 == 0 ? -1f : 1f, a = round[row] * Mathf.Deg2Rad, phase = i * 1.3f, size = 112f - row * 9f;
+                var home = new Vector2(side * Mathf.Cos(a) * 900f, 10f + up * Mathf.Sin(a) * 490f);
                 var candle = Pic("candle", 128, ThemeArt.Candle, size, home).rectTransform;
                 var flame = Pic("flame", 96, ThemeArt.CandleFlame, size * 1.5f, new Vector2(0f, size * 0.24f), null, candle).rectTransform;
                 moves.Add(t =>
                 {
-                    candle.anchoredPosition = home + new Vector2(0f, Mathf.Sin(t * 0.6f + phase) * 14f);
+                    candle.anchoredPosition = home + new Vector2(0f, Mathf.Sin(t * 0.6f + row * 1.1f) * 10f); // matching candles bob together
                     float lick = Mathf.Sin(t * 11f + phase) * 0.05f + Mathf.Sin(t * 17f + phase * 2f) * 0.04f;
                     flame.localScale = new Vector3(1f - lick, 1f + lick * 1.6f + 0.5f * stir, 1f);
                 });
