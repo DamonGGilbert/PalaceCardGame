@@ -374,6 +374,7 @@ namespace Palace
                 OpenMultiplayer();
                 StartCoroutine(multi.RunNetTest(args[netArg + 1], players));
             }
+            else if (TestShots.ArtSheet()) { }
             else if (Array.IndexOf(args, "-palace-menushots") >= 0) StartCoroutine(MenuShots());
             else if (Array.IndexOf(args, "-palace-strikeshots") >= 0) StartCoroutine(StrikeShots());
             else if (Array.IndexOf(args, "-palace-friendshots") >= 0) StartCoroutine(FriendShots());

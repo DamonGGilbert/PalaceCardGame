@@ -59,7 +59,10 @@ namespace Palace
                 case FxStyle.GoldRush: return ChestOpen;
                 case FxStyle.Kaboom: return Bomb;
                 case FxStyle.Confetti: return Balloon;
-                case FxStyle.Galaxy: case FxStyle.Gale: return Vortex;
+                case FxStyle.Galaxy: return Galaxy;
+                case FxStyle.Gale: return Vortex;
+                case FxStyle.Rift: return Tear;
+                case FxStyle.Overload: return MicroChip;
                 case FxStyle.TidalWave: return Wave;
                 case FxStyle.Frostbite: return Ice;
                 case FxStyle.Lightning: case FxStyle.Thunderstrike: return CharacterArt.Loose("Grumpy Cloud");
@@ -72,7 +75,10 @@ namespace Palace
         {
             switch (style)
             {
-                case FxStyle.Classic: _ = Match; break;
+                case FxStyle.Classic: _ = Match; for (int i = 0; i < FlameFrames; i++) _ = Flames(i); break;
+                case FxStyle.Rift: _ = Tear; break;
+                case FxStyle.Overload: _ = MicroChip; break;
+                case FxStyle.Eyes: _ = EyeWhite; _ = EyeIris; _ = EyeSocket; break;
                 case FxStyle.Quickdraw: _ = Shooter; _ = Blaster; _ = Cross; break;
                 case FxStyle.Snow: _ = Snowball; break;
                 case FxStyle.Shredder: _ = Shredder; break;
@@ -99,10 +105,11 @@ namespace Palace
                 case FxStyle.GoldRush: _ = ChestOpen; _ = ChestShut; break;
                 case FxStyle.Kaboom: _ = Bomb; break;
                 case FxStyle.Confetti: _ = Balloon; break;
-                case FxStyle.Galaxy: case FxStyle.Gale: _ = Vortex; break;
+                case FxStyle.Galaxy: _ = Galaxy; break;
+                case FxStyle.Gale: _ = Vortex; break;
                 case FxStyle.TidalWave: _ = Wave; break;
                 case FxStyle.Frostbite: _ = Ice; break;
-                case FxStyle.Lightning: case FxStyle.Thunderstrike: _ = Bolt; _ = CharacterArt.Loose("Grumpy Cloud"); break;
+                case FxStyle.Lightning: case FxStyle.Thunderstrike: _ = CharacterArt.Loose("Grumpy Cloud"); break;
             }
         }
 
@@ -737,6 +744,53 @@ namespace Palace
             Color glass = Color.Lerp(C(0x5A22C8), C(0xE8C4FF), Mathf.Clamp01(0.25f + 0.5f * shade + 0.7f * (q.y - best.y) + 0.5f * (q.x - best.x)));
             Layer(ref c, Color.white, gap - edge);
             Layer(ref c, glass, gap + 0.04f - edge);
+            return c;
+        });
+
+        // Fire, moving: a clump of flames with its foot at the bottom.
+        public const int FlameFrames = 10;
+        public static Sprite Flames(int frame)
+        {
+            frame = ((frame % FlameFrames) + FlameFrames) % FlameFrames;
+            return Get("flames" + frame, 128, p => CodeCosmetics.FlameClump(p, frame / (float)FlameFrames));
+        }
+
+        // A spiral galaxy, seen from above.
+        public static Sprite Galaxy => Get("galaxy", 384, CodeCosmetics.GalaxyArt);
+
+        // A ragged tear in the air: stars and violet cloud inside, burning at the edges.
+        public static Sprite Tear => Get("tear", 384, p =>
+        {
+            float along = Mathf.Clamp01(1f - p.x * p.x / 0.92f), rag = 0.10f * (CodeCosmetics.Fbm(V(p.x * 7f, p.y > 0f ? 3f : 30f)) * 2f - 1f) + 0.05f * (CodeCosmetics.Fbm(V(p.x * 19f, p.y > 0f ? 13f : 50f)) * 2f - 1f);
+            float half = 0.56f * Mathf.Pow(along, 0.8f) + rag * Mathf.Clamp01(along * 3f), d = Mathf.Abs(p.y) - half;
+            if (Mathf.Abs(p.x) > 0.96f) return Color.clear;
+            if (d > 0f) return Color.Lerp(new Color(0.62f, 0.25f, 1f, 0.95f * Mathf.Exp(-d * 11f) * Mathf.Clamp01(along * 4f)), new Color(1f, 0.9f, 1f, 1f), Mathf.Exp(-d * 60f) * Mathf.Clamp01(along * 4f));
+            float cloud = CodeCosmetics.Fbm(V(p.x * 4.5f + 3f, p.y * 2.2f + 8f)), cloud2 = CodeCosmetics.Fbm(V(p.x * 8f + 20f, p.y * 4f));
+            Color c = Color.Lerp(C(0x05010E), C(0x4A14A0), Mathf.Clamp01(cloud * 2.4f - 0.85f));
+            c = Color.Lerp(c, C(0xE05AE8), Mathf.Clamp01(cloud2 * 3f - 1.7f) * 0.55f);
+            float star = CodeCosmetics.Hash(Mathf.FloorToInt((p.x + 2f) * 110f), Mathf.FloorToInt((p.y + 2f) * 50f));
+            c = Color.Lerp(c, Color.white, star > 0.985f ? 0.9f : 0f);
+            c = Color.Lerp(c, C(0xA04AFF), Mathf.Exp(d * 9f) * 0.8f);
+            c = Color.Lerp(c, C(0xFFF0FF), Mathf.Exp(d * 34f));
+            c.a = 1f;
+            return c;
+        });
+
+        // The chip that overloads.
+        public static Sprite MicroChip => Get("microchip", 256, p =>
+        {
+            Color c = Color.clear, glow = C(0x3AF0FF);
+            var a = V(Mathf.Abs(p.x), Mathf.Abs(p.y));
+            float side = a.x > a.y ? a.y : a.x, pin = Mathf.Abs(side / 0.17f - Mathf.Round(side / 0.17f)) * 0.17f - 0.042f;
+            Layer(ref c, C(0xD8E4F0), Mathf.Max(pin, Mathf.Max(Mathf.Max(a.x, a.y) - 0.84f, side - 0.45f)));
+            float body = Block(p, 0f, 0f, 0.64f, 0.64f, 0.07f);
+            Layer(ref c, C(0x0A0E1C), body);
+            Layer(ref c, Color.Lerp(C(0x1C2440), C(0x3A4674), Mathf.Clamp01(0.5f + p.y * 0.6f - p.x * 0.3f)), body + 0.05f);
+            Layer(ref c, glow, Mathf.Abs(body + 0.14f) - 0.016f);
+            Layer(ref c, new Color(glow.r, glow.g, glow.b, 0.35f), Circle(p, Vector2.zero, 0.36f));
+            var bolt = new[] { V(0.08f, 0.36f), V(-0.22f, -0.04f), V(-0.03f, -0.04f), V(-0.08f, -0.36f), V(0.22f, 0.06f), V(0.03f, 0.06f) };
+            Layer(ref c, Color.white, Polygon(p, bolt));
+            Layer(ref c, glow, Circle(p, V(-0.42f, 0.42f), 0.035f));
             return c;
         });
 

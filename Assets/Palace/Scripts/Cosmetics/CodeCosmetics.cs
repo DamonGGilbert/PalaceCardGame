@@ -26,7 +26,11 @@ namespace Palace
         Magician, Cogs, Rain, Veins,         // Grand Illusion, Clockwork, Downpour, Azure Veins (ThemeMotifsSets)
         Kraken,                              // Kraken (KrakenMotif)
         Candy, Pyramids, DragonEye, Hole,    // Sugar Rush, Pharaoh's Gold, Emerald Dragon, Event Horizon (ThemeMotifsMore)
-        Origami, GhostTrain                  // Origami Garden, Ghost Train (ThemeMotifsStory)
+        Origami, GhostTrain,                 // Origami Garden, Ghost Train (ThemeMotifsStory)
+        // Whole pictures for the older backs and banners (ThemeMotifsBacks)
+        GoldSeal, HeartsRise, Silk, MirrorBall, Spiral, FireWall, GreatButterfly, RingedWorld, MoonLake, EnchantedWood,
+        IceStar, GreatSun, Storm, Fireworks, Heartbeat, Lantern, SnowyWood, Satin, MilkyWay, DrakeHide, Chip, LaserHall,
+        EnergyDome, BrokenPane, GoldPot, PaintedEgg, BigLolly, SeaSunset, UnderSea, PineRidge, NeonTubes, Confetti, Sparklers, Cobwebs
     }
 
     // How an animated design moves (the animated ones are the expensive ones).
@@ -183,10 +187,10 @@ namespace Palace
                 B("cb_bubbles", "Bubbles", 125, S(Motif.Bubbles, 0x1B4F8C, 0x2F86C9, 0xCFF3FF, 34)),
                 B("cb_tartan", "Tartan", 150, S(Motif.Tartan, 0xA3202B, 0x1F3B2B, 0xF2D46A, 40)),
                 B("cb_honeycomb", "Honeycomb", 150, S(Motif.Honeycomb, 0x2A2118, 0x3A2E20, 0xE8B33A, 24)),
-                B("cb_thunder", "Thunder", 150, S(Motif.Bolts, 0x262A4A, 0xFFD23A, 0xFFFFFF, 44)),
-                B("cb_starry", "Starry Night", 200, S(Motif.Starfield, 0x0B1030, 0x2B1D5C, 0xFFF4C8, 22)),
+                B("cb_thunder", "Thunder", 150, S(Motif.Storm, 0x262A4A, 0xFFD23A, 0xFFFFFF, 100)),
+                B("cb_starry", "Starry Night", 200, S(Motif.MilkyWay, 0x0B1030, 0x2B1D5C, 0xFFF4C8, 100)),
                 B("cb_tiger", "Tiger", 200, S(Motif.Tiger, 0xE8892A, 0xF6C26B, 0x1A1410, 40)),
-                B("cb_flames", "Hot Flames", 200, S(Motif.Flames, 0x2A0E08, 0xFF6A1A, 0xFFD24A, 46)),
+                B("cb_flames", "Hot Flames", 200, S(Motif.FireWall, 0x2A0E08, 0xFF6A1A, 0xFFD24A, 100)),
                 // Cute and girly (1,000-2,000 coins)
                 B("cb_pink_hearts", "Pink Hearts", 100, S(Motif.Hearts, 0xF7C6D9, 0xE8467A, 0xFFFFFF, 36)),
                 B("cb_pastel_dots", "Pastel Dots", 100, S(Motif.Dots, 0xFFF1E6, 0xF4A8C4, 0xFFFFFF, 30)),
@@ -201,52 +205,52 @@ namespace Palace
                 B("cb_pink_leopard", "Pink Leopard", 200, S(Motif.Leopard, 0xF9C8DA, 0xF29BBE, 0x6A2448, 34)),
                 B("cb_rose_glitter", "Rose Glitter", 200, S(Motif.Glitter, 0xE89AB4, 0xB85A80, 0xFFFFFF, 18)),
                 // Animated (4,500-6,000 coins)
-                B("cb_anim_gold", "Golden Shimmer", 450, S(Motif.Honeycomb, 0x3A2A10, 0x4A3614, 0xF2C24D, 24, ArtMotion.Shimmer)),
-                B("cb_anim_hearts", "Floating Hearts", 450, S(Motif.Hearts, 0xF9D2E2, 0xE8467A, 0xFFFFFF, 36, ArtMotion.Drift)),
-                B("cb_anim_rainbow", "Rainbow Flow", 500, S(Motif.Rainbow, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 40, ArtMotion.Rainbow)),
-                B("cb_anim_glitter", "Disco Glitter", 500, S(Motif.Glitter, 0x7A3FD1, 0x2B1D6A, 0xFFFFFF, 18, ArtMotion.Twinkle)),
-                B("cb_anim_galaxy", "Twinkling Galaxy", 550, S(Motif.Starfield, 0x0A0E2A, 0x3A1D6A, 0xFFF4C8, 22, ArtMotion.Twinkle)),
-                B("cb_anim_flames", "Blazing", 600, S(Motif.Flames, 0x1E0A06, 0xFF5A14, 0xFFD24A, 46, ArtMotion.Flicker)),
+                B("cb_anim_gold", "Golden Shimmer", 450, S(Motif.GoldSeal, 0x4A3412, 0x241606, 0xF2C24D, 100, ArtMotion.Tide)),
+                B("cb_anim_hearts", "Floating Hearts", 450, S(Motif.HeartsRise, 0xF9D2E2, 0xE8467A, 0xFFFFFF, 100, ArtMotion.Tide)),
+                B("cb_anim_rainbow", "Rainbow Flow", 500, S(Motif.Silk, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 100, ArtMotion.Tide)),
+                B("cb_anim_glitter", "Disco Glitter", 500, S(Motif.MirrorBall, 0x7A3FD1, 0x2B1D6A, 0xFFFFFF, 100, ArtMotion.Tide)),
+                B("cb_anim_galaxy", "Twinkling Galaxy", 550, S(Motif.Spiral, 0x0A0E2A, 0x3A1D6A, 0xFFF4C8, 100, ArtMotion.Tide)),
+                B("cb_anim_flames", "Blazing", 600, S(Motif.FireWall, 0x1E0A06, 0xFF5A14, 0xFFD24A, 100, ArtMotion.Tide)),
                 // The violet set and the all-seeing set (animated, 6,500-7,000 coins)
-                B("cb_anim_violet_rift", "Violet Dominion", 650, S(Motif.Rift, 0x14061F, 0x7A2FE0, 0xF0DCFF, 58, ArtMotion.Pulse)),
-                B("cb_anim_chrysalis", "Chrysalis", 650, S(Motif.Butterflies, 0x0E0619, 0x6B2BC8, 0xD8B8FF, 44, ArtMotion.Shimmer)),
+                B("cb_anim_violet_rift", "Violet Dominion", 650, S(Motif.BrokenPane, 0x1E0A34, 0x7A2FE0, 0xF0DCFF, 100, ArtMotion.Tide)),
+                B("cb_anim_chrysalis", "Chrysalis", 650, S(Motif.GreatButterfly, 0x0E0619, 0x6B2BC8, 0xD8B8FF, 100, ArtMotion.Tide)),
                 B("cb_anim_all_seeing", "The All-Seeing", 700, S(Motif.Eyes, 0x070406, 0x3A0A12, 0xE01E2E, 52, ArtMotion.Twinkle)),
                 // Solid colours (2,000 coins): one colour, shaded a little lighter at the top
-                B("cb_solid_black", "Jet Black", 200, S(Motif.Plain, 0x26262C, 0x0C0C0F, 0xFFFFFF, 30)),
-                B("cb_solid_white", "Pearl White", 200, S(Motif.Plain, 0xFFFFFF, 0xD6DAE2, 0xFFFFFF, 30)),
-                B("cb_solid_royal", "Royal Blue", 200, S(Motif.Plain, 0x3462D8, 0x1A3A8F, 0xFFFFFF, 30)),
-                B("cb_solid_crimson", "Crimson", 200, S(Motif.Plain, 0xD0303F, 0x82141F, 0xFFFFFF, 30)),
-                B("cb_solid_forest", "Forest Green", 200, S(Motif.Plain, 0x358A4E, 0x1A4E2B, 0xFFFFFF, 30)),
-                B("cb_solid_purple", "Royal Purple", 200, S(Motif.Plain, 0x8A4AD0, 0x4A2380, 0xFFFFFF, 30)),
-                B("cb_solid_teal", "Teal", 200, S(Motif.Plain, 0x22B4AE, 0x10706C, 0xFFFFFF, 30)),
-                B("cb_solid_orange", "Sunset Orange", 200, S(Motif.Plain, 0xF59A3A, 0xC0561A, 0xFFFFFF, 30)),
-                B("cb_solid_pink", "Bubblegum Pink", 200, S(Motif.Plain, 0xF79AC2, 0xD0588C, 0xFFFFFF, 30)),
+                B("cb_solid_black", "Jet Black", 200, S(Motif.Satin, 0x26262C, 0x0C0C0F, 0xFFFFFF, 100)),
+                B("cb_solid_white", "Pearl White", 200, S(Motif.Satin, 0xFFFFFF, 0xD6DAE2, 0xFFFFFF, 100)),
+                B("cb_solid_royal", "Royal Blue", 200, S(Motif.Satin, 0x3462D8, 0x1A3A8F, 0xFFFFFF, 100)),
+                B("cb_solid_crimson", "Crimson", 200, S(Motif.Satin, 0xD0303F, 0x82141F, 0xFFFFFF, 100)),
+                B("cb_solid_forest", "Forest Green", 200, S(Motif.Satin, 0x358A4E, 0x1A4E2B, 0xFFFFFF, 100)),
+                B("cb_solid_purple", "Royal Purple", 200, S(Motif.Satin, 0x8A4AD0, 0x4A2380, 0xFFFFFF, 100)),
+                B("cb_solid_teal", "Teal", 200, S(Motif.Satin, 0x22B4AE, 0x10706C, 0xFFFFFF, 100)),
+                B("cb_solid_orange", "Sunset Orange", 200, S(Motif.Satin, 0xF59A3A, 0xC0561A, 0xFFFFFF, 100)),
+                B("cb_solid_pink", "Bubblegum Pink", 200, S(Motif.Satin, 0xF79AC2, 0xD0588C, 0xFFFFFF, 100)),
                 // Geometric (6,000-6,500 coins)
                 B("cb_harlequin", "Harlequin", 600, S(Motif.Harlequin, 0x8A1E30, 0x1C1A26, 0xE8C46A, 40)),
-                B("cb_sunburst", "Sunburst", 600, S(Motif.Sunburst, 0xF2B53A, 0xE08A1A, 0xFFF3C8, 24)),
+                B("cb_sunburst", "Sunburst", 600, S(Motif.GreatSun, 0xF2B53A, 0xE08A1A, 0xFFF3C8, 100)),
                 B("cb_prism", "Prism", 650, S(Motif.Triangles, 0x2A6FB8, 0x7AC4E8, 0xFFFFFF, 48)),
                 // Sci-fi (7,000-8,500 coins)
-                B("cb_circuit", "Circuit Board", 700, S(Motif.Circuit, 0x0B3A2A, 0x3AE08A, 0xE0FFEE, 34)),
-                B("cb_laser_grid", "Laser Grid", 750, S(Motif.Grid, 0x050A18, 0x1AC8FF, 0xC8F6FF, 30)),
-                B("cb_hex_shield", "Hex Shield", 750, S(Motif.Honeycomb, 0x0A1A2A, 0x123A56, 0x3AD8FF, 22)),
-                B("cb_cyber_circuit", "Cyber Circuit", 800, S(Motif.Circuit, 0x140A26, 0xC83AF0, 0x8AF8FF, 34)),
-                B("cb_deep_space", "Deep Space", 850, S(Motif.Planets, 0x05061A, 0x160E3A, 0xF0A868, 70)),
+                B("cb_circuit", "Circuit Board", 700, S(Motif.Chip, 0x0B3A2A, 0x3AE08A, 0xE0FFEE, 100)),
+                B("cb_laser_grid", "Laser Grid", 750, S(Motif.LaserHall, 0x050A18, 0x1AC8FF, 0xC8F6FF, 100)),
+                B("cb_hex_shield", "Hex Shield", 750, S(Motif.EnergyDome, 0x0A1A2A, 0x123A56, 0x3AD8FF, 100)),
+                B("cb_cyber_circuit", "Cyber Circuit", 800, S(Motif.Chip, 0x140A26, 0xC83AF0, 0x8AF8FF, 100)),
+                B("cb_deep_space", "Deep Space", 850, S(Motif.RingedWorld, 0x05061A, 0x160E3A, 0xF0A868, 100)),
                 // Fantasy (7,000-10,000 coins)
                 B("cb_mystic", "Mystic Diamonds", 700, S(Motif.Harlequin, 0x3E1C62, 0x180A2C, 0xE8C46A, 40)),
-                B("cb_moonlit", "Moonlit Sky", 800, S(Motif.Moons, 0x13205A, 0x0A1030, 0xF2E2A8, 52)),
-                B("cb_enchanted", "Enchanted Night", 850, S(Motif.Moons, 0x35124F, 0x170828, 0xDCC8FF, 52)),
-                B("cb_wyvern", "Wyvern Scales", 900, S(Motif.Scales, 0x1A4A2A, 0x6CC070, 0xE8C46A, 30)),
-                B("cb_ruby_drake", "Ruby Drake", 950, S(Motif.Scales, 0x5A0C16, 0xE0465A, 0xF2C46A, 30)),
-                B("cb_frost_crystal", "Frost Crystal", 1000, S(Motif.Triangles, 0x8ACCEC, 0xEAF8FF, 0xFFFFFF, 40)),
+                B("cb_moonlit", "Moonlit Sky", 800, S(Motif.MoonLake, 0x13205A, 0x0A1030, 0xF2E2A8, 100)),
+                B("cb_enchanted", "Enchanted Night", 850, S(Motif.EnchantedWood, 0x35124F, 0x170828, 0xDCC8FF, 100)),
+                B("cb_wyvern", "Wyvern Scales", 900, S(Motif.DrakeHide, 0x1A4A2A, 0x6CC070, 0xE8C46A, 100)),
+                B("cb_ruby_drake", "Ruby Drake", 950, S(Motif.DrakeHide, 0x5A0C16, 0xE0465A, 0xF2C46A, 100)),
+                B("cb_frost_crystal", "Frost Crystal", 1000, S(Motif.IceStar, 0x8ACCEC, 0xEAF8FF, 0xFFFFFF, 100)),
                 // Seasonal event rewards (earned during the event, never sold: see SeasonalEvents)
-                E("cb_event_winter", "Snowfall", S(Motif.Snowflakes, 0x163463, 0x2E5C9A, 0xFFFFFF, 44, ArtMotion.Twinkle)),
-                E("cb_event_newyear", "Midnight Fireworks", S(Motif.Starfield, 0x05060F, 0x1C1440, 0xFFD86B, 22, ArtMotion.Twinkle)),
-                E("cb_event_valentine", "Heartbeat", S(Motif.Hearts, 0x3A0A1A, 0xE8467A, 0xFFB3C8, 36, ArtMotion.Drift)),
-                E("cb_event_clover", "Pot of Gold", S(Motif.Clover, 0x0F3D1E, 0x2FA84F, 0xFFD24A, 40, ArtMotion.Shimmer)),
-                E("cb_event_easter", "Egg Hunt", S(Motif.Eggs, 0xD8F5EA, 0xF4A8C4, 0x7FC8F0, 44, ArtMotion.Pulse)),
-                E("cb_event_summer", "Ice Lolly", S(Motif.Bubbles, 0x0E7FA8, 0x40C4E0, 0xE8FFFF, 34, ArtMotion.Drift)),
-                E("cb_event_halloween", "Pumpkin Patch", S(Motif.Pumpkins, 0x120818, 0xFF8A1A, 0x2E8B3A, 46, ArtMotion.Flicker)),
-                E("cb_event_bonfire", "Bonfire", S(Motif.Flames, 0x1A0703, 0xFF3D14, 0xFFC93A, 46, ArtMotion.Flicker))
+                E("cb_event_winter", "Snowfall", S(Motif.SnowyWood, 0x163463, 0x2E5C9A, 0xFFFFFF, 100, ArtMotion.Tide)),
+                E("cb_event_newyear", "Midnight Fireworks", S(Motif.Fireworks, 0x05060F, 0x1C1440, 0xFFD86B, 100, ArtMotion.Tide)),
+                E("cb_event_valentine", "Heartbeat", S(Motif.Heartbeat, 0x3A0A1A, 0xE8467A, 0xFFB3C8, 100, ArtMotion.Tide)),
+                E("cb_event_clover", "Pot of Gold", S(Motif.GoldPot, 0x0F3D1E, 0x2FA84F, 0xFFD24A, 100, ArtMotion.Tide)),
+                E("cb_event_easter", "Egg Hunt", S(Motif.PaintedEgg, 0xD8F5EA, 0xF4A8C4, 0x7FC8F0, 100, ArtMotion.Tide)),
+                E("cb_event_summer", "Ice Lolly", S(Motif.BigLolly, 0x0E7FA8, 0x40C4E0, 0xE8FFFF, 100, ArtMotion.Tide)),
+                E("cb_event_halloween", "Pumpkin Patch", S(Motif.Lantern, 0x120818, 0xFF8A1A, 0x2E8B3A, 100, ArtMotion.Tide)),
+                E("cb_event_bonfire", "Bonfire", S(Motif.FireWall, 0x1A0703, 0xFF3D14, 0xFFC93A, 100, ArtMotion.Tide))
             };
         }
 
@@ -269,9 +273,9 @@ namespace Palace
             return new List<BannerSkin>
             {
                 // Classic and cool (1,000-2,000 coins)
-                N("cbn_sunset", "Sunset", 100, S(Motif.Plain, 0xFF8A3A, 0xC2306A, 0xFFFFFF, 30)),
-                N("cbn_ocean", "Ocean", 100, S(Motif.Plain, 0x2FC4D6, 0x1F4FA8, 0xFFFFFF, 30)),
-                N("cbn_forest", "Forest", 100, S(Motif.Plain, 0x5FB04A, 0x1B5A34, 0xFFFFFF, 30)),
+                N("cbn_sunset", "Sunset", 100, S(Motif.SeaSunset, 0xFF8A3A, 0xC2306A, 0xFFF0B0, 44)),
+                N("cbn_ocean", "Ocean", 100, S(Motif.UnderSea, 0x2FC4D6, 0x1F4FA8, 0xE8FFFF, 44)),
+                N("cbn_forest", "Forest", 100, S(Motif.PineRidge, 0x9AD08A, 0x1B5A34, 0xF2FFD8, 44)),
                 N("cbn_pinstripe", "Pinstripe", 100, S(Motif.Pinstripes, 0x1C2A4A, 0x1C2A4A, 0x8FA6D9, 16)),
                 N("cbn_chevron", "Chevron", 100, S(Motif.Chevrons, 0x2A6F6B, 0x3E9A93, 0xFFFFFF, 26)),
                 N("cbn_racing", "Racing Stripes", 125, S(Motif.Racing, 0xC2202A, 0xFFFFFF, 0x1A1A1A, 30)),
@@ -280,10 +284,10 @@ namespace Palace
                 N("cbn_checkered", "Checkered Flag", 150, S(Motif.Checks, 0x1A1A1A, 0xF2F2F2, 0xFFFFFF, 16)),
                 N("cbn_tartan", "Tartan", 150, S(Motif.Tartan, 0xA3202B, 0x1F3B2B, 0xF2D46A, 34)),
                 N("cbn_carbon", "Carbon", 150, S(Motif.Honeycomb, 0x1A1C20, 0x23262C, 0x3A3F48, 16)),
-                N("cbn_thunder", "Thunder", 150, S(Motif.Bolts, 0x262A4A, 0xFFD23A, 0xFFFFFF, 48)),
-                N("cbn_starry", "Starry Night", 200, S(Motif.Starfield, 0x0B1030, 0x2B1D5C, 0xFFF4C8, 20)),
+                N("cbn_thunder", "Thunder", 150, S(Motif.Storm, 0x262A4A, 0xFFD23A, 0xFFFFFF, 44)),
+                N("cbn_starry", "Starry Night", 200, S(Motif.MilkyWay, 0x0B1030, 0x2B1D5C, 0xFFF4C8, 44)),
                 N("cbn_tiger", "Tiger", 200, S(Motif.Tiger, 0xE8892A, 0xF6C26B, 0x1A1410, 34)),
-                N("cbn_flames", "Hot Flames", 200, S(Motif.Flames, 0x2A0E08, 0xFF6A1A, 0xFFD24A, 48)),
+                N("cbn_flames", "Hot Flames", 200, S(Motif.FireWall, 0x2A0E08, 0xFF6A1A, 0xFFD24A, 44)),
                 // Cute and girly (1,000-2,000 coins)
                 N("cbn_pink_hearts", "Pink Hearts", 100, S(Motif.Hearts, 0xF29BBE, 0xFFFFFF, 0xFFFFFF, 48)),
                 N("cbn_polka", "Polka Dots", 100, S(Motif.Dots, 0xE8467A, 0xFFFFFF, 0xFFFFFF, 40)),
@@ -299,24 +303,24 @@ namespace Palace
                 N("cbn_pink_leopard", "Pink Leopard", 200, S(Motif.Leopard, 0xF9C8DA, 0xF29BBE, 0x6A2448, 40)),
                 N("cbn_rose_glitter", "Rose Glitter", 200, S(Motif.Glitter, 0xE89AB4, 0xB85A80, 0xFFFFFF, 14)),
                 // Animated (4,500-6,000 coins)
-                N("cbn_anim_gold", "Golden Shimmer", 450, S(Motif.Plain, 0xF7D36A, 0xB07D18, 0xFFFFFF, 30, ArtMotion.Shimmer)),
-                N("cbn_anim_hearts", "Floating Hearts", 450, S(Motif.Hearts, 0xF29BBE, 0xFFFFFF, 0xFFFFFF, 48, ArtMotion.Drift)),
-                N("cbn_anim_rainbow", "Rainbow Flow", 500, S(Motif.Rainbow, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 34, ArtMotion.Rainbow)),
-                N("cbn_anim_glitter", "Disco Glitter", 500, S(Motif.Glitter, 0x7A3FD1, 0x2B1D6A, 0xFFFFFF, 14, ArtMotion.Twinkle)),
-                N("cbn_anim_neon", "Neon Pulse", 550, S(Motif.Racing, 0x120A24, 0xFF4FD8, 0x4FE3FF, 30, ArtMotion.Pulse)),
-                N("cbn_anim_galaxy", "Twinkling Galaxy", 550, S(Motif.Starfield, 0x0A0E2A, 0x3A1D6A, 0xFFF4C8, 20, ArtMotion.Twinkle)),
-                N("cbn_anim_flames", "Blazing", 600, S(Motif.Flames, 0x1E0A06, 0xFF5A14, 0xFFD24A, 48, ArtMotion.Flicker)),
-                N("cbn_anim_violet_rift", "Violet Dominion", 650, S(Motif.Rift, 0x14061F, 0x7A2FE0, 0xF0DCFF, 52, ArtMotion.Pulse)),
+                N("cbn_anim_gold", "Golden Shimmer", 450, S(Motif.GoldSeal, 0x5A3E12, 0x2E1C08, 0xF2C24D, 44, ArtMotion.Tide)),
+                N("cbn_anim_hearts", "Floating Hearts", 450, S(Motif.HeartsRise, 0xF6B4CE, 0xE8467A, 0xFFFFFF, 44, ArtMotion.Tide)),
+                N("cbn_anim_rainbow", "Rainbow Flow", 500, S(Motif.Silk, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 44, ArtMotion.Tide)),
+                N("cbn_anim_glitter", "Disco Glitter", 500, S(Motif.MirrorBall, 0x7A3FD1, 0x2B1D6A, 0xFFFFFF, 44, ArtMotion.Tide)),
+                N("cbn_anim_neon", "Neon Pulse", 550, S(Motif.NeonTubes, 0x120A24, 0xFF4FD8, 0x4FE3FF, 44, ArtMotion.Tide)),
+                N("cbn_anim_galaxy", "Twinkling Galaxy", 550, S(Motif.Spiral, 0x0A0E2A, 0x3A1D6A, 0xFFF4C8, 44, ArtMotion.Tide)),
+                N("cbn_anim_flames", "Blazing", 600, S(Motif.FireWall, 0x1E0A06, 0xFF5A14, 0xFFD24A, 44, ArtMotion.Tide)),
+                N("cbn_anim_violet_rift", "Violet Dominion", 650, S(Motif.BrokenPane, 0x1E0A34, 0x7A2FE0, 0xF0DCFF, 44, ArtMotion.Tide)),
                 N("cbn_anim_all_seeing", "The All-Seeing", 700, S(Motif.Eyes, 0x070406, 0x3A0A12, 0xE01E2E, 40, ArtMotion.Twinkle)),
                 // Seasonal event rewards
                 EN("cbn_event_winter", "Candy Cane", S(Motif.Stripes, 0xD7263D, 0xFFFFFF, 0xFFFFFF, 16)),
-                EN("cbn_event_newyear", "Gold Confetti", S(Motif.Glitter, 0x2A1E08, 0x5A4310, 0xFFE07A, 16, ArtMotion.Twinkle)),
+                EN("cbn_event_newyear", "Gold Confetti", S(Motif.Confetti, 0x2A1E08, 0x5A4310, 0xFFE07A, 44, ArtMotion.Tide)),
                 EN("cbn_event_valentine", "Love Letters", S(Motif.Hearts, 0xF7C6D9, 0xD81B60, 0xFFFFFF, 30)),
                 EN("cbn_event_clover", "Shamrock", S(Motif.Clover, 0x1E6B34, 0x46C86A, 0xF2D46A, 30)),
                 EN("cbn_event_easter", "Pastel Picnic", S(Motif.Eggs, 0xFFF1E6, 0xB8E0D2, 0xF4A8C4, 32)),
                 EN("cbn_event_summer", "Beach Day", S(Motif.Waves, 0x1FA2C8, 0x7FDBEA, 0xFFF1C1, 26)),
-                EN("cbn_event_halloween", "Cobweb Night", S(Motif.Pumpkins, 0x1E0F2E, 0xFF7A1A, 0x2BCB4A, 34)),
-                EN("cbn_event_bonfire", "Sparkler", S(Motif.Glitter, 0x1A0E06, 0x40200A, 0xFFB347, 16, ArtMotion.Twinkle))
+                EN("cbn_event_halloween", "Cobweb Night", S(Motif.Cobwebs, 0x1E0F2E, 0xFF7A1A, 0xE8E0FF, 44)),
+                EN("cbn_event_bonfire", "Sparkler", S(Motif.Sparklers, 0x1A0E06, 0x40200A, 0xFFB347, 44, ArtMotion.Tide))
             };
         }
 
@@ -370,7 +374,17 @@ namespace Palace
                     float v = (y + 0.5f) / BackH, u = (x + 0.5f) / BackW;
                     Color col = Cream * (0.96f + 0.06f * v);
                     float inner = Box(p, new Vector2(hw - 8f, hh - 8f), 10f);
-                    if (inner < 1f) col = Color.Lerp(col, Design(s, p, u, v, t), Cover(inner));
+                    if (inner < 1f)
+                    {
+                        Color art = Design(s, p, u, v, t);
+                        if (s.motif < Motif.Carbon) // the simple patterns: soft light from the top left, darker round the edge
+                        {
+                            float lamp = 1.10f - 0.30f * ((u - 0.3f) * (u - 0.3f) + (v - 0.8f) * (v - 0.8f)), rim = Mathf.Clamp01(1f + inner / 26f);
+                            art *= lamp * (1f - 0.24f * rim * rim);
+                            art.a = 1f;
+                        }
+                        col = Color.Lerp(col, art, Cover(inner));
+                    }
                     float frame = Mathf.Abs(Box(p, new Vector2(hw - 14f, hh - 14f), 6f)) - 0.8f;
                     col = Color.Lerp(col, GoldLine, Cover(frame) * 0.85f);
                     col = Color.Lerp(col, new Color(0.62f, 0.55f, 0.44f), Cover(Mathf.Abs(outer + 0.6f) - 0.6f) * 0.8f); // the card edge
@@ -517,19 +531,20 @@ namespace Palace
                 case Motif.Dots:
                 {
                     Vector2 l = Local(q, true);
-                    return Color.Lerp(a, b, Cover((l.magnitude - 0.27f) * cell));
+                    return Puffy(a, b, l.magnitude - 0.27f, l / 0.27f, cell);
                 }
                 case Motif.Hearts:
                 {
                     Vector2 l = Local(q, true);
-                    float d = EmojiArt.Heart(new Vector2(l.x, l.y + 0.2f) / 0.36f) * 0.36f;
-                    return Color.Lerp(a, b, Cover(d * cell));
+                    float size = cell < 60f && s.motion == ArtMotion.None ? 0.46f : 0.36f; // plump
+                    float d = EmojiArt.Heart(new Vector2(l.x, l.y + 0.2f * size / 0.36f) / size) * size;
+                    return Puffy(a, b, d, l / 0.26f, cell);
                 }
                 case Motif.Stars:
                 {
                     Vector2 l = Local(q, true);
-                    float d = EmojiArt.Polygon(l / 0.32f, EmojiArt.Star) * 0.32f;
-                    return Color.Lerp(a, b, Cover(d * cell));
+                    float d = EmojiArt.Polygon(l / 0.38f, EmojiArt.Star) * 0.38f;
+                    return Puffy(a, b, d, l / 0.3f, cell);
                 }
                 case Motif.Flowers:
                 {
@@ -540,8 +555,8 @@ namespace Palace
                         float ang = i * Mathf.PI * 0.4f + Mathf.PI * 0.5f;
                         petals = Mathf.Min(petals, (l - new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * 0.16f).magnitude - 0.12f);
                     }
-                    Color col = Color.Lerp(a, b, Cover(petals * cell));
-                    return Color.Lerp(col, c, Cover((l.magnitude - 0.08f) * cell));
+                    Color col = Puffy(a, Color.Lerp(Color.Lerp(b, Color.white, 0.25f), b, l.magnitude * 5f), petals, l / 0.3f, cell);
+                    return Color.Lerp(col, Color.Lerp(c, new Color(0.9f, 0.5f, 0.1f), l.magnitude * 5f), Cover((l.magnitude - 0.08f) * cell));
                 }
                 case Motif.Paws:
                 {
@@ -551,7 +566,7 @@ namespace Palace
                     d = Mathf.Min(d, (l - new Vector2(-0.065f, 0.19f)).magnitude - 0.07f);
                     d = Mathf.Min(d, (l - new Vector2(0.065f, 0.19f)).magnitude - 0.07f);
                     d = Mathf.Min(d, (l - new Vector2(0.18f, 0.08f)).magnitude - 0.065f);
-                    return Color.Lerp(a, b, Cover(d * cell));
+                    return Puffy(a, b, d, l / 0.26f, cell);
                 }
                 case Motif.Chevrons:
                 {
@@ -1069,6 +1084,40 @@ namespace Palace
                 case Motif.Kraken: return Kraken(s, q, cell);
                 case Motif.Origami: return Origami(s, q, cell);
                 case Motif.GhostTrain: return GhostTrain(s, q, cell);
+                case Motif.GoldSeal: return GoldSeal(s, q, cell);
+                case Motif.HeartsRise: return HeartsRise(s, q, cell);
+                case Motif.Silk: return Silk(s, q, cell);
+                case Motif.MirrorBall: return MirrorBall(s, q, cell);
+                case Motif.Spiral: return Spiral(s, q, cell);
+                case Motif.FireWall: return FireWall(s, q, cell);
+                case Motif.GreatButterfly: return GreatButterfly(s, q, cell);
+                case Motif.RingedWorld: return RingedWorld(s, q, cell);
+                case Motif.MoonLake: return MoonLake(s, q, cell);
+                case Motif.EnchantedWood: return EnchantedWood(s, q, cell);
+                case Motif.IceStar: return IceStar(s, q, cell);
+                case Motif.GreatSun: return GreatSun(s, q, cell);
+                case Motif.Storm: return Storm(s, q, cell);
+                case Motif.Fireworks: return Fireworks(s, q, cell);
+                case Motif.Heartbeat: return Heartbeat(s, q, cell);
+                case Motif.Lantern: return Lantern(s, q, cell);
+                case Motif.SnowyWood: return SnowyWood(s, q, cell);
+                case Motif.Satin: return Satin(s, q, cell);
+                case Motif.MilkyWay: return MilkyWay(s, q, cell);
+                case Motif.DrakeHide: return DrakeHide(s, q, cell);
+                case Motif.Chip: return Chip(s, q, cell);
+                case Motif.LaserHall: return LaserHall(s, q, cell);
+                case Motif.EnergyDome: return EnergyDome(s, q, cell);
+                case Motif.BrokenPane: return BrokenPane(s, q, cell);
+                case Motif.GoldPot: return GoldPot(s, q, cell);
+                case Motif.PaintedEgg: return PaintedEgg(s, q, cell);
+                case Motif.BigLolly: return BigLolly(s, q, cell);
+                case Motif.SeaSunset: return SeaSunset(s, q, cell);
+                case Motif.UnderSea: return UnderSea(s, q, cell);
+                case Motif.PineRidge: return PineRidge(s, q, cell);
+                case Motif.NeonTubes: return NeonTubes(s, q, cell);
+                case Motif.Confetti: return Confetti(s, q, cell);
+                case Motif.Sparklers: return Sparklers(s, q, cell);
+                case Motif.Cobwebs: return Cobwebs(s, q, cell);
                 case Motif.Candy: return Candy(s, q, cell);
                 case Motif.Pyramids: return Pyramids(s, q, cell);
                 case Motif.DragonEye: return DragonEye(s, q, cell);
@@ -1752,6 +1801,17 @@ namespace Palace
         // helpers
 
         // Position within the current repeat, centred on (0, 0); every other row is shifted half a repeat.
+        // A small shape that looks raised: a soft shadow round it, lit from the top left, rounder at its edge. at is -1 to 1 across it.
+        private static Color Puffy(Color ground, Color fill, float d, Vector2 at, float cell)
+        {
+            Color col = Color.Lerp(ground, Color.Lerp(ground, fill, 0.5f) * 0.72f, 0.45f * Mathf.Exp(-Mathf.Max(0f, d + 0.03f * at.y) * 17f));
+            Color skin = Color.Lerp(fill, Color.white, Mathf.Clamp01(0.16f + 0.26f * (at.y - at.x)));
+            skin = Color.Lerp(skin, fill * 0.72f, Mathf.Clamp01(0.10f + 0.40f * (at.x - at.y)) * Mathf.Clamp01(1f + d * 9f));
+            Vector2 g = at - new Vector2(-0.36f, 0.40f);
+            skin = Color.Lerp(skin, Color.white, 0.75f * Mathf.Exp(-g.sqrMagnitude * 22f));
+            return Color.Lerp(col, skin, Cover(d * cell));
+        }
+
         private static Vector2 Local(Vector2 q, bool offsetRows)
         {
             float x = q.x + (offsetRows && (Mathf.FloorToInt(q.y) & 1) == 1 ? 0.5f : 0f);
@@ -1768,7 +1828,7 @@ namespace Palace
             Vector2 centre = new Vector2(ix + 0.2f + Hash(iy, ix) * 0.6f, iy + 0.2f + Hash(ix + 5, iy + 9) * 0.6f);
             Vector2 d = g - centre;
             float bright = 0.4f + 0.6f * h / Mathf.Max(0.001f, density);
-            if (tw > 0f) bright *= Mathf.Pow(0.5f + 0.5f * Mathf.Sin((tw + h * 7f) * Mathf.PI * 2f), 2f);
+            if (tw > 0f || loopT >= 0f) bright *= Mathf.Pow(0.5f + 0.5f * Mathf.Sin((tw + h * 7f) * Mathf.PI * 2f), 2f);
             float core = Mathf.Clamp01(1f - d.magnitude / size);
             float cross = Mathf.Clamp01(1f - Mathf.Abs(d.x) / (size * 2.2f)) * Mathf.Clamp01(1f - Mathf.Abs(d.y) / (size * 0.25f))
                         + Mathf.Clamp01(1f - Mathf.Abs(d.y) / (size * 2.2f)) * Mathf.Clamp01(1f - Mathf.Abs(d.x) / (size * 0.25f));

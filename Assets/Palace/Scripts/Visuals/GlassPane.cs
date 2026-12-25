@@ -146,7 +146,10 @@ namespace Palace
         }
 
         private static readonly Vector2[] at = new Vector2[4];
-        private static readonly Color Violet = new Color(0.50f, 0.20f, 1f), Lilac = new Color(0.93f, 0.84f, 1f), Rose = new Color(1f, 0.45f, 0.92f);
+        private Color Violet = new Color(0.50f, 0.20f, 1f), Lilac = new Color(0.93f, 0.84f, 1f), Rose = new Color(1f, 0.45f, 0.92f);
+
+        // Another colour of glass (or ice): its body, its bright edges, and the colour some pieces lean to.
+        public void Tint(Color body, Color edges, Color lean) { Violet = body; Lilac = edges; Rose = lean; }
 
         private void Fill(VertexHelper vh, bool pictured, Vector2 size)
         {

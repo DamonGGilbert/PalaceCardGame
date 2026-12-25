@@ -345,3 +345,14 @@
 - [x] PREMIUM is only on tables that move: the five animated ones and the worlds, 20,000 coins each, and Lagoon at 4,000
 - [x] New results screen (`Game/ResultsScreen.cs`): a gold, silver and bronze podium with everyone's picture and frame, the crown on top,
       a treasure chest for the coins, where they came from, a level ring with what the next level pays, and today's challenges
+
+## Older card backs, banners and burns repainted ✅ (code)
+- [x] 30 card backs are now whole pictures instead of small repeating patterns, among them every animated one but The All-Seeing,
+      all eight seasonal ones, and the sci-fi and fantasy ones (`Cosmetics/ThemeMotifsBacks.cs`)
+- [x] The nine one-colour backs are satin with a crest pressed into them; the simple patterns are softly lit, and hearts, dots, stars, flowers and paws look raised
+- [x] 17 banners repainted to match (Sunset, Ocean, Forest, Neon Pulse, Gold Confetti, Cobweb Night, Sparkler and the animated ones)
+- [x] Burns remade: Violet Rift tears the air open, Overload wires a chip to every card, Frostbite shatters as ice, Lightning and Thunderstrike
+      use real forked lightning (`Visuals/BoltLine.cs`), and Shadow Veil has eyes in the dark (`Table/TableFxShowsGrand.cs`)
+- [x] Burns improved: real flames for Fire & Embers, a spiral galaxy, the All-Seeing eye, and Sanctuary's ring of leaves
+- [x] Names, prices and what players own are unchanged. Test: `-palace-artsheet <file> <id,id> [0-1]` paints any backs or banners side by side
+- [ ] Not yet tried on a real phone

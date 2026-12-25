@@ -62,7 +62,7 @@ namespace Palace
             {
                 case FxStyle.Quickdraw: yield return ShootShow(s); break;
                 case FxStyle.Biohazard: yield return MeltShow(s); break;
-                case FxStyle.Frostbite: yield return FreezeShow(s); break;
+                case FxStyle.Frostbite: yield return GlassShow(s); break;
                 case FxStyle.Snow: yield return SnowballShow(s); break;
                 case FxStyle.Shredder: yield return ShredShow(s); break;
                 case FxStyle.Bonk: yield return BonkShow(s); break;
@@ -88,14 +88,16 @@ namespace Palace
                 case FxStyle.Lightning: case FxStyle.Thunderstrike: yield return StormShow(s); break;
                 case FxStyle.GoldRush: yield return TreasureShow(s); break;
                 case FxStyle.Confetti: yield return BalloonShow(s); break;
-                case FxStyle.Neon: case FxStyle.Overload: yield return LaserShow(s); break;
+                case FxStyle.Neon: yield return LaserShow(s); break;
+                case FxStyle.Overload: yield return CircuitShow(s); break;
                 case FxStyle.Water: yield return SharkShow(s); break;
                 case FxStyle.TidalWave: yield return WaveShow(s); break;
                 case FxStyle.Inferno: yield return DragonShow(s); break;
-                case FxStyle.Rift: case FxStyle.CarbonStrike: yield return SliceShow(s); break;
+                case FxStyle.Rift: yield return RiftShow(s); break;
+                case FxStyle.CarbonStrike: yield return SliceShow(s); break;
                 case FxStyle.Kaboom: yield return BombShow(s); break;
                 case FxStyle.Bats: yield return BatShow(s); break;
-                case FxStyle.ShadowVeil: yield return PoofShow(s); break;
+                case FxStyle.ShadowVeil: yield return VeilShow(s); break;
                 case FxStyle.Stampede: yield return LassoShow(s); break;
                 case FxStyle.Eyes: yield return StareShow(s); break;
                 case FxStyle.Illusion: yield return GlassShow(s); break;
@@ -328,43 +330,6 @@ namespace Palace
                 Emit(at, FxSprites.Ring, new Vector2(0f, Random.Range(50f, 150f)), Random.Range(0.4f, 0.7f), u * Random.Range(0.1f, 0.24f), Color.Lerp(goo, Color.white, 0.4f), Clear(goo), 30f, 0f, 60f);
                 Emit(at, FxSprites.Puff, new Vector2(Random.Range(-30f, 30f), 110f), 0.9f, u * 0.5f, new Color(goo.r, goo.g, goo.b, 0.4f), Clear(goo), 20f, 30f, 60f);
             });
-        }
-
-        // Frostbite: ice closes over each card, then the whole row cracks and shatters.
-        private IEnumerator FreezeShow(Show s)
-        {
-            float u = s.H;
-            Color cold = new Color(0.75f, 0.93f, 1f);
-            var blocks = new List<Image>();
-            for (int i = 0; i < s.N; i++)
-            {
-                var b = UIBuild.Image("Ice", s.Cards[i], BurnArt.Ice, new Color(1f, 1f, 1f, 0f), new Vector2(s.W * 1.16f, u * 1.12f), Vector2.zero);
-                b.raycastTarget = false;
-                blocks.Add(b);
-            }
-            AudioManager.Play(Sfx.Crack, 0.45f);
-            yield return Act(s, 0.85f, t =>
-            {
-                for (int i = 0; i < s.N; i++)
-                {
-                    float k = Part(t, 0.45f * i / s.N, 0.45f * i / s.N + 0.3f);
-                    blocks[i].color = new Color(1f, 1f, 1f, k);
-                    blocks[i].rectTransform.localScale = Vector3.one * Mathf.LerpUnclamped(0.7f, 1f, UIMotion.BackOut(k));
-                    s.Cards[i].anchoredPosition = s.Homes[i] + Random.insideUnitCircle * (Part(t, 0.78f, 1f) * 5f); // straining
-                    if (k > 0f && k < 1f) Emit(s.Homes[i] + new Vector2(Random.Range(-0.5f, 0.5f) * s.W, Random.Range(-0.5f, 0.5f) * u), FxSprites.Snowflake, new Vector2(Random.Range(-30f, 30f), Random.Range(-20f, 60f)),
-                        0.7f, u * 0.14f, Color.white, Clear(cold), -40f, 90f, 40f);
-                }
-            });
-            if (s.Root == null) yield break;
-            AudioManager.Play(Sfx.Crack, 1f);
-            Flash(s.C, new Color(0.9f, 0.98f, 1f, 0.9f), s.Half * 3f);
-            Ripple(s.C, new Color(0.85f, 0.97f, 1f, 0.9f));
-            for (int i = 0; i < s.N; i++)
-            {
-                Break(s, i, 1, 2, u * 1.1f);
-                Spray(s.Homes[i], FxSprites.Shard, cold, 13, u * 2.6f, u * 0.28f, 0.75f, -650f);
-            }
-            yield return Act(s, 0.55f, _ => { });
         }
 
         // Snowstorm: a snowball rolls in through the blizzard, scoops up every card and bursts.
@@ -700,8 +665,8 @@ namespace Palace
         private IEnumerator VortexShow(Show s)
         {
             float u = s.H, size = Mathf.Max(u * 2f, s.Half * 1.6f);
-            var hole = s.Prop(BurnArt.Vortex, new Color(0.72f, 0.52f, 1f), Vector2.one * size, s.C);
-            var core = s.Prop(UIKit.CircleSprite, new Color(0.02f, 0f, 0.06f), Vector2.one * (u * 0.5f), s.C);
+            var hole = s.Prop(BurnArt.Galaxy, Color.white, Vector2.one * (size * 1.4f), s.C);
+            var core = s.Prop(UIKit.CircleSprite, new Color(0.02f, 0f, 0.06f), Vector2.one * (u * 0.3f), s.C);
             hole.transform.SetAsFirstSibling();
             core.transform.SetSiblingIndex(1);
             AudioManager.Play(Sfx.Whoosh, 0.8f);
@@ -806,63 +771,6 @@ namespace Palace
                     s.Cards[i].localScale = new Vector3(1f - 0.75f * pull, Mathf.Max(0.01f, 1f - pull), 1f);
                 }
                 if (Random.value < 0.6f) Emit(pit + new Vector2(Random.Range(-0.9f, 0.9f) * u, 0f), FxSprites.Puff, new Vector2(Random.Range(-25f, 25f), Random.Range(60f, 160f)), 0.7f, u * 0.45f, new Color(0.2f, 0.08f, 0.35f, 0.7f), new Color(0.3f, 0.1f, 0.5f, 0f), 20f, 40f, 50f);
-            });
-        }
-
-        // Lightning: a grumpy storm cloud rolls in and zaps the cards to ash.
-        private IEnumerator StormShow(Show s)
-        {
-            float u = s.H;
-            bool mighty = s.Style == FxStyle.Thunderstrike; // every card at once
-            Color spark = mighty ? new Color(0.55f, 0.88f, 1f) : new Color(1f, 0.95f, 0.45f), grey = mighty ? new Color(0.6f, 0.66f, 0.85f) : Color.white;
-            var ash = new Color(0.16f, 0.14f, 0.16f);
-            Vector2 sky = s.C + new Vector2(0f, u * 1.02f);
-            var cloud = s.Prop(CharacterArt.Loose("Grumpy Cloud"), Clear(grey), Vector2.one * (u * 1.7f), sky);
-            yield return Act(s, 0.4f, t =>
-            {
-                cloud.rectTransform.anchoredPosition = sky + new Vector2((1f - Tween.EaseOutCubic(t)) * -u * 2f, 0f);
-                cloud.color = new Color(grey.r, grey.g, grey.b, t);
-            });
-            for (int i = 0; i < s.N; i += mighty ? s.N : 1)
-            {
-                if (s.Root == null) yield break;
-                AudioManager.Play(Sfx.Thunder, mighty ? 1f : 0.65f);
-                int last = mighty ? s.N - 1 : i;
-                var bolts = new List<Image>();
-                for (int b = i; b <= last; b++)
-                {
-                    Vector2 from = sky + new Vector2((s.Homes[b].x - s.C.x) * 0.45f, -u * 0.15f), way = s.Homes[b] - from;
-                    var bolt = s.Prop(BurnArt.Bolt, spark, new Vector2(u * 0.62f, way.magnitude * 1.08f), (from + s.Homes[b]) * 0.5f);
-                    bolt.rectTransform.localEulerAngles = new Vector3(0f, 0f, Angle(way) + 90f);
-                    bolts.Add(bolt);
-                    Flash(s.Homes[b], Color.white, u * 1.9f);
-                    Spray(s.Homes[b], FxSprites.Sparkle, spark, 11, u * 2.4f, u * 0.24f, 0.5f);
-                    var burnt = UIBuild.Image("Burnt", s.Cards[b], FxSprites.Bubble, new Color(ash.r, ash.g, ash.b, 0.88f), new Vector2(s.W, s.H), Vector2.zero);
-                    burnt.type = Image.Type.Sliced;
-                    burnt.pixelsPerUnitMultiplier = 3f;
-                    burnt.raycastTarget = false;
-                }
-                cloud.transform.SetAsLastSibling();
-                yield return Act(s, mighty ? 0.4f : s.N > 4 ? 0.13f : 0.17f, t =>
-                {
-                    foreach (var bolt in bolts) bolt.color = new Color(spark.r, spark.g, spark.b, t < 0.3f || (t > 0.45f && t < 0.7f) ? 1f : 0.25f); // flickers
-                    cloud.rectTransform.anchoredPosition = sky + Random.insideUnitCircle * 5f;
-                    for (int b = 0; b <= last; b++) s.Cards[b].anchoredPosition = s.Homes[b] + Random.insideUnitCircle * 3f;
-                });
-                foreach (var bolt in bolts) if (bolt != null) Destroy(bolt.gameObject);
-            }
-            if (s.Root == null) yield break;
-            // Burnt to a crisp: they crumble.
-            yield return Act(s, 0.6f, t =>
-            {
-                cloud.rectTransform.anchoredPosition = sky + new Vector2(t * t * u * 1.6f, 0f);
-                cloud.color = new Color(grey.r, grey.g, grey.b, 1f - t);
-                for (int i = 0; i < s.N; i++)
-                {
-                    s.Cards[i].localScale = new Vector3(1f, Mathf.Max(0.01f, 1f - t), 1f);
-                    s.Cards[i].anchoredPosition = s.Homes[i] - new Vector2(0f, u * 0.5f * t);
-                    Emit(s.Homes[i] + new Vector2(Random.Range(-0.5f, 0.5f) * s.W, u * (0.5f - t)), null, new Vector2(Random.Range(-60f, 60f), Random.Range(-40f, 60f)), 0.6f, u * 0.07f, ash, Clear(ash), -260f, 120f, 0f, 0.9f);
-                }
             });
         }
 
@@ -1220,27 +1128,6 @@ namespace Palace
             });
         }
 
-        // Shadow Veil: poof, poof, poof. Gone.
-        private IEnumerator PoofShow(Show s)
-        {
-            float u = s.H;
-            for (int i = 0; i < s.N; i++)
-            {
-                if (s.Root == null) yield break;
-                RectTransform card = s.Cards[i];
-                yield return Act(s, 0.14f, t => card.localScale = new Vector3(1f - 0.2f * t, 1f + 0.12f * t, 1f));
-                if (s.Root == null) yield break;
-                card.gameObject.SetActive(false);
-                AudioManager.Play(Sfx.Pop, 0.6f);
-                Flash(s.Homes[i], new Color(0.8f, 0.75f, 1f, 0.8f), u * 1.2f);
-                for (int k = 0; k < 10; k++)
-                    Emit(s.Homes[i] + new Vector2(Random.Range(-0.4f, 0.4f) * s.W, Random.Range(-0.4f, 0.4f) * u), FxSprites.Puff, Random.insideUnitCircle * 120f, Random.Range(0.5f, 0.9f), u * Random.Range(0.4f, 0.75f),
-                        Color.Lerp(new Color(0.22f, 0.2f, 0.34f, 0.95f), new Color(0.6f, 0.58f, 0.8f, 0.9f), Random.value), new Color(0.3f, 0.28f, 0.45f, 0f), 40f, 60f, 30f);
-                Spray(s.Homes[i], FxSprites.Star, new Color(0.85f, 0.8f, 1f), 5, u * 1.5f, u * 0.15f);
-            }
-            yield return Act(s, 0.45f, _ => { });
-        }
-
         // Stampede: a lasso spins overhead, drops round the cards and yanks them clean off the table.
         private IEnumerator LassoShow(Show s)
         {
@@ -1291,8 +1178,11 @@ namespace Palace
             Color red = new Color(1f, 0.18f, 0.16f);
             Vector2 sky = s.C + new Vector2(0f, u * 1.0f);
             var haze = s.Prop(FxSprites.Dot, Color.clear, new Vector2(u * 3.4f, u * 1.9f), sky);
-            var dark = s.Prop(FxSprites.Eye, new Color(0.08f, 0f, 0.01f), Vector2.one * (u * 2.15f), sky);
-            var eye = s.Prop(FxSprites.Eye, red, Vector2.one * (u * 2f), sky);
+            var dark = s.Prop(null, Color.clear, Vector2.one, sky); // holds the eye: the white, the iris that looks about, and the lids
+            var eye = UIBuild.Image("White", dark.transform, BurnArt.EyeWhite, Color.white, Vector2.one * (u * 1.9f), Vector2.zero);
+            var iris = UIBuild.Image("Iris", eye.transform, BurnArt.EyeIris, Color.white, Vector2.one * (u * 0.80f), Vector2.zero);
+            var lids = UIBuild.Image("Lids", dark.transform, BurnArt.EyeSocket, Color.white, Vector2.one * (u * 1.9f), Vector2.zero);
+            eye.raycastTarget = iris.raycastTarget = lids.raycastTarget = false;
             var rays = new List<Image>();
             for (int i = 0; i < s.N; i++) rays.Add(s.Prop(FxSprites.Dot, Color.clear, new Vector2(10f, u * 0.28f), sky));
             AudioManager.Play(Sfx.Dread, 0.45f);
@@ -1301,8 +1191,10 @@ namespace Palace
             {
                 float open = t < 0.5f ? UIMotion.BackOut(Part(t, 0.02f, 0.24f)) : 1f - Part(t, 0.88f, 1f);
                 if (t > 0.27f && t < 0.32f) open = 0.12f; // one slow blink
-                eye.rectTransform.localScale = dark.rectTransform.localScale = new Vector3(Mathf.Clamp01(open * 3f), Mathf.Max(0.01f, open), 1f);
-                eye.rectTransform.anchoredPosition = dark.rectTransform.anchoredPosition = sky + new Vector2(Mathf.Sin(Part(t, 0.05f, 0.4f) * Mathf.PI * 2f) * u * 0.08f, 0f);
+                dark.rectTransform.localScale = new Vector3(Mathf.Clamp01(open * 3f), Mathf.Max(0.01f, open), 1f);
+                float look = Part(t, 0.40f, 0.46f);
+                iris.rectTransform.anchoredPosition = new Vector2(Mathf.Sin(Part(t, 0.05f, 0.4f) * Mathf.PI * 2f) * u * 0.26f, -u * 0.10f * look) + Random.insideUnitCircle * (u * 0.012f * look);
+                iris.rectTransform.localScale = Vector3.one * (1f + 0.12f * look);
                 haze.color = new Color(0.5f, 0f, 0.02f, 0.8f * Mathf.Clamp01(open));
                 float stare = Part(t, 0.40f, 0.46f) * (1f - Part(t, 0.84f, 0.9f)), gone = Part(t, 0.46f, 0.86f);
                 if (stare > 0f && !fired)
@@ -1322,7 +1214,7 @@ namespace Palace
                     s.Cards[i].anchoredPosition = s.Homes[i] - new Vector2(0f, u * gone * 0.5f);
                     ((RectTransform)s.Cards[i].GetChild(0)).anchoredPosition = new Vector2(0f, u * gone);
                     if (gone > 0f && gone < 1f)
-                        Emit(hit + new Vector2(Random.Range(-0.5f, 0.5f) * s.W, 0f), FxSprites.Dot, new Vector2(Random.Range(-60f, 60f), Random.Range(60f, 200f)), 0.5f, u * 0.2f, new Color(1f, 0.6f, 0.4f), new Color(0.8f, 0f, 0f, 0f), 40f, 0f, 40f);
+                        Emit(hit + new Vector2(Random.Range(-0.5f, 0.5f) * s.W, 0f), FxSprites.Dot, new Vector2(Random.Range(-70f, 70f), Random.Range(60f, 240f)), 0.6f, u * Random.Range(0.05f, 0.12f), new Color(1f, 0.75f, 0.45f), new Color(0.8f, 0f, 0f, 0f), 40f, 0f, 40f);
                 }
             });
         }
@@ -1331,7 +1223,8 @@ namespace Palace
         private IEnumerator GlassShow(Show s)
         {
             float u = s.H;
-            Color violet = new Color(0.62f, 0.32f, 1f), lilac = new Color(0.92f, 0.82f, 1f);
+            bool ice = s.Style == FxStyle.Frostbite; // the same, but frozen solid
+            Color violet = ice ? new Color(0.30f, 0.68f, 1f) : new Color(0.62f, 0.32f, 1f), lilac = ice ? new Color(0.88f, 0.97f, 1f) : new Color(0.92f, 0.82f, 1f);
             var halo = s.Prop(FxSprites.Dot, Color.clear, new Vector2(s.Half * 2f + u * 3f, u * 3.4f), s.C);
             halo.transform.SetAsFirstSibling();
             var holder = UIBuild.Rect("Pane", s.Root, Vector2.zero, s.C);
@@ -1343,18 +1236,34 @@ namespace Palace
                 return Mathf.Pow(x * x * x * x + y * y * y * y, -0.25f) * (0.86f + 0.3f * CodeCosmetics.Hash(Mathf.RoundToInt(a * 40f), seed));
             }
             var pane = GlassPane.Create(holder, blow, Reach, null, 24, seed, Mathf.Max(2f, u * 0.028f));
+            if (ice) pane.Tint(new Color(0.22f, 0.60f, 1f), new Color(0.90f, 0.98f, 1f), new Color(0.55f, 1f, 1f));
+            var blocks = new List<Image>();
+            for (int i = 0; ice && i < s.N; i++)
+            {
+                var block = UIBuild.Image("Ice", s.Cards[i], BurnArt.Ice, Clear(Color.white), new Vector2(s.W * 1.16f, u * 1.12f), Vector2.zero);
+                block.raycastTarget = false;
+                blocks.Add(block);
+            }
+            if (ice) AudioManager.Play(Sfx.Crack, 0.35f);
             var sheen = s.Prop(FxSprites.Dot, Color.clear, new Vector2(u * 0.35f, u * 2.6f), s.C);
             sheen.rectTransform.localEulerAngles = new Vector3(0f, 0f, -24f);
             AudioManager.PlayNote(12, 0.25f);
-            yield return Act(s, 0.42f, t =>
+            yield return Act(s, ice ? 0.62f : 0.42f, t =>
             {
                 pane.Pose(0f, -1f, Tween.EaseInOut(t));
-                holder.localScale = Vector3.one * Mathf.Lerp(1.08f, 1f, t);
+                holder.localScale = Vector3.one * (ice ? Mathf.Lerp(0.25f, 1f, Tween.EaseOutCubic(t)) : Mathf.Lerp(1.08f, 1f, t)); // ice creeps outwards
                 halo.color = new Color(violet.r, violet.g, violet.b, 0.45f * t);
                 sheen.rectTransform.anchoredPosition = s.C + new Vector2(Mathf.Lerp(-s.Half - u, s.Half + u, t), 0f);
                 sheen.color = new Color(1f, 0.92f, 1f, 0.55f * Mathf.Sin(t * Mathf.PI));
                 for (int i = 0; i < s.N; i++) // the cards waver, like a reflection in water
                 {
+                    if (ice)
+                    {
+                        blocks[i].color = new Color(1f, 1f, 1f, Part(t, 0.15f, 0.8f));
+                        Vector2 rim = Random.insideUnitCircle.normalized * (Mathf.Lerp(0.3f, 1.1f, t) * u);
+                        Emit(s.Homes[i] + rim, FxSprites.Snowflake, rim * 0.5f, 0.8f, u * Random.Range(0.12f, 0.24f), Color.white, Clear(violet), -30f, 90f, 40f);
+                        continue;
+                    }
                     s.Cards[i].anchoredPosition = s.Homes[i] + new Vector2(Mathf.Sin(t * 14f + i * 1.3f) * u * 0.03f, 0f);
                     s.Cards[i].localScale = new Vector3(1f + 0.05f * Mathf.Sin(t * 17f + i), 1f, 1f);
                 }
@@ -1380,9 +1289,9 @@ namespace Palace
             holder.SetAsLastSibling();
             AudioManager.Play(Sfx.Crack, 1f);
             AudioManager.Play(Sfx.Boom, 0.35f);
-            Flash(s.C + blow, new Color(0.95f, 0.86f, 1f, 0.95f), s.Half * 2f + u * 2f);
-            Ripple(s.C, new Color(0.78f, 0.5f, 1f, 0.95f));
-            Ripple(s.C, new Color(1f, 0.62f, 0.95f, 0.7f), 0.1f);
+            Flash(s.C + blow, new Color(lilac.r, lilac.g, 1f, 0.95f), s.Half * 2f + u * 2f);
+            Ripple(s.C, ice ? new Color(0.6f, 0.88f, 1f, 0.95f) : new Color(0.78f, 0.5f, 1f, 0.95f));
+            Ripple(s.C, ice ? new Color(0.9f, 1f, 1f, 0.7f) : new Color(1f, 0.62f, 0.95f, 0.7f), 0.1f);
             for (int i = 0; i < s.N; i++)
             {
                 Break(s, i, 2, 3, u * 1.5f, 420f, 0.85f);
@@ -1401,8 +1310,24 @@ namespace Palace
             float u = s.H;
             AudioManager.PlayNote(0, 0.35f);
             AudioManager.PlayNote(7, 0.3f);
-            yield return Act(s, 1.4f, t =>
+            var glow = s.Prop(FxSprites.Dot, Color.clear, new Vector2(s.Half * 2f + u * 2.4f, u * 3f), s.C);
+            var rays = s.Prop(FxSprites.Rays, Color.clear, Vector2.one * (s.Half * 1.6f + u * 2.2f), s.C);
+            rays.transform.SetAsFirstSibling();
+            glow.transform.SetAsFirstSibling();
+            float last = -1f;
+            yield return Act(s, 1.5f, t =>
             {
+                float shine = Mathf.Sin(Mathf.Clamp01(t * 1.05f) * Mathf.PI); // soft green sunlight behind
+                glow.color = new Color(0.35f, 1f, 0.6f, 0.45f * shine);
+                rays.color = new Color(0.8f, 1f, 0.75f, 0.5f * shine);
+                rays.rectTransform.localEulerAngles = new Vector3(0f, 0f, t * 40f);
+                float ring = t * 9f; // a wreath of leaves turning round the cards
+                for (int n = 0; n < (ring - last > 0.24f ? 2 : 0); n++)
+                {
+                    float a = ring + n * Mathf.PI;
+                    Emit(s.C + new Vector2(Mathf.Cos(a) * (s.Half + u * 0.35f), Mathf.Sin(a) * u * 0.75f), FxSprites.Leaf, new Vector2(-Mathf.Sin(a) * 90f, Mathf.Cos(a) * 60f + 40f), 0.9f, u * 0.34f, new Color(0.55f, 0.95f, 0.45f), new Color(0.2f, 0.7f, 0.35f, 0f), 10f, 160f, 30f);
+                }
+                if (ring - last > 0.24f) last = ring;
                 for (int i = 0; i < s.N; i++)
                 {
                     float k = Part(t, 0.22f * i / s.N, 0.75f + 0.22f * i / s.N), rise = Tween.EaseInOut(k);
@@ -1410,7 +1335,7 @@ namespace Palace
                     s.Cards[i].localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(k * 6f + i) * 16f * Mathf.Clamp01(k * 4f));
                     s.Cards[i].localScale = new Vector3(Mathf.Cos(k * 7f) * 0.3f + 0.7f, 1f, 1f) * (1f - 0.4f * rise); // turning like a leaf, upwards
                     s.Fades[i].alpha = 1f - Part(k, 0.45f, 0.95f);
-                    for (int n = 0; n < (k > 0.1f && k < 1f ? 2 : 0); n++) Spawn(s.Look, s.Cards[i].anchoredPosition + new Vector2(Random.Range(-0.5f, 0.5f) * s.W, Random.Range(-0.5f, 0.5f) * u));
+                    if (k > 0.1f && k < 1f && Random.value < 0.6f) Spawn(s.Look, s.Cards[i].anchoredPosition + new Vector2(Random.Range(-0.5f, 0.5f) * s.W, Random.Range(-0.5f, 0.5f) * u));
                 }
             });
         }
@@ -1419,9 +1344,8 @@ namespace Palace
         private IEnumerator MatchShow(Show s)
         {
             float u = s.H;
-            Color edgeOf = s.Look.Edge;
             var flames = new List<Image>();
-            for (int i = 0; i < s.N; i++) flames.Add(s.Prop(FxSprites.Dot, Clear(edgeOf), new Vector2(s.W * 1.5f, u * 0.42f), s.Homes[i]));
+            for (int i = 0; i < s.N; i++) flames.Add(s.Prop(BurnArt.Flames(0), Color.clear, new Vector2(s.W * 1.7f, u * 1.15f), s.Homes[i]));
             var match = s.Prop(BurnArt.Match, Color.clear, Vector2.one * (u * 0.95f), s.C);
             match.rectTransform.pivot = new Vector2(0.5f, 0.75f);
             match.rectTransform.localEulerAngles = new Vector3(0f, 0f, 28f);
@@ -1440,9 +1364,11 @@ namespace Palace
                     float flicker = 0.8f + 0.25f * Mathf.Sin(t * 70f + i * 1.7f);
                     Vector2 edge = s.Homes[i] + new Vector2(0f, u * (k - 0.5f));
                     bool burning = k > 0f && k < 1f;
-                    flames[i].rectTransform.anchoredPosition = edge;
-                    flames[i].rectTransform.localScale = new Vector3(flicker, 0.8f + 0.4f * flicker, 1f);
-                    flames[i].color = burning ? edgeOf : Clear(edgeOf);
+                    float size = Mathf.Clamp01(k * 9f) * Mathf.Clamp01((1f - k) * 5f); // a real fire along the burning edge
+                    flames[i].sprite = BurnArt.Flames((int)(t * 27f + i * 3f));
+                    flames[i].rectTransform.anchoredPosition = edge + new Vector2(0f, u * (0.42f * size - 0.10f));
+                    flames[i].rectTransform.localScale = new Vector3((i % 2 == 0 ? 1f : -1f) * (0.92f + 0.08f * flicker), size * (0.9f + 0.12f * flicker), 1f);
+                    flames[i].color = burning ? Color.white : Color.clear;
                     if (!burning) continue;
                     Spawn(s.Look, edge + new Vector2(Random.Range(-0.5f, 0.5f) * s.W, 0f));
                     Emit(edge + new Vector2(Random.Range(-0.45f, 0.45f) * s.W, 0f), FxSprites.Dot, new Vector2(Random.Range(-20f, 20f), Random.Range(110f, 240f)), 0.4f, u * 0.3f, new Color(1f, 0.75f, 0.25f), new Color(0.95f, 0.2f, 0.03f, 0f), 60f, 0f, 50f);

@@ -2629,7 +2629,7 @@ namespace Palace
                     }
                     else if (IsFourOfAKind(e.Cards)) table.Announce("FOUR OF A KIND!", UIKit.Gold, centre, 72f);
                     else if (burnStyle == FxStyle.Water) table.Announce("CHOMP!", new Color(0.6f, 0.9f, 1f), centre, 84f);
-                    else if (burnStyle == FxStyle.Rift) table.Announce("SHATTER!", new Color(0.78f, 0.55f, 1f), centre, 84f);
+                    else if (burnStyle == FxStyle.Rift) table.Announce("TORN APART!", new Color(0.78f, 0.55f, 1f), centre, 84f);
                     else if (burnStyle == FxStyle.Eyes) table.Announce("SEEN!", new Color(1f, 0.3f, 0.3f), centre, 84f);
                     else if (burnStyle == FxStyle.Snow) table.Announce("SNOWSTORM!", new Color(0.85f, 0.95f, 1f), centre, 84f);
                     else if (burnStyle == FxStyle.Bats) table.Announce("BATS!", new Color(1f, 0.6f, 0.2f), centre, 84f);
