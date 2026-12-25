@@ -582,7 +582,7 @@ namespace Palace
                 {
                     // Your picture (or initial) with the frame round it; animated frames move here too.
                     float size = Mathf.Min(area.x, area.y) * 0.9f;
-                    var face = UIBuild.Image("Face", tile, UIKit.CircleSprite, new Color(0.30f, 0.24f, 0.20f), Vector2.one * size * 0.62f, centre);
+                    var face = UIBuild.Image("Face", tile, UIKit.CircleSprite, new Color(0.30f, 0.24f, 0.20f), Vector2.one * size * 0.74f, centre);
                     Sprite pic = AvatarArt.Get(PreviewAvatar);
                     if (pic != null) UIBuild.Image("Picture", face.transform, pic, Color.white, Vector2.one * size * 0.67f, Vector2.zero).preserveAspect = true;
                     else UIBuild.Text("Initial", face.transform, PreviewName.Substring(0, 1).ToUpperInvariant(), size * 0.36f, Color.white,
