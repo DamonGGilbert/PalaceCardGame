@@ -1956,7 +1956,7 @@ namespace Palace
                 customise.TestPreview(CosmeticCategory.Table, -1);
             }
             customise.TestIdFilter = null;
-            // Prices: nothing without the PREMIUM tag may cost more than 15,000 coins.
+            // Prices: nothing without the PREMIUM tag may cost more than 15,000 coins (tables 11,000).
             foreach (CosmeticCategory c in Enum.GetValues(typeof(CosmeticCategory)))
             {
                 var all = CosmeticLibrary.Instance.Items(c);

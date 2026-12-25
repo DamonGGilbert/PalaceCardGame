@@ -27,6 +27,9 @@ namespace Palace
             public string winName;
             public int about; // 10 = every item costs about 10,000 coins (9,000 to 11,000), 12 = about 12,000 (11,000 to 13,000), 14 = about 14,000 (13,000 to 15,000); 0 = the usual 5,000 to 20,000
 
+            // Tables don't move, so they cost 4,000 coins less than the rest of their set and have no PREMIUM tag.
+            public int TableCost => Price(TablePrice) - 400;
+
             public int Price(int usual) => about > 0 ? Mathf.Clamp(usual, about * 100 - 100, about * 100 + 100) : usual;
 
             public string BackId => "cb_strike_" + key;

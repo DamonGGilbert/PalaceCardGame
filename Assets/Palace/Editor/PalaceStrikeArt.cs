@@ -69,7 +69,7 @@ namespace Palace.EditorTools
             {
                 Sprite s = LoadSprite(TablePrefix + set.key);
                 if (s != null)
-                    tables.Add(new TableSkin { id = set.TableId, displayName = set.name, price = set.Price(StrikeCollections.TablePrice), table = s, preview = s, premium = true });
+                    tables.Add(new TableSkin { id = set.TableId, displayName = set.name, price = set.TableCost, table = s, preview = s });
             }
             int at = lib.tables.FindIndex(t => t.id.StartsWith("table_flag_"));
             lib.tables.InsertRange(at < 0 ? lib.tables.Count : at, tables);

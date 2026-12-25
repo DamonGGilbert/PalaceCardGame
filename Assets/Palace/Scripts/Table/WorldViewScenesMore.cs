@@ -21,6 +21,7 @@ namespace Palace
                 case TableWorld.Lotus: BuildLotus(); break;
                 case TableWorld.Pirate: BuildPirate(); break;
                 case TableWorld.Haunt: BuildHaunt(); break;
+                default: BuildSky(); break;
             }
         }
 

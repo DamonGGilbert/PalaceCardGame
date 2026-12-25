@@ -3445,14 +3445,15 @@ namespace Palace
             if (isDuel && localPlayer >= 0) { ShowDuelResults(s.Players[localPlayer].FinishPosition == 1); return; }
             resultsLayer = UIKit.Layer(hudRoot, "Results", UIKit.Scrim);
             bool showProgress = localPlayer >= 0;
-            float height = Mathf.Max(340f + n * 52f, showProgress ? 600f : 0f); // room for the coins beside it
+            bool likeOnline = AutoPlayHarness.Active && Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-onlineresults") >= 0; // testing only: laid out with the friend buttons
+            float height = ResultsScreen.HeightFor(n, IsNetworked || likeOnline), width = ResultsScreen.LeftWidth + (showProgress ? ResultsScreen.Gap + ResultsScreen.RightWidth : 0f);
             int reward = 0;
-            // Both boxes sit on one area that's scaled up to fill the screen.
+            // Everything sits on one area that's scaled up to fill the screen.
             Vector2 room = FitScreen.Area;
             resultsArea = UIBuild.Rect("ResultsArea", resultsLayer, Vector2.zero, Vector2.zero);
-            resultsArea.localScale = Vector3.one * Mathf.Min(1.45f, Mathf.Min(room.x / 1400f, room.y / Mathf.Max(height, 460f)));
-            var panel = UIKit.Panel(resultsArea, new Vector2(760f, height), new Vector2(showProgress ? -300f : 0f, 0f));
-            float top = height * 0.5f;
+            resultsArea.localScale = Vector3.one * Mathf.Min(1.45f, 0.97f * Mathf.Min(room.x / width, room.y / height));
+            Progress.Report report = null;
+            List<(string text, int amount)> coins = null;
 
             if (showProgress)
             {
@@ -3461,7 +3462,7 @@ namespace Palace
                 // Coins: the place, the good plays, then the day streak and Crew on top.
                 playCoins.Finish(position, n);
                 int playXp = playCoins.Xp(CoinLevel);
-                var coins = new List<(string text, int amount)> { (Loc.F("{0} place", Loc.Ordinal(position)), PlayCoins.PlaceCoins(position, n, CoinLevel)) };
+                coins = new List<(string text, int amount)> { (Loc.F("{0} place", Loc.Ordinal(position)), PlayCoins.PlaceCoins(position, n, CoinLevel)) };
                 foreach (var line in playCoins.Lines(CoinLevel)) coins.Add((Loc.T(line.Name) + (line.Times > 1 ? "  x" + line.Times : ""), line.Coins));
                 int earned = coins.Sum(c => c.amount), streakBonus = Mathf.RoundToInt(earned * Progress.StreakPercent / 100f), mateBonus = Mathf.RoundToInt(earned * crewBonus / 100f);
                 if (coins.Count > 5) // the smallest ones share a line
@@ -3476,7 +3477,7 @@ namespace Palace
                 Debug.Log("[Coins] " + reward + " = " + string.Join(", ", coins.Select(c => c.text + " " + c.amount)) + "; play XP " + playXp);
                 playCoins = new PlayCoins();
                 onlineCoins = null;
-                Progress.Report report = Progress.FinishGame(position, n, IsNetworked ? -1 : (int)botLevel, IsNetworked, isTutorial, crewBonus, playXp);
+                report = Progress.FinishGame(position, n, IsNetworked ? -1 : (int)botLevel, IsNetworked, isTutorial, crewBonus, playXp);
                 if (!IsNetworked && !isTutorial) InterstitialAds.SinglePlayerGameFinished(); // counts towards the after-match ad
                 if (!isTutorial)
                 {
@@ -3512,7 +3513,6 @@ namespace Palace
                     coach?.Dismiss();
                     coach = null;
                 }
-                BuildProgressPanel(report, coins, height);
             }
 
             if (BossBeaten) OnCelebrate(Loc.T("SShedhead defeated!"), Loc.T("Nobody saw that coming."));
@@ -3520,62 +3520,47 @@ namespace Palace
             string title = isTutorial ? Loc.T("Guided game complete!")
                 : isBoss ? Loc.T(BossBeaten ? "You beat SShedhead!" : "SShedhead saw it coming")
                 : winner == localPlayer ? Loc.T("You win!") : Loc.F("{0} wins!", s.Players[winner].Name);
-            UIKit.Label(panel.transform, title, 60f, new Vector2(700f, 80f), new Vector2(0f, top - 60f), TextAlignmentOptions.Center, UIKit.Gold, true);
             string subtitle = Loc.F("{0} players", n);
             if (localPlayer >= 0)
             {
-                // Coins for finishing, spent on the Customise screen.
-                Cosmetics.AddCoins(reward);
-                CoinBling.Award(panel.transform, new Vector2(0f, top - 128f), reward, Cosmetics.Coins);
+                int place = s.Players[localPlayer].FinishPosition;
+                subtitle = place == 1 ? Loc.F("First out of {0}. Brilliant!", n) : place == n ? Loc.T("Last one holding cards. Get them back next time!") : Loc.F("You came {0} out of {1}", Loc.Ordinal(place), n);
+                Cosmetics.AddCoins(reward); // spent on the Customise screen
+                ResultsScreen.Rewards(resultsArea, (ResultsScreen.LeftWidth + ResultsScreen.Gap) * 0.5f, height, reward, coins, report);
             }
-            else UIKit.Label(panel.transform, subtitle, 26f, new Vector2(700f, 40f), new Vector2(0f, top - 128f), TextAlignmentOptions.Center, UIKit.Muted);
-
-            for (int i = 0; i < s.FinishOrder.Count; i++)
+            var order = s.FinishOrder.Select((p, i) => new ResultsScreen.Seat
             {
-                int p = s.FinishOrder[i];
-                float y = top - 205f - i * 52f;
-                Color c = i == 0 ? UIKit.Gold : (p == localPlayer ? new Color(0.6f, 0.85f, 1f) : UIKit.Text);
-                if (i == 0) // first place stands out: a gold plate and the crown
-                {
-                    var plate = UIBuild.Image("First", panel.transform, UIKit.PrimarySprite != null ? UIKit.PrimarySprite : UIKit.PanelSprite, UIKit.PrimarySprite != null ? Color.white : UIKit.Gold, new Vector2(716f, 60f), new Vector2(0f, y + 3f));
-                    plate.type = Image.Type.Sliced;
-                    plate.raycastTarget = false;
-                    var crown = UIBuild.Image("Crown", panel.transform, BurnArt.GoldCrown, Color.white, Vector2.one * 74f, new Vector2(-354f, y + 26f));
-                    crown.raycastTarget = false;
-                    crown.rectTransform.localEulerAngles = new Vector3(0f, 0f, 16f);
-                    c = new Color(0.22f, 0.12f, 0.04f);
-                }
-                float letters = i == 0 ? 36f : 30f;
-                string suffix = i == n - 1 ? "   - " + Loc.T("Shedhead!") : "";
-                UIKit.Label(panel.transform, Loc.Ordinal(i + 1), letters, new Vector2(120f, 52f), new Vector2(-230f, y), TextAlignmentOptions.Left, c, true);
-                UIKit.Label(panel.transform, s.Players[p].Name + suffix, letters, new Vector2(420f, 52f), new Vector2(60f, y), TextAlignmentOptions.Left, c, i == 0);
-                if (IsNetworked && p != localPlayer) FriendButton(panel.transform, p, new Vector2(296f, y));
-            }
+                Name = s.Players[p].Name, Picture = PortraitOf(p), Frame = LookFor(p).Frame, Me = p == localPlayer, Last = i == n - 1,
+                Friend = CanBefriend(p) ? (parent, at) => FriendButton(parent, p, at) : likeOnline && p != localPlayer ? (parent, at) => UIKit.Button(parent, "+ Friend", new Vector2(140f, 46f), at, null, true, 22f) : (Action<Transform, Vector2>)null
+            }).ToList();
+            var panel = ResultsScreen.Podium(resultsArea, showProgress ? -(ResultsScreen.RightWidth + ResultsScreen.Gap) * 0.5f : 0f, height, title, subtitle, order, IsNetworked || likeOnline);
+            float top = height * 0.5f;
 
             // Rematch: the same players again. Online, the host starts it and the others can ask for one.
             if (IsNetClient)
             {
                 Button ask = null;
-                ask = UIKit.Button(panel.transform, rematchAsked ? "Asked!" : "Ask for a rematch", new Vector2(300f, 80f), new Vector2(-165f, -top + 65f),
+                ask = UIKit.Button(panel.transform, rematchAsked ? "Asked!" : "Ask for a rematch", new Vector2(340f, 78f), new Vector2(-184f, -top + 58f),
                     () => AskForRematch(ask), true, 26f);
                 ask.interactable = !rematchAsked;
             }
             else
-                UIKit.Button(panel.transform, isTutorial ? "Play a game" : "Rematch", new Vector2(300f, 80f), new Vector2(-165f, -top + 65f), AfterMatchAd(StartNewGame), true);
+                UIKit.Button(panel.transform, isTutorial ? "Play a game" : "Rematch", new Vector2(340f, 78f), new Vector2(-184f, -top + 58f), AfterMatchAd(StartNewGame), true);
             if (IsNetworked)
             {
                 rematchLabel = UIKit.Label(panel.transform, rematchNames.Count > 0 ? Loc.T("Rematch:") + " " + string.Join(", ", rematchNames) : "",
-                    22f, new Vector2(700f, 36f), new Vector2(0f, -top + 130f), TextAlignmentOptions.Center, UIKit.Gold);
+                    22f, new Vector2(700f, 36f), new Vector2(0f, -top + 122f), TextAlignmentOptions.Center, UIKit.Gold);
             }
-            UIKit.Button(panel.transform, IsNetworked ? "Leave game" : "Main Menu", new Vector2(300f, 80f), new Vector2(165f, -top + 65f), AfterMatchAd(GoToMainMenu));
+            UIKit.Button(panel.transform, IsNetworked ? "Leave game" : "Main Menu", new Vector2(340f, 78f), new Vector2(184f, -top + 58f), AfterMatchAd(GoToMainMenu));
             AudioManager.Play(Sfx.Win);
         }
+
+        private bool CanBefriend(int player) => IsNetworked && player != localPlayer && player < net.Seats.Count && !string.IsNullOrEmpty(net.Seats[player].PlayerId) && net.Seats[player].PlayerId != Friends.MyId;
 
         // Beside a real player on the results: a button to add them, or "Friend" if they already are one.
         private void FriendButton(Transform parent, int player, Vector2 at)
         {
-            string id = player < net.Seats.Count ? net.Seats[player].PlayerId : null;
-            if (string.IsNullOrEmpty(id) || id == Friends.MyId) return;
+            string id = net.Seats[player].PlayerId;
             if (Friends.Find(id) != null) { UIKit.Label(parent, "Friend", 22f, new Vector2(140f, 40f), at, TextAlignmentOptions.Center, UIKit.Muted); return; }
             Button add = null;
             add = UIKit.Button(parent, "+ Friend", new Vector2(140f, 46f), at, () =>
@@ -3603,117 +3588,6 @@ namespace Palace
             UIKit.Button(p, "Play for fun", new Vector2(330f, 84f), new Vector2(-185f, -165f), StartNewGame, false, 30f);
             UIKit.Button(p, "Main Menu", new Vector2(330f, 84f), new Vector2(185f, -165f), GoToMainMenu, true, 30f);
             AudioManager.Play(Sfx.Win);
-        }
-
-        // Beside the results: level, the XP bar filling up, and everything earned this game.
-        private void BuildProgressPanel(Progress.Report report, List<(string text, int amount)> coins, float height)
-        {
-            var panel = UIKit.Panel(resultsArea, new Vector2(560f, height), new Vector2(390f, 0f));
-            float top = height * 0.5f;
-            var levelText = UIKit.Label(panel.transform, Loc.F("Level {0}", report.LevelBefore), 48f, new Vector2(500f, 64f),
-                new Vector2(0f, top - 56f), TextAlignmentOptions.Center, UIKit.Gold, true);
-
-            var barBg = UIBuild.Image("XpBar", panel.transform, UIKit.PanelSprite, new Color(0f, 0f, 0f, 0.55f), new Vector2(460f, 26f), new Vector2(0f, top - 112f));
-            barBg.type = Image.Type.Sliced;
-            var fill = UIBuild.Image("Fill", barBg.transform, UIKit.PrimarySprite != null ? UIKit.PrimarySprite : UIKit.PanelSprite,
-                UIKit.PrimarySprite != null ? Color.white : UIKit.Gold, new Vector2(452f, 18f), Vector2.zero);
-            fill.type = Image.Type.Sliced;
-            var frt = fill.rectTransform;
-            frt.anchorMin = frt.anchorMax = new Vector2(0f, 0.5f);
-            frt.pivot = new Vector2(0f, 0.5f);
-            frt.anchoredPosition = new Vector2(4f, 0f);
-            void SetFill(float f) => frt.sizeDelta = new Vector2(Mathf.Max(14f, 452f * Mathf.Clamp01(f)), 18f);
-            SetFill(report.FractionBefore);
-
-            UIKit.Label(panel.transform, Loc.F("+{0} XP", report.Xp), 30f, new Vector2(500f, 44f), new Vector2(0f, top - 156f),
-                TextAlignmentOptions.Center, UIKit.Text, true);
-
-            var lines = new List<string>(report.Lines);
-            int left = Progress.DailiesLeft;
-            lines.Add(left == 0 ? Loc.T("All daily challenges done. New ones tomorrow!")
-                : left == 1 ? Loc.T("1 daily challenge left today") : Loc.F("{0} daily challenges left today", left));
-            // Where the coins came from: what for on the left, how many on the right.
-            for (int i = 0; i < coins.Count; i++)
-            {
-                float y = top - 204f - i * 32f;
-                UIKit.Label(panel.transform, coins[i].text, 24f, new Vector2(360f, 32f), new Vector2(-65f, y), TextAlignmentOptions.Left, UIKit.Text);
-                UIKit.Label(panel.transform, "+" + coins[i].amount, 24f, new Vector2(110f, 32f), new Vector2(180f, y), TextAlignmentOptions.Right, UIKit.Gold, true);
-            }
-            float under = top - 204f - coins.Count * 32f;
-            UIBuild.Image("Rule", panel.transform, null, new Color(1f, 0.82f, 0.4f, 0.3f), new Vector2(480f, 2f), new Vector2(-5f, under + 8f)).raycastTarget = false;
-            // The other lines share the space that's left.
-            int count = Mathf.Min(lines.Count, 6);
-            float areaTop = under - 2f, areaBottom = -top + 22f;
-            float step = Mathf.Min(60f, (areaTop - areaBottom) / Mathf.Max(1, count));
-            for (int i = 0; i < count; i++)
-            {
-                var t = UIKit.Label(panel.transform, lines[i], 25f, new Vector2(510f, step - 4f), new Vector2(0f, areaTop - step * (i + 0.5f)),
-                    TextAlignmentOptions.Center, UIKit.Muted);
-                t.textWrappingMode = TextWrappingModes.Normal;
-                t.rectTransform.sizeDelta = new Vector2(500f, step - 4f); // keep the row's height (Fit may have made it taller)
-            }
-
-            StartCoroutine(FillXp());
-
-            IEnumerator FillXp()
-            {
-                yield return new WaitForSecondsRealtime(0.4f);
-                for (int level = report.LevelBefore; level <= report.Level; level++)
-                {
-                    float from = level == report.LevelBefore ? report.FractionBefore : 0f;
-                    float to = level == report.Level ? report.Fraction : 1f;
-                    var tip = UIBuild.Image("Tip", barBg.transform, FxSprites.Dot, Color.clear, Vector2.one * 90f, Vector2.zero); // a spark at the end of the bar as it fills
-                    tip.raycastTarget = false;
-                    yield return Tween.Run(0.8f, t =>
-                    {
-                        if (tip == null) return;
-                        float f = Mathf.Lerp(from, to, t);
-                        SetFill(f);
-                        tip.rectTransform.anchoredPosition = new Vector2(-226f + 452f * f, 0f);
-                        tip.color = new Color(1f, 0.92f, 0.6f, Mathf.Sin(t * Mathf.PI));
-                    });
-                    if (tip != null) Destroy(tip.gameObject);
-                    if (level < report.Level && levelText != null)
-                    {
-                        levelText.text = Loc.T("LEVEL UP!") + "  " + (level + 1);
-                        AudioManager.Play(Sfx.Win, 0.8f);
-                        Haptics.Buzz();
-                        StartCoroutine(LevelBurst(panel.transform, levelText.transform));
-                    }
-                }
-            }
-        }
-
-        // A new level: light fans out behind the number and stars fly.
-        private static IEnumerator LevelBurst(Transform panel, Transform number)
-        {
-            Vector2 at = ((RectTransform)number).anchoredPosition;
-            var rays = UIBuild.Image("Rays", panel, FxSprites.Rays, Color.clear, Vector2.one * 560f, at);
-            rays.raycastTarget = false;
-            rays.transform.SetSiblingIndex(0);
-            var stars = new List<RectTransform>();
-            for (int i = 0; i < 18; i++)
-            {
-                var star = UIBuild.Image("Star", panel, FxSprites.Star, i % 3 == 0 ? Color.white : UIKit.Gold, Vector2.one * UnityEngine.Random.Range(26f, 48f), at);
-                star.raycastTarget = false;
-                stars.Add(star.rectTransform);
-            }
-            yield return Tween.Run(1.3f, t =>
-            {
-                if (rays == null || number == null) return;
-                rays.color = new Color(1f, 0.82f, 0.35f, 0.6f * Mathf.Sin(Mathf.Min(1f, t * 1.4f) * Mathf.PI));
-                rays.rectTransform.localEulerAngles = new Vector3(0f, 0f, t * 60f);
-                number.localScale = Vector3.one * (1f + 0.5f * Mathf.Exp(-t * 7f));
-                for (int i = 0; i < stars.Count; i++)
-                {
-                    float a = i / 18f * Mathf.PI * 2f, far = (i % 2 == 0 ? 300f : 190f) * (1f - Mathf.Pow(1f - t, 3f));
-                    stars[i].anchoredPosition = at + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * far;
-                    stars[i].localScale = Vector3.one * (1f - t);
-                    stars[i].localEulerAngles = new Vector3(0f, 0f, t * 260f);
-                }
-            }, x => x);
-            if (rays != null) Destroy(rays.gameObject);
-            foreach (var star in stars) if (star != null) Destroy(star.gameObject);
         }
 
         // celebration banners

@@ -559,6 +559,23 @@ namespace Palace
             return c;
         });
 
+        // A step of the winners' podium: 0 gold, 1 silver, 2 bronze.
+        public static Sprite PodiumBlock(int place) => Get("podium" + place, 256, p =>
+        {
+            Color light = C(new[] { 0xFFE795, 0xF2F6FC, 0xF6BE8C }[place]), dark = C(new[] { 0xC77A14, 0x7F8CA4, 0x96502A }[place]);
+            float side = Mathf.Abs(p.x), d = side > 0.86f && p.y > 0.76f ? V((side - 0.86f) / 0.12f, (p.y - 0.76f) / 0.2f).magnitude - 1f : Mathf.Max((side - 0.98f) * 8f, (p.y - 0.96f) * 5f); // round shoulders
+            Color c = Color.Lerp(dark, light, Mathf.Clamp01(0.42f + p.y * 0.62f));
+            float sheen = Mathf.Repeat(p.x * 0.8f + p.y * 0.35f + 1.2f, 2f) - 1f;
+            c = Color.Lerp(c, Color.white, 0.3f * Mathf.Exp(-sheen * sheen * 26f) + 0.12f * Mathf.Exp(-(sheen - 0.32f) * (sheen - 0.32f) * 160f));
+            c = Color.Lerp(c, Color.white, 0.75f * Mathf.Clamp01((p.y - 0.86f) * 14f) * Mathf.Clamp01((0.94f - side) * 12f)); // the bright top edge
+            c = Color.Lerp(c, dark * 0.7f, 0.55f * Mathf.Clamp01((side - 0.93f) * 22f));
+            c.a = Mathf.Clamp01(0.5f - d * 9f);
+            return c;
+        });
+
+        // A thick white ring, filled round to show how far through a level you are.
+        public static Sprite LevelRing => Get("levelring", 256, p => new Color(1f, 1f, 1f, Mathf.Clamp01(0.5f - (Mathf.Abs(p.magnitude - 0.87f) - 0.1f) * 128f)));
+
         // The winner's crown.
         public static Sprite GoldCrown => Get("crown", 320, p =>
         {

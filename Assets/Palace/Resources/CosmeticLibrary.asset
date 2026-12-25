@@ -35,7 +35,7 @@ MonoBehaviour:
     life: 0
   - id: table_crimson
     displayName: Crimson Velvet
-    price: 150
+    price: 75
     preview: {fileID: 21300000, guid: 5bb36de9d37ec0742ab6de19302096ab, type: 3}
     storeOnly: 0
     premium: 0
@@ -45,7 +45,7 @@ MonoBehaviour:
     life: 0
   - id: table_navy
     displayName: Midnight Blue
-    price: 150
+    price: 75
     preview: {fileID: 21300000, guid: 17cb8b0c6d4230a4f89899b488ef1ef5, type: 3}
     storeOnly: 0
     premium: 0
@@ -55,7 +55,7 @@ MonoBehaviour:
     life: 0
   - id: table_casino_blue
     displayName: Casino Blue
-    price: 100
+    price: 50
     preview: {fileID: 21300000, guid: 5c6882c695f78a44f9ebfadb35a608d1, type: 3}
     storeOnly: 0
     premium: 0
@@ -65,7 +65,7 @@ MonoBehaviour:
     life: 0
   - id: table_casino_red
     displayName: Casino Red
-    price: 100
+    price: 50
     preview: {fileID: 21300000, guid: 189d7e0fdefffd44888f40f0a6297337, type: 3}
     storeOnly: 0
     premium: 0
@@ -85,7 +85,7 @@ MonoBehaviour:
     life: 0
   - id: table_arena_sunset
     displayName: Sunset Boulevard
-    price: 180
+    price: 90
     preview: {fileID: 21300000, guid: 08fb7a70e3266514c9ec1867008498e3, type: 3}
     storeOnly: 0
     premium: 0
@@ -95,7 +95,7 @@ MonoBehaviour:
     life: 0
   - id: table_arena_forest
     displayName: Forest Glade
-    price: 200
+    price: 100
     preview: {fileID: 21300000, guid: 965f2eda957d0e54785c75fa02ba80a5, type: 3}
     storeOnly: 0
     premium: 0
@@ -105,7 +105,7 @@ MonoBehaviour:
     life: 0
   - id: table_arena_frost
     displayName: Frozen Lake
-    price: 220
+    price: 110
     preview: {fileID: 21300000, guid: 3b13360e4afd6944da6fcdc58faed544, type: 3}
     storeOnly: 0
     premium: 0
@@ -115,7 +115,7 @@ MonoBehaviour:
     life: 0
   - id: table_arena_desert
     displayName: Desert Dunes
-    price: 220
+    price: 110
     preview: {fileID: 21300000, guid: cbb16092f1ca341479d11a9ae8fae261, type: 3}
     storeOnly: 0
     premium: 0
@@ -125,7 +125,7 @@ MonoBehaviour:
     life: 0
   - id: table_arena_blossom
     displayName: Cherry Blossom
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: c03bc934dbe7ea4439810e40919ec245, type: 3}
     storeOnly: 0
     premium: 0
@@ -135,7 +135,7 @@ MonoBehaviour:
     life: 0
   - id: table_arena_velvet
     displayName: Midnight Velvet
-    price: 260
+    price: 130
     preview: {fileID: 21300000, guid: 8a6756bbbd7f989468161c3c0e3fdcab, type: 3}
     storeOnly: 0
     premium: 0
@@ -145,7 +145,7 @@ MonoBehaviour:
     life: 0
   - id: table_arena_lava
     displayName: Lava Rock
-    price: 300
+    price: 150
     preview: {fileID: 21300000, guid: 55b028d06fbd0b5489e659bcfa81f25e, type: 3}
     storeOnly: 0
     premium: 0
@@ -155,7 +155,7 @@ MonoBehaviour:
     life: 0
   - id: table_premium_marble
     displayName: Marble Hall
-    price: 1200
+    price: 800
     preview: {fileID: 21300000, guid: 3cad462b958acb649a7dd1754865093e, type: 3}
     storeOnly: 0
     premium: 0
@@ -165,7 +165,7 @@ MonoBehaviour:
     life: 0
   - id: table_premium_gold
     displayName: Gold Filigree
-    price: 1250
+    price: 850
     preview: {fileID: 21300000, guid: 8b1d9ee8262fd3540a962584c3192928, type: 3}
     storeOnly: 0
     premium: 0
@@ -175,7 +175,7 @@ MonoBehaviour:
     life: 0
   - id: table_premium_damask
     displayName: Royal Velvet
-    price: 1250
+    price: 850
     preview: {fileID: 21300000, guid: 38b67c17a3b4a6148be22adf1a1e8458, type: 3}
     storeOnly: 0
     premium: 0
@@ -185,7 +185,7 @@ MonoBehaviour:
     life: 0
   - id: table_premium_neon
     displayName: Neon Arcade
-    price: 1300
+    price: 900
     preview: {fileID: 21300000, guid: f30b917fb2b9c024686693df5145449c, type: 3}
     storeOnly: 0
     premium: 0
@@ -195,7 +195,7 @@ MonoBehaviour:
     life: 0
   - id: table_premium_galaxy
     displayName: Galaxy
-    price: 1400
+    price: 1000
     preview: {fileID: 21300000, guid: 4c2edf187db86b447a0120bb28ae6190, type: 3}
     storeOnly: 0
     premium: 0
@@ -205,7 +205,7 @@ MonoBehaviour:
     life: 0
   - id: table_premium_holo
     displayName: Holographic
-    price: 1500
+    price: 1100
     preview: {fileID: 21300000, guid: 89e7afc273bb8404db2277f19f92c78f, type: 3}
     storeOnly: 0
     premium: 0
@@ -215,7 +215,7 @@ MonoBehaviour:
     life: 0
   - id: table_live_aurora
     displayName: Northern Lights
-    price: 2500
+    price: 2000
     preview: {fileID: 21300000, guid: adf81d4dc97342448b49f4d98af8f596, type: 3}
     storeOnly: 0
     premium: 1
@@ -225,7 +225,7 @@ MonoBehaviour:
     life: 1
   - id: table_live_ember
     displayName: Ember Peak
-    price: 2500
+    price: 2000
     preview: {fileID: 21300000, guid: d94d7f22cc5e83a42aa88415cd7a2f0d, type: 3}
     storeOnly: 0
     premium: 1
@@ -235,7 +235,7 @@ MonoBehaviour:
     life: 2
   - id: table_live_space
     displayName: Deep Space Drift
-    price: 2500
+    price: 2000
     preview: {fileID: 21300000, guid: eb8ffb98ee81c1c4998c2c4b6a02ad52, type: 3}
     storeOnly: 0
     premium: 1
@@ -245,7 +245,7 @@ MonoBehaviour:
     life: 3
   - id: table_live_neon
     displayName: Neon Nights
-    price: 2500
+    price: 2000
     preview: {fileID: 21300000, guid: ca8ea6d45ad017f4ab1ba905072a25e4, type: 3}
     storeOnly: 0
     premium: 1
@@ -255,7 +255,7 @@ MonoBehaviour:
     life: 4
   - id: table_live_reef
     displayName: Coral Reef
-    price: 2500
+    price: 2000
     preview: {fileID: 21300000, guid: 581bf298cb4872f48aa7ca047c9ff96e, type: 3}
     storeOnly: 0
     premium: 1
@@ -265,307 +265,307 @@ MonoBehaviour:
     life: 5
   - id: table_strike_circuit
     displayName: Neon Circuit
-    price: 1500
+    price: 1100
     preview: {fileID: 21300000, guid: a3ef4910931460e49a09e57e8efe7442, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_circuit
     animatedWater: 0
     life: 0
   - id: table_strike_inferno
     displayName: Inferno
-    price: 1500
+    price: 1100
     preview: {fileID: 21300000, guid: 1c5783060e6651e4cb115330c29daaae, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_inferno
     animatedWater: 0
     life: 0
   - id: table_strike_carbon
     displayName: Carbon Strike
-    price: 1500
+    price: 1100
     preview: {fileID: 21300000, guid: c9ed50825023654438d082f9471860bb, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_carbon
     animatedWater: 0
     life: 0
   - id: table_strike_frost
     displayName: Frostbite
-    price: 1500
+    price: 1100
     preview: {fileID: 21300000, guid: ec496f02524f3f0488b535f6385ee720, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_frost
     animatedWater: 0
     life: 0
   - id: table_strike_biohazard
     displayName: Biohazard
-    price: 1500
+    price: 1100
     preview: {fileID: 21300000, guid: d705cd07912e14a49b8ffed046bac31e, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_biohazard
     animatedWater: 0
     life: 0
   - id: table_strike_thunder
     displayName: Thunderstrike
-    price: 1500
+    price: 1100
     preview: {fileID: 21300000, guid: 45cddea4693aa914a9e0d7d22fd76889, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_thunder
     animatedWater: 0
     life: 0
   - id: table_strike_blast
     displayName: Blast Crew
-    price: 1500
+    price: 1100
     preview: {fileID: 21300000, guid: abc06e14b3ac53647b1b57cf0c0f8927, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_blast
     animatedWater: 0
     life: 0
   - id: table_strike_sanctuary
     displayName: Sanctuary
-    price: 1500
+    price: 1100
     preview: {fileID: 21300000, guid: 1f945c6e79862a24aa21ecbea83a5d4d, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_sanctuary
     animatedWater: 0
     life: 0
   - id: table_strike_veil
     displayName: Shadow Veil
-    price: 1500
+    price: 1100
     preview: {fileID: 21300000, guid: 373195c602deeb64c9c8ea093018e249, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_veil
     animatedWater: 0
     life: 0
   - id: table_strike_ronin
     displayName: Sky Ronin
-    price: 1500
+    price: 1100
     preview: {fileID: 21300000, guid: 381250c1570abb245bc5b989c1ae8947, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_ronin
     animatedWater: 0
     life: 0
   - id: table_strike_syrenka
     displayName: Syrenka
-    price: 1500
+    price: 1100
     preview: {fileID: 21300000, guid: 2f55fe7addcaca14fb950624ac4a1788, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_syrenka
     animatedWater: 0
     life: 0
   - id: table_strike_frontier
     displayName: Wild West
-    price: 1500
+    price: 1100
     preview: {fileID: 21300000, guid: f98e33166adaa774990b76db17ad99fe, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_frontier
     animatedWater: 0
     life: 0
   - id: table_strike_encore
     displayName: Encore
-    price: 1500
+    price: 1100
     preview: {fileID: 21300000, guid: e76f34d717d47af4ba0483bee2b9de02, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_encore
     animatedWater: 0
     life: 0
   - id: table_strike_matchred
     displayName: Matchday Red
-    price: 1500
+    price: 1100
     preview: {fileID: 21300000, guid: 945be1eea924cf944b65249b54dbbd4a, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_matchred
     animatedWater: 0
     life: 0
   - id: table_strike_matchblue
     displayName: Matchday Blue
-    price: 1500
+    price: 1100
     preview: {fileID: 21300000, guid: 1963ffdbd5b19c947a67dea9bfa3b476, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_matchblue
     animatedWater: 0
     life: 0
   - id: table_strike_matchwhite
     displayName: Matchday White
-    price: 1500
+    price: 1100
     preview: {fileID: 21300000, guid: 0043ac3ef9bfe2945831816335b37169, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_matchwhite
     animatedWater: 0
     life: 0
   - id: table_strike_sunset
     displayName: Sunset Drive
-    price: 1500
+    price: 1100
     preview: {fileID: 21300000, guid: c5f53b9e2f41ee94580c830095c9216d, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_sunset
     animatedWater: 0
     life: 0
   - id: table_strike_vapor
     displayName: Vapor Dream
-    price: 1500
+    price: 1100
     preview: {fileID: 21300000, guid: a821f1d60f89073458ae40361c842173, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_vapor
     animatedWater: 0
     life: 0
   - id: table_strike_clan
     displayName: Crimson Clan
-    price: 1500
+    price: 1100
     preview: {fileID: 21300000, guid: 8e67e8545cb97dd4192d31a1439a912d, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_clan
     animatedWater: 0
     life: 0
   - id: table_strike_magic
     displayName: Grand Illusion
-    price: 1100
+    price: 700
     preview: {fileID: 21300000, guid: 6081be39932b2e54c94d0cfb8b6993e3, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_magic
     animatedWater: 0
     life: 0
   - id: table_strike_cog
     displayName: Clockwork
-    price: 1100
+    price: 700
     preview: {fileID: 21300000, guid: dba88165f1af6cd40beb99c3f5bd1792, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_cog
     animatedWater: 0
     life: 0
   - id: table_strike_rain
     displayName: Downpour
-    price: 1100
+    price: 700
     preview: {fileID: 21300000, guid: c4c9c78e117147147a118bfef4fc41dd, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_rain
     animatedWater: 0
     life: 0
   - id: table_strike_vein
     displayName: Azure Veins
-    price: 1100
+    price: 700
     preview: {fileID: 21300000, guid: 391482415a0d39d469293119fd466ec0, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_vein
     animatedWater: 0
     life: 0
   - id: table_strike_kraken
     displayName: Kraken
-    price: 1100
+    price: 700
     preview: {fileID: 21300000, guid: 4caedd6e77112964fabd1b94158e5361, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_kraken
     animatedWater: 0
     life: 0
   - id: table_strike_candy
     displayName: Sugar Rush
-    price: 1100
+    price: 700
     preview: {fileID: 21300000, guid: 9feadb85baec40242bfa9a9831ffb7f5, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_candy
     animatedWater: 0
     life: 0
   - id: table_strike_pharaoh
     displayName: Pharaoh's Gold
-    price: 1100
+    price: 700
     preview: {fileID: 21300000, guid: 37d82eaaa734998418bd32966c0c4668, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_pharaoh
     animatedWater: 0
     life: 0
   - id: table_strike_dragon
     displayName: Emerald Dragon
-    price: 1300
+    price: 900
     preview: {fileID: 21300000, guid: fed889de76fb726488385d8df64f5860, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_dragon
     animatedWater: 0
     life: 0
   - id: table_strike_hole
     displayName: Event Horizon
-    price: 1300
+    price: 900
     preview: {fileID: 21300000, guid: 9f1e49b192b2fdb498104881c190f442, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_hole
     animatedWater: 0
     life: 0
   - id: table_strike_paper
     displayName: Origami Garden
-    price: 1500
+    price: 1100
     preview: {fileID: 21300000, guid: 98e3184bd43ea5248994bf10074cad60, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_paper
     animatedWater: 0
     life: 0
   - id: table_strike_train
     displayName: Ghost Train
-    price: 1500
+    price: 1100
     preview: {fileID: 21300000, guid: 42d43e6a7fc53ec43b10dc284bd412d2, type: 3}
     storeOnly: 0
-    premium: 1
+    premium: 0
     table: {fileID: 0}
     tablePath: Tables/strike_table_train
     animatedWater: 0
     life: 0
   - id: table_flag_england
     displayName: England
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: bac406adbe19b004d9db9c36fe970f65, type: 3}
     storeOnly: 0
     premium: 0
@@ -575,7 +575,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_scotland
     displayName: Scotland
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 8647ca8497844c240b9dfe71fa3193ac, type: 3}
     storeOnly: 0
     premium: 0
@@ -585,7 +585,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_uk
     displayName: United Kingdom
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 2544989042881884abf0009fce39c17b, type: 3}
     storeOnly: 0
     premium: 0
@@ -595,7 +595,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_ireland
     displayName: Ireland
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 941d0e1cdd3485040932f1653c0dd9ac, type: 3}
     storeOnly: 0
     premium: 0
@@ -605,7 +605,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_poland
     displayName: Poland
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 9798438edacdfa5469a1dddb63f7ec17, type: 3}
     storeOnly: 0
     premium: 0
@@ -615,7 +615,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_spain
     displayName: Spain
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 39867e329375c9942914ff2b47e136c4, type: 3}
     storeOnly: 0
     premium: 0
@@ -625,7 +625,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_france
     displayName: France
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 2f113f981eb0f2c49bd78a3ded98d369, type: 3}
     storeOnly: 0
     premium: 0
@@ -635,7 +635,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_germany
     displayName: Germany
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: c83ba1dcd88ab5349ad22f8372d52564, type: 3}
     storeOnly: 0
     premium: 0
@@ -645,7 +645,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_italy
     displayName: Italy
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: db9e38142faad2b4fa0bf74ced67db49, type: 3}
     storeOnly: 0
     premium: 0
@@ -655,7 +655,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_usa
     displayName: USA
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: f752299b0274cca479fce143250ecab5, type: 3}
     storeOnly: 0
     premium: 0
@@ -665,7 +665,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_netherlands
     displayName: Netherlands
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 70ccf069a29d3fc46ba2c1bae204b76c, type: 3}
     storeOnly: 0
     premium: 0
@@ -675,7 +675,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_belgium
     displayName: Belgium
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 940e08e808c18e545a4b9d9463a2437b, type: 3}
     storeOnly: 0
     premium: 0
@@ -685,7 +685,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_luxembourg
     displayName: Luxembourg
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: f2a411bbebebe294ea981f664278ab90, type: 3}
     storeOnly: 0
     premium: 0
@@ -695,7 +695,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_austria
     displayName: Austria
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: db95524a9a78bdb4aa8a165927157215, type: 3}
     storeOnly: 0
     premium: 0
@@ -705,7 +705,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_switzerland
     displayName: Switzerland
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 9f5d101e5f62df34aa28f6cd1d07a59a, type: 3}
     storeOnly: 0
     premium: 0
@@ -715,7 +715,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_sweden
     displayName: Sweden
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 1d8f3f44d5a19d141ac983f2c8127342, type: 3}
     storeOnly: 0
     premium: 0
@@ -725,7 +725,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_norway
     displayName: Norway
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 9eca22cd2f1bf8c4298886568873b47e, type: 3}
     storeOnly: 0
     premium: 0
@@ -735,7 +735,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_denmark
     displayName: Denmark
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: e75fc5742180a674ab74f5f09de4734c, type: 3}
     storeOnly: 0
     premium: 0
@@ -745,7 +745,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_finland
     displayName: Finland
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 9c208d39058c34a4787c746006719216, type: 3}
     storeOnly: 0
     premium: 0
@@ -755,7 +755,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_iceland
     displayName: Iceland
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 9246a78cc69519a4ebde9b2a13a08d08, type: 3}
     storeOnly: 0
     premium: 0
@@ -765,7 +765,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_greece
     displayName: Greece
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: dca31c9f75f7318449c260b77007d312, type: 3}
     storeOnly: 0
     premium: 0
@@ -775,7 +775,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_czechia
     displayName: Czechia
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 6801980a2b1d3894bb3c66111dff9e5e, type: 3}
     storeOnly: 0
     premium: 0
@@ -785,7 +785,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_hungary
     displayName: Hungary
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 6d3270ba8de9d784faa83a51882326d3, type: 3}
     storeOnly: 0
     premium: 0
@@ -795,7 +795,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_romania
     displayName: Romania
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: a49ea7566472a5e4cb7505dc075c51a6, type: 3}
     storeOnly: 0
     premium: 0
@@ -805,7 +805,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_bulgaria
     displayName: Bulgaria
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: a2f020c9a261e5047bf2f7fc2213de0a, type: 3}
     storeOnly: 0
     premium: 0
@@ -815,7 +815,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_ukraine
     displayName: Ukraine
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 09bb8ffb17e69914093d2018aab653e3, type: 3}
     storeOnly: 0
     premium: 0
@@ -825,7 +825,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_russia
     displayName: Russia
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 2c482975b05629245aab50f4eeccb27f, type: 3}
     storeOnly: 0
     premium: 0
@@ -835,7 +835,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_lithuania
     displayName: Lithuania
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 21e49efc8a38573488f95796cd7436d3, type: 3}
     storeOnly: 0
     premium: 0
@@ -845,7 +845,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_latvia
     displayName: Latvia
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 0293e660381781e488d7224e8390ae58, type: 3}
     storeOnly: 0
     premium: 0
@@ -855,7 +855,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_estonia
     displayName: Estonia
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: cdd57595327614a498dfe3fd3c0a80d1, type: 3}
     storeOnly: 0
     premium: 0
@@ -865,7 +865,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_armenia
     displayName: Armenia
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 2d3907a270d4fc74195da376c8e3e1bb, type: 3}
     storeOnly: 0
     premium: 0
@@ -875,7 +875,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_turkey
     displayName: Turkey
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: c76c8b1c6c4af894b829e1ee438b5113, type: 3}
     storeOnly: 0
     premium: 0
@@ -885,7 +885,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_japan
     displayName: Japan
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: c75353dc24f221c4a9072403c722603e, type: 3}
     storeOnly: 0
     premium: 0
@@ -895,7 +895,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_vietnam
     displayName: Vietnam
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: f9a7f7818ac069340b7afa7f0a1cc637, type: 3}
     storeOnly: 0
     premium: 0
@@ -905,7 +905,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_india
     displayName: India
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 98fd83d73e293944a8c53ca11d58b388, type: 3}
     storeOnly: 0
     premium: 0
@@ -915,7 +915,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_nigeria
     displayName: Nigeria
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 1c9d83595148b6241b81fa57363f0a2d, type: 3}
     storeOnly: 0
     premium: 0
@@ -925,7 +925,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_ivorycoast
     displayName: Ivory Coast
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: d77022d973fe03c47bd529ba83be02f0, type: 3}
     storeOnly: 0
     premium: 0
@@ -935,7 +935,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_mali
     displayName: Mali
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: fd1b1016f3e48fd498c5cf035adb1bf3, type: 3}
     storeOnly: 0
     premium: 0
@@ -945,7 +945,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_jamaica
     displayName: Jamaica
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 2f618bf7e955feb4993f1e16b3bdeeda, type: 3}
     storeOnly: 0
     premium: 0
@@ -955,7 +955,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_colombia
     displayName: Colombia
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 9436f0b0eaa733942a91719abcdaecc5, type: 3}
     storeOnly: 0
     premium: 0
@@ -965,7 +965,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_peru
     displayName: Peru
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: a4455eafff441f947bf489e53db54adf, type: 3}
     storeOnly: 0
     premium: 0
@@ -975,7 +975,7 @@ MonoBehaviour:
     life: 0
   - id: table_flag_chile
     displayName: Chile
-    price: 250
+    price: 125
     preview: {fileID: 21300000, guid: 945714e164c83c947ad23156204b2504, type: 3}
     storeOnly: 0
     premium: 0

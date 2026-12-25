@@ -327,11 +327,19 @@
 - [ ] Not yet timed on a real phone
 
 ## Worlds without a table ✅ (code)
-- [x] Twenty living worlds to play in, sold on the Table tab for 30,000 coins each (coins only, never a prize)
+- [x] Twenty-eight living worlds to play in, sold on the Table tab for 20,000 coins each (coins only, never a prize)
 - [x] Kraken's Deep, Dragon's Hollow, Edge of Nothing, Firefly Forest, Wizard's Circle, Floating Isles, Crimson Moon,
       Valley of Gold, Midnight Line, Paper Sky, Moonlit Lotus, Frostlight Cavern, Ember Falls, Clockwork Heart,
       Ghost Ship Bay, Sugar Kingdom, Neon Horizon, Midnight Carnival, Eye of the Storm, Hollow Manor
+- [x] Five deep-sky ones after Edge of Nothing: Total Eclipse, Twin Abyss, Heart of a Star, The Wormhole, Shattered World (`WorldArtSky.cs`, `WorldViewScenesSky.cs`)
+- [x] Three of overwhelming power, listed first: Starbreaker, Thousand Fates, Hall of Illusions (`WorldArtPower.cs`, `WorldViewScenesPower.cs`)
 - [x] They look towards whoever's turn it is, stir when the pile burns, and show behind the main menu when equipped
 - [x] All drawn in code (`Worlds.cs`, `WorldView*.cs`, `WorldArt*.cs`); the watching eyes stay special to the secret boss
-- [x] Full test games in seven of them with no errors; painted in under 3 s each on the PC
+- [x] Full test games in the newer ones and seven of the first twenty with no errors; painted in under 3 s each on the PC
 - [ ] Not yet tried on a real phone
+
+## Table prices and the results screen ✅ (code)
+- [x] Tables that don't move are 4,000 coins cheaper (now 7,000 to 11,000), and the small painted and flag tables are half price (500 to 1,500)
+- [x] PREMIUM is only on tables that move: the five animated ones and the worlds, 20,000 coins each, and Lagoon at 4,000
+- [x] New results screen (`Game/ResultsScreen.cs`): a gold, silver and bronze podium with everyone's picture and frame, the crown on top,
+      a treasure chest for the coins, where they came from, a level ring with what the next level pays, and today's challenges

@@ -18,7 +18,8 @@ namespace Palace
                 case TableWorld.Storm: return StormSky(p);
                 case TableWorld.Lotus: return LotusPond(p);
                 case TableWorld.Pirate: return SmugglersBay(p);
-                default: return ManorHill(p);
+                case TableWorld.Haunt: return ManorHill(p);
+                default: return SkyScenes(world, p);
             }
         }
 

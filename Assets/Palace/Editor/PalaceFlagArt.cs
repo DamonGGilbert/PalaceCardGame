@@ -25,7 +25,7 @@ namespace Palace.EditorTools
         };
 
         // Before Cosmetics.PriceMultiplier (x10 in game: 2,500 / 1,500 / 1,000 coins).
-        public const int TablePrice = 250, BackPrice = 150, BannerPrice = 100;
+        public const int TablePrice = 125, BackPrice = 150, BannerPrice = 100;
 
         [MenuItem("Palace/Setup/Regenerate Flag Cosmetics", priority = 30)]
         public static void RegenerateMenu()

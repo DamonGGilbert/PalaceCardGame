@@ -4,7 +4,7 @@ using static Palace.EditorTools.PalaceArtGenerator;
 
 namespace Palace.EditorTools
 {
-    // Paints the felt of the five animated tables (LiveTables) and adds them to the catalogue at 25,000 coins.
+    // Paints the felt of the five animated tables (LiveTables) and adds them to the catalogue at 20,000 coins.
     public static class PalaceLiveTableArt
     {
         public const string TablePrefix = "live_table_";

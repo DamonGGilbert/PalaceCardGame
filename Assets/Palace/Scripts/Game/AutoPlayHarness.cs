@@ -573,7 +573,7 @@ namespace Palace
         private IEnumerator Next()
         {
             yield return new WaitForSecondsRealtime(0.6f);
-            if (gamesPlayed == 1 && !string.IsNullOrEmpty(shotsDir)) Shot("results");
+            if (gamesPlayed == 1 && !string.IsNullOrEmpty(shotsDir)) { Shot("results"); yield return new WaitForSecondsRealtime(3.4f); Shot("results_done"); }
             yield return new WaitForSecondsRealtime(0.4f);
 
             bool networkClient = Net.NetSession.Active && !Net.NetSession.Instance.IsHost;

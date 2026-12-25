@@ -9,9 +9,9 @@ namespace Palace.EditorTools
     {
         public static readonly (string id, string name, int price)[] Tables =
         {
-            ("sunset", "Sunset Boulevard", 180), ("forest", "Forest Glade", 200), ("frost", "Frozen Lake", 220),
-            ("desert", "Desert Dunes", 220), ("blossom", "Cherry Blossom", 250), ("velvet", "Midnight Velvet", 260),
-            ("lava", "Lava Rock", 300)
+            ("sunset", "Sunset Boulevard", 90), ("forest", "Forest Glade", 100), ("frost", "Frozen Lake", 110),
+            ("desert", "Desert Dunes", 110), ("blossom", "Cherry Blossom", 125), ("velvet", "Midnight Velvet", 130),
+            ("lava", "Lava Rock", 150)
         };
 
         public const string FilePrefix = "arena_table_";

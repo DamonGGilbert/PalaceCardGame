@@ -498,10 +498,10 @@ namespace Palace.EditorTools
             {
                 T("table_pub", "Pub Green", 0, "pub_table"),
                 T("table_casino", "Casino Green", 0, "table"),
-                T("table_crimson", "Crimson Velvet", 150, "pub_table_crimson"),
-                T("table_navy", "Midnight Blue", 150, "pub_table_navy"),
-                T("table_casino_blue", "Casino Blue", 100, "table_blue"),
-                T("table_casino_red", "Casino Red", 100, "table_red"),
+                T("table_crimson", "Crimson Velvet", 75, "pub_table_crimson"),
+                T("table_navy", "Midnight Blue", 75, "pub_table_navy"),
+                T("table_casino_blue", "Casino Blue", 50, "table_blue"),
+                T("table_casino_red", "Casino Red", 50, "table_red"),
                 T("table_lagoon", "Lagoon (animated)", 400, "pub_table_lagoon", true)
             };
 

@@ -76,6 +76,7 @@ namespace Palace
         {
             _ = WinOf(style);
             _ = BurnArt.GoldCrown;
+            ResultsScreen.Warm();
             _ = FxSprites.Rays;
             if (style == CelebrationStyle.PaintBomb) _ = BurnArt.BigSplat;
             if (style == CelebrationStyle.Confetti) _ = BurnArt.Balloon;

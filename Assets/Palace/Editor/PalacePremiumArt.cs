@@ -16,8 +16,8 @@ namespace Palace.EditorTools
 
         private static readonly (string id, string name, int price)[] Tables =
         {
-            ("marble", "Marble Hall", 1200), ("gold", "Gold Filigree", 1250), ("damask", "Royal Velvet", 1250),
-            ("neon", "Neon Arcade", 1300), ("galaxy", "Galaxy", 1400), ("holo", "Holographic", 1500)
+            ("marble", "Marble Hall", 800), ("gold", "Gold Filigree", 850), ("damask", "Royal Velvet", 850),
+            ("neon", "Neon Arcade", 900), ("galaxy", "Galaxy", 1000), ("holo", "Holographic", 1100)
         };
 
         // id, name, price, paper, paper shade, edge, border ink, red suit ink, black suit ink
