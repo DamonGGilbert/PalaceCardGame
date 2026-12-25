@@ -69,7 +69,7 @@ namespace Palace
         }
 
         private static Moves Of(string id, ArtStyle style) =>
-            style.motion == ArtMotion.None ? Moves.Still : BarelyMoving.Any(id.EndsWith) || style.motion != ArtMotion.Tide && !id.EndsWith("anim_all_seeing") ? Moves.Little : Moves.Scene;
+            style.motion == ArtMotion.None ? Moves.Still : BarelyMoving.Any(id.EndsWith) || style.motion != ArtMotion.Tide ? Moves.Little : Moves.Scene;
 
         // The cheapest and dearest of a kind, in coins.
         private static (int from, int to) Range(CosmeticCategory c, Moves m)

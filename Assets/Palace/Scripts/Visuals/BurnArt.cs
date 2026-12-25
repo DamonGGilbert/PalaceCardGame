@@ -75,7 +75,8 @@ namespace Palace
                 case FxStyle.Kaboom: return Bomb;
                 case FxStyle.Confetti: return Balloon;
                 case FxStyle.Galaxy: return Galaxy;
-                case FxStyle.Gale: return Vortex;
+                case FxStyle.Gale: return Tornado(0);
+                case FxStyle.CarbonStrike: return RaceCar;
                 case FxStyle.Rift: return Tear;
                 case FxStyle.Overload: return MicroChip;
                 case FxStyle.TidalWave: return Wave;
@@ -121,7 +122,8 @@ namespace Palace
                 case FxStyle.Kaboom: _ = Bomb; break;
                 case FxStyle.Confetti: _ = Balloon; break;
                 case FxStyle.Galaxy: _ = Galaxy; break;
-                case FxStyle.Gale: _ = Vortex; break;
+                case FxStyle.Gale: for (int i = 0; i < TornadoFrames; i++) _ = Tornado(i); break;
+                case FxStyle.CarbonStrike: _ = RaceCar; _ = RaceWheel; break;
                 case FxStyle.TidalWave: _ = Wave; break;
                 case FxStyle.Frostbite: _ = Ice; break;
                 case FxStyle.Lightning: case FxStyle.Thunderstrike: _ = CharacterArt.Loose("Grumpy Cloud"); break;
@@ -366,16 +368,6 @@ namespace Palace
             Layer(ref c, new Color(0.90f, 0.90f, 0.90f), b);
             Layer(ref c, Color.white, Oval(p, -0.24f, 0.46f, 0.12f, 0.20f));
             return c;
-        });
-
-        // A spiral of light round a dark middle. White, to be tinted.
-        public static Sprite Vortex => Get("vortex", 256, p =>
-        {
-            float r = p.magnitude;
-            if (r > 1f) return Color.clear;
-            float arm = 0.5f + 0.5f * Mathf.Sin(Mathf.Atan2(p.y, p.x) * 3f - Mathf.Log(Mathf.Max(r, 0.02f)) * 5f);
-            float light = Mathf.Pow(arm, 2f) * Mathf.Clamp01(r * 4f - 0.5f), a = Mathf.Clamp01((1f - r) * 2.2f);
-            return new Color(light, light, light, a * Mathf.Max(light, 0.75f * Mathf.Clamp01(1.4f - r * 1.6f)));
         });
 
         // A wave with a curling crest.
@@ -770,6 +762,85 @@ namespace Palace
             return Get("flames" + frame, 128, p => CodeCosmetics.FlameClump(p, frame / (float)FlameFrames));
         }
 
+        // A tornado turning on the spot: streaks of wind wound round a funnel, the far side showing through. It repeats three times round, so a third of a turn loops.
+        public const int TornadoFrames = 8;
+        public static Sprite Tornado(int frame)
+        {
+            frame = ((frame % TornadoFrames) + TornadoFrames) % TornadoFrames;
+            float turned = frame / (float)TornadoFrames * Mathf.PI * 2f;
+            return Get("tornado" + frame, 256, p =>
+            {
+                float h = (p.y + 1f) * 0.5f, wide = Mathf.Lerp(0.09f, 0.90f, Mathf.Pow(h, 1.45f)), x = (p.x - 0.09f * Mathf.Sin(h * 5.2f) * (1f - h)) / wide;
+                float ragged = 1f + 0.16f * (CodeCosmetics.Noise(V(h * 22f, 3f + (x > 0f ? 9f : 0f))) - 0.5f);
+                if (Mathf.Abs(x) > ragged) return Color.clear;
+                float round = Mathf.Asin(Mathf.Clamp(x / ragged, -1f, 1f)), near = WindOn(round, h, turned), far = WindOn(Mathf.PI - round, h, turned);
+                float side = Mathf.Abs(x / ragged), a = Mathf.Clamp01(near * 0.95f + far * 0.30f + 0.16f + 0.25f * side * side) * Mathf.Clamp01((1f - side) * 7f) * Mathf.Clamp01((1f - h) * 5f) * Mathf.Clamp01(h * 9f);
+                Color c = Color.Lerp(C(0x1E6A72), C(0x6FE8DC), Mathf.Clamp01(near * 1.2f + 0.15f));
+                c = Color.Lerp(c, Color.white, Mathf.Clamp01(near * 1.5f - 0.55f) * (0.75f - 0.25f * x));
+                c *= 0.72f + 0.28f * Mathf.Cos(round + 0.6f);
+                c.a = a;
+                return c;
+            });
+        }
+
+        private static float WindOn(float round, float h, float turned)
+        {
+            float a = round * 3f + turned + h * 7f;
+            var q = V(Mathf.Sin(a), Mathf.Cos(a));
+            float streak = CodeCosmetics.Noise(q * 0.9f + V(h * 30f + 5f, h * 17f + 9f)) * 0.65f + CodeCosmetics.Noise(q * 1.7f + V(h * 58f + 40f, 7f - h * 21f)) * 0.35f;
+            return Mathf.Clamp01((streak - 0.36f) * 2.5f);
+        }
+
+        // A low black racing car, all wedge and wing, seen from the side.
+        public static Sprite RaceCar => Get("racecar", 512, p =>
+        {
+            Color c = Color.clear;
+            Color red = C(0xE8202E), steel = C(0xC9CED8);
+            Layer(ref c, C(0x0B0B10), Min(Line(p, -0.80f, 0.06f, -0.86f, 0.27f, 0.016f), Line(p, -0.68f, 0.06f, -0.74f, 0.27f, 0.016f)));      // the wing, on its struts
+            Layer(ref c, C(0x0B0B10), Block(p, -0.82f, 0.285f, 0.15f, 0.030f, 0.02f, -5f));
+            Layer(ref c, red, Block(p, -0.82f, 0.290f, 0.13f, 0.012f, 0.01f, -5f));
+            float body = Polygon(p, CarBody) - 0.02f;
+            Layer(ref c, C(0x07070B), body - 0.012f);
+            float weave = (Mathf.FloorToInt(p.x * 70f) + Mathf.FloorToInt(p.y * 70f)) % 2 == 0 ? 0.05f : 0f; // woven carbon
+            Color skin = Color.Lerp(C(0x15161C), C(0x4A4E5C), Mathf.Clamp01((p.y + 0.02f) * 3.4f)) + new Color(weave, weave, weave * 1.2f, 0f);
+            Layer(ref c, skin, body);
+            Layer(ref c, C(0x9AA3B8), Mathf.Max(Mathf.Abs(body + 0.022f) - 0.006f, 0.02f - p.y));                                             // light along the top edge
+            float dart = Mathf.Max(Polygon(p, CarDart), body + 0.012f);
+            Layer(ref c, red, dart);
+            Layer(ref c, Color.white, Mathf.Max(Mathf.Abs(dart + 0.004f) - 0.004f, body + 0.012f));
+            Layer(ref c, C(0x05060A), Polygon(p, CarGlass) - 0.022f);
+            Layer(ref c, Color.Lerp(C(0x16304C), C(0x8FD0FF), Mathf.Clamp01((p.y - 0.07f) * 5.5f + p.x * 0.8f)), Polygon(p, CarGlass) - 0.008f);
+            Layer(ref c, new Color(1f, 1f, 1f, 0.7f), Line(p, 0.02f, 0.10f, 0.10f, 0.18f, 0.008f));
+            for (int i = 0; i < 3; i++) Layer(ref c, C(0x05060A), Line(p, -0.40f + i * 0.07f, 0.01f, -0.36f + i * 0.07f, 0.08f, 0.012f));             // vents
+            Layer(ref c, C(0x05060A), Block(p, 0.02f, -0.195f, 0.94f, 0.016f, 0.012f));
+            Layer(ref c, red, Block(p, 0.0f, -0.178f, 0.34f, 0.007f, 0.004f));
+            Layer(ref c, C(0xFFF6D8), Line(p, 0.72f, -0.035f, 0.84f, -0.070f, 0.018f));                                                       // lamps
+            Layer(ref c, C(0xFF5048), Block(p, -0.925f, 0.045f, 0.012f, 0.05f, 0.01f));
+            foreach (float x in CarWheels) Layer(ref c, C(0x030305), Oval(p, x, -0.125f, 0.182f, 0.182f));
+            return c;
+        });
+        private static readonly Vector2[] CarBody =
+        {
+            V(0.95f, -0.17f), V(0.90f, -0.10f), V(0.66f, 0.01f), V(0.34f, 0.06f), V(0.14f, 0.20f), V(-0.06f, 0.235f), V(-0.30f, 0.17f), V(-0.62f, 0.10f), V(-0.90f, 0.09f), V(-0.91f, -0.15f), V(-0.40f, -0.18f), V(0.40f, -0.18f)
+        };
+        private static readonly Vector2[] CarGlass = { V(0.27f, 0.075f), V(0.12f, 0.175f), V(-0.05f, 0.205f), V(-0.15f, 0.175f), V(-0.10f, 0.09f) };
+        private static readonly Vector2[] CarDart = { V(0.88f, -0.13f), V(0.36f, 0.015f), V(-0.88f, 0.045f), V(-0.88f, -0.02f), V(0.20f, -0.055f) };
+        public static readonly float[] CarWheels = { 0.575f, -0.585f }; // where they go, as shares of half the car's length (and -0.14 down)
+
+        public static Sprite RaceWheel => Get("racewheel", 128, p =>
+        {
+            Color c = Color.clear;
+            float r = p.magnitude;
+            Layer(ref c, C(0x0C0C10), r - 0.97f);
+            Layer(ref c, C(0xE8202E), Mathf.Abs(r - 0.80f) - 0.035f);
+            Layer(ref c, C(0x25262E), r - 0.64f);
+            float a = Mathf.Repeat(Mathf.Atan2(p.y, p.x) / (Mathf.PI * 2f) * 5f, 1f) - 0.5f;
+            Layer(ref c, Color.Lerp(C(0x7E8494), C(0xE8ECF4), 0.5f + 0.5f * p.y), Mathf.Max(Mathf.Abs(a) * r * 1.25f - 0.10f, r - 0.62f));
+            Layer(ref c, C(0xC9CED8), Mathf.Abs(r - 0.62f) - 0.035f);
+            Layer(ref c, C(0xE8202E), r - 0.13f);
+            return c;
+        });
+
         // A spiral galaxy, seen from above.
         public static Sprite Galaxy => Get("galaxy", 384, CodeCosmetics.GalaxyArt);
 
@@ -971,16 +1042,6 @@ namespace Palace
             Layer(ref c, new Color(1f, 1f, 1f, 0.95f), Mathf.Abs(b + 0.05f) - 0.045f);
             Layer(ref c, new Color(1f, 1f, 1f, 0.5f), Mathf.Max(b, Min(Line(p, -0.9f, 0.1f, -0.1f, 0.9f, 0.07f), Line(p, -0.8f, -0.3f, 0.3f, 0.8f, 0.03f))));
             Layer(ref c, new Color(1f, 1f, 1f, 0.95f), Min(Line(p, 0.05f, 0.05f, 0.5f, 0.35f, 0.02f), Line(p, 0.05f, 0.05f, -0.35f, -0.3f, 0.02f), Line(p, 0.05f, 0.05f, 0.3f, -0.6f, 0.02f), Line(p, 0.3f, -0.6f, 0.6f, -0.7f, 0.015f), Line(p, -0.35f, -0.3f, -0.7f, -0.2f, 0.015f)));
-            return c;
-        });
-
-        public static Sprite Bolt => Get("bolt", 128, p =>
-        {
-            var zig = new[] { V(0.10f, 1f), V(-0.42f, 0.12f), V(-0.04f, 0.16f), V(-0.30f, -0.34f), V(0.02f, -0.30f), V(-0.10f, -1f), V(0.46f, 0.00f), V(0.12f, -0.04f), V(0.42f, 0.46f), V(0.14f, 0.42f), V(0.44f, 1f) };
-            Color c = Color.clear;
-            float d = Polygon(p, zig);
-            Layer(ref c, new Color(0.9f, 0.9f, 0.9f), d);
-            Layer(ref c, Color.white, d + 0.06f);
             return c;
         });
 

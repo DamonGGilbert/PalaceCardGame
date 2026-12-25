@@ -30,7 +30,7 @@ namespace Palace
         // Whole pictures for the older backs and banners (ThemeMotifsBacks)
         GoldSeal, HeartsRise, Silk, MirrorBall, Spiral, FireWall, GreatButterfly, RingedWorld, MoonLake, EnchantedWood,
         IceStar, GreatSun, Storm, Fireworks, Heartbeat, Lantern, SnowyWood, Satin, MilkyWay, DrakeHide, Chip, LaserHall,
-        EnergyDome, BrokenPane, GoldPot, PaintedEgg, BigLolly, SeaSunset, UnderSea, PineRidge, NeonTubes, Confetti, Sparklers, Cobwebs
+        EnergyDome, BrokenPane, GoldPot, PaintedEgg, BigLolly, SeaSunset, UnderSea, PineRidge, NeonTubes, Confetti, Sparklers, Cobwebs, GreatEye
     }
 
     // How an animated design moves (the animated ones are the expensive ones).
@@ -214,7 +214,7 @@ namespace Palace
                 // The violet set and the all-seeing set (animated, 6,500-7,000 coins)
                 B("cb_anim_violet_rift", "Violet Dominion", 650, S(Motif.BrokenPane, 0x1E0A34, 0x7A2FE0, 0xF0DCFF, 100, ArtMotion.Tide)),
                 B("cb_anim_chrysalis", "Chrysalis", 650, S(Motif.GreatButterfly, 0x0E0619, 0x6B2BC8, 0xD8B8FF, 100, ArtMotion.Tide)),
-                B("cb_anim_all_seeing", "The All-Seeing", 700, S(Motif.Eyes, 0x070406, 0x3A0A12, 0xE01E2E, 52, ArtMotion.Twinkle)),
+                B("cb_anim_all_seeing", "The All-Seeing", 700, S(Motif.GreatEye, 0x070406, 0x5A0A14, 0xFF2A32, 100, ArtMotion.Tide)),
                 // Solid colours (2,000 coins): one colour, shaded a little lighter at the top
                 B("cb_solid_black", "Jet Black", 200, S(Motif.Satin, 0x26262C, 0x0C0C0F, 0xFFFFFF, 100)),
                 B("cb_solid_white", "Pearl White", 200, S(Motif.Satin, 0xFFFFFF, 0xD6DAE2, 0xFFFFFF, 100)),
@@ -311,7 +311,7 @@ namespace Palace
                 N("cbn_anim_galaxy", "Twinkling Galaxy", 550, S(Motif.Spiral, 0x0A0E2A, 0x3A1D6A, 0xFFF4C8, 44, ArtMotion.Tide)),
                 N("cbn_anim_flames", "Blazing", 600, S(Motif.FireWall, 0x1E0A06, 0xFF5A14, 0xFFD24A, 44, ArtMotion.Tide)),
                 N("cbn_anim_violet_rift", "Violet Dominion", 650, S(Motif.BrokenPane, 0x1E0A34, 0x7A2FE0, 0xF0DCFF, 44, ArtMotion.Tide)),
-                N("cbn_anim_all_seeing", "The All-Seeing", 700, S(Motif.Eyes, 0x070406, 0x3A0A12, 0xE01E2E, 40, ArtMotion.Twinkle)),
+                N("cbn_anim_all_seeing", "The All-Seeing", 700, S(Motif.GreatEye, 0x070406, 0x5A0A14, 0xFF2A32, 44, ArtMotion.Tide)),
                 // Seasonal event rewards
                 EN("cbn_event_winter", "Candy Cane", S(Motif.Stripes, 0xD7263D, 0xFFFFFF, 0xFFFFFF, 16)),
                 EN("cbn_event_newyear", "Gold Confetti", S(Motif.Confetti, 0x2A1E08, 0x5A4310, 0xFFE07A, 44, ArtMotion.Tide)),
@@ -1117,6 +1117,7 @@ namespace Palace
                 case Motif.NeonTubes: return NeonTubes(s, q, cell);
                 case Motif.Confetti: return Confetti(s, q, cell);
                 case Motif.Sparklers: return Sparklers(s, q, cell);
+                case Motif.GreatEye: return GreatEye(s, q, cell);
                 case Motif.Cobwebs: return Cobwebs(s, q, cell);
                 case Motif.Candy: return Candy(s, q, cell);
                 case Motif.Pyramids: return Pyramids(s, q, cell);

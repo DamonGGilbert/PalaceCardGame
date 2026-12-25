@@ -98,7 +98,7 @@ namespace Palace
                 case FxStyle.TidalWave: yield return WaveShow(s); break;
                 case FxStyle.Inferno: yield return DragonShow(s); break;
                 case FxStyle.Rift: yield return RiftShow(s); break;
-                case FxStyle.CarbonStrike: yield return SliceShow(s); break;
+                case FxStyle.CarbonStrike: yield return RaceShow(s); break;
                 case FxStyle.Kaboom: yield return BombShow(s); break;
                 case FxStyle.Bats: yield return BatShow(s); break;
                 case FxStyle.ShadowVeil: yield return VeilShow(s); break;
@@ -144,6 +144,7 @@ namespace Palace
                 case FxStyle.Downpour: return (7, 1);
                 case FxStyle.CogCrusher: return (4, 3);
                 case FxStyle.Kaboom: return (1, 2);
+                case FxStyle.CarbonStrike: return (2, 2);
                 default: return (0, 0);
             }
         }
@@ -754,39 +755,6 @@ namespace Palace
             yield return Act(s, 0.25f, _ => { });
         }
 
-        // Gale: a tornado picks the cards up and whirls them away.
-        private IEnumerator TornadoShow(Show s)
-        {
-            float u = s.H;
-            const int rings = 7;
-            Color wind = new Color(0.78f, 1f, 0.97f);
-            var funnel = new List<Image>();
-            for (int i = 0; i < rings; i++) funnel.Add(s.Prop(BurnArt.Vortex, Clear(wind), Vector2.one * u, s.C));
-            AudioManager.Play(Sfx.Whoosh, 0.9f);
-            yield return Act(s, 1.35f, t =>
-            {
-                float strength = Part(t, 0f, 0.2f) * (1f - Part(t, 0.82f, 1f));
-                for (int i = 0; i < rings; i++)
-                {
-                    float up = i / (rings - 1f), width = Mathf.Lerp(0.5f, 2.1f, up) * strength;
-                    funnel[i].rectTransform.anchoredPosition = s.C + new Vector2(Mathf.Sin(t * 16f + up * 4f) * u * 0.14f, Mathf.Lerp(-0.6f, 1.15f, up) * u);
-                    funnel[i].rectTransform.localScale = new Vector3(width * (1f + 0.08f * Mathf.Sin(t * 90f + i)), width * 0.34f, 1f);
-                    funnel[i].color = new Color(wind.r, wind.g, wind.b, 0.75f * strength);
-                }
-                for (int i = 0; i < s.N; i++)
-                {
-                    float k = Part(t, 0.10f + 0.12f * i / s.N, 0.95f), turn = i * 2.1f + k * 17f;
-                    float wide = Mathf.Lerp(Mathf.Abs(s.Homes[i].x - s.C.x), u * 0.9f, k);
-                    Vector2 swirl = s.C + new Vector2(Mathf.Cos(turn) * wide, (k * 1.7f - 0.1f) * u + Mathf.Sin(turn) * u * 0.16f);
-                    s.Cards[i].anchoredPosition = Vector2.Lerp(s.Homes[i], swirl, Mathf.Clamp01(k * 4f));
-                    s.Cards[i].localEulerAngles = new Vector3(0f, 0f, k * 720f * (i % 2 == 0 ? 1f : -1f));
-                    s.Cards[i].localScale = Vector3.one * Mathf.Lerp(1f, 0.3f, k);
-                    s.Fades[i].alpha = 1f - Part(k, 0.75f, 1f);
-                }
-                if (Random.value < 0.8f) Emit(s.C + new Vector2(-s.Half * 1.3f, Random.Range(-0.6f, 1f) * u), FxSprites.Streak, new Vector2(Random.Range(700f, 1100f), 40f), 0.5f, u * 0.5f, new Color(0.9f, 1f, 1f, 0.7f), new Color(0.7f, 1f, 0.95f, 0f), 0f, 0f, 0f);
-            });
-        }
-
         // Shadow: a great dark hand reaches up out of the table, grabs the lot and drags it under.
         private IEnumerator GrabShow(Show s)
         {
@@ -1075,41 +1043,6 @@ namespace Palace
                     Emit(new Vector2(burn, s.C.y + Random.Range(-0.5f, 0.5f) * u), null, new Vector2(Random.Range(0f, 140f), Random.Range(20f, 150f)), 0.8f, u * 0.07f, new Color(0.15f, 0.12f, 0.12f), new Color(0.2f, 0.15f, 0.15f, 0f), -120f, 200f, 40f, 0.9f);
                 }
             });
-        }
-
-        // Violet Rift and Carbon Strike: a blade of light cuts clean through the row and the halves slide apart.
-        private IEnumerator SliceShow(Show s)
-        {
-            float u = s.H, length = s.Half * 2f + u * 1.6f;
-            bool twice = s.Style == FxStyle.CarbonStrike;
-            for (int cut = 0; cut < (twice ? 2 : 1); cut++)
-            {
-                if (s.Root == null) yield break;
-                float tilt = twice ? (cut == 0 ? 9f : -9f) : 7f;
-                Vector2 way = new Vector2(Mathf.Cos(tilt * Mathf.Deg2Rad), Mathf.Sin(tilt * Mathf.Deg2Rad)) * (cut == 0 ? 1f : -1f);
-                var glow = s.Prop(FxSprites.Dot, Color.clear, new Vector2(length, u * 0.5f), s.C);
-                var blade = s.Prop(FxSprites.Dot, Color.clear, new Vector2(length, u * 0.12f), s.C);
-                glow.rectTransform.localEulerAngles = blade.rectTransform.localEulerAngles = new Vector3(0f, 0f, tilt);
-                AudioManager.Play(Sfx.Slash, 0.8f);
-                yield return Act(s, 0.24f, t =>
-                {
-                    float go = Tween.EaseOutCubic(t), fade = 1f - Part(t, 0.6f, 1f);
-                    glow.rectTransform.anchoredPosition = blade.rectTransform.anchoredPosition = s.C + way * (length * 0.5f * (go - 1f)); // grows from where the cut starts
-                    glow.rectTransform.localScale = blade.rectTransform.localScale = new Vector3(go, 0.5f + fade, 1f);
-                    blade.color = new Color(1f, 1f, 1f, fade);
-                    glow.color = new Color(s.Edge.r, s.Edge.g, s.Edge.b, fade);
-                    Emit(s.C + way * (length * (go - 0.5f)), FxSprites.Sparkle, Random.insideUnitCircle * 260f, 0.45f, u * 0.26f, Color.white, Clear(s.Edge), 0f, 200f, 0f);
-                });
-            }
-            if (s.Root == null) yield break;
-            Ripple(s.C, s.Look.Ripple);
-            for (int i = 0; i < s.N; i++)
-            {
-                Break(s, i, twice ? 2 : 1, 2, u * 1.05f, 90f, 0.85f);
-                for (int k = 0; k < 6; k++) Spawn(s.Look, s.Homes[i] + new Vector2(Random.Range(-0.5f, 0.5f) * s.W, 0f));
-                Spray(s.Homes[i], FxSprites.Shard, s.Edge, 6, u * 1.8f, u * 0.2f);
-            }
-            yield return Act(s, 0.6f, t => { if (Random.value < 0.6f) Spawn(s.Look, s.C + new Vector2(Random.Range(-1f, 1f) * s.Half, 0f)); });
         }
 
         // Kaboom: a cheerful bomb drops in, fizzes, and takes the cards with it.

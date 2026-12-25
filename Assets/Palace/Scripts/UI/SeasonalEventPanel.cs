@@ -81,7 +81,7 @@ namespace Palace
             {
                 case BackSkin back: picture = back.Back; size = new Vector2(104f, 146f); break;
                 case BannerSkin banner: picture = banner.Plate; size = new Vector2(200f, 50f); break;
-                case FrameSkin frame: picture = frame.Sprite; size = new Vector2(140f, 140f); break;
+                case FrameSkin frame: picture = frame.Sprite; size = new Vector2(160f, 160f); break;
                 case EffectSkin fx:
                 {
                     var look = TableFx.Palette(fx.style);

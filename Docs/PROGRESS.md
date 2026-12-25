@@ -327,7 +327,7 @@
 - [ ] Not yet timed on a real phone
 
 ## Worlds without a table ✅ (code)
-- [x] Twenty-eight living worlds to play in, sold on the Table tab for 20,000 coins each (coins only, never a prize)
+- [x] Twenty-eight living worlds to play in, sold on the Table tab for 18,000 to 22,000 coins each (coins only, never a prize)
 - [x] Kraken's Deep, Dragon's Hollow, Edge of Nothing, Firefly Forest, Wizard's Circle, Floating Isles, Crimson Moon,
       Valley of Gold, Midnight Line, Paper Sky, Moonlit Lotus, Frostlight Cavern, Ember Falls, Clockwork Heart,
       Ghost Ship Bay, Sugar Kingdom, Neon Horizon, Midnight Carnival, Eye of the Storm, Hollow Manor
@@ -342,7 +342,7 @@
 
 ## Table prices and the results screen ✅ (code)
 - [x] Tables that don't move are 4,000 coins cheaper (now 7,000 to 11,000), and the small painted and flag tables are half price (500 to 1,500)
-- [x] PREMIUM is only on tables that move: the five animated ones and the worlds, 20,000 coins each, and Lagoon at 4,000
+- [x] PREMIUM is only on tables that move: the five animated ones and the worlds, and Lagoon (prices since changed, see below)
 - [x] New results screen (`Game/ResultsScreen.cs`): a gold, silver and bronze podium with everyone's picture and frame, the crown on top,
       a treasure chest for the coins, where they came from, a level ring with what the next level pays, and today's challenges
 
@@ -355,4 +355,16 @@
       use real forked lightning (`Visuals/BoltLine.cs`), and Shadow Veil has eyes in the dark (`Table/TableFxShowsGrand.cs`)
 - [x] Burns improved: real flames for Fire & Embers, a spiral galaxy, the All-Seeing eye, and Sanctuary's ring of leaves
 - [x] Names, prices and what players own are unchanged. Test: `-palace-artsheet <file> <id,id> [0-1]` paints any backs or banners side by side
+- [ ] Not yet tried on a real phone
+
+## Prices by movement, remade frames, and no wait in the shop ✅ (code)
+- [x] Prices follow how much a thing moves, spread out so few match (`Cosmetics/ShopPrices.cs`): still ones 500 to 6,000 coins, a little movement 4,000 to 10,000,
+      whole moving scenes 9,000 to 20,000, simple moving tables 14,000 to 16,000, worlds 18,000 to 22,000. The PREMIUM tag is only on things that move
+- [x] Free things, flags, seasonal rewards and real-money items keep their prices, and nothing anyone owns changes. Test: `-palace-pricelist`
+- [x] All the picture frames redrawn (`Cosmetics/FrameArt.cs`): polished metal, cut gems, laurel leaves, flames with embers, ice crystals, lightning, waves, wound tentacles and more
+- [x] Carbon Strike is a racing car under five red lights, Gale is a real turning tornado that carries the cards round it (`Table/TableFxRace.cs`)
+- [x] Wins: cars race past in Checkered Flag, tornadoes roam in Gale Force, and Thunderclap has real forked lightning
+- [x] The All-Seeing card back and banner have one great living eye with smaller ones opening round it
+- [x] Burns, wins and worlds open straight away in the shop: their pictures are painted ahead in the background (84 previews: longest wait 19 ms, was 300). Test: `-palace-previewtimes`
+- [x] Fixed the "no CanvasRenderer attached to Picture" error that only showed in the Unity editor
 - [ ] Not yet tried on a real phone

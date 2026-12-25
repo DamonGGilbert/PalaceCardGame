@@ -584,12 +584,12 @@ namespace Palace
                     float size = Mathf.Min(area.x, area.y) * 0.9f;
                     var face = UIBuild.Image("Face", tile, UIKit.CircleSprite, new Color(0.30f, 0.24f, 0.20f), Vector2.one * size * 0.62f, centre);
                     Sprite pic = AvatarArt.Get(PreviewAvatar);
-                    if (pic != null) UIBuild.Image("Picture", face.transform, pic, Color.white, Vector2.one * size * 0.56f, Vector2.zero).preserveAspect = true;
-                    else UIBuild.Text("Initial", face.transform, PreviewName.Substring(0, 1).ToUpperInvariant(), size * 0.3f, Color.white,
-                        Vector2.one * size * 0.62f, Vector2.zero, TextAlignmentOptions.Center, UIKit.Font, true, false);
+                    if (pic != null) UIBuild.Image("Picture", face.transform, pic, Color.white, Vector2.one * size * 0.67f, Vector2.zero).preserveAspect = true;
+                    else UIBuild.Text("Initial", face.transform, PreviewName.Substring(0, 1).ToUpperInvariant(), size * 0.36f, Color.white,
+                        Vector2.one * size * 0.74f, Vector2.zero, TextAlignmentOptions.Center, UIKit.Font, true, false);
                     if (frame.HasRing)
                     {
-                        var ring = UIBuild.Image("Frame", tile, null, Color.white, Vector2.one * size * 0.62f / AvatarFrames.Inner * 1.02f, centre);
+                        var ring = UIBuild.Image("Frame", tile, null, Color.white, Vector2.one * size * 0.74f / AvatarFrames.Inner * 1.02f, centre);
                         PaintedImage.Show(ring, frame.TrySprite); // painted in the background (66 frames at once would freeze the screen)
                         FrameAnimator.Apply(ring, frame);
                     }

@@ -11,7 +11,7 @@ namespace Palace
         private Color a, b;
         private Image image;
         private RectTransform rt;
-        private readonly List<Image> sparkles = new List<Image>();
+        private readonly List<Image> sparkles = new List<Image>(), embers = new List<Image>();
         private float time, phase;
 
         // Show this frame's animation on the image (or stop animating for a still frame).
@@ -37,6 +37,13 @@ namespace Palace
             a = skin.colour;
             b = skin.colour2;
             phase = Random.value * 10f;
+            if (skin.pattern == FramePattern.Fire)
+                for (int i = 0; i < 5; i++)
+                {
+                    var e = UIBuild.Image("Ember", rt, FxSprites.Dot, Color.clear, Vector2.one * rt.sizeDelta.x * 0.07f, Vector2.zero);
+                    e.raycastTarget = false;
+                    embers.Add(e);
+                }
             if (mode == FrameAnimation.Sparkle)
             {
                 // Four twinkles sitting on the ring.
@@ -45,15 +52,31 @@ namespace Palace
                 {
                     float ang = (i * 90f + 45f) * Mathf.Deg2Rad;
                     var s = UIBuild.Image("Sparkle", rt, FxSprites.Sparkle, new Color(1f, 0.95f, 0.75f, 0f),
-                        Vector2.one * rt.sizeDelta.x * 0.26f, new Vector2(Mathf.Sin(ang), Mathf.Cos(ang)) * radius);
+                        Vector2.one * rt.sizeDelta.x * 0.23f, new Vector2(Mathf.Sin(ang), Mathf.Cos(ang)) * radius);
                     s.raycastTarget = false;
                     sparkles.Add(s);
                 }
             }
         }
 
+        // Embers drifting off a burning frame.
+        private void Embers(float t)
+        {
+            float half = rt.sizeDelta.x * 0.5f;
+            for (int i = 0; i < embers.Count; i++)
+            {
+                float life = Mathf.Repeat(t * (0.55f + 0.07f * i) + i * 0.37f, 1f), lap = Mathf.Floor(t * (0.55f + 0.07f * i) + i * 0.37f);
+                float ang = lap * 2.4f + i * 1.31f, x = Mathf.Sin(ang) * half * 0.8f, y = Mathf.Cos(ang) * half * 0.8f;
+                embers[i].rectTransform.anchoredPosition = new Vector2(x * (1f + 0.12f * life) + Mathf.Sin(life * 7f + i) * half * 0.03f, y + half * 0.42f * life);
+                embers[i].rectTransform.localScale = Vector3.one * (1f - 0.6f * life);
+                embers[i].color = Color.Lerp(new Color(1f, 0.85f, 0.4f), new Color(1f, 0.3f, 0.05f), life) * new Color(1f, 1f, 1f, Mathf.Clamp01(life * 8f) * (1f - life));
+            }
+        }
+
         private void Stop()
         {
+            foreach (var e in embers) if (e != null) Destroy(e.gameObject);
+            embers.Clear();
             foreach (var s in sparkles) if (s != null) Destroy(s.gameObject);
             sparkles.Clear();
             if (rt != null)
@@ -73,10 +96,12 @@ namespace Palace
                 rt.localScale = Vector3.one;
                 image.color = Color.white;
                 foreach (var s in sparkles) s.color = new Color(1f, 0.95f, 0.75f, 0.8f);
+                foreach (var e in embers) e.color = Color.clear;
                 return;
             }
             time += Time.unscaledDeltaTime;
             float t = time + phase;
+            if (embers.Count > 0) Embers(t);
             switch (mode)
             {
                 case FrameAnimation.Pulse:

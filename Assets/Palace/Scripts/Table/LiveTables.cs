@@ -9,7 +9,7 @@ namespace Palace
     // The animated tables: five original designs whose felt is painted by the editor.
     public static class LiveTables
     {
-        // Before Cosmetics.PriceMultiplier (x10): 15,000 coins in the game.
+        // Before Cosmetics.PriceMultiplier (x10): about 15,000 coins in the game (ShopPrices spreads them a little).
         public const int Price = 1500;
         public const string IdPrefix = "table_live_";
 

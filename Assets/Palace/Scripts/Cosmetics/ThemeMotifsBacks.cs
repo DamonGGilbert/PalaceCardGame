@@ -803,6 +803,74 @@ namespace Palace
             return col;
         }
 
+        // The All-Seeing: one great eye that looks about, and a crowd of small ones opening and closing in the dark round it.
+        private static Color GreatEye(ArtStyle s, Vector2 l, float cell)
+        {
+            float w = Now * Mathf.PI * 2f;
+            bool banner = cell < 60f;
+            Vector2 m = BothEnds(l, cell, 2.6f) - (banner ? P(0f, 0.02f) : P(0f, 0.04f));
+            float k = banner ? 0.80f : 0.92f, r = m.magnitude;
+            Color col = Color.Lerp(s.b * 0.55f, s.a, Mathf.Clamp01(r * 0.75f));
+            float cord = Mathf.Abs(Fbm(l * 2.6f + P(7f, 3f)) - 0.5f);                                             // veins in the dark, beating
+            col += s.c * (Mathf.Exp(-cord * 42f) * (0.20f + 0.12f * Mathf.Sin(w * 2f - r * 5f)) * Mathf.Clamp01(1.5f - r * 0.7f));
+
+            const float grid = 2.9f;                                                                              // the small eyes
+            Vector2 g = l * grid;
+            int gx = Mathf.FloorToInt(g.x), gy = Mathf.FloorToInt(g.y);
+            var home = P((gx + 0.5f + (Hash(gx, gy + 7) - 0.5f) * 0.18f) / grid, (gy + 0.5f + (Hash(gx + 5, gy) - 0.5f) * 0.40f) / grid);
+            Vector2 away = BothEnds(home, cell, 2.6f) - (banner ? P(0f, 0.02f) : P(0f, 0.04f));
+            float clear = (P(away.x * 0.62f, away.y) / k).magnitude;
+            if (clear > 0.80f)
+            {
+                float open = Smooth(-0.55f, 0.1f, Mathf.Sin(w + Hash(gx + 3, gy + 11) * 6.28f)) * (banner && Mathf.Abs(home.x) < 1.5f ? 0f : 1f), size = 0.105f + 0.035f * Hash(gx + 9, gy);
+                Vector2 e = EmojiArt.Rotate(l - home, (Hash(gx, gy) - 0.5f) * 46f) / size;
+                float lid = Mathf.Abs(e.y) - 0.52f * open * Mathf.Max(0f, 1f - e.x * e.x), er = P(e.x - 0.18f * Mathf.Sin(w), e.y).magnitude;
+                col += s.c * (0.30f * open * Mathf.Exp(-Mathf.Max(0f, lid) * 3.2f) * Mathf.Clamp01(1.6f - Mathf.Abs(e.x)));
+                if (Mathf.Abs(e.x) < 1f)
+                {
+                    float on = Cover(lid * size * cell) * Mathf.Clamp01(open * 4f);
+                    Color ball = Color.Lerp(new Color(0.96f, 0.86f, 0.78f), s.c * 0.55f, Mathf.Clamp01(Mathf.Abs(e.x) * 0.9f));
+                    ball = Color.Lerp(ball, Color.Lerp(s.c, new Color(1f, 0.6f, 0.2f), Mathf.Clamp01(0.7f - er * 2f)), Cover((er - 0.40f) * size * cell));
+                    ball = Color.Lerp(ball, s.a, Cover((P((e.x - 0.18f * Mathf.Sin(w)) * 2.8f, e.y).magnitude - 0.36f) * size * cell));
+                    col = Color.Lerp(col, ball, on);
+                }
+            }
+
+            Vector2 q = m / k;                                                                                    // the great one
+            float wide = 0.50f + 0.035f * Mathf.Sin(w * 2f), across = Mathf.Clamp01(1f - q.x * q.x / 0.86f), upper = wide * Mathf.Pow(across, 0.78f), lower = wide * 0.80f * Mathf.Pow(across, 0.92f);
+            float edge = (q.y > 0f ? q.y - upper : -q.y - lower) + Mathf.Max(0f, Mathf.Abs(q.x) - 0.90f) * 1.6f, turn = Mathf.Atan2(q.y, q.x * 0.72f);
+            float spike = Mathf.Abs(Frac(turn * 26f / (Mathf.PI * 2f)) - 0.5f) * 2f, tall = 0.17f + 0.10f * Hash(Mathf.FloorToInt(turn * 26f / (Mathf.PI * 2f)) + 40, 3) + 0.03f * Mathf.Sin(w + turn * 5f);
+            float past = edge / tall;
+            col += s.c * (0.55f * Mathf.Exp(-Mathf.Max(0f, edge) * 4.2f) * (0.8f + 0.2f * Mathf.Sin(w)));
+            if (past > -0.4f && past < 1f)                                                                       // black thorns for lashes, their edges burning
+            {
+                float thorn = (spike - (1f - past) * 0.80f) * 0.12f;
+                col = Color.Lerp(col, s.c, Cover((thorn - 0.012f) * cell) * 0.75f);
+                col = Color.Lerp(col, s.a * 0.9f, Cover(thorn * cell));
+            }
+            col = Color.Lerp(col, s.a * 0.6f, Cover((edge - 0.055f) * k * cell));
+            col = Color.Lerp(col, s.c, Cover((Mathf.Abs(edge - 0.050f) - 0.008f) * k * cell) * 0.9f);
+            float inside = Cover(edge * k * cell);
+            if (inside <= 0f) return col;
+            float shade = Mathf.Clamp01(1f + edge * 5.5f), thread = Mathf.Abs(Fbm(P(turn * 3.2f, r * 2.2f) + P(20f, 4f)) - 0.5f);
+            Color white = Color.Lerp(new Color(0.98f, 0.90f, 0.82f), s.c * 0.42f, Mathf.Clamp01(shade * 0.85f + Mathf.Abs(q.x) * 0.35f));
+            white = Color.Lerp(white, s.c * 0.72f, Mathf.Clamp01(1f - thread * 26f) * Mathf.Clamp01(Mathf.Abs(q.x) * 1.7f - 0.45f));
+            Vector2 i = q - P(0.15f * Mathf.Sin(w) + 0.03f * Mathf.Sin(w * 3f), 0.02f + 0.025f * Mathf.Cos(w));
+            float d = i.magnitude, ray = Mathf.Atan2(i.y, i.x), fibre = Fbm(P(Mathf.Cos(ray), Mathf.Sin(ray)) * 7f + P(d * 1.6f + 30f, 12f));
+            Color iris = Color.Lerp(new Color(1f, 0.80f, 0.30f), s.c, Smooth(0.10f, 0.26f, d + (fibre - 0.5f) * 0.12f));
+            iris = Color.Lerp(iris, s.b * 0.7f, Smooth(0.27f, 0.41f, d)) * (0.55f + 0.95f * fibre);
+            white = Color.Lerp(white, s.a, Cover((d - 0.425f) * k * cell));
+            white = Color.Lerp(white, iris, Cover((d - 0.40f) * k * cell));
+            float slit = P(i.x * (4.4f - 0.9f * Mathf.Cos(w)), i.y).magnitude - 0.335f;                             // the pupil narrows and widens
+            white += new Color(1f, 0.6f, 0.2f) * (0.45f * Mathf.Exp(-Mathf.Max(0f, slit) * 9f) * Cover((d - 0.40f) * k * cell));
+            white = Color.Lerp(white, new Color(0.02f, 0f, 0.01f), Cover(slit * k * cell / 3f));
+            white *= 1f - 0.55f * Mathf.Clamp01(1f - (upper - q.y) * 5f);                                         // the lid throws a shadow
+            white = Color.Lerp(white, Color.white, Cover((P(i.x + 0.15f, (i.y - 0.17f) * 1.3f).magnitude - 0.055f) * k * cell) * 0.95f);
+            white = Color.Lerp(white, Color.white, Cover((P(i.x - 0.13f, i.y + 0.17f).magnitude - 0.024f) * k * cell) * 0.7f);
+            white.a = 1f;
+            return Color.Lerp(col, white, inside);
+        }
+
         // Pot of Gold: the end of the rainbow.
         private static Color GoldPot(ArtStyle s, Vector2 l, float cell)
         {

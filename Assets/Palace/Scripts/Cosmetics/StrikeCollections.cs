@@ -6,7 +6,7 @@ namespace Palace
     // The Strike range: thirty themed collections (tactical, neon, explosive, healing, stealth, the mermaid, the cowboy, music, football, synthwave, the clan...), each with a matching table.
     public static class StrikeCollections
     {
-        // Prices before Cosmetics.PriceMultiplier (x10): 5,000 to 20,000 coins in the game.
+        // Prices before Cosmetics.PriceMultiplier (x10): only for the order things are shown and priced in; the real prices are set in ShopPrices.
         public const int NamePrice = 500, DeckPrice = 700, BannerPrice = 1000, FramePrice = 1100, BackPrice = 1200,
                          TablePrice = 1500, WinPrice = 1800, BurnPrice = 2000;
 
@@ -61,7 +61,7 @@ namespace Palace
                 paper = 0x0A0F16, shade = 0x05080C, edge = 0x19E6FF, ink = 0x19E6FF,
                 red = new Color(1f, 0.45f, 0.65f), black = new Color(0.6f, 0.95f, 1f),
                 nameFace = C(0x5FF2FF), nameOutline = C(0x04303A), nameOutlineWidth = 0.28f,
-                framePattern = FramePattern.Dashed, frameAnim = FrameAnimation.Pulse, frameA = C(0x19E6FF), frameB = C(0x0A4A5A),
+                framePattern = FramePattern.Circuit, frameAnim = FrameAnimation.Pulse, frameA = C(0x19E6FF), frameB = C(0x0A4A5A),
                 burn = FxStyle.Overload, burnName = "Overload", win = CelebrationStyle.NeonSurge, winName = "Neon Surge"
             },
             new Set
@@ -73,7 +73,7 @@ namespace Palace
                 paper = 0x1A0A06, shade = 0x100503, edge = 0xFF6A1A, ink = 0xFFB24A,
                 red = new Color(1f, 0.55f, 0.32f), black = new Color(1f, 0.88f, 0.66f),
                 nameFace = C(0xFFB03A), nameOutline = C(0x3A0A02), nameOutlineWidth = 0.3f,
-                framePattern = FramePattern.Rift, frameAnim = FrameAnimation.Flicker, frameA = C(0x2A0A04), frameB = C(0xFF7A1A),
+                framePattern = FramePattern.Fire, frameAnim = FrameAnimation.Flicker, frameA = C(0x2A0A04), frameB = C(0xFF7A1A),
                 burn = FxStyle.Inferno, burnName = "Inferno", win = CelebrationStyle.Firestorm, winName = "Firestorm"
             },
             new Set
@@ -85,7 +85,7 @@ namespace Palace
                 paper = 0x1A1B20, shade = 0x101114, edge = 0xE0202E, ink = 0xE0202E,
                 red = new Color(1f, 0.38f, 0.4f), black = new Color(0.92f, 0.93f, 0.96f),
                 nameFace = Color.white, nameOutline = C(0xC0101C), nameOutlineWidth = 0.32f,
-                framePattern = FramePattern.Double, frameAnim = FrameAnimation.Shimmer, frameA = C(0xE0202E), frameB = C(0xC8CCD4),
+                framePattern = FramePattern.Weave, frameAnim = FrameAnimation.Shimmer, frameA = C(0xE0202E), frameB = C(0xC8CCD4),
                 burn = FxStyle.CarbonStrike, burnName = "Carbon Strike", win = CelebrationStyle.CheckeredFlag, winName = "Checkered Flag"
             },
             new Set
@@ -97,7 +97,7 @@ namespace Palace
                 paper = 0xEAF5FB, shade = 0xC8DCE8, edge = 0x5A8AB0, ink = 0x2A5A80,
                 red = new Color(0.70f, 0.06f, 0.18f), black = new Color(0.06f, 0.14f, 0.26f),
                 nameFace = C(0xDDF6FF), nameOutline = C(0x1A4A6A), nameOutlineWidth = 0.3f,
-                framePattern = FramePattern.Double, frameAnim = FrameAnimation.Sparkle, frameA = C(0xE6FBFF), frameB = C(0x5A9AC8),
+                framePattern = FramePattern.Ice, frameAnim = FrameAnimation.Sparkle, frameA = C(0xE6FBFF), frameB = C(0x5A9AC8),
                 burn = FxStyle.Frostbite, burnName = "Frostbite", win = CelebrationStyle.Blizzard, winName = "Blizzard"
             },
             new Set
@@ -157,7 +157,7 @@ namespace Palace
                 paper = 0x15141E, shade = 0x0C0B12, edge = 0x6A62B0, ink = 0xB8B4E8,
                 red = new Color(1f, 0.52f, 0.64f), black = new Color(0.85f, 0.85f, 0.96f),
                 nameFace = C(0xC8C4F0), nameOutline = C(0x0A0814), nameOutlineWidth = 0.3f,
-                framePattern = FramePattern.Gradient, frameAnim = FrameAnimation.Pulse, frameA = C(0x2E2A5A), frameB = C(0xC8CCE8),
+                framePattern = FramePattern.Smoke, frameAnim = FrameAnimation.Pulse, frameA = C(0x2E2A5A), frameB = C(0xC8CCE8),
                 burn = FxStyle.ShadowVeil, burnName = "Shadow Veil", win = CelebrationStyle.SmokeBomb, winName = "Smoke Bomb"
             },
             new Set
@@ -169,7 +169,7 @@ namespace Palace
                 paper = 0xF4FBFC, shade = 0xD8EEF2, edge = 0x2AA8A0, ink = 0x16706A,
                 red = new Color(0.72f, 0.08f, 0.2f), black = new Color(0.04f, 0.2f, 0.24f),
                 nameFace = Color.white, nameOutline = C(0x0E6A66), nameOutlineWidth = 0.32f,
-                framePattern = FramePattern.Dashed, frameAnim = FrameAnimation.Spin, frameA = C(0x4FE0D0), frameB = Color.white,
+                framePattern = FramePattern.Wind, frameAnim = FrameAnimation.Spin, frameA = C(0x4FE0D0), frameB = Color.white,
                 burn = FxStyle.Gale, burnName = "Gale", win = CelebrationStyle.GaleForce, winName = "Gale Force"
             },
             new Set
@@ -260,7 +260,7 @@ namespace Palace
                 paper = 0x150A2A, shade = 0x0C0618, edge = 0xFF2E9A, ink = 0x29F3FF,
                 red = new Color(1f, 0.35f, 0.7f), black = new Color(0.45f, 0.95f, 1f),
                 nameFace = C(0xFF6EC8), nameOutline = C(0x1A0630), nameOutlineWidth = 0.32f,
-                framePattern = FramePattern.Gradient, frameAnim = FrameAnimation.Pulse, frameA = C(0xFF2E9A), frameB = C(0x29F3FF),
+                framePattern = FramePattern.Neon, frameAnim = FrameAnimation.Pulse, frameA = C(0xFF2E9A), frameB = C(0x29F3FF),
                 burn = FxStyle.NightDrive, burnName = "Night Drive", win = CelebrationStyle.SunsetRush, winName = "Horizon Rush"
             },
             new Set
@@ -286,7 +286,7 @@ namespace Palace
                 paper = 0x15111A, shade = 0x0B080E, edge = 0xE2B04A, ink = 0xE2B04A,
                 red = new Color(1f, 0.32f, 0.38f), black = new Color(0.94f, 0.9f, 0.82f),
                 nameFace = C(0xF2C76A), nameOutline = C(0x3A0610), nameOutlineWidth = 0.32f,
-                framePattern = FramePattern.Double, frameAnim = FrameAnimation.Flicker, frameA = C(0xB0102A), frameB = C(0xE2B04A),
+                framePattern = FramePattern.Blossom, frameAnim = FrameAnimation.Flicker, frameA = C(0xB0102A), frameB = C(0xE2B04A),
                 burn = FxStyle.Katana, burnName = "Katana", win = CelebrationStyle.OniRising, winName = "Oni Rising"
             },
             new Set
@@ -299,7 +299,7 @@ namespace Palace
                 paper = 0xFFF9EC, shade = 0xEDE0F2, edge = 0x7A2AC8, ink = 0x5A1A9A,
                 red = new Color(0.80f, 0.06f, 0.28f), black = new Color(0.17f, 0.06f, 0.32f),
                 nameFace = C(0xFFE08A), nameOutline = C(0x3A0E66), nameOutlineWidth = 0.32f,
-                framePattern = FramePattern.Stars, frameAnim = FrameAnimation.Sparkle, frameA = C(0x5A1A9A), frameB = C(0xF2C84B),
+                framePattern = FramePattern.Arcane, frameAnim = FrameAnimation.Sparkle, frameA = C(0x5A1A9A), frameB = C(0xF2C84B),
                 burn = FxStyle.VanishingAct, burnName = "Vanishing Act", win = CelebrationStyle.GrandFinale, winName = "Grand Finale"
             },
             new Set
@@ -364,7 +364,7 @@ namespace Palace
                 paper = 0xFFF7FB, shade = 0xFFDCEB, edge = 0xFF5AA0, ink = 0xE0307E,
                 red = new Color(0.93f, 0.13f, 0.42f), black = new Color(0.05f, 0.46f, 0.44f),
                 nameFace = C(0xFF7AB8), nameOutline = C(0x7A1050), nameOutlineWidth = 0.32f,
-                framePattern = FramePattern.Hazard, frameAnim = FrameAnimation.Spin, frameA = C(0xFF4C98), frameB = C(0xFFF4F8),
+                framePattern = FramePattern.Candy, frameAnim = FrameAnimation.Spin, frameA = C(0xFF4C98), frameB = C(0xFFF4F8),
                 burn = FxStyle.Gobstopper, burnName = "Gobstopper", win = CelebrationStyle.SweetVictory, winName = "Sweet Victory"
             },
             new Set
@@ -377,7 +377,7 @@ namespace Palace
                 paper = 0xF7E6BE, shade = 0xE2C587, edge = 0x1D49B8, ink = 0x173A94,
                 red = new Color(0.72f, 0.16f, 0.10f), black = new Color(0.07f, 0.14f, 0.38f),
                 nameFace = C(0xFFD35A), nameOutline = C(0x12256E), nameOutlineWidth = 0.32f,
-                framePattern = FramePattern.Checker, frameAnim = FrameAnimation.Sparkle, frameA = C(0x1D49B8), frameB = C(0xF2BE3C),
+                framePattern = FramePattern.Collar, frameAnim = FrameAnimation.Sparkle, frameA = C(0x1D49B8), frameB = C(0xF2BE3C),
                 burn = FxStyle.SealedTomb, burnName = "Sealed Tomb", win = CelebrationStyle.PharaohRise, winName = "Rise of the Pharaoh"
             },
             new Set

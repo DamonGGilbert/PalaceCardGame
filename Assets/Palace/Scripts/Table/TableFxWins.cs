@@ -61,7 +61,7 @@ namespace Palace
                 case CelebrationStyle.FullSteam: return Win(0xFFD27A, 0xC2683A, BurnArt.BigCog, Enter.Slam, FxSprites.SmallCog, FxSprites.SmallCog, FxSprites.Sparkle);
                 case CelebrationStyle.Cloudburst: return Win(0xBFE6FF, 0x2F6FC0, BurnArt.Umbrella, Enter.Side, FxSprites.Dot, FxSprites.Dot, FxSprites.Sparkle);
                 case CelebrationStyle.AzureAwakening: return Win(0x9CE4FF, 0x1E6BFF, null, Enter.Pop, FxSprites.Dot, FxSprites.Sparkle, FxSprites.Shard);
-                case CelebrationStyle.GaleForce: w = Win(0xE4FFFB, 0x4FE0D2, BurnArt.Vortex, Enter.Side, FxSprites.Leaf, FxSprites.Streak); w.Tint = Rgb(0xBDF5EE); return w;
+                case CelebrationStyle.GaleForce: w = Win(0xE4FFFB, 0x4FE0D2, null, Enter.Side, FxSprites.Leaf, FxSprites.Streak); w.Tint = Rgb(0xBDF5EE); return w;
                 case CelebrationStyle.PearlTide: return Win(0xE9FFFF, 0x38B6E0, BurnArt.Wave, Enter.Side, FxSprites.Dot, FxSprites.Ring, FxSprites.Sparkle);
                 case CelebrationStyle.Hoedown: return Win(0xFFD982, 0xD98A3A, BurnArt.BigShoe, Enter.Slam, FxSprites.Horseshoe, FxSprites.Star, FxSprites.Coin);
                 case CelebrationStyle.Melody: w = Win(0xFF8AD8, 0x62E8FF, BurnArt.Trophy, Enter.Slam, FxSprites.Note(0), FxSprites.Note(1), FxSprites.Note(2)); w.Rainbow = true; return w;
@@ -87,7 +87,8 @@ namespace Palace
             if (style == CelebrationStyle.Melody) _ = FxSprites.TrebleClef;
             if (style == CelebrationStyle.PaintBomb) _ = BurnArt.BigSplat;
             if (style == CelebrationStyle.Confetti) _ = BurnArt.Balloon;
-            if (style == CelebrationStyle.Thunderclap) _ = BurnArt.Bolt;
+            if (style == CelebrationStyle.CheckeredFlag) { _ = BurnArt.RaceCar; _ = BurnArt.RaceWheel; }
+            if (style == CelebrationStyle.GaleForce) for (int i = 0; i < BurnArt.TornadoFrames; i++) _ = BurnArt.Tornado(i);
             if (style == CelebrationStyle.AllSeeing) { _ = BurnArt.EyeWhite; _ = BurnArt.EyeIris; _ = BurnArt.EyeSocket; }
             if (style == CelebrationStyle.OniRising) _ = BurnArt.Lantern;
             if (style == CelebrationStyle.SunsetRush) _ = BurnArt.RetroSun;
@@ -414,19 +415,15 @@ namespace Palace
                 case CelebrationStyle.Thunderclap:
                     for (int i = 0; i < 7 && root != null; i++)
                     {
-                        float tall = hh * 1.5f, x = homes.Count > 1 && i % 3 < 2 ? homes[i % 3].x + Random.Range(-60f, 60f) : Random.Range(-0.8f, 0.8f) * hw;
-                        var bolt = Layered(root, BurnArt.Bolt, Color.white, new Vector2(tall * 0.42f, tall), new Vector2(x, hh - tall * 0.5f - size * 0.35f));
-                        Vector2 foot = new Vector2(x, hh - tall - size * 0.3f);
-                        AudioManager.Play(Sfx.Thunder, 0.4f);
-                        Spray(foot, FxSprites.Shard, w.B, 14, 620f * k, 44f * k, 0.5f);
-                        Emit(foot, FxSprites.Dot, Vector2.zero, 0.3f, 380f * k, new Color(0.85f, 0.95f, 1f, 0.8f), Clear(w.B), 0f, 0f, 0f);
-                        StartCoroutine(Tween.Run(0.32f, t =>
+                        int count = i == 6 ? 5 : i % 3 == 2 ? 2 : 1; // it finishes with five at once
+                        for (int b = 0; b < count; b++)
                         {
-                            if (bolt == null) return;
-                            bolt.color = new Color(1f, 1f, 1f - 0.3f * t, 1f - t * t);
-                            if (t >= 1f) Destroy(bolt.gameObject);
-                        }, e => e));
-                        yield return new WaitForSecondsRealtime(0.34f);
+                            float x = count == 5 ? Mathf.Lerp(-0.85f, 0.85f, b / 4f) * hw : homes.Count > 1 && i % 3 < 2 ? homes[i % 3].x + Random.Range(-60f, 60f) : Random.Range(-0.8f, 0.8f) * hw;
+                            StartCoroutine(StrikeDown(root, new Vector2(x + Random.Range(-0.12f, 0.12f) * hw, hh + 20f), new Vector2(x, -hh * Random.Range(0.62f, 0.92f)), w.B, k));
+                        }
+                        StartCoroutine(FlashScreen(root, Layer.rect, new Color(0.75f, 0.88f, 1f), count == 5 ? 0.5f : 0.22f));
+                        AudioManager.Play(Sfx.Thunder, count == 5 ? 0.7f : 0.4f);
+                        yield return new WaitForSecondsRealtime(i == 5 ? 0.6f : 0.36f);
                     }
                     break;
 
@@ -618,6 +615,8 @@ namespace Palace
                 {
                     bool snow = style == CelebrationStyle.Blizzard;
                     AudioManager.Play(Sfx.Whoosh, 0.6f);
+                    if (style == CelebrationStyle.CheckeredFlag) StartCoroutine(RacePast(root, hw, hh, k, Still));
+                    if (style == CelebrationStyle.GaleForce) StartCoroutine(Twisters(root, homes, size, hw, hh, k, Still));
                     while (Still())
                     {
                         for (int i = 0; i < 2; i++)
@@ -677,6 +676,24 @@ namespace Palace
                 float a = i / 40f * Mathf.PI * 2f, speed = (outer ? 520f : 290f) * k * Random.Range(0.9f, 1.1f);
                 Emit(to, outer ? FxSprites.Dot : FxSprites.Sparkle, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * speed, Random.Range(0.9f, 1.3f), (outer ? 26f : 40f) * k, Color.Lerp(c, Color.white, outer ? 0.2f : 0.6f), Clear(c), -200f, 0f, 0f);
             }
+        }
+
+        // One fork of lightning: it flickers through three shapes and throws sparks where it lands.
+        private IEnumerator StrikeDown(RectTransform root, Vector2 from, Vector2 foot, Color glow, float k)
+        {
+            var bolt = BoltLine.Create(root, glow);
+            Spray(foot, FxSprites.Shard, glow, 14, 620f * k, 44f * k, 0.5f);
+            Emit(foot, FxSprites.Dot, Vector2.zero, 0.35f, 420f * k, new Color(0.85f, 0.95f, 1f, 0.9f), Clear(glow), 0f, 0f, 0f);
+            for (int shape = 0; shape < 3 && bolt != null; shape++)
+            {
+                bolt.Strike(from, foot, 17f * k * (1f - 0.2f * shape), 0.13f, 5);
+                for (float t = 0f; t < 0.11f && bolt != null; t += Time.unscaledDeltaTime)
+                {
+                    bolt.color = new Color(1f, 1f, 1f, 1f - t / 0.11f * (shape == 2 ? 1f : 0.55f));
+                    yield return null;
+                }
+            }
+            if (bolt != null) Destroy(bolt.gameObject);
         }
     }
 }
