@@ -82,6 +82,12 @@ namespace Palace
                     Hot = new Color(0.94f, 0.84f, 1f, 1f), Cool = new Color(0.22f, 0.04f, 0.42f, 0f), Sprite = FxSprites.Shard,
                     SpeedX = new Vector2(-45f, 45f), SpeedY = new Vector2(50f, 160f), Life = new Vector2(0.6f, 1.2f), Size = new Vector2(14f, 34f), Gravity = 25f, Wobble = 30f, Spin = 160f
                 };
+                case FxStyle.Illusion: return new Look // slivers of violet glass
+                {
+                    Edge = new Color(0.72f, 0.42f, 1f, 0.95f), Ripple = new Color(0.85f, 0.6f, 1f, 0.95f),
+                    Hot = new Color(0.97f, 0.9f, 1f, 1f), Cool = new Color(0.55f, 0.2f, 1f, 0f), Sprite = FxSprites.Shard,
+                    SpeedX = new Vector2(-150f, 150f), SpeedY = new Vector2(60f, 240f), Life = new Vector2(0.5f, 0.9f), Size = new Vector2(12f, 28f), Gravity = -420f, Wobble = 0f, Spin = 300f
+                };
                 case FxStyle.Eyes: return new Look // eyes open in the smoke, stare, and fade
                 {
                     Edge = new Color(0.75f, 0.06f, 0.12f, 0.9f), Ripple = new Color(0.55f, 0.02f, 0.06f, 0.95f),

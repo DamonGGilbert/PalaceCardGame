@@ -126,11 +126,13 @@ namespace Palace
 
         // A standing mirror; each one shows a different place, with still water in front. The last three are for the great mirror.
         public const int MirrorKinds = 6;
+        private static float MirrorShape(Vector2 q) => (q.y > 0.28f ? V(q.x, (q.y - 0.28f) / 0.64f).magnitude - 1f : q.y < -0.6f ? V(q.x, (q.y + 0.6f) / 0.32f).magnitude - 1f : Mathf.Abs(q.x) - 1f) * 0.5f;
+        public static bool InMirror(Vector2 p) => MirrorShape(V(p.x / 0.56f, p.y)) < -0.085f; // on the glass, or just over its edge
+
         public static Color Mirror(Vector2 p, float px, int kind)
         {
             Vector2 q = V(p.x / 0.56f, p.y);
-            float Shape(float grow) => (q.y > 0.28f ? V(q.x, (q.y - 0.28f) / 0.64f).magnitude - 1f : q.y < -0.6f ? V(q.x, (q.y + 0.6f) / 0.32f).magnitude - 1f : Mathf.Abs(q.x) - 1f) * 0.5f + grow;
-            float d = Shape(0.02f), glass = Shape(0.115f);
+            float shape = MirrorShape(q), d = shape + 0.02f, glass = shape + 0.115f;
             Color c = Fade(C(new[] { 0xC07AFF, 0xFF8AC8 }[kind % 2]), 0.4f * Mathf.Exp(-Mathf.Max(0f, d) * 14f) * K((1f - Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.y))) * 7f));
             Color silver = Color.Lerp(C(0x3E2A5E), C(0xF6EAFF), K(0.5f + 0.5f * Mathf.Sin(p.x * 6f + p.y * 9f) + 0.08f * Mathf.Sin((p.x - p.y) * 46f)));
             silver.a = 1f;

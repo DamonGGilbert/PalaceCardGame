@@ -902,6 +902,7 @@ namespace Palace
                 case FxStyle.Downpour: word = "WASHED OUT!"; colour = new Color(0.65f, 0.88f, 1f); return true;
                 case FxStyle.VeinSurge: word = "SURGE!"; colour = new Color(0.45f, 0.78f, 1f); return true;
                 case FxStyle.KrakenGrip: word = "DRAGGED UNDER!"; colour = new Color(1f, 0.6f, 0.48f); return true;
+                case FxStyle.Illusion: word = "ILLUSION!"; colour = new Color(0.84f, 0.62f, 1f); return true;
                 case FxStyle.PaperCranes: word = "FOLDED!"; colour = new Color(1f, 0.72f, 0.6f); return true;
                 case FxStyle.AllAboard: word = "ALL ABOARD!"; colour = new Color(0.55f, 1f, 0.89f); return true;
                 case FxStyle.Gobstopper: word = "SQUISHED!"; colour = new Color(1f, 0.55f, 0.78f); return true;

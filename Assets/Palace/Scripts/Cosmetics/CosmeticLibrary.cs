@@ -18,7 +18,8 @@ namespace Palace
         NightDrive, Glitch, Katana, // Sunset Drive, Vapor Dream, Crimson Clan
         VanishingAct, CogCrusher, Downpour, VeinSurge, WhiteStrike, KrakenGrip, // Grand Illusion, Clockwork, Downpour, Azure Veins, Matchday White, Kraken
         Gobstopper, SealedTomb, DragonBite, Spaghettified, // Sugar Rush, Pharaoh's Gold, Emerald Dragon, Event Horizon
-        PaperCranes, AllAboard // Origami Garden, Ghost Train
+        PaperCranes, AllAboard, // Origami Garden, Ghost Train
+        Illusion // Shattered Illusion, to go with the Hall of Illusions
     }
 
     // What plays when a player wins the round.
@@ -164,6 +165,7 @@ namespace Palace
             ("fx_frog", "Hungry Frog", 800, FxStyle.Frog),
             ("fx_quickdraw", "Quickdraw", 1200, FxStyle.Quickdraw),
             ("fx_abduction", "Alien Abduction", 1200, FxStyle.Abduction),
+            ("fx_illusion", "Shattered Illusion", 2000, FxStyle.Illusion),
             // Seasonal event rewards (earned during the event, never sold)
             ("fx_event_winter", "Snowstorm", 1, FxStyle.Snow),
             ("fx_event_halloween", "Bat Swarm", 1, FxStyle.Bats)
@@ -214,7 +216,7 @@ namespace Palace
 
             foreach (var (id, name, price, style) in CodeEffects)
                 if (!effects.Exists(e => e.id == id))
-                    effects.Add(new EffectSkin { id = id, displayName = name, price = price, style = style, premium = style == FxStyle.Quickdraw || style == FxStyle.Abduction });
+                    effects.Add(new EffectSkin { id = id, displayName = name, price = price, style = style, premium = style == FxStyle.Quickdraw || style == FxStyle.Abduction || style == FxStyle.Illusion });
             foreach (var (id, name, price, style) in CodeCelebrations)
                 if (!celebrations.Exists(c => c.id == id))
                     celebrations.Add(new CelebrationSkin { id = id, displayName = name, price = price, style = style, premium = style == CelebrationStyle.AllSeeing });

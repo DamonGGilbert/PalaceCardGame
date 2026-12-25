@@ -301,19 +301,21 @@ namespace Palace
             Color good = Color.Lerp(UIKit.Good, Color.white, 0.3f);
             Heading(card, left == 0 ? "All challenges done!" : "Daily challenges", new Vector2(0f, edge - 188f), half - 48f, left == 0 ? good : Sky);
             var dailies = Progress.Dailies;
-            float line = Mathf.Min(62f, (edge * 2f - 216f) / Mathf.Max(1, dailies.Length)), wide = half - 48f;
+            float line = Mathf.Min(78f, (edge * 2f - 216f) / Mathf.Max(1, dailies.Length)), wide = half - 48f;
             for (int i = 0; i < dailies.Length; i++)
             {
                 bool done = Progress.DailyDone(i);
                 int so = done ? dailies[i].Target : Mathf.Min(dailies[i].Target, Progress.DailyProgress(i));
                 float y = edge - 208f - line * (i + 0.5f);
                 UIKit.TickBox(card, 30f, new Vector2(-wide * 0.5f + 15f, y), done);
-                UIKit.Label(card, dailies[i].Text, 20f, new Vector2(wide - 108f, 30f), new Vector2(-12f, y + 7f), TextAlignmentOptions.Left, done ? Quiet : Color.white);
+                float tall = Mathf.Clamp(line - 14f, 30f, 52f), low = y - Mathf.Min(24f, line * 0.5f - 6f); // room for two lines
+                var text = UIKit.Label(card, dailies[i].Text, 20f, new Vector2(wide - 108f, tall), new Vector2(-12f, low + 4f + tall * 0.5f), TextAlignmentOptions.Left, done ? Quiet : Color.white);
+                text.textWrappingMode = TextWrappingModes.Normal;
                 UIKit.Label(card, "+" + dailies[i].Coins, 22f, new Vector2(64f, 30f), new Vector2(wide * 0.5f - 32f, y + 7f), TextAlignmentOptions.Right, done ? Quiet : Sun, true);
                 float bar = wide - 42f, x = 21f;
-                Pill(card, new Color(1f, 1f, 1f, 0.13f), new Vector2(bar, 7f), new Vector2(x, y - 15f));
+                Pill(card, new Color(1f, 1f, 1f, 0.13f), new Vector2(bar, 7f), new Vector2(x, low));
                 float full = bar * so / Mathf.Max(1, dailies[i].Target);
-                if (full > 4f) Pill(card, done ? good : Sky, new Vector2(full, 7f), new Vector2(x - (bar - full) * 0.5f, y - 15f));
+                if (full > 4f) Pill(card, done ? good : Sky, new Vector2(full, 7f), new Vector2(x - (bar - full) * 0.5f, low));
             }
         }
 

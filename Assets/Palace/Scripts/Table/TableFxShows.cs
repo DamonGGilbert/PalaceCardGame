@@ -98,6 +98,7 @@ namespace Palace
                 case FxStyle.ShadowVeil: yield return PoofShow(s); break;
                 case FxStyle.Stampede: yield return LassoShow(s); break;
                 case FxStyle.Eyes: yield return StareShow(s); break;
+                case FxStyle.Illusion: yield return GlassShow(s); break;
                 case FxStyle.Sanctuary: yield return LeafShow(s); break;
                 default: yield return MatchShow(s); break;
             }
@@ -1323,6 +1324,74 @@ namespace Palace
                     if (gone > 0f && gone < 1f)
                         Emit(hit + new Vector2(Random.Range(-0.5f, 0.5f) * s.W, 0f), FxSprites.Dot, new Vector2(Random.Range(-60f, 60f), Random.Range(60f, 200f)), 0.5f, u * 0.2f, new Color(1f, 0.6f, 0.4f), new Color(0.8f, 0f, 0f, 0f), 40f, 0f, 40f);
                 }
+            });
+        }
+
+        // Shattered Illusion: the whole scene was only a reflection. Violet glass shimmers over the cards, cracks in jumps, and bursts, taking them with it.
+        private IEnumerator GlassShow(Show s)
+        {
+            float u = s.H;
+            Color violet = new Color(0.62f, 0.32f, 1f), lilac = new Color(0.92f, 0.82f, 1f);
+            var halo = s.Prop(FxSprites.Dot, Color.clear, new Vector2(s.Half * 2f + u * 3f, u * 3.4f), s.C);
+            halo.transform.SetAsFirstSibling();
+            var holder = UIBuild.Rect("Pane", s.Root, Vector2.zero, s.C);
+            var blow = new Vector2(Random.Range(-0.3f, 0.3f) * s.Half, Random.Range(-0.12f, 0.2f) * u);
+            int seed = Random.Range(0, 9999);
+            float Reach(float a) // a rough-edged slab, long enough for the whole row
+            {
+                float x = Mathf.Cos(a) / (s.Half + u * 0.75f), y = Mathf.Sin(a) / (u * 1.05f);
+                return Mathf.Pow(x * x * x * x + y * y * y * y, -0.25f) * (0.86f + 0.3f * CodeCosmetics.Hash(Mathf.RoundToInt(a * 40f), seed));
+            }
+            var pane = GlassPane.Create(holder, blow, Reach, null, 24, seed, Mathf.Max(2f, u * 0.028f));
+            var sheen = s.Prop(FxSprites.Dot, Color.clear, new Vector2(u * 0.35f, u * 2.6f), s.C);
+            sheen.rectTransform.localEulerAngles = new Vector3(0f, 0f, -24f);
+            AudioManager.PlayNote(12, 0.25f);
+            yield return Act(s, 0.42f, t =>
+            {
+                pane.Pose(0f, -1f, Tween.EaseInOut(t));
+                holder.localScale = Vector3.one * Mathf.Lerp(1.08f, 1f, t);
+                halo.color = new Color(violet.r, violet.g, violet.b, 0.45f * t);
+                sheen.rectTransform.anchoredPosition = s.C + new Vector2(Mathf.Lerp(-s.Half - u, s.Half + u, t), 0f);
+                sheen.color = new Color(1f, 0.92f, 1f, 0.55f * Mathf.Sin(t * Mathf.PI));
+                for (int i = 0; i < s.N; i++) // the cards waver, like a reflection in water
+                {
+                    s.Cards[i].anchoredPosition = s.Homes[i] + new Vector2(Mathf.Sin(t * 14f + i * 1.3f) * u * 0.03f, 0f);
+                    s.Cards[i].localScale = new Vector3(1f + 0.05f * Mathf.Sin(t * 17f + i), 1f, 1f);
+                }
+            });
+            float from = 0f;
+            foreach (float to in new[] { 0.34f, 0.62f, 1f }) // three cracks, each further than the last
+            {
+                if (s.Root == null) yield break;
+                AudioManager.Play(Sfx.Crack, 0.35f + 0.35f * to);
+                Flash(s.C + blow, new Color(lilac.r, lilac.g, lilac.b, 0.8f), u * (0.6f + to));
+                Spray(s.C + blow, FxSprites.Shard, lilac, 5, u * 1.3f, u * 0.13f, 0.4f, -500f);
+                float start = from;
+                yield return Act(s, 0.2f, t =>
+                {
+                    pane.Pose(Mathf.Lerp(start, to, Mathf.Clamp01(t * 3.5f)), -1f, 1f);
+                    holder.anchoredPosition = s.C + Random.insideUnitCircle * (u * 0.035f * (1f - t));
+                });
+                from = to;
+            }
+            yield return Act(s, 0.12f, _ => { }); // a breath of silence
+            if (s.Root == null) yield break;
+            holder.anchoredPosition = s.C;
+            holder.SetAsLastSibling();
+            AudioManager.Play(Sfx.Crack, 1f);
+            AudioManager.Play(Sfx.Boom, 0.35f);
+            Flash(s.C + blow, new Color(0.95f, 0.86f, 1f, 0.95f), s.Half * 2f + u * 2f);
+            Ripple(s.C, new Color(0.78f, 0.5f, 1f, 0.95f));
+            Ripple(s.C, new Color(1f, 0.62f, 0.95f, 0.7f), 0.1f);
+            for (int i = 0; i < s.N; i++)
+            {
+                Break(s, i, 2, 3, u * 1.5f, 420f, 0.85f);
+                Spray(s.Homes[i], FxSprites.Shard, Color.Lerp(violet, lilac, Random.value), 7, u * 2.8f, u * 0.24f, 0.85f, -520f);
+            }
+            yield return Act(s, 0.95f, t =>
+            {
+                pane.Pose(1f, t * GlassPane.Over, 1f);
+                halo.color = new Color(violet.r, violet.g, violet.b, 0.6f * (1f - t));
             });
         }
 

@@ -333,6 +333,8 @@
       Ghost Ship Bay, Sugar Kingdom, Neon Horizon, Midnight Carnival, Eye of the Storm, Hollow Manor
 - [x] Five deep-sky ones after Edge of Nothing: Total Eclipse, Twin Abyss, Heart of a Star, The Wormhole, Shattered World (`WorldArtSky.cs`, `WorldViewScenesSky.cs`)
 - [x] Three of overwhelming power, listed first: Starbreaker, Thousand Fates, Hall of Illusions (`WorldArtPower.cs`, `WorldViewScenesPower.cs`)
+- [x] The Hall of Illusions shatters: the great mirror cracks and bursts into violet glass every few seconds, and the whole hall does when the pile burns (`Visuals/GlassPane.cs`)
+- [x] Shattered Illusion burn (20,000 coins) made from the same glass
 - [x] They look towards whoever's turn it is, stir when the pile burns, and show behind the main menu when equipped
 - [x] All drawn in code (`Worlds.cs`, `WorldView*.cs`, `WorldArt*.cs`); the watching eyes stay special to the secret boss
 - [x] Full test games in the newer ones and seven of the first twenty with no errors; painted in under 3 s each on the PC

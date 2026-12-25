@@ -17,6 +17,7 @@ namespace Palace
         private System.Random rng;
         private bool still;
         private int waiting;
+        private const float StirLength = 1.8f; // seconds
         private float stirredAt = -10f, stir;
         private Vector2 look, lookAt;
 
@@ -43,7 +44,7 @@ namespace Palace
         private void Update()
         {
             if (still || !UIMotion.Enabled) return;
-            stir = Mathf.Clamp01(1f - (Time.unscaledTime - stirredAt) / 1.8f);
+            stir = Mathf.Clamp01(1f - (Time.unscaledTime - stirredAt) / StirLength);
             look = Vector2.Lerp(look, lookAt, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 4f));
             Pose(Time.unscaledTime);
         }
@@ -133,6 +134,7 @@ namespace Palace
         }
 
         private Scene scene;
+        private Image backdrop; // the painting itself
 
         // pieces
 
@@ -154,7 +156,7 @@ namespace Palace
 
         private void Paint()
         {
-            var image = UIBuild.Image("Scene", transform, null, Color.white, SceneSize, Vector2.zero);
+            var image = backdrop = UIBuild.Image("Scene", transform, null, Color.white, SceneSize, Vector2.zero);
             image.enabled = false;
             waiting++;
             scene = Scene.Enter(World, still ? 384 : Full, s => Show(image, s));

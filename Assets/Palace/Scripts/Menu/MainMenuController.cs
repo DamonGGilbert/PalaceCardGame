@@ -2303,6 +2303,11 @@ namespace Palace
                 yield return new WaitForSecondsRealtime(0.45f);
                 TestShots.Capture(Path.Combine(dir, skin.world + "_stir.png"));
                 yield return new WaitForSecondsRealtime(0.3f);
+                for (int shot = 0; shot < 9 && only.Length > 0; shot++) // one asked for by name: watched for a while longer
+                {
+                    TestShots.Capture(Path.Combine(dir, skin.world + "_" + shot + ".png"));
+                    yield return new WaitForSecondsRealtime(0.75f);
+                }
                 Destroy(world.gameObject);
             }
             if (only == "")

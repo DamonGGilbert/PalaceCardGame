@@ -51,6 +51,7 @@ namespace Palace
                 case FxStyle.SealedTomb: return Scarab;
                 case FxStyle.DragonBite: return EmeraldDragon(DragonFrames - 1);
                 case FxStyle.Spaghettified: return BlackHoleWhole;
+                case FxStyle.Illusion: return BrokenGlass;
                 case FxStyle.Abduction: return Saucer;
                 case FxStyle.Water: return Shark;
                 case FxStyle.Inferno: return Dragon;
@@ -712,6 +713,30 @@ namespace Palace
             Layer(ref c, Color.Lerp(C(0xFFF6FA), C(0xFF9CC4), Mathf.Clamp01(1.25f - p.magnitude * 1.4f)), petals);
             Layer(ref c, C(0xE8A21E), Circle(p, Vector2.zero, 0.20f));
             Layer(ref c, C(0xFFE067), Circle(p, V(-0.03f, 0.03f), 0.15f));
+            return c;
+        });
+
+        // Violet glass, bursting: the pieces part further the nearer they are to the edge.
+        public static Sprite BrokenGlass => Get("brokenglass", 256, p =>
+        {
+            Vector2 Seed(int x, int y) => V((x + CodeCosmetics.Hash(x + 40, y + 7)) * 0.36f, (y + CodeCosmetics.Hash(x + 9, y + 60)) * 0.36f);
+            Vector2 q = p / (1f + 0.16f * p.magnitude), best = Vector2.zero;
+            float near = 9f, second = 9f;
+            int cx = Mathf.FloorToInt(q.x / 0.36f), cy = Mathf.FloorToInt(q.y / 0.36f), id = 0;
+            for (int x = cx - 2; x <= cx + 2; x++)
+                for (int y = cy - 2; y <= cy + 2; y++)
+                {
+                    Vector2 at = Seed(x, y);
+                    float d = (q - at).sqrMagnitude;
+                    if (d < near) { second = near; near = d; best = at; id = x * 31 + y; }
+                    else if (d < second) second = d;
+                }
+            Color c = new Color(0.62f, 0.3f, 1f, 0.55f * Mathf.Exp(-p.sqrMagnitude * 3f));
+            if (best.magnitude > 0.76f) return c;
+            float edge = Mathf.Sqrt(second) - Mathf.Sqrt(near), gap = 0.012f + 0.09f * best.magnitude, shade = CodeCosmetics.Hash(id, 3);
+            Color glass = Color.Lerp(C(0x5A22C8), C(0xE8C4FF), Mathf.Clamp01(0.25f + 0.5f * shade + 0.7f * (q.y - best.y) + 0.5f * (q.x - best.x)));
+            Layer(ref c, Color.white, gap - edge);
+            Layer(ref c, glass, gap + 0.04f - edge);
             return c;
         });
 
