@@ -133,11 +133,11 @@ namespace Palace
         {
             Vector2 q = V(p.x / 0.56f, p.y);
             float shape = MirrorShape(q), d = shape + 0.02f, glass = shape + 0.115f;
-            Color c = Fade(C(new[] { 0xC07AFF, 0xFF8AC8 }[kind % 2]), 0.4f * Mathf.Exp(-Mathf.Max(0f, d) * 14f) * K((1f - Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.y))) * 7f));
+            Color c = Fade(C(PowerList1[kind % 2]), 0.4f * Mathf.Exp(-Mathf.Max(0f, d) * 14f) * K((1f - Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.y))) * 7f));
             Color silver = Color.Lerp(C(0x3E2A5E), C(0xF6EAFF), K(0.5f + 0.5f * Mathf.Sin(p.x * 6f + p.y * 9f) + 0.08f * Mathf.Sin((p.x - p.y) * 46f)));
             silver.a = 1f;
             Lay(ref c, silver, d, px * 1.3f);
-            Color low = C(new[] { 0xFF7A3A, 0x0E4A3A, 0x2A3A8A, 0xB8E4F4, 0x6A0E1E, 0xF0C060, 0xE07AFF, 0xFF5A8A, 0x7AC8FF }[kind]), high = C(new[] { 0x5A1A5E, 0x7AE8A0, 0x05060F, 0x4A7AB4, 0xFF9A3A, 0x3A8AA8, 0x1C0A48, 0x2A0838, 0x120E50 }[kind]);
+            Color low = C(PowerList2[kind]), high = C(PowerList3[kind]);
             const float shore = -0.34f;
             bool wet = p.y < shore;
             Vector2 at = p;
@@ -218,5 +218,10 @@ namespace Palace
             Lay(ref c, skin, d * 0.45f, px * 2f);
             return c;
         }
+
+        // Fixed lists used while painting: making them again for every pixel was slow.
+        private static readonly int[] PowerList1 = { 0xC07AFF, 0xFF8AC8 };
+        private static readonly int[] PowerList2 = { 0xFF7A3A, 0x0E4A3A, 0x2A3A8A, 0xB8E4F4, 0x6A0E1E, 0xF0C060, 0xE07AFF, 0xFF5A8A, 0x7AC8FF };
+        private static readonly int[] PowerList3 = { 0x5A1A5E, 0x7AE8A0, 0x05060F, 0x4A7AB4, 0xFF9A3A, 0x3A8AA8, 0x1C0A48, 0x2A0838, 0x120E50 };
     }
 }

@@ -149,7 +149,7 @@ namespace Palace
 
         // drawing
 
-        private const int Size = 160;
+        public const int Size = 160;
         public const float Inner = 0.80f, Outer = 0.96f;   // the ring, as fractions of the half-size
 
         // The ring drawn into a white-on-transparent texture with its own colours.

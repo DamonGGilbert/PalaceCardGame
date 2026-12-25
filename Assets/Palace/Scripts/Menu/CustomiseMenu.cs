@@ -641,10 +641,18 @@ namespace Palace
                 OpenPreview(item);
             });
             if (!(item is EffectSkin) && !(item is CelebrationSkin)) return;
+            AvatarArt.PaintAll(() => MovingPictures(item), null, false); // ready by the time you tap it
             var badge = UIBuild.Image("Play", hit.transform, UIKit.CircleSprite, new Color(0f, 0f, 0f, 0.65f), new Vector2(54f, 54f), new Vector2(120f, -48f));
             badge.raycastTarget = false;
             UIBuild.Image("Ring", badge.transform, FxSprites.Ring, UIKit.Gold, new Vector2(54f, 54f), Vector2.zero).raycastTarget = false;
             UIBuild.Image("Arrow", badge.transform, FxSprites.Chevron, UIKit.Gold, new Vector2(28f, 28f), new Vector2(3f, 0f)).raycastTarget = false;
+        }
+
+        // Everything drawn that a burn or win needs to play.
+        private static void MovingPictures(CosmeticItem item)
+        {
+            if (item is EffectSkin effect) BurnArt.Warm(effect.style);
+            else if (item is CelebrationSkin win) TableFx.WinPictures(win.style);
         }
 
         public void TestClosePreview() => ClosePreview();
@@ -723,6 +731,9 @@ namespace Palace
                 var fx = TableFx.AttachTo(stage, cardTheme);
                 IEnumerator Play()
                 {
+                    bool painted = false;
+                    AvatarArt.PaintAll(() => MovingPictures(item), () => painted = true, true);
+                    for (float waited = 0f; !painted && waited < 3f; waited += Time.unscaledDeltaTime) yield return null;
                     if (item is EffectSkin effect)
                     {
                         var cards = new List<Card>

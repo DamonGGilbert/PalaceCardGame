@@ -15,7 +15,7 @@ namespace Palace
 
         private readonly List<Action<float>> moves = new List<Action<float>>(); // called every frame with the time
         private System.Random rng;
-        private bool still;
+        private bool still, building;
         private int waiting;
         private const float StirLength = 1.8f; // seconds
         private float stirredAt = -10f, stir;
@@ -34,7 +34,9 @@ namespace Palace
             view.World = world;
             view.still = still;
             view.rng = new System.Random(900 + (int)world);
+            view.building = true;
             view.Build();
+            view.building = false;
             view.Pose(8f);
             return view;
         }
@@ -52,11 +54,12 @@ namespace Palace
         private void OnDestroy()
         {
             if (scene != null) scene.Leave();
+            if (small != null) small.Leave();
         }
 
         // the painted scene
 
-        private const int Full = 1280; // pixels across
+        private const int Full = 1280, Small = 384; // pixels across
 
         // Lets go of a painting that's no longer worn or showing.
         public static void Tidy() => Scene.Tidy();
@@ -67,6 +70,7 @@ namespace Palace
             private (TableWorld, int) key;
             private Color32[] pixels;
             private int users, strips;
+            private volatile bool gone; // closed before it was finished: stop painting it
             private Sprite sprite;
             private event Action<Sprite> Painted;
 
@@ -79,10 +83,13 @@ namespace Palace
                 {
                     if (s.Wanted) continue;
                     all.Remove(s.key);
+                    s.gone = true;
                     DrawnArt.Destroy(s.sprite);
                     s.sprite = null;
                 }
             }
+
+            public static bool Has(TableWorld world, int width) => all.ContainsKey((world, width));
 
             // Paints a world (or shares it, if it's already up somewhere) and hands it over when it's done.
             public static Scene Enter(TableWorld world, int width, Action<Sprite> show)
@@ -105,7 +112,7 @@ namespace Palace
                 Color32[] into = pixels;
                 ArtPainter.Queue(() =>
                 {
-                    for (int y = from; y < to; y++)
+                    for (int y = from; y < to && !gone; y++)
                         for (int x = 0; x < w; x++)
                             into[y * w + x] = ThemeArt.WorldScene(world, new Vector2(((x + 0.5f) / w - 0.5f) * 3f, ((y + 0.5f) / h - 0.5f) * 1.5f));
                     return Array.Empty<Color32>();
@@ -133,7 +140,8 @@ namespace Palace
             }
         }
 
-        private Scene scene;
+        private Scene scene, small;
+        private Image standIn;
         private Image backdrop; // the painting itself
 
         // pieces
@@ -149,7 +157,7 @@ namespace Palace
             if (this == null || image == null || sprite == null) return;
             image.sprite = sprite;
             image.enabled = true;
-            if (still || !UIMotion.Enabled) return;
+            if (still || building || !UIMotion.Enabled) return; // ready straight away: nothing to fade in from
             image.canvasRenderer.SetAlpha(0f);
             image.CrossFadeAlpha(1f, 0.6f, true);
         }
@@ -159,7 +167,22 @@ namespace Palace
             var image = backdrop = UIBuild.Image("Scene", transform, null, Color.white, SceneSize, Vector2.zero);
             image.enabled = false;
             waiting++;
-            scene = Scene.Enter(World, still ? 384 : Full, s => Show(image, s));
+            scene = Scene.Enter(World, still ? Small : Full, s =>
+            {
+                Show(image, s);
+                if (image != null && standIn != null) Destroy(standIn.gameObject, 0.7f);
+            });
+            if (still || image.enabled || !Scene.Has(World, Small)) return;
+            // The small one from its tile in Customise stands in until the big one is painted.
+            var soft = standIn = UIBuild.Image("SoftScene", transform, null, Color.white, SceneSize, Vector2.zero);
+            soft.enabled = false;
+            soft.transform.SetSiblingIndex(image.transform.GetSiblingIndex());
+            small = Scene.Enter(World, Small, s =>
+            {
+                if (soft == null) return;
+                soft.sprite = s;
+                soft.enabled = true;
+            });
         }
 
         // A drawn picture: painted in the background, then faded in.

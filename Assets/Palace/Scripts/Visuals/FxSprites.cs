@@ -315,20 +315,9 @@ namespace Palace
 
         private static Sprite MakeAlpha(string name, int size, Func<float, float, float> alpha)
         {
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
-            {
-                name = name,
-                wrapMode = TextureWrapMode.Clamp,
-                filterMode = FilterMode.Bilinear
-            };
-            var pixels = new Color32[size * size];
-            for (int y = 0; y < size; y++)
-                for (int x = 0; x < size; x++)
-                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)(alpha(x + 0.5f, y + 0.5f) * 255f));
-            tex.SetPixels32(pixels);
-            tex.Apply();
-            DrawnTextures.Track(tex); // restored if the phone wipes graphics memory
-            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+            // Drawn like every other picture, so it can be painted ahead of time too.
+            float half = size * 0.5f;
+            return AvatarArt.Make(name, (u, v) => new Color(1f, 1f, 1f, alpha((u + 1f) * half, (v + 1f) * half)), size);
         }
     }
 }

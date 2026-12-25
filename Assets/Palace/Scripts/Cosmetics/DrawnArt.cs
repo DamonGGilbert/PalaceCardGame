@@ -30,6 +30,7 @@ namespace Palace
                 foreach (var item in library.Items(category))
                     if (item.id != worn && item is IDrawnArt art) art.ReleaseArt(inUse);
             }
+            BurnArt.ReleaseUnused(inUse);
             foreach (var table in library.tables) if (table != Cosmetics.Table) table.Release(); // big previews of tables
         }
 

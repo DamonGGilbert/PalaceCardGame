@@ -230,6 +230,7 @@ namespace Palace
         }
 
         // One layer of it: the picture, or the glass over the top.
+        [RequireComponent(typeof(CanvasRenderer))] // the Editor complains without it; a built game adds it by itself
         private sealed class Sheet : MaskableGraphic
         {
             private GlassPane pane;

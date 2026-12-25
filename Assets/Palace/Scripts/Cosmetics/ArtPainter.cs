@@ -18,6 +18,7 @@ namespace Palace
             public Action<Color32[]> done;
             public Action dropped;
             public Color32[] pixels;
+            public string name;
         }
 
         private const float FrameBudgetMs = 4f; // main-thread time each frame for turning painted pixels into pictures
@@ -32,12 +33,23 @@ namespace Palace
         private static ArtPainter pump;
 
         // Paint in the background. paint must be pure maths (no Unity objects); done runs on the main thread.
-        public static void Queue(Func<Color32[]> paint, Action<Color32[]> done, bool isUrgent, Action dropped)
+        public static void Queue(Func<Color32[]> paint, Action<Color32[]> done, bool isUrgent, Action dropped, string name = null)
         {
             Start();
-            var job = new Job { paint = paint, done = done, dropped = dropped };
+            var job = new Job { paint = paint, done = done, dropped = dropped, name = name };
             lock (gate) (isUrgent ? urgent : later).Enqueue(job);
             if (!noThreads) signal.Release();
+        }
+
+        // Someone is waiting for this one after all: it goes ahead of the pictures that can wait.
+        public static void Hurry(string name)
+        {
+            lock (gate)
+                for (int i = later.Count; i > 0; i--)
+                {
+                    Job job = later.Dequeue();
+                    (job.name == name ? urgent : later).Enqueue(job);
+                }
         }
 
         // Forget everything still waiting to be painted (the screen that wanted it has closed).

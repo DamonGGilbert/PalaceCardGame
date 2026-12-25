@@ -125,21 +125,60 @@ namespace Palace
             finally { wanted = null; }
             if (jobs.Count == 0) { done(ready); return; }
             var (name, paint, size) = jobs[0];
-            if (soon.TryGetValue(name, out var others)) { others.Add(() => done(ask())); return; }
+            if (soon.TryGetValue(name, out var others)) { others.Add(() => done(ask())); ArtPainter.Hurry(name); return; }
             soon[name] = new List<System.Action> { () => done(ask()) };
-            PaintSoon(name, paint, size);
+            PaintSoon(name, paint, size, true);
         }
 
-        private static void PaintSoon(string name, System.Func<float, float, Color> paint, int size)
+        private static bool onlyPainted; // Make only hands over what has been painted already
+        private static readonly HashSet<string> browsed = new HashSet<string>(); // painted for the shop: they can go when its tab closes
+        public static bool Browsed(string name) => browsed.Remove(name);
+
+        // Paints everything `ask` asks for in the background, for the shop, and says when it is all there. hurry: someone is waiting for it.
+        public static void PaintAll(System.Action ask, System.Action done, bool hurry)
+        {
+            var jobs = wanted = new List<(string name, System.Func<float, float, Color> paint, int size)>();
+            try { ask(); }
+            finally { wanted = null; }
+            int left = jobs.Count;
+            if (left == 0) { done?.Invoke(); return; }
+            void Made()
+            {
+                onlyPainted = true;
+                try { ask(); }
+                finally { onlyPainted = false; }
+                if (--left == 0) done?.Invoke();
+            }
+            foreach (var (name, paint, size) in jobs)
+            {
+                browsed.Add(name);
+                if (soon.TryGetValue(name, out var others))
+                {
+                    others.Add(Made);
+                    if (hurry) ArtPainter.Hurry(name);
+                    continue;
+                }
+                soon[name] = new List<System.Action> { Made };
+                PaintSoon(name, paint, size, hurry);
+            }
+        }
+
+        private static void PaintSoon(string name, System.Func<float, float, Color> paint, int size, bool hurry)
         {
             var pixels = new Color[size * size];
-            ArtPainter.Queue(() => { PaintRows(paint, size, pixels, 0, size); return System.Array.Empty<Color32>(); }, ok =>
+            int strips = size >= 320 ? 4 : 1, left = strips; // a big picture is shared out between the painters
+            bool whole = true;
+            for (int i = 0; i < strips; i++) Strip(size * i / strips, size * (i + 1) / strips);
+
+            void Strip(int from, int to) => ArtPainter.Queue(() => { PaintRows(paint, size, pixels, from, to); return System.Array.Empty<Color32>(); }, ok =>
             {
-                if (ok != null) painted[name] = pixels;
+                whole &= ok != null;
+                if (--left > 0) return;
+                if (whole) painted[name] = pixels;
                 var waiting = soon[name];
                 soon.Remove(name);
                 foreach (var show in waiting) show();
-            }, true, () => PaintSoon(name, paint, size)); // someone may still want it after its screen has closed
+            }, hurry, () => Strip(from, to), name); // someone may still want it after its screen has closed
         }
 
         // Finished with what PaintAhead painted (or it went wrong: anything missing is painted when it's needed).
@@ -160,6 +199,7 @@ namespace Palace
                 if (!wanted.Exists(w => w.name == name)) wanted.Add((name, paint, size));
                 return null;
             }
+            if (onlyPainted && !painted.ContainsKey(name)) return null;
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, name = name };
             if ((painting == null || painting.IsCompleted) && painted.TryGetValue(name, out Color[] pixels)) painted.Remove(name);
             else

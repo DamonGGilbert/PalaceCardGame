@@ -73,7 +73,7 @@ namespace Palace
                 Lay(ref c, stone, d, WorldPx);
                 if (i > 3 && d < 0f)
                 {
-                    float size = half * 0.62f, sign = Rune(V((away + 0f) / size, (up - 0.63f) * tall / size), new[] { 0, 0, 0, 0, 0, 2, 2, 3, 5, 0, 3, 5 }[i]) * size;
+                    float size = half * 0.62f, sign = Rune(V((away + 0f) / size, (up - 0.63f) * tall / size), SkyList1[i]) * size;
                     c += C(0x9AD0FF) * (K(0.5f - sign / WorldPx) * 0.8f + Mathf.Exp(-Mathf.Max(0f, sign) * 70f) * 0.4f);
                 }
             }
@@ -324,5 +324,8 @@ namespace Palace
             Lay(ref c, rock, r - edge, px * 1.3f);
             return c;
         }
+
+        // Fixed lists used while painting: making them again for every pixel was slow.
+        private static readonly int[] SkyList1 = { 0, 0, 0, 0, 0, 2, 2, 3, 5, 0, 3, 5 };
     }
 }

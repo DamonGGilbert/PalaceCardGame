@@ -475,7 +475,7 @@ namespace Palace
             under.a = 1f;
             Lay(ref c, under, gills, px);
             Color skin = Color.Lerp(cap * 0.45f, Color.Lerp(cap, Color.white, 0.35f), K(0.75f - V(p.x + 0.25f, q.y - 0.45f).magnitude * 0.9f));
-            foreach (var spot in new[] { V(-0.4f, 0.3f), V(-0.02f, 0.46f), V(0.38f, 0.26f), V(0.1f, 0.16f), V(-0.2f, 0.08f), V(0.62f, 0.1f), V(-0.66f, 0.1f) })
+            foreach (var spot in WorldList1)
                 skin = Color.Lerp(skin, Color.Lerp(cap, Color.white, 0.8f), K((0.09f - V(q.x - spot.x, (q.y - spot.y) * 1.2f).magnitude) * 30f));
             skin.a = 1f;
             Lay(ref c, skin, top, px);
@@ -586,7 +586,7 @@ namespace Palace
             Color body = Color.Lerp(C(0x2A2048), C(0x9A6E8E), K(0.35f - p.x * 0.45f + facet * 0.6f - crag * 0.6f + p.y * 0.4f));
             body.a = 1f;
             Lay(ref c, body, rock * 0.6f, px);
-            foreach (var gem in new[] { V(-0.36f, -0.24f), V(0.28f, -0.3f), V(0.02f, -0.52f) })
+            foreach (var gem in WorldList2)
                 Lay(ref c, Color.Lerp(C(0x36D8F0), C(0xE8FFFF), K((p.x - gem.x) * -14f + 0.5f)), Mathf.Max(Mathf.Abs(p.x - gem.x) * 1.7f + Mathf.Abs(p.y - gem.y) - 0.12f, rock * 0.3f), px);
             float grass = Mathf.Max(Oval(p, 0f, 0.05f, reach, 0.095f), 0f - 0.06f - p.y - 0.05f * Mathf.Abs(Mathf.Sin(p.x * 26f)));
             Color green = Color.Lerp(C(0x1E7A5C), C(0x9AF0A0), K(0.4f + (p.y - 0.02f) * 6f - p.x * 0.3f));
@@ -636,5 +636,9 @@ namespace Palace
             Lay(ref c, paper, d, px);
             return c;
         }
+
+        // Fixed lists used while painting: making them again for every pixel was slow.
+        private static readonly Vector2[] WorldList1 = { V(-0.4f, 0.3f), V(-0.02f, 0.46f), V(0.38f, 0.26f), V(0.1f, 0.16f), V(-0.2f, 0.08f), V(0.62f, 0.1f), V(-0.66f, 0.1f) };
+        private static readonly Vector2[] WorldList2 = { V(-0.36f, -0.24f), V(0.28f, -0.3f), V(0.02f, -0.52f) };
     }
 }

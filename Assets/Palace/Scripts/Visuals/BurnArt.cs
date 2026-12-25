@@ -16,6 +16,17 @@ namespace Palace
             return cache[name] = AvatarArt.Make("burn_" + name, (u, v) => paint(new Vector2(u, v)), size);
         }
 
+        // Lets go of the pictures painted for browsing the shop that nothing is showing.
+        public static void ReleaseUnused(HashSet<Sprite> inUse)
+        {
+            foreach (var entry in new List<KeyValuePair<string, Sprite>>(cache))
+            {
+                if (entry.Value == null || inUse.Contains(entry.Value) || !AvatarArt.Browsed("burn_" + entry.Key)) continue;
+                cache.Remove(entry.Key);
+                DrawnArt.Destroy(entry.Value);
+            }
+        }
+
         private static readonly Color Ink = new Color(0.13f, 0.10f, 0.15f);
         private static readonly Color Cream = new Color(0.99f, 0.96f, 0.90f);
 
@@ -24,6 +35,10 @@ namespace Palace
         private static float Oval(Vector2 p, float x, float y, float rx, float ry) => (V((p.x - x) / rx, (p.y - y) / ry).magnitude - 1f) * Mathf.Min(rx, ry);
         private static float Line(Vector2 p, float ax, float ay, float bx, float by, float half) => Segment(p, V(ax, ay), V(bx, by)) - half;
         private static float Block(Vector2 p, float x, float y, float hx, float hy, float round, float turn = 0f) => Box(Rotate(p - V(x, y), turn), V(hx, hy), round);
+        private static float Min(float a, float b) => a < b ? a : b;
+        private static float Min(float a, float b, float c) => Min(Min(a, b), c);
+        private static float Min(float a, float b, float c, float d) => Min(Min(a, b), Min(c, d));
+        private static float Min(float a, float b, float c, float d, float e) => Min(Min(a, b, c), Min(d, e));
         private static float Min(params float[] d) { float m = d[0]; foreach (float x in d) m = Mathf.Min(m, x); return m; }
 
         // The one picture that says what a burn does, for its tile in Customise. Null for those that have none.

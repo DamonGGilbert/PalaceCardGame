@@ -74,10 +74,17 @@ namespace Palace
         // Draws a win's pictures ahead of time, so the big moment doesn't stutter.
         public static void WarmWin(CelebrationStyle style)
         {
+            ResultsScreen.Warm();
+            WinPictures(style);
+        }
+
+        // The pictures of the win itself.
+        public static void WinPictures(CelebrationStyle style)
+        {
             _ = WinOf(style);
             _ = BurnArt.GoldCrown;
-            ResultsScreen.Warm();
             _ = FxSprites.Rays;
+            if (style == CelebrationStyle.Melody) _ = FxSprites.TrebleClef;
             if (style == CelebrationStyle.PaintBomb) _ = BurnArt.BigSplat;
             if (style == CelebrationStyle.Confetti) _ = BurnArt.Balloon;
             if (style == CelebrationStyle.Thunderclap) _ = BurnArt.Bolt;

@@ -374,11 +374,12 @@ namespace Palace
                 OpenMultiplayer();
                 StartCoroutine(multi.RunNetTest(args[netArg + 1], players));
             }
-            else if (TestShots.ArtSheet()) { }
+            else if (TestShots.ArtSheet() || TestShots.PriceList()) { }
             else if (Array.IndexOf(args, "-palace-menushots") >= 0) StartCoroutine(MenuShots());
             else if (Array.IndexOf(args, "-palace-strikeshots") >= 0) StartCoroutine(StrikeShots());
             else if (Array.IndexOf(args, "-palace-friendshots") >= 0) StartCoroutine(FriendShots());
             else if (Array.IndexOf(args, "-palace-burnshots") >= 0) StartCoroutine(BurnShots());
+            else if (Array.IndexOf(args, "-palace-previewtimes") >= 0) StartCoroutine(PreviewTimes());
             else if (Array.IndexOf(args, "-palace-field") >= 0) StartCoroutine(FieldShots());
             else if (Array.IndexOf(args, "-palace-worlds") >= 0) StartCoroutine(WorldShots());
             else if (Array.IndexOf(args, "-palace-equip") >= 0) StartCoroutine(EquipCheck());
@@ -1688,6 +1689,46 @@ namespace Palace
                 yield return new WaitForSecondsRealtime(0.4f);
                 customise.TestPreview(CosmeticCategory.Table, -1);
             }
+            Application.Quit();
+        }
+
+        // Testing only (-palace-previewtimes <category> [part/parts] [look seconds]): how long each big preview holds the game up.
+        private IEnumerator PreviewTimes()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            int at = Array.IndexOf(args, "-palace-previewtimes");
+            var cat = (CosmeticCategory)Enum.Parse(typeof(CosmeticCategory), args[at + 1]);
+            string[] part = args[at + 2].Split((char)47);
+            float look = float.Parse(args[at + 3], System.Globalization.CultureInfo.InvariantCulture);
+            while (!mainPanel.activeSelf) yield return null;
+            yield return new WaitForSecondsRealtime(1f);
+            if (popup != null) ClosePopup();
+            Show(customisePanel);
+            var items = CosmeticLibrary.Instance.Items(cat).Where(x => cat != CosmeticCategory.Table || LiveTables.IsLive(x)).ToList();
+            for (int i = int.Parse(part[0]); i < items.Count; i += int.Parse(part[1]))
+            {
+                customise.TestIdFilter = items[i].id;
+                customise.TestShow(cat, 1f);
+                yield return new WaitForSecondsRealtime(look);
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                customise.TestPreviewId(cat, items[i].id);
+                double open = watch.Elapsed.TotalMilliseconds, last = open, worst = 0, worstAt = 0, ready = -1, seen = -1;
+                int slow = 0;
+                var world = UnityEngine.Object.FindObjectsByType<WorldView>().FirstOrDefault(w => w.transform.parent.name == "View" && w.transform.parent.parent.name == "Stage");
+                while (watch.Elapsed.TotalSeconds < (cat == CosmeticCategory.Celebration ? 3.2 : 2.2))
+                {
+                    yield return null;
+                    double now = watch.Elapsed.TotalMilliseconds;
+                    if (now - last > worst) { worst = now - last; worstAt = now; }
+                    if (now - last > 40) slow++;
+                    if (seen < 0 && world != null && world.GetComponentsInChildren<Image>().Any(m => m.enabled && m.name.EndsWith("Scene"))) seen = now;
+                    if (ready < 0 && world != null && world.Ready) ready = now;
+                    last = now;
+                }
+                Debug.Log("[PreviewTimes] " + items[i].id + " open=" + open.ToString("0") + " worst=" + worst.ToString("0") + " at=" + worstAt.ToString("0") + " slow=" + slow + (world != null ? " sharp=" + ready.ToString("0") + " world=" + seen.ToString("0") : ""));
+                customise.TestPreview(CosmeticCategory.Table, -1);
+            }
+            Debug.Log("[PreviewTimes] done");
             Application.Quit();
         }
 

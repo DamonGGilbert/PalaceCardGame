@@ -22,6 +22,7 @@ namespace Palace
             public Vector2 C;                 // the middle of the row of cards
             public float W, H, Half, Scale;   // one card's size, and half the row's width
             public Look Look;
+            public readonly Dictionary<(int card, int cx, int cy), RectTransform> Cut = new Dictionary<(int, int, int), RectTransform>(); // pieces made ahead
             public FxStyle Style;
             public int N => Cards.Count;
             public Color Edge => new Color(Look.Edge.r, Look.Edge.g, Look.Edge.b, 1f);
@@ -57,6 +58,9 @@ namespace Palace
             s.Half = s.Homes[s.N - 1].x - s.C.x + w * 0.5f;
             bool cropped = style == FxStyle.Neon || style == FxStyle.Overload || style == FxStyle.Inferno || style == FxStyle.Eyes || style == FxStyle.Classic || style == FxStyle.Shredder || style == FxStyle.VeinSurge || style == FxStyle.KrakenGrip;
             if (!cropped) foreach (var card in s.Cards) card.GetComponent<RectMask2D>().enabled = false; // a mask can't follow a turning card
+
+            var (cols, rows) = CutOf(style);
+            if (cols > 0) StartCoroutine(CutAhead(s, cols, rows));
 
             switch (style)
             {
@@ -104,6 +108,7 @@ namespace Palace
                 case FxStyle.Sanctuary: yield return LeafShow(s); break;
                 default: yield return MatchShow(s); break;
             }
+            foreach (var left in s.Cut.Values) if (left != null) Destroy(left.gameObject);
             if (s.Root != null) Destroy(s.Root.gameObject);
         }
 
@@ -129,6 +134,59 @@ namespace Palace
             public float Spin, Life, Max;
         }
 
+        // How a burn will break its cards, when it breaks them all at once.
+        private static (int cols, int rows) CutOf(FxStyle style)
+        {
+            switch (style)
+            {
+                case FxStyle.Overload: return (3, 4);
+                case FxStyle.Frostbite: case FxStyle.Illusion: case FxStyle.Thunderstrike: return (2, 3);
+                case FxStyle.Downpour: return (7, 1);
+                case FxStyle.CogCrusher: return (4, 3);
+                case FxStyle.Kaboom: return (1, 2);
+                default: return (0, 0);
+            }
+        }
+
+        // Makes the pieces a few at a time while the show plays, so the moment they fly apart doesn't stutter.
+        private IEnumerator CutAhead(Show s, int cols, int rows)
+        {
+            var watch = new System.Diagnostics.Stopwatch();
+            for (int i = 0; i < s.N; i++)
+                for (int k = 0; k < cols * rows; k++)
+                {
+                    if (watch.Elapsed.TotalMilliseconds > 2.0 || !watch.IsRunning)
+                    {
+                        yield return null;
+                        watch.Restart();
+                    }
+                    if (s.Root == null || s.Cards[i] == null || !s.Cards[i].gameObject.activeSelf) yield break; // broken already
+                    var cell = (i, k / rows, k % rows);
+                    if (s.Cut.ContainsKey(cell)) continue;
+                    RectTransform piece = CutPiece(s, i, cols, rows, k / rows, k % rows);
+                    piece.GetComponent<CanvasGroup>().alpha = 0f;
+                    s.Cut[cell] = piece;
+                }
+        }
+
+        // One piece of a card, showing its own part of the picture.
+        private RectTransform CutPiece(Show s, int i, int cols, int rows, int cx, int cy)
+        {
+            var size = new Vector2(s.W / cols, s.H / rows);
+            var img = UIBuild.Image("Piece", Layer, null, Color.white, size, Vector2.zero);
+            img.raycastTarget = false;
+            img.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+            img.gameObject.AddComponent<CanvasGroup>();
+            CardView card = table != null ? CardFactory.Spawn(table.CardPrefab, table.CardTheme, img.transform) : CardFactory.Spawn(null, ownCards, img.transform);
+            card.SetInteractable(false);
+            card.ShowCard(s.Faces[i], true);
+            var rt = (RectTransform)card.transform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = -new Vector2((cx - (cols - 1) * 0.5f) * size.x, (cy - (rows - 1) * 0.5f) * size.y);
+            rt.localScale = Vector3.one * s.Scale;
+            return img.rectTransform;
+        }
+
         private readonly List<Piece> pieces = new List<Piece>();
 
         // Breaks a card into real pieces that fly apart.
@@ -140,20 +198,16 @@ namespace Palace
                 for (int cy = 0; cy < rows; cy++)
                 {
                     var off = new Vector2((cx - (cols - 1) * 0.5f) * size.x, (cy - (rows - 1) * 0.5f) * size.y);
-                    var img = UIBuild.Image("Piece", Layer, null, Color.white, size, centre + off);
-                    img.raycastTarget = false;
-                    img.gameObject.AddComponent<Mask>().showMaskGraphic = false;
-                    CardView card = table != null ? CardFactory.Spawn(table.CardPrefab, table.CardTheme, img.transform) : CardFactory.Spawn(null, ownCards, img.transform);
-                    card.SetInteractable(false);
-                    card.ShowCard(s.Faces[i], true);
-                    var rt = (RectTransform)card.transform;
-                    rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-                    rt.anchoredPosition = -off;
-                    rt.localScale = Vector3.one * s.Scale;
+                    if (s.Cut.TryGetValue((i, cx, cy), out RectTransform piece) && piece != null) piece.SetAsLastSibling();
+                    else piece = CutPiece(s, i, cols, rows, cx, cy);
+                    s.Cut.Remove((i, cx, cy));
+                    piece.anchoredPosition = centre + off;
+                    var fade = piece.GetComponent<CanvasGroup>();
+                    fade.alpha = 1f;
                     Vector2 way = off.sqrMagnitude < 1f ? Random.insideUnitCircle : off.normalized;
                     pieces.Add(new Piece
                     {
-                        Rt = img.rectTransform, Fade = img.gameObject.AddComponent<CanvasGroup>(), Velocity = way * push + new Vector2(Random.Range(-40f, 40f), Random.Range(20f, 110f)),
+                        Rt = piece, Fade = fade, Velocity = way * push + new Vector2(Random.Range(-40f, 40f), Random.Range(20f, 110f)),
                         Spin = turn * Random.Range(0.5f, 1.2f) * (Random.value < 0.5f ? -1f : 1f), Life = life, Max = life
                     });
                 }

@@ -496,7 +496,7 @@ namespace Palace
                 col += s.b * (Mathf.Exp(-Mathf.Abs(shape - at) * 34f) * (1f - f) * 0.6f);
             }
             float x = l.x + 0.9f, trace = 0f;
-            foreach (float at in new[] { 0.28f, 1.52f }) // the trace
+            foreach (float at in BacksList1) // the trace
             {
                 float d = (x - at) / 0.05f;
                 trace += 0.34f * Mathf.Exp(-d * d) - 0.17f * Mathf.Exp(-(d - 1.7f) * (d - 1.7f)) - 0.09f * Mathf.Exp(-(d + 1.6f) * (d + 1.6f));
@@ -541,7 +541,7 @@ namespace Palace
             skin = Color.Lerp(skin, C(0xFFD08A), 0.45f * Mathf.Exp(-Mathf.Pow((m - P(-0.36f, 0.42f)).magnitude * 3.2f, 2f)));
             col = Color.Lerp(col, skin, Cover(d * 0.62f * cell));
             var f = P(Mathf.Abs(m.x), m.y);
-            float eye = EmojiArt.Polygon(f - P(0.36f, 0.14f), new[] { P(-0.18f, -0.10f), P(0.20f, -0.06f), P(0.16f, 0.24f) }), nose = EmojiArt.Polygon(m - P(0f, -0.06f), new[] { P(-0.08f, -0.07f), P(0.08f, -0.07f), P(0f, 0.09f) });
+            float eye = EmojiArt.Polygon(f - P(0.36f, 0.14f), BacksList2), nose = EmojiArt.Polygon(m - P(0f, -0.06f), BacksList3);
             float grin = Mathf.Max(Mathf.Max(m.y + 0.16f - 0.42f * f.x * f.x - 0.02f, -(m.y + 0.48f - 0.62f * f.x * f.x)), f.x - 0.66f);
             float tooth = Mathf.Min(EmojiArt.Box(f - P(0.17f, -0.17f), P(0.055f, 0.08f), 0.01f), EmojiArt.Box(f - P(0.36f, -0.33f), P(0.055f, 0.08f), 0.01f));
             float face = Mathf.Min(Mathf.Min(eye, nose), Mathf.Max(grin, -tooth));
@@ -1138,5 +1138,10 @@ namespace Palace
             col.a = Mathf.Clamp01(light * 1.5f + twinkle + 0.45f * edge * Smooth(0.3f, 0.6f, dust));
             return col;
         }
+
+        // Fixed lists used while painting: making them again for every pixel was slow.
+        private static readonly float[] BacksList1 = { 0.28f, 1.52f };
+        private static readonly Vector2[] BacksList2 = { P(-0.18f, -0.10f), P(0.20f, -0.06f), P(0.16f, 0.24f) };
+        private static readonly Vector2[] BacksList3 = { P(-0.08f, -0.07f), P(0.08f, -0.07f), P(0f, 0.09f) };
     }
 }

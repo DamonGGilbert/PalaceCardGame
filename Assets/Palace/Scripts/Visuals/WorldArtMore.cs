@@ -57,7 +57,7 @@ namespace Palace
             for (int i = 0; i < 4; i++) // hills iced in stripes
             {
                 float x = p.x * (1.5f + i * 0.1f) + i * 1.7f, h = -0.06f - 0.17f * i + Ridge(x, i) * 0.4f + 0.12f * Mathf.Pow(Mathf.Abs(p.x) / 1.5f, 2f), d = p.y - h;
-                Color one = C(new[] { 0xE86AA0, 0x7A5AD0, 0xD84A88, 0x4A2A80 }[i]), two = C(new[] { 0xF6A8C8, 0x9A7AE8, 0xF07AAC, 0x5E3A98 }[i]);
+                Color one = C(MoreList1[i]), two = C(MoreList2[i]);
                 Color hill = Mathf.Repeat(d * 9f + 0.25f * Mathf.Sin(x * 2f), 1f) < 0.5f ? one : two;
                 hill *= Mathf.Lerp(0.95f, 0.5f, K(-d * 2.2f));
                 if (d > -0.022f - 0.012f * Mathf.Sin(x * 40f)) hill = C(0xFFEAF2); // icing running over the top
@@ -84,7 +84,7 @@ namespace Palace
             }
             for (int i = 0; i < 4; i++) // pipes
             {
-                float y = new[] { 0.62f, 0.5f, -0.56f, -0.66f }[i] + 0.02f * i, half = 0.032f - 0.006f * (i % 2), d = Mathf.Abs(p.y - y) - half;
+                float y = MoreList3[i] + 0.02f * i, half = 0.032f - 0.006f * (i % 2), d = Mathf.Abs(p.y - y) - half;
                 float round = Mathf.Sqrt(K(1f - Mathf.Pow((p.y - y) / half, 2f))), joint = Mathf.Abs(Mathf.Repeat(p.x * 1.7f + i * 0.3f, 1f) - 0.5f);
                 if (joint < 0.03f) d -= 0.009f;
                 Color pipe = Color.Lerp(C(0x1E0F08), C(i % 2 == 0 ? 0xC07A3A : 0xA8683C), round * (0.4f + 0.4f * K((p.y - y) / half + 0.6f)));
@@ -222,7 +222,7 @@ namespace Palace
             c = Color.Lerp(c, C(0xFFF0D0) * shade, moon);
             for (int i = 0; i < 5; i++) // from the far ones to the near ones
             {
-                float at = new[] { -0.45f, 0.3f, -0.95f, 1.02f, 0f }[i], w = new[] { 0.24f, 0.22f, 0.36f, 0.38f, 0.3f }[i], tall = new[] { 0.17f, 0.15f, 0.27f, 0.29f, 0.2f }[i];
+                float at = MoreList4[i], w = MoreList5[i], tall = MoreList6[i];
                 if (i == 4) continue; // the middle stays clear for the cards
                 float x = p.x - at, eave = ground + tall, peak = eave + tall * 0.85f;
                 if (Mathf.Abs(x) > w * 1.3f || p.y > peak + 0.1f || p.y < ground) continue;
@@ -370,7 +370,7 @@ namespace Palace
             Color dark = C(0x0C0716);
             Lay(ref c, dark, house, WorldPx);
             float pane = 9f;
-            foreach (var w in new[] { V(-0.23f, 0.1f), V(0.23f, 0.06f), V(0f, 0.19f), V(-0.115f, 0.03f), V(0.115f, 0.03f), V(0f, 0.36f) })
+            foreach (var w in MoreList7)
                 pane = Mathf.Min(pane, EmojiArt.Box(h - w, V(0.017f, 0.03f), 0.016f));
             Lay(ref c, C(0xFFC23A), pane, WorldPx);
             c += C(0xFF9A2E) * (Mathf.Exp(-Mathf.Max(0f, pane) * 34f) * 0.3f);
@@ -443,7 +443,7 @@ namespace Palace
             var c = new Color(0.45f, 0.85f, 1f, 0.34f * Mathf.Exp(-V(p.x, p.y + 0.5f).magnitude * 2.4f) * K((1f - p.magnitude) * 4f));
             for (int i = 0; i < 7; i++)
             {
-                float lean = new[] { -52f, 48f, -32f, 30f, -14f, 16f, 1f }[i], tall = new[] { 0.7f, 0.76f, 1.0f, 0.95f, 1.34f, 1.18f, 1.72f }[i], half = 0.09f + 0.035f * (i / 2);
+                float lean = MoreList8[i], tall = MoreList9[i], half = 0.09f + 0.035f * (i / 2);
                 Vector2 q = Turn(p - V(lean * -0.0035f, -0.95f), lean);
                 float d = Mathf.Max(Mathf.Abs(q.x) - half * K((tall - q.y) / (half * 2.6f)), Mathf.Max(-q.y, q.y - tall));
                 Color ice = q.x < -half * 0.25f ? C(0xE4FBFF) : q.x < half * 0.35f ? C(0x86D4FA) : C(0x3A86D0);
@@ -463,7 +463,7 @@ namespace Palace
             float d = Line(q, 0.1f, 0f, 0.93f, 0f, 0.009f);
             for (int i = 0; i < 5; i++)
             {
-                float at = 0.28f + i * 0.14f, len = new[] { 0.12f, 0.2f, 0.24f, 0.16f, 0.08f }[i];
+                float at = 0.28f + i * 0.14f, len = MoreList10[i];
                 d = Mathf.Min(d, Line(q, at, 0f, at + len * 0.6f, len * 0.85f, 0.007f));
             }
             d = Mathf.Min(d, Mathf.Min(Mathf.Abs(q.x - 0.17f) - 0.006f, Circle(q, 0.95f, 0f, 0.025f)));
@@ -655,7 +655,7 @@ namespace Palace
             for (int m = 0; m < 3; m++)
                 for (int s = 0; s < 2; s++)
                 {
-                    float at = new[] { -0.42f, 0.04f, 0.46f }[m], y = new[] { 0.02f, 0.06f, 0f }[m] + s * new[] { 0.36f, 0.45f, 0.35f }[m], w = new[] { 0.19f, 0.23f, 0.17f }[m] * (1f - 0.22f * s), h = new[] { 0.15f, 0.19f, 0.145f }[m];
+                    float at = MoreList11[m], y = MoreList12[m] + s * MoreList13[m], w = MoreList14[m] * (1f - 0.22f * s), h = MoreList15[m];
                     Vector2 q = p - V(at + 0.05f * Mathf.Cos((p.y - y) / h * 1.5f), y);
                     if (Mathf.Abs(q.x) > w + 0.02f || Mathf.Abs(q.y) > h + 0.02f) continue;
                     float tear = Rough(p.x * 13f + m * 5f, p.y * 9f + s * 3f), d = Mathf.Max(Mathf.Abs(q.x) - w, Mathf.Max(q.y - h, -h - q.y + 0.09f * tear));
@@ -710,7 +710,7 @@ namespace Palace
             Color skin = C(0x8A3208);
             for (int i = 0; i < 5; i++)
             {
-                float at = new[] { -0.52f, 0.52f, -0.27f, 0.27f, 0f }[i], d = Oval(p, at, -0.12f, i < 2 ? 0.36f : 0.38f, 0.6f);
+                float at = MoreList16[i], d = Oval(p, at, -0.12f, i < 2 ? 0.36f : 0.38f, 0.6f);
                 Color rib = Color.Lerp(C(0xFFA02E), C(0x9A3606), K(V((p.x - at + 0.06f) * 2.1f, (p.y - 0.12f) * 1.1f).magnitude * 1.05f - 0.1f));
                 rib.a = 1f;
                 Lay(ref c, skin, d - 0.02f, px);
@@ -722,5 +722,23 @@ namespace Palace
             Lay(ref c, C(0xFFB43A), hole, px);
             return c;
         }
+
+        // Fixed lists used while painting: making them again for every pixel was slow.
+        private static readonly int[] MoreList1 = { 0xE86AA0, 0x7A5AD0, 0xD84A88, 0x4A2A80 };
+        private static readonly int[] MoreList2 = { 0xF6A8C8, 0x9A7AE8, 0xF07AAC, 0x5E3A98 };
+        private static readonly float[] MoreList3 = { 0.62f, 0.5f, -0.56f, -0.66f };
+        private static readonly float[] MoreList4 = { -0.45f, 0.3f, -0.95f, 1.02f, 0f };
+        private static readonly float[] MoreList5 = { 0.24f, 0.22f, 0.36f, 0.38f, 0.3f };
+        private static readonly float[] MoreList6 = { 0.17f, 0.15f, 0.27f, 0.29f, 0.2f };
+        private static readonly Vector2[] MoreList7 = { V(-0.23f, 0.1f), V(0.23f, 0.06f), V(0f, 0.19f), V(-0.115f, 0.03f), V(0.115f, 0.03f), V(0f, 0.36f) };
+        private static readonly float[] MoreList8 = { -52f, 48f, -32f, 30f, -14f, 16f, 1f };
+        private static readonly float[] MoreList9 = { 0.7f, 0.76f, 1.0f, 0.95f, 1.34f, 1.18f, 1.72f };
+        private static readonly float[] MoreList10 = { 0.12f, 0.2f, 0.24f, 0.16f, 0.08f };
+        private static readonly float[] MoreList11 = { -0.42f, 0.04f, 0.46f };
+        private static readonly float[] MoreList12 = { 0.02f, 0.06f, 0f };
+        private static readonly float[] MoreList13 = { 0.36f, 0.45f, 0.35f };
+        private static readonly float[] MoreList14 = { 0.19f, 0.23f, 0.17f };
+        private static readonly float[] MoreList15 = { 0.15f, 0.19f, 0.145f };
+        private static readonly float[] MoreList16 = { -0.52f, 0.52f, -0.27f, 0.27f, 0f };
     }
 }

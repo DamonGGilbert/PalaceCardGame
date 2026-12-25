@@ -236,6 +236,9 @@ namespace Palace
                     celebrations.Add(new CelebrationSkin { id = set.WinId, displayName = set.winName, price = set.Price(StrikeCollections.WinPrice), style = set.win, premium = true });
             }
 
+            foreach (var t in tables)
+                if (t.id.StartsWith(LiveTables.IdPrefix)) t.price = LiveTables.Price; // whatever the library was generated with
+
             Worlds.AddTo(tables); // the no-table worlds
 
             // Card backs and banners drawn in code (cute, girly, cool and classic designs; the animated ones are dear).
@@ -245,6 +248,8 @@ namespace Palace
                 if (!backs.Exists(x => x.id == b.id)) backs.Add(b);
             foreach (var b in CodeCosmetics.Banners)
                 if (!banners.Exists(x => x.id == b.id)) banners.Add(b);
+
+            ShopPrices.Apply(this);
 
             // The long run of country flags goes at the end of each list, so the other designs come first.
             FlagsLast(tables);
