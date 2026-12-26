@@ -121,6 +121,9 @@ namespace Palace
         }
 
         public static TableSkin Table => Library != null ? Equipped(CosmeticCategory.Table, Library.tables) : null;
+        // The boss's own world, played in instead of your table (null for every other game).
+        public static TableSkin BossTable;
+        public static TableSkin PlayingOn => BossTable ?? Table;
         public static DeckSkin Deck => Library != null ? Equipped(CosmeticCategory.Deck, Library.decks) : null;
         public static BackSkin Back => Library != null ? Equipped(CosmeticCategory.CardBack, Library.backs) : null;
         public static BannerSkin Banner => Library != null ? Equipped(CosmeticCategory.Banner, Library.banners) : null;

@@ -162,7 +162,7 @@ namespace Palace
             EnsureBuilt();
             if (tableTheme != null) tableImage.sprite = tableTheme.CurrentTable;
 
-            TableSkin skin = Cosmetics.Table;
+            TableSkin skin = Cosmetics.PlayingOn;
             CosmeticLibrary lib = CosmeticLibrary.Instance;
             bool wantWater = skin != null && skin.animatedWater && lib != null && lib.waterCaustics != null && lib.feltMask != null;
             if (wantWater && water == null)

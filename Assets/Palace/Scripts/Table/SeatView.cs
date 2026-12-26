@@ -248,6 +248,33 @@ namespace Palace
         private const float TimerSize = 108f;    // a thin ring hugging the picture and its frame
         private const int RedSeconds = 10;
 
+        private GameObject bossGlow;
+
+        // The boss of Five Waves: a red glow behind them, and a small red tag.
+        public void SetBoss(bool on)
+        {
+            EnsureBuilt();
+            if (!on || bossGlow != null) { UIBuild.SetActive(bossGlow != null ? bossGlow.GetComponent<Image>() : null, on); if (bossTag != null) bossTag.SetActive(on); return; }
+            var glow = UIBuild.Image("BossGlow", content, FxSprites.Dot, new Color(1f, 0.08f, 0.05f, 0.9f), Size + new Vector2(300f, 220f), Vector2.zero);
+            var near = UIBuild.Image("Near", glow.transform, FxSprites.Dot, new Color(1f, 0.16f, 0.08f, 0.95f), plate.rectTransform.sizeDelta + new Vector2(230f, 130f), Vector2.zero); // brightest round their name
+            near.raycastTarget = false;
+            near.transform.position = plate.transform.position;
+            glow.raycastTarget = false;
+            glow.transform.SetAsFirstSibling();
+            glow.gameObject.AddComponent<Pulse>().Amount = 0.05f;
+            bossGlow = glow.gameObject;
+            var tag = UIBuild.Image("BossTag", plate.transform, FxSprites.Bubble, UIKit.Gold, new Vector2(92f, 34f), new Vector2(0f, 38f));
+            tag.type = Image.Type.Sliced;
+            tag.raycastTarget = false;
+            var red = UIBuild.Image("Red", tag.transform, FxSprites.Bubble, new Color(0.78f, 0.10f, 0.08f), new Vector2(86f, 28f), Vector2.zero);
+            red.type = Image.Type.Sliced;
+            red.raycastTarget = false;
+            UIKit.Label(tag.transform, "BOSS", 20f, new Vector2(86f, 28f), Vector2.zero, TMPro.TextAlignmentOptions.Center, Color.white, true).raycastTarget = false;
+            bossTag = tag.gameObject;
+        }
+
+        private GameObject bossTag;
+
         public void SetTurn(bool value)
         {
             EnsureBuilt();

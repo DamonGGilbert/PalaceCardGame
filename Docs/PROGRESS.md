@@ -367,7 +367,7 @@
 
 ## Five Waves, a daily run with changing rules ✅ (code)
 - [x] Five games in a row, from Daily games. Every wave switches 1 to 3 card powers off and deals 1, 3 or 5 face-down cards each (`Core/WaveRules.cs`)
-- [x] 4 or 5, 5 or 6, 6 or 7, 3 to 5, then 2 or 3 players, and the computers go from easy to hard. Only coming last loses a wave
+- [x] 4 or 5, 5 or 6, 6 or 7, 3 to 5 players, then one against one with the boss, and the computers go from easy to hard. Only coming last loses a wave
 - [x] One loss lets you try that wave again (same rules, new cards); a second loss ends the run. Beating all five pays 1,000 coins, on top of what each game earns
 - [x] The next run opens 24 hours after a run is started, and a run has to be finished in that time (`App/WaveRun.cs`). It's kept if the app is closed; giving up from the pause menu counts as a loss
 - [x] A card before each wave shows its rules (`Game/WaveIntro.cs`). Every other game still deals three face-down cards. Test: `-palace-autoplay 9 -palace-waves`
@@ -386,4 +386,11 @@
 - [x] The Shop and Customise buttons on the menu are bright and change colour (`Visuals/ShopGlow.cs`)
 - [x] UK English checked across the game's text
 - [x] Friend codes tested online with two copies: added by a pasted code, invited, joined with no code, and played to the end. Test: `-palace-net friend-host|friend-join -palace-bycode`
+- [ ] Not yet tried on a real phone
+
+## Spin all, a boss for wave 5, and Performance in Settings ✅ (code)
+- [x] With two or more spins waiting, Spin all uses every one (and any extra spins won) at the same chances, then deals the prizes as cards that turn over, with the totals underneath. Tapping a new item offers to equip it (`UI/WheelCards.cs`). Test: `-palace-spinall <dir>`
+- [x] Wave 5 is always one against one with a boss: a character with a red glow and a BOSS tag, in a random moving world of their own (`WaveRun.BossTable`, `SeatView.SetBoss`)
+- [x] Trying a wave again brings back the same opponents in the same cosmetics, and the same boss world (`WaveRun.PeopleSeed`); only the cards change
+- [x] Settings says Performance: Normal or High (was 30 or 60 FPS)
 - [ ] Not yet tried on a real phone

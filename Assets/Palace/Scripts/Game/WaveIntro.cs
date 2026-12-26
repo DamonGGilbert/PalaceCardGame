@@ -10,16 +10,27 @@ namespace Palace
     // Shown before each game of Five Waves: which wave it is, how many face-down cards there are, and which card powers work this time.
     public static class WaveIntro
     {
+        private static readonly Color BossRed = new Color(1f, 0.36f, 0.28f);
         public static System.Action Shown; // test pictures only
 
-        public static IEnumerator Show(RectTransform hud, CardTheme theme, WaveRules wave, bool chanceUsed)
+        public static IEnumerator Show(RectTransform hud, CardTheme theme, WaveRules wave, bool chanceUsed, string boss = null, Sprite face = null)
         {
             var layer = UIKit.Layer(hud, "WaveIntro", UIKit.Scrim);
             layer.SetAsLastSibling();
             Transform p = UIKit.PopupPanel(layer, new Vector2(1560f, 930f), 1.3f);
             Pips(p, new Vector2(0f, 408f), 84f, wave.Number - 1, wave.Number, true);
-            UIKit.Label(p, Loc.F("Wave {0} of {1}", wave.Number, WaveRules.Count), 66f, new Vector2(1200f, 84f), new Vector2(0f, 312f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            string who = wave.Players == 2 ? Loc.T("Just you and one computer") : Loc.F("You and {0} computers", wave.Players - 1);
+            UIKit.Label(p, boss != null ? Loc.T("Final wave: the boss") : Loc.F("Wave {0} of {1}", wave.Number, WaveRules.Count), 66f, new Vector2(1200f, 84f), new Vector2(0f, 312f), TextAlignmentOptions.Center, boss != null ? BossRed : UIKit.Gold, true);
+            if (boss != null)
+            {
+                // The boss, glowing red.
+                var at = new Vector2(-590f, 270f);
+                var glow = UIBuild.Image("Boss glow", p, FxSprites.Dot, new Color(1f, 0.12f, 0.06f, 0.85f), new Vector2(330f, 330f), at);
+                glow.raycastTarget = false;
+                glow.gameObject.AddComponent<Pulse>().Amount = 0.08f;
+                UIBuild.Image("Ring", p, UIKit.CircleSprite, BossRed, new Vector2(188f, 188f), at).raycastTarget = false;
+                if (face != null) UIBuild.Image("Face", p, face, Color.white, new Vector2(176f, 176f), at).raycastTarget = false;
+            }
+            string who = boss != null ? Loc.F("Just you against {0}, in {1}", boss, Cosmetics.BossTable.displayName) : wave.Players == 2 ? Loc.T("Just you and one computer") : Loc.F("You and {0} computers", wave.Players - 1);
             UIKit.Label(p, who + ", " + Loc.T(wave.Level == 0 ? "easy" : wave.Level == 1 ? "normal" : "hard"), 28f, new Vector2(1200f, 42f), new Vector2(0f, 256f), TextAlignmentOptions.Center, UIKit.Text);
 
             var pop = new List<Transform>();
@@ -33,7 +44,7 @@ namespace Palace
             UIKit.Label(p, (down == 1 ? Loc.T("1 face-down card each") : Loc.F("{0} face-down cards each", down)) + "  <color=#FFFFFF66>•</color>  <color=#7FE3FF>" + Loc.T(WaveRules.TwistNames[(int)wave.Extra]) + "</color>", 30f, new Vector2(1440f, 44f), new Vector2(0f, 58f), TextAlignmentOptions.Center, down == 3 ? UIKit.Text : UIKit.Gold, true);
 
             pop.AddRange(RulesPanel.Tiles(p, theme, wave.Rules, -36f));
-            UIKit.Label(p, chanceUsed ? "Don't come last! Your extra try is used, so this is the one that counts." : "Don't come last! You can lose once and try the wave again.", 27f, new Vector2(1400f, 44f),
+            UIKit.Label(p, boss != null ? chanceUsed ? "Beat the boss! Your extra try is used, so this is the one that counts." : "Beat the boss! You can lose once and try again." : chanceUsed ? "Don't come last! Your extra try is used, so this is the one that counts." : "Don't come last! You can lose once and try the wave again.", 27f, new Vector2(1400f, 44f),
                 new Vector2(0f, -272f), TextAlignmentOptions.Center, chanceUsed ? RulesPanel.Off : UIKit.Text, true);
             bool go = false;
             UIKit.Button(p, "START", new Vector2(420f, 100f), new Vector2(0f, -372f), () => go = true, true, 42f);

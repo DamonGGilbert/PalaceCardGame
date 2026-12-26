@@ -75,7 +75,7 @@ namespace Palace
             private event Action<Sprite> Painted;
 
             // Worth having: it's up somewhere, or it's the one you play in (so going from the menu to a game doesn't paint it again).
-            private bool Wanted => users > 0 || key.Item2 == Full && Cosmetics.Table != null && Cosmetics.Table.world == key.Item1;
+            private bool Wanted => users > 0 || key.Item2 == Full && (Cosmetics.Table != null && Cosmetics.Table.world == key.Item1 || Cosmetics.BossTable != null && Cosmetics.BossTable.world == key.Item1);
 
             public static void Tidy()
             {

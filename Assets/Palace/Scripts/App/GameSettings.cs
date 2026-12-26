@@ -8,7 +8,7 @@ namespace Palace
         public enum AnimationSpeed { Off = 0, Fast = 1, Normal = 2 }
 
         public static readonly string[] AnimationNames = { "Off", "Fast", "Normal" };
-        public static readonly string[] FrameRateNames = { "30 FPS", "60 FPS" };
+        public static readonly string[] FrameRateNames = { "Normal", "High" };
         public static readonly string[] TableColourNames = { "Pub", "Green", "Blue", "Red" };
         public static readonly string[] CardBackNames = { "Pub", "Burgundy", "Navy" };
         public static readonly string[] BotSpeedNames = { "Relaxed", "Normal", "Quick" };
@@ -45,7 +45,7 @@ namespace Palace
             set => PlayerPrefs.SetInt("palace.anim", (int)value);
         }
 
-        // 0 = 30 FPS (battery saver), 1 = 60 FPS.
+        // Settings calls this Performance: 0 = Normal (30 frames a second, easier on the battery), 1 = High (60).
         public static int FrameRateIndex
         {
             get => PlayerPrefs.GetInt("palace.fps", 1);

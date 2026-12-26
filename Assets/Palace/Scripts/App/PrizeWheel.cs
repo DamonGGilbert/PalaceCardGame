@@ -101,6 +101,9 @@ namespace Palace
             public int Index;
             public Prize[] Wheel;    // the wheel that was spun (a new one is drawn straight after)
             public string Message;
+            public int Coins, Xp, Spins; // what it paid
+            public CosmeticItem Item;
+            public Prize Won => Wheel[Index];
         }
 
         public static event Action Changed;
@@ -252,6 +255,28 @@ namespace Palace
         // Uses a spin (the free one first, then a bonus one), picks a prize from the wheel on show, gives it, then draws the next wheel.
         public static Result Spin()
         {
+            Result r = SpinOnce();
+            if (r.Index < 0) return r;
+            if (r.Item != null) ItemReveal.Won(r.Item);
+            PlayerPrefs.Save();
+            Changed?.Invoke();
+            return r;
+        }
+
+        public const int MostAtOnce = 24;
+
+        // Uses every spin, and any extra spins won on the way, at the same chances as one at a time. The new items wait on the prize cards instead of popping up.
+        public static List<Result> SpinAll()
+        {
+            var all = new List<Result>();
+            while (SpinsAvailable > 0 && all.Count < MostAtOnce) all.Add(SpinOnce());
+            PlayerPrefs.Save();
+            Changed?.Invoke();
+            return all;
+        }
+
+        private static Result SpinOnce()
+        {
             if (FreeSpinReady) LastFreeSpin = DateTime.UtcNow;
             else if (BonusSpins > 0) PlayerPrefs.SetInt(BonusKey, BonusSpins - 1);
             else return new Result { Index = -1 };
@@ -266,19 +291,19 @@ namespace Palace
                 if (roll < 0) break;
             }
 
-            string message = Give(wheel[index]);
+            var won = new Result { Index = index, Wheel = wheel };
+            won.Message = Give(wheel[index], ref won);
             current = NewLayout();   // the next spin gets a fresh wheel
             Progress.WheelSpun();    // the "Spin the prize wheel" daily
-            PlayerPrefs.Save();
-            Changed?.Invoke();
-            return new Result { Index = index, Wheel = wheel, Message = message };
+            return won;
         }
 
-        private static string Give(Prize prize)
+        private static string Give(Prize prize, ref Result r)
         {
             switch (prize.Type)
             {
                 case Kind.Coins:
+                    r.Coins = prize.Amount;
                     Cosmetics.AddCoins(prize.Amount); // saved and fingerprinted (WalletGuard)
                     if (prize.Jackpot) return Loc.F("JACKPOT! +{0} coins!", prize.Amount.ToString("N0"));
                     if (prize.Amount == 1) return Loc.T("1 coin. Better luck next time!");
@@ -287,16 +312,19 @@ namespace Palace
                 case Kind.Lottery:
                 {
                     int won = 1 + Rng.Next(prize.Amount);
+                    r.Coins = won;
                     Cosmetics.AddCoins(won);
                     return Loc.F("Coin lottery: you won {0} coins!", won.ToString("N0"));
                 }
 
                 case Kind.Xp:
+                    r.Xp = prize.Amount;
                     Progress.AwardXp(prize.Amount);
                     return Loc.F("You won {0} XP!", prize.Amount);
 
                 case Kind.SpinAgain:
                     // Always given, even with the bonus bank full (a little over the limit at most).
+                    r.Spins = prize.Amount;
                     PlayerPrefs.SetInt(BonusKey, Mathf.Min(BonusSpins + prize.Amount, MaxBonusSpins + 2));
                     return prize.Amount > 1 ? Loc.F("{0} more spins!", prize.Amount) : Loc.T("Spin again!");
 
@@ -305,11 +333,12 @@ namespace Palace
                     CosmeticItem item = PickUnowned(prize.From, out CosmeticCategory category);
                     if (item == null)
                     {
+                        r.Coins = prize.FallbackCoins;
                         Cosmetics.AddCoins(prize.FallbackCoins);
                         return Loc.F("You own them all already, so +{0} coins!", prize.FallbackCoins.ToString("N0"));
                     }
                     Cosmetics.Grant(item.id);
-                    ItemReveal.Won(item);
+                    r.Item = item;
                     return Loc.F("New {0}: {1}!", Loc.T(CategoryName(category)), Loc.T(item.displayName));
                 }
             }
@@ -332,6 +361,9 @@ namespace Palace
 
         // Testing only: pretend you own everything (true) or nothing (false); null = your real collection.
         private static bool? TestOwnsAll;
+
+        // Testing only: wheels as if nothing is owned yet (null = the real collection).
+        public static void TestCollection(bool? ownsAll) { TestOwnsAll = ownsAll; current = NewLayout(); }
 
         // Testing: how many cosmetic slots turn up across this many new wheels, owning everything or nothing.
         public static int TestCosmeticSlots(bool ownAll, int wheels)
@@ -406,7 +438,7 @@ namespace Palace
                     : p.Label;
                 lines.Add(what + ":  " + Chance(wheel, p) + "%");
             }
-            return Loc.F("A free spin every {0} hours, plus a bonus spin for every {1} games you finish and for finishing all 3 daily challenges (keep up to {2}). Spins are always free.",
+            return Loc.F("A free spin every {0} hours, plus a bonus spin for every {1} games you finish and for finishing all 3 daily challenges (keep up to {2}). Spins are always free. Spin all uses every spin at once, at the same chances.",
                        FreeSpinHours, GamesPerBonusSpin, MaxBonusSpins)
                    + "\n\n" + Loc.T("Every spin gets a new wheel, picked at random. Chances on this wheel:")
                    + "\n" + string.Join("\n", lines);

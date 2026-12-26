@@ -287,6 +287,7 @@ namespace Palace
         {
             GameLaunch.Duel = false;
             GameLaunch.Wave = false;
+            Cosmetics.BossTable = null;
             int menuColourArg = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-menucolour"); // testing only
             if (menuColourArg >= 0 && menuColourArg + 1 < Environment.GetCommandLineArgs().Length
                 && int.TryParse(Environment.GetCommandLineArgs()[menuColourArg + 1], out int mc)) MenuColours.TestIndex = mc;
@@ -339,7 +340,7 @@ namespace Palace
             bool automated = Array.IndexOf(runArgs, "-palace-autoplay") >= 0 || Array.IndexOf(runArgs, "-palace-net") >= 0 || Array.IndexOf(runArgs, "-palace-nametest") >= 0
                              || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0 || Array.IndexOf(runArgs, "-palace-shoptest") >= 0
                              || Array.IndexOf(runArgs, "-palace-strikeshots") >= 0 || Array.IndexOf(runArgs, "-palace-friendshots") >= 0 || Array.IndexOf(runArgs, "-palace-liveshots") >= 0
-                             || Array.IndexOf(runArgs, "-palace-burnshots") >= 0 || Array.IndexOf(runArgs, "-palace-worlds") >= 0 || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-tipstest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0 || Array.IndexOf(runArgs, "-palace-field") >= 0 || Array.IndexOf(runArgs, "-palace-equip") >= 0 || Array.IndexOf(runArgs, "-palace-fixes") >= 0 || Array.IndexOf(runArgs, "-palace-leavetest") >= 0 || Array.IndexOf(runArgs, "-palace-levels") >= 0;
+                             || Array.IndexOf(runArgs, "-palace-burnshots") >= 0 || Array.IndexOf(runArgs, "-palace-worlds") >= 0 || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-tipstest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0 || Array.IndexOf(runArgs, "-palace-field") >= 0 || Array.IndexOf(runArgs, "-palace-equip") >= 0 || Array.IndexOf(runArgs, "-palace-spinall") >= 0 || Array.IndexOf(runArgs, "-palace-fixes") >= 0 || Array.IndexOf(runArgs, "-palace-leavetest") >= 0 || Array.IndexOf(runArgs, "-palace-levels") >= 0;
             firstRunTest = Array.IndexOf(runArgs, "-palace-firstrun") >= 0; // testing only: the first-launch order
             if (firstRunTest) AdConsent.TestAsk = true;
             bool backFromGame = GameLaunch.SplashShown;
@@ -383,6 +384,7 @@ namespace Palace
             else if (Array.IndexOf(args, "-palace-field") >= 0) StartCoroutine(FieldShots());
             else if (Array.IndexOf(args, "-palace-worlds") >= 0) StartCoroutine(WorldShots());
             else if (Array.IndexOf(args, "-palace-equip") >= 0) StartCoroutine(EquipCheck());
+            else if (Array.IndexOf(args, "-palace-spinall") >= 0) StartCoroutine(SpinAllShots());
             else if (Array.IndexOf(args, "-palace-fixes") >= 0) StartCoroutine(FixesCheck());
             else if (Array.IndexOf(args, "-palace-levels") >= 0) StartCoroutine(LevelCheck());
             else if (Array.IndexOf(args, "-palace-custperf") >= 0) StartCoroutine(CustomisePerf());
@@ -966,7 +968,7 @@ namespace Palace
             wheelButton = wheelHit.gameObject.AddComponent<Button>();
             wheelButton.targetGraphic = wheelHit;
             wheelHit.gameObject.AddComponent<ButtonBounce>();
-            wheelButton.onClick.AddListener(() => { AudioManager.Play(Sfx.Button, 0.7f); PrizeWheelPanel.Open(root); });
+            wheelButton.onClick.AddListener(() => { AudioManager.Play(Sfx.Button, 0.7f); PrizeWheelPanel.Open(root, DrawPrize); });
             var wface = UIBuild.Rect("Face", wrt, new Vector2(wheelSize, wheelSize), Vector2.zero);
             var wfaceImg = wface.gameObject.AddComponent<RawImage>();
             wfaceImg.texture = PrizeWheelPanel.IconTexture();
@@ -1363,7 +1365,7 @@ namespace Palace
             Row(a, "Computer speed", y);
             UIKit.Segmented(a, GameSettings.BotSpeedNames, GameSettings.BotSpeed, controlSize, new Vector2(controlX, y), i => GameSettings.BotSpeed = i);
             y -= step;
-            Row(a, "Frame rate", y);
+            Row(a, "Performance", y);
             UIKit.Segmented(a, GameSettings.FrameRateNames, GameSettings.FrameRateIndex, controlSize, new Vector2(controlX, y), i => GameSettings.FrameRateIndex = i);
 
             // Playing
@@ -2301,6 +2303,55 @@ namespace Palace
             Cosmetics.AddCoins(coins - Cosmetics.Coins);
             Debug.Log("[Levels] TEST DONE, wrong: " + bad);
             yield return null;
+            Application.Quit();
+        }
+
+        private void DrawPrize(CosmeticItem item, Transform tile) => customise.DrawFor(item, tile, null);
+
+        // Testing only (-palace-spinall folder): a full bank of spins used at once, and the coins, XP and items checked against the cards.
+        private IEnumerator SpinAllShots()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            string dir = args[Array.IndexOf(args, "-palace-spinall") + 1];
+            Directory.CreateDirectory(dir);
+            void Shot(string name) => TestShots.Capture(Path.Combine(dir, name + ".png"));
+            while (!mainPanel.activeSelf) yield return null;
+            yield return new WaitForSecondsRealtime(1f);
+            if (popup != null) ClosePopup();
+            while (ItemReveal.Take() != null) { }
+            for (int go = 0; go < 2; go++)
+            {
+                PrizeWheel.TestCollection(go == 0 ? false : (bool?)null);
+                PrizeWheel.AddBonusSpins(go == 0 ? 10 : 3 - PrizeWheel.SpinsAvailable);
+                var panel = PrizeWheelPanel.Open(root, DrawPrize);
+                yield return new WaitForSecondsRealtime(0.8f);
+                Shot("spin" + go + "_ready");
+                yield return new WaitForSecondsRealtime(0.4f);
+                int coins = Cosmetics.Coins, xp = Progress.TotalXp, spins = PrizeWheel.SpinsAvailable;
+                panel.TestSpinAll();
+                var won = panel.TestLast;
+                Debug.Log("[SpinAll] " + spins + " spins gave " + won.Count + " cards, spins won " + won.Sum(r => r.Spins) + ", left " + PrizeWheel.SpinsAvailable);
+                Debug.Log("[SpinAll] coins on cards " + won.Sum(r => r.Coins) + ", added " + (Cosmetics.Coins - coins) + "; XP on cards " + won.Sum(r => r.Xp) + ", added " + (Progress.TotalXp - xp)
+                          + "; items " + won.Count(r => r.Item != null) + ", all owned " + won.All(r => r.Item == null || Cosmetics.Owns(r.Item)));
+                yield return new WaitForSecondsRealtime(2f);
+                Shot("spin" + go + "_dealing");
+                yield return new WaitForSecondsRealtime(1.4f);
+                Shot("spin" + go + "_turning");
+                yield return new WaitForSecondsRealtime(5f);
+                Shot("spin" + go + "_all");
+                yield return new WaitForSecondsRealtime(0.5f);
+                bool item = panel.TestTapItem();
+                yield return new WaitForSecondsRealtime(0.8f);
+                if (item) { Shot("spin" + go + "_item"); yield return new WaitForSecondsRealtime(0.5f); GoBack(); yield return new WaitForSecondsRealtime(0.5f); }
+                GoBack(); // Done
+                yield return new WaitForSecondsRealtime(1.2f);
+                Shot("spin" + go + "_after");
+                yield return new WaitForSecondsRealtime(0.4f);
+                GoBack();
+                yield return new WaitForSecondsRealtime(0.4f);
+                Debug.Log("[SpinAll] back closed everything: " + (panel == null && mainPanel.activeSelf && popup == null));
+            }
+            Debug.Log("[SpinAll] TEST DONE");
             Application.Quit();
         }
 

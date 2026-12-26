@@ -22,6 +22,15 @@ namespace Palace
 
         public static void Won(CosmeticItem item) => Add(new Entry { Item = item, Picture = -1 }, item != null);
 
+        // Show an item already won again, straight away (tapped on its prize card).
+        public static Transform Over { get; private set; } // the screen it opens on top of
+        public static void Show(CosmeticItem item, Transform over)
+        {
+            Over = over;
+            Won(item);
+            WonAt = -10f;
+        }
+
         // Bought with real money (a pack): the same pop-up, worded as a purchase.
         public static void Bought(CosmeticItem item) => Add(new Entry { Item = item, Picture = -1, Bought = true }, item != null);
 

@@ -15,10 +15,11 @@ namespace Palace.Core
         public enum Twist { FourInHand, FiveInHand, SwapFirst, NoPassingSkips, StuckPickUps }
         public static readonly string[] TwistNames = { "4 cards in your hand", "5 cards in your hand", "Swap cards before you start", "8s can't be passed on", "Only pick up when you're stuck" };
 
-        // Busier tables in the middle, then down to the final few.
-        private static readonly int[] FewestPlayers = { 4, 5, 6, 3, 2 }, MostPlayers = { 5, 6, 7, 5, 3 };
+        // Busier tables in the middle, then down to just you and the boss.
+        private static readonly int[] FewestPlayers = { 4, 5, 6, 3, 2 }, MostPlayers = { 5, 6, 7, 5, 2 };
         private static readonly int[] Levels = { 0, 1, 1, 2, 2 }, SwitchedOff = { 1, 2, 2, 3, 3 };
 
+        public bool Boss => Number == Count; // the last wave: one against one
         public int Number, Players, Level; // Number: 1 to 5. Level: 0 easy to 2 hard
         public HouseRules Rules;
         public Twist Extra;

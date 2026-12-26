@@ -1741,7 +1741,7 @@ internal static class Program
                 var x = wave.Extra;
                 if ((wave.Rules.HandCards == 4) != (x == WaveRules.Twist.FourInHand) || (wave.Rules.HandCards == 5) != (x == WaveRules.Twist.FiveInHand) || wave.Rules.SwapBeforePlay != (x == WaveRules.Twist.SwapFirst)
                     || wave.Rules.EightCounters == (x == WaveRules.Twist.NoPassingSkips) || wave.Rules.PickUpByChoice == (x == WaveRules.Twist.StuckPickUps) || (x == WaveRules.Twist.NoPassingSkips && !wave.Rules.EightSkips)) twisted = false;
-                if (wave.Players < 2 || wave.Players > 7) tables = false;
+                if (wave.Players < 2 || wave.Players > 7 || wave.Boss != (number == 5) || (wave.Boss && wave.Players != 2)) tables = false;
                 int off = Enumerable.Range(0, WaveRules.Names.Length).Count(k => !WaveRules.IsOn(wave.Rules, k));
                 if (off < 1 || off > 3 || (!wave.Rules.TwoResets && !wave.Rules.TenBurns)) mix = false;
                 if (again.Players != wave.Players || again.Extra != wave.Extra || again.Rules.FaceDownCards != wave.Rules.FaceDownCards || Enumerable.Range(0, WaveRules.Names.Length).Any(k => WaveRules.IsOn(wave.Rules, k) != WaveRules.IsOn(again.Rules, k))) same = false;
@@ -1768,7 +1768,7 @@ internal static class Program
         }
         Check(sizes, "every run has waves with 1, 3 and 5 face-down cards");
         Check(twisted, "every run has all five twists, one a wave, and each does what it says");
-        Check(tables, "waves have 2 to 7 players");
+        Check(tables, "waves have 2 to 7 players, and the boss is always one against one");
         Check(mix, "each wave switches 1 to 3 powers off, never both the 2 and the 10");
         Check(same, "trying a wave again keeps its rules");
         Check(dealt, "each wave deals its own number of face-down cards");

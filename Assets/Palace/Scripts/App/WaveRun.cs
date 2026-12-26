@@ -35,6 +35,19 @@ namespace Palace
         public static bool CanPlay => Now == State.Ready || Now == State.Playing;
         public static int Wave => Mathf.Clamp(PlayerPrefs.GetInt(WaveKey, 1), 1, WaveRules.Count);
         public static bool ChanceUsed => PlayerPrefs.GetInt(UsedKey, 0) == 1;
+        // Who you face: the same people, dressed the same, if you try a wave again.
+        public static int PeopleSeed => unchecked(PlayerPrefs.GetInt(SeedKey, 1) * 131 + Wave * 7919);
+        // The boss plays you in one of the moving worlds, picked with the run so it stays the same if you try again.
+        public static TableSkin BossTable
+        {
+            get
+            {
+                if (!Current.Boss || CosmeticLibrary.Instance == null) return null;
+                var worlds = CosmeticLibrary.Instance.tables.FindAll(t => t.world != TableWorld.None && !t.storeOnly);
+                return worlds.Count > 0 ? worlds[new System.Random(PeopleSeed).Next(worlds.Count)] : null;
+            }
+        }
+
         public static WaveRules Current => WaveRules.Build(PlayerPrefs.GetInt(SeedKey, 1), Wave);
 
         // Sets up the wave you're on as the next game, starting a new run if one is ready.
@@ -98,7 +111,7 @@ namespace Palace
             for (int seed = 1; Current.Extra != twist && seed < 500; seed++) PlayerPrefs.SetInt(SeedKey, seed);
         }
 
-        public static void TestAt(int wave) { PlayerPrefs.SetInt(WaveKey, wave); PlayerPrefs.SetInt(UsedKey, 1); }
+        public static void TestAt(int wave, bool used = true) { PlayerPrefs.SetInt(WaveKey, wave); PlayerPrefs.SetInt(UsedKey, used ? 1 : 0); }
 
         public static void TestHoursPassed(double hours) => PlayerPrefs.SetString(StartKey, (Started - TimeSpan.FromHours(hours)).Ticks.ToString(CultureInfo.InvariantCulture));
     }

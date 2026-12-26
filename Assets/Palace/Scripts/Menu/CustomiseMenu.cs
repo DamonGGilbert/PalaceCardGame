@@ -702,7 +702,7 @@ namespace Palace
         private void OpenPreview(CosmeticItem item) => OpenPreview(item, false);
 
         // Over the Customise screen while it's open (the menu area would sit behind it), otherwise over the whole menu.
-        private Transform PromptParent => (screen != null && screen.activeInHierarchy) || RevealParent == null ? screen.transform : (Transform)RevealParent;
+        private Transform PromptParent => ItemReveal.Over != null ? ItemReveal.Over : (screen != null && screen.activeInHierarchy) || RevealParent == null ? screen.transform : (Transform)RevealParent;
 
         // The big preview. won = an item just gained (won, or bought when bought is true).
         private void OpenPreview(CosmeticItem item, bool won, bool bought = false)

@@ -551,8 +551,8 @@ namespace Palace
             else
             {
                 int bots = Mathf.Clamp(GameLaunch.BotCount, 1, 9);
-                // Different computer names every game (never the same as yours).
-                var nameRng = new System.Random(GameLaunch.Seed != 0 ? GameLaunch.Seed : Environment.TickCount);
+                // Different computer names every game (never the same as yours); what they wear goes with the name.
+                var nameRng = new System.Random(GameLaunch.Seed != 0 ? GameLaunch.Seed : GameLaunch.Wave ? WaveRun.PeopleSeed : Environment.TickCount);
                 string[] botNames = BotNames.Pick(bots, nameRng, GameLaunch.PlayerName);
                 Characters.Mix(botNames, nameRng, new[] { GameLaunch.PlayerName });
                 names.Add(GameLaunch.SpectateOnly ? "Bot" : GameLaunch.PlayerName);
@@ -587,6 +587,8 @@ namespace Palace
             isTutorial = tutorial;
             if (tutorial) isDuel = false;
             isWave = GameLaunch.Wave && !IsNetworked && !tutorial && localPlayer >= 0;
+            TableSkin bossTable = isWave ? WaveRun.BossTable : null;
+            if (bossTable != Cosmetics.BossTable) { Cosmetics.BossTable = bossTable; table.ApplySkin(); }
             cardLog?.SetAvailable(!isTutorial); // kept out of the guided game
             SetSpeed(IsNetworked || isTutorial ? 0 : GameSettings.GameSpeed); // your last choice, single player only
             botRng = new System.Random(seed * 31 + 7);
@@ -596,6 +598,7 @@ namespace Palace
             shownDeck = Game.State.TotalCards;
             if (isDuel) { shownPile.AddRange(Game.State.Discard); shownDeck -= shownPile.Count; } // the starter card
             if (IsNetHost) Broadcast(Game.StartEvents);
+            if (isWave) Debug.Log("[Waves] facing " + string.Join(", ", names.Skip(1)) + (bossTable != null ? " (boss) in " + bossTable.displayName : ""));
             StartCoroutine(PaintPictures());
             StartCoroutine(isWave ? MeetTheWave(Game.StartEvents) : DealThenPlay(Game.StartEvents));
         }
@@ -630,12 +633,13 @@ namespace Palace
         }
 
         private bool isWave; // one game of the daily Five Waves (WaveRun)
+        private bool IsBoss(int player) => isWave && player != localPlayer && Game.State.Players.Count == 2 && Cosmetics.BossTable != null;
 
         private IEnumerator MeetTheWave(IReadOnlyList<GameEvent> startEvents)
         {
             busy = true;
             while (!picturesReady || LoadingCover.Showing) yield return null;
-            yield return WaveIntro.Show((RectTransform)hudRoot, cardTheme, WaveRun.Current, WaveRun.ChanceUsed);
+            yield return WaveIntro.Show((RectTransform)hudRoot, cardTheme, WaveRun.Current, WaveRun.ChanceUsed, IsBoss(1) ? Game.State.Players[1].Name : null, IsBoss(1) ? PortraitOf(1) : null);
             yield return DealThenPlay(startEvents);
         }
 
@@ -643,6 +647,7 @@ namespace Palace
         public void NextWave()
         {
             WaveRun.Launch();
+            if (WaveRun.BossTable != Cosmetics.BossTable) LoadingCover.Show(); // while the boss's world is painted
             StartNewGame();
         }
 
@@ -682,6 +687,7 @@ namespace Palace
                 seats[k].ApplyFrame(look.Frame);
                 seats[k].ApplyBack(look.Back);
                 seats[k].ApplyLevel(look.Level);
+                seats[k].SetBoss(IsBoss(PlayerAtSeat(k)));
             }
             for (int k = 0; k < HouseRules.TableCards; k++)
             {

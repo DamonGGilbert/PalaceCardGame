@@ -48,7 +48,7 @@ namespace Palace
                 WaveRun.ResetForTesting();
                 WaveRun.Launch();
                 int from = IntArg(args, "-palace-waves", 0);
-                if (from > 0) { WaveRun.TestAt(from); WaveRun.Launch(); }
+                if (from > 0) { WaveRun.TestAt(from, Array.IndexOf(args, "-palace-freshtry") < 0); WaveRun.Launch(); }
                 int twist = IntArg(args, "-palace-twist", -1); // the wave with this twist (WaveRules.Twist)
                 if (twist >= 0) { WaveRun.TestTwist((WaveRules.Twist)twist); WaveRun.Launch(); }
             }

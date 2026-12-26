@@ -23,11 +23,13 @@ namespace Palace
         private Button infoButton;
         private PrizeWheel.Prize[] shown;   // the wheel on screen
         private TextMeshProUGUI status, result;
-        private Button spinButton, closeButton;
+        private Button spinButton, spinOne, spinAll, closeButton;
+        private Action<CosmeticItem, Transform> draw; // how an item looks on a prize card
+        private WheelCards cards;
         private float spun;          // clockwise degrees turned so far
         private bool spinning;
 
-        public static PrizeWheelPanel Open(Transform parent)
+        public static PrizeWheelPanel Open(Transform parent, Action<CosmeticItem, Transform> drawItem = null)
         {
             var canvas = parent.GetComponentInParent<Canvas>();
             var root = canvas != null ? canvas.rootCanvas.transform : parent;
@@ -35,6 +37,7 @@ namespace Palace
             UIKit.Bleed(layer);
             layer.SetAsLastSibling();
             var panel = layer.gameObject.AddComponent<PrizeWheelPanel>();
+            panel.draw = drawItem;
             panel.Build(layer);
             return panel;
         }
@@ -81,6 +84,10 @@ namespace Palace
             status.textWrappingMode = TextWrappingModes.Normal;
 
             spinButton = UIKit.Button(box, "SPIN", new Vector2(460f, 120f), new Vector2(SideX, -165f), OnSpin, true, 48f);
+            // With more than one spin waiting: one at a time, or all together.
+            spinOne = UIKit.Button(box, "SPIN", new Vector2(270f, 120f), new Vector2(SideX - 205f, -165f), OnSpin, true, 44f);
+            spinAll = UIKit.Button(box, "SPIN ALL", new Vector2(390f, 120f), new Vector2(SideX + 140f, -165f), OnSpinAll, true, 44f);
+            MenuFx.Shine(spinAll);
             closeButton = UIKit.Button(box, "Close", new Vector2(300f, 80f), new Vector2(SideX, -285f), () => Destroy(gameObject), false, 30f);
 
             PrizeWheel.Changed += Refresh;
@@ -145,8 +152,11 @@ namespace Palace
                 : "<size=130%><color=#E8DCC4>" + now + "</color></size>";
             status.text = big + "\n" + earn;
             if (rays != null) rays.SetActive(spins > 0 || spinning);
-            spinButton.interactable = !spinning && spins > 0;
-            UIKit.SetButtonLabel(spinButton, spins > 1 ? Loc.F("SPIN  x{0}", spins) : "SPIN"); // how many are stored, on the button itself
+            spinButton.gameObject.SetActive(spins < 2);
+            spinOne.gameObject.SetActive(spins > 1);
+            spinAll.gameObject.SetActive(spins > 1);
+            spinButton.interactable = spinOne.interactable = spinAll.interactable = !spinning && spins > 0;
+            UIKit.SetButtonLabel(spinAll, Loc.F("SPIN ALL  x{0}", spins)); // how many are stored, on the button itself
             closeButton.interactable = !spinning;
         }
 
@@ -177,6 +187,43 @@ namespace Palace
 
         // Testing only: press SPIN.
         public void TestSpin() => OnSpin();
+
+        // Testing only: press SPIN ALL, what it gave, and tapping the first new item.
+        public void TestSpinAll() => OnSpinAll();
+        public System.Collections.Generic.List<PrizeWheel.Result> TestLast { get; private set; }
+        public bool TestTapItem() => cards != null && cards.TestTapItem();
+
+        private void OnSpinAll()
+        {
+            if (spinning) return;
+            var won = PrizeWheel.SpinAll(); // every prize is given now; the cards just show them
+            TestLast = won;
+            if (won.Count == 0) { Refresh(); return; }
+            StartCoroutine(WhirlThenCards(won));
+        }
+
+        // A quick whirl of the wheel, then every prize as a card to turn over.
+        private IEnumerator WhirlThenCards(System.Collections.Generic.List<PrizeWheel.Result> won)
+        {
+            spinning = true;
+            result.text = "";
+            Refresh();
+            float step = 360f / shown.Length;
+            int lastTick = 0;
+            for (float t = 0f; GameSettings.AnimationScale > 0f && t < 1.1f; t += Time.unscaledDeltaTime)
+            {
+                spun += Mathf.Lerp(200f, 1500f, t / 1.1f) * Time.unscaledDeltaTime;
+                wheel.localEulerAngles = new Vector3(0f, 0f, -spun);
+                int tick = Mathf.FloorToInt(spun / step);
+                if (tick > lastTick + 1) { lastTick = tick; AudioManager.Play(Sfx.Select, 0.35f); }
+                yield return null;
+            }
+            ShowWheel(PrizeWheel.Prizes);
+            cards = WheelCards.Open(transform.parent, won, draw);
+            while (cards != null) yield return null;
+            spinning = false;
+            Refresh();
+        }
 
         private void OnSpin()
         {

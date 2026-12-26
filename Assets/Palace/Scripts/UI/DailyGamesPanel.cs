@@ -101,7 +101,7 @@ namespace Palace
             UIKit.Label(waves, "Five Waves", 42f, new Vector2(330f, 54f), new Vector2(-468f, 48f), TextAlignmentOptions.Left, UIKit.Gold, true);
             int done = now == WaveRun.State.Won ? 5 : now == WaveRun.State.Ready ? 0 : WaveRun.Wave - 1;
             WaveIntro.Pips(waves, new Vector2(-136f, 48f), 46f, done, now == WaveRun.State.Playing ? WaveRun.Wave : 0, false);
-            UIKit.Label(waves, "Five games, and the rules change every time: card powers on or off, and 1, 3 or 5 face-down cards.", 23f, new Vector2(1130f, 34f), new Vector2(-68f, -4f), TextAlignmentOptions.Left, UIKit.Text);
+            UIKit.Label(waves, "Five games, and the rules change every time. In the last one you face the boss, one against one.", 23f, new Vector2(1130f, 34f), new Vector2(-68f, -4f), TextAlignmentOptions.Left, UIKit.Text);
             UIKit.Label(waves, note, 23f, new Vector2(1130f, 34f), new Vector2(-68f, -44f), TextAlignmentOptions.Left, UIKit.Muted);
             UIKit.Label(waves, Loc.F("Beat all five: {0} coins", WaveRun.Prize), 27f, new Vector2(360f, 40f), new Vector2(716f, 50f), TextAlignmentOptions.Center, UIKit.Gold, true);
             bool can = WaveRun.CanPlay;
