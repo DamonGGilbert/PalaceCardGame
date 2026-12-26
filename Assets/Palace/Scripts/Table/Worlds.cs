@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace Palace
 {
     // Places to play with no table at all (WorldView draws them). Add new ones at the end.
-    public enum TableWorld { None, Kraken, Dragon, Hole, Forest, Train, Moon, Gold, Paper, Isles, Circle, Candy, Clock, Drive, Frost, Fire, Carnival, Storm, Lotus, Pirate, Haunt, Eclipse, Twins, Pulsar, Wormhole, Shatter, Fates, Mirrors, Starfall, Heaven }
+    public enum TableWorld { None, Kraken, Dragon, Hole, Forest, Train, Moon, Gold, Paper, Isles, Circle, Candy, Clock, Drive, Frost, Fire, Carnival, Storm, Lotus, Pirate, Haunt, Eclipse, Twins, Pulsar, Wormhole, Shatter, Fates, Mirrors, Starfall, Heaven, Eyes }
 
     // The no-table worlds sold with the tables: everything about them is drawn in code.
     public static class Worlds
@@ -20,6 +20,7 @@ namespace Palace
             ("starfall", "Starbreaker", TableWorld.Starfall),
             ("fates", "Thousand Fates", TableWorld.Fates),
             ("mirrors", "Hall of Illusions", TableWorld.Mirrors),
+            ("all_seeing", "The All-Seeing", TableWorld.Eyes),
             ("eclipse", "Total Eclipse", TableWorld.Eclipse),
             ("twins", "Twin Abyss", TableWorld.Twins),
             ("pulsar", "Heart of a Star", TableWorld.Pulsar),

@@ -23,7 +23,6 @@ namespace Palace
         public static Core.HouseRules Rules; // the chosen game mode (null = Classic, plus SwapMode)
         public static bool Duel;           // the daily Quick Duel (cleared whenever the menu opens)
         public static bool Wave;           // a game of the daily Five Waves (WaveRun; cleared whenever the menu opens)
-        public static bool Boss;           // the secret boss (BossFight; cleared whenever the menu opens)
 
         // Shown on the Multiplayer screen after returning from a game (e.g. "The host left").
         public static string MenuMessage;

@@ -6,7 +6,7 @@ using Random = UnityEngine.Random;
 
 namespace Palace
 {
-    // The burns and wins of Sunset Drive, Vapor Dream and Crimson Clan.
+    // The burns and wins of Sunset Drive, Vapour Dream and Crimson Clan.
     public partial class TableFx
     {
         private static readonly Color NeonPink = new Color(1f, 0.25f, 0.65f), NeonCyan = new Color(0.25f, 0.95f, 1f), NeonMint = new Color(0.4f, 1f, 0.7f);

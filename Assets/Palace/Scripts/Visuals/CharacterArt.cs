@@ -11,7 +11,7 @@ namespace Palace
         public static readonly string[] Names =
         {
             "Monster Van", "Granny Apple", "Goose", "Knight", "Vampire", "Potion", "Pirate Cookie", "Disco Ball", "Zen Panda", "Grumpy Cloud", "Robot", "Pickle",
-            "Golden Goose", "Golden Van", "The Shed" // secrets (Secrets): the goose and the van in gold, and the boss, who can't be worn and must stay last (Secrets.Count)
+            "Golden Goose", "Golden Van" // only as pictures (Secrets)
         };
 
         private static readonly Color[] Backgrounds =
@@ -19,7 +19,7 @@ namespace Palace
             new Color(0.95f, 0.55f, 0.18f), new Color(0.62f, 0.78f, 0.90f), new Color(0.36f, 0.66f, 0.78f), new Color(0.36f, 0.22f, 0.52f),
             new Color(0.20f, 0.12f, 0.30f), new Color(0.16f, 0.42f, 0.46f), new Color(0.22f, 0.50f, 0.72f), new Color(0.34f, 0.12f, 0.44f),
             new Color(0.52f, 0.78f, 0.56f), new Color(0.34f, 0.40f, 0.54f), new Color(0.16f, 0.26f, 0.40f), new Color(0.94f, 0.80f, 0.42f),
-            new Color(0.40f, 0.16f, 0.44f), new Color(0.16f, 0.20f, 0.42f), new Color(0.16f, 0.02f, 0.08f)
+            new Color(0.40f, 0.16f, 0.44f), new Color(0.16f, 0.20f, 0.42f)
         };
 
         private static readonly Sprite[] cache = new Sprite[Names.Length];
@@ -33,7 +33,7 @@ namespace Palace
 
         public static Sprite Get(int index) => index >= 0 && index < Names.Length ? Get(Names[index]) : null;
 
-        // Just the goose or the van, with no badge around it, for the bits where they get loose.
+        // Just the drawing, with no badge around it (the thunder cloud).
         private static readonly Sprite[] loose = new Sprite[Names.Length];
         public static Sprite Loose(string name)
         {
@@ -265,35 +265,6 @@ namespace Palace
                     Layer(ref c, C(0x58F0E0), Circle(p, V(-0.17f, 0.04f), 0.09f));
                     Layer(ref c, C(0x58F0E0), Line(p, 0.09f, 0.04f, 0.25f, 0.04f, 0.028f)); // winking
                     for (int i = -2; i <= 2; i++) Layer(ref c, i % 2 == 0 ? C(0x55657A) : C(0xF2B63C), Box(p - V(i * 0.11f, -0.30f), V(0.042f, 0.055f), 0.01f));
-                    break;
-                }
-                case 14: // someone with a garden shed for a head, and far too many eyes
-                {
-                    for (int i = 0; i < 9; i++) // dark flames
-                    {
-                        float x = -0.72f + i * 0.18f, h = 0.62f + 0.22f * Mathf.Sin(i * 2.3f);
-                        Layer(ref c, C(0x5A0A1E), Mathf.Max(badge, Polygon(p, new[] { V(x - 0.17f, -0.5f), V(x + 0.17f, -0.5f), V(x + 0.05f, h) })));
-                    }
-                    Layer(ref c, C(0x0B0710), Mathf.Max(badge, Polygon(p, new[] { V(-0.30f, -0.30f), V(0.30f, -0.30f), V(0.80f, -0.95f), V(-0.80f, -0.95f) }))); // cloak
-                    Layer(ref c, C(0xB01E2E), Mathf.Max(badge, Mathf.Min(Line(p, -0.30f, -0.34f, -0.10f, -0.90f, 0.03f), Line(p, 0.30f, -0.34f, 0.10f, -0.90f, 0.03f))));
-                    Layer(ref c, C(0x2A170C), Box(p - V(0f, -0.08f), V(0.45f, 0.36f), 0.02f)); // the shed
-                    for (int i = 0; i < 6; i++) Layer(ref c, Color.Lerp(C(0x8A5A30), C(0x6E4422), i % 2), Box(p - V(-0.355f + i * 0.142f, -0.08f), V(0.063f, 0.335f), 0.01f));
-                    Layer(ref c, C(0x1C0D14), Polygon(p, new[] { V(-0.60f, 0.24f), V(0.60f, 0.24f), V(0f, 0.72f) })); // roof
-                    Layer(ref c, C(0x7A1E2A), Polygon(p, new[] { V(-0.50f, 0.28f), V(0.50f, 0.28f), V(0f, 0.66f) }));
-                    Layer(ref c, C(0x0A0306), Box(p - V(0f, -0.02f), V(0.36f, 0.17f), 0.03f)); // the dark inside
-                    foreach (var e in new[] { new Vector3(-0.18f, 0f, 0.125f), new Vector3(0.18f, 0f, 0.125f), new Vector3(0f, 0.43f, 0.11f) })
-                    {
-                        var q = p - V(e.x, e.y);
-                        Layer(ref c, C(0xFF3A22), Oval(q, 0f, 0f, e.z * 1.15f, e.z * 0.82f));
-                        Layer(ref c, C(0xFFC04A), Oval(q, 0f, 0f, e.z * 0.78f, e.z * 0.62f));
-                        for (int k = 0; k < 3; k++)
-                        {
-                            float t = Mathf.PI * 0.5f + k * Mathf.PI * 2f / 3f;
-                            Layer(ref c, C(0x12020A), Circle(q, V(Mathf.Cos(t), Mathf.Sin(t)) * e.z * 0.32f, e.z * 0.2f));
-                        }
-                    }
-                    Layer(ref c, C(0x0A0306), Line(p, -0.16f, -0.30f, 0.16f, -0.30f, 0.026f)); // a letterbox of a mouth
-                    Layer(ref c, Gold, Circle(p, V(0.33f, -0.28f), 0.035f)); // the door knob
                     break;
                 }
                 case 11: // a small pickle with a big attitude

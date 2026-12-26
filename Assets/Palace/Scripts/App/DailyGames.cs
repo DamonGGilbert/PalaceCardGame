@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The daily mini-games: Higher or Lower (call a 7, up to 3 in a row), the Quick Duel (a very short 1v1), Don't Get Burned (find the burn cards) and Card Sudoku.
+    // The daily mini-games: Higher or Lower (call a 7, up to 3 in a row), the Quick Duel (a very short 1v1), Don't Get Burnt (find the burn cards) and Card Sudoku.
     public static class DailyGames
     {
         // Higher or Lower: the total won for 1, 2 and 3 right in a row.
@@ -90,7 +90,7 @@ namespace Palace
             return (coins, bonus, streak);
         }
 
-        // Don't Get Burned: the first table cleared each day pays; there's no cost for getting burned and no limit on tries.
+        // Don't Get Burnt: the first table cleared each day pays; there's no cost for getting burned and no limit on tries.
         public const int FieldPrize = 500;
         public static bool CanFieldPay => NewDay(FieldDay);
 

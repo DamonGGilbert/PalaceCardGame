@@ -186,7 +186,7 @@ namespace Palace
             }
 
             // A world instead of a table.
-            TableWorld wantWorld = skin != null && Void == null ? skin.world : TableWorld.None;
+            TableWorld wantWorld = skin != null ? skin.world : TableWorld.None;
             if (World != null && World.World != wantWorld)
             {
                 Destroy(World.gameObject);
@@ -197,25 +197,13 @@ namespace Palace
                 World = WorldView.Create(transform, tableImage.transform.GetSiblingIndex() + 1, wantWorld);
                 UIBuild.Image("CornerShade", World.transform, FxSprites.Dot, new Color(0f, 0f, 0f, 0.8f), new Vector2(900f, 440f), new Vector2(740f, -400f)); // so YOUR TURN reads well
             }
-            tableImage.enabled = World == null && Void == null;
+            tableImage.enabled = World == null;
 
             foreach (var card in GetComponentsInChildren<CardView>(true)) card.Theme = cardTheme; // new deck / back
         }
 
         // The no-table world you're playing in, or null.
         public WorldView World { get; private set; }
-
-        // The secret boss: no table at all, only the void and its eyes.
-        public WatchingVoid Void { get; private set; }
-        public void EnterVoid()
-        {
-            EnsureBuilt();
-            tableImage.enabled = false;
-            if (water != null) water.gameObject.SetActive(false);
-            if (lifeFx != null) lifeFx.gameObject.SetActive(false);
-            if (World != null) { Destroy(World.gameObject); World = null; }
-            if (Void == null) Void = WatchingVoid.Create(transform, tableImage.transform.GetSiblingIndex() + 1, 1.5f);
-        }
 
         public Vector2 TableCenter => tableCenter;
         public int FeltSiblingIndex => (World != null ? World.transform : tableImage.transform).GetSiblingIndex(); // what the arrows lie on

@@ -124,6 +124,9 @@ namespace Palace
             return img;
         }
 
+        private RectTransform winRoot;
+        public bool Celebrating => winRoot != null; // a win is still playing
+
         private IEnumerator CelebrateRoutine(Vector2 at, CelebrationStyle style)
         {
             Rect area = Layer.rect;
@@ -133,7 +136,7 @@ namespace Palace
             WinLook w = WinOf(style);
             bool ownShow = style == CelebrationStyle.Melody || style == CelebrationStyle.RedGoal || style == CelebrationStyle.BlueGoal || style == CelebrationStyle.WhiteGoal;
 
-            RectTransform root = UIBuild.Stretch("Win", Layer);
+            RectTransform root = winRoot = UIBuild.Stretch("Win", Layer);
             StartCoroutine(Lights(root, w, area, middle, LengthOf(style)));
 
             // 1. A comet leaps from the winner's seat to the middle.

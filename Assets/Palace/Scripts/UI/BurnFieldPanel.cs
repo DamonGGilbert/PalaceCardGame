@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // Don't Get Burned: the four 10s are the burn cards. Turn over every other card, using the numbers to work out where they are. No clock, and never a guess.
+    // Don't Get Burnt: the four 10s are the burn cards. Turn over every other card, using the numbers to work out where they are. No clock, and never a guess.
     public sealed class BurnFieldPanel : MonoBehaviour
     {
         private const float CardW = 122f, CardH = 170f, StepX = 132f, StepY = 181f, AreaW = 840f, AreaH = 760f;
@@ -48,7 +48,7 @@ namespace Palace
             fx = TableFx.AttachTo(stage, cardTheme);
 
             const float x = 428f, w = 580f;
-            UIKit.Label(box, "Don't Get Burned", 46f, new Vector2(w, 60f), new Vector2(x, 362f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            UIKit.Label(box, "Don't Get Burnt", 46f, new Vector2(w, 60f), new Vector2(x, 362f), TextAlignmentOptions.Center, UIKit.Gold, true);
             UIKit.Label(box, "The four 10s burn! Turn over every other card. A number says how many 10s touch it, corners too.", 25f, new Vector2(w, 104f), new Vector2(x, 276f),
                 TextAlignmentOptions.Center, UIKit.Text).textWrappingMode = TextWrappingModes.Normal;
             var pill = UIKit.Panel(box, new Vector2(440f, 66f), new Vector2(x, 178f), new Color(0f, 0f, 0f, 0.4f));
@@ -176,7 +176,7 @@ namespace Palace
             Haptics.Buzz();
             Glow(cell, new Color(1f, 0.4f, 0.08f, 0.8f));
             message.color = new Color(1f, 0.6f, 0.35f);
-            message.text = Loc.T("Burned! That was a 10.");
+            message.text = Loc.T("Burnt! That was a 10.");
             yield return new WaitForSecondsRealtime(0.5f);
             int shown = 0;
             for (int i = 0; i < BurnField.Cells; i++) if (field.IsBurn(i) && i != cell) Flip(i, shown++ * 0.05f);

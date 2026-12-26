@@ -38,7 +38,7 @@ namespace Palace
         private static readonly string[] WorldOrder =
         {
             "paper", "candy", "gold", "drive", "isles", "lotus", "moon", "train", "clock", "frost", "fire", "carnival", "haunt", "storm", "pirate", "circle", "forest", "kraken", "dragon",
-            "shatter", "wormhole", "pulsar", "twins", "hole", "eclipse", "starfall", "fates", "mirrors"
+            "shatter", "wormhole", "pulsar", "twins", "hole", "eclipse", "all_seeing", "starfall", "fates", "mirrors"
         };
         private static readonly string[] SetOrder = // card backs, banners and frames, by the end of their id
         {

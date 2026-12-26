@@ -224,7 +224,7 @@ namespace Palace
                     Hot = new Color(0.75f, 1f, 1f, 1f), Cool = new Color(1f, 0.25f, 0.65f, 0f), Sprite = FxSprites.Sparkle,
                     SpeedX = new Vector2(-80f, 80f), SpeedY = new Vector2(60f, 200f), Life = new Vector2(0.5f, 0.9f), Size = new Vector2(12f, 26f), Gravity = 30f, Wobble = 40f, Spin = 120f
                 };
-                case FxStyle.Glitch: return new Look // Vapor Dream: stray pixels
+                case FxStyle.Glitch: return new Look // Vapour Dream: stray pixels
                 {
                     Edge = new Color(0.3f, 0.95f, 1f, 0.95f), Ripple = new Color(1f, 0.4f, 0.8f, 0.95f),
                     Hot = new Color(1f, 0.6f, 0.9f, 1f), Cool = new Color(0.3f, 0.95f, 1f, 0f), Sprite = null,

@@ -602,7 +602,18 @@ namespace Palace
             {
                 bool hosts = role == "friend-host";
                 string mine = Friends.MyId, theirs = mine.Substring(0, mine.Length - 1) + (hosts ? "B" : "A"); // run with -palace-profile A and B
-                Friends.AddForTesting(theirs, hosts ? "Guest" : "Host");
+                bool byCode = System.Array.IndexOf(args, "-palace-bycode") >= 0; // the host only knows the guest's friend code, and the guest doesn't know the host at all
+                if (byCode)
+                {
+                    theirs = mine.Substring(0, 15) + (hosts ? "b" : "a");
+                    if (hosts)
+                    {
+                        var added = Friends.AddByCode("Add me on Shedhead!\nGuest#" + Friends.CodeOf(theirs) + "\nGet the game: https://example.test");
+                        Debug.Log("[FriendTest] added by code: " + added.ok + " (" + added.message + "), right person: " + (Friends.Find(theirs) != null) + ", a wrong letter is turned down: " + !Friends.AddByCode("K3M9Q-7TXWA-2BCD").ok);
+                    }
+                    else { Friends.CodeShared(); Debug.Log("[FriendTest] my code is " + (Friends.CodeOf(mine).Length == 16 ? "the right length" : "WRONG") + ", friends before: " + (Friends.Find(theirs) != null)); }
+                }
+                else Friends.AddForTesting(theirs, hosts ? "Guest" : "Host");
                 int picture = System.Array.IndexOf(args, "-palace-roomshot");
                 if (hosts)
                 {
@@ -629,7 +640,7 @@ namespace Palace
                     var looking = NetSession.FindFriendRooms();
                     while (!looking.IsCompleted) yield return null;
                     if (looking.Exception != null) Debug.Log("[FriendTest] looking: " + looking.Exception.GetBaseException().Message);
-                    else found = looking.Result.Find(r => r.Friend != null && r.Friend.id == theirs && r.CanJoin);
+                    else found = looking.Result.Find(r => r.HostKey == Friends.KeyOf(theirs) && r.CanJoin && (byCode || r.Friend != null));
                     if (found == null) yield return new WaitForSecondsRealtime(3f);
                 }
                 if (found == null) { Debug.Log("[FriendTest] FAILED: never saw the room"); yield break; }

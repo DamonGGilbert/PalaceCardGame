@@ -25,7 +25,7 @@ namespace Palace
         public const string DecksInfoTitle = "Decks";
         public const string DecksInfoText =
             "How many 52-card decks are shuffled together. Auto uses one deck, or two for 6 or more players.\n\n" +
-            "More decks mean a longer game with more 10s, 2s and Aces, and four of a kinds come up more often.\n\n" +
+            "More decks mean a longer game with more 10s, 2s and Aces, and four of a kind comes up more often.\n\n" +
             "If the table needs more cards for the deal, another deck is added automatically.";
 
         public static void Open(Transform parent, Func<int> players, Action changed)

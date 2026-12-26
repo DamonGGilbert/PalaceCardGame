@@ -15,7 +15,7 @@ namespace Palace
         Overload, Inferno, CarbonStrike, Frostbite, Biohazard, Thunderstrike, Kaboom, Sanctuary, ShadowVeil, Gale,
         TidalWave, Stampede, Crescendo, RedStrike, BlueStrike, Quickdraw,
         Shredder, Bonk, Frog, Abduction,
-        NightDrive, Glitch, Katana, // Sunset Drive, Vapor Dream, Crimson Clan
+        NightDrive, Glitch, Katana, // Sunset Drive, Vapour Dream, Crimson Clan
         VanishingAct, CogCrusher, Downpour, VeinSurge, WhiteStrike, KrakenGrip, // Grand Illusion, Clockwork, Downpour, Azure Veins, Matchday White, Kraken
         Gobstopper, SealedTomb, DragonBite, Spaghettified, // Sugar Rush, Pharaoh's Gold, Emerald Dragon, Event Horizon
         PaperCranes, AllAboard, // Origami Garden, Ghost Train

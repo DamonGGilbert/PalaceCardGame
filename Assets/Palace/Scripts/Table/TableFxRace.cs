@@ -194,7 +194,7 @@ namespace Palace
             });
         }
 
-        // The Checkered Flag win: cars flash past in both directions, right to the end.
+        // The Chequered Flag win: cars flash past in both directions, right to the end.
         private IEnumerator RacePast(RectTransform root, float hw, float hh, float k, System.Func<bool> still)
         {
             for (int lap = 0; still() && root != null; lap++)

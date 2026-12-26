@@ -92,7 +92,6 @@ namespace Palace
             int left = Progress.NewToSee; // new since Progress was last opened (fresh challenges, new achievements)
             dailiesBadge.SetActive(left > 0);
             dailiesBadgeText.text = left.ToString();
-            RefreshBossEye();
             RefreshCorners();
             if (tipText != null) tipText.text = DailyTip.Text;
         }
@@ -287,7 +286,6 @@ namespace Palace
         private void Start()
         {
             GameLaunch.Duel = false;
-            GameLaunch.Boss = false;
             GameLaunch.Wave = false;
             int menuColourArg = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-menucolour"); // testing only
             if (menuColourArg >= 0 && menuColourArg + 1 < Environment.GetCommandLineArgs().Length
@@ -305,7 +303,7 @@ namespace Palace
 
             felt = UIBuild.Image("Felt", root, tableTheme.CurrentTable, new Color(1f, 1f, 1f, 0.55f), new Vector2(1800f, 900f), new Vector2(0f, 20f));
             ShowTable();
-            UIBuild.StretchImage("Shade", root, null, new Color(0f, 0f, 0f, 0.35f));
+            UIKit.Bleed(UIBuild.StretchImage("Shade", root, null, new Color(0f, 0f, 0f, 0.35f)).rectTransform); // right to the edges of a wide phone
 
             BuildMain();
             BuildSinglePlayer();
@@ -819,82 +817,6 @@ namespace Palace
             menuReady = true; // now the menu's own pop-ups (sign-in, daily rewards) may show
         }
 
-        private bool summoned;
-
-        private GameObject bossEye;
-
-        // The mystery button: an eye under the fanned cards, there only once every achievement is unlocked.
-        private void RefreshBossEye()
-        {
-            if (mainPanel == null || !BossFight.Open) return;
-            if (bossEye == null)
-            {
-                var at = new Vector2(-600f, -296f);
-                bossEye = UIBuild.Rect("BossEye", mainPanel.transform, new Vector2(260f, 150f), at).gameObject;
-                var glow = UIBuild.Image("Glow", bossEye.transform, FxSprites.Dot, new Color(0.9f, 0.05f, 0.08f, 0.35f), new Vector2(380f, 230f), Vector2.zero);
-                glow.raycastTarget = false;
-                glow.gameObject.AddComponent<Pulse>();
-                WatchingVoid.CreateEye(bossEye.transform, Vector2.zero, 250f);
-                var label = UIKit.Label(bossEye.transform, "???", 34f, new Vector2(240f, 44f), new Vector2(0f, -78f), TextAlignmentOptions.Center, new Color(1f, 0.42f, 0.34f), true);
-                label.raycastTarget = false;
-                var tap = UIBuild.Image("Tap", bossEye.transform, null, new Color(0f, 0f, 0f, 0.001f), new Vector2(260f, 170f), new Vector2(0f, -20f));
-                tap.raycastTarget = true;
-                var button = tap.gameObject.AddComponent<Button>();
-                button.transition = Selectable.Transition.None;
-                button.onClick.AddListener(SummonBoss);
-            }
-            if (!BossFight.Noticed && !noticing) StartCoroutine(NoticeBoss());
-        }
-
-        private bool noticing;
-
-        // The very first time: wait until the menu is clear, then the eyes make themselves known.
-        private IEnumerator NoticeBoss()
-        {
-            noticing = true;
-            while (!menuReady || popup != null || ItemReveal.HasPending || !mainPanel.activeInHierarchy) yield return new WaitForSecondsRealtime(0.5f);
-            BossFight.Noticed = true;
-            yield return BossFight.Notice(root);
-        }
-
-        private void SummonBoss()
-        {
-            if (summoned) return;
-            summoned = true;
-            StartCoroutine(BossFight.Summon(root, StartBossFight));
-        }
-
-        private void StartBossFight()
-        {
-            GameLaunch.PlayerName = GameSettings.PlayerName;
-            GameLaunch.Tutorial = GameLaunch.SpectateOnly = false;
-            GameLaunch.Seed = 0;
-            GameLaunch.Boss = true;
-            GameLaunch.LoadGame();
-        }
-
-        private int titleTaps;
-        private float titleTapAt;
-
-        // Keep tapping the title and the geese get out.
-        private void TapTitle(RectTransform title)
-        {
-            titleTaps = Time.unscaledTime - titleTapAt < 2f ? titleTaps + 1 : 1;
-            titleTapAt = Time.unscaledTime;
-            if (titleTaps >= 3) AudioManager.Play(titleTaps >= Secrets.TapsNeeded ? Sfx.Honk : Sfx.Boing, 0.35f);
-            if (titleTaps >= 3 && UIMotion.Enabled) StartCoroutine(Tween.Run(0.3f, t => { if (title != null) title.localScale = Vector3.one * (1f + 0.06f * Mathf.Sin(t * Mathf.PI)); }));
-            if (titleTaps < Secrets.TapsNeeded) return;
-            titleTaps = 0;
-            CoroutineHost.Run(GeeseGetOut());
-        }
-
-        private IEnumerator GeeseGetOut()
-        {
-            yield return RunAcross.Geese((RectTransform)root);
-            yield return new WaitForSecondsRealtime(3.4f);
-            Secrets.Find(Secrets.GoldenGoose); // the menu shows the new picture
-        }
-
         // main menu
 
         private void BuildMain()
@@ -913,10 +835,6 @@ namespace Palace
             title.outlineWidth = 0.12f;
             title.outlineColor = new Color32(0, 0, 0, 180);
             title.gameObject.AddComponent<Bob>().Height = 7f;
-            title.raycastTarget = true; // it's hiding something (Secrets)
-            var titleTap = title.gameObject.AddComponent<Button>();
-            titleTap.transition = Selectable.Transition.None;
-            titleTap.onClick.AddListener(() => TapTitle(title.rectTransform));
             var sub = UIKit.Label(p, "THE CLASSIC CARD GAME", 26f, new Vector2(1100f, 44f), new Vector2(0f, 322f), TextAlignmentOptions.Center, UIKit.Muted, true);
             sub.characterSpacing = 6f;
 
@@ -930,7 +848,7 @@ namespace Palace
             MenuFx.Shine(UIKit.Button(p, "Single Player", big, new Vector2(0f, 226f), OpenSinglePlayer, true, 52f));
             UIKit.Button(p, "Multiplayer", big, new Vector2(0f, 94f), () => OfferTutorial(() => OpenMultiplayer()), false, 48f);
             var progressButton = UIKit.Button(p, "Progress", size, new Vector2(left, -32f), OpenProgress, false, font);
-            UIKit.Button(p, "Customise", size, new Vector2(right, -32f), OpenCustomise, false, font);
+            ShopGlow.On(UIKit.Button(p, "Customise", size, new Vector2(right, -32f), OpenCustomise, true, font)); // the same bright colour as the Shop button
             UIKit.Button(p, "How to Play", size, new Vector2(left, -150f), () => Show(howPanel), false, font);
             UIKit.Button(p, "Settings", size, new Vector2(right, -150f), () => Show(settingsPanel), false, font);
             BuildTip(p);
@@ -1118,7 +1036,8 @@ namespace Palace
             CornerIcon(shop.transform, FxSprites.Coin, new Color(1f, 0.82f, 0.3f), new Vector2(-112f, 0f), 46f);
             UIBuild.Image("Coin2", shop.transform, FxSprites.Coin, new Color(0.95f, 0.72f, 0.2f), new Vector2(34f, 34f), new Vector2(-94f, -14f)).raycastTarget = false;
             shopInfo = CornerSubtitle(shop.transform);
-            shopInfo.color = UIKit.Gold;
+            shopInfo.color = new Color(1f, 0.93f, 0.55f);
+            ShopGlow.On(shop);
             var sdot = ColourModes.AlertDot(shop.transform, 30f, new Vector2(148f, 32f), "New");
             sdot.raycastTarget = false;
             sdot.gameObject.AddComponent<Pulse>();
@@ -2252,7 +2171,7 @@ namespace Palace
                 bool list = root.parent.GetComponentInChildren<DailyGamesPanel>() != null;
                 GoBack();
                 yield return wait;
-                Check("back twice from " + (sudoku ? "Card Sudoku" : "Don't Get Burned"), list && root.parent.GetComponentInChildren<DailyGamesPanel>() == null && popup == null);
+                Check("back twice from " + (sudoku ? "Card Sudoku" : "Don't Get Burnt"), list && root.parent.GetComponentInChildren<DailyGamesPanel>() == null && popup == null);
             }
             GoBack();
             yield return wait;
@@ -2519,7 +2438,7 @@ namespace Palace
             Application.Quit();
         }
 
-        // Testing only (-palace-field folder): Don't Get Burned played by itself: burned, cleared for coins, then cleared for fun. Then Card Sudoku twice.
+        // Testing only (-palace-field folder): Don't Get Burnt played by itself: burned, cleared for coins, then cleared for fun. Then Card Sudoku twice.
         private IEnumerator FieldShots()
         {
             string[] args = Environment.GetCommandLineArgs();
@@ -2805,53 +2724,6 @@ namespace Palace
             yield return new WaitForSecondsRealtime(0.8f);
             TestShots.Capture(Path.Combine(dir, "menu_customise_pictures_end.png"));
             yield return new WaitForSecondsRealtime(0.3f);
-            // The boss: the eye on the menu, its first appearance, then being pulled in (without leaving the menu).
-            bool wasNoticed = BossFight.Noticed;
-            BossFight.TestOpen = true;
-            BossFight.Noticed = true;
-            Show(mainPanel);
-            RefreshBossEye();
-            yield return new WaitForSecondsRealtime(1.5f);
-            TestShots.Capture(Path.Combine(dir, "boss_button.png"));
-            yield return new WaitForSecondsRealtime(0.3f);
-            StartCoroutine(BossFight.Notice(root));
-            yield return new WaitForSecondsRealtime(1.7f);
-            TestShots.Capture(Path.Combine(dir, "boss_notice.png"));
-            yield return new WaitForSecondsRealtime(2.2f);
-            bool gone = false;
-            StartCoroutine(BossFight.Summon(root, () => gone = true));
-            yield return new WaitForSecondsRealtime(1.6f);
-            TestShots.Capture(Path.Combine(dir, "boss_eyes.png"));
-            yield return new WaitForSecondsRealtime(1.6f);
-            TestShots.Capture(Path.Combine(dir, "boss_seen.png"));
-            while (!gone) yield return null;
-            var summons = root.Find("Summons");
-            if (summons != null) Destroy(summons.gameObject);
-            BossFight.TestOpen = false;
-            BossFight.Noticed = wasNoticed;
-            if (bossEye != null) Destroy(bossEye);
-            bossEye = null;
-
-            // The geese: tap the title until they get out, then look at the picture they leave behind.
-            int secretsBefore = Secrets.Bits;
-            Secrets.Testing = true;
-            PlayerPrefs.DeleteKey("palace.secrets");
-            Show(mainPanel);
-            yield return new WaitForSecondsRealtime(0.6f);
-            for (int tap = 0; tap < Secrets.TapsNeeded; tap++) { TapTitle(null); yield return new WaitForSecondsRealtime(0.15f); }
-            yield return new WaitForSecondsRealtime(2.2f);
-            TestShots.Capture(Path.Combine(dir, "secret_geese.png"));
-            yield return new WaitForSecondsRealtime(7.5f);
-            TestShots.Capture(Path.Combine(dir, "secret_found.png"));
-            yield return new WaitForSecondsRealtime(0.3f);
-            customise.TestClosePreview();
-            Show(customisePanel);
-            customise.TestShowPictures(0f);
-            yield return new WaitForSecondsRealtime(0.8f);
-            TestShots.Capture(Path.Combine(dir, "secret_pictures.png"));
-            yield return new WaitForSecondsRealtime(0.3f);
-            PlayerPrefs.SetInt("palace.secrets", secretsBefore);
-
             Show(customisePanel);
             customise.OpenShop();
             yield return new WaitForSecondsRealtime(0.5f);

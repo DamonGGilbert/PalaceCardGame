@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Original drawings for the Sunset Drive, Vapor Dream and Crimson Clan sets, shared by their sprites and their card backs.
+    // Original drawings for the Sunset Drive, Vapour Dream and Crimson Clan sets, shared by their sprites and their card backs.
     // p runs -1 to 1 across the picture; px is one pixel in those units. Each returns a colour with its own alpha.
     public static partial class ThemeArt
     {

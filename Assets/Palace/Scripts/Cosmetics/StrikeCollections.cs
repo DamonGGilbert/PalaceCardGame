@@ -86,7 +86,7 @@ namespace Palace
                 red = new Color(1f, 0.38f, 0.4f), black = new Color(0.92f, 0.93f, 0.96f),
                 nameFace = Color.white, nameOutline = C(0xC0101C), nameOutlineWidth = 0.32f,
                 framePattern = FramePattern.Weave, frameAnim = FrameAnimation.Shimmer, frameA = C(0xE0202E), frameB = C(0xC8CCD4),
-                burn = FxStyle.CarbonStrike, burnName = "Carbon Strike", win = CelebrationStyle.CheckeredFlag, winName = "Checkered Flag"
+                burn = FxStyle.CarbonStrike, burnName = "Carbon Strike", win = CelebrationStyle.CheckeredFlag, winName = "Chequered Flag"
             },
             new Set
             {
@@ -266,7 +266,7 @@ namespace Palace
             new Set
             {
                 // Vaporwave: a pastel sunset, a neon triangle, palm trees, a checked floor and a glitch rolling through.
-                key = "vapor", name = "Vapor Dream",
+                key = "vapor", name = "Vapour Dream",
                 back = S(Motif.Vapor, 0x3A1D7A, 0xFF6EC7, 0x3AF0FF, 100, ArtMotion.Tide),
                 banner = S(Motif.Vapor, 0x3A1D7A, 0xFF6EC7, 0x3AF0FF, 44, ArtMotion.Tide),
                 felt = S(Motif.Vapor, 0x34196E, 0xE85FB4, 0x34D8E8, 330),

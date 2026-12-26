@@ -54,7 +54,8 @@ namespace Palace
             GameLaunch.PlayerName = GameSettings.PlayerName;
             GameLaunch.BotCount = wave.Players - 1;
             GameLaunch.BotLevel = wave.Level;
-            GameLaunch.SwapMode = GameLaunch.Tutorial = GameLaunch.SpectateOnly = GameLaunch.Duel = GameLaunch.Boss = false;
+            GameLaunch.SwapMode = wave.Rules.SwapBeforePlay;
+            GameLaunch.Tutorial = GameLaunch.SpectateOnly = GameLaunch.Duel = false;
             GameLaunch.Seed = 0;
             GameLaunch.Rules = wave.Rules;
             GameLaunch.Wave = true;
@@ -89,6 +90,12 @@ namespace Palace
         {
             foreach (string k in new[] { StartKey, SeedKey, WaveKey, UsedKey, StateKey }) PlayerPrefs.DeleteKey(k);
             Changed?.Invoke();
+        }
+
+        // Testing only: a run whose current wave has this twist.
+        public static void TestTwist(WaveRules.Twist twist)
+        {
+            for (int seed = 1; Current.Extra != twist && seed < 500; seed++) PlayerPrefs.SetInt(SeedKey, seed);
         }
 
         public static void TestAt(int wave) { PlayerPrefs.SetInt(WaveKey, wave); PlayerPrefs.SetInt(UsedKey, 1); }

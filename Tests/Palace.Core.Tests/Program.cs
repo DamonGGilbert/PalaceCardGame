@@ -1726,24 +1726,31 @@ internal static class Program
         var plain = PalaceGame.Create(new List<string> { "A", "B" }, new List<bool> { true, true }, new HouseRules(), 1);
         Check(plain.State.Players.All(p => p.FaceDownCount == 3 && p.FaceUpCount == 3 && p.Hand.Count == 3), "a normal game still deals 3 face-down, 3 face-up and 3 in hand");
 
-        bool sizes = true, mix = true, same = true, ends = true, dealt = true;
+        bool sizes = true, mix = true, twisted = true, tables = true, same = true, ends = true, dealt = true;
         int games = 0, longest = 0;
         for (int seed = 1; seed <= 200; seed++)
         {
             var downs = new List<int>();
+            var twists = new HashSet<WaveRules.Twist>();
             for (int number = 1; number <= WaveRules.Count; number++)
             {
                 var wave = WaveRules.Build(seed, number);
                 var again = WaveRules.Build(seed, number);
                 downs.Add(wave.Rules.FaceDownCards);
+                twists.Add(wave.Extra);
+                var x = wave.Extra;
+                if ((wave.Rules.HandCards == 4) != (x == WaveRules.Twist.FourInHand) || (wave.Rules.HandCards == 5) != (x == WaveRules.Twist.FiveInHand) || wave.Rules.SwapBeforePlay != (x == WaveRules.Twist.SwapFirst)
+                    || wave.Rules.EightCounters == (x == WaveRules.Twist.NoPassingSkips) || wave.Rules.PickUpByChoice == (x == WaveRules.Twist.StuckPickUps) || (x == WaveRules.Twist.NoPassingSkips && !wave.Rules.EightSkips)) twisted = false;
+                if (wave.Players < 2 || wave.Players > 7) tables = false;
                 int off = Enumerable.Range(0, WaveRules.Names.Length).Count(k => !WaveRules.IsOn(wave.Rules, k));
                 if (off < 1 || off > 3 || (!wave.Rules.TwoResets && !wave.Rules.TenBurns)) mix = false;
-                if (again.Rules.FaceDownCards != wave.Rules.FaceDownCards || Enumerable.Range(0, WaveRules.Names.Length).Any(k => WaveRules.IsOn(wave.Rules, k) != WaveRules.IsOn(again.Rules, k))) same = false;
+                if (again.Players != wave.Players || again.Extra != wave.Extra || again.Rules.FaceDownCards != wave.Rules.FaceDownCards || Enumerable.Range(0, WaveRules.Names.Length).Any(k => WaveRules.IsOn(wave.Rules, k) != WaveRules.IsOn(again.Rules, k))) same = false;
 
                 var names = Enumerable.Range(0, wave.Players).Select(i => "P" + i).ToList();
                 var g = PalaceGame.Create(names, names.Select(_ => true).ToList(), wave.Rules, seed * 10 + number);
-                if (g.State.Players.Any(p => p.FaceDownCount != wave.Rules.FaceDownCards || p.FaceUpCount != 3 || p.Hand.Count != 3)) dealt = false;
+                if (g.State.Players.Any(p => p.FaceDownCount != wave.Rules.FaceDownCards || p.FaceUpCount != 3 || p.Hand.Count != wave.Rules.HandCards)) dealt = false;
                 var rng = new Random(seed);
+                if (g.State.Phase == GamePhase.Swapping) for (int i = 0; i < wave.Players; i++) g.FinishSwap(i);
                 int turns = 0;
                 while (g.State.Phase != GamePhase.GameOver && turns < 20000)
                 {
@@ -1755,10 +1762,13 @@ internal static class Program
                 games++;
                 if (g.State.Phase != GamePhase.GameOver || g.State.FinishOrder.Count != wave.Players) ends = false;
             }
+            if (twists.Count != WaveRules.Count) twisted = false;
             downs.Sort();
             if (!downs.SequenceEqual(new[] { 1, 1, 3, 5, 5 })) sizes = false;
         }
         Check(sizes, "every run has waves with 1, 3 and 5 face-down cards");
+        Check(twisted, "every run has all five twists, one a wave, and each does what it says");
+        Check(tables, "waves have 2 to 7 players");
         Check(mix, "each wave switches 1 to 3 powers off, never both the 2 and the 10");
         Check(same, "trying a wave again keeps its rules");
         Check(dealt, "each wave deals its own number of face-down cards");

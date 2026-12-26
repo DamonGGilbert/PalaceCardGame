@@ -76,7 +76,7 @@ namespace Palace
 
         public static int Count => Pictures.Length;
 
-        // A picture that exists: one unlocked by level, or a secret one (Secrets), numbered from Secrets.FirstPicture.
+        // A picture that exists: one unlocked by level, or a character's (Secrets), numbered from Secrets.FirstPicture.
         public static bool Exists(int index) => index >= 0 && index < Count || IsSecret(index);
         public static bool IsSecret(int index) => index >= Secrets.FirstPicture && index < Secrets.FirstPicture + Secrets.Count;
         public static bool Unlocked(int index) => IsSecret(index) ? Secrets.Found(index - Secrets.FirstPicture) : Exists(index) && Progress.Level >= Pictures[index].level;

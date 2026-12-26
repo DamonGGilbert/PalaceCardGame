@@ -141,18 +141,7 @@ namespace Palace
         public Vector3 PortraitPosition { get { EnsureBuilt(); return avatar.transform.position; } }
         public bool PlateIsBelow => plateSide == PlateSide.Below;
 
-        // Tapping the portrait (Secrets). Off until someone listens.
-        public void OnPoke(System.Action poked)
-        {
-            EnsureBuilt();
-            var area = UIBuild.Image("PokeArea", avatar.transform, null, new Color(0f, 0f, 0f, 0.001f), new Vector2(92f, 78f), Vector2.zero);
-            area.raycastTarget = true;
-            var b = area.gameObject.AddComponent<Button>();
-            b.transition = Selectable.Transition.None;
-            b.onClick.AddListener(() => poked());
-        }
-
-        // The portrait moves in its own way when a character talks or gets poked.
+        // The portrait moves in its own way when a character talks.
         private Coroutine wobbling;
         public void MovePortrait(Wobble kind)
         {

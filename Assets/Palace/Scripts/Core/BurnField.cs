@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Palace.Core
 {
-    // Don't Get Burned: face-down cards, a few of them burn cards. Turn over every other card; a number says how many burn cards touch it.
+    // Don't Get Burnt: face-down cards, a few of them burn cards. Turn over every other card; a number says how many burn cards touch it.
     public sealed class BurnField
     {
         public const int Columns = 6, Rows = 4, Cells = Columns * Rows, BurnCards = 4;

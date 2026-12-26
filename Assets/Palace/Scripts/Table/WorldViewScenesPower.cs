@@ -14,6 +14,7 @@ namespace Palace
                 case TableWorld.Mirrors: BuildMirrors(); break;
                 case TableWorld.Starfall: BuildStarfall(); break;
                 case TableWorld.Heaven: BuildHeaven(); break;
+                case TableWorld.Eyes: BuildEyes(); break;
             }
         }
 

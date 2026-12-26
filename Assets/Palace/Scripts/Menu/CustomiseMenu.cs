@@ -393,27 +393,25 @@ namespace Palace
         // Your initial, then every picture. Locked ones show the level that unlocks them.
         private void BuildPictures()
         {
-            int count = AvatarArt.Count + 1 + Secrets.Count;
-            LayoutGrid(count);
             int chosen = GameSettings.AvatarIfUnlocked;
             int level = Progress.Level;
             // In the order they unlock (pictures added later fill in between the earlier levels).
             var order = new List<int> { -1 };
             order.AddRange(Enumerable.Range(0, AvatarArt.Count).OrderBy(n => AvatarArt.Pictures[n].level).ThenBy(n => n));
-            order.AddRange(Enumerable.Range(Secrets.FirstPicture, Secrets.Count)); // the secret ones last
+            order.AddRange(Enumerable.Range(Secrets.FirstPicture, Secrets.Count).Where(AvatarArt.Unlocked)); // characters' pictures you already have
+            LayoutGrid(order.Count);
             foreach (int i in order)
             {
                 int index = i;
                 AddSlot(SlotPosition(order.IndexOf(i)), slot => BuildPicture(slot, index, chosen));
             }
-            message.text = Loc.F("You're level {0}. Play games to level up and unlock more pictures.", level) + "  " + Loc.F("Secrets found: {0} of {1}", Secrets.FoundCount, Secrets.Count);
+            message.text = Loc.F("You're level {0}. Play games to level up and unlock more pictures.", level);
         }
 
         private void BuildPicture(Transform slot, int i, int chosen)
         {
             int index = i;
             bool unlocked = i < 0 || AvatarArt.Unlocked(i);
-            bool hidden = AvatarArt.IsSecret(i) && !unlocked;
             bool using_ = chosen == i;
             var tile = UIKit.Panel(slot, new Vector2(350f, 300f), Vector2.zero,
                 using_ ? new Color(1f, 0.92f, 0.7f, 1f) : new Color(0.75f, 0.72f, 0.68f, 1f));
@@ -428,12 +426,11 @@ namespace Palace
             }
             else
             {
-                var img = UIBuild.Image("Picture", t, AvatarArt.Get(i), unlocked ? Color.white : hidden ? new Color(0f, 0f, 0f, 0.8f) : new Color(0.35f, 0.35f, 0.35f, 0.9f), new Vector2(150f, 150f), new Vector2(0f, 40f));
+                var img = UIBuild.Image("Picture", t, AvatarArt.Get(i), unlocked ? Color.white : new Color(0.35f, 0.35f, 0.35f, 0.9f), new Vector2(150f, 150f), new Vector2(0f, 40f));
                 img.preserveAspect = true;
-                if (hidden) UIKit.Label(t, "?", 90f, new Vector2(150f, 150f), new Vector2(0f, 40f), TextAlignmentOptions.Center, UIKit.Gold, true);
             }
 
-            string name = i < 0 ? "Your initial" : hidden ? "???" : AvatarArt.NameOf(i);
+            string name = i < 0 ? "Your initial" : AvatarArt.NameOf(i);
             UIKit.Label(t, name, 26f, new Vector2(330f, 40f), new Vector2(0f, -60f), TextAlignmentOptions.Center, UIKit.Text, true);
             if (using_)
                 UIKit.Label(t, "Equipped", 26f, new Vector2(300f, 56f), new Vector2(0f, -112f), TextAlignmentOptions.Center, UIKit.Gold, true);
@@ -444,9 +441,6 @@ namespace Palace
                     AudioManager.Play(Sfx.Select, 0.7f);
                     Refresh();
                 }, true, 26f);
-            else if (hidden)
-                UIKit.Label(t, Secrets.HintOf(i - Secrets.FirstPicture), 22f, new Vector2(320f, 56f), new Vector2(0f, -112f),
-                    TextAlignmentOptions.Center, UIKit.Muted, true);
             else
                 UIKit.Label(t, Loc.F("Unlocks at level {0}", AvatarArt.Pictures[i].level), 24f, new Vector2(320f, 56f), new Vector2(0f, -112f),
                     TextAlignmentOptions.Center, UIKit.Muted, true);
@@ -855,7 +849,7 @@ namespace Palace
             previewOverlay = shade.gameObject;
             Transform b = UIKit.PopupPanel(shade.transform, new Vector2(900f, 640f));
             AudioManager.Play(Sfx.Win, 0.6f);
-            UIKit.Label(b, AvatarArt.IsSecret(index) ? "Secret picture found!" : "New picture unlocked!", 46f, new Vector2(820f, 64f), new Vector2(0f, 252f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            UIKit.Label(b, "New picture unlocked!", 46f, new Vector2(820f, 64f), new Vector2(0f, 252f), TextAlignmentOptions.Center, UIKit.Gold, true);
             UIKit.Label(b, AvatarArt.NameOf(index), 36f, new Vector2(820f, 50f), new Vector2(0f, 196f), TextAlignmentOptions.Center, UIKit.Text, true);
             var glow = UIBuild.Image("Glow", b, FxSprites.Dot, new Color(1f, 0.85f, 0.4f, 0.2f), new Vector2(520f, 360f), new Vector2(0f, 10f));
             glow.raycastTarget = false;

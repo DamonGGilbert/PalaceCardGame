@@ -42,7 +42,6 @@ namespace Palace
             GameLaunch.BotLevel = Mathf.Clamp(IntArg(args, "-palace-botlevel", 1), 0, 2);
             GameLaunch.Tutorial = Array.IndexOf(args, "-palace-tutorial") >= 0; // the guided game, tips auto-dismissed
             GameLaunch.SwapMode = Array.IndexOf(args, "-palace-swap") >= 0;    // the optional swap-before-play mode
-            GameLaunch.Boss = Array.IndexOf(args, "-palace-boss") >= 0; // the secret boss
             if (Array.IndexOf(args, "-palace-duel") >= 0) { DailyGames.ResetForTesting(); DailyGames.StartDuel(); } // the daily Quick Duel
             if (Array.IndexOf(args, "-palace-waves") >= 0) // the daily Five Waves to the end of the run ("-palace-waves 5" starts at wave 5, on the last try)
             {
@@ -50,6 +49,8 @@ namespace Palace
                 WaveRun.Launch();
                 int from = IntArg(args, "-palace-waves", 0);
                 if (from > 0) { WaveRun.TestAt(from); WaveRun.Launch(); }
+                int twist = IntArg(args, "-palace-twist", -1); // the wave with this twist (WaveRules.Twist)
+                if (twist >= 0) { WaveRun.TestTwist((WaveRules.Twist)twist); WaveRun.Launch(); }
             }
             GameSettings.AnimationOverride = GameSettings.AnimationSpeed.Fast; // not saved to the player's settings
 
@@ -74,7 +75,6 @@ namespace Palace
             };
             Application.logMessageReceived += harness.OnLog;
             if (FrameStats.Wanted) { GameLaunch.Seed = 4242; harness.stats = FrameStats.Begin("table"); } // the same game every time, to compare
-            if (GameLaunch.Boss && !string.IsNullOrEmpty(harness.shotsDir)) BossFight.IntroShown = () => harness.EffectShot("boss_intro", 0.8f);
             if (GameLaunch.Wave && !string.IsNullOrEmpty(harness.shotsDir)) WaveIntro.Shown = () => harness.EffectShot("wave_intro_" + WaveRun.Wave + (WaveRun.ChanceUsed ? "b" : ""), 0.9f);
             if (Array.IndexOf(args, "-palace-wavequit") >= 0) harness.StartCoroutine(harness.GiveUpWave());
             Debug.Log($"[AutoPlay] starting {games} games with {GameLaunch.BotCount + 1} players");
@@ -132,6 +132,7 @@ namespace Palace
             // You've finished: photograph the Skip button a moment later, let the computers play on a little, then press it.
             if (!skipPressed && controller.CanSkip)
             {
+                if (skipTimer == 0f) { Debug.Log("[AutoPlay] Skip appears, win still playing: " + controller.WinPlaying); if (!string.IsNullOrEmpty(shotsDir)) Shot("skip_appears"); }
                 skipTimer += Time.unscaledDeltaTime;
                 if (!skipShot && skipTimer > 4f) { skipShot = true; if (!string.IsNullOrEmpty(shotsDir)) Shot("skip_button"); }
                 if (skipTimer > 5f) { skipPressed = true; Debug.Log("[AutoPlay] pressing Skip at turn " + game.State.TurnNumber); controller.OnSkipPressed(); }
@@ -461,9 +462,7 @@ namespace Palace
         // With -palace-chatty: a picture every 4 seconds, to see the speech bubbles.
         private IEnumerator ChattyShots()
         {
-            if (GameLaunch.Boss) { yield return new WaitForSecondsRealtime(0.5f); Shot("boss_deal"); }
-                        yield return new WaitForSecondsRealtime(9f);
-            if (controller != null) yield return controller.TestSecrets(Shot);
+            yield return new WaitForSecondsRealtime(9f);
             for (int i = 0; i < 24; i++)
             {
                 yield return new WaitForSecondsRealtime(4f);
@@ -564,6 +563,11 @@ namespace Palace
             Shot("help_panel");
             yield return new WaitForSecondsRealtime(0.2f);
             controller.TestHelp(false);
+            controller.TestRules(true);
+            yield return new WaitForSecondsRealtime(1f);
+            Shot("rules_panel");
+            yield return new WaitForSecondsRealtime(0.2f);
+            controller.TestRules(false);
             yield return new WaitForSecondsRealtime(0.6f);
             Shot("hint_before");
             yield return new WaitForSecondsRealtime(0.2f);

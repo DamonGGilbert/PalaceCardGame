@@ -22,7 +22,7 @@ namespace Palace
         Cowboy, Rodeo,                       // Wild West (the cowboy collection)
         Melody, Keyboard,                    // Encore (the music collection)
         Stadium, Pitch, Scarf,               // Matchday Red and Matchday Blue (the football collections)
-        Outrun, Vapor, Koi,                  // Sunset Drive, Vapor Dream, Crimson Clan (ThemeMotifs)
+        Outrun, Vapor, Koi,                  // Sunset Drive, Vapour Dream, Crimson Clan (ThemeMotifs)
         Magician, Cogs, Rain, Veins,         // Grand Illusion, Clockwork, Downpour, Azure Veins (ThemeMotifsSets)
         Kraken,                              // Kraken (KrakenMotif)
         Candy, Pyramids, DragonEye, Hole,    // Sugar Rush, Pharaoh's Gold, Emerald Dragon, Event Horizon (ThemeMotifsMore)
@@ -284,7 +284,7 @@ namespace Palace
                 N("cbn_racing", "Racing Stripes", 125, S(Motif.Racing, 0xC2202A, 0xFFFFFF, 0x1A1A1A, 30)),
                 N("cbn_waves", "Waves", 125, S(Motif.Waves, 0x1569A8, 0x4FB6E0, 0xFFFFFF, 26)),
                 N("cbn_camo", "Camo", 125, S(Motif.Camo, 0x5B6B3A, 0x3B4526, 0x8C8A5A, 26)),
-                N("cbn_checkered", "Checkered Flag", 150, S(Motif.Checks, 0x1A1A1A, 0xF2F2F2, 0xFFFFFF, 16)),
+                N("cbn_checkered", "Chequered Flag", 150, S(Motif.Checks, 0x1A1A1A, 0xF2F2F2, 0xFFFFFF, 16)),
                 N("cbn_tartan", "Tartan", 150, S(Motif.Tartan, 0xA3202B, 0x1F3B2B, 0xF2D46A, 34)),
                 N("cbn_carbon", "Carbon", 150, S(Motif.Honeycomb, 0x1A1C20, 0x23262C, 0x3A3F48, 16)),
                 N("cbn_thunder", "Thunder", 150, S(Motif.Storm, 0x262A4A, 0xFFD23A, 0xFFFFFF, 44)),

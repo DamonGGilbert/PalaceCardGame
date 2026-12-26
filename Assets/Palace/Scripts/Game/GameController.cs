@@ -534,9 +534,7 @@ namespace Palace
             var isBot = new List<bool>();
             remoteClients.Clear();
             takenOver.Clear();
-            isBoss = false;
-            skipFailed = skipAsked = false;
-            vanWasOut = false;
+            skipFailed = skipAsked = finishSeen = false;
 
             if (IsNetHost)
             {
@@ -565,20 +563,10 @@ namespace Palace
                     isBot.Add(true);
                 }
                 localPlayer = GameLaunch.SpectateOnly ? -1 : 0;
-                isBoss = GameLaunch.Boss && !GameLaunch.SpectateOnly;
-                if (isBoss)
-                {
-                    // You, four characters on your side (two each way round the table) and the boss opposite you.
-                    names.RemoveRange(1, names.Count - 1);
-                    isBot.RemoveRange(1, isBot.Count - 1);
-                    names.AddRange(Characters.PickCast(BossFight.Allies, nameRng));
-                    names.Insert(1 + BossFight.Allies / 2, Characters.Boss.Name);
-                    while (isBot.Count < names.Count) isBot.Add(true);
-                }
             }
 
             int seed = GameLaunch.Seed != 0 ? GameLaunch.Seed : Environment.TickCount;
-            bool tutorial = GameLaunch.Tutorial && !IsNetworked && !GameLaunch.SpectateOnly && !isBoss;
+            bool tutorial = GameLaunch.Tutorial && !IsNetworked && !GameLaunch.SpectateOnly;
             if (tutorial)
             {
                 // The guided first game: you and two easy computer players, with a coach.
@@ -590,15 +578,15 @@ namespace Palace
             else
             {
                 // The game mode: your Single Player choice, or the host's setting online.
-                HouseRules rules = IsNetHost ? net.RoomRules : isBoss ? new HouseRules() : (GameLaunch.Rules ?? new HouseRules()); // the boss plays by the normal rules
-                if (!IsNetHost) rules.SwapBeforePlay = GameLaunch.SwapMode && !GameLaunch.SpectateOnly && !isBoss;
-                isDuel = GameLaunch.Duel && !IsNetworked && rules.Duel && !isBoss;
+                HouseRules rules = IsNetHost ? net.RoomRules : (GameLaunch.Rules ?? new HouseRules());
+                if (!IsNetHost) rules.SwapBeforePlay = GameLaunch.SwapMode && !GameLaunch.SpectateOnly;
+                isDuel = GameLaunch.Duel && !IsNetworked && rules.Duel;
                 Game = PalaceGame.Create(names, isBot, rules, seed, null, isDuel ? 0 : -1); // you start a duel
                 botLevel = IsNetworked ? BotLevel.Normal : (BotLevel)Mathf.Clamp(GameLaunch.BotLevel, 0, 2);
             }
             isTutorial = tutorial;
             if (tutorial) isDuel = false;
-            isWave = GameLaunch.Wave && !IsNetworked && !isBoss && !tutorial && localPlayer >= 0;
+            isWave = GameLaunch.Wave && !IsNetworked && !tutorial && localPlayer >= 0;
             cardLog?.SetAvailable(!isTutorial); // kept out of the guided game
             SetSpeed(IsNetworked || isTutorial ? 0 : GameSettings.GameSpeed); // your last choice, single player only
             botRng = new System.Random(seed * 31 + 7);
@@ -608,9 +596,8 @@ namespace Palace
             shownDeck = Game.State.TotalCards;
             if (isDuel) { shownPile.AddRange(Game.State.Discard); shownDeck -= shownPile.Count; } // the starter card
             if (IsNetHost) Broadcast(Game.StartEvents);
-            if (isBoss) table.EnterVoid();
             StartCoroutine(PaintPictures());
-            StartCoroutine(isBoss ? MeetTheBoss(Game.StartEvents) : isWave ? MeetTheWave(Game.StartEvents) : DealThenPlay(Game.StartEvents));
+            StartCoroutine(isWave ? MeetTheWave(Game.StartEvents) : DealThenPlay(Game.StartEvents));
         }
 
         private bool picturesReady = true;
@@ -640,17 +627,6 @@ namespace Palace
             }
             LoadingCover.Painting = false;
             picturesReady = true;
-        }
-
-        private bool isBoss; // the secret fight against SShedhead (BossFight)
-        private int BossSeat => isBoss ? Game.State.Players.FindIndex(p => p.Name == Characters.Boss.Name) : -1;
-        public bool BossBeaten => isBoss && Game.State.Players[localPlayer].FinishPosition < Game.State.Players[BossSeat].FinishPosition;
-
-        private IEnumerator MeetTheBoss(IReadOnlyList<GameEvent> startEvents)
-        {
-            busy = true;
-            yield return BossFight.Intro((RectTransform)hudRoot);
-            yield return DealThenPlay(startEvents);
         }
 
         private bool isWave; // one game of the daily Five Waves (WaveRun)
@@ -693,7 +669,6 @@ namespace Palace
                 seats[k].SetPlayer(seatNames[k], PlayerAtSeat(k)); // same colours on every device
                 int at = PlayerAtSeat(k);
                 seats[k].SetPicture(PortraitOf(at));
-                if (CharacterAt(at) != null) seats[k].OnPoke(() => Poke(at));
             }
             // Everyone's look: your Customise choices, your friends' choices online, and a random mix for computers.
             looks.Clear();
@@ -744,6 +719,7 @@ namespace Palace
                 return;
             }
             // The status line is rebuilt ten times a second (and straight after any change), not every frame.
+            if (skipButton != null && !skipButton.gameObject.activeSelf && CanSkip) { skipButton.interactable = true; skipButton.gameObject.SetActive(true); }
             if (statusText != null && Time.unscaledTime >= nextStatusAt) { nextStatusAt = Time.unscaledTime + 0.1f; UpdateStatus(); }
             CountPlayTime();
             TickTurnTimer();
@@ -786,12 +762,12 @@ namespace Palace
 
         // skip to the results
 
-        private bool skipFailed, skipAsked;
+        private bool skipFailed, skipAsked, finishSeen; // finishSeen: your own finish has been shown
         private Button skipButton;
 
-        // Single player: you've finished and only computers are still playing, so Skip appears under the clock.
+        // Single player: you've finished and only computers are still playing. Skip appears under the clock once your finish (and the win animation) is over.
         public bool CanSkip =>
-            !IsNetworked && !isTutorial && !isDuel && !skipFailed && localPlayer >= 0 && Game != null
+            !IsNetworked && !isTutorial && !isDuel && !skipFailed && finishSeen && !fx.Celebrating && localPlayer >= 0 && Game != null
             && Game.State.Phase != GamePhase.GameOver && Game.State.Players[localPlayer].IsFinished;
 
         // The move on the table finishes first, then the rest is skipped.
@@ -959,7 +935,6 @@ namespace Palace
         // How well the computer plays a seat: real computer players at the chosen level; someone who lost connection gets an Easy stand-in.
         private BotLevel LevelFor(int player)
         {
-            if (isBoss) return player == BossSeat ? BotLevel.Hard : BotLevel.Normal; // a strong player, but a fair one: no peeking
             if (Game.State.Players[player].IsBot) return botLevel;
             return takenOver.Contains(player) ? BotLevel.Easy : BotLevel.Normal;
         }
@@ -1169,7 +1144,6 @@ namespace Palace
         {
             if (e.Type == GameEventType.GameStarted) { helloAt = Time.unscaledTime + 2.5f; botReactAt = 0f; }
             if (IsNetClient || isTutorial || (AutoPlayHarness.Active && !AutoPlayHarness.Chatty)) return;
-            if (VanTime(e)) return;
             bool bigMoment = e.Type == GameEventType.PlayerFinished; // winning or losing is often worth a word
             if (Time.unscaledTime < botReactAt && !(bigMoment && botRng.NextDouble() < 0.4)) return;
             var (who, index) = SayHello(e);
@@ -1187,7 +1161,7 @@ namespace Palace
         }
 
         // How long the whole table stays quiet after one of them speaks, so it's a treat and not a running commentary.
-        private float QuietTime() => isBoss ? UnityEngine.Random.Range(18f, 28f) : UnityEngine.Random.Range(40f, 65f);
+        private float QuietTime() => UnityEngine.Random.Range(40f, 65f);
 
         private void BotSays(int player, int index)
         {
@@ -1233,31 +1207,6 @@ namespace Palace
             return false;
         }
 
-        // Easter eggs (Secrets)
-
-        private readonly Dictionary<int, (int count, float at)> pokes = new Dictionary<int, (int, float)>();
-
-        // Tapping a character's portrait: they put up with it for a while, then they've had enough.
-        private void Poke(int player)
-        {
-            var c = Game == null ? null : CharacterAt(player);
-            if (c == null) return;
-            pokes.TryGetValue(player, out var last);
-            int count = Time.unscaledTime - last.at < 4f ? last.count + 1 : 1;
-            pokes[player] = (count, Time.unscaledTime);
-            SeatFor(player).MovePortrait(c.Moves);
-            AudioManager.Play(Sfx.Boing, 0.5f);
-            if (count == 3) ShowReaction(player, Characters.LineIndex(c, Moment.Poked));
-            if (count < Secrets.PokesNeeded) return;
-            pokes[player] = (0, 0f);
-            int secret = Array.IndexOf(CharacterArt.Names, c.Picture);
-            bool first = Secrets.Find(secret); // never for the boss, whose picture can't be worn
-            ShowReaction(player, Characters.LineIndex(c, Moment.Poked));
-            SeatFor(player).MovePortrait(Wobble.Spin);
-            if (first) SecretFound(secret);
-        }
-
-        // Test games only: poke a character until they snap, then bring the van out. The secrets found are forgotten again.
         // Testing: an Ace is held, a 2 is played and another 2 is drawn. The game must not mention the Ace, and PLAY must play the 2.
         public bool AceTesting { get; private set; }
         public IEnumerator TestHeldAce(Action<string> shot)
@@ -1315,64 +1264,16 @@ namespace Palace
             HoldAutoPlay = AceTesting = false;
         }
 
-        public IEnumerator TestSecrets(Action<string> shot)
-        {
-            int before = Secrets.Bits;
-            Secrets.Testing = true;
-            PlayerPrefs.DeleteKey("palace.secrets");
-            int who = Game.State.Players.Select(p => p.Index).FirstOrDefault(i => CharacterAt(i) != null);
-            for (int i = 0; i < Secrets.PokesNeeded; i++)
-            {
-                Poke(who);
-                yield return new WaitForSecondsRealtime(0.4f);
-            }
-            shot("secret_poked");
-            ShowReaction(who, Characters.VanIndex);
-            yield return new WaitForSecondsRealtime(1.2f);
-            shot("secret_van");
-            Debug.Log("[Secrets] found in the test game: " + Secrets.FoundCount + " (should be 2)");
-            PlayerPrefs.SetInt("palace.secrets", before);
-            while (ItemReveal.Take() != null) { }
-        }
-
-        private void SecretFound(int secret)
-        {
-            AudioManager.Play(Sfx.Win, 0.5f);
-            Toast(Loc.F("Secret found! New picture: {0}", Loc.T(Secrets.NameOf(secret))));
-        }
-
-        private bool vanWasOut; // once a game at most
-
-        // Big Van Stan, down to his last card or two: now and then he can't hold it in any longer and the van comes out.
-        private bool VanTime(GameEvent e)
-        {
-            if (vanWasOut || e.Type != GameEventType.CardsPlayed || CharacterAt(e.Player) != Characters.Stan) return false;
-            PlayerState stan = Game.State.Players[e.Player];
-            int left = stan.TotalCards;
-            if (left < 1 || left > 2 || botRng.NextDouble() > 0.25) return false;
-            vanWasOut = true;
-            botReactAt = Time.unscaledTime + QuietTime();
-            BotSays(e.Player, Characters.VanIndex);
-            return true;
-        }
-
-        // The van drives straight over the table, and whoever was there to see it gets the golden one as a picture.
-        private void BringOutTheVan()
-        {
-            StartCoroutine(RunAcross.Van((RectTransform)hudRoot));
-            if (localPlayer >= 0 && Secrets.Find(Secrets.GoldenVan)) SecretFound(Secrets.GoldenVan);
-        }
-
         private float helloAt;
 
-        // One of the characters says hello soon after the game starts (the boss always does, when they're there).
+        // One of the characters says hello soon after the game starts.
         private (int, int) SayHello(GameEvent e)
         {
             if (helloAt <= 0f || Time.unscaledTime < helloAt || e.Type != GameEventType.TurnChanged) return (-1, -1);
             helloAt = 0f;
             var cast = Game.State.Players.Where(p => p.IsBot && Characters.Find(p.Name) != null).ToList();
             if (cast.Count == 0) return (-1, -1);
-            var one = isBoss ? Game.State.Players[BossSeat] : cast[botRng.Next(cast.Count)];
+            var one = cast[botRng.Next(cast.Count)];
             return (one.Index, Characters.LineIndex(Characters.Find(one.Name), Moment.Hello));
         }
 
@@ -1380,7 +1281,6 @@ namespace Palace
         private void ShowReaction(int player, int index)
         {
             if (!GameSettings.ShowReactions || index < 0 || index >= Reactions.Total) return;
-            if (index == Characters.VanIndex) BringOutTheVan();
             if (bubbles.TryGetValue(player, out var old) && old != null) Destroy(old);
 
             Vector2 seat = SeatPointFor(player);
@@ -2306,7 +2206,7 @@ namespace Palace
 
             statusText.color = UIKit.Text;
             GameState s = Game.State;
-            if (s.Phase == GamePhase.GameOver) { statusText.text = Loc.T("Game over"); return; }
+            if (s.Phase == GamePhase.GameOver) { statusText.text = ""; return; } // the results say it
             if (s.Phase == GamePhase.Swapping)
             {
                 int waiting = s.Players.Count(p => !p.SwapReady);
@@ -2517,11 +2417,6 @@ namespace Palace
             }
             cardLog?.Add(e, s, localPlayer); // the card log (single player and online alike)
             coach?.OnEvent(e);
-            if (isBoss && table.Void != null)
-            {
-                if (e.Type == GameEventType.TurnChanged) table.Void.LookAt(SeatPointFor(e.Player)); // every eye on whoever's turn it is
-                if (e.Type == GameEventType.PileBurned || e.Type == GameEventType.PlayerFinished) table.Void.Startle();
-            }
             if (table.World != null)
             {
                 if (e.Type == GameEventType.TurnChanged) table.World.LookAt(SeatPointFor(e.Player));
@@ -2741,6 +2636,7 @@ namespace Palace
                         yield return LastCardBanner.PlayWin(hudRoot, s.Players[e.Player].Name, e.Player == localPlayer,
                             CelebrationOf(e.Player) == CelebrationStyle.Melody && GameSettings.AnimationScale > 0f, // the melody is the win sound
                             CelebrationOf(e.Player) == CelebrationStyle.TakeFlight && GameSettings.AnimationScale > 0f);
+                        if (e.Player == localPlayer) finishSeen = true;
                         break;
                     }
                     bool last = e.Position == s.Players.Count;
@@ -2758,6 +2654,7 @@ namespace Palace
                     if (e.Player == localPlayer) AudioManager.Play(Sfx.Win, 0.8f);
                     RefreshAll();
                     yield return Tween.Wait(Mathf.Max(0.4f, Tween.Scaled(0.9f)));
+                    if (e.Player == localPlayer) finishSeen = true;
                     break;
                 }
 
@@ -3103,6 +3000,9 @@ namespace Palace
             // Always there: what every card does, on one screen.
             UIKit.CornerButton(hudRoot, "Help", Vector2.zero, new Vector2(GameSettings.ShowCardLog ? 236f : 80f, 44f), OpenHelp);
 
+            // Which card powers and rules are on in this game.
+            UIKit.CornerButton(hudRoot, "Rules", Vector2.zero, new Vector2(80f, 116f), OpenRules);
+
             // New players on their own: shows a good card to play.
             hintButton = UIKit.CornerButton(hudRoot, "Hint", Vector2.zero, new Vector2(GameSettings.ShowCardLog ? 392f : 236f, 44f), ShowHint, true); // after Help, as it comes and goes
             hintButton.gameObject.SetActive(false);
@@ -3153,6 +3053,14 @@ namespace Palace
             }, false, 29f);
         }
 
+        // What's switched on and off in this game.
+        private void OpenRules()
+        {
+            if (helpPanel != null || Game == null) return;
+            WaveRules wave = isWave && Game.State.Phase != GamePhase.GameOver ? WaveRun.Current : null;
+            helpPanel = RulesPanel.Open((RectTransform)hudRoot, cardTheme, Game.Rules, Game.State.Players.Count, wave, isDuel, CloseHelp);
+        }
+
         private static string TipsLabel => GameSettings.BeginnerHelp ? "Beginner help: On" : "Beginner help: Off";
 
         private void CloseHelp()
@@ -3162,6 +3070,8 @@ namespace Palace
         }
 
         // Testing only: press the buttons.
+        public bool WinPlaying => fx != null && fx.Celebrating;
+        public void TestRules(bool open) { if (open) OpenRules(); else CloseHelp(); }
         public void TestHelp(bool open) { if (open) OpenHelp(); else CloseHelp(); }
         public bool TestHint() { if (!HintAvailable) return false; ShowHint(); return true; }
 
@@ -3238,7 +3148,7 @@ namespace Palace
             UIKit.Label(panel.transform, n == 0 ? Loc.T("The pile is empty") : n == 1 ? Loc.T("The pile: 1 card") : Loc.F("The pile: {0} cards", n),
                 48f, new Vector2(1400f, 70f), new Vector2(0f, 392f), TextAlignmentOptions.Center, UIKit.Gold, true);
 
-            string info = Loc.F("Burned so far: {0}     Left in deck: {1}", Game.State.BurnedCount, shownDeck);
+            string info = Loc.F("Burnt so far: {0}     Left in deck: {1}", Game.State.BurnedCount, shownDeck);
             if (n > 0)
             {
                 Card top = shownPile[n - 1];
@@ -3453,7 +3363,7 @@ namespace Palace
         }
 
         private PlayCoins playCoins = new PlayCoins(); // the good plays made this game
-        private int CoinLevel => IsNetworked ? (onlineCoins ?? (onlineCoins = OnlineCoinLevel())).Value : isBoss ? (int)BotLevel.Normal : (int)botLevel;
+        private int CoinLevel => IsNetworked ? (onlineCoins ?? (onlineCoins = OnlineCoinLevel())).Value : (int)botLevel;
         private int? onlineCoins; // settled once as the game starts, so somebody dropping out never lowers it
 
         // A game with a join code is friends playing, and so is any table with a friend or Crewmate at it. Other random games are strangers.
@@ -3551,10 +3461,8 @@ namespace Palace
                 }
             }
 
-            if (BossBeaten) OnCelebrate(Loc.T("SShedhead defeated!"), Loc.T("Nobody saw that coming."));
             int winner = s.FinishOrder[0];
             string title = isTutorial ? Loc.T("Guided game complete!")
-                : isBoss ? Loc.T(BossBeaten ? "You beat SShedhead!" : "SShedhead saw it coming")
                 : wave == WaveRun.Result.Won ? Loc.T("All five waves beaten!")
                 : wave == WaveRun.Result.Next ? Loc.F("Wave {0} beaten!", waveNumber)
                 : wave == WaveRun.Result.Again ? Loc.F("Wave {0} got you!", waveNumber)

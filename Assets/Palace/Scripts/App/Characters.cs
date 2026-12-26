@@ -32,7 +32,7 @@ namespace Palace
 
     public static class Characters
     {
-        public const int Moments = 11;
+        public const int Moments = 11; // Poked is never said now, but online games send lines by number, so it keeps its place
 
         public static readonly Character[] All =
         {
@@ -67,7 +67,7 @@ namespace Palace
                 {
                     ("Hello, dears. Biscuit, anyone?", "Witajcie, kochani. Ciasteczko?", "Hola, cielos. ¿Una galletita?"),
                     ("Oops! Did Granny do that?", "Ojej! To babcia zrobiła?", "¡Uy! ¿Eso lo hizo la abuela?"),
-                    ("In my day we burned piles by hand.", "Za moich czasów paliło się stosy ręcznie.", "En mis tiempos lo quemábamos a mano."),
+                    ("In my day we burnt piles by hand.", "Za moich czasów paliło się stosy ręcznie.", "En mis tiempos lo quemábamos a mano."),
                     ("More cards? How lovely, dear.", "Więcej kart? Jak miło, kochanie.", "¿Más cartas? Qué detalle, cariño."),
                     ("I'll just finish my tea, then.", "To ja dokończę herbatkę.", "Pues me termino el té."),
                     ("Granny's still got it!", "Babcia wciąż to ma!", "¡La abuela sigue en forma!"),
@@ -288,31 +288,7 @@ namespace Palace
                     ("Hands off the crunchy one!", "Łapy precz od chrupkiego!", "¡Las manos quietas, que crujo!")
                 }
             },
-            // The secret boss (BossFight): never turns up in an ordinary game. Keep last.
-            new Character
-            {
-                Name = "SShedhead", Picture = "The Shed", Frame = "frame_thousand_eyes", Banner = "cbn_anim_all_seeing", Back = "cb_anim_all_seeing", NameStyle = "name_fire",
-                Burn = FxStyle.Eyes, Win = CelebrationStyle.AllSeeing, Level = 99,
-                Triggers = When.OthersBurn | When.OthersPickUp | When.OthersSkip | When.OthersPlay | When.SomeoneTalks, Chance = 0.7, Delay = 0.4f, Moves = Wobble.Grow,
-                Says = new[] { Character.Quirk, Character.Quirk2 },
-                Lines = new[]
-                {
-                    ("I have already seen how this ends.", "Już widziałem, jak to się skończy.", "Ya he visto cómo acaba esto."),
-                    ("That pile never had a future.", "Ten stos nie miał przyszłości.", "Ese montón no tenía futuro."),
-                    ("Burned. Exactly as I saw it.", "Spalony. Dokładnie tak to widziałem.", "Quemado. Tal y como lo vi."),
-                    ("I saw this coming. I let it happen.", "Widziałem to. Pozwoliłem na to.", "Lo vi venir. Dejé que pasara."),
-                    ("I skip nothing. I chose to wait.", "Nic nie tracę. Postanowiłem czekać.", "No pierdo nada. Elegí esperar."),
-                    ("Every future ended this way.", "Każda przyszłość tak się kończyła.", "Todos los futuros acababan así."),
-                    ("Impossible. I did not see that.", "Niemożliwe. Tego nie widziałem.", "Imposible. Eso no lo vi."),
-                    ("I know your next three cards.", "Znam twoje trzy następne karty.", "Conozco tus tres próximas cartas."),
-                    ("I saw that move before you did.", "Widziałem ten ruch przed tobą.", "Vi esa jugada antes que tú."),
-                    ("All futures lead to the pile.", "Każda przyszłość prowadzi do stosu.", "Todos los futuros llevan al montón."),
-                    ("You dare poke the all-seeing?", "Śmiesz szturchać wszechwidzącego?", "¿Osas tocar a quien todo lo ve?")
-                }
-            }
         };
-
-        public static Character Boss => All[All.Length - 1];
 
         // The character with this name, or null.
         public static Character Find(string name) => Array.Find(All, c => c.Name == name);
@@ -326,26 +302,12 @@ namespace Palace
         }
 
         // Every line has a number, after the phrases and emojis people can send (Reactions), so it can be sent in online games.
-        public static int LineCount => All.Length * Moments + 1;
+        public static int LineCount => All.Length * Moments;
         public static int LineIndex(Character c, Moment m) => Reactions.Count + Array.IndexOf(All, c) * Moments + (int)m;
-        // One more after all of those: Big Van Stan, nearly out of cards, brings the van out (RunAcross). Everyone at the table sees it.
-        public static int VanIndex => Reactions.Count + All.Length * Moments;
-        public const string VanLine = "VROOOOM! Nobody stops the van!";
-        public static Character Stan => All[0];
-
         public static string Line(int index)
         {
-            if (index == VanIndex) return VanLine;
             int at = index - Reactions.Count;
             return at < 0 || at >= LineCount ? "" : All[at / Moments].Lines[at % Moments].en;
-        }
-
-        // Different characters, in a random order (not the boss).
-        public static List<string> PickCast(int count, Random rng)
-        {
-            var cast = new List<string>();
-            foreach (var c in All) if (c != Boss) cast.Insert(rng.Next(cast.Count + 1), c.Name);
-            return cast.GetRange(0, Math.Min(count, cast.Count));
         }
 
         // Names for a game's computer players: about half are characters (always at least one), the rest everyday names.
@@ -353,7 +315,7 @@ namespace Palace
         {
             if (names.Length == 0) return;
             var cast = new List<string>();
-            foreach (var c in All) if (c != Boss && !taken.Contains(c.Name)) cast.Add(c.Name);
+            foreach (var c in All) if (!taken.Contains(c.Name)) cast.Add(c.Name);
             int sure = rng.Next(names.Length);
             for (int i = 0; i < names.Length && cast.Count > 0; i++)
             {

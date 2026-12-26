@@ -15,17 +15,16 @@ namespace Palace
         // friend codes
 
         // Your friend code, e.g. K3M9Q-7TXWA-2BCD: your player id in letters, with one letter to catch typing mistakes.
-        public static string MyCode
+        public static string MyCode => CodeOf(MyId);
+
+        public static string CodeOf(string player)
         {
-            get
-            {
-                ulong id = Convert.ToUInt64(MyId.Substring(0, 16), 16);
-                var c = new char[14];
-                for (int i = 0; i < 13; i++) { c[i] = Letters[(int)(id & 31)]; id >>= 5; }
-                c[13] = Check(new string(c, 0, 13));
-                string s = new string(c);
-                return s.Substring(0, 5) + "-" + s.Substring(5, 5) + "-" + s.Substring(10);
-            }
+            ulong id = Convert.ToUInt64(player.Substring(0, 16), 16);
+            var c = new char[14];
+            for (int i = 0; i < 13; i++) { c[i] = Letters[(int)(id & 31)]; id >>= 5; }
+            c[13] = Check(new string(c, 0, 13));
+            string s = new string(c);
+            return s.Substring(0, 5) + "-" + s.Substring(5, 5) + "-" + s.Substring(10);
         }
 
         // The code with your name in front (Mia#K3M9Q-7TXWA-2BCD), so you're not a stranger on their list.

@@ -193,12 +193,12 @@ namespace Palace
                     return e.Count == 1 ? Loc.F("chose to pick up the pile ({0} cards)", e.Cards.Count) : Loc.F("picked up the pile ({0} cards)", e.Cards.Count);
                 case GameEventType.FaceUpTaken: return Loc.F("took {0} with the pile", Cards(e.Cards));
                 case GameEventType.FaceDownTaken: return Loc.F("took {0} into their hand", Cards(e.Cards));
-                case GameEventType.PileBurned: return Loc.F("burned the pile ({0} cards)", e.Cards.Count);
+                case GameEventType.PileBurned: return Loc.F("burnt the pile ({0} cards)", e.Cards.Count);
                 case GameEventType.PlayersSkipped: return Loc.F("skipped {0}", string.Join(", ", e.Players.Select(NameOf)));
                 case GameEventType.DirectionReversed: return Loc.T("reversed the direction") + (e.Count > 1 ? " x" + e.Count : "");
                 case GameEventType.Reset: return Loc.T("reset the pile with a 2");
                 case GameEventType.SevenDeclared: return Loc.T(e.Call == SevenCall.Higher ? "called HIGHER than 7" : "called LOWER than 7");
-                case GameEventType.AceChosen: return e.Burn ? Loc.T("burned with the Ace") : Loc.F("used the Ace as {0}", Card.RankToLabel(e.AceValue));
+                case GameEventType.AceChosen: return e.Burn ? Loc.T("burnt with the Ace") : Loc.F("used the Ace as {0}", Card.RankToLabel(e.AceValue));
                 case GameEventType.CardsDrawn:
                     // Only your own drawn cards are shown; everyone else's are a count (that's all the table saw).
                     if (e.Cards.Count == 0) return null;

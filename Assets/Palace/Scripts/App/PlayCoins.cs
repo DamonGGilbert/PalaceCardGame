@@ -14,7 +14,7 @@ namespace Palace
         private static readonly (string name, int coins, int most)[] Table =
         {
             ("Four of a kind burn", 8, 3),
-            ("Pile burned", 2, 4),
+            ("Pile burnt", 2, 4),
             ("Big burn, 10+ cards", 6, 2),
             ("3 reverses", 8, 2),
             ("3 players skipped", 6, 3),

@@ -434,7 +434,7 @@ MonoBehaviour:
     animatedWater: 0
     life: 0
   - id: table_strike_vapor
-    displayName: Vapor Dream
+    displayName: Vapour Dream
     price: 1100
     preview: {fileID: 21300000, guid: a821f1d60f89073458ae40361c842173, type: 3}
     storeOnly: 0
@@ -1513,7 +1513,7 @@ MonoBehaviour:
     red: {r: 1, g: 0.35, b: 0.7, a: 1}
     black: {r: 0.45, g: 0.95, b: 1, a: 1}
   - id: deck_strike_vapor
-    displayName: Vapor Dream
+    displayName: Vapour Dream
     price: 700
     preview: {fileID: 21300000, guid: d66cab63c456e374d930e83e4b00c541, type: 3}
     storeOnly: 0

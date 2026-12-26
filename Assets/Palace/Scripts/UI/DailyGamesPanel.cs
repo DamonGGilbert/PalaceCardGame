@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // The Daily games screen: Higher or Lower (played right here), the Quick Duel (opens the table), Don't Get Burned and Card Sudoku (screens of their own).
+    // The Daily games screen: Higher or Lower (played right here), the Quick Duel (opens the table), Don't Get Burnt and Card Sudoku (screens of their own).
     public sealed class DailyGamesPanel : MonoBehaviour
     {
         private const float CardW = 128f, CardH = 179f, TextX = 146f, TextW = 590f; // each tile: the picture on the left, the words on the right
@@ -232,11 +232,11 @@ namespace Palace
             });
         }
 
-        // Don't Get Burned
+        // Don't Get Burnt
 
         private void BuildField()
         {
-            Transform p = Tile(2, "Don't Get Burned", "Find the four hidden 10s by thinking, not guessing.");
+            Transform p = Tile(2, "Don't Get Burnt", "Find the four hidden 10s by thinking, not guessing.");
             var glow = UIBuild.Image("Glow", p, FxSprites.Dot, new Color(1f, 0.42f, 0.08f, 0.55f), new Vector2(330f, 250f), new Vector2(-300f, 0f));
             glow.raycastTarget = false;
             for (int i = 0; i < 3; i++) // two backs with a burn card between them
@@ -247,7 +247,7 @@ namespace Palace
                 UIBuild.Image("Flame", p, EmojiArt.Get(8), Color.white, new Vector2(80f, 80f), at).raycastTarget = false;
             }
             bool forCoins = DailyGames.CanFieldPay;
-            Prize(p, Loc.F("Clear the table: {0} coins", DailyGames.FieldPrize), forCoins ? "Once a day. If you get burned, just try again." : "Today's prize is won. You can still play for fun.", forCoins, () =>
+            Prize(p, Loc.F("Clear the table: {0} coins", DailyGames.FieldPrize), forCoins ? "Once a day. If you get burnt, just try again." : "Today's prize is won. You can still play for fun.", forCoins, () =>
             {
                 BurnFieldPanel.Open(transform.parent, cardTheme);
                 Destroy(gameObject);

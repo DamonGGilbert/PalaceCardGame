@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The pictures on the Sunset Drive, Vapor Dream and Crimson Clan card backs, banners and tables.
+    // The pictures on the Sunset Drive, Vapour Dream and Crimson Clan card backs, banners and tables.
     public static partial class CodeCosmetics
     {
         private static float Now => loopT < 0f ? 0f : loopT;
@@ -64,7 +64,7 @@ namespace Palace
             return col;
         }
 
-        // Vapor Dream: pastel sunset, a neon triangle round a soft sun, palms either side, a checked floor, and a glitch rolling down.
+        // Vapour Dream: pastel sunset, a neon triangle round a soft sun, palms either side, a checked floor, and a glitch rolling down.
         private static Color Vapor(ArtStyle s, Vector2 l, float cell)
         {
             Color a = s.a, b = s.b, c = s.c, peach = ThemeArt.C(0xFFD09A), palm = ThemeArt.C(0x2A0F48);

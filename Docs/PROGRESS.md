@@ -199,17 +199,12 @@
 - [x] 12 computer characters (App/Characters.cs): each has a portrait (Visuals/CharacterArt.cs), a look they always wear, lines in
       English, and a quirk (what sets them off, what they say, how often). Looks and talk only: they play like
       any other computer player. About half of a table's computer players are characters. Settings → Display → Reactions Off hides it all
-- [x] Easter eggs (App/Secrets.cs), each unlocking a secret profile picture: tap a character's portrait 5 times, tap the menu
-      title 7 times, or be at the table when Big Van Stan brings his van out (only with 1 or 2 cards left, 1 time in 4, once a game).
-      No coins. Kept in the cloud save
-- [x] Secret boss (Game/BossFight.cs, Visuals/WatchingVoid.cs): once every achievement is unlocked, an eye opens on the main menu. Tap it and
-      you face SShedhead in a void of floating eyes, with four characters on your side. Normal rules; the boss plays at Hard and
-      never peeks. Finish before SShedhead to unlock their picture. `-palace-autoplay 1 -palace-boss` tests it
-- [x] To add a character: add them to Characters.All (before the boss, who stays last) and a drawing at the END of
+- [x] The surprise events (golden geese, the van, poking portraits) and the secret boss were taken out: too random. A picture someone already found stays theirs (App/Secrets.cs)
+- [x] To add a character: add them to Characters.All at the END and a drawing at the END of
       CharacterArt.Names (its order is what saves and online games use for the secret pictures)
-- [x] Test games: `-palace-chatty` lets the computer players talk and tries the secrets
+- [x] Test games: `-palace-chatty` lets the computer players talk
 
-## Three new sets: Sunset Drive, Vapor Dream, Crimson Clan ✅ (code)
+## Three new sets: Sunset Drive, Vapour Dream, Crimson Clan ✅ (code)
 - [x] Two synthwave sets (a striped sun over wire mountains and a grid road; a pastel sunset with palms, a neon triangle and a checked floor)
       and Crimson Clan (koi under a red moon, gold waves, lanterns, an oni mask).
       Each has a card back, table, deck, banner, name style, frame, burn (Night Drive, Glitch Out, Katana) and win
@@ -234,7 +229,7 @@
       (UI/HelpSheet.cs); How to Play opens on it too. The guided game is offered the first time either Play button is pressed. No rules changed
 - [x] Nearly every burn is now its own little show (Table/TableFxShows.cs, drawings in Visuals/BurnArt.cs, sounds in AudioManager.MakeBurnSounds): toxic goo melts
       the cards, a shark eats them, a dragon, a tornado, a black hole, balloons and more. New: Quickdraw (12,000 coins), a raccoon with a star blaster
-- [x] Computer players speak about once every 40–65 seconds for the whole table (18–28 in the boss fight)
+- [x] Computer players speak about once every 40–65 seconds for the whole table
 - [x] Tests: `-palace-burnshots <dir> [ids]` photographs the burns; `-palace-beginner` turns beginner help on in a test game
 - [ ] Not yet tried on a phone, and the new sounds haven't been listened to
 
@@ -336,7 +331,7 @@
 - [x] The Hall of Illusions is calm: the great mirror melts from one place to another, and wavers when the pile burns (it used to shatter, which was too often)
 - [x] Shattered Illusion burn (25,000 coins, the dearest thing in the shop): glass closes over the whole screen, cracks right across it and bursts out at you (`Visuals/GlassPane.cs`)
 - [x] They look towards whoever's turn it is, stir when the pile burns, and show behind the main menu when equipped
-- [x] All drawn in code (`Worlds.cs`, `WorldView*.cs`, `WorldArt*.cs`); the watching eyes stay special to the secret boss
+- [x] All drawn in code (`Worlds.cs`, `WorldView*.cs`, `WorldArt*.cs`)
 - [x] Full test games in the newer ones and seven of the first twenty with no errors; painted in under 3 s each on the PC
 - [ ] Not yet tried on a real phone
 
@@ -363,7 +358,7 @@
 - [x] Free things, flags, seasonal rewards and real-money items keep their prices, and nothing anyone owns changes. Test: `-palace-pricelist`
 - [x] All the picture frames redrawn (`Cosmetics/FrameArt.cs`): polished metal, cut gems, laurel leaves, flames with embers, ice crystals, lightning, waves, wound tentacles and more
 - [x] Carbon Strike is a racing car under five red lights, Gale is a real turning tornado that carries the cards round it (`Table/TableFxRace.cs`)
-- [x] Wins: cars race past in Checkered Flag, tornadoes roam in Gale Force, and Thunderclap has real forked lightning
+- [x] Wins: cars race past in Chequered Flag, tornadoes roam in Gale Force, and Thunderclap has real forked lightning
 - [x] The All-Seeing card back and banner have one great living eye with smaller ones opening round it
 - [x] Burns, wins and worlds open straight away in the shop: their pictures are painted ahead in the background (84 previews: longest wait 19 ms, was 300). Test: `-palace-previewtimes`
 - [x] Fixed the "no CanvasRenderer attached to Picture" error that only showed in the Unity editor
@@ -371,7 +366,7 @@
 
 ## Five Waves, a daily run with changing rules ✅ (code)
 - [x] Five games in a row, from Daily games. Every wave switches 1 to 3 card powers off and deals 1, 3 or 5 face-down cards each (`Core/WaveRules.cs`)
-- [x] 4, 4, 3, 3 then 2 players, and the computers go from easy to hard. Only coming last loses a wave
+- [x] 4 or 5, 5 or 6, 6 or 7, 3 to 5, then 2 or 3 players, and the computers go from easy to hard. Only coming last loses a wave
 - [x] One loss lets you try that wave again (same rules, new cards); a second loss ends the run. Beating all five pays 1,000 coins, on top of what each game earns
 - [x] The next run opens 24 hours after a run is started, and a run has to be finished in that time (`App/WaveRun.cs`). It's kept if the app is closed; giving up from the pause menu counts as a loss
 - [x] A card before each wave shows its rules (`Game/WaveIntro.cs`). Every other game still deals three face-down cards. Test: `-palace-autoplay 9 -palace-waves`
@@ -381,3 +376,13 @@
 - [x] The Aurora Wings set, earned and never sold: card back (60), winged frame (70), banner and name style (75), Ascension burn (80), Take Flight win (90), Crown of Stars frame (95), Above the Stars world and 10,000 coins (100), with profile pictures at 55, 65, 85 and 100 (`App/LevelRewards.cs`)
 - [x] Progress has a Levels tab with the next reward and the whole road. Each item sits in its own Customise section; only the four pictures are in Picture
 - [x] Level badges turn midnight blue at 60 and violet at 100. Test: `-palace-levels <dir>`
+
+## Rules button, The All-Seeing world and a brighter shop ✅ (code)
+- [x] A small Rules button, bottom left in every game, shows which card powers are on or off, how many cards and players, and the other rules (`Game/RulesPanel.cs`)
+- [x] Five Waves: 2 to 7 players, and one twist a wave (4 or 5 cards in hand, swap first, 8s can't be passed on, only pick up when stuck). Every run has all five
+- [x] The All-Seeing is a world in the shop (21,500 coins) to go with its back, banner, frame, burn and win (`Table/WorldViewScenesEyes.cs`, `Visuals/WorldArtEyes.cs`)
+- [x] Skip appears once your win animation is over, and "Game over" no longer shows behind the results
+- [x] The Shop and Customise buttons on the menu are bright and change colour (`Visuals/ShopGlow.cs`)
+- [x] UK English checked across the game's text
+- [x] Friend codes tested online with two copies: added by a pasted code, invited, joined with no code, and played to the end. Test: `-palace-net friend-host|friend-join -palace-bycode`
+- [ ] Not yet tried on a real phone

@@ -12,9 +12,6 @@ namespace Palace
     {
         public static System.Action Shown; // test pictures only
 
-        private static readonly Rank[] Faces = { Rank.Two, Rank.Three, Rank.Seven, Rank.Eight, Rank.Ten, Rank.Queen, Rank.Ace, Rank.Five };
-        private static readonly Color Off = new Color(1f, 0.42f, 0.36f);
-
         public static IEnumerator Show(RectTransform hud, CardTheme theme, WaveRules wave, bool chanceUsed)
         {
             var layer = UIKit.Layer(hud, "WaveIntro", UIKit.Scrim);
@@ -33,27 +30,11 @@ namespace Palace
                 DailyGamesPanel.Back(spot, Vector2.zero, 100f, 140f);
                 pop.Add(spot);
             }
-            UIKit.Label(p, down == 1 ? Loc.T("1 face-down card each") : Loc.F("{0} face-down cards each", down), 30f, new Vector2(1000f, 44f), new Vector2(0f, 58f), TextAlignmentOptions.Center, down == 3 ? UIKit.Text : UIKit.Gold, true);
+            UIKit.Label(p, (down == 1 ? Loc.T("1 face-down card each") : Loc.F("{0} face-down cards each", down)) + "  <color=#FFFFFF66>•</color>  <color=#7FE3FF>" + Loc.T(WaveRules.TwistNames[(int)wave.Extra]) + "</color>", 30f, new Vector2(1440f, 44f), new Vector2(0f, 58f), TextAlignmentOptions.Center, down == 3 ? UIKit.Text : UIKit.Gold, true);
 
-            for (int i = 0; i < WaveRules.Names.Length; i++)
-            {
-                bool on = WaveRules.IsOn(wave.Rules, i);
-                var tile = UIKit.Panel(p, new Vector2(362f, 128f), new Vector2((i % 4 - 1.5f) * 374f, i < 4 ? -36f : -172f), new Color(0f, 0f, 0f, on ? 0.35f : 0.55f)).transform;
-                var card = UIBuild.Rect("Card", tile, new Vector2(74f, 104f), new Vector2(i == 7 ? -112f : -128f, 0f));
-                int copies = i == 7 ? 4 : 1; // four of a kind: a little fan
-                for (int k = 0; k < copies; k++)
-                {
-                    var one = UIBuild.Rect("Face", card, new Vector2(74f, 104f), new Vector2((k - (copies - 1) * 0.5f) * 13f, 0f));
-                    one.localEulerAngles = new Vector3(0f, 0f, -(k - (copies - 1) * 0.5f) * 9f);
-                    DailyGamesPanel.RealCard(one, theme, new Card(-1, Faces[i], (Suit)((k + (i == 7 ? 0 : i)) % 4)), copies > 1 ? 88f : 104f);
-                }
-                if (!on) card.gameObject.AddComponent<CanvasGroup>().alpha = 0.3f;
-                UIKit.Label(tile, WaveRules.Names[i], 25f, new Vector2(214f, 40f), new Vector2(i == 7 ? 66f : 48f, 22f), TextAlignmentOptions.Center, on ? UIKit.Text : UIKit.Muted, true);
-                UIKit.Label(tile, on ? "ON" : "OFF", 30f, new Vector2(214f, 42f), new Vector2(i == 7 ? 66f : 48f, -20f), TextAlignmentOptions.Center, on ? UIKit.Good : Off, true);
-                pop.Add(tile);
-            }
+            pop.AddRange(RulesPanel.Tiles(p, theme, wave.Rules, -36f));
             UIKit.Label(p, chanceUsed ? "Don't come last! Your extra try is used, so this is the one that counts." : "Don't come last! You can lose once and try the wave again.", 27f, new Vector2(1400f, 44f),
-                new Vector2(0f, -272f), TextAlignmentOptions.Center, chanceUsed ? Off : UIKit.Text, true);
+                new Vector2(0f, -272f), TextAlignmentOptions.Center, chanceUsed ? RulesPanel.Off : UIKit.Text, true);
             bool go = false;
             UIKit.Button(p, "START", new Vector2(420f, 100f), new Vector2(0f, -372f), () => go = true, true, 42f);
             AudioManager.Play(Sfx.Win, 0.4f);

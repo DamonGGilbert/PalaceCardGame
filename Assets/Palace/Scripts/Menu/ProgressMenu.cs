@@ -343,12 +343,7 @@ namespace Palace
                     TextAlignmentOptions.Right, unlocked ? UIKit.Muted : UIKit.Gold, true);
             }
             int rows = (list.Length + 1) / 2;
-            // Something for finishing the lot (BossFight).
-            var mystery = UIKit.Panel(content, new Vector2(1400f, 100f), new Vector2(0f, top - 50f - rows * 132f), new Color(0.22f, 0.02f, 0.05f, 0.95f));
-            Pin(mystery.rectTransform);
-            UIKit.Label(mystery.transform, BossFight.Open ? "Something is watching you from the main menu." : "Complete every achievement and something will open its eyes.", 28f, new Vector2(1340f, 60f), Vector2.zero,
-                TextAlignmentOptions.Center, new Color(1f, 0.52f, 0.42f), true);
-            return -(top - rows * 132f - 130f);
+            return -(top - rows * 132f - 20f);
         }
 
         // Stats made for Shedhead: in this game not being last matters more than winning, so the headline is how often you escaped.
@@ -396,8 +391,8 @@ namespace Palace
                 }),
                 ("Fire!", new[]
                 {
-                    ("Burned with a 10", S(Progress.Stat.TenBurns).ToString("N0")),
-                    ("Burned with an Ace", S(Progress.Stat.AceBurns).ToString("N0")),
+                    ("Burnt with a 10", S(Progress.Stat.TenBurns).ToString("N0")),
+                    ("Burnt with an Ace", S(Progress.Stat.AceBurns).ToString("N0")),
                     ("Four-of-a-kind bonfires", S(Progress.Stat.FourKindBurns).ToString("N0")),
                     ("Biggest bonfire (cards)", S(Progress.Stat.BiggestBurn).ToString())
                 }),
