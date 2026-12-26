@@ -11,7 +11,7 @@ namespace Palace
         private Color a, b;
         private Image image;
         private RectTransform rt;
-        private readonly List<Image> sparkles = new List<Image>(), embers = new List<Image>();
+        private readonly List<Image> sparkles = new List<Image>(), embers = new List<Image>(), regalia = new List<Image>();
         private float time, phase;
 
         // Show this frame's animation on the image (or stop animating for a still frame).
@@ -44,6 +44,7 @@ namespace Palace
                     e.raycastTarget = false;
                     embers.Add(e);
                 }
+            Regalia(mode);
             if (mode == FrameAnimation.Sparkle)
             {
                 // Four twinkles sitting on the ring.
@@ -56,6 +57,63 @@ namespace Palace
                     s.raycastTarget = false;
                     sparkles.Add(s);
                 }
+            }
+        }
+
+        // Wings either side of the picture, or a crown over it with stars going round.
+        private void Regalia(FrameAnimation kind)
+        {
+            float w = rt.sizeDelta.x;
+            if (kind == FrameAnimation.Wings)
+                for (int k = 0; k < 2; k++)
+                {
+                    var wing = Part("Wing", w * 0.62f, () => BurnArt.AuroraWing);
+                    wing.rectTransform.pivot = ThemeArt.WingPivot;
+                    wing.rectTransform.anchoredPosition = new Vector2((k == 0 ? 1f : -1f) * w * 0.355f, -w * 0.09f);
+                }
+            if (kind != FrameAnimation.Crown) return;
+            Part("Crown", w * 0.46f, () => BurnArt.StarCrown);
+            for (int i = 0; i < 6; i++) Part("Star", w * 0.12f, () => FxSprites.Star);
+        }
+
+        private Image Part(string name, float size, System.Func<Sprite> picture)
+        {
+            var img = UIBuild.Image(name, rt, null, Color.white, Vector2.one * size, Vector2.zero);
+            img.raycastTarget = false;
+            img.enabled = false;
+            AvatarArt.PaintSoon(picture, s => { if (img != null) { img.sprite = s; img.enabled = s != null; } });
+            regalia.Add(img);
+            return img;
+        }
+
+        private void MoveRegalia(float t)
+        {
+            float w = rt.sizeDelta.x;
+            if (mode == FrameAnimation.Wings)
+            {
+                float beat = Mathf.Sin(t * 1.9f), flutter = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(t * 0.55f)), 12f) * Mathf.Sin(t * 13f); // now and then, a quick flutter
+                for (int k = 0; k < regalia.Count; k++)
+                {
+                    float way = k == 0 ? 1f : -1f;
+                    regalia[k].rectTransform.localEulerAngles = new Vector3(0f, 0f, way * (6f * beat + 13f * flutter - 4f));
+                    regalia[k].rectTransform.localScale = new Vector3(way * (0.94f + 0.07f * beat + 0.12f * flutter), 1f, 1f);
+                }
+                return;
+            }
+            for (int i = 0; i < regalia.Count; i++)
+            {
+                var part = regalia[i].rectTransform;
+                if (i == 0)
+                {
+                    part.anchoredPosition = new Vector2(0f, w * (0.455f + 0.012f * Mathf.Sin(t * 1.8f)));
+                    part.localEulerAngles = new Vector3(0f, 0f, 3f * Mathf.Sin(t * 1.1f));
+                    continue;
+                }
+                float a = i / 6f * Mathf.PI * 2f + t * 0.8f; // tipped rings of stars
+                part.anchoredPosition = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * w * 0.455f;
+                part.localEulerAngles = new Vector3(0f, 0f, t * 60f + i * 30f);
+                part.localScale = Vector3.one * (0.8f + 0.35f * Mathf.Sin(t * 3f + i * 1.9f));
+                regalia[i].color = Color.Lerp(new Color(1f, 0.86f, 0.45f), new Color(0.75f, 0.96f, 1f), 0.5f + 0.5f * Mathf.Sin(t * 1.3f + i));
             }
         }
 
@@ -77,6 +135,8 @@ namespace Palace
         {
             foreach (var e in embers) if (e != null) Destroy(e.gameObject);
             embers.Clear();
+            foreach (var r in regalia) if (r != null) Destroy(r.gameObject);
+            regalia.Clear();
             foreach (var s in sparkles) if (s != null) Destroy(s.gameObject);
             sparkles.Clear();
             if (rt != null)
@@ -97,11 +157,13 @@ namespace Palace
                 image.color = Color.white;
                 foreach (var s in sparkles) s.color = new Color(1f, 0.95f, 0.75f, 0.8f);
                 foreach (var e in embers) e.color = Color.clear;
+                if (regalia.Count > 0) MoveRegalia(0f);
                 return;
             }
             time += Time.unscaledDeltaTime;
             float t = time + phase;
             if (embers.Count > 0) Embers(t);
+            if (regalia.Count > 0) MoveRegalia(t);
             switch (mode)
             {
                 case FrameAnimation.Pulse:

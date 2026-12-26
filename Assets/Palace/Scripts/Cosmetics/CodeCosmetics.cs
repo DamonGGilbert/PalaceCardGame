@@ -30,7 +30,8 @@ namespace Palace
         // Whole pictures for the older backs and banners (ThemeMotifsBacks)
         GoldSeal, HeartsRise, Silk, MirrorBall, Spiral, FireWall, GreatButterfly, RingedWorld, MoonLake, EnchantedWood,
         IceStar, GreatSun, Storm, Fireworks, Heartbeat, Lantern, SnowyWood, Satin, MilkyWay, DrakeHide, Chip, LaserHall,
-        EnergyDome, BrokenPane, GoldPot, PaintedEgg, BigLolly, SeaSunset, UnderSea, PineRidge, NeonTubes, Confetti, Sparklers, Cobwebs, GreatEye
+        EnergyDome, BrokenPane, GoldPot, PaintedEgg, BigLolly, SeaSunset, UnderSea, PineRidge, NeonTubes, Confetti, Sparklers, Cobwebs, GreatEye,
+        AuroraWings // the level rewards (ThemeMotifsWings)
     }
 
     // How an animated design moves (the animated ones are the expensive ones).
@@ -170,6 +171,7 @@ namespace Palace
             int at = list.FindIndex(x => x.id.StartsWith("cb_event_"));
             var strike = StrikeCollections.All.ConvertAll(set => (BackSkin)B(set.BackId, set.name, set.Price(StrikeCollections.BackPrice), set.back));
             list.InsertRange(at < 0 ? list.Count : at, strike);
+            list.Add(LevelRewards.Earn((BackSkin)B(LevelRewards.Back, "Aurora Wings", 1, S(Motif.AuroraWings, 0x060626, 0x2A1A6E, 0xFFE2B0, 100, ArtMotion.Tide))));
             return list;
         }
 
@@ -265,6 +267,7 @@ namespace Palace
             int at = list.FindIndex(x => x.id.StartsWith("cbn_event_"));
             var strike = StrikeCollections.All.ConvertAll(set => (BannerSkin)N(set.BannerId, set.name, set.Price(StrikeCollections.BannerPrice), set.banner));
             list.InsertRange(at < 0 ? list.Count : at, strike);
+            list.Add(LevelRewards.Earn((BannerSkin)N(LevelRewards.Banner, "Aurora Wings", 1, S(Motif.AuroraWings, 0x060626, 0x2A1A6E, 0xFFE2B0, 44, ArtMotion.Tide))));
             return list;
         }
 
@@ -1123,6 +1126,7 @@ namespace Palace
                 case Motif.Pyramids: return Pyramids(s, q, cell);
                 case Motif.DragonEye: return DragonEye(s, q, cell);
                 case Motif.Hole: return Hole(s, q, cell);
+                case Motif.AuroraWings: return AuroraWings(s, q, cell);
                 case Motif.TailScales:
                 {
                     // Mermaid-tail scales: rounded scales with gold rims, a sheen of colour rolling across them and a few glints.

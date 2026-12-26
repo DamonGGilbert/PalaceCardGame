@@ -88,6 +88,12 @@ namespace Palace
                     Hot = new Color(0.97f, 0.9f, 1f, 1f), Cool = new Color(0.55f, 0.2f, 1f, 0f), Sprite = FxSprites.Shard,
                     SpeedX = new Vector2(-150f, 150f), SpeedY = new Vector2(60f, 240f), Life = new Vector2(0.5f, 0.9f), Size = new Vector2(12f, 28f), Gravity = -420f, Wobble = 0f, Spin = 300f
                 };
+                case FxStyle.Ascension: return new Look // twinkles the colours of the wings
+                {
+                    Edge = new Color(0.72f, 0.6f, 1f, 0.95f), Ripple = new Color(1f, 0.8f, 0.95f, 0.95f),
+                    Hot = new Color(1f, 0.92f, 1f, 1f), Cool = new Color(0.45f, 0.9f, 1f, 0f), Sprite = FxSprites.Sparkle,
+                    SpeedX = new Vector2(-60f, 60f), SpeedY = new Vector2(90f, 260f), Life = new Vector2(0.6f, 1.1f), Size = new Vector2(14f, 30f), Gravity = 40f, Wobble = 40f, Spin = 60f
+                };
                 case FxStyle.Eyes: return new Look // eyes open in the smoke, stare, and fade
                 {
                     Edge = new Color(0.75f, 0.06f, 0.12f, 0.9f), Ripple = new Color(0.55f, 0.02f, 0.06f, 0.95f),

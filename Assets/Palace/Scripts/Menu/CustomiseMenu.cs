@@ -473,7 +473,7 @@ namespace Palace
                 var ribbon = UIBuild.Image("Premium", t, UIKit.PrimarySprite != null ? UIKit.PrimarySprite : UIKit.PanelSprite,
                     UIKit.PrimarySprite != null ? Color.white : UIKit.Gold, new Vector2(150f, 36f), new Vector2(-92f, 128f));
                 ribbon.type = Image.Type.Sliced;
-                UIBuild.Text("Label", ribbon.transform, "PREMIUM", 20f, UIKit.Ink, new Vector2(140f, 32f), Vector2.zero,
+                UIBuild.Text("Label", ribbon.transform, item.storeOnly ? Loc.F("LEVEL {0}", LevelRewards.LevelOf(item.id)) : "PREMIUM", 20f, UIKit.Ink, new Vector2(140f, 32f), Vector2.zero,
                     TextAlignmentOptions.Center, UIKit.Font, true);
             }
 
@@ -489,7 +489,7 @@ namespace Palace
             }
             else if (item.storeOnly)
             {
-                UIKit.Label(t, "Supporter Pack (Shop)", 22f, new Vector2(320f, 56f), new Vector2(0f, -112f), TextAlignmentOptions.Center, UIKit.Muted, true);
+                UIKit.Label(t, Loc.F("Reach level {0}", LevelRewards.LevelOf(item.id)), 24f, new Vector2(320f, 56f), new Vector2(0f, -112f), TextAlignmentOptions.Center, UIKit.Muted, true);
             }
             else if (SeasonalEvents.EventOf(item.id) is SeasonalEvents.SeasonEvent fromEvent)
             {
@@ -682,6 +682,17 @@ namespace Palace
             else OpenPicturePrompt(entry.Value.Picture);
         }
 
+        // Testing only: how many tiles on screen say Equipped, and pressing the nth Equip button there. False if there isn't one.
+        public int TestEquippedTiles() => screen.GetComponentsInChildren<TextMeshProUGUI>().Count(l => l.text == Loc.T("Equipped"));
+
+        public bool TestPressTile(int n)
+        {
+            var buttons = screen.GetComponentsInChildren<Button>().Where(b => b.GetComponentInChildren<TextMeshProUGUI>()?.text == Loc.T("Equip")).ToList();
+            if (n >= buttons.Count) return false;
+            buttons[n].onClick.Invoke();
+            return true;
+        }
+
         // Testing only: presses the open prompt's Equip Item button. False if there isn't one.
         public bool TestPressEquip()
         {
@@ -713,7 +724,7 @@ namespace Palace
             if (won)
             {
                 AudioManager.Play(Sfx.Win, 0.6f);
-                UIKit.Label(b, Loc.F(bought ? "You bought a new {0}!" : "You won a new {0}!", Loc.T(RewardBag.CategoryName(itemCategory))), 46f, new Vector2(1000f, 64f), new Vector2(0f, 342f),
+                UIKit.Label(b, Loc.F(bought ? "You bought a new {0}!" : item.storeOnly ? "Level reward: a new {0}!" : "You won a new {0}!", Loc.T(RewardBag.CategoryName(itemCategory))), 46f, new Vector2(1000f, 64f), new Vector2(0f, 342f),
                     TextAlignmentOptions.Center, UIKit.Gold, true);
                 UIKit.Label(b, item.displayName, 36f, new Vector2(1000f, 50f), new Vector2(0f, 286f), TextAlignmentOptions.Center, UIKit.Text, true);
             }
@@ -942,6 +953,16 @@ namespace Palace
                 {
                     // The Strike range: a scatter of the celebration's own pieces in its two colours, round a glow.
                     var (s, a, b, size, ring) = StrikeWinLook(style);
+                    if (style == CelebrationStyle.TakeFlight)
+                        for (int i = 0; i < 3; i++) // the wings, and the crown above them
+                        {
+                            bool crown = i == 2;
+                            var part = UIBuild.Image("Part", box.transform, null, Color.white, Vector2.one * (crown ? 62f : 112f), new Vector2(0f, crown ? 34f : -26f));
+                            part.enabled = false;
+                            if (!crown) part.rectTransform.pivot = ThemeArt.WingPivot;
+                            part.rectTransform.localScale = new Vector3(i == 1 ? -1f : 1f, 1f, 1f);
+                            AvatarArt.PaintSoon(() => crown ? BurnArt.StarCrown : BurnArt.AuroraWing, p => { if (part != null) { part.sprite = p; part.enabled = p != null; } });
+                        }
                     Dot(FxSprites.Dot, new Color(a.r, a.g, a.b, 0.25f), 150f, Vector2.zero);
                     for (int i = 0; i < 18; i++)
                     {
@@ -981,6 +1002,7 @@ namespace Palace
                 case CelebrationStyle.FromTheDeep: return (FxSprites.Ring, new Color(0.8f, 1f, 0.96f), new Color(1f, 0.5f, 0.38f), 34f, true);
                 case CelebrationStyle.ThousandCranes: return (BurnArt.Crane(3), new Color(1f, 0.55f, 0.45f), new Color(1f, 0.85f, 0.5f), 56f, true);
                 case CelebrationStyle.MidnightArrival: return (FxSprites.Puff, new Color(0.62f, 1f, 0.9f), new Color(0.25f, 0.75f, 0.7f), 54f, true);
+                case CelebrationStyle.TakeFlight: return (FxSprites.Star, new Color(1f, 0.85f, 0.97f), new Color(0.6f, 0.9f, 1f), 30f, true);
                 case CelebrationStyle.SweetVictory: return (BurnArt.Sweet(0), Color.white, new Color(0.8f, 1f, 0.95f), 50f, false);
                 case CelebrationStyle.PharaohRise: return (FxSprites.Sparkle, new Color(1f, 0.87f, 0.5f), new Color(0.3f, 0.55f, 1f), 36f, false);
                 case CelebrationStyle.DragonRoar: return (FxSprites.Dot, new Color(0.9f, 1f, 0.65f), new Color(0.15f, 0.9f, 0.5f), 30f, true);

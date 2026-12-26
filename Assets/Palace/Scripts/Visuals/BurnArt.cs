@@ -67,6 +67,7 @@ namespace Palace
                 case FxStyle.DragonBite: return EmeraldDragon(DragonFrames - 1);
                 case FxStyle.Spaghettified: return BlackHoleWhole;
                 case FxStyle.Illusion: return BrokenGlass;
+                case FxStyle.Ascension: return WingedCard;
                 case FxStyle.Abduction: return Saucer;
                 case FxStyle.Water: return Shark;
                 case FxStyle.Inferno: return Dragon;
@@ -125,6 +126,7 @@ namespace Palace
                 case FxStyle.Gale: for (int i = 0; i < TornadoFrames; i++) _ = Tornado(i); break;
                 case FxStyle.CarbonStrike: _ = RaceCar; _ = RaceWheel; break;
                 case FxStyle.Illusion: _ = IllusionHall; break;
+                case FxStyle.Ascension: _ = AuroraWing; _ = HaloRing; _ = LightPillar; for (int i = 0; i < ThemeArt.WingLayers; i++) _ = Feather(i); break;
                 case FxStyle.TidalWave: _ = Wave; break;
                 case FxStyle.Frostbite: _ = Ice; break;
                 case FxStyle.Lightning: case FxStyle.Thunderstrike: _ = CharacterArt.Loose("Grumpy Cloud"); break;
@@ -730,6 +732,14 @@ namespace Palace
             Layer(ref c, C(0xFFE067), Circle(p, V(-0.03f, 0.03f), 0.15f));
             return c;
         });
+
+        // The Aurora Wings level rewards (WingArt).
+        public static Sprite AuroraWing => Get("aurorawing", 384, p => ThemeArt.WingPicture(p, 2f / 384f));
+        public static Sprite Feather(int layer) => Get("feather" + layer, 192, p => ThemeArt.Feather(p, 2f / 192f, layer));
+        public static Sprite StarCrown => Get("starcrown", 320, p => ThemeArt.StarCrown(p, 2f / 320f));
+        public static Sprite HaloRing => Get("haloring", 384, p => ThemeArt.FateRing(p, 2f / 384f, 0));
+        public static Sprite LightPillar => Get("lightpillar", 192, p => ThemeArt.SoftPillar(p));
+        public static Sprite WingedCard => Get("wingedcard", 256, p => ThemeArt.WingedAce(p, 2f / 256f));
 
         // The hall seen in the glass of Shattered Illusion (shown twice as wide as it is tall).
         public static Sprite IllusionHall => Get("illusionhall", 512, p => ThemeArt.Hall(V(p.x, p.y * 0.5f)));

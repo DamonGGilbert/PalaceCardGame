@@ -458,8 +458,8 @@ namespace Palace
             var frames = AvatarFrames.Items;
             double roll = rng.NextDouble();
             if (roll < 0.45) return (FrameSkin)frames[0];
-            var plain = frames.Where(f => f.price > 0 && !f.premium && !SeasonalEvents.IsEventItem(f.id)).ToList();
-            var fancy = frames.Where(f => f.premium && !SeasonalEvents.IsEventItem(f.id)).ToList();
+            var plain = frames.Where(f => f.price > 0 && !f.premium && !f.storeOnly && !SeasonalEvents.IsEventItem(f.id)).ToList();
+            var fancy = frames.Where(f => f.premium && !f.storeOnly && !SeasonalEvents.IsEventItem(f.id)).ToList();
             return (FrameSkin)(roll > 0.9 && fancy.Count > 0 ? fancy[rng.Next(fancy.Count)] : plain[rng.Next(plain.Count)]);
         }
 
@@ -924,6 +924,7 @@ namespace Palace
                 case FxStyle.Downpour: word = "WASHED OUT!"; colour = new Color(0.65f, 0.88f, 1f); return true;
                 case FxStyle.VeinSurge: word = "SURGE!"; colour = new Color(0.45f, 0.78f, 1f); return true;
                 case FxStyle.KrakenGrip: word = "DRAGGED UNDER!"; colour = new Color(1f, 0.6f, 0.48f); return true;
+                case FxStyle.Ascension: word = "ASCENDED!"; colour = new Color(0.9f, 0.78f, 1f); return true;
                 case FxStyle.Illusion: word = "ILLUSION!"; colour = new Color(0.84f, 0.62f, 1f); return true;
                 case FxStyle.PaperCranes: word = "FOLDED!"; colour = new Color(1f, 0.72f, 0.6f); return true;
                 case FxStyle.AllAboard: word = "ALL ABOARD!"; colour = new Color(0.55f, 1f, 0.89f); return true;
@@ -2738,7 +2739,8 @@ namespace Palace
                         fx.Celebrate(SeatPointFor(e.Player) + new Vector2(0f, 40f), CelebrationOf(e.Player));
                         RefreshAll();
                         yield return LastCardBanner.PlayWin(hudRoot, s.Players[e.Player].Name, e.Player == localPlayer,
-                            CelebrationOf(e.Player) == CelebrationStyle.Melody && GameSettings.AnimationScale > 0f); // the melody is the win sound
+                            CelebrationOf(e.Player) == CelebrationStyle.Melody && GameSettings.AnimationScale > 0f, // the melody is the win sound
+                            CelebrationOf(e.Player) == CelebrationStyle.TakeFlight && GameSettings.AnimationScale > 0f);
                         break;
                     }
                     bool last = e.Position == s.Players.Count;

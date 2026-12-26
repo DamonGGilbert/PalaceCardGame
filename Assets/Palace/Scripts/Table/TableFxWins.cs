@@ -52,6 +52,7 @@ namespace Palace
                 case CelebrationStyle.WhiteGoal: return Win(0xFFFFFF, 0xC4CCDA, BurnArt.Trophy, Enter.Slam, null, null, FxSprites.Star);
                 case CelebrationStyle.ThousandCranes: return Win(0xFFD9A8, 0xF0705E, BurnArt.BigCrane, Enter.Pop, FxSprites.Petal, FxSprites.Sparkle, FxSprites.Petal);
                 case CelebrationStyle.MidnightArrival: return Win(0x9CFFE8, 0x0E5A60, null, Enter.Pop, FxSprites.Puff, FxSprites.Sparkle, FxSprites.Dot);
+                case CelebrationStyle.TakeFlight: return Win(0xFFD6F4, 0x8A6AFF, null, Enter.Pop, FxSprites.Sparkle, FxSprites.Star, FxSprites.Dot);
                 case CelebrationStyle.SweetVictory: return Win(0xFFC2DE, 0xFF5AA0, BurnArt.Gobstopper, Enter.Pop, FxSprites.Dot, null, FxSprites.Dot);
                 case CelebrationStyle.PharaohRise: return Win(0xFFD35A, 0x1D49B8, BurnArt.Scarab, Enter.Pop, FxSprites.Sparkle, FxSprites.Dot, FxSprites.Dot);
                 case CelebrationStyle.DragonRoar: return Win(0xB8FF8A, 0x0E9A5A, BurnArt.Emerald, Enter.Pop, FxSprites.Dot, FxSprites.Sparkle, FxSprites.Dot);
@@ -95,6 +96,7 @@ namespace Palace
             if (style == CelebrationStyle.GrandFinale) { _ = BurnArt.Curtain; _ = BurnArt.TrickCard; }
             if (style == CelebrationStyle.FullSteam) _ = BurnArt.BigCog;
             if (style == CelebrationStyle.ThousandCranes) { _ = BurnArt.BigCrane; for (int i = 0; i < BurnArt.CraneFrames; i++) _ = BurnArt.Crane(i); for (int i = 0; i < 4; i++) _ = BurnArt.PaperHill(i); }
+            if (style == CelebrationStyle.TakeFlight) { _ = BurnArt.StarCrown; for (int i = 0; i < ThemeArt.WingLayers; i++) _ = BurnArt.Feather(i); }
             if (style == CelebrationStyle.MidnightArrival) _ = BurnArt.TrainFront;
             if (style == CelebrationStyle.SweetVictory) { _ = BurnArt.Lollipop; for (int i = 0; i < 5; i++) _ = BurnArt.Sweet(i); }
             if (style == CelebrationStyle.PharaohRise) { _ = BurnArt.Slab; _ = BurnArt.SlabGlow; _ = BurnArt.Scarab; }
@@ -560,6 +562,10 @@ namespace Palace
 
                 case CelebrationStyle.MidnightArrival:
                     yield return TrainSignature(root, middle, k, hw, hh);
+                    break;
+
+                case CelebrationStyle.TakeFlight:
+                    yield return WingSignature(root, middle, k, hw, hh);
                     break;
 
                 case CelebrationStyle.SweetVictory:

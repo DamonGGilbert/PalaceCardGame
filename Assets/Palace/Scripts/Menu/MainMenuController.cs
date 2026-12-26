@@ -341,7 +341,7 @@ namespace Palace
             bool automated = Array.IndexOf(runArgs, "-palace-autoplay") >= 0 || Array.IndexOf(runArgs, "-palace-net") >= 0 || Array.IndexOf(runArgs, "-palace-nametest") >= 0
                              || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0 || Array.IndexOf(runArgs, "-palace-shoptest") >= 0
                              || Array.IndexOf(runArgs, "-palace-strikeshots") >= 0 || Array.IndexOf(runArgs, "-palace-friendshots") >= 0 || Array.IndexOf(runArgs, "-palace-liveshots") >= 0
-                             || Array.IndexOf(runArgs, "-palace-burnshots") >= 0 || Array.IndexOf(runArgs, "-palace-worlds") >= 0 || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-tipstest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0 || Array.IndexOf(runArgs, "-palace-field") >= 0 || Array.IndexOf(runArgs, "-palace-equip") >= 0 || Array.IndexOf(runArgs, "-palace-fixes") >= 0 || Array.IndexOf(runArgs, "-palace-leavetest") >= 0;
+                             || Array.IndexOf(runArgs, "-palace-burnshots") >= 0 || Array.IndexOf(runArgs, "-palace-worlds") >= 0 || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-tipstest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0 || Array.IndexOf(runArgs, "-palace-field") >= 0 || Array.IndexOf(runArgs, "-palace-equip") >= 0 || Array.IndexOf(runArgs, "-palace-fixes") >= 0 || Array.IndexOf(runArgs, "-palace-leavetest") >= 0 || Array.IndexOf(runArgs, "-palace-levels") >= 0;
             firstRunTest = Array.IndexOf(runArgs, "-palace-firstrun") >= 0; // testing only: the first-launch order
             if (firstRunTest) AdConsent.TestAsk = true;
             bool backFromGame = GameLaunch.SplashShown;
@@ -386,6 +386,7 @@ namespace Palace
             else if (Array.IndexOf(args, "-palace-worlds") >= 0) StartCoroutine(WorldShots());
             else if (Array.IndexOf(args, "-palace-equip") >= 0) StartCoroutine(EquipCheck());
             else if (Array.IndexOf(args, "-palace-fixes") >= 0) StartCoroutine(FixesCheck());
+            else if (Array.IndexOf(args, "-palace-levels") >= 0) StartCoroutine(LevelCheck());
             else if (Array.IndexOf(args, "-palace-custperf") >= 0) StartCoroutine(CustomisePerf());
             else if (Array.IndexOf(args, "-palace-leavetest") >= 0) StartCoroutine(LeaveTest());
             else if (Array.IndexOf(args, "-palace-liveshots") >= 0) StartCoroutine(LiveShots());
@@ -2266,6 +2267,120 @@ namespace Palace
             Check("back can't answer a real question", popup != null);
             ClosePopup();
             Debug.Log("[Fixes] TEST DONE, wrong: " + bad);
+            yield return null;
+            Application.Quit();
+        }
+
+        // Testing only (-palace-levels folder): climbs from level 59 to 100, checks every level reward arrives and none can be bought or won, and pictures the Levels tab. Puts everything back after.
+        private IEnumerator LevelCheck()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            string dir = args[Array.IndexOf(args, "-palace-levels") + 1];
+            Directory.CreateDirectory(dir);
+            while (!mainPanel.activeSelf) yield return null;
+            yield return new WaitForSecondsRealtime(1f);
+            if (popup != null) ClosePopup();
+            while (ItemReveal.Take() != null) { }
+            int xp = PlayerPrefs.GetInt("palace.xp", 0), coins = Cosmetics.Coins, top = PlayerPrefs.GetInt("palace.stat.Level", 0), bad = 0;
+            void Check(string what, bool ok) { if (!ok) bad++; Debug.Log("[Levels] " + what + ": " + (ok ? "right" : "WRONG")); }
+            int XpFor(int level) { int sum = 0; for (int l = 1; l < level; l++) sum += Progress.XpToNextLevel(l); return sum; }
+            var items = new List<CosmeticItem>();
+            for (int l = 1; l <= LevelRewards.Top; l++) items.AddRange(LevelRewards.At(l).Where(r => r.Item != null).Select(r => r.Item));
+            foreach (var item in items) PlayerPrefs.DeleteKey("palace.own." + item.id);
+            PlayerPrefs.SetInt("palace.xp", XpFor(60) - 10);
+            Check("eight rewards exist", items.Count == 8);
+            Check("none owned at level 59", Progress.Level == 59 && !items.Any(Cosmetics.Owns));
+            Cosmetics.AddCoins(1000000);
+            Check("none can be bought", !items.Any(i => Cosmetics.TryBuy(i) || Cosmetics.TryBuyFor(i, 1)));
+            Check("none in today's deals", !DailyShop.Today().Any(d => LevelRewards.LevelOf(d.Item.id) > 0));
+            Cosmetics.AddCoins(-1000000);
+            Show(progressPanel);
+            progressMenu.TestShow(5);
+            yield return new WaitForSecondsRealtime(2.5f);
+            TestShots.Capture(Path.Combine(dir, "levels59.png"));
+            yield return new WaitForSecondsRealtime(0.4f);
+            progressMenu.TestScroll(0f);
+            yield return new WaitForSecondsRealtime(0.6f);
+            TestShots.Capture(Path.Combine(dir, "levels59b.png"));
+            yield return new WaitForSecondsRealtime(0.4f);
+            int paid = Cosmetics.Coins, due = 0, shown = 0, pictures = 0;
+            for (int level = 60; level <= LevelRewards.Top; level++)
+            {
+                Progress.AwardXp(XpFor(level) - Progress.TotalXp);
+                due += Progress.LevelUpCoins(level) + (level == 100 ? 10000 : 0);
+                foreach (var item in items) if (Cosmetics.Owns(item) != (LevelRewards.LevelOf(item.id) <= level)) { bad++; Debug.Log("[Levels] WRONG owner of " + item.id + " at level " + level); }
+                for (var e = ItemReveal.Take(); e != null; e = ItemReveal.Take()) { if (e.Value.Item != null) shown++; else pictures++; }
+            }
+            Check("coins paid " + (Cosmetics.Coins - paid) + ", due " + due, Cosmetics.Coins - paid == due);
+            Check("pop-ups: " + shown + " items, " + pictures + " pictures", shown == 8 && pictures == 3);
+            Check("nothing left after 100", LevelRewards.NextAfter(100) == 0);
+            progressMenu.TestShow(5);
+            yield return new WaitForSecondsRealtime(1.2f);
+            TestShots.Capture(Path.Combine(dir, "levels100.png"));
+            yield return new WaitForSecondsRealtime(0.4f);
+            foreach (string id in new[] { LevelRewards.Frame, LevelRewards.Crowned, LevelRewards.World })
+            {
+                ItemReveal.Won(items.Find(i => i.id == id));
+                yield return new WaitForSecondsRealtime(2.6f);
+                TestShots.Capture(Path.Combine(dir, "won_" + id + ".png"));
+                yield return new WaitForSecondsRealtime(0.4f);
+                customise.TestClosePreview();
+            }
+            // Every reward at once: each pop-up's Equip button must change its own section and nothing else.
+            var kinds = (CosmeticCategory[])Enum.GetValues(typeof(CosmeticCategory));
+            var worn = kinds.Select(Cosmetics.EquippedId).ToArray();
+            int wornPicture = GameSettings.Avatar, presses = 0;
+            foreach (var item in items)
+            {
+                int sections = kinds.Count(k => CosmeticLibrary.Instance.Items(k)?.Any(i => i.id == item.id) == true);
+                if (sections != 1) { bad++; Debug.Log("[Levels] WRONG: " + item.id + " is in " + sections + " sections"); }
+            }
+            foreach (var k in kinds) PlayerPrefs.SetString("palace.equip." + k, "");
+            Cosmetics.EquipPicture(-1);
+            PlayerPrefs.SetInt("palace.xp", XpFor(60) - 10);
+            Progress.AwardXp(XpFor(100) - Progress.TotalXp);
+            for (float until = Time.realtimeSinceStartup + 30f; presses < 11 && Time.realtimeSinceStartup < until;)
+            {
+                var before = kinds.Select(Cosmetics.EquippedId).Append(GameSettings.Avatar.ToString()).ToArray();
+                if (!customise.TestPressEquip()) { yield return new WaitForSecondsRealtime(0.2f); continue; }
+                presses++;
+                var after = kinds.Select(Cosmetics.EquippedId).Append(GameSettings.Avatar.ToString()).ToArray();
+                var changed = Enumerable.Range(0, after.Length).Where(n => after[n] != before[n]).ToList();
+                Check("equip " + presses + " changed only " + string.Join(", ", changed.Select(n => (n < kinds.Length ? kinds[n].ToString() : "Picture") + " to " + after[n])), changed.Count == 1);
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
+            Check(presses + " pop-ups equipped", presses == 11);
+            Check("the whole set is worn together", items.All(i => i.id == LevelRewards.Frame || Cosmetics.IsEquipped(ItemReveal.CategoryOf(i), i)) && AvatarArt.Pictures[GameSettings.AvatarIfUnlocked].level == 100);
+            Cosmetics.Equip(CosmeticCategory.Frame, items.Find(i => i.id == LevelRewards.Frame));
+            Check("one frame at a time", Cosmetics.IsEquipped(CosmeticCategory.Frame, items.Find(i => i.id == LevelRewards.Frame)) && !Cosmetics.IsEquipped(CosmeticCategory.Frame, items.Find(i => i.id == LevelRewards.Crowned)));
+            // The Picture section itself: its own Equip buttons, with everything unlocked.
+            Show(customisePanel);
+            customise.Open();
+            customise.TestShowPictures(0.225f);
+            yield return new WaitForSecondsRealtime(1.5f);
+            TestShots.Capture(Path.Combine(dir, "pictures.png"));
+            yield return new WaitForSecondsRealtime(0.4f);
+            var others = kinds.Select(Cosmetics.EquippedId).ToArray();
+            int tiles = 0;
+            for (; tiles < 6; tiles++)
+            {
+                int was = GameSettings.Avatar;
+                if (!customise.TestPressTile(tiles)) break;
+                yield return new WaitForSecondsRealtime(0.4f);
+                if (GameSettings.Avatar == was || customise.TestEquippedTiles() > 1 || !kinds.Select(Cosmetics.EquippedId).SequenceEqual(others)) { bad++; Debug.Log("[Levels] WRONG: Picture section, button " + tiles + ", equipped tiles " + customise.TestEquippedTiles()); }
+            }
+            Check(tiles + " Picture buttons pressed: one picture at a time, nothing else touched", tiles == 6);
+            Cosmetics.EquipPicture(Array.FindIndex(AvatarArt.Pictures, p => p.level == 100));
+            PlayerPrefs.SetInt("palace.xp", XpFor(60));
+            foreach (var item in items) PlayerPrefs.DeleteKey("palace.own." + item.id); // left over from test games wearing them
+            Debug.Log("[Levels] at level " + Progress.Level + " worn: " + string.Join(", ", items.Where(i => Cosmetics.IsEquipped(ItemReveal.CategoryOf(i), i)).Select(i => i.id + (Cosmetics.OwnsId(i.id) ? " (saved as owned)" : ""))) + ", picture " + GameSettings.AvatarIfUnlocked);
+            Check("nothing above your level stays worn", !items.Any(i => LevelRewards.LevelOf(i.id) > 60 && Cosmetics.IsEquipped(ItemReveal.CategoryOf(i), i)) && GameSettings.AvatarIfUnlocked == -1);
+            for (int n = 0; n < kinds.Length; n++) PlayerPrefs.SetString("palace.equip." + kinds[n], worn[n]);
+            Cosmetics.EquipPicture(wornPicture);
+            PlayerPrefs.SetInt("palace.xp", xp);
+            PlayerPrefs.SetInt("palace.stat.Level", top);
+            Cosmetics.AddCoins(coins - Cosmetics.Coins);
+            Debug.Log("[Levels] TEST DONE, wrong: " + bad);
             yield return null;
             Application.Quit();
         }

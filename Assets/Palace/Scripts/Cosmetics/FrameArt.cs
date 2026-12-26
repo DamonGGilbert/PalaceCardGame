@@ -70,6 +70,7 @@ namespace Palace
                 case FramePattern.Gas: Gas(ref c, s); break;
                 case FramePattern.Folds: Paper(ref c, s, a, b); break;
                 case FramePattern.Rails: Rails(ref c, s, a, b); break;
+                case FramePattern.Halo: Aurora(ref c, s, a, b); break;
             }
             if (f.glow && (f.pattern != FramePattern.Laurel || Mathf.Abs(s.turn - 0.5f) < 0.47f)) Halo(ref c, s, f.pattern == FramePattern.Rainbow ? Color.HSVToRGB(s.turn, 0.6f, 1f) : f.pattern == FramePattern.Fire ? new Color(1f, 0.45f, 0.1f) : Vivid(a, b));
             c.a *= Mathf.Clamp01((1f - s.r) / 0.03f); // nothing is ever cut off by the edge of the picture
@@ -212,6 +213,22 @@ namespace Palace
             Vector2 q = Place(s, 8, 0f, out int id);
             Ball(ref c, s, a, q, W * 1.75f);
             Cut(ref c, s, id % 2 == 0 ? b : Mix(b, new Color(0.25f, 0.35f, 1f), 0.75f), q, W * 1.38f);
+        }
+
+        // Northern light under glass between two gold rims, with a star set at each corner and pearls between them.
+        private static void Aurora(ref Color c, Spot s, Color a, Color b)
+        {
+            float wave = 0.5f + 0.5f * Mathf.Sin(s.turn * Mathf.PI * 6f + s.v * 1.2f);
+            Color light = Mix(ThemeArt.C(0x54F0E0), ThemeArt.C(0xF26AC8), wave);
+            Glass(ref c, s, Mix(light, b, 0.2f));
+            Shine(ref c, Color.white, Mathf.Abs(s.v) < 0.7f ? Mathf.Pow(CodeCosmetics.Fbm(s.p * 9f + new Vector2(20f, 20f)), 3f) * 0.7f : 0f);
+            Tube(ref c, s, a, -1.12f, -0.70f, 1f);
+            Tube(ref c, s, a, 0.70f, 1.12f, 1f);
+            Ball(ref c, s, Pale(a, 0.6f), Place(s, 24, 0.5f, out _), W * 0.26f);
+            Vector2 q = Place(s, 8, 0f, out int id);
+            float size = W * (id % 2 == 0 ? 2.1f : 1.3f), d = ThemeArt.SharpStar(q / size) * size;
+            Put(ref c, new Color(0.30f, 0.10f, 0.32f, 0.85f), d - 1.6f * Px);
+            Put(ref c, Mix(Color.white, a, Mathf.Clamp01(q.magnitude / size * 1.6f)), d);
         }
 
         // A cut gem: a flat top with eight sides, each catching the light its own way.

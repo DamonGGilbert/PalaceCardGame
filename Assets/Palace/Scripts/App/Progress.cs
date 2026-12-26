@@ -199,7 +199,7 @@ namespace Palace
             int after = Level;
             for (int l = before + 1; l <= after; l++)
             {
-                int coins = LevelUpCoins(l);
+                int coins = LevelUpCoins(l) + LevelRewards.BonusCoins(l);
                 Cosmetics.AddCoins(coins);
                 string reward = Loc.F("+{0} coins", coins);
                 // Profile pictures that unlock at this level (Customise > Picture).
@@ -208,6 +208,12 @@ namespace Palace
                     {
                         reward += "  " + Loc.F("New picture: {0}!", Loc.T(AvatarArt.Pictures[i].name));
                         ItemReveal.NewPicture(i); // back on the menu: "Do you want to equip it?"
+                    }
+                foreach (var r in LevelRewards.At(l)) // the Aurora Wings set
+                    if (r.Item != null)
+                    {
+                        reward += "  " + Loc.F("New {0}: {1}!", LevelRewards.KindOf(r), LevelRewards.NameOf(r));
+                        ItemReveal.Won(r.Item);
                     }
                 Earned(Loc.F("Level {0}!", l), reward);
             }

@@ -45,7 +45,7 @@ namespace Palace
         // owning and equipping
 
         public static bool Owns(CosmeticItem item) =>
-            item != null && ((item.price <= 0 && !item.storeOnly) || OwnsId(item.id) || OwnsRetired(item.id));
+            item != null && ((item.price <= 0 && !item.storeOnly) || OwnsId(item.id) || OwnsRetired(item.id) || LevelRewards.Earned(item.id));
 
         // Bought the item this one replaced?
         private static bool OwnsRetired(string id)

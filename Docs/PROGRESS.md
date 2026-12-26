@@ -376,3 +376,8 @@
 - [x] The next run opens 24 hours after a run is started, and a run has to be finished in that time (`App/WaveRun.cs`). It's kept if the app is closed; giving up from the pause menu counts as a loss
 - [x] A card before each wave shows its rules (`Game/WaveIntro.cs`). Every other game still deals three face-down cards. Test: `-palace-autoplay 9 -palace-waves`
 - [ ] Not yet tried on a real phone
+
+## Level rewards up to 100 ✅ (code)
+- [x] The Aurora Wings set, earned and never sold: card back (60), winged frame (70), banner and name style (75), Ascension burn (80), Take Flight win (90), Crown of Stars frame (95), Above the Stars world and 10,000 coins (100), with profile pictures at 55, 65, 85 and 100 (`App/LevelRewards.cs`)
+- [x] Progress has a Levels tab with the next reward and the whole road. Each item sits in its own Customise section; only the four pictures are in Picture
+- [x] Level badges turn midnight blue at 60 and violet at 100. Test: `-palace-levels <dir>`

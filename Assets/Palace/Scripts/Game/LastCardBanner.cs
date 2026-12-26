@@ -33,22 +33,22 @@ namespace Palace
         }
 
         // The WINNER banner, for the first player out. Gold, bigger, with a couple of proud pulses.
-        public static IEnumerator PlayWin(RectTransform parent, string playerName, bool isYou, bool hasOwnTune = false) =>
-            TakeOver(parent, playerName, isYou, Kind.Win, hasOwnTune);
+        public static IEnumerator PlayWin(RectTransform parent, string playerName, bool isYou, bool hasOwnTune = false, bool hasOwnCrown = false) =>
+            TakeOver(parent, playerName, isYou, Kind.Win, hasOwnTune, hasOwnCrown);
 
         // The SHEDHEAD banner, for the player left holding cards. Purple; the title drops in and droops.
         public static IEnumerator PlayShedhead(RectTransform parent, string playerName, bool isYou) =>
             TakeOver(parent, playerName, isYou, Kind.Shedhead);
 
-        private static IEnumerator TakeOver(RectTransform parent, string playerName, bool isYou, Kind kind, bool hasOwnTune = false)
+        private static IEnumerator TakeOver(RectTransform parent, string playerName, bool isYou, Kind kind, bool hasOwnTune = false, bool hasOwnCrown = false)
         {
             int token = ++generation; // cuts short whatever is showing
             while (current != null) yield return null;
             if (token != generation) yield break;
-            yield return Run(parent, playerName, isYou, kind, token, hasOwnTune);
+            yield return Run(parent, playerName, isYou, kind, token, hasOwnTune, hasOwnCrown);
         }
 
-        private static IEnumerator Run(RectTransform parent, string playerName, bool isYou, Kind kind, int token, bool hasOwnTune = false)
+        private static IEnumerator Run(RectTransform parent, string playerName, bool isYou, Kind kind, int token, bool hasOwnTune = false, bool hasOwnCrown = false)
         {
             if (parent == null) yield break;
             bool win = kind == Kind.Win, shed = kind == Kind.Shedhead, big = win || shed;
@@ -83,6 +83,7 @@ namespace Palace
                 glow = UIBuild.Image("Glow", band.transform, FxSprites.Dot, new Color(1f, 0.66f, 0.12f, 0f), new Vector2(1700f, 620f), Vector2.zero);
                 crown = UIBuild.Image("Crown", holder, BurnArt.GoldCrown, new Color(1f, 1f, 1f, 0f), Vector2.one * 230f, new Vector2(0f, bandH * 0.5f + 74f));
                 glow.raycastTarget = crown.raycastTarget = false;
+                crown.enabled = !hasOwnCrown; // Take Flight brings its own
             }
 
             string name = (playerName ?? "").ToUpperInvariant();

@@ -11,6 +11,7 @@ namespace Palace
             {
                 case TableWorld.Fates: return FateSky(p);
                 case TableWorld.Mirrors: return MirrorHall(p);
+                case TableWorld.Heaven: return HighSky(p);
                 default: return SplitLand(p);
             }
         }

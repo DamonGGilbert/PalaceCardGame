@@ -105,6 +105,7 @@ namespace Palace
                 case FxStyle.Stampede: yield return LassoShow(s); break;
                 case FxStyle.Eyes: yield return StareShow(s); break;
                 case FxStyle.Illusion: yield return IllusionShow(s); break;
+                case FxStyle.Ascension: yield return AscensionShow(s); break;
                 case FxStyle.Sanctuary: yield return LeafShow(s); break;
                 default: yield return MatchShow(s); break;
             }

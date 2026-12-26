@@ -275,7 +275,7 @@ namespace Palace
             Heading(card, "Level", new Vector2(x, edge - 34f), w, Sky);
             UIKit.Label(card, Loc.F("+{0} XP", report.Xp), 38f, new Vector2(w, 50f), new Vector2(x, edge - 70f), TextAlignmentOptions.Left, Color.white, true);
             UIKit.Label(card, Loc.F("{0} XP to level {1}", (needed - into).ToString("N0"), report.Level + 1), 21f, new Vector2(w, 30f), new Vector2(x, edge - 108f), TextAlignmentOptions.Left, Quiet);
-            UIKit.Label(card, Loc.F("Level up prize: {0}", Cosmetics.Amount(Progress.LevelUpCoins(report.Level + 1))), 21f, new Vector2(w, 30f), new Vector2(x, edge - 136f), TextAlignmentOptions.Left, Sun);
+            UIKit.Label(card, PrizeLine(report.Level + 1), 21f, new Vector2(w, 30f), new Vector2(x, edge - 136f), TextAlignmentOptions.Left, Sun);
             CoroutineHost.Run(Fill());
 
             IEnumerator Fill()
@@ -292,6 +292,14 @@ namespace Palace
                     CoroutineHost.Run(LevelBurst(card, number.transform));
                 }
             }
+        }
+
+        // What the next level pays, and anything it unlocks.
+        private static string PrizeLine(int next)
+        {
+            string coins = Cosmetics.Amount(Progress.LevelUpCoins(next) + LevelRewards.BonusCoins(next));
+            var unlocks = LevelRewards.At(next);
+            return unlocks.Count > 0 ? Loc.F("Prize: {0} + {1}", coins, LevelRewards.NameOf(unlocks[0])) : Loc.F("Level up prize: {0}", coins);
         }
 
         private static void Challenges(RectTransform card, float edge, float half)

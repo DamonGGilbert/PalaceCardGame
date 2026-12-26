@@ -19,7 +19,8 @@ namespace Palace
         VanishingAct, CogCrusher, Downpour, VeinSurge, WhiteStrike, KrakenGrip, // Grand Illusion, Clockwork, Downpour, Azure Veins, Matchday White, Kraken
         Gobstopper, SealedTomb, DragonBite, Spaghettified, // Sugar Rush, Pharaoh's Gold, Emerald Dragon, Event Horizon
         PaperCranes, AllAboard, // Origami Garden, Ghost Train
-        Illusion // Shattered Illusion, to go with the Hall of Illusions
+        Illusion, // Shattered Illusion, to go with the Hall of Illusions
+        Ascension // the level 80 reward (LevelRewards)
     }
 
     // What plays when a player wins the round.
@@ -31,7 +32,8 @@ namespace Palace
         PearlTide, Hoedown, Melody, RedGoal, BlueGoal, AllSeeing,
         SunsetRush, VaporDream, OniRising,
         GrandFinale, FullSteam, Cloudburst, AzureAwakening, WhiteGoal, FromTheDeep,
-        SweetVictory, PharaohRise, DragonRoar, Supernova, ThousandCranes, MidnightArrival
+        SweetVictory, PharaohRise, DragonRoar, Supernova, ThousandCranes, MidnightArrival,
+        TakeFlight // the level 90 reward (LevelRewards)
     }
 
     [Serializable]
@@ -41,7 +43,7 @@ namespace Palace
         public string displayName;
         public int price;            // in coins; 0 = free / owned from the start
         public Sprite preview;       // shown on the Customise screen
-        public bool storeOnly;       // only from a real-money pack (none at the moment: everything is bought with coins)
+        public bool storeOnly;       // can't be bought with coins: the level rewards (LevelRewards)
         public bool premium;         // animated items and the sets they belong to: shown with a PREMIUM badge
     }
 
@@ -240,6 +242,7 @@ namespace Palace
                 if (t.id.StartsWith(LiveTables.IdPrefix)) t.price = LiveTables.Price; // whatever the library was generated with
 
             Worlds.AddTo(tables); // the no-table worlds
+            LevelRewards.AddTo(this);
 
             // Card backs and banners drawn in code (cute, girly, cool and classic designs; the animated ones are dear).
             backs.RemoveAll(x => !(x is CodeBack) && CodeCosmetics.Backs.Exists(b => b.id == x.id));

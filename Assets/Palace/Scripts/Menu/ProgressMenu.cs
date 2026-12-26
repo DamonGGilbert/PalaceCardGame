@@ -11,7 +11,7 @@ namespace Palace
     // The Progress screen: today's daily challenges and streak, every achievement with its progress, and lifetime stats.
     public class ProgressMenu : MonoBehaviour
     {
-        private static readonly string[] TabNames = { "Daily", "Achievements", "Stats", "Friends", "Crew" };
+        private static readonly string[] TabNames = { "Daily", "Achievements", "Stats", "Friends", "Crew", "Levels" };
 
         private const float ViewHeight = 670f;
         private float listScale = 1f;
@@ -141,7 +141,7 @@ namespace Palace
 
         private Button[] tabButtons;
 
-        // Open on one tab (0 Daily, 1 Achievements, 2 Stats, 3 Friends, 4 Crew), e.g. from the main menu's Friends button.
+        // Open on one tab (0 Daily, 1 Achievements, 2 Stats, 3 Friends, 4 Crew, 5 Levels), e.g. from the main menu's Friends button.
         public void OpenTab(int index)
         {
             tab = index;
@@ -179,7 +179,7 @@ namespace Palace
             xpLabel.text = Loc.F("{0} / {1} XP", into, needed);
             SetBar(xpFill, 240f, into / (float)needed);
 
-            float h = tab == 0 ? BuildDaily() : tab == 1 ? BuildAchievements() : tab == 2 ? BuildStats() : tab == 3 ? BuildFriends() : BuildCrew();
+            float h = tab == 0 ? BuildDaily() : tab == 1 ? BuildAchievements() : tab == 2 ? BuildStats() : tab == 3 ? BuildFriends() : tab == 4 ? BuildCrew() : BuildLevels();
             content.sizeDelta = new Vector2(1420f, Mathf.Max(ViewHeight / listScale, h));
         }
 
@@ -250,6 +250,70 @@ namespace Palace
             TimeSpan left = Progress.UntilTomorrow;
             Text(Loc.F("New challenges in {0}h {1}m", (int)left.TotalHours, left.Minutes), 22f, UIKit.Muted, new Vector2(0f, y - 58f));
             return -(y - 90f);
+        }
+
+        // The level road: what's next, then every big reward from level 55 to 100. Tapping one shows it (burns and wins play), earned or not.
+        private float BuildLevels()
+        {
+            int level = Progress.LevelFor(Progress.TotalXp, out int into, out int needed), next = LevelRewards.NextAfter(level);
+            float y = -14f;
+            if (next > 0)
+            {
+                var unlocks = LevelRewards.At(next);
+                var card = UIKit.Panel(content, new Vector2(1400f, 150f), new Vector2(0f, y - 75f), new Color(0f, 0f, 0f, 0.35f));
+                Pin(card.rectTransform);
+                LevelDisc(card.transform, level, 104f, new Vector2(-620f, 0f), true);
+                UIKit.Label(card.transform, Loc.F("Next reward at level {0}", next), 32f, new Vector2(760f, 46f), new Vector2(-150f, 40f), TextAlignmentOptions.Left, UIKit.Gold, true);
+                UIKit.Label(card.transform, string.Join("  +  ", unlocks.Select(r => LevelRewards.NameOf(r) + " (" + LevelRewards.KindOf(r) + ")")), 25f, new Vector2(760f, 36f), new Vector2(-150f, 2f), TextAlignmentOptions.Left, UIKit.Text, true);
+                int from = 0;
+                for (int l = level - 1; l > 0 && from == 0; l--) if (LevelRewards.At(l).Count > 0) from = l; // the last level that unlocked something
+                if (LevelRewards.At(level).Count > 0) from = level;
+                float along = (level - from + into / (float)needed) / Mathf.Max(1, next - from);
+                SetBar(Bar(card.transform, new Vector2(760f, 22f), new Vector2(-150f, -42f)), 760f, along);
+                UIKit.Label(card.transform, Loc.F(next - level == 1 ? "{0} level to go" : "{0} levels to go", next - level), 28f, new Vector2(330f, 44f), new Vector2(500f, 20f), TextAlignmentOptions.Right, UIKit.Gold, true);
+                UIKit.Label(card.transform, Loc.F("{0} XP to level {1}", (needed - into).ToString("N0"), level + 1), 23f, new Vector2(330f, 34f), new Vector2(500f, -24f), TextAlignmentOptions.Right, UIKit.Muted);
+                y -= 166f;
+            }
+            Text("The Aurora Wings set can't be bought. Every piece is earned.", 28f, UIKit.Gold, new Vector2(0f, y - 24f), true);
+            Text("Tap a reward to see it move. Levels 2 to 50 unlock profile pictures too.", 23f, UIKit.Muted, new Vector2(0f, y - 62f));
+            y -= 92f;
+
+            var all = new List<LevelRewards.Reward>();
+            for (int l = 51; l <= LevelRewards.Top; l++) all.AddRange(LevelRewards.At(l));
+            for (int i = 0; i < all.Count; i++)
+            {
+                var r = all[i];
+                bool got = level >= r.Level, top = r.Level == LevelRewards.Top;
+                var tile = UIKit.Panel(content, new Vector2(340f, 330f), new Vector2(-531f + i % 4 * 354f, y - 165f - i / 4 * 346f),
+                    top ? new Color(0.72f, 0.5f, 0.95f, 1f) : got ? new Color(1f, 0.92f, 0.7f, 1f) : new Color(0.75f, 0.72f, 0.68f, 1f));
+                Pin(tile.rectTransform);
+                Transform t = tile.transform;
+                if (r.Item != null) DrawItem?.Invoke(r.Item, t, null);
+                else
+                {
+                    if (top) UIBuild.Image("Glow", t, FxSprites.Dot, new Color(1f, 0.7f, 1f, 0.35f), new Vector2(300f, 230f), new Vector2(0f, 50f)).raycastTarget = false;
+                    var pic = UIBuild.Image("Picture", t, null, Color.white, Vector2.one * 146f, new Vector2(0f, 48f));
+                    int index = r.Picture;
+                    PaintedImage.Show(pic, () => AvatarArt.Get(index));
+                }
+                LevelDisc(t, r.Level, 66f, new Vector2(-132f, 128f), got);
+                UIKit.Label(t, LevelRewards.NameOf(r), 27f, new Vector2(320f, 40f), new Vector2(0f, -58f), TextAlignmentOptions.Center, UIKit.Text, true);
+                UIKit.Label(t, r.Item == null && top ? Loc.F("{0} and {1} coins", Capital(LevelRewards.KindOf(r)), Cosmetics.Amount(LevelRewards.TopCoins)) : Capital(LevelRewards.KindOf(r)), 21f, new Vector2(320f, 32f), new Vector2(0f, -90f), TextAlignmentOptions.Center, UIKit.Muted);
+                UIKit.Label(t, got ? Loc.T("Earned!") : Loc.F("Reach level {0}", r.Level), 25f, new Vector2(320f, 40f), new Vector2(0f, -124f), TextAlignmentOptions.Center, got ? UIKit.Good : UIKit.Gold, true);
+            }
+            return -y + (all.Count + 3) / 4 * 346f + 20f;
+        }
+
+        private static string Capital(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
+
+        // A round badge with a level on it.
+        private static Image LevelDisc(Transform parent, int level, float size, Vector2 at, bool lit)
+        {
+            var ring = UIBuild.Image("Level", parent, UIKit.CircleSprite, lit ? UIKit.Gold : new Color(0.55f, 0.5f, 0.45f), Vector2.one * size, at);
+            ring.raycastTarget = false;
+            UIBuild.Image("Inner", ring.transform, UIKit.CircleSprite, LevelRewards.BadgeColour(level), Vector2.one * (size * 0.86f), Vector2.zero).raycastTarget = false;
+            UIBuild.Text("Number", ring.transform, level.ToString(), size * 0.44f, lit ? UIKit.Gold : UIKit.Text, new Vector2(size, size * 0.7f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Font, true, false);
+            return ring;
         }
 
         private float BuildAchievements()

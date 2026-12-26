@@ -4,10 +4,10 @@ using UnityEngine;
 namespace Palace
 {
     // How a frame is drawn.
-    public enum FramePattern { Solid, Double, Dotted, Dashed, Gradient, Rainbow, Studs, Laurel, Rift, Eyes, Hazard, Bolt, Waves, Hearts, Stars, Checker, Rope, Vinyl, Football, Cog, Tentacle, DragonScales, Gas, Folds, Rails, Fire, Ice, Circuit, Weave, Smoke, Wind, Neon, Blossom, Arcane, Candy, Collar }
+    public enum FramePattern { Solid, Double, Dotted, Dashed, Gradient, Rainbow, Studs, Laurel, Rift, Eyes, Hazard, Bolt, Waves, Hearts, Stars, Checker, Rope, Vinyl, Football, Cog, Tentacle, DragonScales, Gas, Folds, Rails, Fire, Ice, Circuit, Weave, Smoke, Wind, Neon, Blossom, Arcane, Candy, Collar, Halo }
 
     // How a frame moves (most don't).
-    public enum FrameAnimation { None, Pulse, Spin, Sparkle, Flicker, Shimmer }
+    public enum FrameAnimation { None, Pulse, Spin, Sparkle, Flicker, Shimmer, Wings, Crown }
 
     // An avatar frame: a ring round your picture at the table, seen by everyone (sent online too).
     [System.Serializable]
@@ -144,6 +144,8 @@ namespace Palace
             var strike = StrikeCollections.All.ConvertAll(set =>
                 (CosmeticItem)F(set.FrameId, set.name, set.Price(StrikeCollections.FramePrice), set.framePattern, set.frameA, set.frameB, set.frameAnim, true));
             list.InsertRange(at < 0 ? list.Count : at, strike);
+            list.Add(LevelRewards.Earn(F(LevelRewards.Frame, "Aurora Wings", 1, FramePattern.Halo, C(0xFFD98A), C(0xB48CFF), FrameAnimation.Wings, true)));
+            list.Add(LevelRewards.Earn(F(LevelRewards.Crowned, "Crown of Stars", 1, FramePattern.Halo, C(0xFFF4DC), C(0xFFC45A), FrameAnimation.Crown, true)));
             return list;
         }
 

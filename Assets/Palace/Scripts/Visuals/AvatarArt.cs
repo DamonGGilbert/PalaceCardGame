@@ -66,7 +66,12 @@ namespace Palace
             ("Headphones", 1, new Color(0.44f, 0.18f, 0.62f)),
             ("Vinyl Record", 9, new Color(0.88f, 0.34f, 0.52f)),
             ("Guitar", 18, new Color(0.12f, 0.42f, 0.50f)),
-            ("Treble Clef", 30, new Color(0.14f, 0.09f, 0.32f))
+            ("Treble Clef", 30, new Color(0.14f, 0.09f, 0.32f)),
+            // Between the big level rewards (LevelRewards).
+            ("Comet", 55, new Color(0.05f, 0.08f, 0.28f)),
+            ("Winged Star", 65, new Color(0.13f, 0.08f, 0.38f)),
+            ("Winged Ace", 85, new Color(0.08f, 0.16f, 0.36f)),
+            ("Crown of Stars", 100, new Color(0.30f, 0.08f, 0.44f))
         };
 
         public static int Count => Pictures.Length;
@@ -777,6 +782,31 @@ namespace Palace
                     Layer(ref c, Color.Lerp(Gold, White, Mathf.Clamp01(p.y * 0.7f + 0.2f)), clef);
                     break;
                 }
+                case 53: // a comet with a long tail of light
+                {
+                    Vector2 q = Rotate(p - new Vector2(0.28f, 0.28f), -45f); // the tail runs back along x
+                    float back = Mathf.Max(0f, -q.x), wide = 0.20f + back * 0.16f, tail = Mathf.Exp(-back * 1.9f) * Mathf.Exp(-q.y * q.y / (wide * wide) * 1.6f) * (q.x < 0f ? 1f : 0f);
+                    float strands = 0.65f + 0.35f * Mathf.Sin(q.y / wide * 11f);
+                    Badge(ref c, Color.Lerp(new Color(0.45f, 0.35f, 1f), new Color(0.6f, 1f, 1f), Mathf.Exp(-back * 1.6f)), tail * strands, p);
+                    Badge(ref c, new Color(0.6f, 0.95f, 1f), Mathf.Exp(-Mathf.Max(0f, q.magnitude - 0.18f) * 9f) * 0.8f, p);
+                    Layer(ref c, White, Circle(q, Vector2.zero, 0.17f));
+                    foreach (var at in new[] { new Vector2(-0.55f, 0.42f), new Vector2(0.46f, -0.44f), new Vector2(-0.12f, 0.66f), new Vector2(0.10f, -0.66f) }) Layer(ref c, White, ThemeArt.SharpStar((p - at) / 0.12f) * 0.12f);
+                    break;
+                }
+                case 54: // a star with wings
+                {
+                    Vector2 w = new Vector2(Mathf.Abs(p.x) - 0.04f, p.y + 0.16f) / 0.72f;
+                    Picture(ref c, ThemeArt.Wing(w, 2f / N / 0.72f, 1f), p);
+                    Badge(ref c, new Color(1f, 0.9f, 0.65f), Mathf.Exp(-(p - new Vector2(0f, -0.08f)).magnitude * 5f), p);
+                    Layer(ref c, new Color(0.35f, 0.16f, 0.4f), Polygon((p - new Vector2(0f, -0.08f)) / 0.36f, Star) * 0.36f - 0.02f);
+                    Layer(ref c, Color.Lerp(Gold, White, Mathf.Clamp01(0.4f + p.y)), Polygon((p - new Vector2(0f, -0.08f)) / 0.36f, Star) * 0.36f);
+                    break;
+                }
+                case 55: Picture(ref c, ThemeArt.WingedAce(p / 0.92f, 2f / N / 0.92f), p); break; // an ace with wings
+                case 56: // the crown of stars
+                    Badge(ref c, new Color(0.95f, 0.6f, 1f), Mathf.Exp(-p.magnitude * 2.2f) * (0.45f + 0.45f * Mathf.Pow(0.5f + 0.5f * Mathf.Cos(Mathf.Atan2(p.y, p.x) * 12f), 3f)), p);
+                    Picture(ref c, ThemeArt.StarCrown((p - new Vector2(0f, -0.06f)) / 0.74f, 2f / N / 0.74f), p);
+                    break;
                 default: // trophy
                 {
                     float cup = Polygon(p, new[] { new Vector2(-0.34f, 0.46f), new Vector2(0.34f, 0.46f), new Vector2(0.2f, -0.04f), new Vector2(-0.2f, -0.04f) });
@@ -788,6 +818,19 @@ namespace Palace
                 }
             }
             return c;
+        }
+
+        // A drawing with its own see-through parts, or light, kept inside the badge.
+        private static void Picture(ref Color c, Color art, Vector2 p)
+        {
+            float a = art.a * Mathf.Clamp01((0.9f - p.magnitude) * 40f);
+            c = new Color(Mathf.Lerp(c.r, art.r, a), Mathf.Lerp(c.g, art.g, a), Mathf.Lerp(c.b, art.b, a), c.a);
+        }
+
+        private static void Badge(ref Color c, Color light, float k, Vector2 p)
+        {
+            light.a = Mathf.Clamp01(k);
+            Picture(ref c, light, p);
         }
 
         private static readonly Color Dark = new Color(0.14f, 0.12f, 0.16f);
