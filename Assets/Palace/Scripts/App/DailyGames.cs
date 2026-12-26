@@ -15,13 +15,16 @@ namespace Palace
             DuelDay = "palace.duel.day", DuelStreakKey = "palace.duel.streak", DuelOpen = "palace.duel.open", FieldDay = "palace.field.day",
             SudokuDay = "palace.sudoku.day", SudokuSaveDay = "palace.sudoku.saveday", SudokuSave = "palace.sudoku.save", SudokuLeft = "palace.sudoku.hints";
 
+        // Don't Get Burnt and Card Sudoku are switched off: players weren't keen. true brings both back.
+        public static readonly bool Puzzles = false;
+
         private static readonly System.Random Rng = new System.Random();
         public static event Action Changed;
 
         // A clock moved backwards counts as "already played", so it can't be used to play again.
         private static bool NewDay(string key) => PlayerPrefs.GetInt(key, -10) < Progress.Today;
 
-        public static int Waiting => (CanCall ? 1 : 0) + (CanDuel ? 1 : 0) + (CanFieldPay ? 1 : 0) + (CanSudokuPay ? 1 : 0) + (WaveRun.CanPlay ? 1 : 0);
+        public static int Waiting => (CanCall ? 1 : 0) + (CanDuel ? 1 : 0) + (Puzzles && CanFieldPay ? 1 : 0) + (Puzzles && CanSudokuPay ? 1 : 0) + (WaveRun.CanPlay ? 1 : 0);
 
         // Higher or Lower
 

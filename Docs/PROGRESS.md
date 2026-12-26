@@ -297,6 +297,7 @@
 
 
 ## Two new daily games and bigger prizes ✅ (code)
+- [x] **Don't Get Burnt and Card Sudoku are switched off** (players weren't keen). Their code is kept: set `DailyGames.Puzzles` to true to bring both back
 - [x] Don't Get Burned: 24 cards face down with the four 10s hidden among them. Turn over the rest, using the numbers to work out where the 10s are; never a guess. The first table cleared each day pays 500 coins, and getting burned costs nothing (Core/BurnField.cs, UI/BurnFieldPanel.cs)
 - [x] Turning over a 10 sweeps every card into a pile, which burns with the player's own burn effect
 - [x] Card Sudoku: a 6 x 6 puzzle, a new one every day, worked out without guessing. 100 coins once a day; a half-finished puzzle is kept until midnight; three hints (Core/CardSudoku.cs, UI/CardSudokuPanel.cs)

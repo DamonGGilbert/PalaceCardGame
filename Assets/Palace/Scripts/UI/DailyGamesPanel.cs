@@ -12,6 +12,8 @@ namespace Palace
     {
         private const float CardW = 128f, CardH = 179f, TextX = 146f, TextW = 590f; // each tile: the picture on the left, the words on the right
 
+        private static float Shift => DailyGames.Puzzles ? 0f : 154f; // one row of tiles instead of two: a shorter screen, so everything moves in by this
+
         private CardTheme cardTheme;
         private Transform box, callBox;
         private RectTransform cards, steps;
@@ -32,15 +34,14 @@ namespace Palace
 
         private void Build(RectTransform layer)
         {
-            box = UIKit.FullPanel(layer, new Vector2(1860f, 1010f));
-            UIKit.Label(box, "Daily games", 50f, new Vector2(900f, 70f), new Vector2(0f, 456f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            resets = UIKit.Label(box, "", 24f, new Vector2(900f, 36f), new Vector2(0f, 410f), TextAlignmentOptions.Center, UIKit.Muted);
+            box = DailyGames.Puzzles ? UIKit.FullPanel(layer, new Vector2(1860f, 1010f)) : UIKit.PopupPanel(layer, new Vector2(1900f, 730f));
+            UIKit.Label(box, "Daily games", 50f, new Vector2(900f, 70f), new Vector2(0f, 456f - Shift), TextAlignmentOptions.Center, UIKit.Gold, true);
+            resets = UIKit.Label(box, "", 24f, new Vector2(900f, 36f), new Vector2(0f, 410f - Shift), TextAlignmentOptions.Center, UIKit.Muted);
             BuildWaves();
             BuildCalls();
             BuildDuel();
-            BuildField();
-            BuildSudoku();
-            UIKit.Button(box, "Close", new Vector2(260f, 72f), new Vector2(0f, -456f), () => Destroy(gameObject), false, 30f);
+            if (DailyGames.Puzzles) { BuildField(); BuildSudoku(); }
+            UIKit.Button(box, "Close", new Vector2(260f, 72f), new Vector2(0f, -456f + Shift), () => Destroy(gameObject), false, 30f);
             StartCoroutine(Clock());
             StartCoroutine(UIMotion.Appear(box));
         }
@@ -61,7 +62,7 @@ namespace Palace
         // One game's tile in the 2 x 2 grid, with its name and how to play.
         private Transform Tile(int place, string title, string about)
         {
-            Transform p = UIKit.Panel(box, new Vector2(912f, 296f), new Vector2(place % 2 == 0 ? -464f : 464f, place < 2 ? 48f : -260f), new Color(0f, 0f, 0f, 0.35f)).transform;
+            Transform p = UIKit.Panel(box, new Vector2(912f, 296f), new Vector2(place % 2 == 0 ? -464f : 464f, (place < 2 ? 48f : -260f) - Shift), new Color(0f, 0f, 0f, 0.35f)).transform;
             UIKit.Label(p, title, 36f, new Vector2(TextW, 46f), new Vector2(TextX, 122f), TextAlignmentOptions.Center, UIKit.Gold, true);
             UIKit.Label(p, about, 22f, new Vector2(TextW, 60f), new Vector2(TextX, 67f), TextAlignmentOptions.Center, UIKit.Text).textWrappingMode = TextWrappingModes.Normal;
             return p;
@@ -82,7 +83,7 @@ namespace Palace
 
         private void BuildWaves()
         {
-            waves = UIKit.Panel(box, new Vector2(1840f, 176f), new Vector2(0f, 292f), new Color(0.30f, 0.10f, 0.02f, 0.6f)).transform;
+            waves = UIKit.Panel(box, new Vector2(1840f, 176f), new Vector2(0f, 292f - Shift), new Color(0.30f, 0.10f, 0.02f, 0.6f)).transform;
             RefreshWaves();
         }
 
