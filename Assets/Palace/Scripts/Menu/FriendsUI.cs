@@ -116,7 +116,7 @@ namespace Palace
                 box.text = m.Success ? m.Value.Trim() : text.Trim();
                 note.text = "";
             }, false, 28f);
-            UIKit.Button(p, "Add", new Vector2(220f, 82f), new Vector2(360f, -94f), () =>
+            UIKit.Button(p, "Ask", new Vector2(220f, 82f), new Vector2(360f, -94f), () =>
             {
                 if (string.IsNullOrWhiteSpace(box.text)) return;
                 var (ok, message) = Friends.AddByCode(box.text);

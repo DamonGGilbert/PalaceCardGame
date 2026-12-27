@@ -150,8 +150,9 @@ namespace Palace
                 if (pts > best) { best = pts; leader = f.name; }
             }
             var open = FriendWatch.Rooms.Find(r => r.CanJoin);
-            friendsInfo.color = open != null ? FriendsUI.Online : UIKit.Muted;
-            friendsInfo.text = open != null ? Loc.F("{0} is waiting. Join!", open.Name) : Friends.All.Count == 0 ? Loc.T("Play online to add friends")
+            int asks = Friends.Asked.Count;
+            friendsInfo.color = open != null || asks > 0 ? FriendsUI.Online : UIKit.Muted;
+            friendsInfo.text = open != null ? Loc.F("{0} is waiting. Join!", open.Name) : asks > 0 ? Loc.F(asks == 1 ? "{0} friend request" : "{0} friend requests", asks) : Friends.All.Count == 0 ? Loc.T("Play online to add friends")
                 : leader == null ? (best > 0 ? Loc.T("You're top this week!") : Loc.T("This week's leaderboard"))
                 : Loc.F("Top: {0} ({1} pts)", leader, best.ToString("N0"));
             RefreshPicture();
@@ -198,6 +199,14 @@ namespace Palace
         private void Update()
         {
             if (KeyInput.Escape()) GoBack();
+            if (FriendWatch.JoinNext != null && menuReady && popup == null && !Net.NetSession.Active)
+            {
+                var invite = FriendWatch.JoinNext;
+                FriendWatch.JoinNext = null;
+                Debug.Log("[Friends] joining " + invite.Name + " from a game");
+                JoinFriend(invite);
+                return;
+            }
             if (!InviteLinks.Waiting || !menuReady || popup != null || Net.NetSession.Active) return;
             string code = InviteLinks.TakeJoin();
             if (code != null) { OpenMultiplayer(); multi.JoinCode(code); return; }
@@ -272,6 +281,7 @@ namespace Palace
             CloudProgress.Changed -= RefreshCloud;
             Progress.Changed -= RefreshBadges;
             FriendWatch.RoomsChanged -= RefreshCorners;
+            Friends.Changed -= RefreshCorners;
         }
         private TextMeshProUGUI opponentsLabel, tableSizeLabel;
 
@@ -330,6 +340,7 @@ namespace Palace
             friendWatch.CanShow = () => menuReady && popup == null && !ItemReveal.HasPending;
             friendWatch.Begin(root);
             FriendWatch.RoomsChanged += RefreshCorners;
+            Friends.Changed += RefreshCorners;
             progressMenu.OnChooseItems = () => { Show(customisePanel); customise.OpenOwned(); };
             progressPanel.SetActive(false);
             Progress.Changed += RefreshBadges;
@@ -340,7 +351,7 @@ namespace Palace
             bool automated = Array.IndexOf(runArgs, "-palace-autoplay") >= 0 || Array.IndexOf(runArgs, "-palace-net") >= 0 || Array.IndexOf(runArgs, "-palace-nametest") >= 0
                              || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0 || Array.IndexOf(runArgs, "-palace-shoptest") >= 0
                              || Array.IndexOf(runArgs, "-palace-strikeshots") >= 0 || Array.IndexOf(runArgs, "-palace-friendshots") >= 0 || Array.IndexOf(runArgs, "-palace-liveshots") >= 0
-                             || Array.IndexOf(runArgs, "-palace-burnshots") >= 0 || Array.IndexOf(runArgs, "-palace-worlds") >= 0 || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-tipstest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0 || Array.IndexOf(runArgs, "-palace-field") >= 0 || Array.IndexOf(runArgs, "-palace-equip") >= 0 || Array.IndexOf(runArgs, "-palace-spinall") >= 0 || Array.IndexOf(runArgs, "-palace-fixes") >= 0 || Array.IndexOf(runArgs, "-palace-leavetest") >= 0 || Array.IndexOf(runArgs, "-palace-levels") >= 0;
+                             || Array.IndexOf(runArgs, "-palace-burnshots") >= 0 || Array.IndexOf(runArgs, "-palace-worlds") >= 0 || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-tipstest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0 || Array.IndexOf(runArgs, "-palace-field") >= 0 || Array.IndexOf(runArgs, "-palace-equip") >= 0 || Array.IndexOf(runArgs, "-palace-spinall") >= 0 || Array.IndexOf(runArgs, "-palace-buytest") >= 0 || Array.IndexOf(runArgs, "-palace-fixes") >= 0 || Array.IndexOf(runArgs, "-palace-leavetest") >= 0 || Array.IndexOf(runArgs, "-palace-levels") >= 0;
             firstRunTest = Array.IndexOf(runArgs, "-palace-firstrun") >= 0; // testing only: the first-launch order
             if (firstRunTest) AdConsent.TestAsk = true;
             bool backFromGame = GameLaunch.SplashShown;
@@ -385,6 +396,7 @@ namespace Palace
             else if (Array.IndexOf(args, "-palace-worlds") >= 0) StartCoroutine(WorldShots());
             else if (Array.IndexOf(args, "-palace-equip") >= 0) StartCoroutine(EquipCheck());
             else if (Array.IndexOf(args, "-palace-spinall") >= 0) StartCoroutine(SpinAllShots());
+            else if (Array.IndexOf(args, "-palace-buytest") >= 0) StartCoroutine(BuyTest());
             else if (Array.IndexOf(args, "-palace-fixes") >= 0) StartCoroutine(FixesCheck());
             else if (Array.IndexOf(args, "-palace-levels") >= 0) StartCoroutine(LevelCheck());
             else if (Array.IndexOf(args, "-palace-custperf") >= 0) StartCoroutine(CustomisePerf());
@@ -1456,7 +1468,7 @@ namespace Palace
                     i => AdConsent.Set(i == 1));
             }
 
-            UIKit.Label(p, "Changes are saved automatically.", 20f, new Vector2(900f, 30f), new Vector2(0f, -280f), TextAlignmentOptions.Center, UIKit.Muted);
+            UIKit.Label(p, Loc.T("Changes are saved automatically.") + "  ·  " + BuildInfo.Label, 20f, new Vector2(900f, 30f), new Vector2(0f, -280f), TextAlignmentOptions.Center, UIKit.Muted);
             // Credits live here rather than on the main menu: Back on the right, Credits on the left.
             ((RectTransform)lastBackButton.transform).anchoredPosition = new Vector2(155f, -336f);
             UIKit.Button(p, "Credits", new Vector2(260f, 74f), new Vector2(-155f, -336f), () => Show(creditsPanel));
@@ -2309,6 +2321,88 @@ namespace Palace
         private void DrawPrize(CosmeticItem item, Transform tile) => customise.DrawFor(item, tile, null);
 
         // Testing only (-palace-spinall folder): a full bank of spins used at once, and the coins, XP and items checked against the cards.
+        // Testing only (-palace-buytest <dir>): the question before buying, going back, and buying. Also friend requests, coming in and going out. Everything is put back.
+        private IEnumerator BuyTest()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            string dir = args[Array.IndexOf(args, "-palace-buytest") + 1];
+            FriendWatch.TestHold = true;
+            while (!mainPanel.activeSelf) yield return null;
+            yield return new WaitForSecondsRealtime(1f);
+            void Check(bool ok, string what) => Debug.Log("[BuyTest] " + (ok ? "OK      " : "FAILED  ") + what);
+            IEnumerator Shot(string name, float wait)
+            {
+                yield return new WaitForSecondsRealtime(wait);
+                TestShots.Capture(Path.Combine(dir, name + ".png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
+            int start = Cosmetics.Coins;
+            Cosmetics.AddCoins(60000);
+            Show(customisePanel);
+            customise.OpenShop();
+            var lib = CosmeticLibrary.Instance;
+            foreach (var c in new[] { CosmeticCategory.Table, CosmeticCategory.Effects, CosmeticCategory.CardBack })
+            {
+                var item = lib.Items(c).LastOrDefault(i => i.price > 0 && !i.storeOnly && !SeasonalEvents.IsEventItem(i.id) && PlayerPrefs.GetInt("palace.own." + i.id, 0) == 0 && !Cosmetics.Owns(i));
+                if (item == null) // this save owns them all: the picture only
+                {
+                    customise.TestAskBuy(lib.Items(c).Last(i => i.price > 0));
+                    yield return Shot("buy_" + c, 1.4f);
+                    customise.TestClosePreview();
+                    continue;
+                }
+                int before = Cosmetics.Coins, price = Cosmetics.PriceOf(item);
+                customise.TestAskBuy(item);
+                Check(!customise.TestAnswer("Button Confirm buy") && Cosmetics.Coins == before, "a double tap can't buy " + item.displayName);
+                yield return Shot("buy_" + c, 1.4f);
+                Check(customise.TestAnswer("Button Go back") && Cosmetics.Coins == before && !Cosmetics.Owns(item), "going back keeps the coins");
+                yield return null;
+                customise.TestAskBuy(item);
+                yield return new WaitForSecondsRealtime(0.8f);
+                Check(customise.TestAnswer("Button Confirm buy") && Cosmetics.Coins == before - price && Cosmetics.Owns(item), "buying takes " + price + " and unlocks it");
+                yield return Shot("bought_" + c, 1f);
+                customise.TestClosePreview();
+                PlayerPrefs.DeleteKey("palace.own." + item.id);
+                Cosmetics.AddCoins(price);
+            }
+            Cosmetics.AddCoins(start - Cosmetics.Coins);
+            Check(Cosmetics.Coins == start, "coins put back");
+
+            // Friend requests from three made-up players.
+            string[] ids = { "00000000000000a1", "00000000000000a2", "00000000000000a3" };
+            string From(string id, char kind) => Friends.KeyOf(Friends.MyId) + kind + Friends.TestScramble(id, Friends.MyId);
+            foreach (string id in ids) Friends.TestForget(id);
+            int pals = Friends.All.Count, asked = Friends.Asked.Count, sent = Friends.Sent.Count;
+            Debug.Log("[BuyTest] before: friends " + pals + ", asked " + asked + ", sent " + sent);
+            Friends.Receive(Friends.KeyOf(ids[0]), From(ids[0], '?'), "Mia", 3, 12, "frame_violet_rift");
+            Friends.Receive(Friends.KeyOf(ids[1]), From(ids[1], '?'), "Alexander the 3rd", 7, 48, "");
+            Friends.Receive(Friends.KeyOf(ids[1]), From(ids[1], '?'), "Alexander the 3rd", 7, 48, "");
+            Friends.Receive("ABCDEF", From(ids[2], '?'), "Faker", 1, 1, "");
+            Friends.Receive(Friends.KeyOf(ids[2]), From(ids[2], 'y'), "Faker", 1, 1, "");
+            Check(Friends.Asked.Count == asked + 2 && Friends.All.Count == pals, "two requests, once each; a fake one and an answer nobody asked for are ignored");
+            Friends.AddByCode("Tom#" + Friends.CodeOf(ids[2]));
+            Check(Friends.HasSent(ids[2]) && Friends.Find(ids[2]) == null && Friends.Outgoing.Contains(Friends.KeyOf(ids[2]) + "?"), "asking by code waits for an answer");
+            Show(mainPanel);
+            yield return Shot("ask_banner", 1.4f);
+            Show(progressPanel);
+            progressMenu.TestShow(3);
+            yield return Shot("ask_pending", 0.8f);
+            Friends.Accept(ids[0]);
+            Friends.Decline(ids[1]);
+            Friends.Receive(Friends.KeyOf(ids[1]), From(ids[1], '?'), "Alexander the 3rd", 7, 48, "");
+            Check(Friends.Find(ids[0]) != null && Friends.Outgoing.Contains(Friends.KeyOf(ids[0]) + "y") && Friends.Asked.Count == asked, "accepting makes a friend and tells them; a declined one can't ask again");
+            Friends.Receive(Friends.KeyOf(ids[2]), From(ids[2], 'y'), "Tom", 5, 9, "");
+            Check(Friends.Find(ids[2]) != null && Friends.Sent.Count == sent, "their yes makes a friend");
+            Show(mainPanel);
+            yield return Shot("ask_accepted", 1.4f);
+            foreach (string id in ids) Friends.TestForget(id);
+            Check(Friends.All.Count == pals, "made-up players removed");
+            Show(settingsPanel);
+            yield return Shot("settings", 0.6f);
+            Debug.Log("[BuyTest] TEST DONE");
+            Application.Quit();
+        }
+
         private IEnumerator SpinAllShots()
         {
             string[] args = Environment.GetCommandLineArgs();

@@ -33,10 +33,17 @@ namespace Palace
             // What they wore the last time you played, and what they show off (PlayerCard).
             public string banner, nameStyle, font, back, effect, celebration, showcase;
             public int collected;
+            public long askDay; // friend requests (FriendRequests): the day it was sent or came
+            public bool told;   // its banner has been shown
         }
 
         [Serializable]
-        private sealed class Store { public List<Friend> friends = new List<Friend>(), recent = new List<Friend>(); public List<string> blocked = new List<string>(); }
+        private sealed class Store
+        {
+            public List<Friend> friends = new List<Friend>(), recent = new List<Friend>(), sent = new List<Friend>(), asked = new List<Friend>();
+            public List<Answer> answers = new List<Answer>();
+            public List<string> blocked = new List<string>();
+        }
 
         public static event Action Changed;
 
@@ -182,6 +189,9 @@ namespace Palace
                 store.friends ??= new List<Friend>();
                 store.recent ??= new List<Friend>();
                 store.blocked ??= new List<string>();
+                store.sent ??= new List<Friend>();
+                store.asked ??= new List<Friend>();
+                store.answers ??= new List<Answer>();
                 return store;
             }
         }
@@ -193,6 +203,8 @@ namespace Palace
             Data.friends.RemoveAll(f => !f.favourite && today - f.lastSeenDay > ForgetAfterDays);
             if (Data.friends.Count > MaxFriends)
                 Data.friends = Data.friends.OrderByDescending(f => f.favourite).ThenByDescending(f => f.lastSeenDay).Take(MaxFriends).ToList();
+            Data.sent.RemoveAll(f => today - f.askDay > AskDays);
+            Data.answers.RemoveAll(a => today - a.day > AskDays);
             if (Data.recent.Count > MaxRecent) Data.recent = Data.recent.OrderByDescending(f => f.lastSeenDay).Take(MaxRecent).ToList();
             PlayerPrefs.SetString(ListKey, JsonUtility.ToJson(Data));
             TrackLeader();
@@ -218,7 +230,7 @@ namespace Palace
         public static Friend Find(string id) => Data.friends.Find(f => f.id == id);
 
         // A friend, or someone you recently played.
-        public static Friend FindAnyone(string id) => Find(id) ?? Data.recent.Find(f => f.id == id);
+        public static Friend FindAnyone(string id) => Find(id) ?? Data.recent.Find(f => f.id == id) ?? FindAsking(id);
 
         private static void NewWeek(Friend f)
         {
@@ -237,7 +249,13 @@ namespace Palace
             {
                 if (s == null || s.IsBot || string.IsNullOrEmpty(s.PlayerId) || s.PlayerId == me) continue;
                 Friend f = Data.friends.Find(x => x.id == s.PlayerId);
-                if (f == null)
+                Friend asking = f == null ? FindAsking(s.PlayerId) : null;
+                if (asking != null) // a request was waiting: playing with a code settles it, and a random game leaves it waiting
+                {
+                    f = asking;
+                    if (addNew) Befriend(f);
+                }
+                else if (f == null)
                 {
                     f = Data.recent.Find(x => x.id == s.PlayerId);
                     if (f != null) Data.recent.Remove(f); else f = new Friend { id = s.PlayerId };
@@ -271,7 +289,7 @@ namespace Palace
             foreach (var (playerId, position) in results)
             {
                 if (string.IsNullOrEmpty(playerId) || playerId == me || position <= 0) continue;
-                Friend f = Data.friends.Find(x => x.id == playerId) ?? Data.recent.Find(x => x.id == playerId);
+                Friend f = FindAnyone(playerId);
                 if (f == null) continue;
                 NewWeek(f);
                 f.points += PointsFor(position, players);
@@ -295,15 +313,15 @@ namespace Palace
         // People from random games who aren't friends yet, newest first.
         public static IReadOnlyList<Friend> Recent => Data.recent;
 
-        // Make someone you just played a friend (the + Friend buttons). Keeps the result of the games you've had.
+        // Ask someone you just played to be a friend, or say yes if they've asked you (the + Friend buttons). Keeps the result of the games you've had.
         public static void Add(string id)
         {
+            if (HasAsked(id)) { Accept(id); return; }
             Friend f = Data.recent.Find(x => x.id == id);
-            if (f == null) return;
+            if (f == null || Find(id) != null) return;
             Data.recent.Remove(f);
             Data.blocked.Remove(KeyOf(id));
-            if (Find(id) == null) Data.friends.Add(f);
-            Save();
+            Ask(f);
         }
 
         // How many friends are starred.
@@ -321,7 +339,8 @@ namespace Palace
         // Forget someone (the Friends tab's remove button).
         public static void Forget(string id)
         {
-            if (Data.friends.RemoveAll(f => f.id == id) + Data.recent.RemoveAll(f => f.id == id) > 0) Save();
+            Data.answers.RemoveAll(a => a.id == id);
+            if (Data.friends.RemoveAll(f => f.id == id) + Data.recent.RemoveAll(f => f.id == id) + Data.sent.RemoveAll(f => f.id == id) + Data.asked.RemoveAll(f => f.id == id) > 0) Save();
         }
 
         // Testing only: put the first two sample friends in your Crew and the next two in another.

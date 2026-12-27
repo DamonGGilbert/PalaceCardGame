@@ -394,3 +394,12 @@
 - [x] Trying a wave again brings back the same opponents in the same cosmetics, and the same boss world (`WaveRun.PeopleSeed`); only the cards change
 - [x] Settings says Performance: Normal or High (was 30 or 60 FPS)
 - [ ] Not yet tried on a real phone
+
+## Shop check, friend requests and a new turn timer (27 Dec 2026)
+- [x] Shop: Buy shows the item (moving, if it moves) with the price and what you'll have left, then Buy or Go back. A double tap can't buy
+- [x] Friend requests: people accept or decline in a Pending box on the Friends tab; requests you've sent are listed and can be cancelled. Playing with a room code still makes you friends
+- [x] In-game banners for friend requests, answers and invites; invites also show during a game against computers
+- [x] Requests need no extra service: they arrive when both people have the game open, and are kept for two weeks
+- [x] Turn timer moved to the name plate (a bar and a small seconds tag), so it's always on screen and covers nothing
+- [x] Settings shows the version and build number (PalaceBuildStamp writes it into each phone build)
+- [ ] Phone notifications when the game is closed: needs a push service (to decide)

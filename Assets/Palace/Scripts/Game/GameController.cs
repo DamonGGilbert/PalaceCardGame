@@ -122,7 +122,44 @@ namespace Palace
             Progress.Celebrate += OnCelebrate;
 
             if (NetSession.Active && NetSession.Instance.InGame) StartNetworked();
-            else StartNewGame();
+            else
+            {
+                StartNewGame();
+                WatchForInvites();
+            }
+        }
+
+        // Testing only (-palace-ingameinvite <dir>, with -palace-autoplay): a made-up invite during a game, then Join.
+        private IEnumerator TestInvite(string dir)
+        {
+            FriendWatch.TestHold = true;
+            var mia = new Friends.Friend { id = "00000000000000a1", name = "Mia", avatar = 3, level = 12 };
+            FriendWatch.SetRooms(new List<Net.FriendRoom>
+            {
+                new Net.FriendRoom { Id = "open", HostKey = "AAAAAA", Name = "Tom", Players = 1, Max = 10, Friend = mia }, // not an invite: shouldn't show
+                new Net.FriendRoom { Id = "test", HostKey = "BBBBBB", Name = "Mia", Avatar = 3, Players = 2, Max = 10, InvitedMe = true, Friend = mia }
+            });
+            yield return new WaitForSecondsRealtime(7f);
+            var banner = GameObject.Find("FriendBanner");
+            if (banner != null) TestShots.Capture(System.IO.Path.Combine(dir, "ingame_invite.png"));
+            yield return new WaitForSecondsRealtime(0.5f);
+            Debug.Log("[InviteTest] banner showing: " + (banner != null));
+            if (banner != null) banner.GetComponentsInChildren<Button>()[0].onClick.Invoke();
+            Debug.Log("[InviteTest] will join: " + (FriendWatch.JoinNext != null ? FriendWatch.JoinNext.Name : "nobody"));
+        }
+
+        // A friend's invite reaches you during a game against computers too (not in daily games or the guided one, where leaving costs you).
+        private void WatchForInvites()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            if (Array.IndexOf(args, "-palace-autoplay") >= 0 && Array.IndexOf(args, "-palace-ingameinvite") < 0) return;
+            var watch = gameObject.AddComponent<FriendWatch>();
+            watch.InGame = true;
+            watch.CanShow = () => !IsNetworked && !isWave && !isTutorial && !GameLaunch.Duel && !paused;
+            watch.OnJoin = r => { FriendWatch.JoinNext = r; GoToMainMenu(); };
+            watch.Begin((RectTransform)hudRoot);
+            int test = Array.IndexOf(args, "-palace-ingameinvite");
+            if (test >= 0) StartCoroutine(TestInvite(args[test + 1]));
         }
 
         // Multiplayer - Host: runs the rules engine, plays the bots.
@@ -3521,12 +3558,13 @@ namespace Palace
         private void FriendButton(Transform parent, int player, Vector2 at)
         {
             string id = net.Seats[player].PlayerId;
+            if (Friends.HasSent(id)) { UIKit.Label(parent, "Asked", 22f, new Vector2(140f, 40f), at, TextAlignmentOptions.Center, UIKit.Muted); return; }
             if (Friends.Find(id) != null) { UIKit.Label(parent, "Friend", 22f, new Vector2(140f, 40f), at, TextAlignmentOptions.Center, UIKit.Muted); return; }
             Button add = null;
             add = UIKit.Button(parent, "+ Friend", new Vector2(140f, 46f), at, () =>
             {
                 Friends.Add(id);
-                UIKit.SetButtonLabel(add, "Added!");
+                UIKit.SetButtonLabel(add, Friends.Find(id) != null ? "Friends!" : "Asked");
                 add.interactable = false;
             }, true, 22f);
         }

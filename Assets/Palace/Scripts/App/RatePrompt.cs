@@ -98,7 +98,7 @@ namespace Palace
         public static void SendFeedback()
         {
             string subject = Uri.EscapeDataString("Shedhead feedback");
-            string body = Uri.EscapeDataString("\n\n\n---\nVersion " + Application.version + ", " + SystemInfo.deviceModel + ", " + SystemInfo.operatingSystem);
+            string body = Uri.EscapeDataString("\n\n\n---\n" + BuildInfo.Label + ", " + SystemInfo.deviceModel + ", " + SystemInfo.operatingSystem);
             Application.OpenURL("mailto:" + FeedbackEmail + "?subject=" + subject + "&body=" + body);
         }
     }

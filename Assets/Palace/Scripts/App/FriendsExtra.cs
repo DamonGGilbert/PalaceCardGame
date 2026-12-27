@@ -52,7 +52,7 @@ namespace Palace
             return null;
         }
 
-        // Adds a friend from their code. Returns what to tell the player, and whether it worked.
+        // Asks someone to be a friend, from their code. Returns what to tell the player, and whether it worked.
         public static (bool ok, string message) AddByCode(string text)
         {
             var found = ParseCode(text);
@@ -61,13 +61,19 @@ namespace Palace
             if (id == MyId) return (false, Loc.T("That's your own code! Send it to a friend."));
             Friend f = Find(id);
             if (f != null) return (false, Loc.F("{0} is already your friend.", f.name));
+            if (HasAsked(id))
+            {
+                f = FindAsking(id);
+                Accept(id);
+                return (true, Loc.F("You and {0} are now friends!", f.name));
+            }
+            if (HasSent(id)) return (false, Loc.F("You've already asked {0}. They haven't answered yet.", FindAsking(id).name));
             f = Data.recent.Find(x => x.id == id) ?? new Friend { id = id, name = name.Length > 0 ? name : Loc.T("New friend") };
             Data.recent.Remove(f);
             Data.blocked.Remove(KeyOf(id));
             f.lastSeenDay = Today;
-            Data.friends.Add(f);
-            Save();
-            return (true, Loc.F("{0} added! Invite them to a game and they can add you back.", f.name));
+            Ask(f);
+            return (true, Loc.F("Request sent to {0}! It arrives when you both have Shedhead open.", f.name));
         }
 
         // Your code has been sent to someone, so watch for them adding you.
@@ -78,7 +84,7 @@ namespace Palace
         }
 
         // Worth looking for friends' rooms?
-        public static bool Social => Data.friends.Count > 0 || PlayerPrefs.GetInt(SharedKey, 0) == 1;
+        public static bool Social => Data.friends.Count + Data.recent.Count + Data.sent.Count + Data.asked.Count + Data.answers.Count > 0 || PlayerPrefs.GetInt(SharedKey, 0) == 1;
 
         // Your friends see the rooms you open and can join with no code.
         public static bool OpenToFriends
@@ -169,7 +175,7 @@ namespace Palace
         public static void ForgetTestPlayers()
         {
             bool Test(Friend f) => f.name == "Host" || f.name == "Guest" || f.id.StartsWith(MyId + "-");
-            if (Data.friends.RemoveAll(Test) + Data.recent.RemoveAll(Test) > 0) Save();
+            if (Data.friends.RemoveAll(Test) + Data.recent.RemoveAll(Test) + Data.sent.RemoveAll(Test) + Data.asked.RemoveAll(Test) > 0) Save();
         }
 
         public static void AddForTesting(string id, string name)

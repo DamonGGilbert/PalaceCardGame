@@ -496,7 +496,7 @@ namespace Palace
             {
                 int price = Cosmetics.PriceOf(item);
                 bool affordable = Cosmetics.Coins >= price;
-                var buy = UIKit.Button(t, Loc.F("Buy  {0}", Cosmetics.Amount(price)), new Vector2(220f, 60f), new Vector2(0f, -112f), () => Buy(item), affordable, 26f);
+                var buy = UIKit.Button(t, Loc.F("Buy  {0}", Cosmetics.Amount(price)), new Vector2(220f, 60f), new Vector2(0f, -112f), () => AskThenBuy(item), affordable, 26f);
                 if (!affordable) UIKit.SetButtonLabel(buy, Loc.F("{0} coins", Cosmetics.Amount(price)));
             }
         }
@@ -705,7 +705,8 @@ namespace Palace
         private Transform PromptParent => ItemReveal.Over != null ? ItemReveal.Over : (screen != null && screen.activeInHierarchy) || RevealParent == null ? screen.transform : (Transform)RevealParent;
 
         // The big preview. won = an item just gained (won, or bought when bought is true).
-        private void OpenPreview(CosmeticItem item, bool won, bool bought = false)
+        // buy = asking before coins are spent, at this price.
+        private void OpenPreview(CosmeticItem item, bool won, bool bought = false, Action buy = null, int price = 0)
         {
             ClosePreview();
             var shade = UIBuild.StretchImage("Preview", PromptParent, null, new Color(0f, 0f, 0f, 0.78f));
@@ -713,7 +714,7 @@ namespace Palace
             shade.transform.SetAsLastSibling();
             UIKit.Bleed(shade.rectTransform);
             previewOverlay = shade.gameObject;
-            Transform b = UIKit.PopupPanel(shade.transform, new Vector2(1160f, won ? 830f : 760f)); // taps on its wood don't count as "outside"
+            Transform b = UIKit.PopupPanel(shade.transform, new Vector2(1160f, won || buy != null ? 830f : 760f)); // taps on its wood don't count as "outside"
             CosmeticCategory itemCategory = ItemReveal.CategoryOf(item);
             if (won)
             {
@@ -722,9 +723,15 @@ namespace Palace
                     TextAlignmentOptions.Center, UIKit.Gold, true);
                 UIKit.Label(b, item.displayName, 36f, new Vector2(1000f, 50f), new Vector2(0f, 286f), TextAlignmentOptions.Center, UIKit.Text, true);
             }
+            else if (buy != null)
+            {
+                UIKit.Label(b, item.displayName, 46f, new Vector2(1000f, 64f), new Vector2(0f, 342f), TextAlignmentOptions.Center, UIKit.Gold, true);
+                string kind = Loc.T(RewardBag.CategoryName(itemCategory));
+                UIKit.Label(b, char.ToUpperInvariant(kind[0]) + kind.Substring(1), 30f, new Vector2(1000f, 44f), new Vector2(0f, 290f), TextAlignmentOptions.Center, UIKit.Muted, true);
+            }
             else UIKit.Label(b, item.displayName, 46f, new Vector2(1000f, 64f), new Vector2(0f, 322f), TextAlignmentOptions.Center, UIKit.Gold, true);
 
-            var stage = UIBuild.Rect("Stage", b, won ? new Vector2(1100f, 470f) : new Vector2(1100f, 540f), won ? new Vector2(0f, -20f) : new Vector2(0f, 8f));
+            var stage = UIBuild.Rect("Stage", b, won || buy != null ? new Vector2(1100f, 470f) : new Vector2(1100f, 540f), won || buy != null ? new Vector2(0f, -20f) : new Vector2(0f, 8f));
             stage.gameObject.AddComponent<RectMask2D>();
             bool animated = item is EffectSkin || item is CelebrationSkin;
             Action replay = null;
@@ -812,6 +819,18 @@ namespace Palace
                 }, true, 28f);
                 UIKit.Button(b, "Not now", new Vector2(260f, 70f), new Vector2(x + 300f, -362f), ClosePreview, false, 28f);
             }
+            else if (buy != null)
+            {
+                UIKit.Label(b, Loc.F("Buy it for {0} coins? You'll have {1} left.", Cosmetics.Amount(price), Cosmetics.Amount(Cosmetics.Coins - price)), 32f,
+                    new Vector2(1060f, 46f), new Vector2(0f, -290f), TextAlignmentOptions.Center, UIKit.Text, true);
+                float x = canReplay ? -320f : -170f;
+                if (canReplay) { UIKit.Button(b, "Play again", new Vector2(260f, 70f), new Vector2(x, -362f), () => replay(), false, 28f); x += 300f; }
+                UIKit.Button(b, "Go back", new Vector2(260f, 70f), new Vector2(x, -362f), ClosePreview, false, 28f);
+                var yes = UIKit.Button(b, Loc.F("Buy  {0}", Cosmetics.Amount(price)), new Vector2(300f, 70f), new Vector2(x + 320f, -362f), () => { ClosePreview(); buy(); }, true, 28f);
+                yes.name = "Button Confirm buy";
+                yes.interactable = false; // for a moment, so a double tap can't buy it
+                shade.StartCoroutine(Ready(yes));
+            }
             else
             {
                 // Things you own can go on your player card (not offered when looking at a player card).
@@ -836,6 +855,22 @@ namespace Palace
             // Tapping the dark area outside the box closes it too.
             shade.gameObject.AddComponent<Button>().onClick.AddListener(ClosePreview);
         }
+
+        private static IEnumerator Ready(Button button)
+        {
+            yield return new WaitForSecondsRealtime(0.6f);
+            if (button != null) button.interactable = true;
+        }
+
+        // Testing only: what the buy question's buttons do.
+        public bool TestAnswer(string button)
+        {
+            var b = previewOverlay == null ? null : previewOverlay.GetComponentsInChildren<Button>().FirstOrDefault(x => x.name == button);
+            if (b == null || !b.interactable) return false;
+            b.onClick.Invoke();
+            return true;
+        }
+        public void TestAskBuy(CosmeticItem item) => AskThenBuy(item);
 
         // A profile picture unlocked by levelling up: show it and ask whether to use it now.
         private void OpenPicturePrompt(int index)
@@ -1092,7 +1127,7 @@ namespace Palace
             UIKit.Label(t, "<s>" + Loc.F("{0} coins", Cosmetics.Amount(deal.WasPrice)) + "</s>", 20f, new Vector2(300f, 26f), new Vector2(0f, -70f),
                 TextAlignmentOptions.Center, UIKit.Muted);
             bool affordable = Cosmetics.Coins >= deal.Price;
-            var buy = UIKit.Button(t, Loc.F("Buy  {0}", Cosmetics.Amount(deal.Price)), new Vector2(220f, 54f), new Vector2(0f, -114f), () =>
+            var buy = UIKit.Button(t, Loc.F("Buy  {0}", Cosmetics.Amount(deal.Price)), new Vector2(220f, 54f), new Vector2(0f, -114f), () => OpenPreview(item, false, false, () =>
             {
                 if (!DailyShop.Buy(deal))
                 {
@@ -1103,7 +1138,7 @@ namespace Palace
                 Refresh();
                 OpenPreview(item, true, true); // "Do you want to equip it?"
                 Unlocked();
-            }, affordable, 26f);
+            }, deal.Price), affordable, 26f);
             if (!affordable) UIKit.SetButtonLabel(buy, Loc.F("{0} coins", Cosmetics.Amount(deal.Price)));
         }
 
@@ -1215,6 +1250,9 @@ namespace Palace
             message.text = Loc.F("{0} equipped.", Loc.T(item.displayName));
             Refresh();
         }
+
+        // Shows the item, moving if it moves, and asks before any coins are spent.
+        private void AskThenBuy(CosmeticItem item) => OpenPreview(item, false, false, () => Buy(item), Cosmetics.PriceOf(item));
 
         private void Buy(CosmeticItem item)
         {

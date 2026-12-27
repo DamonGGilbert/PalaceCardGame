@@ -606,12 +606,26 @@ namespace Palace
                 if (byCode)
                 {
                     theirs = mine.Substring(0, 15) + (hosts ? "b" : "a");
+                    Friends.Forget(theirs); // start as strangers
                     if (hosts)
                     {
                         var added = Friends.AddByCode("Add me on Shedhead!\nGuest#" + Friends.CodeOf(theirs) + "\nGet the game: https://example.test");
-                        Debug.Log("[FriendTest] added by code: " + added.ok + " (" + added.message + "), right person: " + (Friends.Find(theirs) != null) + ", a wrong letter is turned down: " + !Friends.AddByCode("K3M9Q-7TXWA-2BCD").ok);
+                        Debug.Log("[FriendTest] added by code: " + added.ok + " (" + added.message + "), right person: " + (Friends.HasSent(theirs) || Friends.Find(theirs) != null) + ", a wrong letter is turned down: " + !Friends.AddByCode("K3M9Q-7TXWA-2BCD").ok);
                     }
                     else { Friends.CodeShared(); Debug.Log("[FriendTest] my code is " + (Friends.CodeOf(mine).Length == 16 ? "the right length" : "WRONG") + ", friends before: " + (Friends.Find(theirs) != null)); }
+                    float asking = Time.unscaledTime, until = asking + 45f;
+                    while (Friends.Find(theirs) == null && Time.unscaledTime < until)
+                    {
+                        if (!hosts && Friends.HasAsked(theirs))
+                        {
+                            Debug.Log("[FriendTest] request arrived from " + Friends.FindAnyone(theirs).name + " after " + (Time.unscaledTime - asking).ToString("0") + "s");
+                            yield return new WaitForSecondsRealtime(1.5f);
+                            Friends.Accept(theirs);
+                        }
+                        yield return null;
+                    }
+                    Debug.Log("[FriendTest] friends now: " + (Friends.Find(theirs) != null) + " after " + (Time.unscaledTime - asking).ToString("0") + "s");
+                    if (!hosts) yield return new WaitForSecondsRealtime(24f); // long enough for the answer to be collected
                 }
                 else Friends.AddForTesting(theirs, hosts ? "Guest" : "Host");
                 int picture = System.Array.IndexOf(args, "-palace-roomshot");

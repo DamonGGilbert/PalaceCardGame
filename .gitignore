@@ -57,3 +57,6 @@ desktop.ini
 # Build output of the small icon tool
 Art-Source/Logo/tool/obj/
 Art-Source/Logo/tool/bin/
+
+# The build number stamped into each build (PalaceBuildStamp)
+/Assets/Palace/Resources/BuildNumber.txt*

@@ -12,7 +12,7 @@ namespace Palace
         // Buttons that only close things (UIKit names each button after its label).
         private static readonly HashSet<string> Closers = new HashSet<string>
         {
-            "Button Back", "Button Close", "Button Done", "Button OK", "Button Not now", "Button Skip", "Button Exit"
+            "Button Back", "Button Close", "Button Done", "Button OK", "Button Not now", "Button Go back", "Button Skip", "Button Exit"
         };
 
         // The closing button in front, or null: one covered by something else, greyed out or still off screen doesn't count.

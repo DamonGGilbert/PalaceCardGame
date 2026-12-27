@@ -442,6 +442,54 @@ namespace Palace
             return -(y - 20f);
         }
 
+        // The Pending box: people asking to be your friend (accept or decline), then the people you've asked.
+        private float BuildRequests(float y)
+        {
+            void Row(Friends.Friend f, Color color, Action<Transform> buttons)
+            {
+                var card = UIKit.Panel(content, new Vector2(1240f, 100f), new Vector2(0f, y - 50f), color);
+                Pin(card.rectTransform);
+                TapForCard(card, f.id);
+                Avatar(card.transform, f.avatar, f.frame, f.name, new Vector2(-540f, 0f));
+                var name = UIKit.Label(card.transform, f.name ?? "?", 30f, new Vector2(460f, 48f), new Vector2(-230f, f.level > 0 ? 14f : 0f), TextAlignmentOptions.Left, UIKit.Text, true);
+                name.textWrappingMode = TextWrappingModes.NoWrap;
+                name.overflowMode = TextOverflowModes.Ellipsis;
+                if (f.level > 0) UIKit.Label(card.transform, Loc.F("Lv {0}", f.level), 22f, new Vector2(460f, 32f), new Vector2(-230f, -24f), TextAlignmentOptions.Left, UIKit.Muted);
+                buttons(card.transform);
+                y -= 110f;
+            }
+
+            if (Friends.Asked.Count > 0)
+            {
+                FriendWatch.AsksSeen = Time.unscaledTime;
+                Text(Loc.F("Pending friend requests ({0})", Friends.Asked.Count), 32f, UIKit.Gold, new Vector2(0f, y - 22f), true);
+                y -= 56f;
+                foreach (var f in Friends.Asked)
+                {
+                    string id = f.id;
+                    Row(f, new Color(0.36f, 0.28f, 0.1f, 0.95f), t =>
+                    {
+                        UIKit.Button(t, "Accept", new Vector2(210f, 72f), new Vector2(260f, 0f), () => { AudioManager.Play(Sfx.Reset, 0.8f); Friends.Accept(id); }, true, 28f);
+                        UIKit.Button(t, "Decline", new Vector2(210f, 72f), new Vector2(490f, 0f), () => Friends.Decline(id), false, 28f);
+                    });
+                }
+                y -= 14f;
+            }
+            if (Friends.Sent.Count > 0)
+            {
+                Text(Loc.T("Waiting for an answer"), 30f, UIKit.Gold, new Vector2(0f, y - 22f), true);
+                Text(Loc.T("A request arrives when you both have Shedhead open. It's kept for two weeks."), 22f, UIKit.Muted, new Vector2(0f, y - 60f));
+                y -= 88f;
+                foreach (var f in Friends.Sent)
+                {
+                    string id = f.id;
+                    Row(f, new Color(0f, 0f, 0f, 0.28f), t => UIKit.Button(t, "Cancel", new Vector2(210f, 72f), new Vector2(490f, 0f), () => Friends.CancelAsk(id), false, 28f));
+                }
+                y -= 14f;
+            }
+            return y;
+        }
+
         // The weekly leaderboard: you and everyone you've played with online, ranked by points this week (see Friends).
         private float BuildFriends()
         {
@@ -449,6 +497,7 @@ namespace Palace
             var add = UIKit.Button(content, "+ Add a friend", new Vector2(420f, 80f), new Vector2(0f, y - 40f), () => FriendsUI.AddFriend(screen.transform), true, 32f);
             Pin((RectTransform)add.transform);
             y -= 104f;
+            y = BuildRequests(y);
             Text(Loc.T("This week's leaderboard"), 32f, UIKit.Gold, new Vector2(0f, y - 22f), true);
             TimeSpan left = Friends.UntilNewWeek;
             Text(Loc.F("1st place 10 points, escaping (not last) 5, playing 1. New week in {0}d {1}h.", left.Days, left.Hours),
@@ -543,7 +592,7 @@ namespace Palace
             {
                 y -= 16f;
                 Text(Loc.T("Recently played"), 30f, UIKit.Gold, new Vector2(0f, y - 22f), true);
-                Text(Loc.T("People from your random games. Add the ones you'd like on your leaderboard."), 22f, UIKit.Muted, new Vector2(0f, y - 60f));
+                Text(Loc.T("People from your random games. Ask the ones you'd like as friends."), 22f, UIKit.Muted, new Vector2(0f, y - 60f));
                 y -= 92f;
                 foreach (var f in Friends.Recent)
                 {

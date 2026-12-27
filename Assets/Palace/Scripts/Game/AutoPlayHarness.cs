@@ -217,6 +217,11 @@ namespace Palace
                 timerShotTaken = true;
                 StartCoroutine(TimerShots());
             }
+            if (!otherTimerTaken && !string.IsNullOrEmpty(shotsDir) && controller.TimerPlayer >= 0 && controller.TimerPlayer != controller.LocalPlayerIndex)
+            {
+                otherTimerTaken = true;
+                StartCoroutine(OtherTimerShots());
+            }
             // Your go with the choice to pick up: the corner button.
             if (!pickUpShotTaken && !controller.IsBusy && !string.IsNullOrEmpty(shotsDir) && controller.LocalPlayerIndex >= 0 && game.State.Discard.Count > 1
                 && game.CanPickUpByChoice(controller.LocalPlayerIndex) && !game.MustPickUp(controller.LocalPlayerIndex))
@@ -259,6 +264,18 @@ namespace Palace
 
         private float skipTimer;
         private bool skipShot, skipPressed, aceTestDone, runShotTaken, threeShotTaken, aceRunShotTaken, timerShotTaken, loadingShotTaken;
+
+        private bool otherTimerTaken;
+
+        // An opponent's clock, as everyone else sees it.
+        private IEnumerator OtherTimerShots()
+        {
+            yield return new WaitForSecondsRealtime(1.5f);
+            Shot("turn_timer_other");
+            int who = controller.TimerPlayer;
+            yield return new WaitForSecondsRealtime(11f);
+            if (who >= 0 && controller.TimerPlayer == who) Shot("turn_timer_other_hurry");
+        }
 
         private IEnumerator TimerShots()
         {

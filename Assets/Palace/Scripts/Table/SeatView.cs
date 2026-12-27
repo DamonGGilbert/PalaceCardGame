@@ -185,67 +185,66 @@ namespace Palace
 
         // multiplayer turn timer
 
-        private Image timerTrack, timerRing, timerShade, timerInner;
-        private static readonly Color TimerInnerColour = new Color(0.1f, 0.07f, 0.04f, 0.96f);
+        private Image timerTrack, timerBar, timerTag, timerInner;
+        private static readonly Color TimerInnerColour = new Color(0.1f, 0.07f, 0.04f, 0.98f);
         private TextMeshProUGUI timerText;
         private int timerSeconds = -1;
 
-        // The countdown round this player's picture: a ring that empties (green, then amber, then red).
+        // The countdown on this player\x27s name plate: a bar along its bottom edge that empties (green, then amber, then red), and the seconds
+        // in a small tag on its top right corner. Nothing covers their picture, frame or level.
         public void SetTimer(float fraction, int seconds)
         {
             EnsureBuilt();
-            bool show = fraction >= 0f && avatar != null;
-            if (timerRing == null)
+            bool show = fraction >= 0f;
+            if (timerBar == null)
             {
                 if (!show) return;
-                Transform parent = avatar.transform.parent;
-                Vector2 at = avatar.rectTransform.anchoredPosition;
-                timerTrack = UIBuild.Image("TimerTrack", parent, FxSprites.Ring, new Color(0f, 0f, 0f, 0.6f), new Vector2(TimerSize, TimerSize), Vector2.zero);
-                timerRing = UIBuild.Image("TimerRing", parent, FxSprites.Ring, Color.green, new Vector2(TimerSize, TimerSize), Vector2.zero);
-                timerRing.type = Image.Type.Filled;
-                timerRing.fillMethod = Image.FillMethod.Radial360;
-                timerRing.fillOrigin = (int)Image.Origin360.Top;
-                timerRing.fillClockwise = false;
-                // The seconds sit in a small gold-edged badge just above the picture, clear of the name and the level badge.
-                float size = avatar.rectTransform.sizeDelta.y * PortraitScale;
-                timerShade = UIBuild.Image("TimerBadge", parent, UIKit.CircleSprite, UIKit.Gold, new Vector2(70f, 40f), Vector2.zero);
-                timerInner = UIBuild.Image("Inner", timerShade.transform, UIKit.CircleSprite, TimerInnerColour, new Vector2(64f, 34f), Vector2.zero);
-                timerText = UIBuild.Text("TimerText", timerShade.transform, "", 26f, Color.white, new Vector2(60f, 34f), Vector2.zero,
+                float wide = FlagWidth - 4f;
+                var left = new Vector2(0f, 0.5f);
+                Image Bar(string name, Transform parent, Color color, Vector2 size)
+                {
+                    var bar = UIBuild.Image(name, parent, FxSprites.Bubble, color, size, Vector2.zero);
+                    bar.type = Image.Type.Sliced;
+                    bar.pixelsPerUnitMultiplier = 5f;
+                    bar.raycastTarget = false;
+                    return bar;
+                }
+                timerTrack = Bar("TimerTrack", plate.transform, new Color(0.05f, 0.04f, 0.03f, 0.95f), new Vector2(wide + 4f, 13f));
+                SetAnchor(timerTrack.rectTransform, left, new Vector2(PictureEdge + FlagWidth * 0.5f, -BadgeHeight * 0.5f));
+                timerBar = Bar("TimerBar", timerTrack.transform, Color.green, new Vector2(wide, 9f));
+                var fill = timerBar.rectTransform;
+                fill.anchorMin = fill.anchorMax = fill.pivot = new Vector2(0f, 0.5f);
+                fill.anchoredPosition = new Vector2(2f, 0f);
+
+                timerTag = Bar("TimerTag", plate.transform, UIKit.Gold, new Vector2(62f, 36f));
+                timerTag.pixelsPerUnitMultiplier = 1.6f;
+                SetAnchor(timerTag.rectTransform, left, new Vector2(PictureEdge + FlagWidth - 24f, BadgeHeight * 0.5f - 6f));
+                timerInner = Bar("Inner", timerTag.transform, TimerInnerColour, new Vector2(56f, 30f));
+                timerInner.pixelsPerUnitMultiplier = 1.8f;
+                timerText = UIBuild.Text("TimerText", timerTag.transform, "", 25f, Color.white, new Vector2(54f, 32f), Vector2.zero,
                     TextAlignmentOptions.Center, tableTheme != null ? tableTheme.font : UIKit.Font, true, false);
                 timerText.enableAutoSizing = true;
                 timerText.fontSizeMin = 14f;
-                timerText.fontSizeMax = 26f;
-                foreach (var img in new[] { timerTrack, timerRing, timerShade })
-                {
-                    var r = img.rectTransform;
-                    r.anchorMin = r.anchorMax = avatar.rectTransform.anchorMin;
-                    r.anchoredPosition = at;
-                }
-                timerShade.rectTransform.anchoredPosition = at + new Vector2(0f, size * 0.5f + 34f);
+                timerText.fontSizeMax = 25f;
             }
-            timerTrack.gameObject.SetActive(show);
-            timerRing.gameObject.SetActive(show);
-            timerShade.gameObject.SetActive(show);
+            UIBuild.SetActive(timerTrack, show);
+            UIBuild.SetActive(timerTag, show);
             if (!show) return;
-            timerShade.transform.SetAsLastSibling();
 
             fraction = Mathf.Clamp01(fraction);
-            timerRing.fillAmount = fraction;
-            // Green, easing to amber; red for the last 10 seconds, with the clock throbbing so it can't be missed.
+            float full = timerTrack.rectTransform.sizeDelta.x - 4f;
+            timerBar.rectTransform.sizeDelta = new Vector2(Mathf.Max(9f, full * fraction), 9f);
+            // Green, easing to amber; red for the last 10 seconds, with the seconds throbbing so it can\x27t be missed.
             Color green = new Color(0.35f, 0.85f, 0.4f), amber = new Color(1f, 0.75f, 0.2f), red = new Color(0.95f, 0.22f, 0.18f);
             bool hurry = seconds <= RedSeconds;
-            timerRing.color = hurry ? red : Color.Lerp(amber, green, fraction);
+            timerBar.color = hurry ? red : Color.Lerp(amber, green, fraction);
             if (seconds != timerSeconds) { timerSeconds = seconds; timerText.text = seconds.ToString(); } // once a second, not every frame
-            timerText.color = hurry ? new Color(1f, 0.42f, 0.36f) : Color.white;
-            timerShade.color = hurry ? red : UIKit.Gold;
-            timerInner.color = hurry ? new Color(0.35f, 0.04f, 0.03f, 0.97f) : TimerInnerColour;
+            timerTag.color = hurry ? red : UIKit.Gold;
+            timerInner.color = hurry ? new Color(0.45f, 0.05f, 0.04f, 0.98f) : TimerInnerColour;
             float beat = hurry && UIMotion.Enabled ? Mathf.Pow(Mathf.Abs(Mathf.Sin(Time.unscaledTime * Mathf.PI)), 6f) : 0f; // once a second
-            Vector3 scale = Vector3.one * (1f + 0.09f * beat);
-            timerRing.rectTransform.localScale = timerTrack.rectTransform.localScale = scale;
-            timerShade.rectTransform.localScale = Vector3.one * (1f + 0.12f * beat);
+            timerTag.rectTransform.localScale = Vector3.one * (1f + 0.12f * beat);
         }
 
-        private const float TimerSize = 108f;    // a thin ring hugging the picture and its frame
         private const int RedSeconds = 10;
 
         private GameObject bossGlow;
