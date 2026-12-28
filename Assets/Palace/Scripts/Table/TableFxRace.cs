@@ -46,7 +46,7 @@ namespace Palace
                 float show = Part(t, 0f, 0.12f);
                 gantry.color = new Color(0.07f, 0.07f, 0.09f, 0.95f * show);
                 int now = Mathf.Clamp(Mathf.FloorToInt(t * 6.4f), 0, 5);
-                while (lit < now) { lit++; AudioManager.PlayNote(5, 0.3f); }
+                while (lit < now) { lit++; Note(5, 0.3f); }
                 for (int i = 0; i < 5; i++)
                 {
                     lamps[i].color = i < lit ? new Color(1f, 0.16f, 0.16f, 1f) : new Color(0.22f, 0.05f, 0.06f, show);
@@ -58,8 +58,8 @@ namespace Palace
             foreach (var g in glows) g.color = Color.clear;
             foreach (var l in lamps) l.color = new Color(0.22f, 0.05f, 0.06f, 1f);
 
-            AudioManager.Play(Sfx.Whoosh, 1f);
-            AudioManager.Play(Sfx.Roar, 0.45f);
+            Sound(Sfx.Whoosh, 1f);
+            Sound(Sfx.Roar, 0.45f);
             var beam = s.Prop(FxSprites.Dot, Color.clear, new Vector2(length * 1.5f, u * 0.75f), s.C);
             var tail = new List<Image>();
             for (int i = 0; i < 3; i++) tail.Add(s.Prop(FxSprites.Dot, Color.clear, new Vector2(10f, 10f), s.C));
@@ -96,7 +96,7 @@ namespace Palace
                     for (int k = first; k < pieces.Count; k++) pieces[k].Velocity += new Vector2(u * Random.Range(1.2f, 3.2f), pieces[k].Velocity.y * 1.3f); // carried along, up and down
                     Flash(s.Homes[i], new Color(1f, 0.75f, 0.6f), u * 1.7f);
                     Spray(s.Homes[i], FxSprites.Sparkle, new Color(1f, 0.75f, 0.35f), 9, u * 3f, u * 0.20f, 0.5f);
-                    AudioManager.Play(Sfx.Slash, 0.35f);
+                    Sound(Sfx.Slash, 0.35f);
                 }
                 foreach (var w in wheels)
                     Emit(new Vector2(x + w.rectTransform.anchoredPosition.x, road - length * 0.115f), FxSprites.Dot, new Vector2(-Random.Range(3f, 7f) * u, Random.Range(0.3f, 2.2f) * u), 0.35f, u * Random.Range(0.05f, 0.11f), new Color(1f, 0.92f, 0.6f), new Color(1f, 0.3f, 0.05f, 0f), -500f, 0f, 0f);
@@ -134,13 +134,13 @@ namespace Palace
             float start = s.C.x - s.Half - u * 1.6f, clock = 0f, blown = 0f;
             var picked = new float[s.N];
             for (int i = 0; i < s.N; i++) picked[i] = 0.10f + 0.30f * (s.N > 1 ? i / (s.N - 1f) : 0f); // when each one goes
-            AudioManager.Play(Sfx.Whoosh, 1f);
+            Sound(Sfx.Whoosh, 1f);
             bool second = false;
             yield return Act(s, 1.95f, t =>
             {
                 float dt = Time.unscaledDeltaTime;
                 clock += dt;
-                if (!second && t > 0.42f) { second = true; AudioManager.Play(Sfx.Whoosh, 0.8f); }
+                if (!second && t > 0.42f) { second = true; Sound(Sfx.Whoosh, 0.8f); }
                 float come = Part(t, 0f, 0.14f), go = Part(t, 0.80f, 1f), here = come * (1f - go);
                 float x = Mathf.Lerp(start, s.C.x, Tween.EaseOutCubic(Part(t, 0f, 0.52f))) + Mathf.Sin(clock * 3.1f) * u * 0.10f;
                 funnel.sprite = BurnArt.Tornado(Mathf.FloorToInt(clock * 26f));
@@ -202,7 +202,7 @@ namespace Palace
                 float length = 620f * k, way = lap % 2 == 0 ? 1f : -1f, y = -hh * (lap % 2 == 0 ? 0.70f : 0.34f), time = 0f;
                 Image car = Racer(root, new Vector2(-way * (hw + length), y), length, out Image[] wheels);
                 car.rectTransform.localScale = new Vector3(way, 1f, 1f);
-                AudioManager.Play(Sfx.Whoosh, 0.6f);
+                Sound(Sfx.Whoosh, 0.6f);
                 while (time < 0.75f && root != null)
                 {
                     time += Time.unscaledDeltaTime;

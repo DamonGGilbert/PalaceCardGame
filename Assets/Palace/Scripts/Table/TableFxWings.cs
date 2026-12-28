@@ -39,7 +39,7 @@ namespace Palace
                     wings[i, k] = img.rectTransform;
                     feathers[i, k] = img;
                 }
-            AudioManager.Play(Sfx.Whoosh, 0.5f);
+            Sound(Sfx.Whoosh, 0.5f);
             var left = new bool[s.N];
             var arrived = new bool[s.N];
             float step = Mathf.Min(0.07f, 0.28f / Mathf.Max(1, s.N));
@@ -76,7 +76,7 @@ namespace Palace
                     if (!left[i] && rise > 0f)
                     {
                         left[i] = true;
-                        AudioManager.Play(Sfx.Whoosh, 0.3f);
+                        Sound(Sfx.Whoosh, 0.3f);
                         for (int n = 0; n < 4; n++) DropFeather(at + Random.insideUnitCircle * u * 0.4f, u * 0.34f, u * 1.1f);
                         Spray(at, FxSprites.Sparkle, AuroraGold, 6, u * 1.6f, u * 0.16f);
                     }
@@ -85,7 +85,7 @@ namespace Palace
                     arrived[i] = true;
                     s.Cards[i].gameObject.SetActive(false);
                     for (int k = 0; k < 2; k++) feathers[i, k].enabled = false;
-                    AudioManager.Play(Sfx.Pop, 0.35f);
+                    Sound(Sfx.Pop, 0.35f);
                     Flash(gate, Color.white, u * 1.7f);
                     Spray(gate, FxSprites.Star, i % 2 == 0 ? AuroraPink : AuroraBlue, 9, u * 2.6f, u * 0.2f);
                 }
@@ -94,7 +94,7 @@ namespace Palace
             });
             if (s.Root == null) yield break;
             // The way closes, and the last feathers drift down.
-            AudioManager.Play(Sfx.Boom, 0.4f);
+            Sound(Sfx.Boom, 0.4f);
             Flash(gate, new Color(1f, 0.95f, 1f, 1f), u * 3.4f);
             Ripple(gate, new Color(0.8f, 0.7f, 1f, 0.95f));
             Spray(gate, FxSprites.Star, AuroraGold, 16, u * 4.4f, u * 0.24f, 0.8f);
@@ -112,7 +112,7 @@ namespace Palace
             Vector2 seat = middle + new Vector2(0f, 270f * k);
             var shine = Layered(root, FxSprites.Rays, Color.clear, Vector2.one * 620f * k, seat);
             var crown = Layered(root, BurnArt.StarCrown, Color.clear, Vector2.one * 300f * k, seat);
-            AudioManager.Play(Sfx.Whoosh, 0.6f);
+            Sound(Sfx.Whoosh, 0.6f);
             bool landed = false;
             float time = 0f, owed = 0f, beats = 0f;
             const float length = 3.1f;
@@ -133,12 +133,12 @@ namespace Palace
                 if (!landed && down >= 0.98f)
                 {
                     landed = true;
-                    AudioManager.Play(Sfx.Pop, 0.6f);
+                    Sound(Sfx.Pop, 0.6f);
                     Flash(seat, new Color(1f, 0.96f, 0.85f, 0.9f), 520f * k);
                     Spray(seat, FxSprites.Star, AuroraGold, 20, 760f * k, 54f * k, 0.8f);
                 }
                 int now = Mathf.FloorToInt(beats += Time.unscaledDeltaTime * 4.6f / (Mathf.PI * 2f));
-                if (now != Mathf.FloorToInt(beats - Time.unscaledDeltaTime * 4.6f / (Mathf.PI * 2f)) && time > 0.7f) AudioManager.Play(Sfx.Whoosh, 0.35f); // each beat
+                if (now != Mathf.FloorToInt(beats - Time.unscaledDeltaTime * 4.6f / (Mathf.PI * 2f)) && time > 0.7f) Sound(Sfx.Whoosh, 0.35f); // each beat
                 for (owed += Time.unscaledDeltaTime * 22f; owed >= 1f; owed -= 1f)
                     if (gone <= 0f) DropFeather(new Vector2(Random.Range(-1f, 1f) * hw, Random.Range(0.1f, 1f) * hh), 90f * k, 260f * k);
                 yield return null;

@@ -368,7 +368,7 @@ namespace Palace
             bool automated = Array.IndexOf(runArgs, "-palace-autoplay") >= 0 || Array.IndexOf(runArgs, "-palace-net") >= 0 || Array.IndexOf(runArgs, "-palace-nametest") >= 0
                              || Array.IndexOf(runArgs, "-palace-wallettest") >= 0 || Array.IndexOf(runArgs, "-palace-menushots") >= 0 || Array.IndexOf(runArgs, "-palace-shoptest") >= 0
                              || Array.IndexOf(runArgs, "-palace-strikeshots") >= 0 || Array.IndexOf(runArgs, "-palace-friendshots") >= 0 || Array.IndexOf(runArgs, "-palace-liveshots") >= 0
-                             || Array.IndexOf(runArgs, "-palace-burnshots") >= 0 || Array.IndexOf(runArgs, "-palace-worlds") >= 0 || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-tipstest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0 || Array.IndexOf(runArgs, "-palace-field") >= 0 || Array.IndexOf(runArgs, "-palace-equip") >= 0 || Array.IndexOf(runArgs, "-palace-spinall") >= 0 || Array.IndexOf(runArgs, "-palace-buytest") >= 0 || Array.IndexOf(runArgs, "-palace-fixes") >= 0 || Array.IndexOf(runArgs, "-palace-leavetest") >= 0 || Array.IndexOf(runArgs, "-palace-levels") >= 0;
+                             || Array.IndexOf(runArgs, "-palace-burnshots") >= 0 || Array.IndexOf(runArgs, "-palace-wintiles") >= 0 || Array.IndexOf(runArgs, "-palace-worlds") >= 0 || Array.IndexOf(runArgs, "-palace-wheeltest") >= 0 || Array.IndexOf(runArgs, "-palace-tipstest") >= 0 || Array.IndexOf(runArgs, "-palace-custperf") >= 0 || Array.IndexOf(runArgs, "-palace-field") >= 0 || Array.IndexOf(runArgs, "-palace-equip") >= 0 || Array.IndexOf(runArgs, "-palace-spinall") >= 0 || Array.IndexOf(runArgs, "-palace-buytest") >= 0 || Array.IndexOf(runArgs, "-palace-fixes") >= 0 || Array.IndexOf(runArgs, "-palace-leavetest") >= 0 || Array.IndexOf(runArgs, "-palace-levels") >= 0;
             firstRunTest = Array.IndexOf(runArgs, "-palace-firstrun") >= 0; // testing only: the first-launch order
             if (firstRunTest) AdConsent.TestAsk = true;
             bool backFromGame = GameLaunch.SplashShown;
@@ -410,6 +410,7 @@ namespace Palace
             else if (Array.IndexOf(args, "-palace-strikeshots") >= 0) StartCoroutine(StrikeShots());
             else if (Array.IndexOf(args, "-palace-friendshots") >= 0) StartCoroutine(FriendShots());
             else if (Array.IndexOf(args, "-palace-burnshots") >= 0) StartCoroutine(BurnShots());
+            else if (Array.IndexOf(args, "-palace-wintiles") >= 0) StartCoroutine(WinTileShots());
             else if (Array.IndexOf(args, "-palace-previewtimes") >= 0) StartCoroutine(PreviewTimes());
             else if (Array.IndexOf(args, "-palace-field") >= 0) StartCoroutine(FieldShots());
             else if (Array.IndexOf(args, "-palace-worlds") >= 0) StartCoroutine(WorldShots());
@@ -1742,6 +1743,43 @@ namespace Palace
                 }
                 yield return new WaitForSecondsRealtime(0.4f);
                 customise.TestPreview(CosmeticCategory.Table, -1);
+            }
+            Application.Quit();
+        }
+
+        // Testing only (-palace-wintiles <dir> <tab> <pages>): a Customise tab a screen at a time, while its tiles play and once they've settled, and its speed.
+        private IEnumerator WinTileShots()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            int at = Array.IndexOf(args, "-palace-wintiles");
+            string dir = args[at + 1];
+            var tab = (CosmeticCategory)Enum.Parse(typeof(CosmeticCategory), args[at + 2]);
+            int pages = int.Parse(args[at + 3]);
+            Directory.CreateDirectory(dir);
+            while (!mainPanel.activeSelf) yield return null;
+            yield return new WaitForSecondsRealtime(0.8f);
+            if (popup != null) ClosePopup();
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = -1;
+            Show(customisePanel);
+            customise.TestShow(tab, 1f);
+            for (int page = 0; page < pages; page++)
+            {
+                customise.TestScrollShop(1f - page / Mathf.Max(1f, pages - 1f));
+                float start = Time.realtimeSinceStartup, last = start, worst = 0f;
+                int frames = 0;
+                foreach (float until in new[] { 0.9f, 1.9f, 3.2f, 5f })
+                {
+                    for (; Time.realtimeSinceStartup - start < until; frames++)
+                    {
+                        yield return null;
+                        worst = Mathf.Max(worst, Time.realtimeSinceStartup - last);
+                        last = Time.realtimeSinceStartup;
+                    }
+                    TestShots.Capture(Path.Combine(dir, tab + "_" + page + "_" + until.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + ".png"));
+                }
+                yield return new WaitForSecondsRealtime(0.1f); // the picture is taken at the end of the frame
+                Debug.Log("[WinTiles] " + tab + " page " + page + ": " + Mathf.RoundToInt(frames / 5f) + " fps, worst frame " + Mathf.RoundToInt(worst * 1000f) + " ms");
             }
             Application.Quit();
         }

@@ -52,8 +52,8 @@ namespace Palace
         {
             if (s.Root == null || s.Cards[i] == null) return;
             float u = s.H;
-            AudioManager.Play(Sfx.Kick, 0.7f);
-            AudioManager.Play(Sfx.Pop, 0.25f);
+            Sound(Sfx.Kick, 0.7f);
+            Sound(Sfx.Pop, 0.25f);
             s.Cards[i].localScale = new Vector3(1.3f, 0.14f, 1f);
             s.Cards[i].anchoredPosition = s.Homes[i] - new Vector2(0f, u * 0.44f);
             Vector2 at = s.Homes[i] - new Vector2(0f, u * 0.42f);
@@ -102,7 +102,7 @@ namespace Palace
                     int card = Mathf.Clamp(Target(done), 0, s.N - 1);
                     struck[card] = t;
                     Color c = lights[done % lights.Length];
-                    AudioManager.Play(Sfx.Kick, 0.55f);
+                    Sound(Sfx.Kick, 0.55f);
                     Ripple(s.Homes[card], c);
                     for (int n = 0; n < 5; n++) Emit(s.Homes[card], n == 0 ? FxSprites.Note(done % 3) : FxSprites.Sparkle, new Vector2(Random.Range(-1.6f, 1.6f), Random.Range(0.8f, 2.4f)) * u, 0.6f, u * (n == 0 ? 0.3f : 0.2f), c, Clear(c), -u * 3f, n == 0 ? 0f : 200f, 0f);
                     done++;
@@ -116,8 +116,8 @@ namespace Palace
                 }
             });
             if (s.Root == null) yield break;
-            AudioManager.Play(Sfx.Boom, 0.6f);
-            AudioManager.Play(Sfx.Crack, 0.4f);
+            Sound(Sfx.Boom, 0.6f);
+            Sound(Sfx.Crack, 0.4f);
             for (int i = 0; i < s.N; i++)
             {
                 Ripple(s.Homes[i], lights[i % lights.Length]);
@@ -156,7 +156,7 @@ namespace Palace
             Color drop = new Color(0.72f, 0.92f, 1f, 0.95f), petal = Color.white;
             var popped = new bool[s.N];
             var burst = new bool[s.N];
-            AudioManager.Play(Sfx.Glug, 0.45f);
+            Sound(Sfx.Glug, 0.45f);
             yield return Act(s, 2.3f, t =>
             {
                 float walk = Part(t, 0.06f, 0.5f), tip = Part(t, 0f, 0.1f) * (1f - Part(t, 0.5f, 0.6f));
@@ -177,10 +177,10 @@ namespace Palace
                     blooms[i].color = new Color(1f, 1f, 1f, 1f - gone);
                     s.Fades[i].alpha = 1f - Part(t, wet + 0.1f, wet + 0.3f);
                     s.Cards[i].localScale = Vector3.one * (1f - 0.12f * grow);
-                    if (!popped[i] && grow > 0.05f) { popped[i] = true; AudioManager.Play(Sfx.Pop, 0.4f); }
+                    if (!popped[i] && grow > 0.05f) { popped[i] = true; Sound(Sfx.Pop, 0.4f); }
                     if (burst[i] || gone <= 0f) continue;
                     burst[i] = true;
-                    AudioManager.Play(Sfx.Reveal, 0.35f);
+                    Sound(Sfx.Reveal, 0.35f);
                     petal = BloomTints[BedOrder[i % 5]];
                     for (int n = 0; n < 14; n++)
                         Emit(s.Homes[i] + new Vector2(0f, u * 0.25f), FxSprites.Petal, Random.insideUnitCircle * u * 2.4f + new Vector2(0f, u * 0.8f), Random.Range(0.7f, 1.2f), u * Random.Range(0.16f, 0.28f), Color.Lerp(petal, Color.white, Random.value * 0.4f), Clear(petal), -u * 1.6f, Random.Range(-260f, 260f), 90f);
@@ -206,7 +206,7 @@ namespace Palace
                     Emit(s.C + new Vector2(Random.Range(-0.8f, 0.8f) * u, -u * 0.55f), FxSprites.Dot, new Vector2(Random.Range(-1.6f, 1.6f), Random.Range(1f, 3.4f)) * u * strength, Random.Range(0.5f, 0.9f), u * Random.Range(0.08f, 0.2f), spray, new Color(0.3f, 0.7f, 0.95f, 0f), -u * 6f, 0f, 0f);
             }
             Splash(1f);
-            AudioManager.Play(Sfx.Splash, 0.6f);
+            Sound(Sfx.Splash, 0.6f);
             yield return Act(s, 0.6f, t =>
             {
                 float up = UIMotion.BackOut(Part(t, 0f, 0.75f));
@@ -215,7 +215,7 @@ namespace Palace
                 maid.color = new Color(1f, 1f, 1f, Part(t, 0f, 0.2f));
             });
             if (s.Root == null) yield break;
-            AudioManager.Play(Sfx.Slash, 0.8f);
+            Sound(Sfx.Slash, 0.8f);
             yield return Act(s, 0.2f, t =>
             {
                 maid.rectTransform.localEulerAngles = new Vector3(0f, 0f, Mathf.Lerp(14f, -34f, t));
@@ -236,7 +236,7 @@ namespace Palace
                 for (int n = 0; n < 9; n++)
                     Emit(s.Homes[i], n % 3 == 0 ? BurnArt.Bloom(n % 2 == 0 ? 3 : 5) : FxSprites.Petal, Random.insideUnitCircle * u * 2f + new Vector2(0f, u * 0.9f), Random.Range(0.8f, 1.2f), u * (n % 3 == 0 ? 0.32f : 0.2f), n % 3 == 0 || n % 2 == 0 ? Color.white : new Color(0.9f, 0.12f, 0.2f), new Color(1f, 1f, 1f, 0f), -u * 2.4f, Random.Range(-240f, 240f), 50f, n % 3 == 0 ? 0.99f : 1f);
             }
-            AudioManager.Play(Sfx.Pop, 0.4f);
+            Sound(Sfx.Pop, 0.4f);
             line.rectTransform.anchoredPosition = s.C;
             bool dived = false;
             yield return Act(s, 0.95f, t =>
@@ -252,7 +252,7 @@ namespace Palace
                 float dive = Part(t, 0.35f, 0.85f);
                 maid.rectTransform.anchoredPosition = s.C + new Vector2(0f, Mathf.Lerp(u * 0.6f, -u * 1.3f, dive * dive));
                 maid.color = new Color(1f, 1f, 1f, 1f - Part(t, 0.7f, 0.88f));
-                if (!dived && dive > 0.7f) { dived = true; Splash(0.7f); AudioManager.Play(Sfx.Splash, 0.4f); }
+                if (!dived && dive > 0.7f) { dived = true; Splash(0.7f); Sound(Sfx.Splash, 0.4f); }
             });
         }
 
@@ -265,7 +265,7 @@ namespace Palace
             Vector2 rest = s.C + new Vector2(size * 0.11f, -u * 0.62f); // the dish sits left of the drawing's middle
             bool lit = false;
             int thrown = 0;
-            AudioManager.Play(Sfx.Whoosh, 0.35f);
+            Sound(Sfx.Whoosh, 0.35f);
             yield return Act(s, 2.25f, t =>
             {
                 float come = Part(t, 0f, 0.14f), fall = Part(t, 0.12f, 0.3f), toss = Part(t, 0.36f, 0.74f), fire = Part(t, 0.72f, 0.95f), leave = Part(t, 0.9f, 1f);
@@ -284,14 +284,14 @@ namespace Palace
                     s.Cards[i].localScale = new Vector3(Mathf.Lerp(1f, 0.62f, fall), Mathf.Lerp(1f, 0.62f, fall) * (1f - 0.55f * fall * (1f - high)), 1f);
                     s.Fades[i].alpha = 1f - Part(fire, 0.1f, 0.6f);
                 }
-                if (thrown == 0 && t > 0.3f) { thrown = 1; AudioManager.Play(Sfx.CardPlay, 0.5f); }
-                if (thrown == 1 && t > 0.37f) { thrown = 2; AudioManager.Play(Sfx.Whoosh, 0.45f); }
+                if (thrown == 0 && t > 0.3f) { thrown = 1; Sound(Sfx.CardPlay, 0.5f); }
+                if (thrown == 1 && t > 0.37f) { thrown = 2; Sound(Sfx.Whoosh, 0.45f); }
                 if (come >= 1f && leave <= 0f && Random.value < 0.35f)
                     Emit(dish + new Vector2(Random.Range(-0.8f, 0.8f) * u, 0f), FxSprites.Puff, new Vector2(Random.Range(-0.2f, 0.2f), Random.Range(0.5f, 1f)) * u, 0.7f, u * 0.3f, new Color(1f, 1f, 1f, 0.35f), new Color(1f, 1f, 1f, 0f), 20f, 40f, 20f);
                 if (!lit && fire > 0f)
                 {
                     lit = true;
-                    AudioManager.Play(Sfx.Burn, 0.8f);
+                    Sound(Sfx.Burn, 0.8f);
                     Ripple(dish, s.Look.Ripple);
                     for (int n = 0; n < 7; n++) Emit(dish, BurnArt.Food(n), new Vector2(Random.Range(-2f, 2f), Random.Range(2f, 3.6f)) * u, 1.1f, u * 0.36f, Color.white, new Color(1f, 1f, 1f, 0f), -u * 5f, Random.Range(-300f, 300f), 0f, 0.99f);
                 }
@@ -309,11 +309,11 @@ namespace Palace
             float tall = 0.9f, beat = 5f;
             switch (style)
             {
-                case CelebrationStyle.BarnDance: stand = new[] { BurnArt.Boot, BurnArt.Guitar, BurnArt.Boot }; rain = new[] { BurnArt.CowboyHat, FxSprites.Note(0), FxSprites.Note(1) }; tints = new[] { Color.white, new Color(1f, 0.86f, 0.5f) }; beat = 8f; AudioManager.Play(Sfx.Boing, 0.5f); break;
-                case CelebrationStyle.StandingOvation: stand = new[] { BurnArt.Electric(0), BurnArt.Electric(1) }; rain = new[] { FxSprites.Note(0), FxSprites.Note(1), FxSprites.Note(2) }; tints = new[] { new Color(0.4f, 0.9f, 1f), new Color(1f, 0.4f, 0.7f), new Color(1f, 0.85f, 0.4f) }; tall = 1.1f; beat = 9f; AudioManager.Play(Sfx.Kick, 0.7f); break;
-                case CelebrationStyle.GardenParty: stand = new[] { BurnArt.Stem(0), BurnArt.Stem(1), BurnArt.Stem(3), BurnArt.Stem(2), BurnArt.Stem(4) }; rain = new[] { BurnArt.Bloom(1), BurnArt.Bloom(2), BurnArt.Bloom(4) }; tall = 1.05f; beat = 3.5f; AudioManager.Play(Sfx.Reveal, 0.6f); break;
-                case CelebrationStyle.FolkFestival: stand = new[] { BurnArt.Cockerel, BurnArt.Bloom(5), BurnArt.Cockerel, BurnArt.Bloom(3), BurnArt.Cockerel, BurnArt.Bloom(5) }; rain = new[] { BurnArt.Bloom(5), BurnArt.Bloom(3), BurnArt.Bloom(4) }; tall = 0.8f; beat = 7f; AudioManager.Play(Sfx.Boing, 0.5f); break;
-                default: stand = new[] { BurnArt.ChefHat, BurnArt.PanTop, BurnArt.ChefHat }; rain = new[] { BurnArt.Food(0), BurnArt.Food(1), BurnArt.Food(2), BurnArt.Food(3), BurnArt.Food(4), BurnArt.Food(5) }; tall = 0.8f; beat = 6f; AudioManager.Play(Sfx.Pop, 0.6f); break;
+                case CelebrationStyle.BarnDance: stand = new[] { BurnArt.Boot, BurnArt.Guitar, BurnArt.Boot }; rain = new[] { BurnArt.CowboyHat, FxSprites.Note(0), FxSprites.Note(1) }; tints = new[] { Color.white, new Color(1f, 0.86f, 0.5f) }; beat = 8f; Sound(Sfx.Boing, 0.5f); break;
+                case CelebrationStyle.StandingOvation: stand = new[] { BurnArt.Electric(0), BurnArt.Electric(1) }; rain = new[] { FxSprites.Note(0), FxSprites.Note(1), FxSprites.Note(2) }; tints = new[] { new Color(0.4f, 0.9f, 1f), new Color(1f, 0.4f, 0.7f), new Color(1f, 0.85f, 0.4f) }; tall = 1.1f; beat = 9f; Sound(Sfx.Kick, 0.7f); break;
+                case CelebrationStyle.GardenParty: stand = new[] { BurnArt.Stem(0), BurnArt.Stem(1), BurnArt.Stem(3), BurnArt.Stem(2), BurnArt.Stem(4) }; rain = new[] { BurnArt.Bloom(1), BurnArt.Bloom(2), BurnArt.Bloom(4) }; tall = 1.05f; beat = 3.5f; Sound(Sfx.Reveal, 0.6f); break;
+                case CelebrationStyle.FolkFestival: stand = new[] { BurnArt.Cockerel, BurnArt.Bloom(5), BurnArt.Cockerel, BurnArt.Bloom(3), BurnArt.Cockerel, BurnArt.Bloom(5) }; rain = new[] { BurnArt.Bloom(5), BurnArt.Bloom(3), BurnArt.Bloom(4) }; tall = 0.8f; beat = 7f; Sound(Sfx.Boing, 0.5f); break;
+                default: stand = new[] { BurnArt.ChefHat, BurnArt.PanTop, BurnArt.ChefHat }; rain = new[] { BurnArt.Food(0), BurnArt.Food(1), BurnArt.Food(2), BurnArt.Food(3), BurnArt.Food(4), BurnArt.Food(5) }; tall = 0.8f; beat = 6f; Sound(Sfx.Pop, 0.6f); break;
             }
             var row = new List<(Image img, float x, float size, float late)>();
             const int count = 9;

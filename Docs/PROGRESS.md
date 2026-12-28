@@ -443,3 +443,13 @@
       pictures don't move, which is why they cost less. Prices: `StrikeCollections.CheapPrices`. Nobody else's prices changed
 - [x] All drawn in code. Power Trio uses nothing from any real band: no names, logos, album pictures or words
 - [ ] Not yet tried on a real phone
+
+## The shop shows the real thing, 28 Dec 2026
+- [x] Win tiles in Customise play the real celebration, small and silent, then stop at its best moment (before: scattered shapes)
+- [x] Burn tiles keep their picture, and now and then the real burn plays on three cards
+- [x] Animated tables and the no-table worlds move on their tiles. Card faces show a Queen, King and Ace fan that opens
+- [x] Only a few tiles move at once, in turns, and none behind the big preview. Animations off in Settings: they hold still. Code: `Menu/ShopShows.cs`
+- [x] Banners, name styles, fonts, frames and card backs already showed the real item, so they're unchanged
+- [x] The cockerels' tails in Folk Festival are no longer cut off
+- [x] Every tab looked at in a test game on the PC: no errors, no slower than before
+- [ ] Not yet tried on a real phone

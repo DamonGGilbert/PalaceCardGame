@@ -366,6 +366,8 @@ namespace Palace
         // A folk-art cockerel facing right, like the ones cut from coloured paper.
         public static Color Cockerel(Vector2 p, float px)
         {
+            p = p * 1.17f + V(-0.17f, 0f); // room for the whole tail
+            px *= 1.17f;
             Color c = Color.clear, ink = C(0x2A0E18), red = C(0xE62A3C), gold = C(0xF6B82A), cream = C(0xFFF6EA);
             for (int side = 0; side < 2; side++) // legs
             {

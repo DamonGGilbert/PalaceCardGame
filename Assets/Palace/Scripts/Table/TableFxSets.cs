@@ -44,8 +44,8 @@ namespace Palace
             });
             if (s.Root == null) yield break;
 
-            AudioManager.Play(Sfx.Slash, 0.9f);
-            AudioManager.Play(Sfx.Whoosh, 0.5f);
+            Sound(Sfx.Slash, 0.9f);
+            Sound(Sfx.Whoosh, 0.5f);
             yield return Act(s, 0.2f, t =>
             {
                 float g = Mathf.Lerp(-0.04f, 1.04f, t * t * (3f - 2f * t));
@@ -88,7 +88,7 @@ namespace Palace
             });
             if (s.Root == null) yield break;
 
-            AudioManager.Play(Sfx.CardPlay, 0.6f);
+            Sound(Sfx.CardPlay, 0.6f);
             foreach (Vector2 home in s.Homes)
                 for (int k = 0; k < 4; k++)
                     Emit(home + new Vector2(Random.Range(-0.5f, 0.5f) * s.W, Random.Range(-0.1f, 0.3f) * u), FxSprites.Petal, new Vector2(Random.Range(-120f, 160f), Random.Range(30f, 170f)), Random.Range(0.9f, 1.4f),
@@ -146,7 +146,7 @@ namespace Palace
                 back.rectTransform.anchoredPosition = front.rectTransform.anchoredPosition = at;
                 back.rectTransform.localScale = front.rectTransform.localScale = new Vector3(sx, sy, 1f);
             }
-            AudioManager.Play(Sfx.Whoosh, 0.5f);
+            Sound(Sfx.Whoosh, 0.5f);
             int gone = 0;
             yield return Act(s, 1.15f, t =>
             {
@@ -164,7 +164,7 @@ namespace Palace
                     s.Cards[i].localScale = Vector3.one * (1f - 0.82f * k * k);
                     s.Fades[i].alpha = 1f - Part(k, 0.9f, 1f);
                     if (k > 0f && k < 1f) Emit(at, FxSprites.Sparkle, Random.insideUnitCircle * 60f, 0.45f, u * 0.2f, Random.value < 0.5f ? violet : gold, Clear(violet), 0f, 200f, 0f);
-                    if (k >= 1f && i >= gone) { gone = i + 1; AudioManager.Play(Sfx.Pop, 0.3f); }
+                    if (k >= 1f && i >= gone) { gone = i + 1; Sound(Sfx.Pop, 0.3f); }
                     gulp = Mathf.Max(gulp, Mathf.Sin(Part(t, start + 0.24f, start + 0.36f) * Mathf.PI));
                 }
                 Hat(hatAt - new Vector2(0f, (1f - come) * u * 1.3f), 1f + 0.09f * gulp, 1f - 0.08f * gulp);
@@ -182,7 +182,7 @@ namespace Palace
                 if (!tapped && swing >= 1f)
                 {
                     tapped = true;
-                    AudioManager.Play(Sfx.Boing, 0.5f);
+                    Sound(Sfx.Boing, 0.5f);
                     for (int i = 0; i < 10; i++) Emit(mouth, FxSprites.Puff, new Vector2(Random.Range(-1f, 1f) * u * 1.3f, Random.Range(0.1f, 1f) * u), 0.7f, u * Random.Range(0.4f, 0.75f), new Color(0.88f, 0.76f, 1f, 0.75f), new Color(0.6f, 0.4f, 0.9f, 0f), 60f, 40f, 0f);
                     Spray(mouth, FxSprites.Star, gold, 14, u * 3.2f, u * 0.2f, 0.8f);
                     Spray(mouth, FxSprites.Sparkle, violet, 12, u * 2.4f, u * 0.3f);
@@ -206,7 +206,7 @@ namespace Palace
             float apart = size * 0.415f; // the drawing's cogs reach 0.83 of the way out: just meshing
             var top = s.Prop(BurnArt.BigCog, Color.white, Vector2.one * size, nip);
             var bottom = s.Prop(BurnArt.BigCog, new Color(0.86f, 0.74f, 0.66f), Vector2.one * size, nip);
-            AudioManager.Play(Sfx.Kick, 0.6f);
+            Sound(Sfx.Kick, 0.6f);
             var eaten = new bool[s.N];
             float whole = 0.55f + 0.28f * s.N, clank = 0f;
             yield return Act(s, Mathf.Min(1.9f, whole + 0.35f), t =>
@@ -233,7 +233,7 @@ namespace Palace
                         Emit(nip + new Vector2(-u * 0.12f, 0f), FxSprites.Sparkle, new Vector2(Random.Range(-3.4f, -0.6f), Random.Range(-1.7f, 2.1f)) * u, 0.4f, u * 0.17f, new Color(1f, 0.93f, 0.6f), new Color(1f, 0.4f, 0.05f, 0f), -700f, 0f, 0f);
                     if (near < 1f) continue;
                     eaten[i] = true;
-                    AudioManager.Play(Sfx.Crack, 0.55f);
+                    Sound(Sfx.Crack, 0.55f);
                     s.Cards[i].anchoredPosition = nip + new Vector2(u * 0.18f, 0f);
                     int first = pieces.Count;
                     Break(s, i, 4, 3, u * 0.9f, 420f, 0.8f);
@@ -242,7 +242,7 @@ namespace Palace
                         for (int k = 0; k < 4; k++)
                             Emit(nip + new Vector2(0f, side * u * 0.2f), FxSprites.Puff, new Vector2(Random.Range(-0.7f, 0.7f) * u, side * Random.Range(0.8f, 2f) * u), 0.75f, u * Random.Range(0.35f, 0.6f), new Color(0.95f, 0.95f, 0.97f, 0.6f), new Color(0.8f, 0.8f, 0.85f, 0f), 40f, 40f, 0f);
                 }
-                if (t > clank && t < 0.86f) { clank = t + 0.13f; AudioManager.Play(Sfx.Kick, 0.22f); }
+                if (t > clank && t < 0.86f) { clank = t + 0.13f; Sound(Sfx.Kick, 0.22f); }
             });
         }
 
@@ -263,7 +263,7 @@ namespace Palace
             puddle.transform.SetAsFirstSibling();
             var wet = new List<Image>();
             for (int i = 0; i < s.N; i++) wet.Add(UIBuild.Image("Wet", s.Cards[i], null, Color.clear, new Vector2(s.W, s.H), Vector2.zero));
-            AudioManager.Play(Sfx.Whoosh, 0.4f);
+            Sound(Sfx.Whoosh, 0.4f);
             Color drop = new Color(0.8f, 0.93f, 1f, 0.95f), deep = new Color(0.35f, 0.62f, 0.95f, 0f);
             float owed = 0f;
             bool boomed = false, ran = false;
@@ -295,7 +295,7 @@ namespace Palace
                 if (!boomed && t > 0.4f)
                 {
                     boomed = true;
-                    AudioManager.Play(Sfx.Thunder, 0.5f);
+                    Sound(Sfx.Thunder, 0.5f);
                 }
                 if (ran) return;
                 float soak = Part(t, 0.2f, 0.58f), sag = soak * soak;
@@ -309,7 +309,7 @@ namespace Palace
                 }
                 if (t < 0.6f) return;
                 ran = true;
-                AudioManager.Play(Sfx.Splash, 0.7f);
+                Sound(Sfx.Splash, 0.7f);
                 for (int i = 0; i < s.N; i++)
                 {
                     int first = pieces.Count;
@@ -347,7 +347,7 @@ namespace Palace
                 foreach (float at in new[] { 0.10f, 0.19f, 0.36f, 0.45f }) if (t > at) beat = Mathf.Max(beat, Mathf.Exp(-(t - at) * 26f));
                 if (beats < 4 && t > new[] { 0.10f, 0.19f, 0.36f, 0.45f }[beats])
                 {
-                    AudioManager.Play(Sfx.Kick, beats % 2 == 0 ? 0.55f : 0.35f);
+                    Sound(Sfx.Kick, beats % 2 == 0 ? 0.55f : 0.35f);
                     if (beats++ % 2 == 0) Ripple(s.C, s.Look.Ripple);
                 }
                 float grow = 0.15f + 0.85f * Tween.EaseOutCubic(Part(t, 0.1f, 0.5f)), burn = Part(t, 0.55f, 0.95f), lit = Part(t, 0.08f, 0.2f);
@@ -374,7 +374,7 @@ namespace Palace
                     }
                 }
             });
-            if (s.Root != null) { Ripple(s.C, new Color(pale.r, pale.g, pale.b, 0.9f)); AudioManager.Play(Sfx.Whoosh, 0.4f); }
+            if (s.Root != null) { Ripple(s.C, new Color(pale.r, pale.g, pale.b, 0.9f)); Sound(Sfx.Whoosh, 0.4f); }
         }
 
         // The Grand Finale: velvet curtains sweep open on the winner, and trick cards wheel round the banner.
@@ -384,7 +384,7 @@ namespace Palace
             for (int i = 0; i < 16; i++) cards.Add(Layered(root, BurnArt.TrickCard, Color.clear, Vector2.one * 150f * k, middle));
             var left = Layered(root, BurnArt.Curtain, Color.white, new Vector2(hw * 1.15f, hh * 3.2f), Vector2.zero);
             var right = Layered(root, BurnArt.Curtain, Color.white, new Vector2(hw * 1.15f, hh * 3.2f), Vector2.zero);
-            AudioManager.Play(Sfx.Whoosh, 0.6f);
+            Sound(Sfx.Whoosh, 0.6f);
             float time = 0f;
             while (root != null && time < 2.6f)
             {
@@ -431,7 +431,7 @@ namespace Palace
                 Add(side * 0.98f, 0.92f, 1.15f, side, copper);
                 Add(side * 0.56f, 1.14f, 0.75f, -side, brass);
             }
-            AudioManager.Play(Sfx.Kick, 0.5f);
+            Sound(Sfx.Kick, 0.5f);
             float time = 0f, puff = 0.3f, clank = 0.3f;
             while (root != null && time < 2.6f)
             {
@@ -442,11 +442,11 @@ namespace Palace
                     c.img.rectTransform.anchoredPosition = c.home + c.from * (1f - come + gone * gone);
                     c.img.rectTransform.localEulerAngles = new Vector3(0f, 0f, time * c.speed);
                 }
-                if (time > clank && time < 2.1f) { clank += 0.27f; AudioManager.Play(Sfx.Kick, 0.2f); }
+                if (time > clank && time < 2.1f) { clank += 0.27f; Sound(Sfx.Kick, 0.2f); }
                 if (time > puff && time < 2.1f)
                 {
                     puff += 0.42f;
-                    AudioManager.Play(Sfx.Whoosh, 0.25f);
+                    Sound(Sfx.Whoosh, 0.25f);
                     foreach (int side in new[] { -1, 1 })
                         for (int i = 0; i < 9; i++)
                             Emit(new Vector2(side * hw, Random.Range(-0.45f, -0.25f) * hh), FxSprites.Puff, new Vector2(-side * Random.Range(500f, 1100f), Random.Range(40f, 300f)) * k, Random.Range(0.8f, 1.3f), Random.Range(170f, 330f) * k, new Color(0.96f, 0.96f, 1f, 0.55f), new Color(0.8f, 0.8f, 0.86f, 0f), 120f, 40f, 0f);
@@ -469,7 +469,7 @@ namespace Palace
                 var img = Layered(root, FxSprites.RainLine, new Color(0.75f, 0.9f, 1f, 0f), Vector2.one * Mathf.Lerp(90f, 230f, depth) * k, new Vector2(Random.Range(-1.15f, 1.25f) * hw, Random.Range(-1f, 1f) * hh));
                 rain.Add((img.rectTransform, img, Mathf.Lerp(1500f, 2900f, depth) * k, depth));
             }
-            AudioManager.Play(Sfx.Splash, 0.5f);
+            Sound(Sfx.Splash, 0.5f);
             bool boomed = false;
             float time = 0f;
             while (root != null && time < 2.6f)
@@ -495,7 +495,7 @@ namespace Palace
                 }
                 float glow = Mathf.Exp(-Mathf.Pow((time - 0.95f) / 0.22f, 2f));
                 sky.color = new Color(0.75f, 0.88f, 1f, 0.5f * glow * on);
-                if (!boomed && time > 0.9f) { boomed = true; AudioManager.Play(Sfx.Thunder, 0.45f); }
+                if (!boomed && time > 0.9f) { boomed = true; Sound(Sfx.Thunder, 0.45f); }
                 yield return null;
             }
             foreach (var r in rain) if (r.img != null) Destroy(r.img.gameObject);
@@ -519,7 +519,7 @@ namespace Palace
                 if (time > next && beats < 6)
                 {
                     last = time;
-                    AudioManager.Play(Sfx.Kick, beats++ % 2 == 0 ? 0.5f : 0.3f);
+                    Sound(Sfx.Kick, beats++ % 2 == 0 ? 0.5f : 0.3f);
                     Ripple(middle, new Color(0.45f, 0.8f, 1f, 0.8f));
                 }
                 float beat = Mathf.Exp(-(time - last) * 7f), grow = Tween.EaseOutCubic(Mathf.Clamp01(time / 0.8f)), gone = 1f - Mathf.Clamp01((time - 2.2f) / 0.4f);

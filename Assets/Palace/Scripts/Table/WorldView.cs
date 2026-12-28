@@ -24,11 +24,11 @@ namespace Palace
         public void LookAt(Vector2 point) => lookAt = point;
         public void Stir() => stirredAt = Time.unscaledTime;
 
-        // Fills the area behind everything else in parent. still: a picture that doesn't move (its tile in Customise).
+        // Fills the area behind everything else in parent. still: its tile in Customise, with fewer pieces, that only moves while Moving is on.
         public static WorldView Create(Transform parent, int siblingIndex, TableWorld world, bool still = false)
         {
             var root = UIBuild.Stretch("World", parent);
-            if (!still) UIBuild.OwnCanvas(root.gameObject); // it moves every frame
+            UIBuild.OwnCanvas(root.gameObject); // it moves every frame
             root.SetSiblingIndex(siblingIndex);
             var view = root.gameObject.AddComponent<WorldView>();
             view.World = world;
@@ -41,11 +41,15 @@ namespace Palace
             return view;
         }
 
+        public bool Moving;       // a still world stirs while this is on
+        private float clock = 8f; // its own time, so it carries on from where it stopped
+
         private void Pose(float time) { foreach (var move in moves) move(time); }
 
         private void Update()
         {
-            if (still || !UIMotion.Enabled) return;
+            if (!UIMotion.Enabled || still && !Moving) return;
+            if (still) { clock += Time.unscaledDeltaTime; Pose(clock); return; }
             stir = Mathf.Clamp01(1f - (Time.unscaledTime - stirredAt) / StirLength);
             look = Vector2.Lerp(look, lookAt, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 4f));
             Pose(Time.unscaledTime);

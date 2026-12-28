@@ -39,9 +39,9 @@ namespace Palace
                 whirl.color = new Color(1f, 1f, 1f, Mathf.Clamp01(open));
                 whirl.rectTransform.localEulerAngles = new Vector3(0f, 0f, -t * (520f + 260f * drag));
                 flat.rectTransform.localScale = new Vector3(Mathf.Max(0.01f, open), Mathf.Max(0.01f, open) * 0.3f, 1f);
-                if (!up && t > 0.1f) { up = true; AudioManager.Play(Sfx.Splash, 0.6f); }
-                if (!grip && t > 0.4f) { grip = true; AudioManager.Play(Sfx.Roar, 0.4f); }
-                if (!pull && t > 0.6f) { pull = true; AudioManager.Play(Sfx.Glug, 0.6f); }
+                if (!up && t > 0.1f) { up = true; Sound(Sfx.Splash, 0.6f); }
+                if (!grip && t > 0.4f) { grip = true; Sound(Sfx.Roar, 0.4f); }
+                if (!pull && t > 0.6f) { pull = true; Sound(Sfx.Glug, 0.6f); }
 
                 foreach (var a in arms)
                 {
@@ -88,8 +88,8 @@ namespace Palace
                 Add(side * 0.8f, 1.06f, side * 160f, 1.2f, side);
                 Add(side * 0.36f, 1.08f, side * 184f, 0.8f, -side);
             }
-            AudioManager.Play(Sfx.Splash, 0.6f);
-            AudioManager.Play(Sfx.Roar, 0.35f);
+            Sound(Sfx.Splash, 0.6f);
+            Sound(Sfx.Roar, 0.35f);
             float time = 0f;
             while (root != null && time < 2.6f)
             {

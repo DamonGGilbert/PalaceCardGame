@@ -24,7 +24,7 @@ namespace Palace
             stops.Add(s.C + new Vector2(s.Half + u * 2.2f, -u * 1.6f));
             int hit = 0, hops = stops.Count - 1;
             float spin = 0f;
-            AudioManager.Play(Sfx.Whoosh, 0.4f);
+            Sound(Sfx.Whoosh, 0.4f);
             yield return Act(s, 0.55f + 0.26f * s.N, t =>
             {
                 float at = t * hops, f = at - Mathf.Floor(at);
@@ -54,8 +54,8 @@ namespace Palace
         {
             if (s.Root == null || s.Cards[i] == null) return;
             float u = s.H;
-            AudioManager.Play(Sfx.Boing, 0.4f);
-            AudioManager.Play(Sfx.Pop, 0.35f);
+            Sound(Sfx.Boing, 0.4f);
+            Sound(Sfx.Pop, 0.35f);
             s.Cards[i].localScale = new Vector3(1.35f, 0.16f, 1f);
             s.Cards[i].anchoredPosition = s.Homes[i] - new Vector2(0f, u * 0.42f);
             Vector2 at = s.Homes[i] - new Vector2(0f, u * 0.3f);
@@ -83,7 +83,7 @@ namespace Palace
                 }
             }
             bool shut = false, lit = false, sand = false;
-            AudioManager.Play(Sfx.Whoosh, 0.4f);
+            Sound(Sfx.Whoosh, 0.4f);
             yield return Act(s, 1.8f, t =>
             {
                 float slide = Part(t, 0f, 0.24f), gap = (1f - slide * slide) * u * 2.4f, shake = shut ? Mathf.Exp(-(t - 0.24f) * 26f) * u * 0.05f : 0f;
@@ -102,14 +102,14 @@ namespace Palace
                 if (!shut && slide >= 1f)
                 {
                     shut = true;
-                    AudioManager.Play(Sfx.Boom, 0.6f);
+                    Sound(Sfx.Boom, 0.6f);
                     foreach (var c in s.Cards) c.gameObject.SetActive(false);
                     for (int i = 0; i < 16; i++)
                         Emit(s.C + new Vector2(Random.Range(-0.1f, 0.1f) * u, Random.Range(-0.7f, 0.7f) * u), FxSprites.Puff, new Vector2(Random.Range(-1.6f, 1.6f), Random.Range(-0.3f, 1.1f)) * u, 0.7f, u * Random.Range(0.3f, 0.6f), new Color(0.93f, 0.78f, 0.5f, 0.7f), new Color(0.8f, 0.6f, 0.35f, 0f), 30f, 40f, 0f);
                 }
-                if (!lit && t > 0.32f) { lit = true; AudioManager.Play(Sfx.Dread, 0.35f); Ripple(s.C, s.Look.Ripple); }
+                if (!lit && t > 0.32f) { lit = true; Sound(Sfx.Dread, 0.35f); Ripple(s.C, s.Look.Ripple); }
                 if (pour <= 0f || pour >= 1f) return;
-                if (!sand) { sand = true; AudioManager.Play(Sfx.Whoosh, 0.5f); }
+                if (!sand) { sand = true; Sound(Sfx.Whoosh, 0.5f); }
                 float edge = s.C.y - tall * 0.5f + tall * (1f - pour);
                 for (int k = 0; k < 9; k++)
                 {
@@ -132,7 +132,7 @@ namespace Palace
             var glow = s.Prop(FxSprites.Dot, Color.clear, new Vector2(s.Half * 3f, u * 2f), s.C);
             glow.transform.SetAsFirstSibling();
             var head = s.Prop(BurnArt.EmeraldDragon(0), Color.clear, Vector2.one * size, start);
-            AudioManager.Play(Sfx.Crack, 0.35f);
+            Sound(Sfx.Crack, 0.35f);
             var bitten = new bool[s.N];
             bool roar = false;
             float lunge = Mathf.Min(0.34f, 0.2f + 0.03f * s.N);
@@ -147,7 +147,7 @@ namespace Palace
                 head.rectTransform.anchoredPosition = at;
                 head.rectTransform.localEulerAngles = new Vector3(0f, 0f, go > 0f ? -4f + 5f * bites : 12f * rear);
                 head.color = new Color(1f, 1f, 1f, Part(t, 0.14f, 0.2f) * (1f - away));
-                if (!roar && t > 0.38f) { roar = true; AudioManager.Play(Sfx.Roar, 0.6f); }
+                if (!roar && t > 0.38f) { roar = true; Sound(Sfx.Roar, 0.6f); }
                 float mouth = at.x + size * 0.22f;
                 for (int i = 0; i < s.N; i++)
                 {
@@ -160,8 +160,8 @@ namespace Palace
                     s.Cards[i].anchoredPosition = s.Homes[i] + (rear > 0f ? Random.insideUnitCircle * (u * 0.014f) : Vector2.zero); // the ground shakes at the roar
                     if (go <= 0f || mouth < s.Homes[i].x) continue;
                     bitten[i] = true;
-                    AudioManager.Play(Sfx.Chomp, 0.5f);
-                    AudioManager.Play(Sfx.Crack, 0.4f);
+                    Sound(Sfx.Chomp, 0.5f);
+                    Sound(Sfx.Crack, 0.4f);
                     s.Cards[i].gameObject.SetActive(false);
                     for (int n = 0; n < 15; n++)
                     {
@@ -184,7 +184,7 @@ namespace Palace
             const float tilt = 14f;
             const int rows = 6;
             flat.rectTransform.localEulerAngles = hole.rectTransform.localEulerAngles = new Vector3(0f, 0f, tilt);
-            AudioManager.Play(Sfx.Dread, 0.5f);
+            Sound(Sfx.Dread, 0.5f);
             var apart = new bool[s.N];
             var strands = new List<(Piece piece, Vector2 from, float start)>();
             yield return Act(s, 1.8f, t =>
@@ -203,7 +203,7 @@ namespace Palace
                     s.Cards[i].localScale = new Vector3(1f + 0.12f * tug * reach, 1f - 0.08f * tug, 1f);
                     if (t < wait) continue;
                     apart[i] = true;
-                    AudioManager.Play(Sfx.Glug, 0.35f);
+                    Sound(Sfx.Glug, 0.35f);
                     int before = pieces.Count;
                     Break(s, i, 1, rows, 0f);
                     for (int n = pieces.Count - 1; n >= before; n--) // these strips are moved here, not left to fall
@@ -235,7 +235,7 @@ namespace Palace
                 }
             });
             if (s.Root == null) yield break;
-            AudioManager.Play(Sfx.Boom, 0.5f);
+            Sound(Sfx.Boom, 0.5f);
             Flash(s.C, new Color(1f, 0.95f, 0.85f, 1f), u * 2.6f);
             Ripple(s.C, new Color(1f, 0.6f, 0.4f, 0.95f));
             Spray(s.C, FxSprites.Sparkle, new Color(1f, 0.8f, 0.5f), 18, u * 4.5f, u * 0.26f, 0.7f);
@@ -252,7 +252,7 @@ namespace Palace
                 float x = (i / 8f * 2f - 1f) * 0.93f, size = (i % 2 == 0 ? 1.25f : 1f) * hh;
                 pops.Add((Layered(root, BurnArt.Lollipop, tints[i % 3], Vector2.one * size, new Vector2(x * hw, -hh * 2f)), x * hw, -hh * 1.38f + size * 0.47f, size, 0.06f * Mathf.Abs(i - 4), i % 2 == 0 ? 1f : -1f));
             }
-            AudioManager.Play(Sfx.Boing, 0.5f);
+            Sound(Sfx.Boing, 0.5f);
             float time = 0f, owed = 0f;
             while (root != null && time < 2.6f)
             {
@@ -285,14 +285,14 @@ namespace Palace
                 }
             var bugs = new List<Image>();
             for (int i = 0; i < 6; i++) bugs.Add(Layered(root, BurnArt.Scarab, Color.clear, Vector2.one * 190f * k, middle));
-            AudioManager.Play(Sfx.Boom, 0.45f);
+            Sound(Sfx.Boom, 0.45f);
             float time = 0f;
             bool lit = false;
             while (root != null && time < 2.6f)
             {
                 time += Time.unscaledDeltaTime;
                 float gone = Mathf.Clamp01((time - 2.15f) / 0.45f), light = Mathf.Clamp01((time - 0.75f) / 0.35f) * (1f - gone);
-                if (!lit && time > 0.75f) { lit = true; AudioManager.Play(Sfx.Dread, 0.3f); }
+                if (!lit && time > 0.75f) { lit = true; Sound(Sfx.Dread, 0.3f); }
                 foreach (var p in slabs)
                 {
                     float up = Tween.EaseOutCubic(Mathf.Clamp01((time - p.late) / 0.7f)), tall = p.stone.rectTransform.sizeDelta.y;
@@ -333,7 +333,7 @@ namespace Palace
                 time += Time.unscaledDeltaTime;
                 float come = Tween.EaseOutCubic(Mathf.Clamp01(time / 0.45f)), gone = Mathf.Clamp01((time - 2.2f) / 0.4f);
                 float fire = Mathf.Clamp01((time - 0.6f) / 0.12f) * (1f - Mathf.Clamp01((time - 1.95f) / 0.2f)), rear = Mathf.Clamp01((time - 0.35f) / 0.2f) * (1f - Mathf.Clamp01((time - 0.55f) / 0.1f));
-                if (!roar && time > 0.4f) { roar = true; AudioManager.Play(Sfx.Roar, 0.6f); AudioManager.Play(Sfx.Whoosh, 0.5f); }
+                if (!roar && time > 0.4f) { roar = true; Sound(Sfx.Roar, 0.6f); Sound(Sfx.Whoosh, 0.5f); }
                 owed += fire * Time.unscaledDeltaTime * 130f;
                 int puffs = Mathf.FloorToInt(owed);
                 owed -= puffs;
@@ -373,7 +373,7 @@ namespace Palace
             gas.raycastTarget = false;
             var hole = Layered(root, BurnArt.BlackHole, Color.white, Vector2.one * size, middle);
             flat.rectTransform.localEulerAngles = hole.rectTransform.localEulerAngles = new Vector3(0f, 0f, 14f);
-            AudioManager.Play(Sfx.Dread, 0.5f);
+            Sound(Sfx.Dread, 0.5f);
             bool burst = false;
             float time = 0f;
             while (root != null && time < 2.6f)
@@ -394,7 +394,7 @@ namespace Palace
                 if (!burst && shut >= 1f)
                 {
                     burst = true;
-                    AudioManager.Play(Sfx.Boom, 0.55f);
+                    Sound(Sfx.Boom, 0.55f);
                     Flash(middle, new Color(1f, 0.9f, 0.75f, 0.75f), hh * 2.6f);
                     Ripple(middle, new Color(1f, 0.6f, 0.4f, 0.9f));
                     Ripple(middle, new Color(0.75f, 0.4f, 1f, 0.9f));

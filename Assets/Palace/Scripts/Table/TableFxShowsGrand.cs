@@ -20,7 +20,7 @@ namespace Palace
             tear.rectTransform.localScale = new Vector3(1f, 0f, 1f);
             var bolts = new[] { BoltLine.Create(s.Root, violet), BoltLine.Create(s.Root, violet) };
             Vector2 left = s.C - new Vector2(length * 0.5f, 0f), right = s.C + new Vector2(length * 0.5f, 0f);
-            AudioManager.Play(Sfx.Crack, 0.8f);
+            Sound(Sfx.Crack, 0.8f);
             float next = 0f;
             yield return Act(s, 0.5f, t => // a crack of light runs both ways along the row
             {
@@ -36,7 +36,7 @@ namespace Palace
                 Emit(s.C + new Vector2(Random.Range(-1f, 1f) * run * length * 0.5f, 0f), FxSprites.Shard, Random.insideUnitCircle * (u * 1.6f), 0.5f, u * 0.16f, pale, Clear(violet), 0f, 300f, 0f);
             });
             if (s.Root == null) yield break;
-            AudioManager.Play(Sfx.Whoosh, 1f);
+            Sound(Sfx.Whoosh, 1f);
             Flash(s.C, new Color(pale.r, pale.g, pale.b, 0.8f), s.Half * 2f + u);
             yield return Act(s, 1.05f, t =>
             {
@@ -68,8 +68,8 @@ namespace Palace
             yield return Act(s, 0.14f, t => tear.rectTransform.localScale = new Vector3(1f, (1f - t) * (1f - t), 1f)); // and shut
             if (s.Root == null) yield break;
             foreach (var bolt in bolts) bolt.enabled = false;
-            AudioManager.Play(Sfx.Boom, 0.7f);
-            AudioManager.Play(Sfx.Crack, 1f);
+            Sound(Sfx.Boom, 0.7f);
+            Sound(Sfx.Crack, 1f);
             Flash(s.C, new Color(1f, 0.94f, 1f, 1f), s.Half * 2.4f + u * 1.6f);
             Ripple(s.C, new Color(0.75f, 0.4f, 1f, 0.95f));
             Ripple(s.C, new Color(1f, 0.7f, 1f, 0.7f), 0.1f);
@@ -110,7 +110,7 @@ namespace Palace
                 over.raycastTarget = false;
                 lit.Add(over);
             }
-            AudioManager.Play(Sfx.Laser, 0.4f);
+            Sound(Sfx.Laser, 0.4f);
             void Lay(float t, float power)
             {
                 foreach (var w in wires)
@@ -133,7 +133,7 @@ namespace Palace
                 Lay(t, 0f);
             });
             if (s.Root == null) yield break;
-            AudioManager.Play(Sfx.Laser, 0.8f);
+            Sound(Sfx.Laser, 0.8f);
             yield return Act(s, 0.6f, t => // pulses race down, and the cards glow brighter and brighter
             {
                 float beat = 0.5f + 0.5f * Mathf.Sin(t * t * 60f);
@@ -149,8 +149,8 @@ namespace Palace
                 }
             });
             if (s.Root == null) yield break;
-            AudioManager.Play(Sfx.Boom, 0.6f);
-            AudioManager.Play(Sfx.Laser, 0.7f);
+            Sound(Sfx.Boom, 0.6f);
+            Sound(Sfx.Laser, 0.7f);
             Ripple(s.C, s.Look.Ripple);
             for (int i = 0; i < s.N; i++)
             {
@@ -197,7 +197,7 @@ namespace Palace
             for (int i = 0; i < s.N; i += mighty ? s.N : 1)
             {
                 if (s.Root == null) yield break;
-                AudioManager.Play(Sfx.Thunder, mighty ? 1f : 0.65f);
+                Sound(Sfx.Thunder, mighty ? 1f : 0.65f);
                 int last = mighty ? s.N - 1 : i;
                 for (int b = i; b <= last; b++)
                 {
@@ -232,7 +232,7 @@ namespace Palace
             if (mighty)
             {
                 foreach (var bolt in bolts) bolt.enabled = false;
-                AudioManager.Play(Sfx.Boom, 0.8f);
+                Sound(Sfx.Boom, 0.8f);
                 Ripple(s.C, s.Look.Ripple);
                 Flash(s.C, new Color(0.85f, 0.95f, 1f, 0.9f), s.Half * 2.4f + u * 2f);
                 for (int i = 0; i < s.N; i++)
@@ -283,7 +283,7 @@ namespace Palace
                 eye.rectTransform.localEulerAngles = new Vector3(0f, 0f, i == 0 ? -14f : 14f);
                 eyes.Add(eye);
             }
-            AudioManager.Play(Sfx.Whoosh, 0.7f);
+            Sound(Sfx.Whoosh, 0.7f);
             bool woke = false;
             yield return Act(s, 1.35f, t =>
             {
@@ -309,12 +309,12 @@ namespace Palace
                 if (open > 0f && !woke)
                 {
                     woke = true;
-                    AudioManager.Play(Sfx.Dread, 0.35f);
+                    Sound(Sfx.Dread, 0.35f);
                 }
                 if (Random.value < 0.4f) Emit(s.C + new Vector2(Random.Range(-1f, 1f) * reach, u * Random.Range(-0.5f, 0.4f)), FxSprites.Dot, new Vector2(Random.Range(-15f, 15f), u * 0.5f), 0.9f, u * 0.07f, violet, Clear(violet), 20f, 0f, 50f);
             });
             if (s.Root == null) yield break;
-            AudioManager.Play(Sfx.Pop, 0.7f);
+            Sound(Sfx.Pop, 0.7f);
             Ripple(s.C, new Color(0.6f, 0.5f, 1f, 0.9f));
             Flash(s.C, new Color(0.75f, 0.65f, 1f, 0.7f), s.Half * 2f + u);
             Spray(s.C, FxSprites.Star, new Color(0.86f, 0.80f, 1f), 16, u * 3f, u * 0.17f, 0.8f, -60f);

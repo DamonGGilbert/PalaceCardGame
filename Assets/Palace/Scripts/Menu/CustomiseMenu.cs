@@ -524,15 +524,21 @@ namespace Palace
             {
                 case DeckSkin deck:
                 {
-                    // The Ace of Spades exactly as it looks in a game with that deck (the real card, drawn by the game's own card code).
-                    CardView ace = CardFactory.Spawn(null, ThemeFor(deck), tile);
-                    ace.SetInteractable(false);
-                    ace.ShowCard(new Card(9100, Rank.Ace, Suit.Spades), true);
-                    var art = (RectTransform)ace.transform;
-                    art.anchorMin = art.anchorMax = new Vector2(0.5f, 0.5f);
-                    art.anchoredPosition = centre;
-                    art.localScale = Vector3.one * (150f / CardView.Height);
-                    foreach (var g in ace.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
+                    // A fan of that deck's cards exactly as they look in a game (the real cards, drawn by the game's own card code).
+                    var fan = UIBuild.Rect("Fan", tile, area, centre);
+                    var cards = new RectTransform[3];
+                    for (int i = 0; i < cards.Length; i++)
+                    {
+                        CardView card = CardFactory.Spawn(null, ThemeFor(deck), fan);
+                        card.SetInteractable(false);
+                        card.ShowCard(new Card(9100 + i, i == 0 ? Rank.Queen : i == 1 ? Rank.King : Rank.Ace, i == 0 ? Suit.Hearts : i == 1 ? Suit.Clubs : Suit.Spades), true);
+                        var art = (RectTransform)card.transform;
+                        art.anchorMin = art.anchorMax = new Vector2(0.5f, 0.5f);
+                        art.localScale = Vector3.one * (138f / CardView.Height);
+                        foreach (var g in card.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
+                        cards[i] = art;
+                    }
+                    DeckShow.Create(fan, cards);
                     break;
                 }
                 case BannerSkin banner:
@@ -569,8 +575,8 @@ namespace Palace
                         TextAlignmentOptions.Center, font.font != null ? font.font : UIKit.Font, false, false);
                     break;
                 }
-                case EffectSkin effect when effect.preview == null:
-                    EffectPreview(tile, effect.style, area, centre);
+                case EffectSkin effect:
+                    EffectPreview(tile, effect, area, centre);
                     break;
                 case FrameSkin frame:
                 {
@@ -602,12 +608,22 @@ namespace Palace
                 }
                 case TableSkin place when place.world != TableWorld.None:
                 {
-                    // A no-table world: the whole place, standing still.
+                    // A no-table world: the whole place, stirring now and then.
                     var window = UIBuild.Rect("World", tile, area, centre);
                     window.gameObject.AddComponent<RectMask2D>();
                     var view = UIBuild.Rect("View", window, new Vector2(1920f, 960f), Vector2.zero);
                     view.localScale = Vector3.one * (area.x / 1920f);
-                    WorldView.Create(view, 0, place.world, true);
+                    var world = WorldView.Create(view, 0, place.world, true);
+                    TableShow.Create(window.gameObject, on => world.Moving = on);
+                    break;
+                }
+                case TableSkin live when live.life != TableLife.None && CosmeticLibrary.Instance != null && CosmeticLibrary.Instance.feltMask != null:
+                {
+                    // An animated table, built at full size and shrunk. It moves now and then.
+                    UIBuild.Image("Preview", tile, live.preview, Color.white, area, centre).preserveAspect = true;
+                    var moving = TableLifeFx.Create(tile, new Vector2(1800f, 900f), centre, CosmeticLibrary.Instance.feltMask, live.life, CosmeticLibrary.Instance.waterCaustics);
+                    moving.transform.localScale = Vector3.one * (area.x / 1800f);
+                    TableShow.Create(moving.gameObject, on => moving.enabled = on);
                     break;
                 }
                 default:
@@ -666,6 +682,7 @@ namespace Palace
         // An item just won (prize wheel, mystery cards, rewards): show it as soon as the menu is up and nothing else is open.
         private void Update()
         {
+            ShopShow.Held = previewOverlay != null;
             if (previewOverlay != null && !previewOverlay.activeInHierarchy) ClosePreview(); // left open on a screen that's now hidden
             if (!ItemReveal.HasPending || previewOverlay != null || RevealParent == null || !RevealParent.gameObject.activeInHierarchy) return;
             if (RevealBlocked != null && RevealBlocked()) return;        // another pop-up is open: wait for it
@@ -905,14 +922,17 @@ namespace Palace
             shade.gameObject.AddComponent<Button>().onClick.AddListener(ClosePreview);
         }
 
-        // A still of the burn effect: a glowing edge with that style's particles rising off it.
-        private static void EffectPreview(Transform tile, FxStyle style, Vector2 area, Vector2 centre)
+        // The burn's own picture over a glowing edge and its particles. Now and then the real burn plays there (see BurnShow).
+        private void EffectPreview(Transform tile, EffectSkin effect, Vector2 area, Vector2 centre)
         {
+            FxStyle style = effect.style;
             var (sprite, hot, cool, edge, rainbow) = TableFx.Palette(style);
             var box = UIBuild.Image("Preview", tile, UIKit.PanelSprite, new Color(0.04f, 0.05f, 0.05f, 0.95f), area, centre);
             box.type = Image.Type.Sliced;
             box.gameObject.AddComponent<RectMask2D>();
-            UIBuild.Image("Edge", box.transform, FxSprites.Dot, edge, new Vector2(260f, 46f), new Vector2(0f, -48f));
+            var picture = UIBuild.Rect("Picture", box.transform, area, Vector2.zero);
+            BurnShow.Create(box.rectTransform, picture, style, area, cardTheme);
+            UIBuild.Image("Edge", picture, FxSprites.Dot, edge, new Vector2(260f, 46f), new Vector2(0f, -48f));
             var rng = new System.Random((int)style * 101 + 7);
             for (int i = 0; i < 22; i++)
             {
@@ -920,135 +940,24 @@ namespace Palace
                 Color c = rainbow ? TableFx.BrightColour(rng.Next(6)) : Color.Lerp(hot, cool, k * 0.8f);
                 if (rainbow) c.a = 1f - k * 0.5f;
                 float size = Mathf.Lerp(26f, 10f, k);
-                var p = UIBuild.Image("P", box.transform, sprite, c,
+                var p = UIBuild.Image("P", picture, sprite, c,
                     sprite == null ? new Vector2(size, size * 0.55f) : new Vector2(size, size),
                     new Vector2((float)rng.NextDouble() * 240f - 120f, -40f + k * 100f));
                 p.rectTransform.localEulerAngles = new Vector3(0f, 0f, sprite == FxSprites.Dot || sprite == FxSprites.Streak ? 0f : FxSprites.IsNote(sprite) ? rng.Next(-14, 15) : rng.Next(360));
             }
-            var star = UIBuild.Image("Star", box.transform, null, Color.clear, Vector2.one * (area.y * 0.82f), Vector2.zero);
+            var star = UIBuild.Image("Star", picture, null, Color.clear, Vector2.one * (area.y * 0.82f), Vector2.zero);
             star.raycastTarget = false;
-            star.gameObject.AddComponent<BurnStar>().Style = style;
+            if (effect.preview == null) star.gameObject.AddComponent<BurnStar>().Style = style;
+            else { star.sprite = effect.preview; star.color = Color.white; star.preserveAspect = true; }
         }
 
-        // A still of the win celebration.
+        // The win celebration itself, small (see WinShow).
         private static void CelebrationPreview(Transform tile, CelebrationStyle style, Vector2 area, Vector2 centre)
         {
             var box = UIBuild.Image("Preview", tile, UIKit.PanelSprite, new Color(0.04f, 0.05f, 0.05f, 0.95f), area, centre);
             box.type = Image.Type.Sliced;
             box.gameObject.AddComponent<RectMask2D>();
-            var rng = new System.Random((int)style * 53 + 3);
-            Image Dot(Sprite s, Color c, float size, Vector2 at, float aspect = 1f)
-            {
-                var img = UIBuild.Image("P", box.transform, s, c, new Vector2(size, size * aspect), at);
-                img.rectTransform.localEulerAngles = new Vector3(0f, 0f, s == FxSprites.Dot ? 0f : FxSprites.IsNote(s) ? rng.Next(-14, 15) : rng.Next(360));
-                return img;
-            }
-            switch (style)
-            {
-                case CelebrationStyle.Fireworks:
-                    for (int b = 0; b < 3; b++)
-                    {
-                        Vector2 at = new Vector2(-90f + b * 90f, b == 1 ? 25f : -5f);
-                        Color c = TableFx.BrightColour(b * 2 + 1);
-                        for (int i = 0; i < 14; i++)
-                        {
-                            float a = i / 14f * Mathf.PI * 2f;
-                            Dot(FxSprites.Dot, c, 12f, at + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 38f);
-                        }
-                        Dot(FxSprites.Dot, Color.white, 14f, at);
-                    }
-                    break;
-                case CelebrationStyle.CoinShower:
-                    for (int i = 0; i < 16; i++)
-                        Dot(FxSprites.Coin, new Color(1f, 0.84f, 0.3f), 34f, new Vector2(rng.Next(-130, 130), rng.Next(-60, 60)), 0.55f + (float)rng.NextDouble() * 0.45f);
-                    break;
-                case CelebrationStyle.Starburst:
-                    for (int i = 0; i < 16; i++)
-                    {
-                        float a = i / 16f * Mathf.PI * 2f;
-                        Dot(FxSprites.Sparkle, new Color(1f, 0.92f, 0.55f), i % 2 == 0 ? 30f : 20f, new Vector2(Mathf.Cos(a) * 110f, Mathf.Sin(a) * 52f));
-                    }
-                    Dot(FxSprites.Sparkle, Color.white, 54f, Vector2.zero);
-                    break;
-                case CelebrationStyle.Bubbles:
-                    for (int i = 0; i < 16; i++)
-                        Dot(FxSprites.Ring, new Color(0.8f, 0.95f, 1f, 0.9f), rng.Next(16, 46), new Vector2(rng.Next(-130, 130), rng.Next(-60, 60)));
-                    break;
-                case CelebrationStyle.Confetti:
-                    for (int i = 0; i < 34; i++)
-                        Dot(null, TableFx.BrightColour(rng.Next(6)), 14f, new Vector2(rng.Next(-135, 135), rng.Next(-65, 65)), 0.55f);
-                    break;
-                default:
-                {
-                    // The Strike range: a scatter of the celebration's own pieces in its two colours, round a glow.
-                    var (s, a, b, size, ring) = StrikeWinLook(style);
-                    if (style == CelebrationStyle.TakeFlight)
-                        for (int i = 0; i < 3; i++) // the wings, and the crown above them
-                        {
-                            bool crown = i == 2;
-                            var part = UIBuild.Image("Part", box.transform, null, Color.white, Vector2.one * (crown ? 62f : 112f), new Vector2(0f, crown ? 34f : -26f));
-                            part.enabled = false;
-                            if (!crown) part.rectTransform.pivot = ThemeArt.WingPivot;
-                            part.rectTransform.localScale = new Vector3(i == 1 ? -1f : 1f, 1f, 1f);
-                            AvatarArt.PaintSoon(() => crown ? BurnArt.StarCrown : BurnArt.AuroraWing, p => { if (part != null) { part.sprite = p; part.enabled = p != null; } });
-                        }
-                    Dot(FxSprites.Dot, new Color(a.r, a.g, a.b, 0.25f), 150f, Vector2.zero);
-                    for (int i = 0; i < 18; i++)
-                    {
-                        Vector2 at = ring
-                            ? new Vector2(Mathf.Cos(i / 18f * Mathf.PI * 2f) * 112f, Mathf.Sin(i / 18f * Mathf.PI * 2f) * 50f)
-                            : new Vector2(rng.Next(-130, 130), rng.Next(-60, 60));
-                        var img = Dot(s, i % 2 == 0 ? a : b, size * (0.7f + (float)rng.NextDouble() * 0.5f), at, s == null ? 0.55f : 1f);
-                        if (s == FxSprites.Streak) img.rectTransform.localEulerAngles = Vector3.zero;
-                    }
-                    break;
-                }
-            }
-        }
-
-        // The pieces and colours of each Strike-range win celebration, for its still picture.
-        private static (Sprite sprite, Color a, Color b, float size, bool ring) StrikeWinLook(CelebrationStyle style)
-        {
-            switch (style)
-            {
-                case CelebrationStyle.NeonSurge: return (null, new Color(0.3f, 0.95f, 1f), Color.white, 14f, true);
-                case CelebrationStyle.Firestorm: return (FxSprites.Dot, new Color(1f, 0.85f, 0.4f), new Color(1f, 0.35f, 0.05f), 26f, false);
-                case CelebrationStyle.CheckeredFlag: return (null, Color.white, new Color(0.08f, 0.08f, 0.1f), 22f, false);
-                case CelebrationStyle.Blizzard: return (FxSprites.Snowflake, Color.white, new Color(0.65f, 0.88f, 1f), 30f, false);
-                case CelebrationStyle.ToxicBloom: return (FxSprites.Puff, new Color(0.65f, 1f, 0.3f), new Color(0.9f, 0.95f, 0.3f), 44f, false);
-                case CelebrationStyle.Thunderclap: return (FxSprites.Shard, Color.white, new Color(0.4f, 0.75f, 1f), 40f, true);
-                case CelebrationStyle.PaintBomb: return (FxSprites.Splat, new Color(1f, 0.78f, 0.15f), new Color(1f, 0.45f, 0.1f), 40f, false);
-                case CelebrationStyle.HealingBloom: return (FxSprites.Leaf, new Color(0.6f, 1f, 0.75f), new Color(0.25f, 0.85f, 0.5f), 30f, true);
-                case CelebrationStyle.SmokeBomb: return (FxSprites.Puff, new Color(0.4f, 0.38f, 0.5f), new Color(0.82f, 0.8f, 0.9f), 70f, false);
-                case CelebrationStyle.PearlTide: return (FxSprites.Dot, new Color(0.97f, 0.96f, 0.92f), new Color(0.95f, 0.78f, 0.3f), 20f, true);
-                case CelebrationStyle.Hoedown: return (FxSprites.Horseshoe, new Color(0.86f, 0.88f, 0.94f), new Color(1f, 0.82f, 0.38f), 34f, false);
-                case CelebrationStyle.Melody: return (FxSprites.Note(1), new Color(0.35f, 0.92f, 1f), new Color(1f, 0.5f, 0.8f), 40f, false);
-                case CelebrationStyle.RedGoal: return (FxSprites.Football, Color.white, new Color(1f, 0.72f, 0.72f), 34f, false);
-                case CelebrationStyle.BlueGoal: return (FxSprites.Football, Color.white, new Color(0.7f, 0.82f, 1f), 34f, false);
-                case CelebrationStyle.AllSeeing: return (FxSprites.Eye, new Color(1f, 0.25f, 0.2f), new Color(0.6f, 0f, 0.05f), 46f, false);
-                case CelebrationStyle.SunsetRush: return (FxSprites.Streak, new Color(0.25f, 0.95f, 1f), new Color(1f, 0.25f, 0.65f), 60f, false);
-                case CelebrationStyle.VaporDream: return (null, new Color(1f, 0.45f, 0.8f), new Color(0.4f, 0.95f, 1f), 18f, true);
-                case CelebrationStyle.FromTheDeep: return (FxSprites.Ring, new Color(0.8f, 1f, 0.96f), new Color(1f, 0.5f, 0.38f), 34f, true);
-                case CelebrationStyle.ThousandCranes: return (BurnArt.Crane(3), new Color(1f, 0.55f, 0.45f), new Color(1f, 0.85f, 0.5f), 56f, true);
-                case CelebrationStyle.MidnightArrival: return (FxSprites.Puff, new Color(0.62f, 1f, 0.9f), new Color(0.25f, 0.75f, 0.7f), 54f, true);
-                case CelebrationStyle.TakeFlight: return (FxSprites.Star, new Color(1f, 0.85f, 0.97f), new Color(0.6f, 0.9f, 1f), 30f, true);
-                case CelebrationStyle.SweetVictory: return (BurnArt.Sweet(0), Color.white, new Color(0.8f, 1f, 0.95f), 50f, false);
-                case CelebrationStyle.BarnDance: return (BurnArt.CowboyHat, Color.white, new Color(1f, 0.92f, 0.75f), 50f, false);
-                case CelebrationStyle.StandingOvation: return (FxSprites.Note(1), new Color(0.4f, 0.9f, 1f), new Color(1f, 0.4f, 0.7f), 40f, true);
-                case CelebrationStyle.GardenParty: return (BurnArt.Bloom(1), Color.white, new Color(1f, 0.95f, 0.8f), 46f, false);
-                case CelebrationStyle.FolkFestival: return (BurnArt.Bloom(5), Color.white, Color.white, 48f, false);
-                case CelebrationStyle.ChefsSpecial: return (BurnArt.Food(0), Color.white, Color.white, 46f, false);
-                case CelebrationStyle.PharaohRise: return (FxSprites.Sparkle, new Color(1f, 0.87f, 0.5f), new Color(0.3f, 0.55f, 1f), 36f, false);
-                case CelebrationStyle.DragonRoar: return (FxSprites.Dot, new Color(0.9f, 1f, 0.65f), new Color(0.15f, 0.9f, 0.5f), 30f, true);
-                case CelebrationStyle.Supernova: return (FxSprites.Star, new Color(1f, 0.82f, 0.5f), new Color(0.8f, 0.45f, 1f), 32f, true);
-                case CelebrationStyle.WhiteGoal: return (FxSprites.Football, Color.white, new Color(0.8f, 0.83f, 0.9f), 34f, false);
-                case CelebrationStyle.GrandFinale: return (FxSprites.Star, new Color(1f, 0.85f, 0.4f), new Color(0.75f, 0.4f, 1f), 34f, true);
-                case CelebrationStyle.FullSteam: return (FxSprites.SmallCog, new Color(1f, 0.8f, 0.4f), new Color(0.9f, 0.55f, 0.35f), 36f, false);
-                case CelebrationStyle.Cloudburst: return (FxSprites.RainLine, new Color(0.8f, 0.94f, 1f), new Color(0.4f, 0.7f, 1f), 54f, false);
-                case CelebrationStyle.AzureAwakening: return (FxSprites.Dot, new Color(0.75f, 0.95f, 1f), new Color(0.15f, 0.5f, 1f), 26f, true);
-                case CelebrationStyle.OniRising: return (FxSprites.Petal, new Color(0.85f, 0.12f, 0.2f), new Color(1f, 0.78f, 0.3f), 30f, false);
-                default: return (FxSprites.Streak, Color.white, new Color(0.35f, 0.9f, 0.85f), 70f, false);
-            }
+            WinShow.Create(box.rectTransform, style, area);
         }
 
         // shop

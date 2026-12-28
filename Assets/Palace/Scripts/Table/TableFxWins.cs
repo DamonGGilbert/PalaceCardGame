@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Palace.Core;
 using UnityEngine;
 using UnityEngine.UI;
 using Random = UnityEngine.Random;
@@ -134,6 +135,57 @@ namespace Palace
             return img;
         }
 
+        // The same show on a small tile: silent, fewer bits, and straight to the bang.
+        public void PlaySmall(CelebrationStyle style)
+        {
+            ClearSmall();
+            StartCoroutine(CelebrateRoutine(Vector2.zero, style));
+        }
+
+        // A burn on a small tile, and what to do once the last spark has gone.
+        public void PlaySmallBurn(IReadOnlyList<Card> cards, FxStyle style, System.Action done)
+        {
+            ClearSmall();
+            StartCoroutine(Routine());
+
+            IEnumerator Routine()
+            {
+                yield return Burn(cards, new Vector2(0f, -60f), 1.02f, style);
+                for (float waited = 0f; live.Count > 0 && waited < 0.7f; waited += Time.unscaledDeltaTime) yield return null;
+                done();
+            }
+        }
+
+        // Takes away whatever the last small show left.
+        public void ClearSmall()
+        {
+            StopAllCoroutines();
+            foreach (Particle p in live) if (p.Image != null) { p.Image.gameObject.SetActive(false); spare.Push(p); }
+            live.Clear();
+            foreach (Transform child in Layer) if (child.gameObject.activeSelf) Destroy(child.gameObject);
+            small = true;
+            frozen = false;
+        }
+
+        // Everything stops where it is.
+        public void Freeze()
+        {
+            StopAllCoroutines();
+            frozen = true;
+        }
+
+        // How far in a small show looks its best, in seconds.
+        public static float BestMoment(CelebrationStyle style)
+        {
+            switch (style)
+            {
+                case CelebrationStyle.Thunderclap: return 1.65f; // between flashes
+                case CelebrationStyle.SmokeBomb: return 1f;
+                case CelebrationStyle.Fireworks: return 1.6f;
+                default: return 1.9f;
+            }
+        }
+
         private RectTransform winRoot;
         public bool Celebrating => winRoot != null; // a win is still playing
 
@@ -150,10 +202,10 @@ namespace Palace
             StartCoroutine(Lights(root, w, area, middle, LengthOf(style)));
 
             // 1. A comet leaps from the winner's seat to the middle.
-            AudioManager.Play(Sfx.Whoosh, 0.6f);
-            Ripple(at, new Color(w.A.r, w.A.g, w.A.b, 0.9f));
+            Sound(Sfx.Whoosh, 0.6f);
+            if (!small) Ripple(at, new Color(w.A.r, w.A.g, w.A.b, 0.9f));
             float life = 0f;
-            while (life < 0.6f && root != null)
+            while (!small && life < 0.6f && root != null)
             {
                 life += Time.unscaledDeltaTime;
                 float t = Mathf.Clamp01(life / 0.6f);
@@ -165,9 +217,9 @@ namespace Palace
             if (root == null) yield break;
 
             // 2. Bang: a flash, shock rings, a great burst, and the big pictures crash in.
-            AudioManager.Play(Sfx.Boom, 0.5f);
-            AudioManager.Play(Sfx.Crowd, 0.8f);
-            if (full) Haptics.Buzz();
+            Sound(Sfx.Boom, 0.5f);
+            Sound(Sfx.Crowd, 0.8f);
+            if (full) Buzz();
             Blast(w, middle, 46, 1150f * k, 46f * k);
             StartCoroutine(Shock(root, middle, w.A, hw * 2.4f, 0f));
             StartCoroutine(Shock(root, middle, w.B, hw * 2.9f, 0.12f));
@@ -197,7 +249,7 @@ namespace Palace
                 {
                     shot += 0.36f;
                     int side = round++ % 2 == 0 ? -1 : 1;
-                    AudioManager.Play(Sfx.Pop, 0.45f);
+                    Sound(Sfx.Pop, 0.45f);
                     for (int i = 0; i < 24; i++)
                     {
                         float a = Random.Range(52f, 80f) * Mathf.Deg2Rad, v = Random.Range(650f, 1250f) * (full ? 1f : 0.72f);
@@ -211,7 +263,7 @@ namespace Palace
             if (root == null) yield break;
 
             // 4. One last burst to finish.
-            AudioManager.Play(Sfx.Boom, 0.35f);
+            Sound(Sfx.Boom, 0.35f);
             StartCoroutine(FlashScreen(root, area, Color.Lerp(w.A, Color.white, 0.5f), 0.25f));
             StartCoroutine(Shock(root, middle, w.A, hw * 2.6f, 0f));
             Blast(w, middle, 40, 1000f * k, 44f * k);
@@ -247,6 +299,7 @@ namespace Palace
         // One flying bit in the win's own shapes and colours.
         private void Bit(WinLook w, Vector2 at, Vector2 velocity, float life, float size, float gravity)
         {
+            if (small) { if (Random.value < 0.6f) return; size *= 1.5f; }
             Sprite sprite = w.Bits[Random.Range(0, w.Bits.Length)];
             Color c = w.Rainbow ? Bright[Random.Range(0, Bright.Length)] : Color.Lerp(w.A, w.B, Random.value);
             if (sprite == FxSprites.Puff) { c.a = 0.6f; size *= 2f; }
@@ -317,7 +370,7 @@ namespace Palace
         // Eyes slide in from every edge and open, look all about, then every one of them turns and stares straight out at the players.
         private IEnumerator AllSeeing(RectTransform root, Vector2 middle, float k, float hw, float hh)
         {
-            AudioManager.Play(Sfx.Dread, 0.5f);
+            Sound(Sfx.Dread, 0.5f);
             var eyes = new List<(RectTransform group, RectTransform iris, Image glow, Vector2 home, Vector2 from, float delay, float size, Vector2 look, float nextLook)>();
             int cols = k < 1f ? 4 : 7, rows = k < 1f ? 3 : 4;
             for (int r = 0; r < rows; r++)
@@ -348,8 +401,8 @@ namespace Palace
                 if (!stared && time >= stare)
                 {
                     stared = true;
-                    AudioManager.Play(Sfx.Boom, 0.3f);
-                    Haptics.Buzz();
+                    Sound(Sfx.Boom, 0.3f);
+                    Buzz();
                 }
                 for (int i = 0; i < eyes.Count; i++)
                 {
@@ -405,13 +458,13 @@ namespace Palace
                         foreach (Vector2 home in homes)
                             Emit(home + new Vector2(Random.Range(-0.25f, 0.25f), 0.05f) * size, FxSprites.Coin, new Vector2(Random.Range(-260f, 260f) * k, Random.Range(420f, 820f) * k), 1.5f, Random.Range(34f, 58f) * k,
                                 w.A, Clear(w.B), -1100f * k, Random.Range(-300f, 300f), 0f, 0.6f);
-                        if (Random.value < 0.15f) AudioManager.PlayNote(12 + Random.Range(0, 3) * 4, 0.2f);
+                        if (Random.value < 0.15f) Note(12 + Random.Range(0, 3) * 4, 0.2f);
                         yield return tick;
                     }
                     break;
 
                 case CelebrationStyle.Firestorm: // the dragons breathe fire, and the floor is alight
-                    AudioManager.Play(Sfx.Roar, 0.6f);
+                    Sound(Sfx.Roar, 0.6f);
                     while (Still())
                     {
                         foreach (Vector2 home in homes)
@@ -437,7 +490,7 @@ namespace Palace
                             StartCoroutine(StrikeDown(root, new Vector2(x + Random.Range(-0.12f, 0.12f) * hw, hh + 20f), new Vector2(x, -hh * Random.Range(0.62f, 0.92f)), w.B, k));
                         }
                         StartCoroutine(FlashScreen(root, Layer.rect, new Color(0.75f, 0.88f, 1f), count == 5 ? 0.5f : 0.22f));
-                        AudioManager.Play(Sfx.Thunder, count == 5 ? 0.7f : 0.4f);
+                        Sound(Sfx.Thunder, count == 5 ? 0.7f : 0.4f);
                         yield return new WaitForSecondsRealtime(i == 5 ? 0.6f : 0.36f);
                     }
                     break;
@@ -449,7 +502,7 @@ namespace Palace
                         Vector2 hit = new Vector2(Random.Range(-0.85f, 0.85f) * hw, Random.Range(-0.7f, 0.85f) * hh);
                         var splat = Layered(root, BurnArt.BigSplat, c, Vector2.one * Random.Range(280f, 460f) * k, hit);
                         splat.rectTransform.localEulerAngles = new Vector3(0f, 0f, Random.Range(-25f, 25f));
-                        AudioManager.Play(Sfx.Pop, 0.6f);
+                        Sound(Sfx.Pop, 0.6f);
                         Spray(hit, FxSprites.Splat, c, 10, 520f * k, 40f * k, 0.7f, -600f);
                         StartCoroutine(Tween.Run(1.5f, t =>
                         {
@@ -471,7 +524,7 @@ namespace Palace
                         beam.rectTransform.pivot = new Vector2(0f, 0.5f);
                         beams.Add(beam);
                     }
-                    AudioManager.Play(Sfx.Laser, 0.5f);
+                    Sound(Sfx.Laser, 0.5f);
                     while (Going())
                     {
                         float on = Mathf.Clamp01(time * 5f) * Mathf.Clamp01((last - time) * 4f);
@@ -498,7 +551,7 @@ namespace Palace
                         float tone = 0.65f + 0.175f * (n / across); // the far rows are darker
                         waves.Add(Layered(root, BurnArt.Wave, new Color(tone, tone, tone), Vector2.one * each, new Vector2(0f, -hh * 3f)));
                     }
-                    AudioManager.Play(Sfx.Splash, 0.7f);
+                    Sound(Sfx.Splash, 0.7f);
                     while (Going())
                     {
                         float up = Mathf.Sin(time / last * Mathf.PI);
@@ -531,7 +584,7 @@ namespace Palace
 
                 case CelebrationStyle.SmokeBomb: // the bomb goes off: a ring of thick smoke bursts out, then it pours in from every side
                 {
-                    AudioManager.Play(Sfx.Boom, 0.4f);
+                    Sound(Sfx.Boom, 0.4f);
                     Color thick = new Color(0.42f, 0.40f, 0.50f, 0.9f), pale = new Color(0.78f, 0.76f, 0.86f, 0.75f);
                     for (int i = 0; i < 34; i++)
                     {
@@ -637,7 +690,7 @@ namespace Palace
                 case CelebrationStyle.Blizzard:
                 {
                     bool snow = style == CelebrationStyle.Blizzard;
-                    AudioManager.Play(Sfx.Whoosh, 0.6f);
+                    Sound(Sfx.Whoosh, 0.6f);
                     if (style == CelebrationStyle.CheckeredFlag) StartCoroutine(RacePast(root, hw, hh, k, Still));
                     if (style == CelebrationStyle.GaleForce) StartCoroutine(Twisters(root, homes, size, hw, hh, k, Still));
                     while (Still())
@@ -651,7 +704,7 @@ namespace Palace
                 }
 
                 case CelebrationStyle.Hoedown: // dust off the floor
-                    AudioManager.Play(Sfx.Boing, 0.6f);
+                    Sound(Sfx.Boing, 0.6f);
                     while (Still())
                     {
                         Emit(new Vector2(Random.Range(-hw, hw), -hh), FxSprites.Puff, new Vector2(Random.Range(-120f, 120f), Random.Range(120f, 320f)) * k, 1.3f, Random.Range(200f, 360f) * k, new Color(0.85f, 0.62f, 0.38f, 0.55f), new Color(0.6f, 0.4f, 0.22f, 0f), 0f, 20f, 20f);
@@ -690,7 +743,7 @@ namespace Palace
                 Emit(Vector2.Lerp(from, to, 1f - (1f - t) * (1f - t)), FxSprites.Dot, new Vector2(Random.Range(-30f, 30f), -120f), 0.4f, 30f * k, new Color(1f, 0.9f, 0.6f), new Color(1f, 0.4f, 0.1f, 0f), -100f, 0f, 0f);
                 yield return null;
             }
-            AudioManager.Play(Sfx.Boom, 0.22f);
+            Sound(Sfx.Boom, 0.22f);
             Ripple(to, new Color(c.r, c.g, c.b, 0.8f));
             Emit(to, FxSprites.Dot, Vector2.zero, 0.3f, 420f * k, new Color(1f, 1f, 1f, 0.8f), Clear(c), 0f, 0f, 0f);
             for (int i = 0; i < 40; i++)

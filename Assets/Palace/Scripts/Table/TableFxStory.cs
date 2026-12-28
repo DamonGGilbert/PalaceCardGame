@@ -30,7 +30,7 @@ namespace Palace
                     if (now != step[i])
                     {
                         step[i] = now;
-                        AudioManager.Play(now == 4 ? Sfx.Pop : Sfx.Reveal, 0.3f);
+                        Sound(now == 4 ? Sfx.Pop : Sfx.Reveal, 0.3f);
                         if (now == 1) s.Cards[i].gameObject.SetActive(false);
                         if (now < 4) birds[i].sprite = BurnArt.Folded(now - 1);
                         else for (int n = 0; n < 7; n++) Emit(s.Homes[i], FxSprites.Sparkle, Random.insideUnitCircle * u * 1.6f, 0.5f, u * 0.2f, Color.Lerp(paper, Color.white, 0.5f), Clear(paper), 0f, 0f, 0f);
@@ -80,7 +80,7 @@ namespace Palace
             var inside = new bool[s.N];
             for (int i = 0; i < s.N; i++) caught[i] = -1f;
             bool rush = false;
-            AudioManager.Play(Sfx.Horn, 0.5f);
+            Sound(Sfx.Horn, 0.5f);
             yield return Act(s, 2.3f, t =>
             {
                 float show = Part(t, 0f, 0.12f) * (1f - Part(t, 0.88f, 1f)), go = Part(t, 0.08f, 0.96f), x = Mathf.Lerp(start, end, go), shake = Mathf.Sin(t * 90f) * u * 0.012f;
@@ -93,14 +93,14 @@ namespace Palace
                 }
                 beam.rectTransform.anchoredPosition = new Vector2(x + size * 0.42f + u * 1.4f, rail + floor + size * 0.08f);
                 beam.color = new Color(1f, 0.93f, 0.7f, 0.4f * Part(t, 0.02f, 0.1f));
-                if (!rush && t > 0.12f) { rush = true; AudioManager.Play(Sfx.Whoosh, 0.7f); AudioManager.Play(Sfx.Boom, 0.35f); }
+                if (!rush && t > 0.12f) { rush = true; Sound(Sfx.Whoosh, 0.7f); Sound(Sfx.Boom, 0.35f); }
 
                 for (int i = 0; i < s.N; i++)
                 {
                     float nose = x + size * 0.46f, wagon = -gap * (1 + i % wagons) + (i % 3 - 1) * size * 0.2f;
                     if (caught[i] < 0f)
                     {
-                        if (nose > s.Homes[i].x - s.W * 0.6f) { caught[i] = t; AudioManager.Play(Sfx.CardPlay, 0.4f); }
+                        if (nose > s.Homes[i].x - s.W * 0.6f) { caught[i] = t; Sound(Sfx.CardPlay, 0.4f); }
                         else { s.Cards[i].anchoredPosition = s.Homes[i] + Random.insideUnitCircle * (u * 0.018f * Part(t, 0.05f, 0.2f)); continue; }
                     }
                     // thrown clear over the engine, then down into the wagon as it comes past
@@ -115,7 +115,7 @@ namespace Palace
                     if (k >= 1f && !inside[i])
                     {
                         inside[i] = true;
-                        AudioManager.Play(Sfx.CardPlay, 0.35f);
+                        Sound(Sfx.CardPlay, 0.35f);
                         for (int n = 0; n < 6; n++) Emit(seat, FxSprites.Puff, new Vector2(Random.Range(-1f, 1f), Random.Range(0.3f, 1.1f)) * u, 0.5f, u * 0.3f, Mist, MistGone, 60f, 60f, 0f);
                     }
                 }
@@ -138,7 +138,7 @@ namespace Palace
             }
             var hills = new List<Image>();
             for (int i = 0; i < 4; i++) hills.Add(Layered(root, BurnArt.PaperHill(i), land[i], new Vector2(hw * 3f, hh * 0.95f), new Vector2(0f, -hh * 2f)));
-            AudioManager.Play(Sfx.Reveal, 0.5f);
+            Sound(Sfx.Reveal, 0.5f);
             float time = 0f;
             while (root != null && time < 2.6f)
             {
@@ -182,7 +182,7 @@ namespace Palace
             for (int i = 0; i < 9; i++) ties.Add(Layered(root, null, Color.clear, Vector2.one, middle));
             var train = Layered(root, BurnArt.TrainFront, Color.clear, Vector2.one * size, middle);
             var lamp = Layered(root, FxSprites.Dot, Color.clear, Vector2.one * hh, middle);
-            AudioManager.Play(Sfx.Horn, 0.5f);
+            Sound(Sfx.Horn, 0.5f);
             bool arrive = false;
             float time = 0f;
             while (root != null && time < 2.6f)
@@ -207,8 +207,8 @@ namespace Palace
                 if (!arrive && come >= 1f)
                 {
                     arrive = true;
-                    AudioManager.Play(Sfx.Boom, 0.5f);
-                    AudioManager.Play(Sfx.Whoosh, 0.6f);
+                    Sound(Sfx.Boom, 0.5f);
+                    Sound(Sfx.Whoosh, 0.6f);
                     Flash(middle, new Color(0.8f, 1f, 0.95f, 0.6f), hh * 2.2f);
                     Ripple(middle, new Color(0.4f, 1f, 0.88f, 0.9f));
                 }

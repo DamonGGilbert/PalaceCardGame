@@ -372,7 +372,7 @@ namespace Palace
 
         // Your own effect theme (used for the direction ring); each burn passes the burner's style.
         public FxStyle Style = FxStyle.Classic;
-        private const int MaxParticles = 480;
+        private const int MaxParticles = 480, MaxSmall = 90;
 
         private TableView table;
         private readonly List<Particle> live = new List<Particle>();
@@ -395,6 +395,12 @@ namespace Palace
             fx.ownCards = cards;
             return fx;
         }
+
+        // A win played small and silent on its Customise tile (WinTile).
+        private bool small, frozen;
+        private void Sound(Sfx sfx, float volume = 1f) { if (!small) AudioManager.Play(sfx, volume); }
+        private void Note(int semitone, float volume = 1f) { if (!small) AudioManager.PlayNote(semitone, volume); }
+        private void Buzz() { if (!small) Haptics.Buzz(); }
 
         private RectTransform ownLayer;
         private CardTheme ownCards;
@@ -433,7 +439,7 @@ namespace Palace
             var color = new Color(0.55f, 0.82f, 1f, 1f);
             var img = UIBuild.Image("Skip", Layer, FxSprites.NoEntry, color, new Vector2(120f, 120f), at);
             var rt = img.rectTransform;
-            AudioManager.Play(Sfx.Skip, 0.6f);
+            Sound(Sfx.Skip, 0.6f);
             yield return Tween.Run(0.25f, t => rt.localScale = Vector3.one * (t < 0.7f ? Mathf.Lerp(0f, 1.25f, t / 0.7f) : Mathf.Lerp(1.25f, 1f, (t - 0.7f) / 0.3f)), x => x);
             yield return Tween.Wait(0.45f);
             yield return Tween.Run(0.3f, t =>
@@ -568,7 +574,7 @@ namespace Palace
                     {
                         turned[i] = true;
                         notes[i].gameObject.SetActive(true);
-                        AudioManager.PlayNote(Chord[i % Chord.Length], Mathf.Lerp(0.4f, 0.85f, i / 5f)); // louder and higher each time
+                        Note(Chord[i % Chord.Length], Mathf.Lerp(0.4f, 0.85f, i / 5f)); // louder and higher each time
                         for (int s = 0; s < 5; s++) Spawn(look, home + new Vector2(Random.Range(-w * 0.4f, w * 0.4f), Random.Range(-h * 0.3f, h * 0.2f)));
                         Emit(home, FxSprites.Ring, Vector2.zero, 0.45f, h * 1.1f, new Color(1f, 1f, 1f, 0.6f), new Color(notes[i].color.r, notes[i].color.g, notes[i].color.b, 0f), 0f, 0f, 0f);
                     }
@@ -600,7 +606,7 @@ namespace Palace
             ball.raycastTarget = false;
             var rt = ball.rectTransform;
             Vector2 from = hit + new Vector2(-260f, -430f);
-            AudioManager.Play(Sfx.Kick, 0.8f);
+            Sound(Sfx.Kick, 0.8f);
             yield return Tween.Run(Mathf.Max(0.2f, Tween.Scaled(0.3f)), t =>
             {
                 if (rt == null) return;
@@ -612,8 +618,8 @@ namespace Palace
             }, x => x);
             if (rt == null) yield break; // a new game cleared the table
 
-            AudioManager.Play(Sfx.Kick, 1f);
-            AudioManager.Play(Sfx.Crowd, 0.5f);
+            Sound(Sfx.Kick, 1f);
+            Sound(Sfx.Crowd, 0.5f);
             Ripple(hit, look.Ripple);
             Ripple(hit, new Color(1f, 1f, 1f, 0.8f), 0.07f);
             for (int i = 0; i < 16; i++) Spawn(look, hit + Random.insideUnitCircle * (h * 0.3f));
@@ -772,9 +778,9 @@ namespace Palace
                 {
                     int i = notes.Count;
                     var (semitone, length, step) = tune[i];
-                    AudioManager.PlayNote(semitone, 0.85f);
-                    if (length > 1 || i == 1) AudioManager.PlayNote(i == tune.Length - 1 ? -12 : semitone - 12, 0.4f); // a soft low note under the long ones
-                    if (i == tune.Length - 1) { AudioManager.PlayNote(4, 0.45f); AudioManager.PlayNote(7, 0.45f); }        // and a full chord to finish
+                    Note(semitone, 0.85f);
+                    if (length > 1 || i == 1) Note(i == tune.Length - 1 ? -12 : semitone - 12, 0.4f); // a soft low note under the long ones
+                    if (i == tune.Length - 1) { Note(4, 0.45f); Note(7, 0.45f); }        // and a full chord to finish
                     Color c = MusicArt.Colours[i % MusicArt.Colours.Length];
                     Vector2 head = new Vector2(left + 128f + i * (width - 178f) / (tune.Length - 1), bottom + step * space * 0.5f);
                     for (int ledger = 10; ledger <= step; ledger += 2)
@@ -842,7 +848,7 @@ namespace Palace
             if (root == null) yield break;
 
             // The shot: from the winner, bending away and then into the top corner.
-            AudioManager.Play(Sfx.Kick, 0.9f);
+            Sound(Sfx.Kick, 0.9f);
             ball.gameObject.SetActive(true);
             Vector2 start = at - root.anchoredPosition, corner = new Vector2(size * 0.33f, -size * 0.03f), bend = (start + corner) * 0.5f + new Vector2(280f, 90f);
             yield return Tween.Run(0.5f, t =>
@@ -856,7 +862,7 @@ namespace Palace
             }, x => x);
             if (root == null) yield break;
 
-            AudioManager.Play(Sfx.Crowd, 0.9f);
+            Sound(Sfx.Crowd, 0.9f);
             Ripple(root.anchoredPosition + corner, new Color(team.r, team.g, team.b, 0.95f));
             // Inside the net, so the big WINS banner never covers it.
             var shout = UIKit.Label(root, "GOAL!", 92f, new Vector2(700f, 120f), new Vector2(0f, size * -0.2f), TMPro.TextAlignmentOptions.Center, Color.white, true);
@@ -908,7 +914,7 @@ namespace Palace
         private void Emit(Vector2 at, Sprite sprite, Vector2 velocity, float life, float size, Color hot, Color cool,
             float gravity, float spin, float wobble, float aspect = 1f)
         {
-            if (live.Count >= MaxParticles) return;
+            if (live.Count >= (small ? MaxSmall : MaxParticles)) return;
             Particle p = null;
             while (p == null && spare.Count > 0)
             {
@@ -939,6 +945,7 @@ namespace Palace
 
         private void Update()
         {
+            if (frozen) return;
             float dt = Time.unscaledDeltaTime;
             TickPieces(dt);
             for (int i = live.Count - 1; i >= 0; i--)

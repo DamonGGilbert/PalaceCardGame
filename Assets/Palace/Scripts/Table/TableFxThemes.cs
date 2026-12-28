@@ -20,7 +20,7 @@ namespace Palace
             var road = s.Prop(FxSprites.Dot, Color.clear, new Vector2(s.Half * 3f, u * 0.5f), s.C - new Vector2(0f, u * 0.55f));
             sun.transform.SetAsFirstSibling();
             road.transform.SetAsFirstSibling();
-            AudioManager.Play(Sfx.Whoosh, 0.7f);
+            Sound(Sfx.Whoosh, 0.7f);
             bool arrived = false;
             yield return Act(s, 1.5f, t =>
             {
@@ -47,7 +47,7 @@ namespace Palace
                 {
                     arrived = true;
                     Ripple(vp, NeonPink);
-                    AudioManager.Play(Sfx.Laser, 0.4f);
+                    Sound(Sfx.Laser, 0.4f);
                     Spray(vp, FxSprites.Sparkle, NeonCyan, 14, u * 3f, u * 0.2f);
                 }
             });
@@ -59,7 +59,7 @@ namespace Palace
             float u = s.H;
             var bars = new List<Image>();
             for (int i = 0; i < 4; i++) bars.Add(s.Prop(null, Color.clear, new Vector2(s.Half * 2.6f, u * Random.Range(0.06f, 0.16f)), s.C));
-            AudioManager.Play(Sfx.Laser, 0.45f);
+            Sound(Sfx.Laser, 0.45f);
             var jitter = new float[s.N];
             float next = 0f;
             bool popped = false;
@@ -69,7 +69,7 @@ namespace Palace
                 {
                     next = t + 0.06f;
                     for (int i = 0; i < s.N; i++) jitter[i] = Random.value < 0.6f ? Random.Range(-0.18f, 0.18f) * s.W : 0f;
-                    if (t < 0.6f && Random.value < 0.3f) AudioManager.Play(Sfx.Pew, 0.15f);
+                    if (t < 0.6f && Random.value < 0.3f) Sound(Sfx.Pew, 0.15f);
                 }
                 for (int b = 0; b < bars.Count; b++)
                 {
@@ -95,7 +95,7 @@ namespace Palace
                 if (!popped && t > 0.85f)
                 {
                     popped = true;
-                    AudioManager.Play(Sfx.Pop, 0.4f);
+                    Sound(Sfx.Pop, 0.4f);
                     foreach (var h in s.Homes) Spray(h, FxSprites.Sparkle, NeonCyan, 6, u * 2f, u * 0.18f);
                 }
             });
@@ -139,7 +139,7 @@ namespace Palace
             var bars = new List<Image>();
             for (int i = 0; i < 6; i++) bars.Add(Layered(root, null, Color.clear, new Vector2(hw * 2.2f, Random.Range(18f, 60f) * k), middle));
             Color[] tints = { NeonPink, NeonCyan, NeonMint, new Color(0.75f, 0.5f, 1f) };
-            AudioManager.Play(Sfx.Laser, 0.35f);
+            Sound(Sfx.Laser, 0.35f);
             float time = 0f;
             while (root != null && time < 2.4f)
             {
@@ -169,7 +169,7 @@ namespace Palace
                 float size = Random.Range(90f, 170f) * k;
                 lanterns.Add((Layered(root, BurnArt.Lantern, Color.clear, Vector2.one * size, middle), Random.Range(-0.95f, 0.95f) * hw, i * 0.16f, Random.Range(0.55f, 0.85f), size));
             }
-            AudioManager.Play(Sfx.Dread, 0.3f);
+            Sound(Sfx.Dread, 0.3f);
             float time = 0f;
             while (root != null && time < 2.6f)
             {
