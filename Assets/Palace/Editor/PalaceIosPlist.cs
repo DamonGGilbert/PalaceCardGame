@@ -1,5 +1,6 @@
 #if UNITY_IOS
 using System.IO;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEditor.Callbacks;
 using UnityEditor.iOS.Xcode;
@@ -41,6 +42,24 @@ namespace Palace.EditorTools
             project.ReadFromFile(projectPath);
             project.AddFrameworkToProject(project.GetUnityFrameworkTargetGuid(), "StoreKit.framework", false);
             project.WriteToFile(projectPath);
+            FixNotificationPart(projectPath, pathToBuiltProject);
+        }
+
+        // The Push Notifications package (5.0.0) adds a small extra program to the project. When it's made on Windows, the package writes this PC's
+        // own folders and a misspelt setting into it, which a Mac can't build.
+        private static void FixNotificationPart(string projectPath, string builtProject)
+        {
+            string text = File.ReadAllText(projectPath);
+            if (!text.Contains("notificationservice")) return;
+            string folder = builtProject.Replace('\\', '/').TrimEnd('/') + "/";
+            text = Regex.Replace(text, "\"[A-Za-z]:[^\"\\n]*\"", m =>
+            {
+                string path = Regex.Replace(m.Value.Trim('"').Replace('\\', '/'), "/+", "/");
+                return path.StartsWith(folder, System.StringComparison.OrdinalIgnoreCase) ? "\"" + path.Substring(folder.Length) + "\"" : m.Value;
+            });
+            text = text.Replace("ARCHS = \"$(ARCHS_STANDARD\";", "ARCHS = arm64;");
+            File.WriteAllText(projectPath, text);
+            if (Regex.IsMatch(text, "\"[A-Za-z]:[/\\\\]")) UnityEngine.Debug.LogError("The iPhone project still has a Windows folder in it, so a Mac can't build it.");
         }
     }
 }

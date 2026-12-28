@@ -410,7 +410,8 @@
 - [x] The program that decides who may send what (`Cloud/ShedheadFriends`, checked by `Cloud/Tests`): friends only for invites, nothing from
       people you declined, one invite per friend every 5 minutes, 60 messages a day, rude names hidden
 - [x] Friend requests wait in the cloud, so they arrive even if you're never on at the same time. The older way carries on until the cloud is switched on
-- [x] iPhone: the GitHub build keeps the notification permission. Not tried until the next build
+- [x] iPhone: a trial build with the notification package worked on a project copy. Two faults the package has on Windows are corrected after each
+      build, and the GitHub build keeps the notification permission. The GitHub part is not tried until the next upload
 - [ ] **You:** set up the accounts, one part at a time (Docs/Phone-Notifications-Setup.md)
 - [ ] **You:** say yes to the privacy wording (Docs/Phone-Notifications-Privacy-Draft.md)
 - [ ] Try it on one Android phone and one iPhone
