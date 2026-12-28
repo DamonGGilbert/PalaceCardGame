@@ -21,6 +21,7 @@ namespace Palace
         public static bool Tutorial;       // the guided first game
         public static bool SwapMode;       // optional "swap before play" mode
         public static Core.HouseRules Rules; // the chosen game mode (null = Classic, plus SwapMode)
+        public static bool Resume;         // carry on the saved game (SavedMatch) instead of dealing a new one
         public static bool Duel;           // the daily Quick Duel (cleared whenever the menu opens)
         public static bool Wave;           // a game of the daily Five Waves (WaveRun; cleared whenever the menu opens)
 

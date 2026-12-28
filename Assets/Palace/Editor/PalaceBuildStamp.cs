@@ -18,6 +18,9 @@ namespace Palace.EditorTools
                 : report.summary.platform == BuildTarget.iOS ? PlayerSettings.iOS.buildNumber : "";
             File.WriteAllText(FilePath, number);
             AssetDatabase.ImportAsset(FilePath, ImportAssetOptions.ForceSynchronousImport);
+            // Crash reports (Unity Dashboard > Diagnostics) are always on in the phone builds.
+            if (report.summary.platform == BuildTarget.Android || report.summary.platform == BuildTarget.iOS)
+                UnityEditor.EngineDiagnostics.EngineDiagnosticsSettings.enabled = true;
         }
     }
 }

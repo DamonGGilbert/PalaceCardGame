@@ -493,6 +493,13 @@ namespace Palace.Core
             return true;
         }
 
+        // Everything about a run that isn't in the state, for GameSave.
+        internal (bool copyOnly, int offered, bool after, bool made) RunDetails
+        {
+            get => (runCopyOnly, offeredAceId, runAfterChoice, runChoiceMade);
+            set => (runCopyOnly, offeredAceId, runAfterChoice, runChoiceMade) = value;
+        }
+
         private bool runCopyOnly; // host only: the run so far is only 3s copying the card below (e.g. an Ace's value)
         private int offeredAceId = -1; // host only: an Ace (or a face-down 3) picked up during this run, which the player may play for the run or keep
 

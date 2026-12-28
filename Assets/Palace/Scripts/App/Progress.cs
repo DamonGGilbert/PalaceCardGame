@@ -238,6 +238,17 @@ namespace Palace
             RollDailiesIfNeeded();
         }
 
+        public static int GameXp => gameXp;
+
+        // Carrying on a saved game (SavedMatch).
+        public static void ResumeGame(PlayCoins soFar, int xp)
+        {
+            StartGame();
+            pickedUp = soFar.PickedUp;
+            bigPickUp = soFar.BigPickUp;
+            gameXp = xp;
+        }
+
         // Something the local player did. Called as each event is shown on the table.
         public static void OnLocalEvent(GameEvent e, int localPlayer)
         {

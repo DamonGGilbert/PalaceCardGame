@@ -22,6 +22,7 @@ internal static class Program
         FiveWaves();
         DontGetBurned();
         Sudoku();
+        SavedGames();
         Console.WriteLine();
         Console.WriteLine($"RESULT: {passed} passed, {failed} failed");
         return failed == 0 ? 0 : 1;
@@ -1890,6 +1891,68 @@ internal static class Program
         for (int i = row0; i < row0 + 6; i++) if (w.At(i) > 0) there = w.At(i);
         if (there > 0) { w.Set(empty, there); Check(w.Clashes(empty) && w.Hint() == empty && !w.Clashes(empty), "a repeated number clashes, and a hint puts the mistake right first"); }
     }
+
+    // Every move of whole games, played side by side with a copy that's saved and loaded after each one.
+    private static void SavedGames()
+    {
+        Section("saved games");
+        var fields = typeof(HouseRules).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+        bool rulesKept = true;
+        foreach (var f in fields)
+        {
+            var odd = new HouseRules();
+            if (f.FieldType == typeof(bool)) f.SetValue(odd, !(bool)f.GetValue(odd)); else f.SetValue(odd, (int)f.GetValue(odd) + 1);
+            var g = PalaceGame.Create(new[] { "A", "B" }, new[] { true, true }, f.Name == nameof(HouseRules.FaceDownCards) ? odd : new HouseRules(), 3);
+            var back = Again(new PalaceGame(g.State, odd, 1)); // (otherwise dealt by the usual rules)
+            if (!fields.All(x => Equals(x.GetValue(odd), x.GetValue(back.Rules)))) { rulesKept = false; Console.WriteLine("     " + f.Name); }
+        }
+        Check(rulesKept, "every house rule is kept");
+
+        int games = 0, moves = 0, phases = 0;
+        string wrong = null;
+        for (int seed = 1; seed <= 120 && wrong == null; seed++)
+        {
+            int n = 2 + seed % 9;
+            var rules = new HouseRules { SwapBeforePlay = seed % 5 == 0, DeckCount = seed % 3, HandCards = 3 + seed % 3, EightCounters = seed % 7 != 0, FaceDownRuns = seed % 11 != 0 };
+            var names = Enumerable.Range(0, n).Select(i => "P" + i).ToArray();
+            var bots = names.Select((_, i) => i > 0).ToArray();
+            PalaceGame a = PalaceGame.Create(names, bots, rules, seed), b = Again(PalaceGame.Create(names, bots, rules, seed));
+            Random ra = new Random(seed), rb = new Random(seed);
+            for (int step = 0; step < 5000 && a.State.Phase != GamePhase.GameOver; step++)
+            {
+                if (a.State.Phase == GamePhase.Swapping) { int p = a.State.Players.First(x => !x.SwapReady).Index; a.FinishSwap(p); b.FinishSwap(p); }
+                else
+                {
+                    int actor = a.State.ActingPlayer;
+                    BotBrain.Execute(a, actor, BotBrain.Decide(a, actor, ra, BotLevel.Normal));
+                    BotBrain.Execute(b, actor, BotBrain.Decide(b, actor, rb, BotLevel.Normal));
+                }
+                moves++;
+                phases |= 1 << (int)a.State.Phase;
+                b = Again(b);
+                if (!Bytes(a).SequenceEqual(Bytes(b))) { wrong = "seed " + seed + " step " + step + " " + a.State.Phase; break; }
+            }
+            if (a.State.Phase == GamePhase.GameOver) games++;
+        }
+        Check(wrong == null && games == 120, "120 games (" + moves + " moves) go exactly the same when saved and loaded after every move" + (wrong != null ? ": " + wrong : ""));
+        Check(phases == 127, "they were saved in every kind of turn (" + phases + ")");
+
+        byte[] whole = Bytes(PalaceGame.Create(new[] { "A", "B" }, new[] { false, true }, new HouseRules(), 5));
+        int refused = 0;
+        for (int cut = 0; cut < whole.Length; cut++) try { GameSave.Read(new System.IO.BinaryReader(new System.IO.MemoryStream(whole, 0, cut)), 1); } catch (Exception) { refused++; }
+        Check(refused == whole.Length, "a damaged save is refused");
+    }
+
+    private static byte[] Bytes(PalaceGame g)
+    {
+        var m = new System.IO.MemoryStream();
+        var w = new System.IO.BinaryWriter(m);
+        GameSave.Write(w, g);
+        w.Flush();
+        return m.ToArray();
+    }
+
+    private static PalaceGame Again(PalaceGame g) => GameSave.Read(new System.IO.BinaryReader(new System.IO.MemoryStream(Bytes(g))), 99);
 
     private static int Answers(int[] grid, int cell = 0)
     {

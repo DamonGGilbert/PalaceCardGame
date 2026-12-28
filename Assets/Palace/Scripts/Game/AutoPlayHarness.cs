@@ -26,6 +26,25 @@ namespace Palace
         private string shotsDir;
         private bool midShotTaken, lateShotTaken;
         private static readonly bool AceTest = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-acetest") >= 0;
+        // "-palace-continue N": saves the game as a real one is, and stops dead at turn N. Run it again (N = 0 to play to the end) and it carries on.
+        public static readonly bool ContinueTest = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-continue") >= 0;
+        private int stopAt = -1;
+        private bool resumeShot;
+        private static string Fingerprint(GameState s) => "turn " + s.TurnNumber + " " + s.Phase + " p" + s.ActingPlayer + " deck " + s.DrawPile.Count + " pile " + string.Join("", s.Discard)
+            + " hands " + string.Join("/", s.Players.Select(p => string.Join("", p.Hand) + "+" + p.FaceUpCount + "+" + p.FaceDownCount));
+
+        private IEnumerator StopDead()
+        {
+            string dir = shotsDir;
+            controller.HoldAutoPlay = true;
+            while (controller.IsBusy) yield return null;
+            if (!string.IsNullOrEmpty(dir)) Shot("continue_before");
+            yield return new WaitForSecondsRealtime(0.4f);
+            Debug.Log("[ContinueTest] stopped at " + Fingerprint(SavedMatch.Load().Game.State));
+            PlayerPrefs.Save();
+            System.Diagnostics.Process.GetCurrentProcess().Kill();
+        }
+
         public static readonly bool BeginnerTest = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-beginner") >= 0; // new-player tips in ordinary games
         private float tipTimer;
         private int tipShots;
@@ -52,6 +71,7 @@ namespace Palace
                 int twist = IntArg(args, "-palace-twist", -1); // the wave with this twist (WaveRules.Twist)
                 if (twist >= 0) { WaveRun.TestTwist((WaveRules.Twist)twist); WaveRun.Launch(); }
             }
+            if (ContinueTest) { GameLaunch.Resume = SavedMatch.Exists; Debug.Log("[ContinueTest] " + (GameLaunch.Resume ? "carrying on" : "a new game")); }
             GameSettings.AnimationOverride = GameSettings.AnimationSpeed.Fast; // not saved to the player's settings
 
             var harness = controller.gameObject.AddComponent<AutoPlayHarness>();
@@ -106,6 +126,13 @@ namespace Palace
         {
             PalaceGame game = controller.Game;
             if (game == null) return;
+            if (ContinueTest && stopAt < 0)
+            {
+                stopAt = IntArg(Environment.GetCommandLineArgs(), "-palace-continue", 0);
+                Debug.Log("[ContinueTest] started at " + Fingerprint(game.State));
+            }
+            if (ContinueTest && !resumeShot && !controller.IsBusy) { resumeShot = true; if (!string.IsNullOrEmpty(shotsDir)) Shot("continue_after"); }
+            if (stopAt > 0 && game.State.TurnNumber >= stopAt && game.State.ActingPlayer == 0 && game.State.Phase != GamePhase.GameOver && !controller.IsBusy) { stopAt = 0; StartCoroutine(StopDead()); }
 
             if (game.State.TurnNumber > 4000)
             {
@@ -607,6 +634,7 @@ namespace Palace
         private void OnGameFinished(PalaceGame game)
         {
             gamesPlayed++;
+            if (ContinueTest) Debug.Log("[ContinueTest] finished, saved game left behind: " + SavedMatch.Exists);
             var order = string.Join(", ", game.State.FinishOrder.Select(p => game.State.Players[p].Name));
             string role = Net.NetSession.Active ? (Net.NetSession.Instance.IsHost ? " [host]" : " [client]") : "";
             Debug.Log($"[AutoPlay]{role} game {gamesPlayed}/{gamesWanted} finished after {game.State.TurnNumber} turns. Order: {order}");

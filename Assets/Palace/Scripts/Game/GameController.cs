@@ -121,10 +121,12 @@ namespace Palace
             turnPrompt.Nudge = NudgeMe;
             Progress.Celebrate += OnCelebrate;
 
+            bool resume = GameLaunch.Resume;
+            GameLaunch.Resume = false;
             if (NetSession.Active && NetSession.Instance.InGame) StartNetworked();
             else
             {
-                StartNewGame();
+                if (!resume || !ResumeMatch()) StartNewGame();
                 WatchForInvites();
             }
         }
@@ -363,7 +365,9 @@ namespace Palace
 
         private void OnApplicationPause(bool pausing)
         {
-            if (pausing) SavePlayTime();
+            if (!pausing) return;
+            SavePlayTime();
+            if (CanSaveMatch) PlayerPrefs.Save(); // the phone may close the game while it's in the background
         }
 
         private void OnDestroy()
@@ -636,9 +640,77 @@ namespace Palace
             shownDeck = Game.State.TotalCards;
             if (isDuel) { shownPile.AddRange(Game.State.Discard); shownDeck -= shownPile.Count; } // the starter card
             if (IsNetHost) Broadcast(Game.StartEvents);
+            if (CanSaveMatch) SaveMatch(Game.StartEvents);
             if (isWave) Debug.Log("[Waves] facing " + string.Join(", ", names.Skip(1)) + (bossTable != null ? " (boss) in " + bossTable.displayName : ""));
             StartCoroutine(PaintPictures());
             StartCoroutine(isWave ? MeetTheWave(Game.StartEvents) : DealThenPlay(Game.StartEvents));
+        }
+
+        // carry on later (SavedMatch)
+
+        private bool CanSaveMatch => Game != null && !IsNetworked && !isTutorial && !isDuel && !isWave && localPlayer >= 0 && (!AutoPlayHarness.Active || AutoPlayHarness.ContinueTest);
+
+        // After every move, before it's shown: the coins count what the move just did, so closing the game never takes a move back.
+        private void SaveMatch(IReadOnlyList<GameEvent> events)
+        {
+            PlayCoins coins = playCoins.Copy();
+            int xp = Progress.GameXp;
+            foreach (var e in events)
+            {
+                if (e.Type == GameEventType.GameStarted) { coins = new PlayCoins(); xp = 0; }
+                coins.OnEvent(e, localPlayer);
+            }
+            new SavedMatch { Game = Game, BotLevel = (int)botLevel, Coins = coins, Xp = xp }.Save();
+        }
+
+        // Puts the saved game back on the table. False if there isn't one.
+        private bool ResumeMatch()
+        {
+            SavedMatch saved = SavedMatch.Load();
+            if (saved == null) return false;
+            ResetTable();
+            Game = saved.Game;
+            GameState s = Game.State;
+            localPlayer = 0;
+            botLevel = (BotLevel)saved.BotLevel;
+            // A rematch afterwards is the same kind of game.
+            GameLaunch.PlayerName = s.Players[0].Name;
+            GameLaunch.BotCount = s.Players.Count - 1;
+            GameLaunch.BotLevel = saved.BotLevel;
+            GameLaunch.SwapMode = Game.Rules.SwapBeforePlay;
+            GameLaunch.Rules = Game.Rules;
+            GameLaunch.Tutorial = GameLaunch.SpectateOnly = GameLaunch.Duel = GameLaunch.Wave = false;
+            GameLaunch.Seed = 0;
+            skipFailed = skipAsked = false;
+            finishSeen = s.Players[0].IsFinished;
+            cardLog?.SetAvailable(true);
+            SetSpeed(GameSettings.GameSpeed);
+            botRng = new System.Random(Environment.TickCount);
+            playCoins = saved.Coins;
+            Progress.ResumeGame(saved.Coins, saved.Xp);
+
+            BuildTable();
+            shownPile.Clear();
+            shownPile.AddRange(s.Discard);
+            shownDeck = s.DrawPile.Count;
+            Debug.Log("[Palace] carrying on a saved game: " + s.Players.Count + " players, turn " + s.TurnNumber + ", " + s.Phase);
+            StartCoroutine(PaintPictures());
+            StartCoroutine(CarryOn());
+            return true;
+        }
+
+        private IEnumerator CarryOn()
+        {
+            busy = true;
+            hand.Show(new List<Card>(), null, null, false);
+            HidePrompts();
+            while (!picturesReady) yield return null;
+            var turn = new List<GameEvent>();
+            if (Game.State.Phase == GamePhase.Playing) turn.Add(new GameEvent { Type = GameEventType.TurnChanged, Player = Game.State.Current });
+            yield return PlayEvents(turn);
+            if (Game.State.Phase != GamePhase.GameOver) yield break;
+            ShowResults(); // it was closed just as the last card went down
+            GameFinished?.Invoke(Game);
         }
 
         private bool picturesReady = true;
@@ -1626,6 +1698,7 @@ namespace Palace
             botTimer = 0f;
             botWait = -1f;
             if (IsNetHost) Broadcast(result.Events);
+            if (CanSaveMatch) SaveMatch(result.Events);
             StartCoroutine(PlayEvents(result.Events));
             return true;
         }
@@ -3378,7 +3451,7 @@ namespace Palace
             bool wavePlaying = isWave && Game.State.Phase != GamePhase.GameOver;
             restartButton.gameObject.SetActive(!IsNetClient && !isDuel && !isWave);
             UIKit.SetButtonLabel(leaveButton, IsNetworked ? "Leave game" : wavePlaying ? "Give up wave" : "Main Menu");
-            pauseNote.text = wavePlaying ? Loc.T("Giving up counts as losing the wave.") : "";
+            pauseNote.text = wavePlaying ? Loc.T("Giving up counts as losing the wave.") : CanSaveMatch && Game.State.Phase != GamePhase.GameOver ? Loc.T("Your game is kept for later.") : "";
         }
 
         private void GoToMainMenu()
@@ -3426,6 +3499,7 @@ namespace Palace
 
         private void ShowResults()
         {
+            if (CanSaveMatch) SavedMatch.Clear(); // it's finished, and pays out once
             crewBonus = 0;
             GameState s = Game.State;
             int n = s.Players.Count;

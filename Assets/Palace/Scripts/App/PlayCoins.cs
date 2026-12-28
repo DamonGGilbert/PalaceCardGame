@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Palace.Core;
 
 namespace Palace
@@ -41,6 +42,38 @@ namespace Palace
         private readonly int[] paid = new int[Table.Length]; // times each has paid
         private int points, reverses, skipped, flips;
         private bool burnCard, pickedUp, bigPickUp, badFlip;
+
+        public bool PickedUp => pickedUp;
+        public bool BigPickUp => bigPickUp;
+
+        // For SavedMatch: a game that's carried on later still pays for what was already done.
+        public void Write(BinaryWriter w)
+        {
+            w.Write(paid.Length);
+            foreach (int n in paid) w.Write(n);
+            foreach (int n in new[] { points, reverses, skipped, flips }) w.Write(n);
+            foreach (bool on in new[] { burnCard, pickedUp, bigPickUp, badFlip }) w.Write(on);
+        }
+
+        public static PlayCoins Read(BinaryReader r)
+        {
+            var c = new PlayCoins();
+            if (r.ReadInt32() != c.paid.Length) throw new InvalidDataException("another version");
+            for (int i = 0; i < c.paid.Length; i++) c.paid[i] = r.ReadInt32();
+            c.points = r.ReadInt32(); c.reverses = r.ReadInt32(); c.skipped = r.ReadInt32(); c.flips = r.ReadInt32();
+            c.burnCard = r.ReadBoolean(); c.pickedUp = r.ReadBoolean(); c.bigPickUp = r.ReadBoolean(); c.badFlip = r.ReadBoolean();
+            return c;
+        }
+
+        public PlayCoins Copy()
+        {
+            using (var bytes = new MemoryStream())
+            {
+                Write(new BinaryWriter(bytes));
+                bytes.Position = 0;
+                return Read(new BinaryReader(bytes));
+            }
+        }
 
         // Everything that happens at the table, in order; only what this player does counts. Returns the plays that just paid, or null.
         public List<Play> OnEvent(GameEvent e, int player)

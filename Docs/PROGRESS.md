@@ -425,3 +425,13 @@
 - [x] `version.json` is on the website (28 Dec 2026), all zeros: nothing pops up until a newer build number is put in
 - After each release, once the new version can be downloaded: put its build number in `version.json` on the website (branch `gh-pages`).
   `androidOldest` / `iosOldest` force an update for anything older: only for serious faults. `iosId` is the number in the App Store link
+
+## Continue your game and crash reports, 28 Dec 2026
+- [x] A game against computers is saved after every move. If the phone closes Shedhead, or you leave part way, opening it asks "Continue your
+      game?", and Single Player has Continue game beside New game. Coins earned so far are kept and it pays out once. Not for online games,
+      the guided game, the daily duel or Five Waves. Checked: 120 games saved and loaded after every move, and one force-closed for real
+- [x] Crash reports: Unity's own (Dashboard > Diagnostics). They were already switched on in version 7; the phone builds now make sure of it
+- [x] The update pop-up just says there's a new version and to please update. Players never see version numbers
+- [ ] **You:** say yes to the crash report privacy wording (Docs/Crash-Reports-Privacy-Draft.md)
+- [ ] **You:** look at Unity Dashboard > Diagnostics once, to see that reports arrive
+- [ ] Not yet tried on a real phone

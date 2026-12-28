@@ -212,6 +212,11 @@ namespace Palace
                 TellAboutUpdate();
                 return;
             }
+            if (askContinue && !InviteLinks.Waiting && MenuIsClear)
+            {
+                AskContinue();
+                return;
+            }
             if (PushNotes.ShouldAsk && !InviteLinks.Waiting && MenuIsClear)
             {
                 OfferFriendAlerts();
@@ -372,6 +377,7 @@ namespace Palace
                 // One at a time, in this order: (splash) ads question, then the story (first launch), then the menu with sign-in.
                 Progress.CheckIn();
                 if (SeasonalEvents.Active != null) StartCoroutine(AnnounceEventWhenReady());
+                askContinue = !backFromGame && SavedMatch.Exists;
                 StartCoroutine(StartupPopups(backFromGame));
                 StartCoroutine(UpdateCheck.Look());
             }
@@ -456,6 +462,7 @@ namespace Palace
         {
             foreach (var p in new[] { mainPanel, singlePanel, multiPanel, howPanel, settingsPanel, creditsPanel, customisePanel, progressPanel })
                 p.SetActive(p == panel);
+            if (panel == singlePanel) RefreshContinue();
             if (panel == progressPanel) Progress.MarkSeen(); // clears the red dot on the Progress button
             if (panel == mainPanel)
             {
@@ -545,11 +552,37 @@ namespace Palace
         private void TellAboutUpdate()
         {
             if (UpdateCheck.Must)
-                Popup(Loc.T("Time to update"), Loc.T("This version of Shedhead is too old to carry on with. Update it to keep playing. Your coins and progress are safe."), "Update now", UpdateCheck.OpenStore);
+                Popup(Loc.T("New version!"), Loc.T("There's a new version of Shedhead.\nPlease update the game to keep playing."), "Update now", UpdateCheck.OpenStore);
             else
-                Popup(Loc.T("New update!"), Loc.T("A newer version of Shedhead is ready. Update to get the latest and to play online with your friends."),
+                Popup(Loc.T("New version!"), Loc.T("There's a new version of Shedhead.\nPlease update the game."),
                     "Update now", () => { UpdateCheck.Later(); UpdateCheck.OpenStore(); }, "Later", UpdateCheck.Later);
         }
+
+        private bool askContinue; // the app has just been opened with a game part way through
+
+        private void AskContinue()
+        {
+            askContinue = false;
+            Popup(Loc.T("Continue your game?"), Loc.T("You were part way through a game against the computers. It's just as you left it."), "Continue", ContinueGame, "Not now", () => { });
+        }
+
+        private void ContinueGame()
+        {
+            GameLaunch.Resume = true;
+            GameLaunch.LoadGame();
+        }
+
+        // Single Player: Continue sits beside Start Game while there's a game to go back to.
+        private void RefreshContinue()
+        {
+            bool any = SavedMatch.Exists;
+            continueButton.gameObject.SetActive(any);
+            ((RectTransform)startButton.transform).anchoredPosition = new Vector2(any ? 205f : 0f, -228f);
+            UIKit.SetButtonLabel(startButton, any ? "New game" : "Start Game");
+            UIKit.SetButtonStyle(startButton, !any);
+        }
+
+        private Button startButton, continueButton;
 
         private void AskDeleteData()
         {
@@ -1304,7 +1337,9 @@ namespace Palace
             });
 
             // The guided game lives in How to play.
-            UIKit.Button(p, "Start Game", new Vector2(380f, 78f), new Vector2(0f, -228f), StartSinglePlayer, true, 36f);
+            startButton = UIKit.Button(p, "Start Game", new Vector2(380f, 78f), new Vector2(0f, -228f), StartSinglePlayer, true, 36f);
+            continueButton = UIKit.Button(p, "Continue game", new Vector2(380f, 78f), new Vector2(-205f, -228f), ContinueGame, true, 34f);
+            RefreshContinue();
         }
 
         private TextMeshProUGUI skillNote, modeLabel;
@@ -2472,6 +2507,12 @@ namespace Palace
                 Say(popup != null && Named("Later") == null && !popupCanClose, "too old: only Update now");
                 UpdateCheck.Test("", 7);
                 ClosePopup();
+                AskContinue();
+                yield return Snap("continue_question");
+                ClosePopup();
+                Show(singlePanel);
+                yield return Snap("single_player");
+                Show(mainPanel);
                 if (Array.IndexOf(args, "-palace-deletetest") >= 0)
                 {
                     DeleteData();
