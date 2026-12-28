@@ -1,6 +1,6 @@
-# Phone notifications – privacy wording (draft, nothing public has been changed)
+# Phone notifications – privacy wording (live on the website since 28 Dec 2026)
 
-Damon needs to say yes before any of this goes live. It must be live before the first version with friend alerts reaches players.
+Damon said yes on 28 Dec 2026. The public privacy and delete-data pages now have this wording. Kept for reference.
 
 ## 1. Privacy policy (`privacy-policy.html`)
 **Add to section 2, "Playing online":**

@@ -413,7 +413,7 @@
 - [x] iPhone: a trial build with the notification package worked on a project copy. Two faults the package has on Windows are corrected after each
       build, and the GitHub build keeps the notification permission. The GitHub part is not tried until the next upload
 - [ ] **You:** set up the accounts, one part at a time (Docs/Phone-Notifications-Setup.md)
-- [ ] **You:** say yes to the privacy wording (Docs/Phone-Notifications-Privacy-Draft.md)
+- [x] The privacy wording is live on the website (28 Dec 2026)
 - [ ] Try it on one Android phone and one iPhone
 
 ## Privacy, safety and updates, 28 Dec 2026
@@ -422,6 +422,6 @@
 - [x] Report or block on another player's card (Friends > tap them). Blocked players can't join your random games, invite you or ask to be
       friends. Reporting opens an email. The random-game part is not tried with real players yet
 - [x] New update pop-up: Update now opens the store, Later asks again tomorrow. Also shown after trying to join someone on a newer version
-- [ ] **You:** say yes to putting `Docs/version.json` on the website. Nothing pops up until it's there with a newer number
+- [x] `version.json` is on the website (28 Dec 2026), all zeros: nothing pops up until a newer build number is put in
 - After each release, once the new version can be downloaded: put its build number in `version.json` on the website (branch `gh-pages`).
   `androidOldest` / `iosOldest` force an update for anything older: only for serious faults. `iosId` is the number in the App Store link
