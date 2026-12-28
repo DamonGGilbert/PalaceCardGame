@@ -35,7 +35,7 @@ That replaces the current method, which needs both games open.
 To confirm before building: whether Unity asks for a payment card, and what happens at the end of the free allowance.
 
 ## Steps
-**1. Build it (Claude)** – first a tiny trial that one phone can notify another, then the Cloud Code program, the game's side of it, the Settings switch, limits and the test tools.
+**1. Build it (Claude)** – once step 2 is done, a tiny trial that one phone can notify another. Then the Cloud Code program, the game's side of it, the Settings switch, limits and the test tools.
 
 **2. Set up the accounts (Damon, about 30 minutes, guided one step at a time)**
 - Firebase: make a free project, add the Android app `com.shedhead.game`, download the service key.
