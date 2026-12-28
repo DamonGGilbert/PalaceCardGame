@@ -134,35 +134,41 @@ namespace Palace
 
         private void ShowRoom(FriendRoom r)
         {
-            string title = Loc.F(r.Friend == null ? "{0} added you as a friend" : r.InvitedMe ? "{0} invited you to play!" : "{0} has a game open", r.Name);
-            string info = InGame ? Loc.T("Joining leaves this game.") : Loc.F(r.Players == 1 ? "{0} player waiting. Jump in!" : "{0} players waiting. Jump in!", r.Players);
-            Show(r.Avatar, r.Friend?.frame, r.Name, title, info, "Join", () => OnJoin?.Invoke(r), r.Friend == null ? () => Friends.Block(r.HostKey) : (Action)null);
+            string title = Loc.F(r.Friend == null ? "{0} added you as a friend" : r.InvitedMe ? "{0} has invited you to their lobby!" : "{0} has a game open", r.Name);
+            string info = InGame ? Loc.T("Tap here to join. It leaves this game.") : r.InvitedMe ? Loc.T("Tap here to join.") : Loc.F(r.Players == 1 ? "{0} player waiting. Jump in!" : "{0} players waiting. Jump in!", r.Players);
+            Show(r.Avatar, r.Friend?.frame, r.Name, title, info, "Join", () => OnJoin?.Invoke(r), r.Friend == null ? () => Friends.Block(r.HostKey) : (Action)null, true);
             bannerRoom = r.Id;
             Haptics.Buzz();
         }
 
-        private void Show(int avatar, string frame, string who, string title, string info, string button, Action go, Action no)
+        private void Show(int avatar, string frame, string who, string title, string info, string button, Action go, Action no, bool tapAnywhere = false)
         {
             Hide();
             bannerRoom = bannerAsk = null;
             bannerUntil = Time.unscaledTime + ShowFor;
             AudioManager.Play(Sfx.YourTurn, 0.9f);
-            float y = FitScreen.Area.y * 0.5f - 78f;
-            var box = UIBuild.Rect("FriendBanner", root, new Vector2(1060f, 140f), new Vector2(0f, y + 240f));
+            float y = FitScreen.Area.y * 0.5f - 66f;
+            var box = UIBuild.Rect("FriendBanner", root, new Vector2(940f, 116f), new Vector2(0f, y + 240f));
             banner = box.gameObject;
             box.SetAsLastSibling();
-            var edge = UIBuild.Image("Edge", box, UIKit.PanelSprite, UIKit.Gold, new Vector2(1072f, 152f), Vector2.zero);
+            var edge = UIBuild.Image("Edge", box, UIKit.PanelSprite, UIKit.Gold, new Vector2(950f, 126f), Vector2.zero);
             edge.type = Image.Type.Sliced;
-            var back = UIKit.Panel(box, new Vector2(1060f, 140f), Vector2.zero);
+            var back = UIKit.Panel(box, new Vector2(940f, 116f), Vector2.zero);
             back.raycastTarget = true; // taps don't reach the buttons behind
-            FriendsUI.Avatar(box, avatar, frame, who, new Vector2(-452f, 0f), 88f);
-            var head = UIKit.Label(box, title, 34f, new Vector2(530f, 52f), new Vector2(-112f, 24f), TextAlignmentOptions.Left, UIKit.Gold, true);
+            if (tapAnywhere)
+            {
+                var whole = back.gameObject.AddComponent<Button>();
+                whole.transition = Selectable.Transition.None;
+                whole.onClick.AddListener(() => { Hide(); go(); });
+            }
+            FriendsUI.Avatar(box, avatar, frame, who, new Vector2(-402f, 0f), 74f);
+            var head = UIKit.Label(box, title, 32f, new Vector2(500f, 46f), new Vector2(-95f, 21f), TextAlignmentOptions.Left, UIKit.Gold, true);
             head.enableAutoSizing = true;
-            head.fontSizeMax = 34f;
+            head.fontSizeMax = 32f;
             head.fontSizeMin = 20f;
-            UIKit.Label(box, info, 25f, new Vector2(530f, 44f), new Vector2(-112f, -26f), TextAlignmentOptions.Left, UIKit.Text);
-            var join = UIKit.Button(box, button, new Vector2(220f, 88f), new Vector2(290f, 0f), () => { Hide(); go(); }, true, 34f);
-            UIKit.Button(box, "X", new Vector2(80f, 80f), new Vector2(465f, 0f), () => { Hide(); no?.Invoke(); }, false, 28f);
+            UIKit.Label(box, info, 24f, new Vector2(500f, 38f), new Vector2(-95f, -22f), TextAlignmentOptions.Left, UIKit.Text);
+            var join = UIKit.Button(box, button, new Vector2(180f, 74f), new Vector2(260f, 0f), () => { Hide(); go(); }, true, 30f);
+            UIKit.Button(box, "X", new Vector2(72f, 72f), new Vector2(406f, 0f), () => { Hide(); no?.Invoke(); }, false, 28f);
             StartCoroutine(Drop(box, y, join.transform));
         }
 

@@ -402,4 +402,5 @@
 - [x] Requests need no extra service: they arrive when both people have the game open, and are kept for two weeks
 - [x] Turn timer moved to the name plate (a bar and a small seconds tag), so it's always on screen and covers nothing
 - [x] Settings shows the version and build number (PalaceBuildStamp writes it into each phone build)
-- [ ] Phone notifications when the game is closed: needs a push service (to decide)
+- [ ] Phone notifications when the game is closed: the plan is in Docs/Phone-Notifications-Plan.md (not built)
+- [x] Invite banner: smaller, "Mia has invited you to their lobby! Tap here to join.", and the whole banner can be tapped
