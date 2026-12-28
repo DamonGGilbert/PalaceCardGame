@@ -32,6 +32,8 @@ namespace Palace
 
             public int Price(int usual) => about > 0 ? Mathf.Clamp(usual, about * 100 - 100, about * 100 + 100) : usual;
 
+            public bool cheap; // a budget set: its pictures don't move, and the whole set costs 17,000 coins (CheapPrices)
+
             public string BackId => "cb_strike_" + key;
             public string BannerId => "cbn_strike_" + key;
             public string TableId => "table_strike_" + key;
@@ -40,6 +42,17 @@ namespace Palace
             public string FrameId => "frame_strike_" + key;
             public string BurnId => "fx_strike_" + key;
             public string WinId => "win_strike_" + key;
+        }
+
+        // What each piece of a budget set costs, before Cosmetics.PriceMultiplier (x10). They add up to 1,700.
+        public static Dictionary<string, int> CheapPrices()
+        {
+            var prices = new Dictionary<string, int>();
+            foreach (var set in All)
+                if (set.cheap)
+                    foreach (var (id, price) in new[] { (set.BurnId, 400), (set.TableId, 300), (set.WinId, 250), (set.BackId, 200), (set.BannerId, 150), (set.FrameId, 150), (set.DeckId, 150), (set.NameId, 100) })
+                        prices[id] = price;
+            return prices;
         }
 
         private static List<Set> all;
@@ -431,6 +444,71 @@ namespace Palace
                 nameFace = C(0x7CFFE4), nameOutline = C(0x06323A), nameOutlineWidth = 0.32f,
                 framePattern = FramePattern.Rails, frameAnim = FrameAnimation.Spin, frameA = C(0xB07850), frameB = C(0x39E6C8),
                 burn = FxStyle.AllAboard, burnName = "All Aboard", win = CelebrationStyle.MidnightArrival, winName = "Midnight Arrival"
+            },
+            new Set
+            {
+                // For lovers of country music: a guitar, a hat and stamping boots in a lamplit barn.
+                key = "barn", name = "Country Barn", cheap = true,
+                back = S(Motif.Barn, 0x4A1C10, 0x8E3E22, 0xFFC868, 100),
+                banner = S(Motif.Barn, 0x4A1C10, 0x8E3E22, 0xFFC868, 44),
+                felt = S(Motif.Barn, 0x4A1C10, 0x8A3C20, 0xF0B858, 330),
+                paper = 0xF8E8C8, shade = 0xE6CC9C, edge = 0x8A4420, ink = 0x6A2E14,
+                red = new Color(0.74f, 0.16f, 0.10f), black = new Color(0.25f, 0.13f, 0.07f),
+                nameFace = C(0xFFCB6E), nameOutline = C(0x4A1C0C), nameOutlineWidth = 0.32f,
+                framePattern = FramePattern.Leather, frameA = C(0x9A5226), frameB = C(0xF6C552),
+                burn = FxStyle.BootStomp, burnName = "Boot Stomp", win = CelebrationStyle.BarnDance, winName = "Barn Dance"
+            },
+            new Set
+            {
+                // For lovers of big, clever rock: three players, one enormous drum kit.
+                key = "trio", name = "Power Trio", cheap = true,
+                back = S(Motif.Stage, 0x0B0920, 0x5A34E0, 0x4AD8FF, 100),
+                banner = S(Motif.Stage, 0x0B0920, 0x5A34E0, 0x4AD8FF, 44),
+                felt = S(Motif.Stage, 0x0D0B26, 0x4E2CC8, 0x3EC0E8, 330),
+                paper = 0x14102C, shade = 0x0A0818, edge = 0x7A5CFF, ink = 0x8FE6FF,
+                red = new Color(1f, 0.42f, 0.70f), black = new Color(0.60f, 0.92f, 1f),
+                nameFace = C(0x8FE6FF), nameOutline = C(0x2A1070), nameOutlineWidth = 0.32f,
+                framePattern = FramePattern.Brass, frameA = C(0xE0A83C), frameB = C(0xE02A5A),
+                burn = FxStyle.DrumSolo, burnName = "Drum Solo", win = CelebrationStyle.StandingOvation, winName = "Standing Ovation"
+            },
+            new Set
+            {
+                // For gardeners: sunflowers, roses and poppies along a picket fence.
+                key = "garden", name = "Cottage Garden", cheap = true,
+                back = S(Motif.Garden, 0x6AB8E8, 0x5CA848, 0xFFF2CC, 100),
+                banner = S(Motif.Garden, 0x6AB8E8, 0x5CA848, 0xFFF2CC, 44),
+                felt = S(Motif.Garden, 0x6AB8E8, 0x4C9A40, 0xFFF2CC, 330),
+                paper = 0xFFFDF2, shade = 0xE4F0D2, edge = 0x5CA848, ink = 0x3A7A34,
+                red = new Color(0.86f, 0.18f, 0.40f), black = new Color(0.13f, 0.34f, 0.18f),
+                nameFace = C(0xFFB4D0), nameOutline = C(0x1E5A24), nameOutlineWidth = 0.32f,
+                framePattern = FramePattern.Garland, frameA = C(0xFF7AA8), frameB = C(0x4FA83E),
+                burn = FxStyle.FullBloom, burnName = "Full Bloom", win = CelebrationStyle.GardenParty, winName = "Garden Party"
+            },
+            new Set
+            {
+                // From Poland: Warsaw's mermaid, cut-paper cockerels and folk embroidery in red and white.
+                key = "folk", name = "Warsaw Folk", cheap = true,
+                back = S(Motif.Folk, 0xC8142E, 0xFFF6EA, 0xF6B82A, 100),
+                banner = S(Motif.Folk, 0xC8142E, 0xFFF6EA, 0xF6B82A, 44),
+                felt = S(Motif.Folk, 0xB41228, 0xFFF0E0, 0xE8A822, 330),
+                paper = 0xFFFAF2, shade = 0xF6DFD6, edge = 0xC8142E, ink = 0xC8142E,
+                red = new Color(0.80f, 0.07f, 0.18f), black = new Color(0.10f, 0.30f, 0.20f),
+                nameFace = C(0xFFFFFF), nameOutline = C(0xB00E26), nameOutlineWidth = 0.34f,
+                framePattern = FramePattern.Enamel, frameA = C(0xC8142E), frameB = C(0xFFF6EA),
+                burn = FxStyle.MermaidSword, burnName = "Mermaid's Sword", win = CelebrationStyle.FolkFestival, winName = "Folk Festival"
+            },
+            new Set
+            {
+                // For cooks: a pan of breakfast on a checked tablecloth.
+                key = "chef", name = "Head Chef", cheap = true,
+                back = S(Motif.Kitchen, 0x2A9488, 0xFFF8EA, 0xE8563C, 100),
+                banner = S(Motif.Kitchen, 0x2A9488, 0xFFF8EA, 0xE8563C, 44),
+                felt = S(Motif.Kitchen, 0x24857A, 0xF0E8D8, 0xE8563C, 330),
+                paper = 0xFFFDF8, shade = 0xE8EEEA, edge = 0x2A9488, ink = 0x1E7268,
+                red = new Color(0.88f, 0.22f, 0.14f), black = new Color(0.10f, 0.32f, 0.30f),
+                nameFace = C(0xFFFDF4), nameOutline = C(0x146258), nameOutlineWidth = 0.34f,
+                framePattern = FramePattern.China, frameA = C(0xF6F8FC), frameB = C(0x2A7AC8),
+                burn = FxStyle.FlamingPan, burnName = "Flaming Pan", win = CelebrationStyle.ChefsSpecial, winName = "Chef's Special"
             }
         };
     }

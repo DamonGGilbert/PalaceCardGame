@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Palace
 {
     // How a frame is drawn.
-    public enum FramePattern { Solid, Double, Dotted, Dashed, Gradient, Rainbow, Studs, Laurel, Rift, Eyes, Hazard, Bolt, Waves, Hearts, Stars, Checker, Rope, Vinyl, Football, Cog, Tentacle, DragonScales, Gas, Folds, Rails, Fire, Ice, Circuit, Weave, Smoke, Wind, Neon, Blossom, Arcane, Candy, Collar, Halo }
+    public enum FramePattern { Solid, Double, Dotted, Dashed, Gradient, Rainbow, Studs, Laurel, Rift, Eyes, Hazard, Bolt, Waves, Hearts, Stars, Checker, Rope, Vinyl, Football, Cog, Tentacle, DragonScales, Gas, Folds, Rails, Fire, Ice, Circuit, Weave, Smoke, Wind, Neon, Blossom, Arcane, Candy, Collar, Halo, Leather, Brass, Garland, Enamel, China }
 
     // How a frame moves (most don't).
     public enum FrameAnimation { None, Pulse, Spin, Sparkle, Flicker, Shimmer, Wings, Crown }

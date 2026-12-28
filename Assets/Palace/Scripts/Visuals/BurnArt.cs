@@ -60,6 +60,11 @@ namespace Palace
                 case FxStyle.Downpour: return Umbrella;
                 case FxStyle.VeinSurge: return VeinWeb;
                 case FxStyle.KrakenGrip: return Kraken;
+                case FxStyle.BootStomp: return Boot;
+                case FxStyle.DrumSolo: return DrumKit;
+                case FxStyle.FullBloom: return Bloom(0);
+                case FxStyle.MermaidSword: return Syrenka;
+                case FxStyle.FlamingPan: return PanTop;
                 case FxStyle.PaperCranes: return Crane(CraneFrames - 1);
                 case FxStyle.AllAboard: return TrainFront;
                 case FxStyle.Gobstopper: return Gobstopper;
@@ -107,6 +112,11 @@ namespace Palace
                 case FxStyle.CogCrusher: _ = BigCog; break;
                 case FxStyle.Downpour: _ = FxSprites.RainLine; _ = FxSprites.Puff; break;
                 case FxStyle.VeinSurge: _ = VeinWeb; break;
+                case FxStyle.BootStomp: _ = Boot; break;
+                case FxStyle.DrumSolo: _ = Drumstick; break;
+                case FxStyle.FullBloom: _ = WateringCan; for (int i = 0; i < 5; i++) _ = Stem(i); break;
+                case FxStyle.MermaidSword: _ = Syrenka; _ = Bloom(3); _ = Bloom(5); break;
+                case FxStyle.FlamingPan: _ = PanSide; for (int i = 0; i < ThemeArt.Foods; i++) _ = Food(i); break;
                 case FxStyle.PaperCranes: for (int i = 0; i < 3; i++) _ = Folded(i); for (int i = 0; i < CraneFrames; i++) _ = Crane(i); break;
                 case FxStyle.AllAboard: _ = TrainSide; _ = Wagon; _ = TrainWheel; break;
                 case FxStyle.Gobstopper: _ = Gobstopper; for (int i = 0; i < 5; i++) _ = Sweet(i); break;
@@ -990,6 +1000,27 @@ namespace Palace
         public static Sprite GasDisc => Get("gasdisc", 256, p => ThemeArt.GasDisc(p, 0f));
         public static Sprite BlackHole => Get("blackhole", 384, p => ThemeArt.BlackHole(p, 2f / 384f, 0f, false)); // the turning gas behind it is a picture of its own
         public static Sprite BlackHoleWhole => Get("blackholewhole", 256, p => ThemeArt.BlackHole(p, 2f / 256f, 0f, true));
+
+        // Country Barn, Power Trio, Cottage Garden, Warsaw Folk and Head Chef (ThemeArtHobbies).
+        public static Sprite Guitar => Get("guitar", 320, p => ThemeArt.Guitar(p, 2f / 320f));
+        public static Sprite Boot => Get("boot", 256, p => ThemeArt.Boot(p, 2f / 256f));
+        public static Sprite CowboyHat => Get("cowboyhat", 128, p => ThemeArt.CowboyHat(p, 2f / 128f));
+        public static Sprite DrumKit => Get("drumkit", 320, p => ThemeArt.DrumKit(p, 2f / 320f, C(0xE02A5A)));
+        public static Sprite Electric(int kind) => Get("electric" + kind, 256, p => ThemeArt.Electric(p, 2f / 256f, C(kind == 0 ? 0xFFB41E : 0x2AB8F0)));
+        public static Sprite Drumstick => Get("drumstick", 192, p => ThemeArt.Drumstick(p, 2f / 192f));
+        public static Sprite Bloom(int kind) => Get("bloom" + kind, kind == 0 ? 256 : 128, p => ThemeArt.Bloom(p, kind == 0 ? 2f / 256f : 2f / 128f, kind));
+        public static Sprite Stem(int kind) => Get("stem" + kind, 256, p => ThemeArt.Stem(p, 2f / 256f, kind));
+        public static Sprite WateringCan => Get("wateringcan", 192, p => ThemeArt.WateringCan(p, 2f / 192f));
+        public static Sprite Syrenka => Get("syrenka", 320, p => ThemeArt.Syrenka(p, 2f / 320f));
+        public static Sprite Cockerel => Get("cockerel", 256, p => ThemeArt.Cockerel(p, 2f / 256f));
+        public static Sprite ChefHat => Get("chefhat", 256, p => ThemeArt.ChefHat(p, 2f / 256f));
+        public static Sprite Food(int kind)
+        {
+            kind = Mathf.Abs(kind) % ThemeArt.Foods;
+            return Get("food" + kind, 128, p => ThemeArt.Food(p, 2f / 128f, kind));
+        }
+        public static Sprite PanTop => Get("pantop", 256, p => ThemeArt.PanTop(p, 2f / 256f));
+        public static Sprite PanSide => Get("panside", 256, p => ThemeArt.PanSide(p, 2f / 256f));
 
         // Origami Garden and Ghost Train (ThemeArtStory). The paper is white, to be tinted.
         public const int CraneFrames = 5; // wings down to wings up

@@ -254,6 +254,36 @@ namespace Palace
                     Hot = new Color(0.8f, 0.94f, 1f, 0.95f), Cool = new Color(0.35f, 0.62f, 0.95f, 0f), Sprite = FxSprites.Dot,
                     SpeedX = new Vector2(-70f, 70f), SpeedY = new Vector2(40f, 160f), Life = new Vector2(0.4f, 0.8f), Size = new Vector2(8f, 16f), Gravity = -600f, Wobble = 0f
                 };
+                case FxStyle.BootStomp: return new Look // Country Barn: dust off the boards
+                {
+                    Edge = new Color(1f, 0.72f, 0.32f, 0.95f), Ripple = new Color(1f, 0.85f, 0.55f, 0.9f),
+                    Hot = new Color(0.92f, 0.74f, 0.5f, 0.85f), Cool = new Color(0.6f, 0.42f, 0.25f, 0f), Sprite = FxSprites.Puff,
+                    SpeedX = new Vector2(-120f, 120f), SpeedY = new Vector2(20f, 110f), Life = new Vector2(0.4f, 0.8f), Size = new Vector2(20f, 44f), Gravity = 30f, Wobble = 30f
+                };
+                case FxStyle.DrumSolo: return new Look // Power Trio: sparks off the cymbals
+                {
+                    Edge = new Color(0.4f, 0.88f, 1f, 0.95f), Ripple = new Color(1f, 0.45f, 0.75f, 0.9f),
+                    Hot = new Color(1f, 0.92f, 0.65f, 1f), Cool = new Color(0.6f, 0.3f, 1f, 0f), Sprite = FxSprites.Sparkle,
+                    SpeedX = new Vector2(-160f, 160f), SpeedY = new Vector2(60f, 260f), Life = new Vector2(0.4f, 0.8f), Size = new Vector2(12f, 26f), Gravity = -400f, Wobble = 0f
+                };
+                case FxStyle.FullBloom: return new Look // Cottage Garden: petals
+                {
+                    Edge = new Color(0.55f, 0.9f, 0.45f, 0.95f), Ripple = new Color(1f, 0.75f, 0.88f, 0.9f),
+                    Hot = new Color(1f, 0.8f, 0.9f, 1f), Cool = new Color(1f, 0.5f, 0.7f, 0f), Sprite = FxSprites.Petal,
+                    SpeedX = new Vector2(-90f, 90f), SpeedY = new Vector2(30f, 170f), Life = new Vector2(0.5f, 1f), Size = new Vector2(12f, 24f), Gravity = -90f, Wobble = 80f
+                };
+                case FxStyle.MermaidSword: return new Look // Warsaw Folk: river spray
+                {
+                    Edge = new Color(1f, 0.3f, 0.36f, 0.95f), Ripple = new Color(1f, 0.95f, 0.9f, 0.9f),
+                    Hot = new Color(0.85f, 0.97f, 1f, 0.95f), Cool = new Color(0.3f, 0.65f, 0.95f, 0f), Sprite = FxSprites.Dot,
+                    SpeedX = new Vector2(-120f, 120f), SpeedY = new Vector2(80f, 260f), Life = new Vector2(0.4f, 0.8f), Size = new Vector2(8f, 18f), Gravity = -520f, Wobble = 0f
+                };
+                case FxStyle.FlamingPan: return new Look // Head Chef: flames off the pan
+                {
+                    Edge = new Color(1f, 0.6f, 0.2f, 0.95f), Ripple = new Color(1f, 0.8f, 0.4f, 0.9f),
+                    Hot = new Color(1f, 0.9f, 0.45f, 1f), Cool = new Color(0.95f, 0.2f, 0.05f, 0f), Sprite = FxSprites.Dot,
+                    SpeedX = new Vector2(-50f, 50f), SpeedY = new Vector2(120f, 300f), Life = new Vector2(0.35f, 0.7f), Size = new Vector2(14f, 34f), Gravity = 80f, Wobble = 60f
+                };
                 case FxStyle.PaperCranes: return new Look // Origami Garden: blossom
                 {
                     Edge = new Color(1f, 0.55f, 0.45f, 0.95f), Ripple = new Color(1f, 0.8f, 0.7f, 0.9f),

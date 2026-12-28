@@ -1033,6 +1033,11 @@ namespace Palace
                 case CelebrationStyle.MidnightArrival: return (FxSprites.Puff, new Color(0.62f, 1f, 0.9f), new Color(0.25f, 0.75f, 0.7f), 54f, true);
                 case CelebrationStyle.TakeFlight: return (FxSprites.Star, new Color(1f, 0.85f, 0.97f), new Color(0.6f, 0.9f, 1f), 30f, true);
                 case CelebrationStyle.SweetVictory: return (BurnArt.Sweet(0), Color.white, new Color(0.8f, 1f, 0.95f), 50f, false);
+                case CelebrationStyle.BarnDance: return (BurnArt.CowboyHat, Color.white, new Color(1f, 0.92f, 0.75f), 50f, false);
+                case CelebrationStyle.StandingOvation: return (FxSprites.Note(1), new Color(0.4f, 0.9f, 1f), new Color(1f, 0.4f, 0.7f), 40f, true);
+                case CelebrationStyle.GardenParty: return (BurnArt.Bloom(1), Color.white, new Color(1f, 0.95f, 0.8f), 46f, false);
+                case CelebrationStyle.FolkFestival: return (BurnArt.Bloom(5), Color.white, Color.white, 48f, false);
+                case CelebrationStyle.ChefsSpecial: return (BurnArt.Food(0), Color.white, Color.white, 46f, false);
                 case CelebrationStyle.PharaohRise: return (FxSprites.Sparkle, new Color(1f, 0.87f, 0.5f), new Color(0.3f, 0.55f, 1f), 36f, false);
                 case CelebrationStyle.DragonRoar: return (FxSprites.Dot, new Color(0.9f, 1f, 0.65f), new Color(0.15f, 0.9f, 0.5f), 30f, true);
                 case CelebrationStyle.Supernova: return (FxSprites.Star, new Color(1f, 0.82f, 0.5f), new Color(0.8f, 0.45f, 1f), 32f, true);

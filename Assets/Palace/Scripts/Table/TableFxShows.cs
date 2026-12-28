@@ -80,6 +80,11 @@ namespace Palace
                 case FxStyle.Downpour: yield return RainShow(s); break;
                 case FxStyle.VeinSurge: yield return VeinShow(s); break;
                 case FxStyle.KrakenGrip: yield return KrakenShow(s); break;
+                case FxStyle.BootStomp: yield return StompShow(s); break;
+                case FxStyle.DrumSolo: yield return DrumShow(s); break;
+                case FxStyle.FullBloom: yield return BloomShow(s); break;
+                case FxStyle.MermaidSword: yield return SwordShow(s); break;
+                case FxStyle.FlamingPan: yield return PanShow(s); break;
                 case FxStyle.PaperCranes: yield return CraneShow(s); break;
                 case FxStyle.AllAboard: yield return TrainShow(s); break;
                 case FxStyle.Gobstopper: yield return CandyShow(s); break;

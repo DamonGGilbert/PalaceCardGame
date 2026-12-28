@@ -20,7 +20,8 @@ namespace Palace
         Gobstopper, SealedTomb, DragonBite, Spaghettified, // Sugar Rush, Pharaoh's Gold, Emerald Dragon, Event Horizon
         PaperCranes, AllAboard, // Origami Garden, Ghost Train
         Illusion, // Shattered Illusion, to go with the Hall of Illusions
-        Ascension // the level 80 reward (LevelRewards)
+        Ascension, // the level 80 reward (LevelRewards)
+        BootStomp, DrumSolo, FullBloom, MermaidSword, FlamingPan // Country Barn, Power Trio, Cottage Garden, Warsaw Folk, Head Chef
     }
 
     // What plays when a player wins the round.
@@ -33,7 +34,8 @@ namespace Palace
         SunsetRush, VaporDream, OniRising,
         GrandFinale, FullSteam, Cloudburst, AzureAwakening, WhiteGoal, FromTheDeep,
         SweetVictory, PharaohRise, DragonRoar, Supernova, ThousandCranes, MidnightArrival,
-        TakeFlight // the level 90 reward (LevelRewards)
+        TakeFlight, // the level 90 reward (LevelRewards)
+        BarnDance, StandingOvation, GardenParty, FolkFestival, ChefsSpecial
     }
 
     [Serializable]

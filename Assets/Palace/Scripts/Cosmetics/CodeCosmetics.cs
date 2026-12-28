@@ -31,7 +31,8 @@ namespace Palace
         GoldSeal, HeartsRise, Silk, MirrorBall, Spiral, FireWall, GreatButterfly, RingedWorld, MoonLake, EnchantedWood,
         IceStar, GreatSun, Storm, Fireworks, Heartbeat, Lantern, SnowyWood, Satin, MilkyWay, DrakeHide, Chip, LaserHall,
         EnergyDome, BrokenPane, GoldPot, PaintedEgg, BigLolly, SeaSunset, UnderSea, PineRidge, NeonTubes, Confetti, Sparklers, Cobwebs, GreatEye,
-        AuroraWings // the level rewards (ThemeMotifsWings)
+        AuroraWings, // the level rewards (ThemeMotifsWings)
+        Barn, Stage, Garden, Folk, Kitchen // Country Barn, Power Trio, Cottage Garden, Warsaw Folk, Head Chef (ThemeMotifsHobbies)
     }
 
     // How an animated design moves (the animated ones are the expensive ones).
@@ -1127,6 +1128,11 @@ namespace Palace
                 case Motif.DragonEye: return DragonEye(s, q, cell);
                 case Motif.Hole: return Hole(s, q, cell);
                 case Motif.AuroraWings: return AuroraWings(s, q, cell);
+                case Motif.Barn: return Barn(s, q, cell);
+                case Motif.Stage: return Stage(s, q, cell);
+                case Motif.Garden: return Garden(s, q, cell);
+                case Motif.Folk: return Folk(s, q, cell);
+                case Motif.Kitchen: return Kitchen(s, q, cell);
                 case Motif.TailScales:
                 {
                     // Mermaid-tail scales: rounded scales with gold rims, a sheen of colour rolling across them and a few glints.

@@ -435,3 +435,11 @@
 - [x] The crash report privacy wording is live on the website (28 Dec 2026)
 - [ ] **You:** look at Unity Dashboard > Diagnostics once, to see that reports arrive
 - [ ] Not yet tried on a real phone
+
+## Five budget sets for the testers, 28 Dec 2026
+- [x] Country Barn (country music), Power Trio (big progressive rock), Cottage Garden (flowers), Warsaw Folk (the Warsaw mermaid and Polish folk
+      art) and Head Chef (food). Each has a table, card back, card faces, banner, frame, name style, burn and win
+- [x] A whole set costs 17,000 coins: burn 4,000, table 3,000, win 2,500, back 2,000, banner, frame and card faces 1,500 each, name 1,000. Their
+      pictures don't move, which is why they cost less. Prices: `StrikeCollections.CheapPrices`. Nobody else's prices changed
+- [x] All drawn in code. Power Trio uses nothing from any real band: no names, logos, album pictures or words
+- [ ] Not yet tried on a real phone

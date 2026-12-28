@@ -4,7 +4,7 @@ namespace Palace
 {
     // Paints the picture frames: polished rings, cut gems, laurel leaves, fire, ice and the rest. Every point is worked out from the shape, lit from the top left.
     // Lengths are fractions of the picture's half-size; v runs from -1 (the ring's inner edge) to 1 (its outer edge), and shapes may stick out past it.
-    internal static class FrameArt
+    internal static partial class FrameArt
     {
         private const float Mid = (AvatarFrames.Inner + AvatarFrames.Outer) * 0.5f, W = (AvatarFrames.Outer - AvatarFrames.Inner) * 0.5f, Px = 2f / AvatarFrames.Size;
         private static readonly Vector3 Light = new Vector3(-0.47f, 0.66f, 0.59f);
@@ -71,6 +71,11 @@ namespace Palace
                 case FramePattern.Folds: Paper(ref c, s, a, b); break;
                 case FramePattern.Rails: Rails(ref c, s, a, b); break;
                 case FramePattern.Halo: Aurora(ref c, s, a, b); break;
+                case FramePattern.Leather: Leather(ref c, s, a, b); break;
+                case FramePattern.Brass: Brass(ref c, s, a, b); break;
+                case FramePattern.Garland: Garland(ref c, s, a, b); break;
+                case FramePattern.Enamel: Enamel(ref c, s, a, b); break;
+                case FramePattern.China: China(ref c, s, a, b); break;
             }
             if (f.glow && (f.pattern != FramePattern.Laurel || Mathf.Abs(s.turn - 0.5f) < 0.47f)) Halo(ref c, s, f.pattern == FramePattern.Rainbow ? Color.HSVToRGB(s.turn, 0.6f, 1f) : f.pattern == FramePattern.Fire ? new Color(1f, 0.45f, 0.1f) : Vivid(a, b));
             c.a *= Mathf.Clamp01((1f - s.r) / 0.03f); // nothing is ever cut off by the edge of the picture

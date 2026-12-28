@@ -105,9 +105,12 @@ namespace Palace
         // Sets every price. Free things, flags, event rewards and anything sold for real money keep theirs.
         public static void Apply(CosmeticLibrary library)
         {
+            var budget = StrikeCollections.CheapPrices(); // these keep their own low prices, and don't shift anyone else's
             foreach (CosmeticCategory c in Enum.GetValues(typeof(CosmeticCategory)))
             {
-                var sold = library.Items(c).Where(x => x.price > 0 && !x.storeOnly && !x.id.Contains("_flag_") && !SeasonalEvents.IsEventItem(x.id)).ToList();
+                var sold = library.Items(c).Where(x => x.price > 0 && !x.storeOnly && !x.id.Contains("_flag_") && !SeasonalEvents.IsEventItem(x.id) && !budget.ContainsKey(x.id)).ToList();
+                foreach (var item in library.Items(c))
+                    if (budget.TryGetValue(item.id, out int low)) { item.price = low; item.premium = false; }
                 foreach (var item in sold) item.premium = Of(item) == Moves.Scene || Of(item) == Moves.Little && !(item is EffectSkin) && !(item is CelebrationSkin); // the PREMIUM tag is for things that move
                 foreach (var kind in sold.Where(x => x.id != "table_lagoon" && x.id != "fx_illusion").GroupBy(Of))
                 {

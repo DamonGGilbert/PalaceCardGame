@@ -563,6 +563,56 @@ MonoBehaviour:
     tablePath: Tables/strike_table_train
     animatedWater: 0
     life: 0
+  - id: table_strike_barn
+    displayName: Country Barn
+    price: 1100
+    preview: {fileID: 21300000, guid: e8426ceb0f42bf14a961c1008783abe8, type: 3}
+    storeOnly: 0
+    premium: 0
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_barn
+    animatedWater: 0
+    life: 0
+  - id: table_strike_trio
+    displayName: Power Trio
+    price: 1100
+    preview: {fileID: 21300000, guid: 78314f734b3d17b45b8a61449efec556, type: 3}
+    storeOnly: 0
+    premium: 0
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_trio
+    animatedWater: 0
+    life: 0
+  - id: table_strike_garden
+    displayName: Cottage Garden
+    price: 1100
+    preview: {fileID: 21300000, guid: 249ed3b1f6f2276489daab5c1ce80b59, type: 3}
+    storeOnly: 0
+    premium: 0
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_garden
+    animatedWater: 0
+    life: 0
+  - id: table_strike_folk
+    displayName: Warsaw Folk
+    price: 1100
+    preview: {fileID: 21300000, guid: cdf07fe3154cb1945bb1af4dbd448c99, type: 3}
+    storeOnly: 0
+    premium: 0
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_folk
+    animatedWater: 0
+    life: 0
+  - id: table_strike_chef
+    displayName: Head Chef
+    price: 1100
+    preview: {fileID: 21300000, guid: 05d478380f5028845a5093374bee5047, type: 3}
+    storeOnly: 0
+    premium: 0
+    table: {fileID: 0}
+    tablePath: Tables/strike_table_chef
+    animatedWater: 0
+    life: 0
   - id: table_flag_england
     displayName: England
     price: 125
@@ -1720,6 +1770,86 @@ MonoBehaviour:
     king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
     red: {r: 1, g: 0.45, b: 0.42, a: 1}
     black: {r: 0.55, g: 1, b: 0.89, a: 1}
+  - id: deck_strike_barn
+    displayName: Country Barn
+    price: 700
+    preview: {fileID: 21300000, guid: 20dcea63289fc934eb1fb49567b8f6ab, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: 20dcea63289fc934eb1fb49567b8f6ab, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 0.74, g: 0.16, b: 0.1, a: 1}
+    black: {r: 0.25, g: 0.13, b: 0.07, a: 1}
+  - id: deck_strike_trio
+    displayName: Power Trio
+    price: 700
+    preview: {fileID: 21300000, guid: c3acd76b29a60e04691167e348a1c3ac, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: c3acd76b29a60e04691167e348a1c3ac, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 1, g: 0.42, b: 0.7, a: 1}
+    black: {r: 0.6, g: 0.92, b: 1, a: 1}
+  - id: deck_strike_garden
+    displayName: Cottage Garden
+    price: 700
+    preview: {fileID: 21300000, guid: e5793d42b5db5e94a9f7ee15fba0e28a, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: e5793d42b5db5e94a9f7ee15fba0e28a, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 0.86, g: 0.18, b: 0.4, a: 1}
+    black: {r: 0.13, g: 0.34, b: 0.18, a: 1}
+  - id: deck_strike_folk
+    displayName: Warsaw Folk
+    price: 700
+    preview: {fileID: 21300000, guid: 0e73cb2428471c44ca6482288ee1899a, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: 0e73cb2428471c44ca6482288ee1899a, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 0.8, g: 0.07, b: 0.18, a: 1}
+    black: {r: 0.1, g: 0.3, b: 0.2, a: 1}
+  - id: deck_strike_chef
+    displayName: Head Chef
+    price: 700
+    preview: {fileID: 21300000, guid: 9d9e20ab175e8e845a723ca5be677129, type: 3}
+    storeOnly: 0
+    premium: 1
+    face: {fileID: 21300000, guid: 9d9e20ab175e8e845a723ca5be677129, type: 3}
+    hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}
+    diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
+    spades: {fileID: 21300000, guid: 0cbc03780efbd5a49894bcb47a888377, type: 3}
+    clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
+    jack: {fileID: 21300000, guid: f5723e692650afb469647805776d0e3b, type: 3}
+    queen: {fileID: 21300000, guid: 61235bf5832fa234a8040c38bb04a356, type: 3}
+    king: {fileID: 21300000, guid: 0f991a6e4f922744bb25b1adaf9eb7f9, type: 3}
+    red: {r: 0.88, g: 0.22, b: 0.14, a: 1}
+    black: {r: 0.1, g: 0.32, b: 0.3, a: 1}
   backs:
   - id: back_oxblood
     displayName: Oxblood Rosette

@@ -33,9 +33,12 @@ namespace Palace.EditorTools
 
         public static void Generate()
         {
+            string[] args = System.Environment.GetCommandLineArgs(); // -palace-only key,key paints just those
+            int at = System.Array.IndexOf(args, "-palace-only");
+            var sets = at < 0 ? StrikeCollections.All : StrikeCollections.All.FindAll(s => System.Array.IndexOf(args[at + 1].Split(','), s.key) >= 0);
             try
             {
-                foreach (var set in StrikeCollections.All)
+                foreach (var set in sets)
                 {
                     var style = set.felt;
                     // The felt's brush shading darkens the design a lot, so lift it a little first.
@@ -48,7 +51,7 @@ namespace Palace.EditorTools
                 }
                 PalacePubArt.FeltPaint = null;
 
-                foreach (var set in StrikeCollections.All)
+                foreach (var set in sets)
                 {
                     var s = set;
                     PalacePubArt.WithPaper(StrikeCollections.C(s.paper), StrikeCollections.C(s.shade), StrikeCollections.C(s.edge), StrikeCollections.C(s.ink),

@@ -51,6 +51,11 @@ namespace Palace
                 case CelebrationStyle.OniRising: return Win(0xFFC94A, 0xC8162C, BurnArt.OniMask, Enter.Slam, FxSprites.Petal, FxSprites.Dot, FxSprites.Sparkle);
                 case CelebrationStyle.WhiteGoal: return Win(0xFFFFFF, 0xC4CCDA, BurnArt.Trophy, Enter.Slam, null, null, FxSprites.Star);
                 case CelebrationStyle.ThousandCranes: return Win(0xFFD9A8, 0xF0705E, BurnArt.BigCrane, Enter.Pop, FxSprites.Petal, FxSprites.Sparkle, FxSprites.Petal);
+                case CelebrationStyle.BarnDance: return Win(0xFFD27A, 0xB8542A, BurnArt.Guitar, Enter.Pop, FxSprites.Star, FxSprites.Note(0), FxSprites.Horseshoe);
+                case CelebrationStyle.StandingOvation: return Win(0x5AE0FF, 0xB03AE0, BurnArt.DrumKit, Enter.Slam, FxSprites.Sparkle, FxSprites.Note(1), FxSprites.Star);
+                case CelebrationStyle.GardenParty: return Win(0xFFC4DA, 0x6AC050, BurnArt.Bloom(0), Enter.Pop, FxSprites.Petal, FxSprites.Leaf, FxSprites.Petal);
+                case CelebrationStyle.FolkFestival: return Win(0xFFFFFF, 0xDC143C, BurnArt.Syrenka, Enter.Pop, FxSprites.Petal, null, FxSprites.Sparkle);
+                case CelebrationStyle.ChefsSpecial: return Win(0xFFD98A, 0xF0643A, BurnArt.ChefHat, Enter.Slam, FxSprites.Sparkle, FxSprites.Dot, null);
                 case CelebrationStyle.MidnightArrival: return Win(0x9CFFE8, 0x0E5A60, null, Enter.Pop, FxSprites.Puff, FxSprites.Sparkle, FxSprites.Dot);
                 case CelebrationStyle.TakeFlight: return Win(0xFFD6F4, 0x8A6AFF, null, Enter.Pop, FxSprites.Sparkle, FxSprites.Star, FxSprites.Dot);
                 case CelebrationStyle.SweetVictory: return Win(0xFFC2DE, 0xFF5AA0, BurnArt.Gobstopper, Enter.Pop, FxSprites.Dot, null, FxSprites.Dot);
@@ -98,6 +103,11 @@ namespace Palace
             if (style == CelebrationStyle.ThousandCranes) { _ = BurnArt.BigCrane; for (int i = 0; i < BurnArt.CraneFrames; i++) _ = BurnArt.Crane(i); for (int i = 0; i < 4; i++) _ = BurnArt.PaperHill(i); }
             if (style == CelebrationStyle.TakeFlight) { _ = BurnArt.StarCrown; for (int i = 0; i < ThemeArt.WingLayers; i++) _ = BurnArt.Feather(i); }
             if (style == CelebrationStyle.MidnightArrival) _ = BurnArt.TrainFront;
+            if (style == CelebrationStyle.BarnDance) { _ = BurnArt.Boot; _ = BurnArt.Guitar; _ = BurnArt.CowboyHat; }
+            if (style == CelebrationStyle.StandingOvation) { _ = BurnArt.DrumKit; _ = BurnArt.Electric(0); _ = BurnArt.Electric(1); }
+            if (style == CelebrationStyle.GardenParty) for (int i = 0; i < 5; i++) { _ = BurnArt.Stem(i); _ = BurnArt.Bloom(i); }
+            if (style == CelebrationStyle.FolkFestival) { _ = BurnArt.Cockerel; for (int i = 3; i < 6; i++) _ = BurnArt.Bloom(i); }
+            if (style == CelebrationStyle.ChefsSpecial) { _ = BurnArt.PanTop; for (int i = 0; i < ThemeArt.Foods; i++) _ = BurnArt.Food(i); }
             if (style == CelebrationStyle.SweetVictory) { _ = BurnArt.Lollipop; for (int i = 0; i < 5; i++) _ = BurnArt.Sweet(i); }
             if (style == CelebrationStyle.PharaohRise) { _ = BurnArt.Slab; _ = BurnArt.SlabGlow; _ = BurnArt.Scarab; }
             if (style == CelebrationStyle.DragonRoar) _ = BurnArt.Emerald;
@@ -561,6 +571,10 @@ namespace Palace
 
                 case CelebrationStyle.ThousandCranes:
                     yield return CraneSignature(root, middle, k, hw, hh);
+                    break;
+
+                case CelebrationStyle.BarnDance: case CelebrationStyle.StandingOvation: case CelebrationStyle.GardenParty: case CelebrationStyle.FolkFestival: case CelebrationStyle.ChefsSpecial:
+                    yield return PopUpSignature(style, root, k, hw, hh);
                     break;
 
                 case CelebrationStyle.MidnightArrival:
