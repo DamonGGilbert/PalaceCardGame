@@ -248,7 +248,7 @@ namespace Palace
             string me = MyId;
             foreach (var s in seats)
             {
-                if (s == null || s.IsBot || string.IsNullOrEmpty(s.PlayerId) || s.PlayerId == me) continue;
+                if (s == null || s.IsBot || string.IsNullOrEmpty(s.PlayerId) || s.PlayerId == me || IsBlocked(KeyOf(s.PlayerId))) continue;
                 Friend f = Data.friends.Find(x => x.id == s.PlayerId);
                 Friend asking = f == null ? FindAsking(s.PlayerId) : null;
                 if (asking != null) // a request was waiting: playing with a code settles it, and a random game leaves it waiting

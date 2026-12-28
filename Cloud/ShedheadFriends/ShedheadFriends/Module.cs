@@ -23,6 +23,13 @@ public class Module
     public Task<string> Send(IExecutionContext ctx, IGameApiClient api, string id, string secret, string to, string kind, string name, string look, string code) =>
         RulesFor(ctx, api).Send(ctx.PlayerId, id, secret, to, kind, name, look, code);
 
+    [CloudCodeFunction("Forget")]
+    public async Task<string> Forget(IExecutionContext ctx, IGameApiClient api, string id, string secret)
+    {
+        await RulesFor(ctx, api).Forget(ctx.PlayerId, id, secret);
+        return "gone";
+    }
+
     private static Rules RulesFor(IExecutionContext ctx, IGameApiClient api) => new(new CloudStore(ctx, api), () => DateTimeOffset.UtcNow.ToUnixTimeSeconds());
 }
 
@@ -54,6 +61,14 @@ public class CloudStore : IStore
             return true;
         }
         catch (ApiException e) when (e.Response?.StatusCode == System.Net.HttpStatusCode.Conflict) { return false; }
+    }
+
+    public async Task Delete(string id, string player)
+    {
+        try { if (id != null) await api.CloudSaveData.DeletePrivateCustomItemAsync(ctx, ctx.ServiceToken, ctx.ProjectId, "friend-" + id, BoxKey); }
+        catch (ApiException e) when (e.Response?.StatusCode == System.Net.HttpStatusCode.NotFound) { }
+        try { await api.CloudSaveData.DeleteProtectedItemAsync(ctx, ctx.ServiceToken, ctx.ProjectId, player, NoteKey); }
+        catch (ApiException e) when (e.Response?.StatusCode == System.Net.HttpStatusCode.NotFound) { }
     }
 
     // Saved in the receiver's own data (which they can read but not write): the trigger on it notifies only them.

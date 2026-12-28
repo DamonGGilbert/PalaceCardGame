@@ -9,7 +9,7 @@ namespace Palace
     public static class InviteLinks
     {
         public const string Scheme = "shedhead";
-        private const string Page = "https://damonggilbert.github.io/PalaceCardGame/join.html";
+        private const string Page = WebPages.Site + "join.html";
         // join.html is on the website (since 20 December 2026). False = messages carry the code only.
         public static readonly bool Live = true;
 

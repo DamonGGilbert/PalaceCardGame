@@ -120,6 +120,20 @@ namespace Palace
             Save();
         }
 
+        // Someone you don't want to meet: off every list, no requests or invites from them, and never in the same random game.
+        public static void BlockPerson(string id)
+        {
+            Block(KeyOf(id));
+            Forget(id);
+        }
+
+        // An email to us about a player's name, ready to send.
+        public static void ReportName(string id, string name)
+        {
+            string body = Loc.F("I'd like to report this player's name: {0}", name) + "\n\n" + Loc.T("What's wrong with it:") + "\n\n\n---\nPlayer " + KeyOf(id) + ", " + BuildInfo.Label;
+            Application.OpenURL("mailto:" + RatePrompt.FeedbackEmail + "?subject=" + Uri.EscapeDataString("Shedhead: report a player") + "&body=" + Uri.EscapeDataString(body));
+        }
+
         // playing together
 
         // Friendship levels: games together, the name, and the coins for reaching it.

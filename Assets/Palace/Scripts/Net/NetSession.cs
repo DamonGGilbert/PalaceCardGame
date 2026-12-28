@@ -259,7 +259,9 @@ namespace Palace.Net
             return signInTask;
         }
 
-        // Signed in to Unity's services (for PushNotes).
+        private const string TooOldText = "Your Shedhead is older than the host's. Update the game to join.";
+
+        // Signed in to Unity's services (for PushNotes and DeleteMyData).
         public static Task SignedIn() => SignIn();
 
         private static async Task DoSignIn()
@@ -607,7 +609,7 @@ namespace Palace.Net
                     {
                         int pv = NetProtocol.ProtocolVersion;
                         SendTo(sender, NetProtocol.Closing(version > 0 && version < pv
-                            ? "Your Shedhead is older than the host's. Update the game to join."
+                            ? TooOldText
                             : version > pv && version < pv + 50
                                 ? "The host's Shedhead is older than yours. Ask them to update the game."
                                 : "You and the host have different versions of Shedhead. Update the game on both phones."));
@@ -617,6 +619,11 @@ namespace Palace.Net
                     if (CurrentMode == Mode.Lan && roomCode != LanCode && PlayerIndexOf(sender) < 0)
                     {
                         SendTo(sender, NetProtocol.Closing("Wrong Wi-Fi code. Ask the host for the 4-digit code on their screen."));
+                        return;
+                    }
+                    if (CurrentMode == Mode.Online && Friends.IsBlocked(Friends.KeyOf(look.PlayerId)))
+                    {
+                        SendTo(sender, NetProtocol.Closing("That game is full.")); // you blocked them; they aren't told
                         return;
                     }
                     if (InGame || Seats.Count >= RoomLimit)
@@ -700,6 +707,11 @@ namespace Palace.Net
                     NetProtocol.ReadSeatExtras(r, Seats);
                     startsAt = startsIn < 0 ? -1f : Time.realtimeSinceStartup + startsIn;
                     LocalPlayerIndex = PlayerIndexOf(net.LocalClientId);
+                    if (IsRandom && !InGame && Seats.Exists(s => !s.IsBot && !string.IsNullOrEmpty(s.PlayerId) && Friends.IsBlocked(Friends.KeyOf(s.PlayerId))))
+                    {
+                        pendingClose = "Someone you've blocked is in that game, so you've left it."; // while searching, the next room is tried instead
+                        break;
+                    }
                     Connected = true;
                     Friends.MeetAll(Seats, !IsRandom); // remember the people in the room (and their points this week)
                     LobbyChanged?.Invoke();
@@ -742,6 +754,7 @@ namespace Palace.Net
                 case MsgType.Closing:
                     pendingClose = r.ReadString();
                     Debug.Log("[Palace] the host closed the connection: " + pendingClose);
+                    if (pendingClose == TooOldText) UpdateCheck.TooOldOnline();
                     break;
                 case MsgType.Rejoined:
                     LocalPlayerIndex = r.ReadInt32();

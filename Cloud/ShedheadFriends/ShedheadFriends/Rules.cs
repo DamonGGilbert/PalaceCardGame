@@ -45,6 +45,7 @@ public interface IStore
     // False if someone else changed it since it was loaded.
     Task<bool> Save(string id, Box box, string stamp);
     Task Notify(string player, Note note);
+    Task Delete(string id, string player);
 }
 
 // Who may send what to whom. No Unity services in here, so it can be tested on its own (Cloud/Tests).
@@ -77,6 +78,15 @@ public class Rules
             if (JsonSerializer.Serialize(box) == before || await store.Save(id, box, stamp)) return box.Inbox;
         }
         throw new InvalidOperationException("busy");
+    }
+
+    // "Delete my data": the record and the last note go.
+    public async Task Forget(string player, string id, string secret)
+    {
+        CheckId(id);
+        var (box, _) = await store.Load(id);
+        if (box != null) Mine(box, player, secret); // stops anyone deleting someone else's
+        await store.Delete(box != null ? id : null, player);
     }
 
     // An invite, a friend request or a yes. The answer says whether it got there; someone who's been declined isn't told.

@@ -89,6 +89,11 @@ namespace Palace
                     frame = f.frame, banner = f.banner, nameStyle = f.nameStyle, font = f.font, showcase = f.showcase, wearing = Worn(f.back, f.effect, f.celebration, f.frame)
                 };
             info.stats = RowStats(id, me);
+            if (!me)
+            {
+                info.onReport = () => Friends.ReportName(id, f.name);
+                info.onBlock = () => Friends.BlockPerson(id);
+            }
             if (!me && Friends.Find(id) != null)
             {
                 info.bond = Friends.BondLine(f);
@@ -592,7 +597,7 @@ namespace Palace
             {
                 y -= 16f;
                 Text(Loc.T("Recently played"), 30f, UIKit.Gold, new Vector2(0f, y - 22f), true);
-                Text(Loc.T("People from your random games. Ask the ones you'd like as friends."), 22f, UIKit.Muted, new Vector2(0f, y - 60f));
+                Text(Loc.T("People from your random games. Ask the ones you'd like as friends, or tap someone to report or block them."), 22f, UIKit.Muted, new Vector2(0f, y - 60f));
                 y -= 92f;
                 foreach (var f in Friends.Recent)
                 {

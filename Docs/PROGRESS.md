@@ -415,3 +415,13 @@
 - [ ] **You:** set up the accounts, one part at a time (Docs/Phone-Notifications-Setup.md)
 - [ ] **You:** say yes to the privacy wording (Docs/Phone-Notifications-Privacy-Draft.md)
 - [ ] Try it on one Android phone and one iPhone
+
+## Privacy, safety and updates, 28 Dec 2026
+- [x] Settings > Save & ads: Privacy policy (opens the web page) and Delete my data (asks twice, then clears the online backup, friend
+      records, player ID and this phone). Tried for real with a throwaway player
+- [x] Report or block on another player's card (Friends > tap them). Blocked players can't join your random games, invite you or ask to be
+      friends. Reporting opens an email. The random-game part is not tried with real players yet
+- [x] New update pop-up: Update now opens the store, Later asks again tomorrow. Also shown after trying to join someone on a newer version
+- [ ] **You:** say yes to putting `Docs/version.json` on the website. Nothing pops up until it's there with a newer number
+- After each release, once the new version can be downloaded: put its build number in `version.json` on the website (branch `gh-pages`).
+  `androidOldest` / `iosOldest` force an update for anything older: only for serious faults. `iosId` is the number in the App Store link

@@ -23,6 +23,7 @@ namespace Palace
 
         public static string Status { get; private set; } = "";
         public static bool Busy { get; private set; }
+        public static bool Stopped; // the player is deleting their data: nothing more is uploaded
         public static event Action Changed;
 
         [Serializable]
@@ -205,7 +206,7 @@ namespace Palace
         // Download, merge and upload. Safe to call any time. The first call also tries a quiet sign-in.
         public static async void SyncNow()
         {
-            if (!Supported || Busy) return;
+            if (!Supported || Busy || Stopped) return;
             Busy = true;
             SetStatus("Syncing...");
             try

@@ -16,6 +16,7 @@ namespace Palace
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Run()
         {
+            DeleteMyData.StartFresh();
 #if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
             if (PlayerPrefs.GetInt(DoneKey, 0) == 1) return;
             int copied = 0;

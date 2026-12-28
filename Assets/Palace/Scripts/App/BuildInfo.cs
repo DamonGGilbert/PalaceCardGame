@@ -6,6 +6,19 @@ namespace Palace
     public static class BuildInfo
     {
         private static string label;
+        private static int number = -1;
+
+        // The build number on its own (Google's version code), or 0 if this build has none.
+        public static int Number
+        {
+            get
+            {
+                if (number >= 0) return number;
+                var stamp = Resources.Load<TextAsset>("BuildNumber");
+                return number = stamp != null && int.TryParse(stamp.text.Trim(), out int n) ? n : 0;
+            }
+            internal set => number = value; // testing only
+        }
 
         public static string Label
         {

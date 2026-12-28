@@ -21,6 +21,7 @@ namespace Palace
             public string bond;              // friends only: how close you are
             public string playLabel;         // friends only: "Join" or "Invite to play"
             public Action onPlay, onForget;
+            public Action onReport, onBlock; // other people only
         }
 
         // draw fills a 350 x 300 tile with an item's picture (tap it to see it big); onChoose opens your own items.
@@ -90,8 +91,26 @@ namespace Palace
                     UIKit.SetButtonLabel(forget, "Tap again to remove");
                 }, false, 25f);
             }
+            if (p.onBlock != null)
+                UIKit.Button(b, "Report or block", new Vector2(270f, 56f), new Vector2(535f, 375f), () => ReportOrBlock(shade.transform, p, Close), false, 23f);
             UIKit.Button(b, "Close", new Vector2(p.me ? 320f : 280f, 74f), new Vector2(p.me ? 180f : 0f, -345f), Close, !p.me, 30f);
             return overlay;
+        }
+
+        private static void ReportOrBlock(Transform over, Info p, Action closeCard)
+        {
+            var shade = UIBuild.StretchImage("ReportOrBlock", over, null, new Color(0f, 0f, 0f, 0.7f));
+            shade.raycastTarget = true;
+            void Back() => UnityEngine.Object.Destroy(shade.gameObject);
+            Transform b = UIKit.PopupPanel(shade.transform, new Vector2(1000f, 560f));
+            var title = UIKit.Label(b, p.name ?? "?", 46f, new Vector2(900f, 66f), new Vector2(0f, 210f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            title.richText = false;
+            var text = UIKit.Label(b, "Blocked players can't join your random games, invite you or ask to be friends, and they aren't told. Add their friend code to undo it.\n\nReporting a rude or hurtful name opens an email to us.",
+                27f, new Vector2(900f, 230f), new Vector2(0f, 45f), TextAlignmentOptions.Center, UIKit.Text);
+            text.textWrappingMode = TextWrappingModes.Normal;
+            UIKit.Button(b, "Block", new Vector2(290f, 78f), new Vector2(-310f, -175f), () => { closeCard(); p.onBlock(); }, true, 30f);
+            UIKit.Button(b, "Report name", new Vector2(290f, 78f), new Vector2(0f, -175f), () => { Back(); p.onReport(); }, true, 30f);
+            UIKit.Button(b, "Cancel", new Vector2(290f, 78f), new Vector2(310f, -175f), Back, false, 30f);
         }
 
         private static string Capital(string s) => string.IsNullOrEmpty(s) ? "" : char.ToUpper(s[0]) + s.Substring(1);

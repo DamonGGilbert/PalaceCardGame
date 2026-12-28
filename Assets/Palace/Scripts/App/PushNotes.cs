@@ -52,6 +52,12 @@ namespace Palace
         {
             Asked();
             Set(false); // our program stops sending them, even if the next part has no internet
+            await Forget();
+        }
+
+        // Google or Apple's address for this phone is given up.
+        public static async Task Forget()
+        {
 #if PALACE_PUSH && (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
             try { await NetSession.SignedIn(); await PushNotificationsService.Instance.DeregisterDeviceTokenAsync(); }
             catch (Exception e) { Debug.Log("[Push] " + e.Message); }

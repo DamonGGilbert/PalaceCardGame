@@ -14,6 +14,7 @@ namespace Palace.Net
     // opens the game, and turns them into phone notifications for people who've said yes to those. Until it's switched on, NetSession.Requests carries on alone.
     public partial class NetSession
     {
+        private const string NoCloud = "not switched on yet";
         private const string CloudModule = "ShedheadFriends", CloudSecretKey = "palace.cloud.friends";
         private static bool cloudOff, cloudBusy, cloudFailed; // off = the program isn't there (looked for again next time the game opens)
         private static string cloudTold = "";
@@ -27,6 +28,8 @@ namespace Palace.Net
         [Serializable] private sealed class SyncAnswer { public List<CloudEntry> output; }
         [Serializable] private sealed class SendArgs { public string id, secret, to, kind, name, look, code; }
         [Serializable] private sealed class SendCall { public SendArgs @params; }
+        [Serializable] private sealed class ForgetArgs { public string id, secret; }
+        [Serializable] private sealed class ForgetCall { public ForgetArgs @params; }
         [Serializable] private sealed class SendAnswer { public string output; }
 
         private static string CloudSecret
@@ -111,6 +114,18 @@ namespace Palace.Net
         private static List<(string id, string kind)> CloudToSend() =>
             Friends.CloudWaiting.Where(w => !cloudRetry.TryGetValue(w.id, out float at) || Time.realtimeSinceStartup > at).ToList();
 
+        // Deletes what our program keeps about this player, and stops using it until the game is opened again.
+        public static async Task ForgetCloud()
+        {
+            cloudOff = true;
+            while (cloudBusy) await Task.Yield();
+            if (!Regex.IsMatch(CloudId, "^[0-9a-f]{16}$") || string.IsNullOrEmpty(Application.cloudProjectId)) return;
+            try { await CallCloud("Forget", JsonUtility.ToJson(new ForgetCall { @params = new ForgetArgs { id = CloudId, secret = CloudSecret } })); }
+            catch (Exception e) when (e.Message == NoCloud) { } // it was never switched on, so it knows nothing
+        }
+
+        public static void ResumeCloud() => cloudOff = false;
+
         private static void TakeCloud(CloudEntry e)
         {
             string[] look = (e.Look ?? "").Split('|');
@@ -163,7 +178,7 @@ namespace Palace.Net
                 while (!going.isDone) await Task.Yield();
                 if (web.result == UnityWebRequest.Result.Success) return web.downloadHandler.text;
                 if (web.responseCode == 404 || web.responseCode == 403) cloudOff = true;
-                throw new Exception(web.responseCode == 404 ? "not switched on yet" : web.responseCode + " " + web.error);
+                throw new Exception(web.responseCode == 404 ? NoCloud : web.responseCode + " " + web.error);
             }
         }
     }

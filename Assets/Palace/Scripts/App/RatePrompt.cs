@@ -54,7 +54,15 @@ namespace Palace
             Done();
 #if UNITY_IOS && !UNITY_EDITOR
             _Shedhead_RequestReview();
-#elif UNITY_ANDROID && !UNITY_EDITOR
+#else
+            OpenPlayStore();
+#endif
+        }
+
+        // Shedhead's own page in the Play Store.
+        public static void OpenPlayStore()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
             try
             {
                 // The Play Store app straight to Shedhead's page (falls back to the web page without it).

@@ -207,7 +207,12 @@ namespace Palace
                 JoinFriend(invite);
                 return;
             }
-            if (PushNotes.ShouldAsk && menuReady && popup == null && mainPanel.activeSelf && !InviteLinks.Waiting && !ItemReveal.HasPending && !Net.NetSession.Active)
+            if (UpdateCheck.ShouldTell && !InviteLinks.Waiting && MenuIsClear)
+            {
+                TellAboutUpdate();
+                return;
+            }
+            if (PushNotes.ShouldAsk && !InviteLinks.Waiting && MenuIsClear)
             {
                 OfferFriendAlerts();
                 return;
@@ -368,6 +373,7 @@ namespace Palace
                 Progress.CheckIn();
                 if (SeasonalEvents.Active != null) StartCoroutine(AnnounceEventWhenReady());
                 StartCoroutine(StartupPopups(backFromGame));
+                StartCoroutine(UpdateCheck.Look());
             }
             DailyRewards.Changed += RefreshDaily;
             MonthlyRewards.Changed += RefreshDaily;
@@ -526,6 +532,42 @@ namespace Palace
             if (WelcomeBack.Pending > 0 || Progress.FreezeNoticePending || DailyRewards.CanClaim || MonthlyRewards.CanClaim)
                 yield return DailyRewardWhenReady();
             else if (backFromGame && RatePrompt.ShouldAsk) yield return AskRatingWhenReady();
+            startupDone = true;
+        }
+
+        private bool startupDone;
+
+        // On the main menu with nothing open over it, and the start-up pop-ups finished.
+        private bool MenuIsClear => startupDone && menuReady && popup == null && mainPanel.activeSelf && !ItemReveal.HasPending && !Net.NetSession.Active
+                                    && BackKey.InFront(root.parent) is Button b && b.name == "Button Exit";
+
+        // A newer version is in the store. "Later" asks again tomorrow; a version too old to carry on with has no Later.
+        private void TellAboutUpdate()
+        {
+            if (UpdateCheck.Must)
+                Popup(Loc.T("Time to update"), Loc.T("This version of Shedhead is too old to carry on with. Update it to keep playing. Your coins and progress are safe."), "Update now", UpdateCheck.OpenStore);
+            else
+                Popup(Loc.T("New update!"), Loc.T("A newer version of Shedhead is ready. Update to get the latest and to play online with your friends."),
+                    "Update now", () => { UpdateCheck.Later(); UpdateCheck.OpenStore(); }, "Later", UpdateCheck.Later);
+        }
+
+        private void AskDeleteData()
+        {
+            Popup(Loc.T("Delete my data?"), Loc.T("This deletes your coins, unlocks, level, friends and online backup, on this phone and on our servers. Remove Ads can be restored, but bought coins can't."),
+                "Keep my data", () => { }, "Delete it", () =>
+                Popup(Loc.T("Are you sure?"), Loc.T("Everything goes for good, and it can't be undone."), "Keep my data", () => { }, "Delete for good", DeleteData));
+        }
+
+        private async void DeleteData()
+        {
+            friendWatch.enabled = false;
+            friendWatch.StopAllCoroutines();
+            Popup(Loc.T("Deleting your data"), Loc.T("One moment..."), "OK", () => { });
+            foreach (var b in popup.GetComponentsInChildren<Button>()) b.gameObject.SetActive(false);
+            bool done = await DeleteMyData.Run();
+            if (this == null) return;
+            if (done) Popup(Loc.T("Your data has been deleted"), Loc.T("Shedhead will now close. Open it again to start fresh."), "Close", Quit);
+            else Popup(Loc.T("Couldn't delete it"), Loc.T("Check you're online and try again. Everything on this phone is still here."), "OK", () => { friendWatch.enabled = true; friendWatch.Begin(root); });
         }
 
         private IEnumerator DailyRewardWhenReady()
@@ -1487,23 +1529,26 @@ namespace Palace
                     : "Back up your coins, unlocks and purchases. Sign in with Google Play Games (Android) or Game Center (iPhone) to take them to another phone.",
                 28f, new Vector2(1180f, 100f), new Vector2(0f, 150f), TextAlignmentOptions.Center, UIKit.Text);
             intro.textWrappingMode = TextWrappingModes.Normal;
-            cloudAccount = UIKit.Label(c, "", 28f, new Vector2(1180f, 60f), new Vector2(0f, 64f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            cloudAccount = UIKit.Label(c, "", 28f, new Vector2(1180f, 60f), new Vector2(0f, 74f), TextAlignmentOptions.Center, UIKit.Gold, true);
             cloudAccount.textWrappingMode = TextWrappingModes.Normal;
-            cloudStatus = UIKit.Label(c, "", 24f, new Vector2(1180f, 50f), new Vector2(0f, 8f), TextAlignmentOptions.Center, UIKit.Muted);
+            cloudStatus = UIKit.Label(c, "", 24f, new Vector2(1180f, 50f), new Vector2(0f, 24f), TextAlignmentOptions.Center, UIKit.Muted);
             cloudStatus.textWrappingMode = TextWrappingModes.Normal;
-            cloudSignIn = UIKit.Button(c, "Sync now", new Vector2(600f, 84f), new Vector2(-220f, -80f), CloudProgress.SignInWithAccount, true, 26f);
+            cloudSignIn = UIKit.Button(c, "Sync now", new Vector2(600f, 78f), new Vector2(-220f, -48f), CloudProgress.SignInWithAccount, true, 26f);
             UIKit.SetButtonLabel(cloudSignIn, Loc.F("Sign in with {0}", CloudProgress.PlatformName ?? "Google Play Games"));
-            cloudSync = UIKit.Button(c, "Sync now", new Vector2(360f, 84f), new Vector2(290f, -80f), CloudProgress.SyncNow, false, 28f);
+            cloudSync = UIKit.Button(c, "Sync now", new Vector2(360f, 78f), new Vector2(290f, -48f), CloudProgress.SyncNow, false, 28f);
             CloudProgress.Changed += RefreshCloud;
             RefreshCloud();
 
             // Personalised ads (phones only): the first-launch choice, changeable here. Ads show either way.
-            if (LevelPlayAds.Supported)
+            if (LevelPlayAds.Supported || Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-alerts") >= 0) // (testing: the phone's layout)
             {
-                Row(c, "Personalised ads", -190f);
-                UIKit.Segmented(c, GameSettings.OnOffNames, AdConsent.Personalised ? 1 : 0, controlSize, new Vector2(controlX, -190f),
+                Row(c, "Personalised ads", -134f);
+                UIKit.Segmented(c, GameSettings.OnOffNames, AdConsent.Personalised ? 1 : 0, controlSize, new Vector2(controlX, -134f),
                     i => AdConsent.Set(i == 1));
             }
+
+            UIKit.Button(c, "Privacy policy", new Vector2(360f, 66f), new Vector2(-195f, -216f), WebPages.OpenPrivacy, false, 27f);
+            UIKit.Button(c, "Delete my data", new Vector2(360f, 66f), new Vector2(195f, -216f), AskDeleteData, false, 27f);
 
             UIKit.Label(p, Loc.T("Changes are saved automatically.") + "  ·  " + BuildInfo.Label, 20f, new Vector2(900f, 30f), new Vector2(0f, -280f), TextAlignmentOptions.Center, UIKit.Muted);
             // Credits live here rather than on the main menu: Back on the right, Credits on the left.
@@ -2377,10 +2422,67 @@ namespace Palace
                 yield return new WaitForSecondsRealtime(1f);
                 Debug.Log("[BuyTest] tapping a request opens Friends: " + progressPanel.activeSelf);
                 Show(settingsPanel);
-                for (int t = 0; t < settingsTabs.Length; t++) settingsTabs[t].gameObject.SetActive(t == 2);
-                yield return new WaitForSecondsRealtime(0.8f);
-                TestShots.Capture(Path.Combine(dir, "alerts_settings.png"));
-                yield return new WaitForSecondsRealtime(0.4f);
+                for (int t = 0; t < settingsTabs.Length; t++) settingsTabs[t].gameObject.SetActive(t == 3);
+                IEnumerator Snap(string name)
+                {
+                    yield return new WaitForSecondsRealtime(0.8f);
+                    TestShots.Capture(Path.Combine(dir, name + ".png"));
+                    yield return new WaitForSecondsRealtime(0.4f);
+                }
+                yield return Snap("save_tab");
+                AskDeleteData();
+                yield return Snap("delete_question");
+                ClosePopup();
+                void Say(bool ok, string what) => Debug.Log("[BuyTest] " + (ok ? "OK      " : "FAILED  ") + what);
+
+                // Report or block someone from a random game.
+                Friends.TestForget("recent0");
+                Friends.MeetAll(new[] { new Net.LobbySeat { PlayerId = "recent0", Name = "Tom", Avatar = 46, Level = 9, Showcase = "" } }, false);
+                OpenFriendsFromMenu();
+                yield return null;
+                progressMenu.OpenCard("recent0");
+                yield return Snap("player_card");
+                Button Named(string label) => root.parent.GetComponentsInChildren<Button>().LastOrDefault(x => x.GetComponentInChildren<TextMeshProUGUI>()?.text == label);
+                Named("Report or block").onClick.Invoke();
+                yield return Snap("report_block");
+                Named("Block").onClick.Invoke();
+                yield return null;
+                Say(Friends.IsBlocked(Friends.KeyOf("recent0")) && Friends.FindAnyone("recent0") == null, "blocking takes them off the list");
+                Friends.MeetAll(new[] { new Net.LobbySeat { PlayerId = "recent0", Name = "Tom" } }, false);
+                Say(Friends.FindAnyone("recent0") == null, "and they don't come back");
+                Friends.TestForget("recent0");
+
+                // The new version pop-up.
+                Show(mainPanel);
+                startupDone = true;
+                UpdateCheck.Test("{\"android\":7,\"androidOldest\":0}", 7);
+                yield return new WaitForSecondsRealtime(0.5f);
+                Say(popup == null, "up to date: nothing shown");
+                UpdateCheck.Test("not a number file", 7);
+                yield return new WaitForSecondsRealtime(0.3f);
+                Say(popup == null, "no version file: nothing shown");
+                UpdateCheck.Test("{\"android\":8,\"androidOldest\":0}", 7);
+                yield return Snap("update");
+                Say(popup != null && Named("Later") != null, "a newer version is offered");
+                Named("Later").onClick.Invoke();
+                yield return new WaitForSecondsRealtime(0.5f);
+                Say(popup == null, "Later: not again today");
+                UpdateCheck.Test("{\"android\":8,\"androidOldest\":8}", 7);
+                yield return Snap("update_must");
+                Say(popup != null && Named("Later") == null && !popupCanClose, "too old: only Update now");
+                UpdateCheck.Test("", 7);
+                ClosePopup();
+                if (Array.IndexOf(args, "-palace-deletetest") >= 0)
+                {
+                    DeleteData();
+                    yield return Snap("deleting");
+                    for (float t = 0f; t < 25f && Named("Close") == null && Named("OK") == null; t += 0.5f) yield return new WaitForSecondsRealtime(0.5f);
+                    yield return Snap("deleted");
+                    Say(Named("Close") != null, "everything was deleted online");
+                    PlayerPrefs.SetInt("palace.leftover", 1);
+                    PlayerPrefs.Save();
+                }
+
                 Quit();
                 yield break;
             }

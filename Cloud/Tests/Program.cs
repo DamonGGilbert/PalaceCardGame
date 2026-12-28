@@ -76,6 +76,12 @@ int reached = 0;
 foreach (string m in many) if (await Send(eve, m, "ask", "Eve") == "sent") reached++;
 Check(reached < Rules.PerDay && reached > 50, "at most " + Rules.PerDay + " a day (" + reached + " more today)");
 
+Check(await Throws(() => rules.Forget("P-" + tom, tom, Secret(eve))) && store.Boxes.ContainsKey(tom), "nobody else can delete your record");
+await Sync(many[0], true);
+await rules.Forget("P-" + many[0], many[0], Secret(many[0]));
+await rules.Forget("P-" + many[0], many[0], Secret(many[0]));
+Check(!store.Boxes.ContainsKey(many[0]), "Delete my data removes it, and doing it twice is fine");
+
 store.ClashNext = 2;
 clock += 86400;
 Check(await Send(eve, tom, "ask", "Eve") == "sent" && (await Sync(tom, true)).Any(e => e.From == eve), "two phones writing at once doesn't lose anything");
@@ -129,5 +135,6 @@ class Pretend : IStore
         Boxes[id] = (JsonSerializer.Serialize(box), at + 1, box);
         return Task.FromResult(true);
     }
+    public Task Delete(string id, string player) { if (id != null) Boxes.Remove(id); return Task.CompletedTask; }
     public Task Notify(string player, Note note) { Notes.Add((player, note)); Console.WriteLine("  NOTIFICATION for " + player[..Math.Min(6, player.Length)] + ": " + note.m + " [" + note.l + "]"); return Task.CompletedTask; }
 }
