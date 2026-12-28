@@ -36,6 +36,7 @@ namespace Palace.Net
         {
             invited.Add(Friends.KeyOf(friendId));
             FriendRoomChanged();
+            InviteByCloud(friendId);
         }
 
         // Invites made before the room is open (tapping a friend on the menu opens one for them).

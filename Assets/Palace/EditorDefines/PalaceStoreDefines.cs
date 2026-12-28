@@ -11,7 +11,8 @@ namespace Palace.EditorTools
         {
             ("com.unity.purchasing", "PALACE_IAP"),
             ("com.unity.services.cloudsave", "PALACE_CLOUDSAVE"),
-            ("com.unity.mobile.notifications", "PALACE_NOTIFICATIONS")
+            ("com.unity.mobile.notifications", "PALACE_NOTIFICATIONS"),
+            ("com.unity.services.push-notifications", "PALACE_PUSH")
         };
 
         private const string ReceiptDefine = "PALACE_RECEIPT_CHECK";

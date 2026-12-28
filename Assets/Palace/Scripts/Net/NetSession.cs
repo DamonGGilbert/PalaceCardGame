@@ -199,6 +199,7 @@ namespace Palace.Net
                 JoinCode = session.Code;
                 resumeKey = session.Id; // lets everyone find the game again if the host has to reopen it
                 BecomeHost(name);
+                foreach (string key in invited) InviteByCloud(Friends.FindByKey(key)?.id);
                 return true;
             }
             catch (Exception e)
@@ -257,6 +258,9 @@ namespace Palace.Net
                 signInTask = DoSignIn();
             return signInTask;
         }
+
+        // Signed in to Unity's services (for PushNotes).
+        public static Task SignedIn() => SignIn();
 
         private static async Task DoSignIn()
         {

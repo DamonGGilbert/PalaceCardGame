@@ -21,6 +21,7 @@ namespace Palace
         public Func<bool> CanShow;            // the menu is up with nothing over it
         public Action<FriendRoom> OnJoin;
         public Action<string> OnInvite;       // a friend's id
+        public Action OnLink;                 // in a game: a notification or link was tapped
         public bool InGame;                   // over a game against computers
         public static FriendRoom JoinNext;    // the invite you accepted there: the main menu joins it
         private static readonly Queue<Friends.Friend> accepted = new Queue<Friends.Friend>();
@@ -63,6 +64,11 @@ namespace Palace
                     while (!looking.IsCompleted) yield return null;
                     if (looking.Exception == null && !looking.IsCanceled) { failed = 0; if (!InRoom) SetRooms(looking.Result); }
                     else if (++failed == 1) Debug.Log("[Friends] couldn't look for rooms: " + looking.Exception?.GetBaseException().Message);
+                    if (failed == 0 && !InRoom)
+                    {
+                        var cloud = NetSession.SyncCloud();
+                        while (!cloud.IsCompleted) yield return null;
+                    }
                     if (failed == 0 && !InRoom && (round++ % 2 == 0 || Friends.Outgoing.Length > 0))
                     {
                         yield return new WaitForSecondsRealtime(2f); // two searches in a row get turned away
@@ -96,6 +102,7 @@ namespace Palace
                 return;
             }
             if (root == null || InRoom || CanShow == null || !CanShow()) return;
+            if (InGame && InviteLinks.Waiting) { enabled = false; OnLink?.Invoke(); return; } // the main menu opens it
             foreach (var r in Rooms)
             {
                 if (InGame && !r.InvitedMe) continue;

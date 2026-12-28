@@ -19,7 +19,7 @@ namespace Palace.Net
         // Puts up what you have to send, and collects what's for you. Throws if the internet isn't there.
         public static async Task SyncRequests()
         {
-            if (syncing) return;
+            if (syncing || TestCloud != null) return;
             syncing = true;
             try
             {

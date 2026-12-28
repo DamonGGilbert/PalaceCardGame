@@ -81,6 +81,18 @@ jobs:
             exit 1
           fi
 
+      # The build isn't signed until the next step, which copies its permissions from here. Without this, phone notifications wouldn't arrive.
+      - name: Keep the notification permission
+        run: |
+          app=$(find "$RUNNER_TEMP/Shedhead.xcarchive/Products/Applications" -maxdepth 1 -name "*.app" -print -quit)
+          permissions=$(find "$PROJECT" -maxdepth 2 -name "*.entitlements" -print -quit)
+          if [ -z "$permissions" ]; then echo "This build has no phone notifications."; exit 0; fi
+          for part in "$app"/Frameworks/*.framework "$app"/Frameworks/*.dylib "$app"/PlugIns/*.appex; do
+            if [ -e "$part" ]; then codesign --force --sign - "$part"; fi
+          done
+          codesign --force --sign - --entitlements "$permissions" "$app"
+          codesign -d --entitlements - "$app"
+
       - name: Sign it and send it to Apple
         env:
           KEY_ID: ${{ secrets.APPLE_KEY_ID }}

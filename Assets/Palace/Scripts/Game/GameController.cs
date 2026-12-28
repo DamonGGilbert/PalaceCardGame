@@ -157,6 +157,7 @@ namespace Palace
             watch.InGame = true;
             watch.CanShow = () => !IsNetworked && !isWave && !isTutorial && !GameLaunch.Duel && !paused;
             watch.OnJoin = r => { FriendWatch.JoinNext = r; GoToMainMenu(); };
+            watch.OnLink = GoToMainMenu;
             watch.Begin((RectTransform)hudRoot);
             int test = Array.IndexOf(args, "-palace-ingameinvite");
             if (test >= 0) StartCoroutine(TestInvite(args[test + 1]));

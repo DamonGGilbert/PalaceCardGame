@@ -17,6 +17,7 @@ namespace Palace
         public static string FriendLink() => Page + "#friend=" + Uri.EscapeDataString(Friends.MyNamedCode);
 
         private static string joinCode, friendCode;
+        private static bool friendsPage;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Listen()
@@ -26,9 +27,10 @@ namespace Palace
             if (!string.IsNullOrEmpty(Application.absoluteURL)) Read(Application.absoluteURL); // the link started the game
         }
 
-        // shedhead://join/ABC123 or shedhead://friend/Mia%23K3M9Q-7TXWA-2BCD
+        // shedhead://friends, shedhead://join/ABC123 or shedhead://friend/Mia%23K3M9Q-7TXWA-2BCD
         public static void Read(string url)
         {
+            if ((url ?? "").TrimEnd('/').ToLowerInvariant() == Scheme + "://friends") { friendsPage = true; return; }
             var m = Regex.Match(url ?? "", "^" + Scheme + "://(join|friend)/([^/?#]{4,120})/?$", RegexOptions.IgnoreCase);
             if (!m.Success) return;
             string what = Uri.UnescapeDataString(m.Groups[2].Value);
@@ -36,7 +38,10 @@ namespace Palace
             else if (Regex.IsMatch(what, "^[A-Za-z0-9]{4,8}$")) joinCode = what.ToUpperInvariant();
         }
 
-        public static bool Waiting => joinCode != null || friendCode != null;
+        public static bool Waiting => joinCode != null || friendCode != null || friendsPage;
+
+        // A friend request's notification was tapped (once).
+        public static bool TakeFriendsPage() { bool f = friendsPage; friendsPage = false; return f; }
 
         // The room to join from a link (once).
         public static string TakeJoin() { string c = joinCode; joinCode = null; return c; }

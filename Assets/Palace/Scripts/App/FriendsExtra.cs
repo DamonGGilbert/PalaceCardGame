@@ -73,7 +73,7 @@ namespace Palace
             Data.blocked.Remove(KeyOf(id));
             f.lastSeenDay = Today;
             Ask(f);
-            return (true, Loc.F("Request sent to {0}! It arrives when you both have Shedhead open.", f.name));
+            return (true, Loc.F(Net.NetSession.CloudWorks ? "Request sent to {0}! They can answer it when they next open Shedhead." : "Request sent to {0}! It arrives when you both have Shedhead open.", f.name));
         }
 
         // Your code has been sent to someone, so watch for them adding you.
@@ -109,6 +109,8 @@ namespace Palace
 
         // Someone who added you, and you said no: their rooms aren't shown again.
         public static bool IsBlocked(string key) => Data.blocked.Contains(key);
+
+        public static IReadOnlyList<string> Blocked => Data.blocked;
 
         public static void Block(string key)
         {

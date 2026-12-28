@@ -402,5 +402,15 @@
 - [x] Requests need no extra service: they arrive when both people have the game open, and are kept for two weeks
 - [x] Turn timer moved to the name plate (a bar and a small seconds tag), so it's always on screen and covers nothing
 - [x] Settings shows the version and build number (PalaceBuildStamp writes it into each phone build)
-- [ ] Phone notifications when the game is closed: the plan is in Docs/Phone-Notifications-Plan.md (not built)
 - [x] Invite banner: smaller, "Mia has invited you to their lobby! Tap here to join.", and the whole banner can be tapped
+
+## Phone notifications, 28 Dec 2026 (built, waiting for the accounts)
+- [x] Friend alerts: invites, friend requests and answers on the phone while the game is closed. Tapping one joins the lobby or opens Friends.
+      Off until the player says yes. It asks once, after they have a friend or have asked someone. Settings > Playing > Friend alerts
+- [x] The program that decides who may send what (`Cloud/ShedheadFriends`, checked by `Cloud/Tests`): friends only for invites, nothing from
+      people you declined, one invite per friend every 5 minutes, 60 messages a day, rude names hidden
+- [x] Friend requests wait in the cloud, so they arrive even if you're never on at the same time. The older way carries on until the cloud is switched on
+- [x] iPhone: the GitHub build keeps the notification permission. Not tried until the next build
+- [ ] **You:** set up the accounts, one part at a time (Docs/Phone-Notifications-Setup.md)
+- [ ] **You:** say yes to the privacy wording (Docs/Phone-Notifications-Privacy-Draft.md)
+- [ ] Try it on one Android phone and one iPhone

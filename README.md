@@ -23,6 +23,7 @@ A mobile-first (Android / iOS, landscape) and Windows card game made in Unity 6,
 | `Assets/Palace/Scripts/Table`, `Visuals`, `UI`, `Menu`, `App` | Views, menus, settings, audio |
 | `Assets/Palace/Editor` | Setup tools: art generator, scene builder |
 | `Tests/Palace.Core.Tests` | Automated rules tests, run with `dotnet run` |
+| `Cloud/ShedheadFriends` | Our small program in Unity Cloud Code: friend requests, invites and phone notifications. Its tests are in `Cloud/Tests` |
 | `Docs` | Design notes, open rule questions, progress log |
 
 ## Running the rules tests

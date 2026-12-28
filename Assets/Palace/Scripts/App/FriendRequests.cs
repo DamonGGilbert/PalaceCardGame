@@ -12,7 +12,7 @@ namespace Palace
         private const int AskDays = 14, MaxAsks = 20;
 
         [Serializable]
-        private sealed class Answer { public string id; public long day; }
+        private sealed class Answer { public string id; public long day; public bool cloud; }
 
         // People asking to be your friend, and people you've asked, newest first.
         public static IReadOnlyList<Friend> Asked => Data.asked;
@@ -30,6 +30,7 @@ namespace Palace
         {
             if (HasAsked(f.id)) { Accept(f.id); return; }
             f.askDay = Today;
+            f.cloud = false;
             Data.sent.RemoveAll(x => x.id == f.id);
             Data.sent.Insert(0, f);
             if (Data.sent.Count > MaxAsks) Data.sent.RemoveAt(Data.sent.Count - 1);
@@ -109,6 +110,19 @@ namespace Palace
         public static void TestForget(string id) { Data.blocked.Remove(KeyOf(id)); Forget(id); Save(); } // testing only
         public static string TestScramble(string from, string to) => Scramble(from, to); // testing only
 
+        // The same requests and answers for our cloud program (NetSession.Cloud). Each is sent once, so nobody is asked twice.
+        public static List<(string id, string kind)> CloudWaiting =>
+            Data.sent.Where(f => !f.cloud).Select(f => (f.id, "ask")).Concat(Data.answers.Where(a => !a.cloud).Select(a => (a.id, "yes"))).ToList();
+
+        public static void CloudSent(string id, string kind)
+        {
+            Friend f = kind == "ask" ? Data.sent.Find(x => x.id == id) : null;
+            Answer a = kind == "yes" ? Data.answers.Find(x => x.id == id) : null;
+            if (f != null) f.cloud = true;
+            if (a != null) a.cloud = true;
+            Save();
+        }
+
         private static string Scramble(string from, string to)
         {
             if (!Regex.IsMatch(from.Length >= 16 ? from.Substring(0, 16) : "", "^[0-9a-f]{16}$")) return "";
@@ -127,38 +141,46 @@ namespace Palace
                 if (entry.Length != 23 || !entry.StartsWith(mine, StringComparison.Ordinal)) continue;
                 string id = Scramble(entry.Substring(7), MyId); // scrambling twice gives it back
                 if (id.Length == 0 || KeyOf(id) != hostKey || id == MyId) continue;
-                void Look(Friend f) { f.name = name; f.avatar = avatar; f.level = level; f.frame = frame; }
-                if (entry[6] == 'y')
-                {
-                    Friend yes = Data.sent.Find(f => f.id == id);
-                    if (yes == null) continue; // only someone you asked can say yes
-                    Look(yes);
-                    Befriend(yes);
-                    Save();
-                    Accepted?.Invoke(yes);
-                    continue;
-                }
-                if (entry[6] != '?' || IsBlocked(hostKey)) continue;
-                Friend sent = Data.sent.Find(f => f.id == id);
-                if (Find(id) != null) { if (SayYes(id)) Save(); } // already your friend: let them know
-                else if (sent != null) // you'd asked each other
-                {
-                    Look(sent);
-                    Befriend(sent);
-                    SayYes(id);
-                    Save();
-                    Accepted?.Invoke(sent);
-                }
-                else if (!HasAsked(id) && Data.asked.Count < MaxAsks)
-                {
-                    Friend f = Data.recent.Find(x => x.id == id) ?? new Friend { id = id };
-                    Data.recent.Remove(f);
-                    Look(f);
-                    f.askDay = f.lastSeenDay = Today;
-                    f.told = false;
-                    Data.asked.Insert(0, f);
-                    Save();
-                }
+                Take(entry[6] == 'y' ? "yes" : entry[6] == '?' ? "ask" : "", id, name, avatar, level, frame);
+            }
+        }
+
+        // One request ("ask") or answer ("yes") from someone.
+        public static void Take(string kind, string id, string name, int avatar, int level, string frame)
+        {
+            if (!Regex.IsMatch(id ?? "", "^[0-9a-f]{16}$") || id == MyId) return;
+            string hostKey = KeyOf(id);
+            void Look(Friend f) { f.name = name; f.avatar = avatar; f.level = level; f.frame = frame; }
+            if (kind == "yes")
+            {
+                Friend yes = Data.sent.Find(f => f.id == id);
+                if (yes == null) return; // only someone you asked can say yes
+                Look(yes);
+                Befriend(yes);
+                Save();
+                Accepted?.Invoke(yes);
+                return;
+            }
+            if (kind != "ask" || IsBlocked(hostKey)) return;
+            Friend sent = Data.sent.Find(f => f.id == id);
+            if (Find(id) != null) { if (SayYes(id)) Save(); } // already your friend: let them know
+            else if (sent != null) // you'd asked each other
+            {
+                Look(sent);
+                Befriend(sent);
+                SayYes(id);
+                Save();
+                Accepted?.Invoke(sent);
+            }
+            else if (!HasAsked(id) && Data.asked.Count < MaxAsks)
+            {
+                Friend f = Data.recent.Find(x => x.id == id) ?? new Friend { id = id };
+                Data.recent.Remove(f);
+                Look(f);
+                f.askDay = f.lastSeenDay = Today;
+                f.told = false;
+                Data.asked.Insert(0, f);
+                Save();
             }
         }
     }

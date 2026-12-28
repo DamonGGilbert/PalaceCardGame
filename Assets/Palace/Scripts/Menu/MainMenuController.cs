@@ -207,9 +207,15 @@ namespace Palace
                 JoinFriend(invite);
                 return;
             }
+            if (PushNotes.ShouldAsk && menuReady && popup == null && mainPanel.activeSelf && !InviteLinks.Waiting && !ItemReveal.HasPending && !Net.NetSession.Active)
+            {
+                OfferFriendAlerts();
+                return;
+            }
             if (!InviteLinks.Waiting || !menuReady || popup != null || Net.NetSession.Active) return;
             string code = InviteLinks.TakeJoin();
             if (code != null) { OpenMultiplayer(); multi.JoinCode(code); return; }
+            if (InviteLinks.TakeFriendsPage()) { OpenFriendsFromMenu(); return; }
             code = InviteLinks.TakeFriend();
             if (code == null) return;
             OpenFriendsFromMenu();
@@ -334,6 +340,7 @@ namespace Palace
             progressMenu.DrawItem = customise.DrawFor;
             progressMenu.OnJoinFriend = JoinFriend;
             progressMenu.OnInviteFriend = InviteFriend;
+            PushNotes.Start();
             friendWatch = gameObject.AddComponent<FriendWatch>();
             friendWatch.OnJoin = JoinFriend;
             friendWatch.OnInvite = InviteFriend;
@@ -696,6 +703,26 @@ namespace Palace
                 GameSettings.Save();
                 Popup(Loc.T("Notifications are off"), Loc.T("Shedhead isn't allowed to send notifications. You can allow them in your phone's settings."), "OK", null);
             });
+        }
+
+        // Friend alerts on: the phone asks for permission.
+        private void TurnOnFriendAlerts()
+        {
+            PushNotes.TurnOn(ok =>
+            {
+                if (ok || this == null) return;
+                Popup(Loc.T("Friend alerts are off"), Loc.T("They couldn't be turned on. Check that Shedhead is allowed to send notifications in your phone's settings, and that you're online."), "OK", null);
+            });
+        }
+
+        private const string FriendAlertsQuestion = "Want your phone to tell you when a friend invites you to play or asks to be friends? You can change this in Settings.";
+
+        // Once, when there's a friend who could send one.
+        private void OfferFriendAlerts()
+        {
+            PushNotes.Asked();
+            Popup(Loc.T("Friend alerts"), Loc.T(FriendAlertsQuestion),
+                "Yes please", TurnOnFriendAlerts, "Not now", null);
         }
 
         // Single Player: the first time, offer the guided game.
@@ -1381,23 +1408,33 @@ namespace Palace
             UIKit.Segmented(a, GameSettings.FrameRateNames, GameSettings.FrameRateIndex, controlSize, new Vector2(controlX, y), i => GameSettings.FrameRateIndex = i);
 
             // Playing
-            y = 164f;
-            Row(g, "Reminders", y);
+            const float gstep = 68f;
+            y = 174f;
+            if (PushNotes.Supported || !Application.isMobilePlatform) // phones without the notification package have nothing to switch
+            {
+                Row(g, "Friend alerts", y);
+                UIKit.Segmented(g, GameSettings.OnOffNames, PushNotes.On ? 1 : 0, controlSize, new Vector2(controlX, y), i =>
+                {
+                    if (i == 1) TurnOnFriendAlerts(); else PushNotes.TurnOff();
+                });
+                y -= gstep;
+            }
+            Row(g, "Daily reminder", y);
             UIKit.Segmented(g, GameSettings.OnOffNames, GameSettings.StreakReminders ? 1 : 0, controlSize, new Vector2(controlX, y), i =>
             {
                 if (i == 1) TurnOnReminders();
                 else GameSettings.StreakReminders = false;
             });
-            y -= step;
+            y -= gstep;
             Row(g, "Beginner help", y);
             UIKit.Segmented(g, GameSettings.OnOffNames, GameSettings.BeginnerHelp ? 1 : 0, controlSize, new Vector2(controlX, y), i => GameSettings.BeginnerHelp = i == 1);
-            y -= step;
+            y -= gstep;
             Row(g, "Hand order", y);
             UIKit.Segmented(g, GameSettings.HandOrderNames, GameSettings.HandOrder, controlSize, new Vector2(controlX, y), i => GameSettings.HandOrder = i);
-            y -= step;
+            y -= gstep;
             Row(g, "Reactions", y);
             UIKit.Segmented(g, GameSettings.OnOffNames, GameSettings.ShowReactions ? 1 : 0, controlSize, new Vector2(controlX, y), i => GameSettings.ShowReactions = i == 1);
-            y -= step;
+            y -= gstep;
             Row(g, "Card log", y);
             UIKit.Segmented(g, GameSettings.OnOffNames, GameSettings.ShowCardLog ? 1 : 0, controlSize, new Vector2(controlX, y), i => GameSettings.ShowCardLog = i == 1);
 
@@ -2329,6 +2366,24 @@ namespace Palace
             FriendWatch.TestHold = true;
             while (!mainPanel.activeSelf) yield return null;
             yield return new WaitForSecondsRealtime(1f);
+            if (Array.IndexOf(args, "-palace-alerts") >= 0)
+            {
+                Popup(Loc.T("Friend alerts"), Loc.T(FriendAlertsQuestion), "Yes please", null, "Not now", null);
+                yield return new WaitForSecondsRealtime(0.8f);
+                TestShots.Capture(Path.Combine(dir, "alerts_question.png"));
+                yield return new WaitForSecondsRealtime(0.4f);
+                ClosePopup();
+                InviteLinks.Read("shedhead://friends"); // as if a friend request's notification was tapped
+                yield return new WaitForSecondsRealtime(1f);
+                Debug.Log("[BuyTest] tapping a request opens Friends: " + progressPanel.activeSelf);
+                Show(settingsPanel);
+                for (int t = 0; t < settingsTabs.Length; t++) settingsTabs[t].gameObject.SetActive(t == 2);
+                yield return new WaitForSecondsRealtime(0.8f);
+                TestShots.Capture(Path.Combine(dir, "alerts_settings.png"));
+                yield return new WaitForSecondsRealtime(0.4f);
+                Quit();
+                yield break;
+            }
             void Check(bool ok, string what) => Debug.Log("[BuyTest] " + (ok ? "OK      " : "FAILED  ") + what);
             IEnumerator Shot(string name, float wait)
             {

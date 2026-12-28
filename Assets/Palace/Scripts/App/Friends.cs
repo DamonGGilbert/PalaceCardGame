@@ -35,6 +35,7 @@ namespace Palace
             public int collected;
             public long askDay; // friend requests (FriendRequests): the day it was sent or came
             public bool told;   // its banner has been shown
+            public bool cloud;  // our cloud program has passed the request on
         }
 
         [Serializable]

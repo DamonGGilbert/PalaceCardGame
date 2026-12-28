@@ -1,4 +1,6 @@
-# Phone notifications – the plan (28 Dec 2026, not built yet)
+# Phone notifications – the plan (28 Dec 2026)
+
+**The game and cloud parts are now built.** Next: Docs/Phone-Notifications-Setup.md. Wording for the stores: Docs/Phone-Notifications-Privacy-Draft.md.
 
 Notifications on the lock screen while Shedhead is closed, on Android and iPhone.
 
@@ -11,7 +13,7 @@ Notifications on the lock screen while Shedhead is closed, on Android and iPhone
 
 - Off until the player says yes. The game asks at a sensible moment (after sending a first request or invite), never at first launch.
 - A switch in Settings turns them off. No adverts, sales or "come back" messages go through this.
-- Declined players can't send any. At most one invite per friend every 5 minutes, and 20 messages per sender per day.
+- Declined players can't send any. At most one invite per friend every 5 minutes, and 60 messages per sender per day.
 
 ## How it works
 1. Your phone tells a small program in Unity Cloud Code "invite Mia".
@@ -57,9 +59,6 @@ To confirm before building: whether Unity asks for a payment card, and what happ
 - Phones can delay or hide notifications (battery saver, Focus), so the in-game banner stays as well.
 - The new package must work next to the daily reminder and the ads package. This is checked first, on a copy of the project.
 - An invite can be old by the time it's tapped. The game then says the lobby has closed.
-
-## Suggested timing
-After the first store release. It adds new permissions and privacy answers, which could slow down the review that's under way.
 
 ## Sources
 - Triggers: https://docs.unity.com/en-us/triggers/notifications/notification-actions

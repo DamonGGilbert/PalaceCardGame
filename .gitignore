@@ -22,6 +22,8 @@
 /*.slnx
 Tests/**/bin/
 Tests/**/obj/
+Cloud/**/bin/
+Cloud/**/obj/
 *.suo
 *.user
 *.userprefs
