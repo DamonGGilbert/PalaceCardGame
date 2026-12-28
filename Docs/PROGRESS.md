@@ -432,6 +432,6 @@
       the guided game, the daily duel or Five Waves. Checked: 120 games saved and loaded after every move, and one force-closed for real
 - [x] Crash reports: Unity's own (Dashboard > Diagnostics). They were already switched on in version 7; the phone builds now make sure of it
 - [x] The update pop-up just says there's a new version and to please update. Players never see version numbers
-- [ ] **You:** say yes to the crash report privacy wording (Docs/Crash-Reports-Privacy-Draft.md)
+- [x] The crash report privacy wording is live on the website (28 Dec 2026)
 - [ ] **You:** look at Unity Dashboard > Diagnostics once, to see that reports arrive
 - [ ] Not yet tried on a real phone

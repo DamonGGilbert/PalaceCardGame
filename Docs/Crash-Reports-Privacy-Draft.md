@@ -1,6 +1,6 @@
-# Crash reports – privacy wording (draft, not on the website yet)
+# Crash reports – privacy wording (live on the website since 28 Dec 2026)
 
-Needs Damon's yes before it goes on the public page.
+Damon said yes on 28 Dec 2026. Kept for reference. The store form changes below still need doing.
 
 **Add to the privacy policy as part of section 8, above the table:**
 
