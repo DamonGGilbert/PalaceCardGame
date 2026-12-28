@@ -1,7 +1,14 @@
 # Shedhead icon and logo
 
-The app icon is a real screenshot of the game: a bot game captured with the names, buttons and labels hidden,
-then cropped to the middle of the table (the top player's cards, the deck and pile, your table cards and your hand).
+The app icon is a picture of the game: the top player's cards, the deck and pile, your table cards and your hand.
+Since 28 Dec 2026 it is drawn as line art, so it is sharp at any size. It copies the framing of the old screenshot icon.
+
+- `shedhead-logo-4k.png`: the master picture, 4096x4096 (on this PC only: 21 MB is too big for GitHub to be worth it).
+- `tool-4k/logo.js`: draws it. `node logo.js` writes three pages: `logo.html` (the icon), `wide.html` (the Android layer: phones show
+  its middle two thirds) and `tile.html` (the in-game logo). Photograph them with Edge: `msedge --headless --window-size=1000,1000
+  --force-device-scale-factor=4.096 --default-background-color=00000000 --screenshot=<png> <page>`, then shrink. Icons must have no transparency.
+
+## The older screenshot icon
 
 - `screenshot-source.png`: the full 1920x1080 capture the icon is cropped from.
 - `tool/ScreenshotIcon.cs`: turns a capture into the app icon, the Android adaptive layers, the Play Store 512

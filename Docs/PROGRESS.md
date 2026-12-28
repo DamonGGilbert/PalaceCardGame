@@ -453,3 +453,8 @@
 - [x] The cockerels' tails in Folk Festival are no longer cut off
 - [x] Every tab looked at in a test game on the PC: no errors, no slower than before
 - [ ] Not yet tried on a real phone
+
+## Sharp 4K logo, 28 Dec 2026
+- [x] The same picture as before, redrawn as line art: 4096x4096 master in `Art-Source/Logo`. New app icon, Android layer, in-game logo and Play icon
+- [x] Android phones now show the whole picture, not just its middle
+- [ ] **You:** upload `Docs/StoreAssets/play-icon-512.png` to the Google Play listing when the next version goes out
