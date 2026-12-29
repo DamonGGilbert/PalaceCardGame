@@ -5,7 +5,7 @@ namespace Palace
     // The "-palace-..." switches for testing on a PC. Phone releases ignore them.
     public static class TestArgs
     {
-#if UNITY_EDITOR || UNITY_STANDALONE || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_STANDALONE
         public static readonly string[] All = Environment.GetCommandLineArgs();
 #else
         public static readonly string[] All = Array.Empty<string>();
