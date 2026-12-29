@@ -458,3 +458,14 @@
 - [x] The same picture as before, redrawn as line art: 4096x4096 master in `Art-Source/Logo`. New app icon, Android layer, in-game logo and Play icon
 - [x] Android phones now show the whole picture, not just its middle
 - [ ] **You:** upload `Docs/StoreAssets/play-icon-512.png` to the Google Play listing when the next version goes out
+
+## Code tidy-up and fixes, 29 Dec 2026
+- [x] The test switches (`-palace-...`) no longer do anything in phone releases. One of them unlocked every item. `App/TestArgs.cs`
+- [x] Pressing Back while joining a game cancels it. Before, it could pull you into the room a few seconds later. Tapping Join twice no longer joins twice
+- [x] No internet when the game opened: the shop tries the store again when you open it
+- [x] Online and cloud save problems show a plain message, not a technical one
+- [x] Less work every frame: friends' banner checks, coin glint, animated frames scrolled out of sight. Animations off now also stops the table arrows and water
+- [x] Test code moved out of the main menu and multiplayer menu into their own `.Tests.cs` files, left out of phone releases
+- [x] 512 comments shortened or reworded. The compiled game is identical before and after, on PC and Android
+- [x] The rules haven't changed. Same test results as before, and a full game on the PC with no errors
+- [ ] Not yet tried on a real phone
