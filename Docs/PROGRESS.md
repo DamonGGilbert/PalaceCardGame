@@ -480,7 +480,7 @@
 - [ ] Not yet tried on a real phone or tablet
 
 ## Shop highlight, bigger deals and faster samples, 29 Dec 2026
-- [x] The Shop section in Customise looks like a little shopfront: striped awning, lit window and a swinging sign with today's biggest discount
+- [x] The Shop section in Customise is plain red, so it stands out
 - [x] Daily deals vary. The deal of the day is usually 50% off, sometimes 60 or 70, and about 1 day in 20 it's 80. The others are 25, 30, 40 or 50. Prices stay the same all day
 - [x] The coloured light on the main menu's Shop and Customise buttons now appears with the button, not before it
 - [x] Win samples fill a whole screen in about 1 to 2.5 seconds on the PC (before, some were still empty after 5). Fewer play at once if the phone starts to struggle

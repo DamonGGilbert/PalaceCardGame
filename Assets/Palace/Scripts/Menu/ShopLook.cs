@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -201,19 +200,17 @@ namespace Palace
             return buttons;
         }
 
-        // The Shop section is dressed as a shopfront, with today's biggest discount, until you're in it.
-        public static void LightUp(Button section, bool on, int percentOff)
+        // The Shop section is red, so it stands out, until you're in it.
+        public static void LightUp(Button section, bool on)
         {
-            var front = section.GetComponentInChildren<ShopFront>(true);
-            if (front == null) front = ShopFront.Build(section.transform, ((RectTransform)section.transform).sizeDelta - new Vector2(8f, 10f));
-            front.gameObject.SetActive(on);
-            front.Price(percentOff);
-            // The word and icon move over a little, clear of the awning and the sign.
-            var icon = (RectTransform)section.transform.Find("Icon");
-            var word = section.GetComponentsInChildren<TextMeshProUGUI>().First(l => l.transform.parent == section.transform).rectTransform;
-            float middle = word.sizeDelta.x * 0.5f, left = -((RectTransform)section.transform).sizeDelta.x * 0.5f;
-            icon.anchoredPosition = new Vector2(left + (on ? 26f : 33f), on ? -6f : 0f);
-            word.anchoredPosition = new Vector2(left + middle + (on ? 49f : 67f), on ? -6f : 0f);
+            Transform red = section.transform.Find("Red");
+            if (red == null)
+            {
+                Vector2 size = ((RectTransform)section.transform).sizeDelta - new Vector2(0f, 4f);
+                red = Box("Red", section.transform, new Color(0.80f, 0.17f, 0.15f), size, Vector2.zero, 24f).transform;
+                red.SetAsFirstSibling(); // behind the word
+            }
+            red.gameObject.SetActive(on);
         }
 
         private static void Marker(Transform strip, Vector2 size, float radius) => Box("Marker", strip, UIKit.Gold, size, Vector2.zero, radius).gameObject.AddComponent<GlideTo>();

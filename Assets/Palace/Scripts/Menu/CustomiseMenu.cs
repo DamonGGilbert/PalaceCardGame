@@ -402,7 +402,7 @@ namespace Palace
             // Light the tab that's showing (opening straight on the Shop or Picture tab doesn't press a tab button).
             int tab = shopTab ? ShopTab : pictureTab ? PictureTab : (int)category;
             if (tabButtons != null) ShopLook.Choose(tabButtons, tab);
-            ShopLook.LightUp(tabButtons[ShopTab], !shopTab, DailyShop.BiggestOff);
+            ShopLook.LightUp(tabButtons[ShopTab], !shopTab);
             title.text = Loc.T(shopTab ? "Shop" : "Customise");
             if (!shopTab) ShowLook();
             ClearSlots();
