@@ -1533,7 +1533,7 @@ internal static class Program
         var p = new PlayerState(0, "Bot", true);
         p.Hand.AddRange(new[] { C(Rank.Ten), C(Rank.Ace), C(Rank.Three) });
         p.FaceUp[0] = C(Rank.Four); p.FaceUp[1] = C(Rank.King); p.FaceUp[2] = C(Rank.Five);
-        var swaps = BotBrain.DecideSwaps(p, BotLevel.Normal, new Random(1));
+        var swaps = BotBrain.DecideSwaps(p, new HouseRules(), BotLevel.Normal);
         foreach (var (id, slot) in swaps)
         {
             int i = p.Hand.FindIndex(c => c.Id == id);
@@ -1541,6 +1541,11 @@ internal static class Program
         }
         var upRanks = p.FaceUp.Select(c => c.Value.Rank).OrderBy(x => x).ToList();
         Check(upRanks.SequenceEqual(new[] { Rank.Ten, Rank.King, Rank.Ace }), "a bot moves its 10 and Ace face up and keeps the low cards");
+
+        var plain10 = new PlayerState(0, "Bot", true);
+        plain10.Hand.AddRange(new[] { C(Rank.Ten), C(Rank.Two), C(Rank.Three) });
+        plain10.FaceUp[0] = C(Rank.Jack); plain10.FaceUp[1] = C(Rank.King); plain10.FaceUp[2] = C(Rank.Queen);
+        Check(BotBrain.DecideSwaps(plain10, new HouseRules { TenBurns = false, TwoResets = false }, BotLevel.Hard).Count == 0, "a bot doesn't save a 10 or a 2 whose power is off");
 
         // Full games in swap mode, every level, many table sizes.
         var rng = new Random(2024);
@@ -1553,7 +1558,7 @@ internal static class Program
             BotLevel level = (BotLevel)(k % 3);
             foreach (var pl in game.State.Players)
             {
-                foreach (var (id, slot) in BotBrain.DecideSwaps(pl, level, rng))
+                foreach (var (id, slot) in BotBrain.DecideSwaps(pl, game.Rules, level))
                     if (!game.SwapCards(pl.Index, id, slot).Ok) legal = false;
                 if (!game.FinishSwap(pl.Index).Ok) legal = false;
             }
@@ -1679,7 +1684,7 @@ internal static class Program
             if (rules.SwapBeforePlay)
                 foreach (var pl in game.State.Players)
                 {
-                    foreach (var (id, slot) in BotBrain.DecideSwaps(pl, level, rng))
+                    foreach (var (id, slot) in BotBrain.DecideSwaps(pl, game.Rules, level))
                         if (!game.SwapCards(pl.Index, id, slot).Ok) legal = false;
                     if (!game.FinishSwap(pl.Index).Ok) legal = false;
                 }
@@ -1727,6 +1732,8 @@ internal static class Program
         var plain = PalaceGame.Create(new List<string> { "A", "B" }, new List<bool> { true, true }, new HouseRules(), 1);
         Check(plain.State.Players.All(p => p.FaceDownCount == 3 && p.FaceUpCount == 3 && p.Hand.Count == 3), "a normal game still deals 3 face-down, 3 face-up and 3 in hand");
 
+        string broken = null; // a switched-off power that still did something
+        var fired = new HashSet<GameEventType>();
         bool sizes = true, mix = true, twisted = true, tables = true, same = true, ends = true, dealt = true;
         int games = 0, longest = 0;
         for (int seed = 1; seed <= 200; seed++)
@@ -1751,12 +1758,22 @@ internal static class Program
                 var g = PalaceGame.Create(names, names.Select(_ => true).ToList(), wave.Rules, seed * 10 + number);
                 if (g.State.Players.Any(p => p.FaceDownCount != wave.Rules.FaceDownCards || p.FaceUpCount != 3 || p.Hand.Count != wave.Rules.HandCards)) dealt = false;
                 var rng = new Random(seed);
+                var rules = wave.Rules;
                 if (g.State.Phase == GamePhase.Swapping) for (int i = 0; i < wave.Players; i++) g.FinishSwap(i);
                 int turns = 0;
                 while (g.State.Phase != GamePhase.GameOver && turns < 20000)
                 {
                     int who = g.State.ActingPlayer;
-                    if (!BotBrain.Execute(g, who, BotBrain.Decide(g, who, rng, (BotLevel)wave.Level)).Ok) break;
+                    var done = BotBrain.Execute(g, who, BotBrain.Decide(g, who, rng, (BotLevel)wave.Level));
+                    if (!done.Ok) break;
+                    foreach (var e in done.Events)
+                    {
+                        fired.Add(e.Type);
+                        if ((e.Type == GameEventType.Reset && !rules.TwoResets) || (e.Type == GameEventType.SevenCallNeeded && !rules.SevenHigherLower)
+                            || (e.Type == GameEventType.PlayersSkipped && !rules.EightSkips) || (e.Type == GameEventType.SkipResponseNeeded && !(rules.EightSkips && rules.EightCounters))
+                            || (e.Type == GameEventType.DirectionReversed && !rules.QueenReverses) || (e.Type == GameEventType.AceChoiceNeeded && !rules.AceChoice)
+                            || (e.Type == GameEventType.PileBurned && !rules.TenBurns && !rules.FourOfAKindBurns)) broken = e.Type + " in run " + seed + ", wave " + number;
+                    }
                     turns++;
                 }
                 longest = Math.Max(longest, turns);
@@ -1767,6 +1784,8 @@ internal static class Program
             downs.Sort();
             if (!downs.SequenceEqual(new[] { 1, 1, 3, 5, 5 })) sizes = false;
         }
+        Check(broken == null, "a power a wave switches off never does anything" + (broken == null ? "" : " (" + broken + ")"));
+        Check(new[] { GameEventType.Reset, GameEventType.SevenCallNeeded, GameEventType.PlayersSkipped, GameEventType.SkipResponseNeeded, GameEventType.DirectionReversed, GameEventType.AceChoiceNeeded, GameEventType.PileBurned }.All(fired.Contains), "and the ones left on all still work");
         Check(sizes, "every run has waves with 1, 3 and 5 face-down cards");
         Check(twisted, "every run has all five twists, one a wave, and each does what it says");
         Check(tables, "waves have 2 to 7 players, and the boss is always one against one");

@@ -48,20 +48,23 @@ namespace Palace
 
         // the tips
 
-        private static string Text(string id)
+        // Five Waves and house rules change some numbers and powers, so those come from the game being played.
+        private string Text(string id)
         {
+            HouseRules rules = game.Game.Rules;
+            int down = rules.FaceDownCards;
             switch (id)
             {
                 case "welcome": return "Welcome to Shedhead! Try to get rid of all your cards. The last player left holding cards is the Shedhead.";
-                case "stages": return "You have 3 cards in your hand, 3 face-up cards on the table, and 3 face-down cards underneath them. Play your hand first, then your face-up cards. Your face-down cards come last, and you don't get to look at them first.";
+                case "stages": return Loc.F("You have {0} cards in your hand, 3 face-up cards on the table, and {1} underneath. Play your hand first, then your face-up cards. What's face down comes last, and you don't get to look at it first.", rules.HandCards, down == 1 ? Loc.T("1 face-down card") : Loc.F("{0} face-down cards", down));
                 case "play": return "Your turn! Play a card that's the same as or higher than the top card on the pile. Drag it onto the pile, or tap it and press PLAY. Cards you can't play look darker.";
                 case "multi": return "You have more than one card with the same number. Tap them all, then press PLAY, to get rid of them in one go.";
-                case "draw": return "After your turn, you take cards from the deck until you have 3 in your hand again (as long as the deck has cards left).";
+                case "draw": return Loc.F("After your turn, you take cards from the deck until you have {0} in your hand again (as long as the deck has cards left).", rules.HandCards);
                 case "two": return "A 2 resets the pile. It can go on anything, and the next player can play any card on top of it.";
                 case "seven": return "When you play a 7, you choose HIGHER or LOWER. The next player must then play a card higher than 7, or lower than 7.";
                 case "eight": return "An 8 makes the next player miss their turn. Play two 8s together and the next two players miss a turn. With only two players left, an 8 means you go again.";
                 case "three": return "A 3 copies the card underneath it. Put a 3 on an 8 and it skips like an 8; put it on a Queen and it reverses. You can also add 3s to a set: 9, 9 and 3 count as three 9s. A 3 goes on anything, except after HIGHER on a 7.";
-                case "facedownrun": return "You can keep going! Play another card with the same number: one you just drew, one of your face-up cards, or turn over a face-down card. A 3 or an Ace counts as a match too. If a face-down card doesn't match, it goes into your hand. When you're done, press END TURN. Once you're down to your face-down cards, though, there's no END TURN: you must keep turning them over until one doesn't match.";
+                case "facedownrun": return "You can keep going! Play another card with the same number: one you just drew, one of your face-up cards, or turn over a face-down card. " + (rules.ThreeCopies && rules.AceChoice ? "A 3 or an Ace counts as a match too. " : rules.ThreeCopies ? "A 3 counts as a match too. " : rules.AceChoice ? "An Ace counts as a match too. " : "") + "If a face-down card doesn't match, it goes into your hand. When you're done, press END TURN. Once you're down to your face-down cards, though, there's no END TURN: you must keep turning them over until one doesn't match.";
                 case "ten": return "A 10 burns the pile: those cards are out of the game, and whoever played the 10 goes again. A 10 can go on anything, except after LOWER on a 7.";
                 case "queen": return "A Queen changes the direction of play. The arrows around the table show which way it's going.";
                 case "ace": return "An Ace is the highest card, and you choose what it counts as: any number the same as or higher than the top card. It gets that card's power too! Or choose 10 to burn the pile.";

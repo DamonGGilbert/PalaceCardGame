@@ -178,12 +178,6 @@ namespace Palace
 
         // actions
 
-        private void HostWifi()
-        {
-            if (Net.HostLan(GameSettings.PlayerName)) EnterRoom();
-            else Open(Net.LastError);
-        }
-
         private void OpenJoinWifi()
         {
             ShowOnly(joinWifi);

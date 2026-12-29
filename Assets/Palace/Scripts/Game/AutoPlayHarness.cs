@@ -56,11 +56,10 @@ namespace Palace
             if (games <= 0) return;
 
             Active = true;
-            GameLaunch.SpectateOnly = false;
             GameLaunch.BotCount = Mathf.Clamp(IntArg(args, "-palace-players", 4), 2, 10) - 1;
             GameLaunch.BotLevel = Mathf.Clamp(IntArg(args, "-palace-botlevel", 1), 0, 2);
             GameLaunch.Tutorial = Array.IndexOf(args, "-palace-tutorial") >= 0; // the guided game, tips auto-dismissed
-            GameLaunch.SwapMode = Array.IndexOf(args, "-palace-swap") >= 0;    // the optional swap-before-play mode
+            if (Array.IndexOf(args, "-palace-swap") >= 0) GameLaunch.Rules = new HouseRules { SwapBeforePlay = true };
             if (Array.IndexOf(args, "-palace-duel") >= 0) { DailyGames.ResetForTesting(); DailyGames.StartDuel(); } // the daily Quick Duel
             if (Array.IndexOf(args, "-palace-waves") >= 0) // the daily Five Waves to the end of the run ("-palace-waves 5" starts at wave 5, on the last try)
             {

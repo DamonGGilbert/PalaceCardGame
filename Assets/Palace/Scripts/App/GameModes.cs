@@ -53,8 +53,8 @@ namespace Palace
 
         public static bool Swap
         {
-            get => GameSettings.SwapMode;
-            set => GameSettings.SwapMode = value;
+            get => PlayerPrefs.GetInt("palace.swapmode", 0) == 1;
+            set => PlayerPrefs.SetInt("palace.swapmode", value ? 1 : 0);
         }
 
         // The rules for the next game from the saved options.

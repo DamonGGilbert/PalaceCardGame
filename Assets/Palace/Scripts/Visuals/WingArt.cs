@@ -76,8 +76,7 @@ namespace Palace
             return new Color(rgb.r, rgb.g, rgb.b, all);
         }
 
-        // The wing as a picture. The shoulder is at WingPivot; the picture is WingSpan units across.
-        public const float WingSpan = 1.24f;
+        // The wing as a picture. The shoulder is at WingPivot, and the picture is 1.24 units across.
         public static readonly Vector2 WingPivot = new Vector2(0.032f, 0.298f);
         public static Color WingPicture(Vector2 p, float px)
         {

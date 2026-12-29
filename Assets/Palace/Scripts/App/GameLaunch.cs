@@ -15,12 +15,10 @@ namespace Palace
 
         public static string PlayerName = "You";
         public static int BotCount = 3;
-        public static bool SpectateOnly;   // every seat is a bot (used for testing / "watch a game")
         public static int Seed;            // 0 = random
         public static int BotLevel = 1;    // 0 Easy, 1 Normal, 2 Hard
         public static bool Tutorial;       // the guided first game
-        public static bool SwapMode;       // optional "swap before play" mode
-        public static Core.HouseRules Rules; // the chosen game mode (null = Classic, plus SwapMode)
+        public static Core.HouseRules Rules; // the chosen game mode (null = Classic)
         public static bool Resume;         // carry on the saved game (SavedMatch) instead of dealing a new one
         public static bool Duel;           // the daily Quick Duel (cleared whenever the menu opens)
         public static bool Wave;           // a game of the daily Five Waves (WaveRun; cleared whenever the menu opens)

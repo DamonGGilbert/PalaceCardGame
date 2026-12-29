@@ -67,8 +67,7 @@ namespace Palace
             GameLaunch.PlayerName = GameSettings.PlayerName;
             GameLaunch.BotCount = wave.Players - 1;
             GameLaunch.BotLevel = wave.Level;
-            GameLaunch.SwapMode = wave.Rules.SwapBeforePlay;
-            GameLaunch.Tutorial = GameLaunch.SpectateOnly = GameLaunch.Duel = false;
+            GameLaunch.Tutorial = GameLaunch.Duel = false;
             GameLaunch.Seed = 0;
             GameLaunch.Rules = wave.Rules;
             GameLaunch.Wave = true;

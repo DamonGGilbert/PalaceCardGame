@@ -10,7 +10,7 @@ namespace Palace
     // The Daily games screen. Higher or Lower is played right here; the others open their own.
     public sealed class DailyGamesPanel : MonoBehaviour
     {
-        private const float CardW = 128f, CardH = 179f, TextX = 146f, TextW = 590f; // each tile: the picture on the left, the words on the right
+        private const float CardW = 128f, CardH = 179f, TextX = 140f, TextW = 570f; // each tile: the picture on the left, the words on the right
 
         private static float Shift => DailyGames.Puzzles ? 0f : 154f; // one row of tiles instead of two: a shorter screen, so everything moves in by this
 
@@ -80,7 +80,7 @@ namespace Palace
         {
             UIKit.Label(p, prizeText, 27f, new Vector2(TextW, 40f), new Vector2(TextX, 18f), TextAlignmentOptions.Center, UIKit.Gold, true);
             UIKit.Label(p, note, 21f, new Vector2(TextW, 54f), new Vector2(TextX, -28f), TextAlignmentOptions.Center, UIKit.Muted).textWrappingMode = TextWrappingModes.Normal;
-            UIKit.Button(p, forCoins ? "PLAY" : "Play for fun", new Vector2(320f, 76f), new Vector2(TextX, -97f), play, forCoins, 30f);
+            UIKit.Button(p, forCoins ? "PLAY" : "Play for fun", new Vector2(296f, 70f), new Vector2(TextX, -97f), play, forCoins, 30f);
         }
 
         // Five Waves: a strip across the top
@@ -112,7 +112,7 @@ namespace Palace
             UIKit.Label(waves, note, 23f, new Vector2(1130f, 34f), new Vector2(-68f, -44f), TextAlignmentOptions.Left, UIKit.Muted);
             UIKit.Label(waves, Loc.F("Beat all five: {0} coins", WaveRun.Prize), 27f, new Vector2(360f, 40f), new Vector2(716f, 50f), TextAlignmentOptions.Center, UIKit.Gold, true);
             bool can = WaveRun.CanPlay;
-            var play = UIKit.Button(waves, now == WaveRun.State.Playing ? Loc.F("Play wave {0}", WaveRun.Wave) : can ? "PLAY" : now == WaveRun.State.Won ? "Done!" : "Come back later", new Vector2(320f, 80f), new Vector2(716f, -22f), () =>
+            var play = UIKit.Button(waves, now == WaveRun.State.Playing ? Loc.F("Play wave {0}", WaveRun.Wave) : can ? "PLAY" : now == WaveRun.State.Won ? "Done!" : "Come back later", new Vector2(296f, 72f), new Vector2(716f, -22f), () =>
             {
                 WaveRun.Launch();
                 GameLaunch.LoadGame();
@@ -128,8 +128,8 @@ namespace Palace
             steps = UIBuild.Rect("Steps", callBox, new Vector2(TextW, 56f), new Vector2(TextX, 24f));
             cards = UIBuild.Rect("Cards", callBox, new Vector2(270f, CardH), new Vector2(-300f, 0f));
             callMessage = UIKit.Label(callBox, "", 24f, new Vector2(TextW, 36f), new Vector2(TextX, -30f), TextAlignmentOptions.Center, UIKit.Text, true);
-            higher = UIKit.Button(callBox, "HIGHER", new Vector2(250f, 76f), new Vector2(TextX - 134f, -97f), () => Call(true), true, 30f);
-            lower = UIKit.Button(callBox, "LOWER", new Vector2(250f, 76f), new Vector2(TextX + 134f, -97f), () => Call(false), true, 30f);
+            higher = UIKit.Button(callBox, "HIGHER", new Vector2(232f, 70f), new Vector2(TextX - 126f, -97f), () => Call(true), true, 30f);
+            lower = UIKit.Button(callBox, "LOWER", new Vector2(232f, 70f), new Vector2(TextX + 126f, -97f), () => Call(false), true, 30f);
             RefreshCalls();
             ShowCards(null);
         }

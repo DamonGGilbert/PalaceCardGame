@@ -105,13 +105,6 @@ namespace Palace
         // Your profile picture if it's unlocked, otherwise -1.
         public static int AvatarIfUnlocked => AvatarArt.Unlocked(Avatar) ? Avatar : -1;
 
-        // Optional game mode: swap hand and face-up cards before play starts.
-        public static bool SwapMode
-        {
-            get => PlayerPrefs.GetInt("palace.swapmode", 0) == 1;
-            set => PlayerPrefs.SetInt("palace.swapmode", value ? 1 : 0);
-        }
-
         // The card log button on the table (every card played this game). On by default.
         public static bool ShowCardLog
         {

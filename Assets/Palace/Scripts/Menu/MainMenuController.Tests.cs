@@ -722,7 +722,20 @@ namespace Palace
             bool won = WaveRun.Finish(false) == WaveRun.Result.Won && !WaveRun.CanPlay;
             Check("five waves: ready " + ready + ", again " + again + ", next " + on + ", lost " + lost + ", shut " + shut + ", open after a day " + open24 + ", fresh " + fresh + ", won " + won, ready && again && on && lost && shut && open24 && fresh && won);
             WaveRun.ResetForTesting();
-            GameLaunch.Wave = false;
+
+            // Every wave's own rules reach the game, and a normal game afterwards has yours, not the wave's.
+            WaveRun.Launch();
+            bool reach = true;
+            for (int i = 1; i <= WaveRules.Count; i++)
+            {
+                WaveRun.TestAt(i);
+                WaveRun.Launch();
+                reach &= GameLaunch.Wave && EveryRule(GameLaunch.Rules) == EveryRule(WaveRun.Current.Rules) && EveryRule(GameLaunch.Rules) != EveryRule(new HouseRules());
+            }
+            SetUpSinglePlayer(false);
+            bool own = !GameLaunch.Wave && GameLaunch.Rules.FaceDownCards == HouseRules.TableCards && EveryRule(GameLaunch.Rules) == EveryRule(GameModes.BuildRules());
+            Check("wave rules: reach the game " + reach + ", stay out of a normal one " + own, reach && own);
+            WaveRun.ResetForTesting();
 
             DailyGames.ResetForTesting();
             int yesterday = DailyGames.FinishSudoku(Progress.Today - 1), twice = DailyGames.FinishSudoku(Progress.Today - 1);
@@ -1912,6 +1925,10 @@ namespace Palace
             if (Array.IndexOf(args, "-palace-autoplay") >= 0) GameLaunch.LoadGame();
             else Application.Quit();
         }
+
+        // Every rule and its value, to compare two sets.
+        private static string EveryRule(HouseRules r) =>
+            string.Join(" ", typeof(HouseRules).GetFields().Where(f => !f.IsLiteral).Select(f => f.Name + "=" + f.GetValue(r)));
     }
 }
 #endif

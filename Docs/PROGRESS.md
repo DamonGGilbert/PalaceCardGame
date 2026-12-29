@@ -501,3 +501,12 @@
 - [x] New tagline: "Burn the pile. Don't be the Shedhead." in the game, the store text and the Google Play banner
 - [ ] Still to do in the stores by hand: the name, subtitle, description and banner. The store screenshots show the old menus and buttons, so they need retaking
 - [ ] Not yet tried on a real phone or tablet
+
+## Five Waves rules checked, 29 Dec 2026
+- [x] Each wave's own rules reach the game, and a normal Single Player game always uses your own. New tests cover both
+- [x] The computers no longer save a 10 or a 2 whose power is off, or treat an Ace as low when it can't be
+- [x] Run messages and new-player tips only mention powers that are on, and the right number of cards
+- [x] The deal shows all 4 or 5 hand cards going out, not just 3
+- [x] Buttons round the edge of the main menu and on Daily games are slightly smaller
+- [x] Unused code removed, and one place now sets up a single player game
+- [ ] Not yet tried on a real phone

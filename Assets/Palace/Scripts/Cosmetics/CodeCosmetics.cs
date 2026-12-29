@@ -360,7 +360,6 @@ namespace Palace
         private static readonly Color GoldLine = new Color(0.84f, 0.67f, 0.30f);
 
         // A card back: a cream border with rounded corners, a thin gold frame and the design inside.
-        public static Sprite DrawBack(ArtStyle s, float t, string name) => MakeBack(PaintBack(s, t), name);
         public static Sprite MakeBack(Color32[] px, string name) => Make(px, BackW, BackH, 100f, Vector4.zero, name);
 
         // The card back's pixels only (no texture), so it can be painted away from the main thread.
@@ -400,7 +399,6 @@ namespace Palace
         }
 
         // A name banner: rounded, a gold rim, the design inside with a little light on top.
-        public static Sprite DrawBanner(ArtStyle s, float t, string name) => MakeBanner(PaintBanner(s, t), name);
         public static Sprite MakeBanner(Color32[] px, string name) => Make(px, BannerW, BannerH, 150f, new Vector4(32f, 32f, 32f, 32f), name);
 
         // The banner's pixels only (no texture), so it can be painted away from the main thread.

@@ -790,16 +790,22 @@ namespace Palace
 
         private void StartTutorial()
         {
+            SetUpSinglePlayer(true);
+            GameLaunch.LoadGame();
+        }
+
+        // Your own choices and rules, whatever was played last (a wave's rules never carry over).
+        // After the guided game they're used by Play Again.
+        private static void SetUpSinglePlayer(bool tutorial)
+        {
             GameSettings.Save();
             GameLaunch.PlayerName = GameSettings.PlayerName;
-            GameLaunch.SpectateOnly = false;
-            GameLaunch.Seed = 0;
-            GameLaunch.BotCount = GameSettings.BotCount;   // used by "Play Again" afterwards
+            GameLaunch.BotCount = GameSettings.BotCount;
             GameLaunch.BotLevel = GameSettings.BotLevel;
-            GameLaunch.SwapMode = GameSettings.SwapMode;
             GameLaunch.Rules = GameModes.BuildRules();
-            GameLaunch.Tutorial = true;
-            GameLaunch.LoadGame();
+            GameLaunch.Tutorial = tutorial;
+            GameLaunch.Duel = GameLaunch.Wave = false;
+            GameLaunch.Seed = 0;
         }
 
         // splash
@@ -912,7 +918,7 @@ namespace Palace
             Transform tl = Corner(p, 0f, 1f), tr = Corner(p, 1f, 1f), bl = Corner(p, 0f, 0f), br = Corner(p, 1f, 0f);
             // Squarer screens have less room, so the corners and the title are smaller.
             bool narrow = FitScreen.Area.x < 2150f, tight = narrow && FitScreen.Area.y < 1250f;
-            if (tight) tl.localScale = tr.localScale = Vector3.one * 1.04f;
+            if (tight) tl.localScale = tr.localScale = Vector3.one * 0.98f;
 
             var halo = UIBuild.Image("Halo", p, FxSprites.Dot, new Color(1f, 0.78f, 0.35f, 0.13f), new Vector2(1300f, 420f), new Vector2(0f, 410f)); // a soft glow behind the title
             halo.raycastTarget = false;
@@ -1088,8 +1094,8 @@ namespace Palace
             public static TextMeshProUGUI Names(Transform round, string name)
             {
                 var shade = ShopLook.Box("Shade", round, new Color(0f, 0f, 0f, 0.5f), new Vector2(200f, 58f), new Vector2(0f, -105f), 18f); // readable over pale tables too
-                shade.rectTransform.sizeDelta = new Vector2(Mathf.Max(176f, Line(name, 24f, -92f, UIKit.Text, true).preferredWidth) + 26f, 58f);
-                return Line("", 21f, -119f, UIKit.Muted, false);
+                shade.rectTransform.sizeDelta = new Vector2(Mathf.Max(176f, Line(name, 25f, -92f, UIKit.Text, true).preferredWidth) + 26f, 58f);
+                return Line("", 23f, -119f, UIKit.Muted, false);
 
                 TextMeshProUGUI Line(string text, float font, float y, Color colour, bool bold)
                 {
@@ -1161,7 +1167,7 @@ namespace Palace
         private static Transform Corner(Transform parent, float x, float y)
         {
             var rt = UIBuild.Rect("Corner", parent, Vector2.zero, Vector2.zero, new Vector2(x, y));
-            rt.localScale = Vector3.one * 1.18f;
+            rt.localScale = Vector3.one * 1.1f;
             return rt;
         }
 
@@ -1328,15 +1334,7 @@ namespace Palace
 
         private void StartSinglePlayer()
         {
-            GameSettings.Save();
-            GameLaunch.PlayerName = GameSettings.PlayerName;
-            GameLaunch.BotCount = GameSettings.BotCount;
-            GameLaunch.BotLevel = GameSettings.BotLevel;
-            GameLaunch.SwapMode = GameSettings.SwapMode;
-            GameLaunch.Rules = GameModes.BuildRules();
-            GameLaunch.Tutorial = false;
-            GameLaunch.SpectateOnly = false;
-            GameLaunch.Seed = 0;
+            SetUpSinglePlayer(false);
             GameLaunch.LoadGame();
         }
 

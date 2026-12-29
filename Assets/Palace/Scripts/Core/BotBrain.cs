@@ -160,21 +160,22 @@ namespace Palace.Core
         // swap before play
 
         // Swap-before-play mode: which hand cards to swap with which face-up slots.
-        public static List<(int handCardId, int faceUpSlot)> DecideSwaps(PlayerState p, BotLevel level, Random rng)
+        public static List<(int handCardId, int faceUpSlot)> DecideSwaps(PlayerState p, HouseRules rules, BotLevel level)
         {
             var swaps = new List<(int, int)>();
             if (level == BotLevel.Easy) return swaps; // beginners keep the cards they were dealt
 
             var hand = new List<Card>(p.Hand);
             var up = (Card?[])p.FaceUp.Clone();
+            int Value(Card c) => SwapValue(rules, c.Rank);
             for (int guard = 0; guard < 6; guard++)
             {
                 int bestHand = -1, worstSlot = -1;
                 for (int i = 0; i < hand.Count; i++)
-                    if (bestHand < 0 || SwapValue(hand[i].Rank) > SwapValue(hand[bestHand].Rank)) bestHand = i;
+                    if (bestHand < 0 || Value(hand[i]) > Value(hand[bestHand])) bestHand = i;
                 for (int k = 0; k < up.Length; k++)
-                    if (up[k].HasValue && (worstSlot < 0 || SwapValue(up[k].Value.Rank) < SwapValue(up[worstSlot].Value.Rank))) worstSlot = k;
-                if (bestHand < 0 || worstSlot < 0 || SwapValue(hand[bestHand].Rank) <= SwapValue(up[worstSlot].Value.Rank)) break;
+                    if (up[k].HasValue && (worstSlot < 0 || Value(up[k].Value) < Value(up[worstSlot].Value))) worstSlot = k;
+                if (bestHand < 0 || worstSlot < 0 || Value(hand[bestHand]) <= Value(up[worstSlot].Value)) break;
 
                 swaps.Add((hand[bestHand].Id, worstSlot));
                 Card h = hand[bestHand];
@@ -190,10 +191,11 @@ namespace Palace.Core
             if (!game.PickUpNeedsFaceUpChoice(me.Index)) return -1;
             var slots = Enumerable.Range(0, me.FaceUp.Length).Where(k => me.FaceUp[k].HasValue).ToList();
             if (level == BotLevel.Easy) return slots[rng.Next(slots.Count)];
-            return slots.OrderBy(k => SwapValue(me.FaceUp[k].Value.Rank)).First();
+            return slots.OrderBy(k => SwapValue(game.Rules, me.FaceUp[k].Value.Rank)).First();
         }
 
-        private static int SwapValue(Rank r) => r == Rank.Ten ? 30 : r == Rank.Two ? 29 : r == Rank.Ace ? 28 : (int)r;
+        // A 10 or a 2 is only worth having if its power is on.
+        private static int SwapValue(HouseRules rules, Rank r) => r == Rank.Ten && rules.TenBurns ? 30 : r == Rank.Two && rules.TwoResets ? 29 : r == Rank.Ace ? 28 : (int)r;
 
         // How long the run of same-rank cards on top of the pile would be after playing 'count' cards of rank r.
         private static int RunAfter(PalaceGame game, Rank r, int count) =>
@@ -340,8 +342,8 @@ namespace Palace.Core
             double aim = level == BotLevel.Hard ? 0.9 : 0.75;
             if (next.Hand.Count == 0 && next.FaceUpCount > 0 && rng.NextDouble() < aim)
             {
-                int high = next.FaceUp.Count(c => c.HasValue && Beats(c.Value.Rank, SevenCall.Higher));
-                int low = next.FaceUp.Count(c => c.HasValue && Beats(c.Value.Rank, SevenCall.Lower));
+                int high = next.FaceUp.Count(c => c.HasValue && Beats(game.Rules, c.Value.Rank, SevenCall.Higher));
+                int low = next.FaceUp.Count(c => c.HasValue && Beats(game.Rules, c.Value.Rank, SevenCall.Lower));
                 return high <= low ? SevenCall.Higher : SevenCall.Lower;
             }
 
@@ -352,8 +354,8 @@ namespace Palace.Core
                 int higher = 0, lower = 0;
                 for (int r = 3; r <= 14; r++)
                 {
-                    if (Beats((Rank)r, SevenCall.Higher)) higher += unseen[r];
-                    if (Beats((Rank)r, SevenCall.Lower)) lower += unseen[r];
+                    if (Beats(game.Rules, (Rank)r, SevenCall.Higher)) higher += unseen[r];
+                    if (Beats(game.Rules, (Rank)r, SevenCall.Lower)) lower += unseen[r];
                 }
                 return lower <= higher ? SevenCall.Lower : SevenCall.Higher;
             }
@@ -362,9 +364,9 @@ namespace Palace.Core
         }
 
         // Can a card of this rank be played on a 7 with this call? (2s always can, so they're left out.)
-        private static bool Beats(Rank r, SevenCall call)
+        private static bool Beats(HouseRules rules, Rank r, SevenCall call)
         {
-            if (r == Rank.Ace) return true; // an Ace can stand for a low or a high value
+            if (r == Rank.Ace && rules.AceChoice) return true; // an Ace can stand for a low or a high value
             if (call == SevenCall.Higher) return (int)r > 7;
             return (int)r < 7 && r != Rank.Two;
         }

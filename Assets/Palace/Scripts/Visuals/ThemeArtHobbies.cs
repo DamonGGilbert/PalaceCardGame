@@ -202,7 +202,6 @@ namespace Palace
         }
 
         // A flower from the front: 0 sunflower, 1 rose, 2 daisy, 3 poppy, 4 cornflower, 5 Polish folk art.
-        public const int Blooms = 6;
         public static Color Bloom(Vector2 p, float px, int kind)
         {
             Color c = Color.clear;

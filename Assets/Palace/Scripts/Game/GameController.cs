@@ -597,18 +597,18 @@ namespace Palace
                 var nameRng = new System.Random(GameLaunch.Seed != 0 ? GameLaunch.Seed : GameLaunch.Wave ? WaveRun.PeopleSeed : Environment.TickCount);
                 string[] botNames = BotNames.Pick(bots, nameRng, GameLaunch.PlayerName);
                 Characters.Mix(botNames, nameRng, new[] { GameLaunch.PlayerName });
-                names.Add(GameLaunch.SpectateOnly ? "Bot" : GameLaunch.PlayerName);
-                isBot.Add(GameLaunch.SpectateOnly);
+                names.Add(GameLaunch.PlayerName);
+                isBot.Add(false);
                 for (int i = 0; i < bots; i++)
                 {
                     names.Add(botNames[i]);
                     isBot.Add(true);
                 }
-                localPlayer = GameLaunch.SpectateOnly ? -1 : 0;
+                localPlayer = 0;
             }
 
             int seed = GameLaunch.Seed != 0 ? GameLaunch.Seed : Environment.TickCount;
-            bool tutorial = GameLaunch.Tutorial && !IsNetworked && !GameLaunch.SpectateOnly;
+            bool tutorial = GameLaunch.Tutorial && !IsNetworked;
             if (tutorial)
             {
                 // The guided first game: you and two easy computer players, with a coach.
@@ -620,8 +620,7 @@ namespace Palace
             else
             {
                 // The game mode: your Single Player choice, or the host's setting online.
-                HouseRules rules = IsNetHost ? net.RoomRules : (GameLaunch.Rules ?? new HouseRules());
-                if (!IsNetHost) rules.SwapBeforePlay = GameLaunch.SwapMode && !GameLaunch.SpectateOnly;
+                HouseRules rules = IsNetHost ? net.RoomRules : GameLaunch.Rules ?? new HouseRules();
                 isDuel = GameLaunch.Duel && !IsNetworked && rules.Duel;
                 Game = PalaceGame.Create(names, isBot, rules, seed, null, isDuel ? 0 : -1); // you start a duel
                 botLevel = IsNetworked ? BotLevel.Normal : (BotLevel)Mathf.Clamp(GameLaunch.BotLevel, 0, 2);
@@ -677,9 +676,8 @@ namespace Palace
             GameLaunch.PlayerName = s.Players[0].Name;
             GameLaunch.BotCount = s.Players.Count - 1;
             GameLaunch.BotLevel = saved.BotLevel;
-            GameLaunch.SwapMode = Game.Rules.SwapBeforePlay;
             GameLaunch.Rules = Game.Rules;
-            GameLaunch.Tutorial = GameLaunch.SpectateOnly = GameLaunch.Duel = GameLaunch.Wave = false;
+            GameLaunch.Tutorial = GameLaunch.Duel = GameLaunch.Wave = false;
             GameLaunch.Seed = 0;
             skipFailed = skipAsked = false;
             finishSeen = s.Players[0].IsFinished;
@@ -1046,7 +1044,7 @@ namespace Palace
             int n = burned.Count;
             if (n < 4 || !Game.Rules.FourOfAKindBurns) return false;
             Rank r = burned[n - 1].Rank;
-            if (r == Rank.Ten) return false; // a 10 burns anyway
+            if (r == Rank.Ten && Game.Rules.TenBurns) return false; // a 10 burns anyway
             for (int i = n - 4; i < n; i++) if (burned[i].Rank != r) return false;
             return true;
         }
@@ -1091,7 +1089,7 @@ namespace Palace
 
                 var all = new CommandResult { Ok = true };
                 BotLevel level = LevelFor(p.Index);
-                foreach (var (handId, slot) in BotBrain.DecideSwaps(p, level, botRng))
+                foreach (var (handId, slot) in BotBrain.DecideSwaps(p, Game.Rules, level))
                 {
                     CommandResult r = Game.SwapCards(p.Index, handId, slot);
                     if (r.Ok) all.Events.AddRange(r.Events);
@@ -1993,9 +1991,20 @@ namespace Palace
                     : PlayCheck.No(Loc.T(Game.Rules.AceChoice ? "Only an 8 or an Ace can pass the skip on" : "Only an 8 can pass the skip on"));
             if (Game.State.Phase == GamePhase.FaceDownRun)
                 return Game.CarriesRun(card, Game.State.RunRank) ? PlayCheck.Ok
-                    : PlayCheck.No(Loc.F("Only a {0}, a 3 or an Ace carries the run on", Card.RankToLabel(Game.State.RunRank)));
+                    : PlayCheck.No(Loc.F("Only {0} carries the run on", RunCards(Game.State.RunRank)));
             return Game.CheckRank(card.Rank);
         }
+
+        // What carries a run on, in words: "a 9, a 3 or an Ace". Switched-off powers are left out.
+        private string RunCards(Rank run, bool aces = true)
+        {
+            string text = OneOf(run);
+            bool three = Game.Rules.ThreeCopies && run != Rank.Three, ace = aces && Game.Rules.AceChoice && run != Rank.Ace;
+            if (three) text += ace ? ", a 3" : " or a 3";
+            return ace ? text + " or an Ace" : text;
+        }
+
+        private static string OneOf(Rank r) => r == Rank.Ace ? "an Ace" : (r == Rank.Eight ? "an " : "a ") + Card.RankToLabel(r);
 
         private void OnTakeSkipPressed()
         {
@@ -2368,16 +2377,14 @@ namespace Palace
             {
                 if (RunAceOffer().HasValue) { statusText.text = ""; return; } // the pop-up asks, once
                 PlaySource runFrom = s.Players[localPlayer].ActiveSource;
-                string rank = Card.RankToLabel(s.RunRank);
-                statusText.text = runFrom == PlaySource.Hand ? Loc.F("You drew a {0}! Play it to keep the run going, or END TURN", rank)
-                    : runFrom == PlaySource.FaceUp ? Loc.F("Keep going? Play a face-up {0} (a 3 or an Ace joins too), or END TURN", rank)
-                    : s.RunRank == Rank.Three ? Loc.T("Keep going: turn over another face-down card (a 3 plays)")
-                    : Loc.F("Keep going: turn over another face-down card (a {0} or a 3 plays too)", rank);
+                statusText.text = runFrom == PlaySource.Hand ? Loc.F("You drew {0}! Play it to keep the run going, or END TURN", OneOf(s.RunRank))
+                    : runFrom == PlaySource.FaceUp ? Loc.F("Keep going? Play {0} from your face-up cards, or END TURN", RunCards(s.RunRank))
+                    : Loc.F("Keep going: turn over another face-down card ({0} plays)", RunCards(s.RunRank, false));
                 // A pop-up the first moment it happens, so a matching card straight off the deck is never missed.
                 if (runFrom != PlaySource.FaceDown && runAlertTurn != s.TurnNumber)
                 {
                     runAlertTurn = s.TurnNumber;
-                    Toast(runFrom == PlaySource.Hand ? Loc.F("You drew a {0}! Play it too to keep the run going.", rank)
+                    Toast(runFrom == PlaySource.Hand ? Loc.F("You drew {0}! Play it too to keep the run going.", OneOf(s.RunRank))
                         : Loc.T("Your face-up cards can keep the run going! Tap them to play them too."));
                     AudioManager.Play(Sfx.Select, 0.8f);
                 }
@@ -2431,11 +2438,11 @@ namespace Palace
 
             // Quick rounds (nine, usually): face-down, face-up, then hand cards.
             int ups = Game.Rules.FaceDownCards, hands = ups + 3; // the rounds where the face-up and the hand cards start
-            for (int r = 0; r < hands + 3; r++)
+            for (int r = 0; r < hands + (isDuel ? Game.Rules.DuelHand : Game.Rules.HandCards); r++)
             {
                 int round = r;   // copy: the lambdas below run later, after the loop has moved on
                 int k = round < ups ? round : (round - ups) % 3;
-                if (isDuel && ((round >= ups && round < hands) || round >= hands + Game.Rules.DuelHand)) continue; // no face-up cards, a small hand
+                if (isDuel && round >= ups && round < hands) continue; // no face-up cards
                 for (int i = 0; i < seats.Count; i++)
                 {
                     PlayerState p = s.Players[i];

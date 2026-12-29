@@ -172,16 +172,6 @@ namespace Palace
 
         public static int Level => LevelFor(TotalXp, out _, out _);
 
-        // 0..1 progress through the current level.
-        public static float LevelFraction
-        {
-            get
-            {
-                LevelFor(TotalXp, out int into, out int needed);
-                return into / (float)needed;
-            }
-        }
-
         // XP from outside a game (the prize wheel). Level-ups pay their coins as usual.
         public static void AwardXp(int amount)
         {

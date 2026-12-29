@@ -72,7 +72,7 @@ namespace Palace
             GameLaunch.PlayerName = GameSettings.PlayerName;
             GameLaunch.BotCount = 1;
             GameLaunch.BotLevel = 0;
-            GameLaunch.SwapMode = GameLaunch.Tutorial = GameLaunch.SpectateOnly = false;
+            GameLaunch.Tutorial = false;
             GameLaunch.Seed = 0;
             GameLaunch.Rules = new HouseRules { Duel = true, DuelHand = DuelHand };
             GameLaunch.Duel = true;

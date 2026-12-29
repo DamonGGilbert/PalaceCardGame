@@ -11,7 +11,6 @@ namespace Palace
         // Style colours: set from the TableTheme by Init (these are the classic defaults).
         public static Color Gold = new Color(0.95f, 0.76f, 0.30f);
         public static Color Dark = new Color(0.05f, 0.07f, 0.06f, 0.94f);
-        public static Color DarkButton = new Color(0.10f, 0.14f, 0.12f, 0.96f);
         public static Color Ink = new Color(0.14f, 0.09f, 0.02f);
         public static Color Text = new Color(0.95f, 0.93f, 0.89f);
         public static Color Muted = new Color(0.68f, 0.72f, 0.66f);
