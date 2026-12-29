@@ -30,7 +30,6 @@ namespace Palace
 
         public static Color ButtonColour => Theme(0.66f);
         public static Color PlateColour => Theme(0.26f, 0.94f);
-        public static readonly Color ShopRed = new Color(0.80f, 0.17f, 0.15f);
 
         private static Sprite solid, outline, corners, key;
 
@@ -230,17 +229,17 @@ namespace Palace
             return buttons;
         }
 
-        // The Shop section is red, so it stands out, until you're in it.
+        // The Shop section is violet, like the main menu's Shop button, until you're in it.
         public static void LightUp(Button section, bool on)
         {
-            Transform red = section.transform.Find("Red");
-            if (red == null)
+            Transform violet = section.transform.Find("Violet");
+            if (violet == null)
             {
                 Vector2 size = ((RectTransform)section.transform).sizeDelta - new Vector2(0f, 4f);
-                red = Box("Red", section.transform, ShopRed, size, Vector2.zero, 24f).transform;
-                red.SetAsFirstSibling(); // behind the word
+                violet = Box("Violet", section.transform, ShopGlow.Violet, size, Vector2.zero, 24f).transform;
+                violet.SetAsFirstSibling(); // behind the word
             }
-            red.gameObject.SetActive(on);
+            violet.gameObject.SetActive(on);
         }
 
         private static void Marker(Transform strip, Vector2 size, float radius) => Box("Marker", strip, UIKit.Gold, size, Vector2.zero, radius).gameObject.AddComponent<GlideTo>();

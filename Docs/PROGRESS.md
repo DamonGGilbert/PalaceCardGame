@@ -492,6 +492,8 @@
 - [x] Daily rewards and the event are round buttons on the left, matching the prize wheel and mystery cards on the right. (They were briefly behind one "Today" list, which didn't feel right)
 - [x] Daily games has its own button. Under it, today's challenge you're closest to finishing, with its progress and coins: tap it for all three
 - [x] The tip is plain text along the bottom. Tap it for another
+- [x] Shop & Customise drifts slowly from violet to blue to pink instead of plain red, and the Shop section inside is violet to match. Animations off: it stays violet
+- [x] The line under Friends no longer touches its icon
 - [x] No red dots on the main menu. Anything ready says so in gold, and the level plate says how many are new
 - [x] Spins left show in the middle of the prize wheel, which turns slower and no longer pulses
 - [x] Exit has gone. Back on Android (Esc on a computer) still asks if you want to leave

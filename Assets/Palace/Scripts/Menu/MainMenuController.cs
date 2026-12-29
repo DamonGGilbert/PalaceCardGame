@@ -107,11 +107,14 @@ namespace Palace
         private static TextMeshProUGUI CornerSubtitle(Transform button)
         {
             var label = button.GetComponentInChildren<TextMeshProUGUI>();
-            if (label != null) label.rectTransform.anchoredPosition = new Vector2(30f, 13f);
-            var sub = UIKit.Label(button, "", 21f, new Vector2(button is RectTransform brt ? brt.sizeDelta.x - 104f : 220f, 28f), new Vector2(30f, -21f),
+            if (label != null) label.rectTransform.anchoredPosition = new Vector2(40f, 13f);
+            var sub = UIKit.Label(button, "", 21f, new Vector2(((RectTransform)button).sizeDelta.x - 118f, 28f), new Vector2(40f, -21f),
                 TextAlignmentOptions.Center, UIKit.Text, false);
             sub.textWrappingMode = TextWrappingModes.NoWrap;
             sub.overflowMode = TextOverflowModes.Ellipsis;
+            sub.enableAutoSizing = true;
+            sub.fontSizeMin = 15f;
+            sub.fontSizeMax = 21f;
             return sub;
         }
 
@@ -932,8 +935,8 @@ namespace Palace
             var half = new Vector2(373f, 112f);
             IconButton(p, "Daily games", ShopIcons.Get(1), half, new Vector2(-193.5f, -56f), 31f, () => DailyGamesPanel.Open(root, cardTheme), out gamesInfo);
             var shop = IconButton(p, "Shop & Customise", ShopIcons.Get(10), half, new Vector2(193.5f, -56f), 27f, OpenShopFromMenu, out shopInfo);
-            ShopLook.Key((Image)shop.targetGraphic, ShopLook.ShopRed); // the same red as the Shop section inside
-            shopInfo.color = new Color(1f, 0.90f, 0.62f);
+            ShopGlow.On(shop);
+            shopInfo.color = new Color(1f, 0.93f, 0.70f);
             BuildChallenge(p, new Vector2(0f, -192f));
 
             // Round buttons down the sides: rewards and the event on the left, the wheel and mystery cards on the right.
