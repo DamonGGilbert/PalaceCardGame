@@ -19,16 +19,6 @@ namespace Palace
             return made[i];
         }
 
-        // A calendar with a tick on it, for the main menu's Today button.
-        private static Sprite calendar;
-        public static Sprite Calendar => calendar != null ? calendar : calendar = AvatarArt.Make("menu_calendar", (x, y) =>
-        {
-            float page = Mathf.Max(Box(x, y + 0.08f, 0.74f, 0.72f, 0.18f), -Box(x, y + 0.22f, 0.56f, 0.42f, 0.06f));
-            float rings = Mathf.Min(Line(x, y, -0.36f, 0.56f, -0.36f, 0.86f), Line(x, y, 0.36f, 0.56f, 0.36f, 0.86f)) - 0.09f;
-            float tick = Mathf.Min(Line(x, y, -0.26f, -0.22f, -0.07f, -0.40f), Line(x, y, -0.07f, -0.40f, 0.29f, -0.02f)) - 0.085f;
-            return new Color(1f, 1f, 1f, Mathf.Clamp01(0.5f - Mathf.Min(page, Mathf.Min(rings, tick)) * Size * 0.5f));
-        }, Size);
-
         // Distances from each shape's edge: below 0 is inside.
         private static Func<float, float, float>[] Shapes => new Func<float, float, float>[]
         {

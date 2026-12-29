@@ -3,13 +3,61 @@ using static Palace.EmojiArt;
 
 namespace Palace
 {
-    // The badge for Quick Duel, drawn in code.
+    // Quick Duel's badge and the pictures on the main menu's round buttons, drawn in code.
     public static class DailyArt
     {
         private const int Size = 384;
-        private static Sprite duel;
+        private static Sprite duel, gift, star;
 
         public static Sprite QuickDuel => duel != null ? duel : duel = AvatarArt.Make("daily_duel", (u, v) => PaintDuel(V(u, v)), Size);
+
+        public static Sprite Gift => gift != null ? gift : gift = AvatarArt.Make("daily_gift", (u, v) => PaintGift(V(u, v)), Size);
+        public static Sprite Star => star != null ? star : star = AvatarArt.Make("daily_star", (u, v) => PaintStar(V(u, v)), Size);
+
+        private static float Block(Vector2 p, float x, float y, float halfWide, float halfHigh, float round) => Box(p - V(x, y), V(halfWide, halfHigh), round);
+
+        // A present: violet box, gold ribbon and bow.
+        private static Color PaintGift(Vector2 p)
+        {
+            Color c = Color.clear, ink = C(0x2A1450);
+            float box = Block(p, 0f, -0.36f, 0.66f, 0.50f, 0.09f), lid = Block(p, 0f, 0.20f, 0.80f, 0.17f, 0.08f);
+            // Two loops of ribbon leaning out from the knot.
+            float Loop(float side)
+            {
+                var q = Rotate(V(p.x * side, p.y) - V(0.27f, 0.60f), -28f);
+                return (V(q.x / 0.34f, q.y / 0.21f).magnitude - 1f) * 0.21f;
+            }
+            float loops = Mathf.Min(Loop(1f), Loop(-1f)), knot = Block(p, 0f, 0.44f, 0.12f, 0.12f, 0.06f);
+            Lay(ref c, ink, Mathf.Min(Mathf.Min(box, lid), Mathf.Min(loops, knot)) - 0.05f);
+            Lay(ref c, C(0xE89A1C), loops);
+            Lay(ref c, ink, loops + 0.095f);
+            Lay(ref c, Color.Lerp(C(0x5B2FC0), C(0x8A5BF0), Mathf.Clamp01(p.y + 0.9f)), box);
+            Lay(ref c, new Color(0f, 0f, 0f, 0.28f), Mathf.Max(box, -(p.y + 0.06f)));
+            Lay(ref c, C(0xF2B431), Mathf.Max(box, Mathf.Abs(p.x) - 0.13f));
+            Lay(ref c, ink, lid - 0.025f);
+            Lay(ref c, Color.Lerp(C(0x7A48E6), C(0xA47CFF), Mathf.Clamp01(p.y * 3f)), lid);
+            Lay(ref c, C(0xFFD25E), Mathf.Max(lid, Mathf.Abs(p.x) - 0.15f));
+            Lay(ref c, C(0xFFD25E), knot);
+            Lay(ref c, new Color(1f, 1f, 1f, 0.35f), Mathf.Max(lid, Mathf.Abs(p.y - 0.30f) - 0.02f));
+            return c;
+        }
+
+        // A plump star in greys, to be coloured for the event.
+        private static Color PaintStar(Vector2 p)
+        {
+            Color c = Color.clear;
+            var points = new Vector2[10];
+            for (int i = 0; i < 10; i++)
+            {
+                float a = Mathf.PI * 0.5f + i * Mathf.PI / 5f, r = i % 2 == 0 ? 0.80f : 0.42f;
+                points[i] = V(Mathf.Cos(a) * r, Mathf.Sin(a) * r - 0.05f);
+            }
+            float shape = Polygon(p, points) - 0.09f;
+            Lay(ref c, new Color(0.42f, 0.42f, 0.42f), shape);
+            Lay(ref c, new Color(0.93f, 0.93f, 0.93f), shape + 0.05f);
+            Lay(ref c, Color.white, Mathf.Max(shape + 0.12f, -p.y - p.x * 0.4f));
+            return c;
+        }
 
         private static Vector2 V(float x, float y) => new Vector2(x, y);
         private static Color C(int hex) => new Color((hex >> 16 & 255) / 255f, (hex >> 8 & 255) / 255f, (hex & 255) / 255f);

@@ -488,8 +488,11 @@
 - [ ] Not yet tried on a real phone
 
 ## Calmer main menu, 29 Dec 2026 (a tester found the old one too stimulating)
-- [x] 17 things to press are now 9 (when an event is on). Customise and Shop are one button; daily rewards, daily games, mystery cards, the event and the daily tip are all behind "Today"; Progress is the level plate, top left
-- [x] No red dots on the main menu. Today says how many things are ready, and the level plate says how many are new
+- [x] Customise and Shop are one button, and Progress is the level plate, top left
+- [x] Daily rewards and the event are round buttons on the left, matching the prize wheel and mystery cards on the right. (They were briefly behind one "Today" list, which didn't feel right)
+- [x] Daily games has its own button. Under it, today's challenge you're closest to finishing, with its progress and coins: tap it for all three
+- [x] The tip is plain text along the bottom. Tap it for another
+- [x] No red dots on the main menu. Anything ready says so in gold, and the level plate says how many are new
 - [x] Spins left show in the middle of the prize wheel, which turns slower and no longer pulses
 - [x] Exit has gone. Back on Android (Esc on a computer) still asks if you want to leave
 - [x] Flat buttons in your menu colour on every screen and in games. This also fixed the notch half way up the old ones

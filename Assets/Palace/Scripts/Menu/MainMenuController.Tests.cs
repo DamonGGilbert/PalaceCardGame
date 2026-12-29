@@ -154,11 +154,6 @@ namespace Palace
                 TestShots.Capture(Path.Combine(dir, "menu" + i + ".png"));
             }
             yield return new WaitForSecondsRealtime(0.2f);
-            OpenToday();
-            yield return new WaitForSecondsRealtime(1.2f);
-            TestShots.Capture(Path.Combine(dir, "today.png"));
-            yield return new WaitForSecondsRealtime(0.3f);
-            GoBack();
             Show(singlePanel);
             yield return new WaitForSecondsRealtime(1f);
             TestShots.Capture(Path.Combine(dir, "single.png"));
@@ -745,7 +740,7 @@ namespace Palace
             {
                 ("Single Player", () => Show(singlePanel)), ("Multiplayer", () => OpenMultiplayer()), ("How to Play", () => Show(howPanel)), ("Settings", () => Show(settingsPanel)),
                 ("Customise", OpenCustomise), ("Shop", OpenShopFromMenu), ("Friends", OpenFriendsFromMenu),
-                ("Today", OpenToday), ("Daily games", () => DailyGamesPanel.Open(root, cardTheme)), ("Daily rewards", () => DailyRewardsPanel.Open(root)),
+                ("Daily games", () => DailyGamesPanel.Open(root, cardTheme)), ("Daily rewards", () => DailyRewardsPanel.Open(root)),
                 ("Prize wheel", () => PrizeWheelPanel.Open(root)), ("Mystery cards", () => MysteryCardsPanel.Open(root, cardTheme)),
                 ("Item won", () => ItemReveal.Won(CosmeticLibrary.Instance.banners[1])), ("New picture", () => ItemReveal.NewPicture(0))
             };
@@ -1667,7 +1662,7 @@ namespace Palace
             Progress.CheckIn();
             PlayerPrefs.DeleteKey("palace.daily.claimed"); // both calendars waiting
             PlayerPrefs.DeleteKey("palace.month.last");
-            RefreshToday();
+            RefreshDaily();
             var daily = DailyRewardsPanel.Open(root);
             yield return new WaitForSecondsRealtime(0.7f);
             TestShots.Capture(Path.Combine(dir, "menu_daily.png"));

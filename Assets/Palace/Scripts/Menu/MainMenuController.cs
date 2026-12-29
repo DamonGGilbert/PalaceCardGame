@@ -38,7 +38,7 @@ namespace Palace
         private Button playButton, wheelButton;
         private SpinAround wheelSpin;
         private RawImage wheelFace;
-        private TextMeshProUGUI wheelCount, wheelWait, todayInfo;
+        private TextMeshProUGUI wheelCount, wheelWait, gamesInfo;
         private RectTransform wheelHub;
         private GameObject wheelGlow; // a gold light behind the wheel while spins are waiting
 
@@ -52,8 +52,8 @@ namespace Palace
             // The spins you have sit in the middle of the wheel.
             wheelCount.text = spins > 0 ? spins.ToString() : "";
             wheelHub.sizeDelta = Vector2.one * (spins > 0 ? 66f : 38f);
-            wheelWait.gameObject.SetActive(spins == 0);
-            wheelWait.text = Loc.F("Free spin in {0}", PrizeWheel.Describe(PrizeWheel.UntilFreeSpin));
+            wheelWait.text = spins > 0 ? Loc.T("Ready to spin") : Loc.F("Free in {0}", PrizeWheel.Describe(PrizeWheel.UntilFreeSpin));
+            wheelWait.color = spins > 0 ? UIKit.Gold : UIKit.Muted;
         }
 
         private IEnumerator WheelClock()
@@ -62,7 +62,7 @@ namespace Palace
             {
                 yield return new WaitForSecondsRealtime(20f);
                 RefreshWheel();
-                RefreshToday(); // a card may have finished its 8 hours
+                RefreshDaily(); // a card may have finished its 8 hours
             }
         }
 
@@ -78,7 +78,7 @@ namespace Palace
             int left = Progress.NewToSee; // new since Progress was last opened (fresh challenges, new achievements)
             badgeNew.text = left > 0 ? Loc.F("{0} new", left) : Loc.T("Progress");
             badgeNew.color = left > 0 ? UIKit.Gold : UIKit.Muted;
-            RefreshToday();
+            RefreshDaily();
             RefreshCorners();
         }
         // main menu corners and picture
@@ -270,11 +270,11 @@ namespace Palace
         {
             Cosmetics.Changed -= OnCosmeticsChanged;
             PrizeWheel.Changed -= RefreshWheel;
-            DailyRewards.Changed -= RefreshToday;
-            DailyGames.Changed -= RefreshToday;
-            WaveRun.Changed -= RefreshToday;
-            MonthlyRewards.Changed -= RefreshToday;
-            MysteryCards.Changed -= RefreshToday;
+            DailyRewards.Changed -= RefreshDaily;
+            DailyGames.Changed -= RefreshDaily;
+            WaveRun.Changed -= RefreshDaily;
+            MonthlyRewards.Changed -= RefreshDaily;
+            MysteryCards.Changed -= RefreshDaily;
             CloudProgress.Changed -= RefreshCloud;
             Progress.Changed -= RefreshBadges;
             FriendWatch.RoomsChanged -= RefreshCorners;
@@ -350,8 +350,8 @@ namespace Palace
                 StartCoroutine(StartupPopups(backFromGame));
                 StartCoroutine(UpdateCheck.Look());
             }
-            DailyRewards.Changed += RefreshToday;
-            MonthlyRewards.Changed += RefreshToday;
+            DailyRewards.Changed += RefreshDaily;
+            MonthlyRewards.Changed += RefreshDaily;
             StreakReminder.Refresh(GameSettings.StreakReminders); // moves tomorrow's reminder along, so it never nags after you've played
 
             if (!GameLaunch.SplashShown && !TestArgs.Has("-palace-net")) StartCoroutine(Splash()); // network tests go straight to the room
@@ -635,11 +635,9 @@ namespace Palace
                 "Yes please", () => AdConsent.Set(true), "No thanks", () => AdConsent.Set(false));
         }
 
-        private Transform todayButton;
+        private Transform eventButton;
 
-        private void OpenToday() => TodayPanel.Open(root, cardTheme, OpenDailyRewards);
-
-        // A new seasonal event: a chime, a buzz and a bouncing Today button, once per event per year.
+        // A new seasonal event: a chime, a buzz and a bouncing star, once per event per year.
         private IEnumerator AnnounceEventWhenReady()
         {
             var ev = SeasonalEvents.Active;
@@ -648,20 +646,20 @@ namespace Palace
             if (PlayerPrefs.GetInt(key, 0) == 1 && string.IsNullOrEmpty(SeasonalEvents.TestEventId)) yield break;
             while (this != null && (!menuReady || mainPanel == null || !mainPanel.activeInHierarchy)) yield return null; // after the splash
             yield return new WaitForSecondsRealtime(0.6f);
-            if (this == null || todayButton == null || !mainPanel.activeInHierarchy) yield break;
+            if (this == null || eventButton == null || !mainPanel.activeInHierarchy) yield break;
             PlayerPrefs.SetInt(key, 1);
             PlayerPrefs.Save();
             AudioManager.Play(Sfx.EventStart, 0.8f);
             Haptics.Buzz();
-            for (int bounce = 0; bounce < 2 && todayButton != null; bounce++)
+            for (int bounce = 0; bounce < 2 && eventButton != null; bounce++)
             {
-                for (float t = 0f; t < 0.45f && todayButton != null; t += Time.unscaledDeltaTime)
+                for (float t = 0f; t < 0.45f && eventButton != null; t += Time.unscaledDeltaTime)
                 {
                     float s = 1f + 0.22f * Mathf.Sin(Mathf.PI * t / 0.45f);
-                    todayButton.localScale = new Vector3(s, s, 1f);
+                    eventButton.localScale = new Vector3(s, s, 1f);
                     yield return null;
                 }
-                if (todayButton != null) todayButton.localScale = Vector3.one;
+                if (eventButton != null) eventButton.localScale = Vector3.one;
                 yield return new WaitForSecondsRealtime(0.12f);
             }
         }
@@ -678,13 +676,57 @@ namespace Palace
             });
         }
 
-        // The Today button says how much there is to do.
-        private void RefreshToday()
+        // What each daily thing on the menu says. Gold when there's something to do.
+        private void RefreshDaily()
         {
-            if (this == null || todayInfo == null) return;
-            int ready = TodayPanel.Ready;
-            todayInfo.text = ready > 0 ? Loc.F("{0} ready", ready) : Loc.T("All done for now");
-            todayInfo.color = ready > 0 ? UIKit.Gold : UIKit.Muted;
+            if (this == null || gamesInfo == null) return;
+            int games = DailyGames.Waiting;
+            Say(gamesInfo, games > 0, games > 0 ? Loc.F("{0} left to play", games) : Loc.T("New ones tomorrow"));
+
+            bool reward = DailyRewards.CanClaim || MonthlyRewards.CanClaim;
+            rewardMedal.Say(reward, reward ? Loc.T("Ready to collect") : Loc.T("Collected"));
+
+            Sprite back = Cosmetics.Back != null ? Cosmetics.Back.Back : null;
+            foreach (var card in mysteryBacks) card.sprite = back != null ? back : ShopIcons.Get(2);
+            int turn = MysteryCards.ReadyCount, picks = MysteryCards.Picks;
+            mysteryMedal.Say(turn + picks > 0, turn > 0 ? Loc.F("{0} to turn over", turn) : picks > 0 ? Loc.F("{0} to place", picks) : NextMysteryCard());
+            RefreshChallenge();
+        }
+
+        private static void Say(TextMeshProUGUI line, bool ready, string text)
+        {
+            line.text = text;
+            line.color = ready ? UIKit.Gold : UIKit.Muted;
+        }
+
+        private static string NextMysteryCard()
+        {
+            TimeSpan? next = null;
+            for (int i = 0; i < MysteryCards.MaxSlots; i++)
+                if (MysteryCards.IsFilled(i) && (next == null || MysteryCards.TimeLeft(i) < next)) next = MysteryCards.TimeLeft(i);
+            return next == null ? Loc.T("Play to earn one") : Loc.F("Ready in {0}", PrizeWheel.Describe(next.Value));
+        }
+
+        // Today's challenge: the one you're closest to finishing.
+        private void RefreshChallenge()
+        {
+            var all = Progress.Dailies;
+            int done = 0, pick = -1;
+            float furthest = -1f;
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (Progress.DailyDone(i)) { done++; continue; }
+                float part = Progress.DailyProgress(i) / (float)all[i].Target;
+                if (part > furthest) { furthest = part; pick = i; }
+            }
+            challengeTitle.text = Loc.T("Today's challenges") + "  ·  " + Loc.F("{0} of {1} done", done, all.Length);
+            bool left = pick >= 0;
+            challengeText.text = left ? Loc.T(all[pick].Text) : Loc.T("All done! New ones tomorrow.");
+            challengePrize.text = left ? Loc.F("+{0} coins", all[pick].Coins) : "";
+            challengeCount.text = left ? Progress.DailyProgress(pick) + "/" + all[pick].Target : "";
+            float share = left ? Mathf.Clamp01(furthest) : 1f;
+            challengeFill.enabled = share > 0f;
+            challengeFill.rectTransform.sizeDelta = new Vector2(Mathf.Max(12f, ChallengeBar * share), 10f);
         }
 
         // Daily reminder on: ask the phone for permission first (Android 13+ and iOS).
@@ -865,11 +907,12 @@ namespace Palace
             FitScreen.Cover((RectTransform)mainPanel.transform); // the whole screen, so the corner buttons sit in the real corners
             Transform p = mainPanel.transform;
             Transform tl = Corner(p, 0f, 1f), tr = Corner(p, 1f, 1f), bl = Corner(p, 0f, 0f), br = Corner(p, 1f, 0f);
+            // Squarer screens have less room, so the corners and the title are smaller.
+            bool narrow = FitScreen.Area.x < 2150f, tight = narrow && FitScreen.Area.y < 1250f;
+            if (tight) tl.localScale = tr.localScale = Vector3.one * 1.04f;
 
             var halo = UIBuild.Image("Halo", p, FxSprites.Dot, new Color(1f, 0.78f, 0.35f, 0.13f), new Vector2(1300f, 420f), new Vector2(0f, 410f)); // a soft glow behind the title
             halo.raycastTarget = false;
-            // Squarer screens have less room, so the title is smaller and sits between the corners.
-            bool tight = FitScreen.Area.x < 2150f && FitScreen.Area.y < 1250f;
             var title = UIKit.Label(p, "SHEDHEAD", tight ? 96f : 122f, new Vector2(tight ? 860f : 1100f, 190f), new Vector2(tight ? 40f : 0f, 420f), TextAlignmentOptions.Center, UIKit.Gold, true);
             title.characterSpacing = 16f;
             title.outlineWidth = 0.12f;
@@ -878,31 +921,40 @@ namespace Palace
             var sub = UIKit.Label(p, Tagline, 26f, new Vector2(1100f, 44f), new Vector2(0f, 322f), TextAlignmentOptions.Center, UIKit.Muted, true);
             sub.characterSpacing = 4f;
 
-            BuildFan(p, new Vector2(-630f, -110f), new[] { new Card(0, Rank.Queen, Suit.Hearts), new Card(1, Rank.King, Suit.Clubs) }, -1f);
-            BuildFan(p, new Vector2(630f, -110f), new[] { new Card(2, Rank.Seven, Suit.Spades), new Card(3, Rank.Eight, Suit.Diamonds) }, 1f);
+            float fan = tight ? -205f : -110f; // clear of the round buttons above
+            BuildFan(p, new Vector2(-630f, fan), new[] { new Card(0, Rank.Queen, Suit.Hearts), new Card(1, Rank.King, Suit.Clubs) }, -1f);
+            BuildFan(p, new Vector2(630f, fan), new[] { new Card(2, Rank.Seven, Suit.Spades), new Card(3, Rank.Eight, Suit.Diamonds) }, 1f);
 
-            // The two ways to play, then everything else in as few buttons as possible.
-            playButton = UIKit.Button(p, "Single Player", new Vector2(760f, 140f), new Vector2(0f, 196f), OpenSinglePlayer, true, 54f);
+            // The two ways to play, then the games of the day and the shop.
+            playButton = UIKit.Button(p, "Single Player", new Vector2(760f, 132f), new Vector2(0f, 206f), OpenSinglePlayer, true, 54f);
             MenuFx.Shine(playButton);
-            UIKit.Button(p, "Multiplayer", new Vector2(760f, 124f), new Vector2(0f, 46f), () => OfferTutorial(() => OpenMultiplayer()), false, 48f);
-            var half = new Vector2(372f, 124f);
-            var today = IconButton(p, "Today", ShopIcons.Calendar, half, new Vector2(-194f, -96f), 38f, OpenToday, out todayInfo);
-            todayButton = today.transform;
-            var shop = IconButton(p, "Shop & Customise", ShopIcons.Get(10), half, new Vector2(194f, -96f), 27f, OpenShopFromMenu, out shopInfo);
+            UIKit.Button(p, "Multiplayer", new Vector2(760f, 112f), new Vector2(0f, 70f), () => OfferTutorial(() => OpenMultiplayer()), false, 46f);
+            var half = new Vector2(373f, 112f);
+            IconButton(p, "Daily games", ShopIcons.Get(1), half, new Vector2(-193.5f, -56f), 31f, () => DailyGamesPanel.Open(root, cardTheme), out gamesInfo);
+            var shop = IconButton(p, "Shop & Customise", ShopIcons.Get(10), half, new Vector2(193.5f, -56f), 27f, OpenShopFromMenu, out shopInfo);
             ShopLook.Key((Image)shop.targetGraphic, ShopLook.ShopRed); // the same red as the Shop section inside
             shopInfo.color = new Color(1f, 0.90f, 0.62f);
-            DailyGames.Changed += RefreshToday;
-            WaveRun.Changed += RefreshToday;
-            MysteryCards.Changed += RefreshToday;
-            RefreshToday();
+            BuildChallenge(p, new Vector2(0f, -192f));
 
-            // While an event is on, its name sits under the Today button.
+            // Round buttons down the sides: rewards and the event on the left, the wheel and mystery cards on the right.
+            rewardMedal = new Medal(tl, Side, Upper, "Daily rewards", OpenDailyRewards);
+            rewardMedal.Picture(DailyArt.Gift, Color.white, 96f, new Vector2(0f, 2f));
             if (SeasonalEvents.Active is SeasonalEvents.SeasonEvent ev)
             {
-                var tag = ShopLook.Box("Event", today.transform, Color.Lerp(ev.Accent, Color.white, 0.15f), new Vector2(300f, 38f), new Vector2(0f, -half.y * 0.5f - 20f), 19f);
-                var name = UIBuild.Text("Name", tag.transform, ev.Name, 21f, UIKit.Ink, new Vector2(400f, 38f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Font, true);
-                tag.rectTransform.sizeDelta = new Vector2(Mathf.Min(360f, name.preferredWidth + 48f), 38f);
+                var medal = new Medal(tl, Side, Lower, ev.Name, () => SeasonalEventPanel.Open(root));
+                medal.Picture(DailyArt.Star, Color.Lerp(ev.Accent, Color.white, 0.2f), 98f, Vector2.zero);
+                int days = Math.Max(1, (int)Math.Ceiling(SeasonalEvents.TimeLeft(ev).TotalDays));
+                medal.Say(false, days == 1 ? Loc.T("Last day!") : Loc.F("{0} days left", days));
+                eventButton = medal.Button.transform;
             }
+            mysteryMedal = new Medal(tr, -Side, Lower, "Mystery cards", () => MysteryCardsPanel.Open(root, cardTheme));
+            for (int i = 0; i < 2; i++) mysteryBacks[i] = mysteryMedal.Picture(null, Color.white, 88f, new Vector2(i * 26f - 13f, 0f), 10f - i * 20f);
+            BuildTip(p, narrow);
+
+            DailyGames.Changed += RefreshDaily;
+            WaveRun.Changed += RefreshDaily;
+            MysteryCards.Changed += RefreshDaily;
+            RefreshDaily();
 
             // Top left: your picture, level and day streak. Tap it for Progress.
             var badge = ShopLook.Box("Profile", tl, ShopLook.PlateColour, new Vector2(452f, 116f), Vector2.zero, 34f);
@@ -937,12 +989,12 @@ namespace Palace
             CoinBling.Dress(coinsLabel);
 
             // The prize wheel under the coins. It turns faster when a spin is waiting.
-            const float wheelSize = 150f;
+            const float wheelSize = 134f;
             var wheelHit = UIBuild.Image("Prize wheel", tr, UIKit.CircleSprite, new Color(0f, 0f, 0f, 0.35f), new Vector2(wheelSize + 12f, wheelSize + 12f), Vector2.zero);
             wheelHit.raycastTarget = true;
             var wrt = wheelHit.rectTransform;
             wrt.anchorMin = wrt.anchorMax = new Vector2(1f, 1f);
-            wrt.anchoredPosition = new Vector2(-130f, -196f);
+            wrt.anchoredPosition = new Vector2(-Side, Upper);
             wheelButton = wheelHit.gameObject.AddComponent<Button>();
             wheelButton.targetGraphic = wheelHit;
             wheelHit.gameObject.AddComponent<ButtonBounce>();
@@ -964,14 +1016,7 @@ namespace Palace
             glow.raycastTarget = false;
             glow.transform.SetAsFirstSibling();
             wheelGlow = glow.gameObject;
-            wheelWait = UIKit.Label(tr, "", 22f, new Vector2(236f, 32f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Muted);
-            wheelWait.textWrappingMode = TextWrappingModes.NoWrap;
-            wheelWait.enableAutoSizing = true; // the longest wording has to fit beside the edge of the screen
-            wheelWait.fontSizeMin = 14f;
-            wheelWait.fontSizeMax = 22f;
-            var wwt = wheelWait.rectTransform;
-            wwt.anchorMin = wwt.anchorMax = new Vector2(1f, 1f);
-            wwt.anchoredPosition = new Vector2(-130f, -296f);
+            wheelWait = Medal.Names(wrt, "Prize wheel");
             PrizeWheel.Changed += RefreshWheel;
             RefreshWheel();
             StartCoroutine(WheelClock());
@@ -995,7 +1040,104 @@ namespace Palace
             MenuFx.Attach(root, p, title.rectTransform, coinsLabel);
         }
 
-        private const float BarWide = 298f;
+        private const float BarWide = 298f, ChallengeBar = 610f;
+        private const float Side = 132f, Upper = -218f, Lower = -434f; // where the round buttons sit in their corners
+
+        private Medal rewardMedal, mysteryMedal;
+        private readonly Image[] mysteryBacks = new Image[2]; // your own card back
+        private TextMeshProUGUI challengeTitle, challengeText, challengePrize, challengeCount;
+        private Image challengeFill;
+
+        // A round button at the side of the menu, with its name and a line of news underneath.
+        private sealed class Medal
+        {
+            public readonly Button Button;
+            private readonly Image ring;
+            private readonly TextMeshProUGUI news;
+
+            public Medal(Transform corner, float x, float y, string name, Action open)
+            {
+                ring = UIBuild.Image("Button " + name, corner, UIKit.CircleSprite, UIKit.Muted, Vector2.one * 146f, new Vector2(x, y));
+                ring.raycastTarget = true;
+                UIBuild.Image("Disc", ring.transform, UIKit.CircleSprite, ShopLook.StageColour, Vector2.one * 136f, Vector2.zero);
+                UIBuild.Image("Light", ring.transform, FxSprites.Dot, ShopLook.GlowColour, Vector2.one * 134f, Vector2.zero);
+                Button = ring.gameObject.AddComponent<Button>();
+                ring.gameObject.AddComponent<ButtonBounce>();
+                Button.onClick.AddListener(() => { AudioManager.Play(Sfx.Button, 0.7f); open(); });
+                news = Names(ring.transform, name);
+            }
+
+            public Image Picture(Sprite art, Color tint, float size, Vector2 at, float turn = 0f)
+            {
+                var img = UIBuild.Image("Picture", ring.transform, art, tint, Vector2.one * size, at);
+                img.preserveAspect = true;
+                img.rectTransform.localEulerAngles = new Vector3(0f, 0f, turn);
+                return img;
+            }
+
+            public void Say(bool ready, string text)
+            {
+                MainMenuController.Say(news, ready, text);
+                ring.color = ready ? UIKit.Gold : new Color(UIKit.Muted.r, UIKit.Muted.g, UIKit.Muted.b, 0.45f);
+            }
+
+            // The name and the line under it, which is handed back.
+            public static TextMeshProUGUI Names(Transform round, string name)
+            {
+                var shade = ShopLook.Box("Shade", round, new Color(0f, 0f, 0f, 0.5f), new Vector2(200f, 58f), new Vector2(0f, -105f), 18f); // readable over pale tables too
+                shade.rectTransform.sizeDelta = new Vector2(Mathf.Max(176f, Line(name, 24f, -92f, UIKit.Text, true).preferredWidth) + 26f, 58f);
+                return Line("", 21f, -119f, UIKit.Muted, false);
+
+                TextMeshProUGUI Line(string text, float font, float y, Color colour, bool bold)
+                {
+                    var label = UIKit.Label(round, text, font, new Vector2(236f, 30f), new Vector2(0f, y), TextAlignmentOptions.Center, colour, bold);
+                    label.textWrappingMode = TextWrappingModes.NoWrap;
+                    label.enableAutoSizing = true; // the longest wording has to fit beside the edge of the screen
+                    label.fontSizeMin = 14f;
+                    label.fontSizeMax = font;
+                    return label;
+                }
+            }
+        }
+
+        // One line of today's challenges, under the buttons. Tap it for all three.
+        private void BuildChallenge(Transform p, Vector2 at)
+        {
+            var card = ShopLook.Box("Challenge", p, ShopLook.PlateColour, new Vector2(760f, 132f), at, 28f);
+            card.raycastTarget = true;
+            card.gameObject.AddComponent<ButtonBounce>();
+            card.gameObject.AddComponent<Button>().onClick.AddListener(() => { AudioManager.Play(Sfx.Button, 0.7f); Show(progressPanel); progressMenu.OpenTab(0); });
+            challengeTitle = UIKit.Label(card.transform, "", 21f, new Vector2(520f, 30f), new Vector2(-90f, 42f), TextAlignmentOptions.Left, UIKit.Muted, true);
+            challengePrize = UIKit.Label(card.transform, "", 22f, new Vector2(180f, 30f), new Vector2(260f, 42f), TextAlignmentOptions.Right, UIKit.Gold, true);
+            challengeText = UIKit.Label(card.transform, "", 27f, new Vector2(700f, 40f), new Vector2(0f, 6f), TextAlignmentOptions.Left, UIKit.Text, true);
+            challengeText.textWrappingMode = TextWrappingModes.NoWrap;
+            challengeText.enableAutoSizing = true;
+            challengeText.fontSizeMin = 18f;
+            challengeText.fontSizeMax = 27f;
+            var track = ShopLook.Box("Track", card.transform, new Color(0f, 0f, 0f, 0.55f), new Vector2(ChallengeBar + 6f, 16f), new Vector2(-42f, -39f), 8f);
+            challengeFill = ShopLook.Box("Fill", track.transform, UIKit.Gold, new Vector2(ChallengeBar, 10f), Vector2.zero, 5f);
+            var rt = challengeFill.rectTransform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 0.5f);
+            rt.anchoredPosition = new Vector2(3f, 0f);
+            challengeCount = UIKit.Label(card.transform, "", 22f, new Vector2(70f, 30f), new Vector2(315f, -39f), TextAlignmentOptions.Right, UIKit.Text, true);
+        }
+
+        // Today's tip in plain words along the bottom. Tap it for another.
+        private static void BuildTip(Transform p, bool narrow)
+        {
+            var hit = UIBuild.Image("Tip", Corner(p, 0.5f, 0f), null, Color.clear, new Vector2(narrow ? 700f : 900f, 76f), new Vector2(30f, 62f));
+            hit.raycastTarget = true;
+            var tip = UIKit.Label(hit.transform, "", 24f, hit.rectTransform.sizeDelta, Vector2.zero, TextAlignmentOptions.Center, UIKit.Muted);
+            tip.textWrappingMode = TextWrappingModes.Normal;
+            void Write() => tip.text = "<color=#" + ColorUtility.ToHtmlStringRGB(UIKit.Gold) + "><b>" + Loc.T("Tip") + "</b></color>   " + DailyTip.Text;
+            Write();
+            hit.gameObject.AddComponent<Button>().onClick.AddListener(() =>
+            {
+                AudioManager.Play(Sfx.Button, 0.7f);
+                DailyTip.Next();
+                Write();
+            });
+        }
 
         // A menu button with a picture, a name and a line underneath.
         private static Button IconButton(Transform parent, string name, Sprite icon, Vector2 size, Vector2 at, float font, Action onClick, out TextMeshProUGUI line)
