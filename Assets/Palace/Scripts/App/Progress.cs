@@ -465,7 +465,7 @@ namespace Palace
         public static bool DailyDone(int slot) => PlayerPrefs.GetInt("palace.daily.done" + slot, 0) == 1;
         public static bool DailyBonusClaimed => PlayerPrefs.GetInt("palace.daily.bonus", 0) == 1;
 
-        // The Progress button's red dot: today's fresh challenges, until the player has looked.
+        // "3 new" on the main menu: today's fresh challenges, until the player has looked.
         public static int NewToSee
         {
             get

@@ -486,3 +486,13 @@
 - [x] Win samples fill a whole screen in about 1 to 2.5 seconds on the PC (before, some were still empty after 5). Fewer play at once if the phone starts to struggle
 - [x] Quick Duel has its own badge. Five Waves keeps the fan of card backs
 - [ ] Not yet tried on a real phone
+
+## Calmer main menu, 29 Dec 2026 (a tester found the old one too stimulating)
+- [x] 17 things to press are now 9 (when an event is on). Customise and Shop are one button; daily rewards, daily games, mystery cards, the event and the daily tip are all behind "Today"; Progress is the level plate, top left
+- [x] No red dots on the main menu. Today says how many things are ready, and the level plate says how many are new
+- [x] Spins left show in the middle of the prize wheel, which turns slower and no longer pulses
+- [x] Exit has gone. Back on Android (Esc on a computer) still asks if you want to leave
+- [x] Flat buttons in your menu colour on every screen and in games. This also fixed the notch half way up the old ones
+- [x] New tagline: "Burn the pile. Don't be the Shedhead." in the game, the store text and the Google Play banner
+- [ ] Still to do in the stores by hand: the name, subtitle, description and banner. The store screenshots show the old menus and buttons, so they need retaking
+- [ ] Not yet tried on a real phone or tablet

@@ -72,7 +72,7 @@ Apple doesn't ask for testers, but the game has never run on a real iPhone, and 
 ## Part 6. Fill in the store page (App Store Connect → your app)
 
 **App Information**
-- Subtitle: `Play friends, beat the bots`. Category: **Games**, subcategories **Card** and **Casual**.
+- Subtitle: `Burn the pile, beat your mates`. Category: **Games**, subcategories **Card** and **Casual**.
 - Content rights: **Yes, it contains third-party content and I have the rights to use it** (the fonts and sounds,
   all licensed, see `Docs/Third-Party-Assets.md`).
 - Age rating: **Edit** and answer like Google Play (`Docs/Play-Console-Answers.md`): no violence, fear, sexual

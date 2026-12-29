@@ -11,7 +11,7 @@ namespace Palace
     public sealed class CoinBling : MonoBehaviour
     {
         private TextMeshProUGUI label;
-        private RectTransform plate, rim, coin, glint;
+        private RectTransform plate, coin, glint;
         private Image coinImage, glintImage;
         private float shownWidth = -1f, start;
 
@@ -33,8 +33,8 @@ namespace Palace
                 img.transform.SetSiblingIndex(rt.GetSiblingIndex()); // behind the number
                 return img.rectTransform;
             }
-            bling.rim = Part("CoinRim", UIKit.PanelSprite, new Color(1f, 0.78f, 0.3f, 0.75f), true);
-            bling.plate = Part("CoinPlate", UIKit.PanelSprite, new Color(0.16f, 0.10f, 0.03f, 0.96f), true);
+            bling.plate = Part("CoinPlate", null, ShopLook.PlateColour, true);
+            ShopLook.Round(bling.plate.GetComponent<Image>(), 31f);
             bling.coin = Part("Coin", BurnArt.BigCoin, Color.white, false);
             bling.coinImage = bling.coin.GetComponent<Image>();
             UIBuild.OwnCanvas(bling.coin.gameObject); // it turns every frame
@@ -51,9 +51,8 @@ namespace Palace
                 var rt = label.rectTransform;
                 float right = rt.anchoredPosition.x + rt.sizeDelta.x * (1f - rt.pivot.x), y = rt.anchoredPosition.y, all = width + 100f;
                 Vector2 middle = new Vector2(right + 18f - all * 0.5f, y);
-                plate.anchoredPosition = rim.anchoredPosition = middle;
+                plate.anchoredPosition = middle;
                 plate.sizeDelta = new Vector2(all, 62f);
-                rim.sizeDelta = new Vector2(all + 6f, 68f);
                 coin.anchoredPosition = new Vector2(right - width - 42f, y);
                 coin.sizeDelta = Vector2.one * 58f;
             }

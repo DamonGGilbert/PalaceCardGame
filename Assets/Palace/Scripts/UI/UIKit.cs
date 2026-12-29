@@ -19,8 +19,6 @@ namespace Palace
 
         public static Sprite PanelSprite;
         public static Sprite CircleSprite;
-        public static Sprite PrimarySprite;    // painted button art (optional)
-        public static Sprite SecondarySprite;
         public static TMP_FontAsset Font;
 
         private static TMP_FontAsset warmed;
@@ -38,8 +36,6 @@ namespace Palace
             if (theme == null) return;
             PanelSprite = MenuColours.Apply(theme.panel); // wood, or the colour chosen in Settings
             CircleSprite = theme.circle;
-            PrimarySprite = theme.buttonPrimary;
-            SecondarySprite = MenuColours.Apply(theme.buttonSecondary);
             Font = theme.font;
             WarmFont();
             Gold = theme.uiAccentColor;
@@ -206,14 +202,8 @@ namespace Palace
 
         public static void SetButtonStyle(Button button, bool primary)
         {
-            var image = (Image)button.targetGraphic;
-            if (PrimarySprite != null && SecondarySprite != null)
-            {
-                // Painted style: brass for the main action, wood for everything else.
-                image.sprite = primary ? PrimarySprite : SecondarySprite;
-                image.color = Color.white;
-            }
-            else image.color = primary ? Gold : DarkButton;
+            // Gold for the main action, your menu colour for everything else.
+            ShopLook.Key((Image)button.targetGraphic, primary ? Gold : ShopLook.ButtonColour);
 
             var text = button.GetComponentInChildren<TextMeshProUGUI>();
             if (text != null) text.color = primary ? Ink : Text;
@@ -238,10 +228,8 @@ namespace Palace
             var fillArea = UIBuild.Stretch("Fill Area", root);
             fillArea.offsetMin = new Vector2(8f, size.y * 0.5f - 7f);
             fillArea.offsetMax = new Vector2(-8f, -(size.y * 0.5f - 7f));
-            var fill = UIBuild.StretchImage("Fill", fillArea, PrimarySprite != null ? PrimarySprite : PanelSprite,
-                PrimarySprite != null ? Color.white : Gold);
-            fill.type = Image.Type.Sliced;
-            fill.pixelsPerUnitMultiplier = 3f;
+            var fill = UIBuild.StretchImage("Fill", fillArea, null, Gold);
+            ShopLook.Round(fill, 7f);
 
             var handleArea = UIBuild.Stretch("Handle Area", root);
             handleArea.offsetMin = new Vector2(16f, 0f);

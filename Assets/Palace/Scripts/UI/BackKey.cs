@@ -12,7 +12,7 @@ namespace Palace
         // Buttons that only close things (UIKit names each button after its label).
         private static readonly HashSet<string> Closers = new HashSet<string>
         {
-            "Button Back", "Button Close", "Button Done", "Button OK", "Button Not now", "Button Go back", "Button Skip", "Button Exit"
+            "Button Back", "Button Close", "Button Done", "Button OK", "Button Not now", "Button Go back", "Button Skip"
         };
 
         // The front-most closing button that can really be tapped, or null.
@@ -35,7 +35,7 @@ namespace Palace
             }
         }
 
-        private static bool CanBeTapped(Button b)
+        public static bool CanBeTapped(Button b)
         {
             var canvas = b.GetComponentInParent<Canvas>();
             if (EventSystem.current == null || canvas == null) return false;

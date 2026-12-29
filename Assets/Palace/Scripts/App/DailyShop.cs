@@ -11,7 +11,7 @@ namespace Palace
         public const int Slots = 4;
         public const int SuperOff = 70; // from here up it's called a super deal
 
-        private const string DayKey = "palace.dailyshop.day", IdsKey = "palace.dailyshop.ids", SeenKey = "palace.dailyshop.seen";
+        private const string DayKey = "palace.dailyshop.day", IdsKey = "palace.dailyshop.ids";
 
         public struct Deal
         {
@@ -126,16 +126,5 @@ namespace Palace
 
         // Time until the next set of deals (midnight).
         public static TimeSpan UntilNew => Progress.UntilTomorrow;
-
-        // New deals you haven't looked at yet today (a dot on the main menu's Daily deals button).
-        public static bool IsNew => PlayerPrefs.GetInt(SeenKey, -1) != Progress.Today && Today().Any(d => !Cosmetics.Owns(d.Item));
-
-        public static void MarkSeen()
-        {
-            if (PlayerPrefs.GetInt(SeenKey, -1) == Progress.Today) return;
-            PlayerPrefs.SetInt(SeenKey, Progress.Today);
-            PlayerPrefs.Save();
-            Changed?.Invoke();
-        }
     }
 }

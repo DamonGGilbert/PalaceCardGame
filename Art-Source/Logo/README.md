@@ -28,7 +28,7 @@ has moved, change the numbers in `Patch(...)` in the tool.
 
 ## Play Store feature graphic
 `Docs/StoreAssets/play-feature-graphic-1024x500.png` is made from the same screenshot: the table fills the
-banner, with SHEDHEAD and "THE CLASSIC CARD GAME" (in the game's Alegreya font) on a dark fade down the left.
+banner, with SHEDHEAD and "BURN THE PILE. DON'T BE THE SHEDHEAD." (in the game's Alegreya font) on a dark fade down the left.
 To remake it, run from the `tool-feature` folder:
 `dotnet run -- <screenshot> ../../../Assets/Palace/Fonts/Alegreya.ttf <output png>`
 

@@ -51,7 +51,8 @@ static class P
             dc.PushTransform(new RotateTransform(45, cx, 285));
             dc.DrawRectangle(gold, null, new Rect(cx - 6, 279, 12, 12));
             dc.Pop();
-            Spaced(dc, "THE CLASSIC CARD GAME", regular, 21, 3, cx, 310, Color.FromRgb(0xF3, 0xE6, 0xC8), 0);
+            Spaced(dc, "BURN THE PILE.", regular, 24, 3, cx, 306, Color.FromRgb(0xF3, 0xE6, 0xC8), 0);
+            Spaced(dc, "DON'T BE THE SHEDHEAD.", regular, 24, 3, cx, 338, Color.FromRgb(0xF3, 0xE6, 0xC8), 0);
         }
         var rtb = new RenderTargetBitmap(OW, OH, 96, 96, PixelFormats.Pbgra32);
         rtb.Render(visual);

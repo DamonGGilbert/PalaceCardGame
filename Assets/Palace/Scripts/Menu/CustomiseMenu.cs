@@ -1012,7 +1012,6 @@ namespace Palace
 
             // Today's deals first, then the coin bags, then the ad row (scroll down).
             var deals = DailyShop.Today();
-            DailyShop.MarkSeen();
             int dealRows = deals.Count > 0 ? 1 : 0;
             int productRows = ads ? 2 : 1;
             LayoutGrid((dealRows + productRows) * (int)Columns);

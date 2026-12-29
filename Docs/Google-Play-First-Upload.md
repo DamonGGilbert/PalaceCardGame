@@ -20,7 +20,7 @@ personal accounts, so the sooner step 5 starts, the sooner the game is live.
 
 ## 2. Create the app (you, 5 minutes)
 In Play Console: **Create app**.
-- App name: `Shedhead: Classic Card Game`
+- App name: `Shedhead: Burning Card Game`
 - Default language: English (United Kingdom)
 - App or game: **Game**. Free or paid: **Free** (a free app can never be changed to paid; in-app purchases are fine)
 - Tick the two declarations (developer policies and US export laws)

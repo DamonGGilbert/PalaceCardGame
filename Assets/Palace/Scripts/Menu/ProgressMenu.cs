@@ -964,10 +964,7 @@ namespace Palace
             var bg = UIBuild.Image("Bar", parent, UIKit.PanelSprite, new Color(0f, 0f, 0f, 0.55f), size, pos);
             bg.type = Image.Type.Sliced;
             bg.pixelsPerUnitMultiplier = 3f;
-            var fill = UIBuild.Image("Fill", bg.transform, UIKit.PrimarySprite != null ? UIKit.PrimarySprite : UIKit.PanelSprite,
-                UIKit.PrimarySprite != null ? Color.white : UIKit.Gold, size - new Vector2(6f, 6f), Vector2.zero);
-            fill.type = Image.Type.Sliced;
-            fill.pixelsPerUnitMultiplier = 3f;
+            var fill = ShopLook.Box("Fill", bg.transform, UIKit.Gold, size - new Vector2(6f, 6f), Vector2.zero, (size.y - 6f) * 0.5f);
             var rt = fill.rectTransform;
             rt.anchorMin = rt.anchorMax = new Vector2(0f, 0.5f);
             rt.pivot = new Vector2(0f, 0.5f);

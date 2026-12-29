@@ -3,9 +3,11 @@
 Replace the [bracketed] parts. Character limits are noted; everything below fits them.
 
 ## Name
-- **Google Play title** (max 30): `Shedhead: Classic Card Game` (27)
-- **App Store name** (max 30): `Shedhead: Classic Card Game` (27)
-- **App Store subtitle** (max 30): `Play friends, beat the bots` (27)
+- **Tagline** (game menu, banner, adverts): `Burn the pile. Don't be the Shedhead.`
+- **Google Play title** (max 30): `Shedhead: Burning Card Game` (27)
+- **App Store name** (max 30): `Shedhead: Burning Card Game` (27)
+- **App Store subtitle** (max 30): `Burn the pile, beat your mates` (30)
+- When the name changes in the stores, change it on the web page for deleting data too (it still says "Classic Card Game").
 
 ## Short description – Google Play (max 80)
 `A fast-paced burning card game for 2–8 players. Don't be the Shedhead!` (70)
@@ -18,7 +20,7 @@ Replace the [bracketed] parts. Character limits are noted; everything below fits
 For Google Play, paste `Docs/Play-Listing-Paste.txt` instead: the same text without the ** bold marks (Play shows them as
 stars), with the new collections added.
 
-Don't be the last one holding cards!
+Burn the pile. Don't be the Shedhead.
 
 Shedhead is a fast-paced burning card game for 2–8 players. It's the one you played at school, with special cards, sneaky burns and that
 one friend who always ends up with the whole pile. Get rid of your hand, then your face-up cards, then gamble on your
@@ -56,7 +58,7 @@ face-down cards. The last player left is the Shedhead.
 • Free to play with ads after some single-player games – never during online games with friends
 • Watch an ad for bonus coins only if you want to, or remove ads with a one-off purchase
 
-Shuffle up. Burn the pile. Don't be the Shedhead.
+Shuffle up. Someone has to be the Shedhead. Make sure it isn't you.
 
 ## Keywords – App Store only (max 100, comma separated, no spaces needed)
 `shithead,palace,card game,cards,karma,shed,burn,multiplayer,friends,classic,offline,party,bots`
@@ -97,7 +99,7 @@ How they were made: the game's test options (`-palace-showcase -palace-wear ...`
 Seasonal slide 5 shows the Winter Festival, so retake it if you want a different event in the listing.
 
 ## Google Play feature graphic
-`Docs/StoreAssets/play-feature-graphic-1024x500.png`: the Shedhead title and "The classic card game" on dark wood on
+`Docs/StoreAssets/play-feature-graphic-1024x500.png`: the Shedhead title and "Burn the pile. Don't be the Shedhead." on dark wood on
 the left, fading into a Galaxy-table game on the right.
 
 ## Support and privacy

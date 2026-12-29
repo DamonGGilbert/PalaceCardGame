@@ -154,6 +154,19 @@ namespace Palace
                 TestShots.Capture(Path.Combine(dir, "menu" + i + ".png"));
             }
             yield return new WaitForSecondsRealtime(0.2f);
+            OpenToday();
+            yield return new WaitForSecondsRealtime(1.2f);
+            TestShots.Capture(Path.Combine(dir, "today.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            GoBack();
+            Show(singlePanel);
+            yield return new WaitForSecondsRealtime(1f);
+            TestShots.Capture(Path.Combine(dir, "single.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            Show(settingsPanel);
+            yield return new WaitForSecondsRealtime(1f);
+            TestShots.Capture(Path.Combine(dir, "settings.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
             DailyGamesPanel.Open(root, cardTheme);
             yield return new WaitForSecondsRealtime(1.2f);
             TestShots.Capture(Path.Combine(dir, "daily.png"));
@@ -732,7 +745,7 @@ namespace Palace
             {
                 ("Single Player", () => Show(singlePanel)), ("Multiplayer", () => OpenMultiplayer()), ("How to Play", () => Show(howPanel)), ("Settings", () => Show(settingsPanel)),
                 ("Customise", OpenCustomise), ("Shop", OpenShopFromMenu), ("Friends", OpenFriendsFromMenu),
-                ("Daily games", () => DailyGamesPanel.Open(root, cardTheme)), ("Daily rewards", () => DailyRewardsPanel.Open(root)),
+                ("Today", OpenToday), ("Daily games", () => DailyGamesPanel.Open(root, cardTheme)), ("Daily rewards", () => DailyRewardsPanel.Open(root)),
                 ("Prize wheel", () => PrizeWheelPanel.Open(root)), ("Mystery cards", () => MysteryCardsPanel.Open(root, cardTheme)),
                 ("Item won", () => ItemReveal.Won(CosmeticLibrary.Instance.banners[1])), ("New picture", () => ItemReveal.NewPicture(0))
             };
@@ -742,11 +755,11 @@ namespace Palace
                 yield return wait;
                 if (s.name == "Item won" || s.name == "New picture") yield return new WaitForSecondsRealtime(1f);
                 var front = BackKey.InFront(root.parent);
-                bool covered = front != null && front.name != "Button Exit";
+                bool covered = front != null;
                 GoBack();
                 yield return wait;
                 front = BackKey.InFront(root.parent);
-                Check("back closes " + s.name, covered && mainPanel.activeSelf && popup == null && front != null && front.name == "Button Exit");
+                Check("back closes " + s.name, covered && mainPanel.activeSelf && popup == null && front == null && MenuInFront);
                 if (popup != null) ClosePopup();
                 Show(mainPanel);
                 yield return wait;
@@ -1654,7 +1667,7 @@ namespace Palace
             Progress.CheckIn();
             PlayerPrefs.DeleteKey("palace.daily.claimed"); // both calendars waiting
             PlayerPrefs.DeleteKey("palace.month.last");
-            RefreshDaily();
+            RefreshToday();
             var daily = DailyRewardsPanel.Open(root);
             yield return new WaitForSecondsRealtime(0.7f);
             TestShots.Capture(Path.Combine(dir, "menu_daily.png"));

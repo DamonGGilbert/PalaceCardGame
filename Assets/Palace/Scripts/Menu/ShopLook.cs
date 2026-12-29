@@ -28,7 +28,30 @@ namespace Palace
         public static Color PillColour => Theme(0.78f);
         public static Color GlowColour => Theme(0.9f, 0.45f);
 
-        private static Sprite solid, outline, corners;
+        public static Color ButtonColour => Theme(0.66f);
+        public static Color PlateColour => Theme(0.26f, 0.94f);
+        public static readonly Color ShopRed = new Color(0.80f, 0.17f, 0.15f);
+
+        private static Sprite solid, outline, corners, key;
+
+        // A button: a flat face with a thin darker lip along the bottom.
+        private static Sprite KeyArt => key != null ? key : key = Rounded("shop_key", d => Mathf.Clamp01(0.5f - d), 11f);
+
+        public static void Key(Image button, Color colour)
+        {
+            float high = button.rectTransform.sizeDelta.y;
+            button.sprite = KeyArt;
+            button.color = colour;
+            button.type = Image.Type.Sliced;
+            button.pixelsPerUnitMultiplier = Radius / Mathf.Clamp(high * 0.3f, 8f, 30f);
+        }
+
+        public static void Round(Image image, float radius)
+        {
+            image.sprite = Solid;
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = Radius / radius;
+        }
 
         private static Sprite Solid => solid != null ? solid : solid = Rounded("shop_solid", d => Mathf.Clamp01(0.5f - d));
         private static Sprite Outline => outline != null ? outline : outline = Rounded("shop_outline", d => Mathf.Clamp01(0.5f - d) * Mathf.Clamp01(d + 6.5f));
@@ -36,7 +59,7 @@ namespace Palace
         // Everything outside a rounded box: laid over a square picture, it rounds the corners without a mask.
         private static Sprite Corners => corners != null ? corners : corners = Rounded("shop_corners", d => Mathf.Clamp01(0.5f + d));
 
-        private static Sprite Rounded(string name, Func<float, float> alpha)
+        private static Sprite Rounded(string name, Func<float, float> alpha, float lip = 0f)
         {
             const int size = 128;
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = name, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
@@ -46,7 +69,14 @@ namespace Palace
                 {
                     float qx = Mathf.Max(Mathf.Abs(x + 0.5f - size * 0.5f) - (size * 0.5f - Radius), 0f);
                     float qy = Mathf.Max(Mathf.Abs(y + 0.5f - size * 0.5f) - (size * 0.5f - Radius), 0f);
-                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)(alpha(Mathf.Sqrt(qx * qx + qy * qy) - Radius) * 255f));
+                    byte shade = 255;
+                    if (lip > 0f && y < size / 2)
+                    {
+                        // The face stops a little above the bottom edge.
+                        float fy = Mathf.Max(Radius - (y + 0.5f - lip), 0f);
+                        shade = (byte)Mathf.Lerp(255f, 178f, Mathf.Clamp01(Mathf.Sqrt(qx * qx + fy * fy) - Radius + 0.5f));
+                    }
+                    pixels[y * size + x] = new Color32(shade, shade, shade, (byte)(alpha(Mathf.Sqrt(qx * qx + qy * qy) - Radius) * 255f));
                 }
             tex.SetPixels32(pixels);
             tex.Apply();
@@ -207,7 +237,7 @@ namespace Palace
             if (red == null)
             {
                 Vector2 size = ((RectTransform)section.transform).sizeDelta - new Vector2(0f, 4f);
-                red = Box("Red", section.transform, new Color(0.80f, 0.17f, 0.15f), size, Vector2.zero, 24f).transform;
+                red = Box("Red", section.transform, ShopRed, size, Vector2.zero, 24f).transform;
                 red.SetAsFirstSibling(); // behind the word
             }
             red.gameObject.SetActive(on);
