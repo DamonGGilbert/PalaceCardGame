@@ -158,6 +158,15 @@ namespace Palace
             yield return new WaitForSecondsRealtime(1f);
             TestShots.Capture(Path.Combine(dir, "single.png"));
             yield return new WaitForSecondsRealtime(0.3f);
+            foreach (bool online in new[] { false, true })
+            {
+                GameModePanel.Open(singlePanel.transform, () => 4, RefreshOpponents, online);
+                yield return new WaitForSecondsRealtime(0.6f);
+                TestShots.Capture(Path.Combine(dir, online ? "rules_online.png" : "rules.png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+                Destroy(GameObject.Find("HouseRulesPanel"));
+                yield return null;
+            }
             Show(settingsPanel);
             yield return new WaitForSecondsRealtime(1f);
             TestShots.Capture(Path.Combine(dir, "settings.png"));
@@ -733,7 +742,19 @@ namespace Palace
                 reach &= GameLaunch.Wave && EveryRule(GameLaunch.Rules) == EveryRule(WaveRun.Current.Rules) && EveryRule(GameLaunch.Rules) != EveryRule(new HouseRules());
             }
             SetUpSinglePlayer(false);
-            bool own = !GameLaunch.Wave && GameLaunch.Rules.FaceDownCards == HouseRules.TableCards && EveryRule(GameLaunch.Rules) == EveryRule(GameModes.BuildRules());
+            bool own = !GameLaunch.Wave && GameLaunch.Rules.FaceDownCards == GameModes.FaceDown && EveryRule(GameLaunch.Rules) == EveryRule(GameModes.BuildRules());
+
+            // Face-down cards: your choice reaches Single Player and never an online room.
+            int realDown = GameModes.FaceDown;
+            bool downs = true;
+            foreach (int n in new[] { 1, 3, 5 })
+            {
+                GameModes.FaceDown = n;
+                SetUpSinglePlayer(false);
+                downs &= GameLaunch.Rules.FaceDownCards == n && GameModes.BuildRules(true).FaceDownCards == HouseRules.TableCards;
+            }
+            GameModes.FaceDown = realDown;
+            Check("face-down cards: 1, 3 or 5 against computers, always 3 online", downs);
             Check("wave rules: reach the game " + reach + ", stay out of a normal one " + own, reach && own);
             WaveRun.ResetForTesting();
 

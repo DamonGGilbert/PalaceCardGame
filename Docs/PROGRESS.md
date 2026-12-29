@@ -507,6 +507,7 @@
 - [x] The computers no longer save a 10 or a 2 whose power is off, or treat an Ace as low when it can't be
 - [x] Run messages and new-player tips only mention powers that are on, and the right number of cards
 - [x] The deal shows all 4 or 5 hand cards going out, not just 3
+- [x] House rules: choose 1, 3 or 5 face-down cards for Single Player. Classic is still 3, and online games always have 3
 - [x] Buttons round the edge of the main menu and on Daily games are slightly smaller
 - [x] Unused code removed, and one place now sets up a single player game
 - [ ] Not yet tried on a real phone

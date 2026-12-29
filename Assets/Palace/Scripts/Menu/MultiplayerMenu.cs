@@ -161,7 +161,7 @@ namespace Palace
             // The room's house rules: everyone sees them, only the host can change them.
             modeText = UIKit.Label(p, "", 26f, new Vector2(620f, 56f), new Vector2(15f, -420f), TextAlignmentOptions.Center, UIKit.Gold, true);
             modeButton = UIKit.Button(p, "House rules", new Vector2(220f, 66f), new Vector2(480f, -420f),
-                () => GameModePanel.Open(p, () => Mathf.Max(2, Net.Seats.Count), () => { Net.ModeChanged(); RefreshRoom(); }), false, 24f).gameObject;
+                () => GameModePanel.Open(p, () => Mathf.Max(2, Net.Seats.Count), () => { Net.ModeChanged(); RefreshRoom(); }, true), false, 24f).gameObject;
 
             readyButton = UIKit.Button(p, "I'm ready", new Vector2(300f, 70f), new Vector2(160f, -350f), () =>
             {

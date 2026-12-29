@@ -6,6 +6,7 @@ using UnityEngine;
 namespace Palace
 {
     // The "House rules" pop-up: card powers on or off (gold = on) and the number of decks.
+    // Online rooms leave out the face-down cards choice.
     public static class GameModePanel
     {
         public const string PowersInfoTitle = "Card powers";
@@ -28,17 +29,22 @@ namespace Palace
             "More decks mean a longer game with more 10s, 2s and Aces, and four of a kind comes up more often.\n\n" +
             "If the table needs more cards for the deal, another deck is added automatically.";
 
-        public static void Open(Transform parent, Func<int> players, Action changed)
+        public const string FaceDownInfoTitle = "Face-down cards";
+        public const string FaceDownInfoText =
+            "How many face-down cards everyone starts with. 3 is the classic game, 1 is quicker and 5 takes longer.\n\n" +
+            "This is for games against the computers. Online games always have 3.";
+
+        public static void Open(Transform parent, Func<int> players, Action changed, bool online = false)
         {
             var canvas = parent.GetComponentInParent<Canvas>();
             var root = canvas != null ? canvas.rootCanvas.transform : parent;
             var layer = UIKit.Layer(root, "HouseRulesPanel", UIKit.Scrim);
             UIKit.Bleed(layer);
             layer.SetAsLastSibling();
-            Build(layer, players, changed);
+            Build(layer, players, changed, online);
         }
 
-        private static void Build(RectTransform layer, Func<int> players, Action changed)
+        private static void Build(RectTransform layer, Func<int> players, Action changed, bool online)
         {
             for (int i = layer.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(layer.GetChild(i).gameObject);
 
@@ -46,14 +52,15 @@ namespace Palace
             {
                 GameSettings.Save();
                 changed?.Invoke();
-                Build(layer, players, changed);
+                Build(layer, players, changed, online);
             }
 
-            Transform panel = UIKit.FullPanel(layer, new Vector2(1500f, 800f));
-            UIKit.Label(panel, "House rules", 46f, new Vector2(900f, 64f), new Vector2(0f, 345f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            UIKit.Label(panel, "Tap a card power to switch it off or on (gold = on).", 24f, new Vector2(1100f, 40f), new Vector2(0f, 290f),
+            float up = online ? 0f : 37f, row = -104f + up; // one more row offline, so a taller panel
+            Transform panel = UIKit.FullPanel(layer, new Vector2(1500f, 800f + up * 2f));
+            UIKit.Label(panel, "House rules", 46f, new Vector2(900f, 64f), new Vector2(0f, 345f + up), TextAlignmentOptions.Center, UIKit.Gold, true);
+            UIKit.Label(panel, "Tap a card power to switch it off or on (gold = on).", 24f, new Vector2(1100f, 40f), new Vector2(0f, 290f + up),
                 TextAlignmentOptions.Center, UIKit.Muted);
-            UIKit.InfoButton(panel, new Vector2(660f, 340f), PowersInfoTitle, PowersInfoText);
+            UIKit.InfoButton(panel, new Vector2(660f, 340f + up), PowersInfoTitle, PowersInfoText);
 
             // The card powers: two columns of toggle buttons.
             var powers = GameModes.Powers;
@@ -64,36 +71,46 @@ namespace Palace
                 bool usable = (power != GameModes.EightOneVsOne && power != GameModes.EightPassOn) || GameModes.Eight.On; // only matter if 8s skip at all
                 // Three columns; the last row sits in the middle.
                 int inRow = Mathf.Min(3, powers.Length - i / 3 * 3);
-                var pos = new Vector2((i % 3 - (inRow - 1) * 0.5f) * 486f, 222f - (i / 3) * 76f);
+                var pos = new Vector2((i % 3 - (inRow - 1) * 0.5f) * 486f, 222f + up - (i / 3) * 76f);
                 string label = Loc.T(power.Label) + ":  " + Loc.T(on && usable ? "On" : "Off");
                 var button = UIKit.Button(panel, label, new Vector2(474f, 68f), pos, () => { power.On = !power.On; Changed(); }, on && usable, 24f);
                 button.interactable = usable;
             }
 
-            UIBuild.Image("Line", panel, null, new Color(1f, 1f, 1f, 0.12f), new Vector2(1400f, 3f), new Vector2(0f, -56f));
+            UIBuild.Image("Line", panel, null, new Color(1f, 1f, 1f, 0.12f), new Vector2(1400f, 3f), new Vector2(0f, -56f + up));
 
-            // The table: decks, cards in hand, Swap before play.
-            Row(panel, "Decks", -104f, DecksInfoTitle, DecksInfoText);
-            UIKit.Segmented(panel, GameModes.DeckNames, GameModes.Decks, new Vector2(620f, 66f), new Vector2(330f, -104f),
+            // The table: decks, cards in hand, face-down cards, Swap before play.
+            Row(panel, "Decks", row, DecksInfoTitle, DecksInfoText);
+            UIKit.Segmented(panel, GameModes.DeckNames, GameModes.Decks, new Vector2(620f, 66f), new Vector2(330f, row),
                 i => { GameModes.Decks = i; Changed(); });
 
-            Row(panel, "Cards in hand", -178f, null, null);
-            UIKit.Segmented(panel, GameModes.HandNames, GameModes.HandCards - GameModes.MinHand, new Vector2(620f, 66f), new Vector2(330f, -178f),
+            row -= 74f;
+            Row(panel, "Cards in hand", row, null, null);
+            UIKit.Segmented(panel, GameModes.HandNames, GameModes.HandCards - GameModes.MinHand, new Vector2(620f, 66f), new Vector2(330f, row),
                 i => { GameModes.HandCards = GameModes.MinHand + i; Changed(); });
 
-            Row(panel, "Swap before play", -252f, UIKit.SwapInfoTitle, UIKit.SwapInfoText);
-            UIKit.Segmented(panel, GameSettings.OnOffNames, GameModes.Swap ? 1 : 0, new Vector2(620f, 66f), new Vector2(330f, -252f),
+            row -= 74f;
+            if (!online)
+            {
+                Row(panel, "Face-down cards", row, FaceDownInfoTitle, FaceDownInfoText);
+                UIKit.Segmented(panel, GameModes.FaceDownNames, GameModes.FaceDown / 2, new Vector2(620f, 66f), new Vector2(330f, row),
+                    i => { GameModes.FaceDown = i * 2 + 1; Changed(); });
+                row -= 74f;
+            }
+
+            Row(panel, "Swap before play", row, UIKit.SwapInfoTitle, UIKit.SwapInfoText);
+            UIKit.Segmented(panel, GameSettings.OnOffNames, GameModes.Swap ? 1 : 0, new Vector2(620f, 66f), new Vector2(330f, row),
                 i => { GameModes.Swap = i == 1; Changed(); });
 
             // What that means for this table.
-            HouseRules rules = GameModes.BuildRules();
+            HouseRules rules = GameModes.BuildRules(online);
             int n = Mathf.Clamp(players != null ? players() : 4, 2, 10);
             int decks = rules.DecksFor(n);
             string table = decks == 1 ? Loc.F("{0} players, 1 deck ({1} cards)", n, 52) : Loc.F("{0} players, {1} decks ({2} cards)", n, decks, decks * 52);
-            UIKit.Label(panel, table, 26f, new Vector2(480f, 44f), new Vector2(-470f, -338f), TextAlignmentOptions.Center, UIKit.Text, false).text = table;
+            UIKit.Label(panel, table, 26f, new Vector2(480f, 44f), new Vector2(-470f, -338f - up), TextAlignmentOptions.Center, UIKit.Text, false).text = table;
 
-            UIKit.Button(panel, "Classic rules", new Vector2(330f, 80f), new Vector2(60f, -338f), () => { GameModes.ResetToClassic(); Changed(); }, false, 28f);
-            UIKit.Button(panel, "Done", new Vector2(330f, 80f), new Vector2(430f, -338f), () => UnityEngine.Object.Destroy(layer.gameObject), true, 32f);
+            UIKit.Button(panel, "Classic rules", new Vector2(330f, 80f), new Vector2(60f, -338f - up), () => { GameModes.ResetToClassic(); Changed(); }, false, 28f);
+            UIKit.Button(panel, "Done", new Vector2(330f, 80f), new Vector2(430f, -338f - up), () => UnityEngine.Object.Destroy(layer.gameObject), true, 32f);
         }
 
         private static void Row(Transform panel, string label, float y, string infoTitle, string infoText)

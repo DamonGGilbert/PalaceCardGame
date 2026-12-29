@@ -23,7 +23,7 @@ namespace Palace.Net
         // Seconds until the game starts itself (-1 = waiting for a second person). Guests get it from the host.
         public int StartsIn => startsAt < 0f ? -1 : Mathf.Max(0, Mathf.CeilToInt(startsAt - Time.realtimeSinceStartup));
         public int RoomLimit => IsRandom ? RandomPlayers : MaxPlayers;
-        public HouseRules RoomRules => IsRandom ? new HouseRules() : GameModes.BuildRules();
+        public HouseRules RoomRules => IsRandom ? new HouseRules() : GameModes.BuildRules(true);
 
         private static string VersionTag => "v" + NetProtocol.ProtocolVersion;
         private readonly HashSet<string> badRooms = new HashSet<string>(); // rooms that couldn't be joined, and our own old ones

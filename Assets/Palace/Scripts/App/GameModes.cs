@@ -8,6 +8,7 @@ namespace Palace
     {
         public static readonly string[] DeckNames = { "Auto", "1", "2", "3" };
         public static readonly string[] HandNames = { "3", "4", "5" };
+        public static readonly string[] FaceDownNames = { "1", "3", "5" };
         public const int MinHand = 3, MaxHand = 5, MaxDecks = 3;
 
         // A card power in the checklist: button label, short name and where it's saved.
@@ -51,15 +52,23 @@ namespace Palace
             set => PlayerPrefs.SetInt("palace.mode.hand", Mathf.Clamp(value, MinHand, MaxHand));
         }
 
+        // Face-down cards each: 1, 3 or 5, in games against the computers.
+        public static int FaceDown
+        {
+            get => PlayerPrefs.GetInt("palace.mode.facedown", HouseRules.TableCards) is int n && (n == 1 || n == 5) ? n : HouseRules.TableCards;
+            set => PlayerPrefs.SetInt("palace.mode.facedown", value);
+        }
+
         public static bool Swap
         {
             get => PlayerPrefs.GetInt("palace.swapmode", 0) == 1;
             set => PlayerPrefs.SetInt("palace.swapmode", value ? 1 : 0);
         }
 
-        // The rules for the next game from the saved options.
-        public static HouseRules BuildRules() => new HouseRules
+        // The rules for the next game from the saved options. Online tables always have three face-down cards.
+        public static HouseRules BuildRules(bool online = false) => new HouseRules
         {
+            FaceDownCards = online ? HouseRules.TableCards : FaceDown,
             DeckCount = Decks,
             HandCards = HandCards,
             SwapBeforePlay = Swap,
@@ -83,6 +92,7 @@ namespace Palace
             foreach (var p in Powers) p.On = true;
             Decks = 0;
             HandCards = HouseRules.HandSize;
+            FaceDown = HouseRules.TableCards;
             Swap = false;
             PlayerPrefs.Save();
         }
@@ -113,7 +123,7 @@ namespace Palace
         public static string Name(HouseRules r)
         {
             int off = PowersOff(r).Count;
-            bool classicTable = r.DeckCount == 0 && r.HandCards == HouseRules.HandSize && !r.SwapBeforePlay;
+            bool classicTable = r.DeckCount == 0 && r.HandCards == HouseRules.HandSize && r.FaceDownCards == HouseRules.TableCards && !r.SwapBeforePlay;
             if (off == 0) return Loc.T(classicTable ? "Classic" : "Custom");
             return off == 1 ? Loc.T("1 power off") : Loc.F("{0} powers off", off);
         }

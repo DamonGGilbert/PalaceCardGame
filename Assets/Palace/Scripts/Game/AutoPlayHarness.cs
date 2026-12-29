@@ -60,6 +60,8 @@ namespace Palace
             GameLaunch.BotLevel = Mathf.Clamp(IntArg(args, "-palace-botlevel", 1), 0, 2);
             GameLaunch.Tutorial = Array.IndexOf(args, "-palace-tutorial") >= 0; // the guided game, tips auto-dismissed
             if (Array.IndexOf(args, "-palace-swap") >= 0) GameLaunch.Rules = new HouseRules { SwapBeforePlay = true };
+            int down = IntArg(args, "-palace-down", 0); // this many face-down cards each
+            if (down > 0) GameLaunch.Rules = new HouseRules { FaceDownCards = down };
             if (Array.IndexOf(args, "-palace-duel") >= 0) { DailyGames.ResetForTesting(); DailyGames.StartDuel(); } // the daily Quick Duel
             if (Array.IndexOf(args, "-palace-waves") >= 0) // the daily Five Waves to the end of the run ("-palace-waves 5" starts at wave 5, on the last try)
             {
