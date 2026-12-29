@@ -469,3 +469,12 @@
 - [x] 512 comments shortened or reworded. The compiled game is identical before and after, on PC and Android
 - [x] The rules haven't changed. Same test results as before, and a full game on the PC with no errors
 - [ ] Not yet tried on a real phone
+
+## Shop redesign, 29 Dec 2026
+- [x] Flat rounded tiles in your menu colour instead of wood boxes with thick gold buttons. Prices show a coin, Equip is an outline, and what you're wearing has a tick
+- [x] Sections down the left with their own icons, easy to reach with a thumb. A gold marker slides to the one you pick
+- [x] The dressing table on the right: tap anything to see it on your own table, cards, card back, banner, frame and name. Mix and match, or put a whole set on. Nothing is bought or changed until you press the button
+- [x] Taller on tablets, wider on phones. A thin bar shows there's more below
+- [x] Banner samples no longer have a name written across them
+- [x] Prices, daily deals and the "are you sure" step before buying haven't changed
+- [ ] Not yet tried on a real phone or tablet

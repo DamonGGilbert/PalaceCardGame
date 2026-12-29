@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace Palace
 {
     // The Customise screen: a tab per category, previews, and Equip / Buy buttons.
-    public class CustomiseMenu : MonoBehaviour
+    public partial class CustomiseMenu : MonoBehaviour
     {
         private static readonly string[] TabNames = { "Table", "Cards", "Card back", "Banner", "Name style", "Effects", "Font", "Win", "Frame", "Picture", "Shop" };
         private const int PictureTab = 9, ShopTab = 10; // tabs 0-8 match CosmeticCategory
@@ -27,12 +27,15 @@ namespace Palace
         private CosmeticCategory? shownCategory;
         private bool shownShop;
 
-        private const float Columns = 4, ViewHeight = 630f;
-        private float width = 1640f;      // the panel's width: as wide as the screen allows
-        private float tileScale = 1f;     // tiles are drawn at 350 x 300 and scaled up to fill the width
-        private float Scale => shopTab ? Mathf.Min(tileScale, 0.98f) : tileScale; // the shop: the deals and the coin bags both fit without scrolling
-        private float CellWidth => 380f * (shopTab ? Mathf.Min(tileScale, 1.16f) : tileScale);
-        private float RowHeight => 320f * Scale;
+        // Sections down the left, the list in the middle, the dressing table on the right.
+        private const float Edge = 24f, RailWidth = 212f, HeaderHeight = 104f, FilterHeight = 78f, FootLine = 52f;
+        private float ViewHeight = 652f;
+        private float Columns = 4;
+        private float width = 1640f, height = 980f; // the panel: as wide as the screen allows, and taller on a tablet
+        private float dressingWidth, gridWidth;
+        private float tileScale = 1f;     // tiles are drawn at one size and scaled up to fill the width
+        private float CellWidth => 374f * tileScale;
+        private float RowHeight => 290f * tileScale;
 
         // Tiles are only built near the part you can see, and the rest are hidden, so long tabs stay quick.
         private sealed class Slot
@@ -45,9 +48,10 @@ namespace Palace
 
         private void AddSlot(Vector2 pos, Action<Transform> build)
         {
-            var rt = UIBuild.Rect("Slot", grid, new Vector2(350f, 300f), pos);
-            rt.localScale = Vector3.one * Scale;
+            var rt = UIBuild.Rect("Slot", grid, new Vector2(ShopLook.TileWidth, ShopLook.TileHeight), pos);
+            rt.localScale = Vector3.one * tileScale;
             rt.gameObject.SetActive(false);
+            if (arriving && slots.Count < Columns * 4f) TileArrive.On(rt.gameObject, slots.Count);
             slots.Add(new Slot { go = rt.gameObject, y = contentHeight * 0.5f - pos.y, build = build });
         }
 
@@ -83,28 +87,56 @@ namespace Palace
         // Sizes the scrolling area for this many tiles (and jumps to the top on a new tab).
         private void LayoutGrid(int count)
         {
+            FitList();
             int rows = Mathf.CeilToInt(count / Columns);
             contentHeight = Mathf.Max(ViewHeight, rows * RowHeight);
-            grid.sizeDelta = new Vector2(width - 60f, contentHeight);
+            grid.sizeDelta = new Vector2(gridWidth, contentHeight);
             bool newTab = shownShop != shopTab || shownPicture != pictureTab || shownCategory != category;
             shownPicture = pictureTab;
             shownShop = shopTab;
             shownCategory = category;
             if (newTab) grid.anchoredPosition = Vector2.zero;
+            arriving = newTab;
         }
+
+        private bool arriving; // a section has just opened: its tiles come in one after another
+
+        // The list has the room the section leaves it: no dressing table in the Shop, no filters for pictures.
+        private void FitList()
+        {
+            bool filters = !shopTab && !pictureTab;
+            dressing.SetActive(!shopTab);
+            float left = -width * 0.5f + Edge + RailWidth + 14f, right = width * 0.5f - Edge - (shopTab ? 0f : dressingWidth + 14f) - 20f;
+            gridWidth = right - left;
+            Columns = shopTab ? 4 : Mathf.Max(3, Mathf.RoundToInt(gridWidth / 340f));
+            tileScale = Mathf.Min(gridWidth / (Columns * 374f), 1.3f);
+
+            float top = height * 0.5f - HeaderHeight - (filters ? FilterHeight : 0f), bottom = -height * 0.5f + FootLine;
+            ViewHeight = top - bottom;
+            var middle = new Vector2((left + right) * 0.5f, (top + bottom) * 0.5f);
+            extras.sizeDelta = new Vector2(gridWidth, ViewHeight);
+            extras.anchoredPosition = middle;
+            scrollBar.sizeDelta = new Vector2(10f, ViewHeight - 24f);
+            scrollBar.anchoredPosition = new Vector2(right + 10f, middle.y);
+            message.rectTransform.anchoredPosition = new Vector2(middle.x, -height * 0.5f + 28f);
+            message.rectTransform.sizeDelta = new Vector2(gridWidth, 40f);
+        }
+
+        private RectTransform scrollBar;
 
         private Vector2 SlotPosition(int i)
         {
             int col = i % (int)Columns, row = i / (int)Columns;
             return new Vector2((col - (Columns - 1) * 0.5f) * CellWidth, contentHeight * 0.5f - RowHeight * (row + 0.5f));
         }
-        private TextMeshProUGUI coinsLabel, message;
+        private TextMeshProUGUI title, coinsLabel, message;
         private TMP_InputField search;
+        private GameObject searchBox, clearSearch;
         private string filter = "";
         private int shownCount;
         public int TestShownCount => shownCount; // testing only
 
-        // Show everything, only what you own, or only what you could still buy (bottom left of the item tabs).
+        // Show everything, only what you own, or only what you could still buy (over the list).
         private enum OwnedFilter { All, Owned, NotOwned }
         private OwnedFilter owned = OwnedFilter.All;
         private Button[] ownedButtons;
@@ -118,14 +150,20 @@ namespace Palace
             backToMain = onBack;
 
             screen = UIBuild.Stretch("Customise", root).gameObject;
-            width = FitScreen.WidthFor(980f, 1640f);
-            tileScale = Mathf.Clamp((width - 60f) / 1530f, 1f, 1.32f);
-            Transform p = UIKit.FullPanel(screen.transform, new Vector2(width, 980f));
-            UIKit.Label(p, "Customise", 54f, new Vector2(800f, 80f), new Vector2(0f, 430f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            coinsLabel = UIKit.Label(p, "", 36f, new Vector2(460f, 60f), new Vector2(width * 0.5f - 280f, 430f), TextAlignmentOptions.Right, UIKit.Gold, true);
+            Vector2 area = FitScreen.Area;
+            height = Mathf.Clamp(1640f * area.y / area.x, 980f, 1300f);
+            width = FitScreen.WidthFor(height, 1640f);
+            dressingWidth = width > 1950f ? 500f : 430f;
+            Transform p = UIKit.FullPanel(screen.transform, new Vector2(width, height));
+            float headerY = height * 0.5f - 56f;
+            ShopLook.Pill(p, "Back", new Vector2(150f, 62f), new Vector2(-width * 0.5f + Edge + 75f, headerY), Leave, ShopLook.PillColour, Color.white, 28f);
+            title = UIKit.Label(p, "Customise", 50f, new Vector2(420f, 76f), new Vector2(-width * 0.5f + Edge + RailWidth + 14f + 210f, headerY), TextAlignmentOptions.Left, UIKit.Gold, true);
+            coinsLabel = UIKit.Label(p, "", 36f, new Vector2(460f, 60f), new Vector2(width * 0.5f - 276f, headerY), TextAlignmentOptions.Right, UIKit.Gold, true);
             CoinBling.Dress(coinsLabel);
 
-            tabButtons = UIKit.Segmented(p, TabNames, 0, new Vector2(width - 60f, 74f), new Vector2(0f, 342f), i =>
+            float sideHeight = height - HeaderHeight - Edge, sideY = (Edge - HeaderHeight) * 0.5f;
+            BuildDressing(p, new Vector2(dressingWidth, sideHeight), new Vector2((width - dressingWidth) * 0.5f - Edge, sideY));
+            tabButtons = ShopLook.Rail(p, TabNames, new Vector2(RailWidth, sideHeight), new Vector2((RailWidth - width) * 0.5f + Edge, sideY), i =>
             {
                 shopTab = i == ShopTab;
                 pictureTab = i == PictureTab;
@@ -139,12 +177,12 @@ namespace Palace
             Shop.Changed += OnShopChanged;
             Shop.Message += OnShopMessage;
 
-            // The item grid scrolls (there are lots of tables now); extras like "Restore purchases" sit outside it.
-            extras = UIBuild.Rect("Items", p, new Vector2(width - 60f, ViewHeight), new Vector2(0f, -22f));
+            // The list scrolls. FitList gives it its size and place.
+            extras = UIBuild.Rect("Items", p, new Vector2(800f, ViewHeight), Vector2.zero);
             var view = UIBuild.StretchImage("Viewport", extras, null, new Color(0f, 0f, 0f, 0.001f));
             view.raycastTarget = true;
             view.gameObject.AddComponent<RectMask2D>();
-            grid = UIBuild.Rect("Content", view.transform, new Vector2(width - 60f, ViewHeight), Vector2.zero);
+            grid = UIBuild.Rect("Content", view.transform, new Vector2(800f, ViewHeight), Vector2.zero);
             grid.anchorMin = grid.anchorMax = new Vector2(0.5f, 1f);
             grid.pivot = new Vector2(0.5f, 1f);
             scroll = view.gameObject.AddComponent<ScrollRect>();
@@ -153,23 +191,32 @@ namespace Palace
             scroll.horizontal = false;
             scroll.movementType = ScrollRect.MovementType.Elastic;
             scroll.scrollSensitivity = 60f;
-            message = UIKit.Label(p, "", 26f, new Vector2(1500f, 40f), new Vector2(0f, -364f), TextAlignmentOptions.Center, UIKit.Muted);
-            UIKit.Button(p, "Back", new Vector2(260f, 82f), new Vector2(0f, -433f), Leave);
+            scrollBar = ShopLook.ScrollBar(scroll, p);
+            message = UIKit.Label(p, "", 24f, new Vector2(1000f, 40f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Muted);
 
-            // Find an item by name (bottom right): the list narrows as you type.
-            search = UIKit.Input(p, new Vector2(440f, 76f), new Vector2(width * 0.5f - 255f, -433f), "", "Search by name...", 30, null);
+            // Over the list: All / Owned / Not owned, then the search box.
+            float listLeft = -width * 0.5f + Edge + RailWidth + 14f, listRight = width * 0.5f - Edge - dressingWidth - 34f;
+            float filterY = height * 0.5f - HeaderHeight - 30f, searchWidth = Mathf.Min(420f, listRight - listLeft - 530f);
+
+            // Find an item by name: the list narrows as you type.
+            var box = ShopLook.Box("Search", p, ShopLook.StripColour, new Vector2(searchWidth, 60f), new Vector2(listRight - searchWidth * 0.5f, filterY), 30f);
+            search = UIKit.Input(box.transform, new Vector2(searchWidth - 40f, 56f), Vector2.zero, "", "Search by name...", 30, null);
+            search.targetGraphic.color = Color.clear; // the rounded box behind is its look
+            searchBox = box.gameObject;
             search.onValueChanged.AddListener(typed =>
             {
                 filter = typed == null ? "" : typed.Trim();
+                clearSearch.SetActive(!string.IsNullOrEmpty(typed));
                 Refresh();
                 message.text = filter.Length == 0 ? TabMessage()
                     : shownCount == 0 ? Loc.F("Nothing called \"{0}\" here.", filter) : Loc.F("Found: {0}", shownCount);
             });
-            UIKit.Button(search.transform, "X", new Vector2(62f, 62f), new Vector2(182f, 0f), () => search.text = "", false, 24f);
+            clearSearch = ShopLook.Pill(box.transform, "X", new Vector2(46f, 46f), new Vector2(searchWidth * 0.5f - 31f, 0f), () => search.text = "", ShopLook.PillColour, Color.white, 22f).gameObject;
+            clearSearch.SetActive(false);
 
-            // All / Owned / Not owned (bottom left), so it's easy to see what you have and what's left to get.
-            ownedBar = UIBuild.Rect("Owned filter", p, new Vector2(570f, 76f), new Vector2(-width * 0.5f + 320f, -433f)).gameObject;
-            ownedButtons = UIKit.Segmented(ownedBar.transform, new[] { "All items", "Owned", "Not owned" }, 0, new Vector2(570f, 76f), Vector2.zero, i =>
+            // All / Owned / Not owned, so it's easy to see what you have and what's left to get.
+            ownedBar = UIBuild.Rect("Owned filter", p, new Vector2(510f, 60f), new Vector2(listLeft + 255f, filterY)).gameObject;
+            ownedButtons = ShopLook.Strip(ownedBar.transform, new[] { "All items", "Owned", "Not owned" }, new Vector2(510f, 60f), Vector2.zero, i =>
             {
                 owned = (OwnedFilter)i;
                 Refresh();
@@ -183,6 +230,7 @@ namespace Palace
             ClosePreview();
             screen.SetActive(false);
             ClearSlots();
+            TryNothing();
             CoroutineHost.Run(TidyUp());
             backToMain();
         }
@@ -223,7 +271,9 @@ namespace Palace
         private void ClearSearch()
         {
             filter = "";
-            if (search != null) search.SetTextWithoutNotify("");
+            if (search == null) return;
+            search.SetTextWithoutNotify("");
+            clearSearch.SetActive(false);
         }
 
         // True if the item's name (as shown, or in English) contains the search text.
@@ -255,7 +305,7 @@ namespace Palace
             owned = OwnedFilter.Owned;
             ClearSearch();
             Refresh();
-            message.text = Loc.T("Tap an item's picture, then Show off, to put it on your player card.");
+            message.text = Loc.T("Tap an item, See it big, then Show off, to put it on your player card.");
         }
 
         // Open on the Picture tab (from the profile picture on the main menu).
@@ -345,12 +395,13 @@ namespace Palace
             if (gained > 0 && screen.activeInHierarchy) MenuFx.Coins(screen.transform, gained); // a coin bag or the daily bonus: watch them arrive
             // Light the tab that's showing (opening straight on the Shop or Picture tab doesn't press a tab button).
             int tab = shopTab ? ShopTab : pictureTab ? PictureTab : (int)category;
-            if (tabButtons != null)
-                for (int b = 0; b < tabButtons.Length; b++) UIKit.SetButtonStyle(tabButtons[b], b == tab);
+            if (tabButtons != null) ShopLook.Choose(tabButtons, tab);
+            title.text = Loc.T(shopTab ? "Shop" : "Customise");
+            if (!shopTab) ShowLook();
             ClearSlots();
             bool newTab = shownShop != shopTab || shownPicture != pictureTab || shownCategory != category;
             if (newTab) CoroutineHost.Run(TidyUp()); // the last tab's pictures
-            search.gameObject.SetActive(false); // only the item tabs have a search box
+            searchBox.SetActive(false); // only the item tabs have a search box
             if (ownedBar != null) ownedBar.SetActive(false);
             if (shopTab)
             {
@@ -372,10 +423,9 @@ namespace Palace
                 return;
             }
 
-            search.gameObject.SetActive(true);
+            searchBox.SetActive(true);
             if (ownedBar != null) ownedBar.SetActive(true);
-            if (ownedButtons != null)
-                for (int b = 0; b < ownedButtons.Length; b++) UIKit.SetButtonStyle(ownedButtons[b], b == (int)owned);
+            if (ownedButtons != null) ShopLook.Choose(ownedButtons, (int)owned);
             var items = lib.Items(category).Where(Matches).Where(ShowForOwnership).Where(x => TestIdFilter == null || x.id.Contains(TestIdFilter))
                 .OrderBy(ShelfOf).ThenBy(Cosmetics.PriceOf).ToList(); // the same price keeps the usual order
             LayoutGrid(items.Count);
@@ -413,98 +463,72 @@ namespace Palace
             int index = i;
             bool unlocked = i < 0 || AvatarArt.Unlocked(i);
             bool using_ = chosen == i;
-            var tile = UIKit.Panel(slot, new Vector2(350f, 300f), Vector2.zero,
-                using_ ? new Color(1f, 0.92f, 0.7f, 1f) : new Color(0.75f, 0.72f, 0.68f, 1f));
-            Transform t = tile.transform;
+            Transform t = ShopLook.Tile(slot, out Transform holder, using_ ? UIKit.Gold : (Color?)null);
 
             if (i < 0)
             {
                 // The default: the first letter of your name on your seat colour.
-                var circle = UIBuild.Image("Initial", t, UIKit.CircleSprite, new Color(0.75f, 0.32f, 0.25f), new Vector2(150f, 150f), new Vector2(0f, 40f));
+                var circle = UIBuild.Image("Initial", holder, UIKit.CircleSprite, new Color(0.75f, 0.32f, 0.25f), new Vector2(136f, 136f), new Vector2(0f, 50f));
                 string initial = string.IsNullOrEmpty(GameSettings.PlayerName) ? "?" : GameSettings.PlayerName.Substring(0, 1).ToUpperInvariant();
                 UIBuild.Text("Letter", circle.transform, initial, 80f, Color.white, new Vector2(150f, 150f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Font, true, false);
             }
             else
             {
-                var img = UIBuild.Image("Picture", t, AvatarArt.Get(i), unlocked ? Color.white : new Color(0.35f, 0.35f, 0.35f, 0.9f), new Vector2(150f, 150f), new Vector2(0f, 40f));
+                var img = UIBuild.Image("Picture", holder, AvatarArt.Get(i), unlocked ? Color.white : new Color(0.35f, 0.35f, 0.35f, 0.9f), new Vector2(136f, 136f), new Vector2(0f, 50f));
                 img.preserveAspect = true;
             }
 
             string name = i < 0 ? "Your initial" : AvatarArt.NameOf(i);
-            UIKit.Label(t, name, 26f, new Vector2(330f, 40f), new Vector2(0f, -60f), TextAlignmentOptions.Center, UIKit.Text, true);
-            if (using_)
-                UIKit.Label(t, "Equipped", 26f, new Vector2(300f, 56f), new Vector2(0f, -112f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            else if (unlocked)
-                UIKit.Button(t, "Equip", new Vector2(220f, 60f), new Vector2(0f, -112f), () =>
+            ShopLook.Name(t, name);
+            ShopLook.Tap(t, () => TryOnPicture(index, t));
+            if (pickedPicture == index) MarkPicked(t);
+            PictureAction(t, index);
+        }
+
+        private void PictureAction(Transform t, int index)
+        {
+            if (GameSettings.AvatarIfUnlocked == index) ShopLook.Worn(t);
+            else if (index < 0 || AvatarArt.Unlocked(index))
+                ShopLook.Equip(t, () =>
                 {
                     Cosmetics.EquipPicture(index);
                     AudioManager.Play(Sfx.Select, 0.7f);
                     Refresh();
-                }, true, 26f);
-            else
-                UIKit.Label(t, Loc.F("Unlocks at level {0}", AvatarArt.Pictures[i].level), 24f, new Vector2(320f, 56f), new Vector2(0f, -112f),
-                    TextAlignmentOptions.Center, UIKit.Muted, true);
+                });
+            else ShopLook.Note(t, Loc.F("Unlocks at level {0}", AvatarArt.Pictures[index].level), UIKit.Muted);
         }
 
         private void BuildTile(CosmeticItem item, Transform slot)
         {
-            bool owned = Cosmetics.Owns(item);
             bool equipped = Cosmetics.IsEquipped(category, item);
+            // Animated items and the sets they belong to have a fine gold edge and a tag.
+            Color? edge = equipped ? UIKit.Gold : item.premium ? new Color(1f, 0.78f, 0.3f, 0.5f) : (Color?)null;
+            Transform t = ShopLook.Tile(slot, out Transform holder, edge);
+            BuildPreview(item, holder);
+            PlayBadge(item, holder);
+            ShopLook.Tap(t, () => TryOn(item, t));
+            if (picked == item) MarkPicked(t);
+            if (item.premium) ShopLook.Tag(t, item.storeOnly ? Loc.F("LEVEL {0}", LevelRewards.LevelOf(item.id)) : "PREMIUM", UIKit.Gold, UIKit.Ink);
+            ShopLook.Name(t, item.displayName);
+            ItemAction(t, item);
+        }
 
-            if (item.premium)
-            {
-                // Animated items and the sets they belong to: a gold glow behind the tile.
-                var glow = UIBuild.Image("PremiumGlow", slot, UIKit.PanelSprite, new Color(1f, 0.78f, 0.3f, 0.9f), new Vector2(366f, 316f), Vector2.zero);
-                glow.type = Image.Type.Sliced;
-            }
-            var tile = UIKit.Panel(slot, new Vector2(350f, 300f), Vector2.zero, equipped ? new Color(1f, 0.92f, 0.7f, 1f) : new Color(0.75f, 0.72f, 0.68f, 1f));
-            Transform t = tile.transform;
-            BuildPreview(item, t);
-            AddPreviewTap(item, t);
-            if (item.premium)
-            {
-                // ...and a PREMIUM ribbon across the top corner.
-                var ribbon = UIBuild.Image("Premium", t, UIKit.PrimarySprite != null ? UIKit.PrimarySprite : UIKit.PanelSprite,
-                    UIKit.PrimarySprite != null ? Color.white : UIKit.Gold, new Vector2(150f, 36f), new Vector2(-92f, 128f));
-                ribbon.type = Image.Type.Sliced;
-                UIBuild.Text("Label", ribbon.transform, item.storeOnly ? Loc.F("LEVEL {0}", LevelRewards.LevelOf(item.id)) : "PREMIUM", 20f, UIKit.Ink, new Vector2(140f, 32f), Vector2.zero,
-                    TextAlignmentOptions.Center, UIKit.Font, true);
-            }
-
-            UIKit.Label(t, item.displayName, 26f, new Vector2(330f, 40f), new Vector2(0f, -60f), TextAlignmentOptions.Center, UIKit.Text, true);
-
-            if (equipped)
-            {
-                UIKit.Label(t, "Equipped", 26f, new Vector2(300f, 56f), new Vector2(0f, -112f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            }
-            else if (owned)
-            {
-                UIKit.Button(t, "Equip", new Vector2(220f, 60f), new Vector2(0f, -112f), () => Equip(item), true, 26f);
-            }
-            else if (item.storeOnly)
-            {
-                UIKit.Label(t, Loc.F("Reach level {0}", LevelRewards.LevelOf(item.id)), 24f, new Vector2(320f, 56f), new Vector2(0f, -112f), TextAlignmentOptions.Center, UIKit.Muted, true);
-            }
+        // The foot of an item's tile: wear it, buy it, or how to get it.
+        private void ItemAction(Transform t, CosmeticItem item)
+        {
+            if (Cosmetics.IsEquipped(ItemReveal.CategoryOf(item), item)) ShopLook.Worn(t);
+            else if (Cosmetics.Owns(item)) ShopLook.Equip(t, () => Equip(item));
+            else if (item.storeOnly) ShopLook.Note(t, Loc.F("Reach level {0}", LevelRewards.LevelOf(item.id)), UIKit.Muted);
             else if (SeasonalEvents.EventOf(item.id) is SeasonalEvents.SeasonEvent fromEvent)
-            {
-                // Event rewards can't be bought: earned by playing during that event (it comes back every year).
-                var lockLabel = UIKit.Label(t, Loc.F("{0} reward", Loc.T(fromEvent.Name)), 21f, new Vector2(330f, 56f), new Vector2(0f, -112f),
-                    TextAlignmentOptions.Center, fromEvent.Accent, true);
-                lockLabel.textWrappingMode = TextWrappingModes.Normal;
-            }
-            else
-            {
-                int price = Cosmetics.PriceOf(item);
-                bool affordable = Cosmetics.Coins >= price;
-                var buy = UIKit.Button(t, Loc.F("Buy  {0}", Cosmetics.Amount(price)), new Vector2(220f, 60f), new Vector2(0f, -112f), () => AskThenBuy(item), affordable, 26f);
-                if (!affordable) UIKit.SetButtonLabel(buy, Loc.F("{0} coins", Cosmetics.Amount(price)));
-            }
+                ShopLook.Note(t, Loc.F("{0} reward", Loc.T(fromEvent.Name)), fromEvent.Accent, 21f); // earned by playing during that event, every year
+            else ShopLook.Price(t, Cosmetics.PriceOf(item), () => AskThenBuy(item));
         }
 
         // Whose name and picture the previews use: yours, or a friend's on their player card.
         private PlayerCard.Info previewFor;
         private string PreviewName => previewFor != null && !string.IsNullOrEmpty(previewFor.name) ? previewFor.name : GameSettings.PlayerName;
-        private int PreviewAvatar => previewFor != null ? previewFor.avatar : GameSettings.AvatarIfUnlocked;
+        private int? wearingPicture; // the picture being tried on
+        private int PreviewAvatar => wearingPicture ?? (previewFor != null ? previewFor.avatar : GameSettings.AvatarIfUnlocked);
 
         // An item's picture for a player card; tapping it opens the big preview (burns and wins play).
         public void DrawFor(CosmeticItem item, Transform tile, PlayerCard.Info player)
@@ -534,7 +558,7 @@ namespace Palace
                         card.ShowCard(new Card(9100 + i, i == 0 ? Rank.Queen : i == 1 ? Rank.King : Rank.Ace, i == 0 ? Suit.Hearts : i == 1 ? Suit.Clubs : Suit.Spades), true);
                         var art = (RectTransform)card.transform;
                         art.anchorMin = art.anchorMax = new Vector2(0.5f, 0.5f);
-                        art.localScale = Vector3.one * (138f / CardView.Height);
+                        art.localScale = Vector3.one * (122f / CardView.Height);
                         foreach (var g in card.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
                         cards[i] = art;
                     }
@@ -543,16 +567,9 @@ namespace Palace
                 }
                 case BannerSkin banner:
                 {
-                    var plate = UIBuild.Image("Banner", tile, banner is IAnimatedArt ? null : banner.Plate, banner.tint, new Vector2(300f, 60f), centre);
+                    var plate = UIBuild.Image("Banner", tile, banner is IAnimatedArt ? null : banner.Plate, banner.tint, new Vector2(280f, 58f), centre);
                     plate.type = Image.Type.Sliced;
                     CosmeticAnimator.Apply(plate, banner, true); // painted in the background (lots show at once); animated banners move here too
-                    var name = UIBuild.Text("Name", plate.transform, PreviewName, 28f, banner.text, new Vector2(280f, 56f), Vector2.zero,
-                        TextAlignmentOptions.Center, UIKit.Font, true, false);
-                    if (banner.textOutline > 0f)
-                    {
-                        name.outlineWidth = banner.textOutline;
-                        name.outlineColor = new Color32(20, 12, 6, 255);
-                    }
                     break;
                 }
                 case NameStyle style:
@@ -650,12 +667,17 @@ namespace Palace
                 AudioManager.Play(Sfx.Button, 0.7f);
                 OpenPreview(item);
             });
+            PlayBadge(item, tile);
+        }
+
+        // Burns and wins have a little arrow: there's more to see.
+        private static void PlayBadge(CosmeticItem item, Transform tile)
+        {
             if (!(item is EffectSkin) && !(item is CelebrationSkin)) return;
             AvatarArt.PaintAll(() => MovingPictures(item), null, false); // ready by the time you tap it
-            var badge = UIBuild.Image("Play", hit.transform, UIKit.CircleSprite, new Color(0f, 0f, 0f, 0.65f), new Vector2(54f, 54f), new Vector2(120f, -48f));
+            var badge = UIBuild.Image("Play", tile, UIKit.CircleSprite, new Color(0f, 0f, 0f, 0.55f), new Vector2(38f, 38f), new Vector2(124f, 0f));
             badge.raycastTarget = false;
-            UIBuild.Image("Ring", badge.transform, FxSprites.Ring, UIKit.Gold, new Vector2(54f, 54f), Vector2.zero).raycastTarget = false;
-            UIBuild.Image("Arrow", badge.transform, FxSprites.Chevron, UIKit.Gold, new Vector2(28f, 28f), new Vector2(3f, 0f)).raycastTarget = false;
+            UIBuild.Image("Arrow", badge.transform, FxSprites.Chevron, Color.white, new Vector2(20f, 20f), new Vector2(2f, 0f)).raycastTarget = false;
         }
 
         // Everything drawn that a burn or win needs to play.
@@ -694,11 +716,11 @@ namespace Palace
         }
 
         // Testing only: how many tiles on screen say Equipped, and pressing the nth Equip button there. False if there isn't one.
-        public int TestEquippedTiles() => screen.GetComponentsInChildren<TextMeshProUGUI>().Count(l => l.text == Loc.T("Equipped"));
+        public int TestEquippedTiles() => grid.GetComponentsInChildren<TextMeshProUGUI>().Count(l => l.text == Loc.T("Equipped"));
 
         public bool TestPressTile(int n)
         {
-            var buttons = screen.GetComponentsInChildren<Button>().Where(b => b.GetComponentInChildren<TextMeshProUGUI>()?.text == Loc.T("Equip")).ToList();
+            var buttons = grid.GetComponentsInChildren<Button>().Where(b => b.GetComponentInChildren<TextMeshProUGUI>()?.text == Loc.T("Equip")).ToList();
             if (n >= buttons.Count) return false;
             buttons[n].onClick.Invoke();
             return true;
@@ -927,8 +949,7 @@ namespace Palace
         {
             FxStyle style = effect.style;
             var (sprite, hot, cool, edge, rainbow) = TableFx.Palette(style);
-            var box = UIBuild.Image("Preview", tile, UIKit.PanelSprite, new Color(0.04f, 0.05f, 0.05f, 0.95f), area, centre);
-            box.type = Image.Type.Sliced;
+            var box = ShopLook.Box("Preview", tile, new Color(0.03f, 0.035f, 0.05f), area, centre, 16f);
             box.gameObject.AddComponent<RectMask2D>();
             var picture = UIBuild.Rect("Picture", box.transform, area, Vector2.zero);
             BurnShow.Create(box.rectTransform, picture, style, area, cardTheme);
@@ -954,8 +975,7 @@ namespace Palace
         // The win celebration itself, small (see WinShow).
         private static void CelebrationPreview(Transform tile, CelebrationStyle style, Vector2 area, Vector2 centre)
         {
-            var box = UIBuild.Image("Preview", tile, UIKit.PanelSprite, new Color(0.04f, 0.05f, 0.05f, 0.95f), area, centre);
-            box.type = Image.Type.Sliced;
+            var box = ShopLook.Box("Preview", tile, new Color(0.03f, 0.035f, 0.05f), area, centre, 16f);
             box.gameObject.AddComponent<RectMask2D>();
             WinShow.Create(box.rectTransform, style, area);
         }
@@ -997,7 +1017,7 @@ namespace Palace
             string dealsLine = deals.Count > 0 ? Loc.F("Today's deals change in {0}h {1}m.", left.Hours, left.Minutes) : "";
             message.text = !string.IsNullOrEmpty(shopNote) ? Loc.T(shopNote) : !string.IsNullOrEmpty(status) ? Loc.T(status) : dealsLine;
 
-            restoreButton = UIKit.Button(extras, "Restore purchases", new Vector2(330f, 66f), new Vector2(-width * 0.5f + 210f, 452f), Shop.Restore, false, 24f).gameObject;
+            restoreButton = ShopLook.Pill(title.transform.parent, "Restore purchases", new Vector2(290f, 56f), new Vector2(width * 0.5f - 590f, height * 0.5f - 56f), Shop.Restore, ShopLook.PillColour, Color.white, 24f).gameObject;
         }
 
         private void Deal(DailyShop.Deal deal, Vector2 pos) => AddSlot(pos, slot => BuildDealTile(deal, slot));
@@ -1009,39 +1029,25 @@ namespace Palace
             var item = deal.Item;
             bool owned = Cosmetics.Owns(item);
             bool best = deal.PercentOff == DailyShop.DealOfTheDayOff;
-            var glow = UIBuild.Image("DealGlow", slot, UIKit.PanelSprite, best ? new Color(1f, 0.45f, 0.25f, 0.95f) : new Color(1f, 0.78f, 0.3f, 0.8f),
-                new Vector2(366f, 316f), Vector2.zero);
-            glow.type = Image.Type.Sliced;
-            var tile = UIKit.Panel(slot, new Vector2(350f, 300f), Vector2.zero, new Color(0.75f, 0.72f, 0.68f, 1f));
-            Transform t = tile.transform;
-            BuildPreview(item, t);
-            AddPreviewTap(item, t);
-
-            var ribbon = UIBuild.Image("Off", t, UIKit.CircleSprite, best ? new Color(0.86f, 0.18f, 0.14f) : new Color(0.92f, 0.5f, 0.1f), new Vector2(84f, 84f), new Vector2(-132f, 112f));
-            ribbon.raycastTarget = false;
-            UIBuild.Text("Label", ribbon.transform, "-" + deal.PercentOff + "%", 28f, Color.white, new Vector2(84f, 84f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Font, true, false);
-            string kind = (int)deal.Category < TabNames.Length ? TabNames[(int)deal.Category] : "";
-            UIKit.Label(t, best ? Loc.T("Deal of the day") : kind, 20f, new Vector2(200f, 28f), new Vector2(64f, 128f), TextAlignmentOptions.Right,
-                best ? UIKit.Gold : UIKit.Muted, true);
-
-            UIKit.Label(t, item.displayName, 26f, new Vector2(330f, 36f), new Vector2(0f, owned ? -50f : -38f), TextAlignmentOptions.Center, UIKit.Text, true);
+            Transform t = ShopLook.Tile(slot, out Transform holder, best ? new Color(1f, 0.45f, 0.25f) : new Color(1f, 0.78f, 0.3f, 0.5f));
+            BuildPreview(item, holder);
+            AddPreviewTap(item, holder);
+            string off = "-" + deal.PercentOff + "%";
+            ShopLook.Tag(t, best ? off + "  " + Loc.T("Deal of the day") : off, best ? new Color(0.86f, 0.18f, 0.14f) : UIKit.Gold, best ? Color.white : UIKit.Ink);
+            ShopLook.Name(t, item.displayName);
             if (owned)
             {
-                bool equipped = Cosmetics.IsEquipped(deal.Category, item);
-                if (equipped) UIKit.Label(t, "Equipped", 26f, new Vector2(300f, 56f), new Vector2(0f, -112f), TextAlignmentOptions.Center, UIKit.Gold, true);
-                else UIKit.Button(t, "Equip", new Vector2(220f, 60f), new Vector2(0f, -112f), () =>
+                if (Cosmetics.IsEquipped(deal.Category, item)) ShopLook.Worn(t);
+                else ShopLook.Equip(t, () =>
                 {
                     Cosmetics.Equip(deal.Category, item);
                     AudioManager.Play(Sfx.Select);
                     message.text = Loc.F("{0} equipped.", Loc.T(item.displayName));
                     Refresh();
-                }, true, 26f);
+                });
                 return;
             }
-            UIKit.Label(t, "<s>" + Loc.F("{0} coins", Cosmetics.Amount(deal.WasPrice)) + "</s>", 20f, new Vector2(300f, 26f), new Vector2(0f, -70f),
-                TextAlignmentOptions.Center, UIKit.Muted);
-            bool affordable = Cosmetics.Coins >= deal.Price;
-            var buy = UIKit.Button(t, Loc.F("Buy  {0}", Cosmetics.Amount(deal.Price)), new Vector2(220f, 54f), new Vector2(0f, -114f), () => OpenPreview(item, false, false, () =>
+            ShopLook.Price(t, deal.Price, () => OpenPreview(item, false, false, () =>
             {
                 if (!DailyShop.Buy(deal))
                 {
@@ -1052,8 +1058,7 @@ namespace Palace
                 Refresh();
                 OpenPreview(item, true, true); // "Do you want to equip it?"
                 Unlocked();
-            }, deal.Price), affordable, 26f);
-            if (!affordable) UIKit.SetButtonLabel(buy, Loc.F("{0} coins", Cosmetics.Amount(deal.Price)));
+            }, deal.Price), deal.WasPrice);
         }
 
         // x of item i in a centred row of n tiles (same spacing as the grid).
@@ -1061,16 +1066,13 @@ namespace Palace
 
         private void BuildBonusTile(Transform slot)
         {
-            var tile = UIKit.Panel(slot, new Vector2(350f, 300f), Vector2.zero, new Color(1f, 0.95f, 0.8f, 1f));
-            Transform t = tile.transform;
-            bool adFree = Shop.HasAdFree;
-            UIKit.Label(t, "Bonus Coins", 30f, new Vector2(330f, 44f), new Vector2(0f, 95f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            var info = UIKit.Label(t, "+" + RewardedAds.Reward + " coins\n" + RewardedAds.RemainingToday + " left today", 26f,
-                new Vector2(320f, 90f), new Vector2(0f, 20f), TextAlignmentOptions.Center, UIKit.Text);
-            info.textWrappingMode = TextWrappingModes.Normal;
+            Transform t = ShopLook.Tile(slot, out Transform holder);
+            UIBuild.Image("Coin", holder, BurnArt.BigCoin, Color.white, Vector2.one * 74f, new Vector2(0f, 82f));
+            UIKit.Label(holder, "+" + RewardedAds.Reward + " coins\n" + RewardedAds.RemainingToday + " left today", 24f,
+                new Vector2(280f, 66f), new Vector2(0f, 12f), TextAlignmentOptions.Center, UIKit.Text, true);
+            ShopLook.Name(t, "Bonus Coins");
 
-            string label = adFree ? "Claim" : "Watch an ad";
-            var button = UIKit.Button(t, label, new Vector2(240f, 60f), new Vector2(0f, -100f), () =>
+            var button = ShopLook.Main(t, Shop.HasAdFree ? "Claim" : "Watch an ad", () =>
             {
                 RewardedAds.Claim(ok =>
                 {
@@ -1079,45 +1081,38 @@ namespace Palace
                         : RewardedAds.LastClosedEarly ? Loc.T("The ad was closed before the end, so no coins this time.") : Loc.T("No bonus available right now.");
                     Refresh();
                 });
-            }, true, 26f);
+            });
             button.interactable = RewardedAds.CanClaim;
         }
 
         private void BuildProductTile(ShopProduct product, Transform slot)
         {
             bool owned = product.Type == ShopProductType.NonConsumable && Shop.IsOwned(product.Id);
-            var tile = UIKit.Panel(slot, new Vector2(350f, 300f), Vector2.zero, new Color(0.75f, 0.72f, 0.68f, 1f));
-            Transform t = tile.transform;
+            Transform t = ShopLook.Tile(slot, out Transform holder);
             bool bag = !product.AdFree;
             if (bag) // a glowing sack of coins, fuller for the bigger bags
             {
                 int fill = product.Coins < 5000 ? 1 : product.Coins < 20000 ? 2 : 3;
-                var window = UIBuild.Rect("Light", t, new Vector2(336f, 286f), Vector2.zero);
-                window.gameObject.AddComponent<RectMask2D>();
-                var glow = UIBuild.Image("Glow", window, FxSprites.Dot, new Color(1f, 0.8f, 0.35f, 0.22f + 0.08f * fill), new Vector2(300f, 250f), new Vector2(0f, 22f)); // a soft warm light, no spinning rays
-                glow.raycastTarget = false;
-                glow.gameObject.AddComponent<Pulse>().Amount = 0.04f;
-                var sack = UIBuild.Image("Bag", t, BurnArt.CoinBag(fill), Color.white, Vector2.one * 170f, new Vector2(0f, 22f));
-                sack.raycastTarget = false;
-                sack.gameObject.AddComponent<Pulse>().Amount = 0.05f;
+                var glow = UIBuild.Image("Glow", holder, FxSprites.Dot, new Color(1f, 0.8f, 0.35f, 0.22f + 0.08f * fill), new Vector2(270f, 146f), new Vector2(0f, 50f));
+                glow.gameObject.AddComponent<Pulse>().Amount = 0.02f;
+                var sack = UIBuild.Image("Bag", holder, BurnArt.CoinBag(fill), Color.white, Vector2.one * 106f, new Vector2(0f, 68f));
+                sack.gameObject.AddComponent<Pulse>().Amount = 0.04f;
             }
             else // the no-ads badge: AD crossed out
             {
-                var disc = UIBuild.Image("NoAds", t, BurnArt.NoAdsDisc, Color.white, Vector2.one * 84f, new Vector2(0f, 52f));
-                disc.raycastTarget = false;
-                var letters = UIKit.Label(disc.transform, "AD", 30f, new Vector2(80f, 50f), new Vector2(0f, -1f), TextAlignmentOptions.Center, new Color(0.13f, 0.10f, 0.15f), true);
+                var disc = UIBuild.Image("NoAds", holder, BurnArt.NoAdsDisc, Color.white, Vector2.one * 78f, new Vector2(0f, 82f));
+                var letters = UIKit.Label(disc.transform, "AD", 28f, new Vector2(74f, 46f), new Vector2(0f, -1f), TextAlignmentOptions.Center, new Color(0.13f, 0.10f, 0.15f), true);
                 letters.characterSpacing = -4f;
-                UIBuild.Image("Slash", disc.transform, BurnArt.NoAdsSlash, Color.white, Vector2.one * 84f, Vector2.zero).raycastTarget = false;
+                UIBuild.Image("Slash", disc.transform, BurnArt.NoAdsSlash, Color.white, Vector2.one * 78f, Vector2.zero);
             }
-            UIKit.Label(t, product.Title, 28f, new Vector2(330f, 40f), new Vector2(0f, bag ? 124f : 120f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            var desc = UIKit.Label(t, product.Description, bag ? 22f : 22f, new Vector2(320f, bag ? 34f : 66f), new Vector2(0f, bag ? -64f : -24f), TextAlignmentOptions.Center, UIKit.Text, bag);
+            var desc = UIKit.Label(holder, product.Description, bag ? 24f : 20f, new Vector2(280f, bag ? 32f : 60f), new Vector2(0f, bag ? -7f : 10f), TextAlignmentOptions.Center, bag ? UIKit.Gold : UIKit.Text, true);
             desc.textWrappingMode = TextWrappingModes.Normal;
+            ShopLook.Name(t, product.Title);
 
-            if (owned)
-                UIKit.Label(t, "Owned", 28f, new Vector2(300f, 56f), new Vector2(0f, -100f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            if (owned) ShopLook.Worn(t, "Owned");
             else
             {
-                var price = UIKit.Button(t, Shop.PriceLabel(product), new Vector2(240f, 60f), new Vector2(0f, bag ? -112f : -100f), () => Shop.Buy(product), true, 28f);
+                var price = ShopLook.Main(t, Shop.PriceLabel(product), () => Shop.Buy(product));
                 if (bag) MenuFx.Shine(price);
             }
         }
@@ -1159,7 +1154,7 @@ namespace Palace
 
         private void Equip(CosmeticItem item)
         {
-            Cosmetics.Equip(category, item);
+            Cosmetics.Equip(ItemReveal.CategoryOf(item), item);
             AudioManager.Play(Sfx.Select);
             message.text = Loc.F("{0} equipped.", Loc.T(item.displayName));
             Refresh();

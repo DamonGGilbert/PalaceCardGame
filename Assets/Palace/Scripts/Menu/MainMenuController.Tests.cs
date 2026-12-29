@@ -135,7 +135,7 @@ namespace Palace
             Application.Quit();
         }
 
-        // Testing only (-palace-wintiles <dir> <tab> <pages>): a Customise tab a screen at a time, while its tiles play and once they've settled, and its speed.
+        // Testing only (-palace-wintiles <dir> <tab, 9 = pictures, 10 = shop> <pages>, -palace-owned 0-2, -palace-try <item id>, -palace-tryset): a Customise tab a screen at a time, while its tiles play and once they've settled, and its speed.
         private IEnumerator WinTileShots()
         {
             string[] args = TestArgs.All;
@@ -150,7 +150,11 @@ namespace Palace
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;
             Show(customisePanel);
-            customise.TestShow(tab, 1f);
+            if ((int)tab == 10) customise.OpenShop();
+            else if ((int)tab == 9) customise.OpenPictures();
+            else customise.TestShow(tab, 1f);
+            if ((int)tab < 9 && TestArgs.Has("-palace-owned")) customise.TestOwnedFilter(TestArgs.Int("-palace-owned", 0));
+            if (TestArgs.Has("-palace-try")) Debug.Log("[WinTiles] trying on: " + customise.TestTryOn(tab, TestArgs.Value("-palace-try"), TestArgs.Has("-palace-tryset")));
             for (int page = 0; page < pages; page++)
             {
                 customise.TestScrollShop(1f - page / Mathf.Max(1f, pages - 1f));
