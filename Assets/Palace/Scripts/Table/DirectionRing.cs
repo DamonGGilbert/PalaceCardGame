@@ -45,6 +45,7 @@ namespace Palace
         {
             if (newDirection == direction) return;
             direction = newDirection;
+            Layout();
             if (animate && GameSettings.AnimationScale > 0f)
             {
                 boost = 1f;
@@ -54,6 +55,7 @@ namespace Palace
 
         private void Update()
         {
+            if (!UIMotion.Enabled) return;
             float dt = Time.unscaledDeltaTime;
             boost = Mathf.MoveTowards(boost, 0f, dt * 1.1f);
             flash = Mathf.MoveTowards(flash, 0f, dt * 1.3f);

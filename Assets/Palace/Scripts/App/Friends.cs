@@ -65,7 +65,7 @@ namespace Palace
                     PlayerPrefs.Save();
                 }
                 // Testing only: two copies on one computer share their saved data, so give each test profile its own id.
-                string[] args = Environment.GetCommandLineArgs();
+                string[] args = TestArgs.All;
                 int at = Array.IndexOf(args, "-palace-profile");
                 if (at >= 0 && at + 1 < args.Length) id = Array.IndexOf(args, "-palace-bycode") >= 0 ? id.Substring(0, 15) + args[at + 1].ToLowerInvariant() : id + "-" + args[at + 1]; // a friend code only holds a real-length id
                 return id;

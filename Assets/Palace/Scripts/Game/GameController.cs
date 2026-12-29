@@ -153,7 +153,7 @@ namespace Palace
         // A friend's invite reaches you during a game against computers too (not in daily games or the guided one, where leaving costs you).
         private void WatchForInvites()
         {
-            string[] args = Environment.GetCommandLineArgs();
+            string[] args = TestArgs.All;
             if (Array.IndexOf(args, "-palace-autoplay") >= 0 && Array.IndexOf(args, "-palace-ingameinvite") < 0) return;
             var watch = gameObject.AddComponent<FriendWatch>();
             watch.InGame = true;
@@ -1334,7 +1334,7 @@ namespace Palace
         {
             HoldAutoPlay = AceTesting = true;
             PlayerState me = Game.State.Players[localPlayer];
-            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-aceoffer") >= 0)
+            if (TestArgs.Has("-palace-aceoffer"))
             {
                 // The other case: the card just drawn is an Ace. One question, and keeping it ends the turn.
                 me.Hand[0] = new Card(me.Hand[0].Id, Rank.Two, Suit.Clubs);
@@ -3511,7 +3511,7 @@ namespace Palace
             if (isDuel && localPlayer >= 0) { ShowDuelResults(s.Players[localPlayer].FinishPosition == 1); return; }
             resultsLayer = UIKit.Layer(hudRoot, "Results", UIKit.Scrim);
             bool showProgress = localPlayer >= 0;
-            bool likeOnline = AutoPlayHarness.Active && Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-onlineresults") >= 0; // testing only: laid out with the friend buttons
+            bool likeOnline = AutoPlayHarness.Active && TestArgs.Has("-palace-onlineresults"); // testing only: laid out with the friend buttons
             float height = ResultsScreen.HeightFor(n, IsNetworked || likeOnline), width = ResultsScreen.LeftWidth + (showProgress ? ResultsScreen.Gap + ResultsScreen.RightWidth : 0f);
             int reward = 0;
             // Everything sits on one area that's scaled up to fill the screen.
@@ -3556,7 +3556,7 @@ namespace Palace
                     report.Lines.Add(Loc.F("+{0} weekly points ({1} this week)", weekly, Friends.MyWeekPoints));
                     if (MysteryCards.GameFinished()) report.Lines.Add(Loc.T("Mystery card pick earned! Place it from the main menu."));
                     report.Lines.AddRange(SeasonalEvents.GameFinished()); // the seasonal event on now (rewards at 1, 3, 8, 15, 25 games)
-                    if (AutoPlayHarness.Active && Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-busyreport") >= 0) // testing only: a crowded panel
+                    if (AutoPlayHarness.Active && TestArgs.Has("-palace-busyreport")) // testing only: a crowded panel
                         report.Lines.InsertRange(0, new[] { "Daily challenge complete!  Play 5 special cards (2, 7, 8, 10, Q or A)  +90 coins", "Achievement unlocked!  Daily Grind  +150 coins",
                             "Daily challenge complete!  Skip 3 players with 8s  +90 coins", "Achievement unlocked!  Skip Day  +100 coins" });
                     if (IsNetworked && AutoPlayHarness.Active) // network tests: who this phone counts as a person at the end

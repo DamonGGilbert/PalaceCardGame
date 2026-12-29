@@ -10,6 +10,7 @@ namespace Palace
         bool IsReady { get; }
         string StatusMessage { get; }
         void Initialize();
+        void Retry(); // no internet when the game opened? Tries again
         string LocalizedPrice(string productId);   // null until the store reports it
         void Purchase(string productId);
         void Restore();
@@ -24,7 +25,7 @@ namespace Palace
 
         public static void Initialize()
         {
-            if (Backend != null) return;
+            if (Backend != null) { Backend.Retry(); return; }
 #if PALACE_IAP
             Backend = new UnityIapBackend();
 #else
@@ -120,6 +121,7 @@ namespace Palace
         public bool IsReady => true;
         public string StatusMessage => "Test store: purchases are free (editor / development builds only).";
         public void Initialize() { }
+        public void Retry() { }
         public string LocalizedPrice(string productId) => null;
 
         public void Purchase(string productId)
@@ -136,6 +138,7 @@ namespace Palace
         public bool IsReady => false;
         public string StatusMessage => "The shop isn't available in this version.";
         public void Initialize() { }
+        public void Retry() { }
         public string LocalizedPrice(string productId) => null;
         public void Purchase(string productId) => Shop.Report(StatusMessage);
         public void Restore() => Shop.Report(StatusMessage);

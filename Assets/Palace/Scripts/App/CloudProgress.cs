@@ -264,7 +264,7 @@ namespace Palace
             if (UnityServices.State != ServicesInitializationState.Initialized)
             {
                 // Testing only: two copies on one computer use different profiles, or they'd sign in as the same player.
-                string[] args = Environment.GetCommandLineArgs();
+                string[] args = TestArgs.All;
                 int at = Array.IndexOf(args, "-palace-profile");
                 var options = new InitializationOptions();
                 if (at >= 0 && at + 1 < args.Length) options.SetProfile(args[at + 1]);
@@ -346,8 +346,6 @@ namespace Palace
         private static string Friendly(Exception e)
         {
             string m = e.Message ?? "";
-            if (m.Contains("project") || m.Contains("Project") || m.Contains("cloud") || m.Contains("Cloud"))
-                return "Cloud save isn't set up yet (the game needs linking to Unity Cloud).";
             if (m.Contains("network") || m.Contains("Network") || m.Contains("connect"))
                 return "No internet connection - progress is still saved on this device.";
             return "Couldn't sync right now - progress is still saved on this device.";

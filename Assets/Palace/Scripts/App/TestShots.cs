@@ -13,7 +13,7 @@ namespace Palace
             if (scale < 0)
             {
                 scale = 1;
-                string[] args = Environment.GetCommandLineArgs();
+                string[] args = TestArgs.All;
                 int at = Array.IndexOf(args, "-palace-shotscale");
                 if (at >= 0 && at + 1 < args.Length && int.TryParse(args[at + 1], out int n)) scale = Mathf.Clamp(n, 1, 4);
             }
@@ -23,7 +23,7 @@ namespace Palace
         // Lists every item with its price and how it moves: -palace-pricelist.
         public static bool PriceList()
         {
-            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-pricelist") < 0) return false;
+            if (!TestArgs.Has("-palace-pricelist")) return false;
             foreach (CosmeticCategory c in Enum.GetValues(typeof(CosmeticCategory)))
                 foreach (var x in CosmeticLibrary.Instance.Items(c))
                     Debug.Log("[Price] " + c + "|" + x.id + "|" + x.displayName + "|" + Cosmetics.PriceOf(x) + "|" + (x.premium ? "P" : "-") + "|" + (SeasonalEvents.IsEventItem(x.id) || x.storeOnly ? "event" : "sold") + "|"
@@ -35,7 +35,7 @@ namespace Palace
         // Paints card backs (or banners) side by side into one picture: -palace-artsheet <file> <id,id> [how far through the loop, 0-1].
         public static bool ArtSheet()
         {
-            string[] args = Environment.GetCommandLineArgs();
+            string[] args = TestArgs.All;
             int at = Array.IndexOf(args, "-palace-artsheet");
             if (at < 0) return false;
             string[] ids = args[at + 2].Split(',');

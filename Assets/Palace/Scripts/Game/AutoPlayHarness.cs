@@ -14,7 +14,7 @@ namespace Palace
     {
         public static bool Active { get; private set; }
         // "-palace-chatty": computer players talk during a test game too, for pictures.
-        public static readonly bool Chatty = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-chatty") >= 0;
+        public static readonly bool Chatty = TestArgs.Has("-palace-chatty");
 
         // "-palace-netagain" (network tests): after the game, both copies go back to the main menu and play a second online game.
         public static int AgainRound;
@@ -25,9 +25,9 @@ namespace Palace
         private int errors;
         private string shotsDir;
         private bool midShotTaken, lateShotTaken;
-        private static readonly bool AceTest = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-acetest") >= 0;
+        private static readonly bool AceTest = TestArgs.Has("-palace-acetest");
         // "-palace-continue N": saves the game as a real one is, and stops dead at turn N. Run it again (N = 0 to play to the end) and it carries on.
-        public static readonly bool ContinueTest = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-continue") >= 0;
+        public static readonly bool ContinueTest = TestArgs.Has("-palace-continue");
         private int stopAt = -1;
         private bool resumeShot;
         private static string Fingerprint(GameState s) => "turn " + s.TurnNumber + " " + s.Phase + " p" + s.ActingPlayer + " deck " + s.DrawPile.Count + " pile " + string.Join("", s.Discard)
@@ -45,13 +45,13 @@ namespace Palace
             System.Diagnostics.Process.GetCurrentProcess().Kill();
         }
 
-        public static readonly bool BeginnerTest = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-beginner") >= 0; // new-player tips in ordinary games
+        public static readonly bool BeginnerTest = TestArgs.Has("-palace-beginner"); // new-player tips in ordinary games
         private float tipTimer;
         private int tipShots;
 
         public static void AttachIfRequested(GameController controller)
         {
-            string[] args = Environment.GetCommandLineArgs();
+            string[] args = TestArgs.All;
             int games = IntArg(args, "-palace-autoplay", 0);
             if (games <= 0) return;
 
@@ -128,7 +128,7 @@ namespace Palace
             if (game == null) return;
             if (ContinueTest && stopAt < 0)
             {
-                stopAt = IntArg(Environment.GetCommandLineArgs(), "-palace-continue", 0);
+                stopAt = IntArg(TestArgs.All, "-palace-continue", 0);
                 Debug.Log("[ContinueTest] started at " + Fingerprint(game.State));
             }
             if (ContinueTest && !resumeShot && !controller.IsBusy) { resumeShot = true; if (!string.IsNullOrEmpty(shotsDir)) Shot("continue_after"); }
@@ -148,7 +148,7 @@ namespace Palace
                 if (before < 0.5f && tipTimer >= 0.5f && tipShots < 16 && !string.IsNullOrEmpty(shotsDir)) Shot("tutorial_tip_" + tipShots++);
                 if (tipTimer > 0.9f)
                 {
-                    if (Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-skiptips") >= 0) controller.TestSkipTips();
+                    if (TestArgs.Has("-palace-skiptips")) controller.TestSkipTips();
                     else controller.TestDismissTip();
                     tipTimer = 0f;
                 }
@@ -660,12 +660,12 @@ namespace Palace
 
             bool networkClient = Net.NetSession.Active && !Net.NetSession.Instance.IsHost;
             if (gamesPlayed >= gamesWanted && AgainRound == 0 && Net.NetSession.Instance != null
-                && Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-netagain") >= 0)
+                && TestArgs.Has("-palace-netagain"))
             {
                 // Back to the main menu like players do (the client first, then the host), then a second game.
                 AgainRound = 1;
                 bool host = Net.NetSession.Instance.IsHost;
-                bool hostFirst = Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-hostfirst") >= 0; // the host leaves first instead
+                bool hostFirst = TestArgs.Has("-palace-hostfirst"); // the host leaves first instead
                 yield return new WaitForSecondsRealtime(host == hostFirst ? 1f : 3f);
                 Debug.Log("[AutoPlay] netagain: back to the main menu (" + (host ? "host" : "client") + ")");
                 controller.TestLeaveToMenu();
@@ -695,7 +695,7 @@ namespace Palace
             quitting = true;
             if (stats != null) stats.Finish();
             Debug.Log($"[AutoPlay] DONE games={gamesPlayed} errors={errors}");
-            int linger = IntArg(Environment.GetCommandLineArgs(), "-palace-linger", 0); // network tests: stay open a while, like a host on the results screen
+            int linger = IntArg(TestArgs.All, "-palace-linger", 0); // network tests: stay open a while, like a host on the results screen
             if (linger > 0) StartCoroutine(QuitAfter(linger));
             else Application.Quit(errors == 0 ? 0 : 1);
         }

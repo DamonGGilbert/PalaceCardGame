@@ -50,7 +50,7 @@ namespace Palace.Net
         {
             get
             {
-                string[] args = Environment.GetCommandLineArgs();
+                string[] args = TestArgs.All;
                 int at = Array.IndexOf(args, "-palace-cloud");
                 return at >= 0 && at + 1 < args.Length && Application.platform == RuntimePlatform.WindowsPlayer ? args[at + 1] : null;
             }

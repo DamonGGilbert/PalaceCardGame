@@ -269,7 +269,7 @@ namespace Palace.Net
             if (UnityServices.State != ServicesInitializationState.Initialized)
             {
                 // Testing only: two copies on one computer would otherwise sign in as the same player.
-                string[] args = Environment.GetCommandLineArgs();
+                string[] args = TestArgs.All;
                 int at = Array.IndexOf(args, "-palace-profile");
                 var options = new InitializationOptions();
                 if (at >= 0 && at + 1 < args.Length) options.SetProfile(args[at + 1]);
@@ -280,10 +280,8 @@ namespace Palace.Net
 
         private static string Friendly(Exception e)
         {
-            string m = e.Message ?? "";
-            if (m.Contains("project") || m.Contains("Project") || m.Contains("cloud"))
-                return "(The game isn't linked to Unity Cloud yet - see Docs/Multiplayer-Setup.md.)";
-            return "(" + m + ")";
+            Debug.Log("[Palace] net: " + e.Message);
+            return Application.internetReachability == NetworkReachability.NotReachable ? "Check your internet connection." : "Please try again in a moment.";
         }
 
         private void BecomeHost(string name)

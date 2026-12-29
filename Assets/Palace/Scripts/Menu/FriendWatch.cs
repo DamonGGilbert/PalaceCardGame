@@ -32,7 +32,7 @@ namespace Palace
         private GameObject banner;
         private string bannerRoom, bannerAsk;
         public static float AsksSeen = -1f; // when the Pending box was last looked at (its banner isn't needed then)
-        private float bannerUntil;
+        private float bannerUntil, nextCheck;
 
         public static bool TestHold; // testing only: keep the sample rooms
 
@@ -101,7 +101,8 @@ namespace Palace
                 if (Time.unscaledTime > bannerUntil || InRoom || bannerAsk != null && (AsksSeen > bannerUntil - ShowFor || !Friends.HasAsked(bannerAsk)) || bannerRoom != null && !Rooms.Any(r => r.Id == bannerRoom && r.CanJoin)) Hide();
                 return;
             }
-            if (root == null || InRoom || CanShow == null || !CanShow()) return;
+            if (root == null || InRoom || Time.unscaledTime < nextCheck || CanShow == null || !CanShow()) return;
+            nextCheck = Time.unscaledTime + 0.25f;
             if (InGame && InviteLinks.Waiting) { enabled = false; OnLink?.Invoke(); return; } // the main menu opens it
             foreach (var r in Rooms)
             {

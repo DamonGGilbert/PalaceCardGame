@@ -34,6 +34,7 @@ namespace Palace
 
         private void Update()
         {
+            if (!UIMotion.Enabled && time > 0f) return; // animations off: still water
             time += Time.unscaledDeltaTime;
             // Several tiles across the table; the two layers drift and "breathe" differently.
             layerA.uvRect = new Rect(time * 0.012f, time * 0.008f, 2.2f, 1.1f);

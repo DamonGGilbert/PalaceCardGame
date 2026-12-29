@@ -12,7 +12,7 @@ namespace Palace
     {
         private TextMeshProUGUI label;
         private RectTransform plate, rim, coin, glint;
-        private Image coinImage;
+        private Image coinImage, glintImage;
         private float shownWidth = -1f, start;
 
         // Dresses a right-aligned "1,234 coins" label.
@@ -38,7 +38,8 @@ namespace Palace
             bling.coin = Part("Coin", BurnArt.BigCoin, Color.white, false);
             bling.coinImage = bling.coin.GetComponent<Image>();
             UIBuild.OwnCanvas(bling.coin.gameObject); // it turns every frame
-            bling.glint = UIBuild.Image("Glint", bling.coin, FxSprites.Sparkle, Color.clear, Vector2.one * 46f, new Vector2(12f, 14f)).rectTransform;
+            bling.glintImage = UIBuild.Image("Glint", bling.coin, FxSprites.Sparkle, Color.clear, Vector2.one * 46f, new Vector2(12f, 14f));
+            bling.glint = bling.glintImage.rectTransform;
         }
 
         private void LateUpdate()
@@ -63,7 +64,7 @@ namespace Palace
             coin.localScale = new Vector3(Mathf.Max(0.08f, Mathf.Abs(c)), 1f, 1f);
             coinImage.color = Color.Lerp(new Color(0.78f, 0.6f, 0.35f), Color.white, Mathf.Abs(c));
             float shine = Mathf.Clamp01(1f - Mathf.Abs(t - 1.05f) / 0.28f);
-            glint.GetComponent<Image>().color = new Color(1f, 1f, 0.9f, shine);
+            glintImage.color = new Color(1f, 1f, 0.9f, shine);
             glint.localScale = Vector3.one * (0.4f + 0.8f * shine);
             glint.localEulerAngles = new Vector3(0f, 0f, t * 90f);
         }

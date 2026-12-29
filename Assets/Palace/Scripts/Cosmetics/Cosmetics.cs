@@ -183,7 +183,7 @@ namespace Palace
                 foreach (var i in lib.Items(c)) PlayerPrefs.SetInt("palace.own." + i.id, 1);
 
             // -palace-wear id,id,...: wear these instead (each goes in whichever list has it), for store screenshots.
-            string[] args = System.Environment.GetCommandLineArgs();
+            string[] args = TestArgs.All;
             int at = System.Array.IndexOf(args, "-palace-wear");
             if (at >= 0 && at + 1 < args.Length)
                 foreach (string id in args[at + 1].Split(','))

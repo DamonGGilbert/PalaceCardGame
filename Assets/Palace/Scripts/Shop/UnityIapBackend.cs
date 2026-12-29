@@ -12,6 +12,8 @@ namespace Palace
         private StoreController store;
         private bool ready;
         private string status = "Connecting to the store...";
+        private bool connected;
+        private float triedAt;
 
         public bool IsReady => ready;
         public string StatusMessage => status;
@@ -28,7 +30,7 @@ namespace Palace
             store.OnStoreConnected += OnStoreConnected;
             store.OnStoreDisconnected += failure =>
             {
-                ready = false;
+                ready = connected = false;
                 status = "The store is unavailable right now.";
                 Debug.LogWarning("[Palace] Store disconnected: " + failure.Message);
                 Shop.NotifyChanged();
@@ -55,6 +57,12 @@ namespace Palace
             };
             store.OnPurchasesFetchFailed += failure => Debug.LogWarning("[Palace] Purchases fetch failed: " + failure.Message);
 
+            await Connect();
+        }
+
+        private async System.Threading.Tasks.Task Connect()
+        {
+            triedAt = Time.realtimeSinceStartup;
             try
             {
                 await store.Connect();
@@ -67,13 +75,28 @@ namespace Palace
             }
         }
 
+        public async void Retry()
+        {
+            if (ready || store == null || Time.realtimeSinceStartup - triedAt < 10f) return;
+            status = "Connecting to the store...";
+            if (!connected) { await Connect(); return; }
+            triedAt = Time.realtimeSinceStartup;
+            FetchProducts();
+        }
+
         private void OnStoreConnected()
+        {
+            connected = true;
+            FetchProducts();
+            store.FetchPurchases();
+        }
+
+        private void FetchProducts()
         {
             var definitions = ShopCatalog.Offered()
                 .Select(p => new ProductDefinition(p.Id, p.Type == ShopProductType.Consumable ? ProductType.Consumable : ProductType.NonConsumable))
                 .ToList();
             store.FetchProducts(definitions);
-            store.FetchPurchases();
         }
 
         private void OnPurchasePending(PendingOrder order)

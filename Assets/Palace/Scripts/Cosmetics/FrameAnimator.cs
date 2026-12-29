@@ -161,6 +161,7 @@ namespace Palace
                 return;
             }
             time += Time.unscaledDeltaTime;
+            if (image.canvasRenderer.cull) return; // scrolled out of sight
             float t = time + phase;
             if (embers.Count > 0) Embers(t);
             if (regalia.Count > 0) MoveRegalia(t);

@@ -44,7 +44,7 @@ namespace Palace
             {
                 if (testRead) return testCrew;
                 testRead = true;
-                string[] args = Environment.GetCommandLineArgs();
+                string[] args = TestArgs.All;
                 int at = Array.IndexOf(args, "-palace-crew");
                 if (at >= 0 && at + 1 < args.Length) testCrew = Parse(args[at + 1]);
                 return testCrew;

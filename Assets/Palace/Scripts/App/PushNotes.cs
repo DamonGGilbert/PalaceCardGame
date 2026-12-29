@@ -91,7 +91,7 @@ namespace Palace
             catch (Exception e)
             {
                 Debug.Log("[Push] " + e.Message);
-                return PushNotificationsService.Instance != null && PushNotificationsService.Instance.HasDeviceToken;
+                return Unity.Services.Core.UnityServices.State == Unity.Services.Core.ServicesInitializationState.Initialized && PushNotificationsService.Instance.HasDeviceToken;
             }
         }
 

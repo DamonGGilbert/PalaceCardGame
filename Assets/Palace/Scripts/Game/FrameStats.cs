@@ -18,7 +18,7 @@ namespace Palace
         private int quietFrames;
         private float doingAt;
 
-        public static bool Wanted => Array.IndexOf(Environment.GetCommandLineArgs(), "-palace-perf") >= 0;
+        public static bool Wanted => TestArgs.Has("-palace-perf");
 
         // What the game is doing now, shown beside the slowest frames.
         public void Doing(string what) { doing = what; doingAt = Time.realtimeSinceStartup; }
