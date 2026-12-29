@@ -34,7 +34,7 @@ namespace Palace
                 p.y += u * (leg == 0 ? 1.1f : 0.75f) * 4f * f * (1f - f);
                 float squash = leg > 0 ? Mathf.Clamp01(1f - f * 6f) : 0f;
                 if (leg < hops - 1) squash = Mathf.Max(squash, Mathf.Clamp01((f - 0.9f) * 10f) * 0.6f);
-                spin -= Time.unscaledDeltaTime * 420f;
+                spin -= Dt * 420f;
                 ball.rectTransform.anchoredPosition = p - new Vector2(0f, size * 0.12f * squash);
                 ball.rectTransform.localScale = new Vector3(1f + 0.2f * squash, 1f - 0.24f * squash, 1f);
                 ball.rectTransform.localEulerAngles = new Vector3(0f, 0f, squash > 0.02f ? 0f : spin);
@@ -190,7 +190,7 @@ namespace Palace
             yield return Act(s, 1.8f, t =>
             {
                 float open = UIMotion.BackOut(Part(t, 0.02f, 0.18f)), shut = Part(t, 0.92f, 1f), big = Mathf.Max(0.001f, open * (1f - shut * shut));
-                spin += Time.unscaledDeltaTime * (240f + 520f * Part(t, 0.3f, 0.95f));
+                spin += Dt * (240f + 520f * Part(t, 0.3f, 0.95f));
                 gas.rectTransform.localEulerAngles = new Vector3(0f, 0f, spin);
                 flat.rectTransform.localScale = new Vector3(big, big * 0.27f, 1f);
                 hole.rectTransform.localScale = Vector3.one * big;
@@ -256,7 +256,7 @@ namespace Palace
             float time = 0f, owed = 0f;
             while (root != null && time < 2.6f)
             {
-                time += Time.unscaledDeltaTime;
+                time += Dt;
                 float gone = Mathf.Clamp01((time - 2.2f) / 0.4f);
                 foreach (var p in pops)
                 {
@@ -264,7 +264,7 @@ namespace Palace
                     p.img.rectTransform.anchoredPosition = new Vector2(p.x, p.top - (1f - up) * p.size * 1.2f);
                     p.img.rectTransform.localEulerAngles = new Vector3(0f, 0f, 9f * p.way * Mathf.Sin(time * 5f + p.x));
                 }
-                owed += time < 2.1f ? Time.unscaledDeltaTime * 34f : 0f;
+                owed += time < 2.1f ? Dt * 34f : 0f;
                 for (; owed >= 1f; owed -= 1f)
                     Emit(new Vector2(Random.Range(-1f, 1f) * hw, hh * 1.1f), BurnArt.Sweet(Random.Range(0, 5)), new Vector2(Random.Range(-60f, 60f), -Random.Range(350f, 700f)) * k, 1.7f, Random.Range(70f, 130f) * k, Color.white, new Color(1f, 1f, 1f, 0f), -500f * k, Random.Range(-260f, 260f), 0f, 0.99f);
                 yield return null;
@@ -290,7 +290,7 @@ namespace Palace
             bool lit = false;
             while (root != null && time < 2.6f)
             {
-                time += Time.unscaledDeltaTime;
+                time += Dt;
                 float gone = Mathf.Clamp01((time - 2.15f) / 0.45f), light = Mathf.Clamp01((time - 0.75f) / 0.35f) * (1f - gone);
                 if (!lit && time > 0.75f) { lit = true; Sound(Sfx.Dread, 0.3f); }
                 foreach (var p in slabs)
@@ -330,11 +330,11 @@ namespace Palace
             float time = 0f, owed = 0f;
             while (root != null && time < 2.6f)
             {
-                time += Time.unscaledDeltaTime;
+                time += Dt;
                 float come = Tween.EaseOutCubic(Mathf.Clamp01(time / 0.45f)), gone = Mathf.Clamp01((time - 2.2f) / 0.4f);
                 float fire = Mathf.Clamp01((time - 0.6f) / 0.12f) * (1f - Mathf.Clamp01((time - 1.95f) / 0.2f)), rear = Mathf.Clamp01((time - 0.35f) / 0.2f) * (1f - Mathf.Clamp01((time - 0.55f) / 0.1f));
                 if (!roar && time > 0.4f) { roar = true; Sound(Sfx.Roar, 0.6f); Sound(Sfx.Whoosh, 0.5f); }
-                owed += fire * Time.unscaledDeltaTime * 130f;
+                owed += fire * Dt * 130f;
                 int puffs = Mathf.FloorToInt(owed);
                 owed -= puffs;
                 for (int i = 0; i < 2; i++)
@@ -378,9 +378,9 @@ namespace Palace
             float time = 0f;
             while (root != null && time < 2.6f)
             {
-                time += Time.unscaledDeltaTime;
+                time += Dt;
                 float open = Tween.EaseOutCubic(Mathf.Clamp01(time / 0.7f)), shut = Mathf.Clamp01((time - 1.85f) / 0.22f), big = Mathf.Max(0.001f, open * (1f - shut * shut));
-                spin += Time.unscaledDeltaTime * (120f + 260f * shut);
+                spin += Dt * (120f + 260f * shut);
                 gas.rectTransform.localEulerAngles = new Vector3(0f, 0f, spin);
                 flat.rectTransform.localScale = new Vector3(big, big * 0.27f, 1f);
                 hole.rectTransform.localScale = Vector3.one * big;

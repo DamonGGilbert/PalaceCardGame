@@ -68,6 +68,13 @@ namespace Palace
             return p;
         }
 
+        // A game's own badge, with a soft light behind it.
+        private static void Badge(Transform p, Sprite art, Color light, Vector2 at, float size)
+        {
+            UIBuild.Image("Light", p, FxSprites.Dot, light, Vector2.one * size * 1.45f, at);
+            UIBuild.Image("Badge", p, art, Color.white, Vector2.one * size, at).gameObject.AddComponent<Pulse>().Amount = 0.02f;
+        }
+
         // A tile's prize, a small line under it, and its PLAY button (a quieter one once today's prize is gone).
         private void Prize(Transform p, string prizeText, string note, bool forCoins, Action play)
         {
@@ -216,11 +223,7 @@ namespace Palace
         private void BuildDuel()
         {
             Transform p = Tile(1, "Quick Duel", Loc.F("You against one computer: 3 face-down cards and {0} in your hand. First to run out of cards wins!", DailyGames.DuelHand));
-            for (int i = 0; i < 3; i++)
-            {
-                var b = Back(p, new Vector2(-300f + (i - 1) * 84f, i == 1 ? 8f : 0f), 106f, 148f);
-                b.rectTransform.localEulerAngles = new Vector3(0f, 0f, (1 - i) * 7f);
-            }
+            Badge(p, DailyArt.QuickDuel, new Color(1f, 0.55f, 0.2f, 0.45f), new Vector2(-300f, 0f), 236f);
             bool forCoins = DailyGames.CanDuel;
             int streak = DailyGames.DuelStreak;
             string line = streak > 0 ? Loc.F("Win streak: {0}. Win the next one for +{1} extra coins.", streak, DailyGames.StreakBonus(streak + 1))

@@ -110,7 +110,7 @@ namespace Palace
             float time = 0f;
             while (root != null && time < 2.6f)
             {
-                time += Time.unscaledDeltaTime;
+                time += Dt;
                 float rise = Mathf.Clamp01(UIMotion.BackOut(Mathf.Clamp01(time / 0.7f))), gone = 1f - Mathf.Clamp01((time - 2.2f) / 0.4f);
                 sun.rectTransform.anchoredPosition = middle + new Vector2(0f, Mathf.Lerp(-hh * 0.9f, hh * 0.05f, rise));
                 sun.color = new Color(1f, 1f, 1f, rise * gone);
@@ -143,7 +143,7 @@ namespace Palace
             float time = 0f;
             while (root != null && time < 2.4f)
             {
-                time += Time.unscaledDeltaTime;
+                time += Dt;
                 float gone = 1f - Mathf.Clamp01((time - 2f) / 0.4f);
                 for (int i = 0; i < bars.Count; i++)
                 {
@@ -173,7 +173,7 @@ namespace Palace
             float time = 0f;
             while (root != null && time < 2.6f)
             {
-                time += Time.unscaledDeltaTime;
+                time += Dt;
                 float gone = 1f - Mathf.Clamp01((time - 2.2f) / 0.4f);
                 foreach (var l in lanterns)
                 {

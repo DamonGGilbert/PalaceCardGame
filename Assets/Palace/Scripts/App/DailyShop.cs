@@ -9,7 +9,7 @@ namespace Palace
     public static class DailyShop
     {
         public const int Slots = 4;
-        public const int DealOfTheDayOff = 50, OtherOff = 25; // percent
+        public const int SuperOff = 70; // from here up it's called a super deal
 
         private const string DayKey = "palace.dailyshop.day", IdsKey = "palace.dailyshop.ids", SeenKey = "palace.dailyshop.seen";
 
@@ -18,6 +18,7 @@ namespace Palace
             public CosmeticItem Item;
             public CosmeticCategory Category;
             public int PercentOff;
+            public bool Best;      // the deal of the day
             public int Price;      // after the discount
             public int WasPrice;
         }
@@ -43,12 +44,27 @@ namespace Palace
             for (int i = 0; i < ids.Length; i++)
             {
                 if (!Find(lib, ids[i], out var item, out var category)) continue;
-                int off = deals.Count == 0 ? DealOfTheDayOff : OtherOff;
+                bool best = deals.Count == 0;
+                int off = OffFor(today, ids[i], best);
                 int was = Cosmetics.PriceOf(item);
-                deals.Add(new Deal { Item = item, Category = category, PercentOff = off, WasPrice = was, Price = Discounted(was, off) });
+                deals.Add(new Deal { Item = item, Category = category, Best = best, PercentOff = off, WasPrice = was, Price = Discounted(was, off) });
             }
             return deals;
         }
+
+        // How much is off, in percent. The deal of the day is usually half price, sometimes more, and now and then 80 off.
+        // It comes from the date and the item, so it can't change during the day.
+        public static int OffFor(int day, string id, bool best)
+        {
+            int test = TestArgs.Int("-palace-dealoff", 0); // testing only
+            if (best && test > 0) return test;
+            int roll = new System.Random(unchecked(day * 104729 + StableHash(id))).Next(100);
+            if (best) return roll < 5 ? 80 : roll < 18 ? 70 : roll < 40 ? 60 : 50;
+            return roll < 10 ? 50 : roll < 25 ? 40 : roll < 50 ? 30 : 25;
+        }
+
+        // The biggest discount you can still use today, or 0.
+        public static int BiggestOff => Today().Where(d => !Cosmetics.Owns(d.Item)).Select(d => d.PercentOff).DefaultIfEmpty(0).Max();
 
         // Rounded to the nearest 50 coins, so the prices look tidy.
         public static int Discounted(int price, int percentOff) => Mathf.Max(50, Mathf.RoundToInt(price * (100 - percentOff) / 100f / 50f) * 50);

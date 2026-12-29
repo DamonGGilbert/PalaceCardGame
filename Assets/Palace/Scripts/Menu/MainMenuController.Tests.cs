@@ -17,6 +17,7 @@ namespace Palace
         private static readonly Dictionary<string, Func<MainMenuController, IEnumerator>> Tests = new()
         {
             ["-palace-menushots"] = m => m.MenuShots(),
+            ["-palace-popshots"] = m => m.PopShots(),
             ["-palace-strikeshots"] = m => m.StrikeShots(),
             ["-palace-friendshots"] = m => m.FriendShots(),
             ["-palace-burnshots"] = m => m.BurnShots(),
@@ -135,6 +136,31 @@ namespace Palace
             Application.Quit();
         }
 
+        // Testing only (-palace-popshots <dir>): the main menu as it pops in, then the daily games.
+        private IEnumerator PopShots()
+        {
+            string dir = TestArgs.Value("-palace-popshots");
+            Directory.CreateDirectory(dir);
+            while (!mainPanel.activeSelf) yield return null;
+            yield return new WaitForSecondsRealtime(1.5f);
+            ClosePopup();
+            while (ItemReveal.Take() != null) { }
+            Show(customisePanel);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Show(mainPanel);
+            for (int i = 0; i < 6; i++)
+            {
+                yield return new WaitForSecondsRealtime(i == 5 ? 1.5f : 0.12f);
+                TestShots.Capture(Path.Combine(dir, "menu" + i + ".png"));
+            }
+            yield return new WaitForSecondsRealtime(0.2f);
+            DailyGamesPanel.Open(root, cardTheme);
+            yield return new WaitForSecondsRealtime(1.2f);
+            TestShots.Capture(Path.Combine(dir, "daily.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            Application.Quit();
+        }
+
         // Testing only (-palace-wintiles <dir> <tab, 9 = pictures, 10 = shop> <pages>, -palace-owned 0-2, -palace-try <item id>, -palace-tryset): a Customise tab a screen at a time, while its tiles play and once they've settled, and its speed.
         private IEnumerator WinTileShots()
         {
@@ -148,7 +174,7 @@ namespace Palace
             yield return new WaitForSecondsRealtime(0.8f);
             if (popup != null) ClosePopup();
             QualitySettings.vSyncCount = 0;
-            Application.targetFrameRate = -1;
+            Application.targetFrameRate = TestArgs.Int("-palace-fps", -1);
             Show(customisePanel);
             if ((int)tab == 10) customise.OpenShop();
             else if ((int)tab == 9) customise.OpenPictures();
@@ -160,6 +186,7 @@ namespace Palace
                 customise.TestScrollShop(1f - page / Mathf.Max(1f, pages - 1f));
                 float start = Time.realtimeSinceStartup, last = start, worst = 0f;
                 int frames = 0;
+                float filled = -1f;
                 foreach (float until in new[] { 0.9f, 1.9f, 3.2f, 5f })
                 {
                     for (; Time.realtimeSinceStartup - start < until; frames++)
@@ -167,11 +194,12 @@ namespace Palace
                         yield return null;
                         worst = Mathf.Max(worst, Time.realtimeSinceStartup - last);
                         last = Time.realtimeSinceStartup;
+                        if (filled < 0f && last - start > 0.2f && ShopShow.TestWaiting == 0) filled = last - start;
                     }
                     TestShots.Capture(Path.Combine(dir, tab + "_" + page + "_" + until.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + ".png"));
                 }
                 yield return new WaitForSecondsRealtime(0.1f); // the picture is taken at the end of the frame
-                Debug.Log("[WinTiles] " + tab + " page " + page + ": " + Mathf.RoundToInt(frames / 5f) + " fps, worst frame " + Mathf.RoundToInt(worst * 1000f) + " ms");
+                Debug.Log("[WinTiles] " + tab + " page " + page + ": " + Mathf.RoundToInt(frames / 5f) + " fps, worst frame " + Mathf.RoundToInt(worst * 1000f) + " ms, every tile filled after " + filled.ToString("0.0") + " s");
             }
             Application.Quit();
         }

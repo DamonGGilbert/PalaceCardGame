@@ -326,7 +326,7 @@ namespace Palace
             float time = 0f, owed = 0f;
             while (root != null && time < 2.6f)
             {
-                time += Time.unscaledDeltaTime;
+                time += Dt;
                 float gone = Mathf.Clamp01((time - 2.2f) / 0.4f);
                 for (int i = 0; i < row.Count; i++)
                 {
@@ -336,7 +336,7 @@ namespace Palace
                     p.img.rectTransform.localEulerAngles = new Vector3(0f, 0f, 8f * swing);
                     p.img.rectTransform.localScale = new Vector3(p.x > 1f ? -1f : 1f, 1f, 1f);
                 }
-                owed += time < 2.1f ? Time.unscaledDeltaTime * 26f : 0f;
+                owed += time < 2.1f ? Dt * 26f : 0f;
                 for (; owed >= 1f; owed -= 1f)
                 {
                     Sprite bit = rain[Random.Range(0, rain.Length)];

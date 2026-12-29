@@ -93,7 +93,7 @@ namespace Palace
             float time = 0f;
             while (root != null && time < 2.6f)
             {
-                time += Time.unscaledDeltaTime;
+                time += Dt;
                 float gone = Mathf.Clamp01((time - 2.15f) / 0.45f);
                 for (int i = 0; i < arms.Count; i++)
                 {

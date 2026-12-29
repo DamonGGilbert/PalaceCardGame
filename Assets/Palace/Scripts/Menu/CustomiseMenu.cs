@@ -43,16 +43,17 @@ namespace Palace
             public GameObject go;
             public float y;                  // its middle, down from the top of the list
             public Action<Transform> build;  // null once built
+            public Action warm;              // paints its pictures a little before it's scrolled to
         }
         private readonly List<Slot> slots = new List<Slot>();
 
-        private void AddSlot(Vector2 pos, Action<Transform> build)
+        private void AddSlot(Vector2 pos, Action<Transform> build, Action warm = null)
         {
             var rt = UIBuild.Rect("Slot", grid, new Vector2(ShopLook.TileWidth, ShopLook.TileHeight), pos);
             rt.localScale = Vector3.one * tileScale;
             rt.gameObject.SetActive(false);
             if (arriving && slots.Count < Columns * 4f) TileArrive.On(rt.gameObject, slots.Count);
-            slots.Add(new Slot { go = rt.gameObject, y = contentHeight * 0.5f - pos.y, build = build });
+            slots.Add(new Slot { go = rt.gameObject, y = contentHeight * 0.5f - pos.y, build = build, warm = warm });
         }
 
         private void ShowNearbySlots()
@@ -62,6 +63,11 @@ namespace Palace
             {
                 if (slot.go == null) continue;
                 bool near = slot.y + reach > top && slot.y - reach < top + ViewHeight;
+                if (slot.warm != null && slot.y - reach < top + ViewHeight + RowHeight * 2f)
+                {
+                    slot.warm();
+                    slot.warm = null;
+                }
                 if (slot.go.activeSelf != near) slot.go.SetActive(near); // before building: text outlines need it switched on
                 if (near && slot.build != null)
                 {
@@ -396,6 +402,7 @@ namespace Palace
             // Light the tab that's showing (opening straight on the Shop or Picture tab doesn't press a tab button).
             int tab = shopTab ? ShopTab : pictureTab ? PictureTab : (int)category;
             if (tabButtons != null) ShopLook.Choose(tabButtons, tab);
+            ShopLook.LightUp(tabButtons[ShopTab], !shopTab, DailyShop.BiggestOff);
             title.text = Loc.T(shopTab ? "Shop" : "Customise");
             if (!shopTab) ShowLook();
             ClearSlots();
@@ -432,7 +439,8 @@ namespace Palace
             for (int i = 0; i < items.Count; i++)
             {
                 var item = items[i];
-                AddSlot(SlotPosition(i), slot => BuildTile(item, slot));
+                bool moves = item is EffectSkin || item is CelebrationSkin;
+                AddSlot(SlotPosition(i), slot => BuildTile(item, slot), moves ? () => AvatarArt.PaintAll(() => Pictures(item), null, false) : (Action)null);
             }
             shownCount = items.Count;
             ShowNearbySlots();
@@ -678,6 +686,13 @@ namespace Palace
             var badge = UIBuild.Image("Play", tile, UIKit.CircleSprite, new Color(0f, 0f, 0f, 0.55f), new Vector2(38f, 38f), new Vector2(124f, 0f));
             badge.raycastTarget = false;
             UIBuild.Image("Arrow", badge.transform, FxSprites.Chevron, Color.white, new Vector2(20f, 20f), new Vector2(2f, 0f)).raycastTarget = false;
+        }
+
+        // ...and its still picture, for the tile itself.
+        private static void Pictures(CosmeticItem item)
+        {
+            if (item is EffectSkin effect) BurnArt.Star(effect.style);
+            MovingPictures(item);
         }
 
         // Everything drawn that a burn or win needs to play.
@@ -1028,12 +1043,13 @@ namespace Palace
         {
             var item = deal.Item;
             bool owned = Cosmetics.Owns(item);
-            bool best = deal.PercentOff == DailyShop.DealOfTheDayOff;
-            Transform t = ShopLook.Tile(slot, out Transform holder, best ? new Color(1f, 0.45f, 0.25f) : new Color(1f, 0.78f, 0.3f, 0.5f));
+            bool best = deal.Best, super = deal.PercentOff >= DailyShop.SuperOff;
+            Color hot = super ? new Color(0.80f, 0.16f, 0.78f) : new Color(0.86f, 0.18f, 0.14f);
+            Transform t = ShopLook.Tile(slot, out Transform holder, super ? new Color(1f, 0.42f, 0.95f) : best ? new Color(1f, 0.45f, 0.25f) : new Color(1f, 0.78f, 0.3f, 0.5f));
             BuildPreview(item, holder);
             AddPreviewTap(item, holder);
             string off = "-" + deal.PercentOff + "%";
-            ShopLook.Tag(t, best ? off + "  " + Loc.T("Deal of the day") : off, best ? new Color(0.86f, 0.18f, 0.14f) : UIKit.Gold, best ? Color.white : UIKit.Ink);
+            ShopLook.Tag(t, best ? off + "  " + Loc.T(super ? "Super deal" : "Deal of the day") : off, best ? hot : UIKit.Gold, best ? Color.white : UIKit.Ink);
             ShopLook.Name(t, item.displayName);
             if (owned)
             {

@@ -84,7 +84,7 @@ namespace Palace
             yield return Act(s, 2.3f, t =>
             {
                 float show = Part(t, 0f, 0.12f) * (1f - Part(t, 0.88f, 1f)), go = Part(t, 0.08f, 0.96f), x = Mathf.Lerp(start, end, go), shake = Mathf.Sin(t * 90f) * u * 0.012f;
-                spin -= Time.unscaledDeltaTime * 900f;
+                spin -= Dt * 900f;
                 foreach (var bar in track) bar.color = new Color(teal.r, teal.g, teal.b, 0.75f * show);
                 foreach (var (img, off, wheel) in parts)
                 {
@@ -142,7 +142,7 @@ namespace Palace
             float time = 0f;
             while (root != null && time < 2.6f)
             {
-                time += Time.unscaledDeltaTime;
+                time += Dt;
                 float gone = Mathf.Clamp01((time - 2.2f) / 0.4f);
                 for (int i = 0; i < hills.Count; i++)
                 {
@@ -187,7 +187,7 @@ namespace Palace
             float time = 0f;
             while (root != null && time < 2.6f)
             {
-                time += Time.unscaledDeltaTime;
+                time += Dt;
                 float come = Mathf.Clamp01(time / 0.95f), near = Mathf.Pow(come, 3.2f), gone = Mathf.Clamp01((time - 2.15f) / 0.45f), scale = Mathf.Lerp(0.05f, 1f, near) + 0.35f * gone * gone;
                 float rumble = near * (arrive ? 3f : 7f) * k;
                 Vector2 at = middle + new Vector2(0f, Mathf.Lerp(hh * 0.12f, hh * 0.02f, near)) + Random.insideUnitCircle * rumble;

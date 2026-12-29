@@ -9,12 +9,26 @@ namespace Palace
     // so only a few are ever moving at once and the shop stays smooth.
     public abstract class ShopShow : MonoBehaviour
     {
+        public static int TestWaiting => tiles.FindAll(t => !t.Shown).Count; // testing only
         public static bool Held; // the big preview is open: nothing new starts behind it
         private const float Pause = 1.2f; // the least time a tile rests between turns
 
         private static readonly List<ShopShow> tiles = new List<ShopShow>();
         private static int playing;
         private static float lastStart;
+
+        // How many may move at once: more while the game runs smoothly, fewer as soon as it doesn't.
+        private static float room = 7f, average = 1f / 60f;
+        private static int measured;
+
+        private static void Measure()
+        {
+            if (measured == Time.frameCount) return;
+            measured = Time.frameCount;
+            float aim = 1f / (Application.targetFrameRate > 0 ? Application.targetFrameRate : 60f), dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+            average = Mathf.Lerp(average, dt, 0.12f);
+            room = Mathf.Clamp(room + (average < aim * 1.2f ? 5f : average > aim * 1.45f ? -14f : 0f) * dt, 3f, 12f);
+        }
 
         protected bool Shown; // there is something to see while it rests
         private bool on;
@@ -48,8 +62,11 @@ namespace Palace
             on = false;
         }
 
+        protected bool Playing => on;
+
         private void Update()
         {
+            Measure();
             if (!Ready) return;
             float now = Time.unscaledTime;
             if (on)
@@ -63,9 +80,10 @@ namespace Palace
                 return;
             }
             bool still = GameSettings.AnimationScale <= 0f; // animations are off: just the picture
-            if (Held || Shown && (still || now - rested < Pause) || now - shownAt < 0.12f || now - lastStart < 0.1f) return;
+            if (Held || Shown && (still || now - rested < Pause) || now - shownAt < 0.05f || now - lastStart < (Shown ? 0.1f : 0.03f)) return;
             bool high = GameSettings.FrameRateIndex > 0;
-            if (playing >= (Shown ? high ? 3 : 2 : high ? 6 : 4) || !MyTurn()) return; // more at once while they first appear
+            int most = Mathf.FloorToInt(room);
+            if (playing >= (Shown ? Mathf.Min(most, high ? 5 : 3) : most) || !MyTurn()) return; // more at once while they first appear
             lastStart = began = now;
             on = true;
             playing++;
@@ -112,24 +130,30 @@ namespace Palace
             }
         }
 
-        // Scrolled away: it starts afresh when it comes back.
+        // Scrolled away: its best moment is kept for when it comes back, unless it was part way through.
         protected override void OnDisable()
         {
+            bool cutShort = Playing;
             base.OnDisable();
+            if (!cutShort) return;
             Shown = false;
             fade.alpha = 0f;
         }
 
+        // The first time it hurries, so there's something to see on every tile straight away.
+        private float speed;
+
         protected override void Begin()
         {
             fade.alpha = 0f;
-            fx.PlaySmall(style);
+            speed = Shown ? 1f : 2.5f;
+            fx.PlaySmall(style, speed);
         }
 
         protected override bool Play(float time)
         {
             if (GameSettings.AnimationScale > 0f) fade.alpha = Mathf.Clamp01(time / 0.15f);
-            return time < TableFx.BestMoment(style);
+            return time * speed < TableFx.BestMoment(style);
         }
 
         protected override void Rest()

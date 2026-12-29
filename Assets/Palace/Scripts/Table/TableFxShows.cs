@@ -124,7 +124,7 @@ namespace Palace
             float length = Mathf.Max(seconds * 0.55f, Tween.Scaled(seconds)), time = 0f;
             while (time < length && s.Root != null)
             {
-                time += Time.unscaledDeltaTime;
+                time += Dt;
                 step(Mathf.Clamp01(time / length));
                 yield return null;
             }
@@ -520,7 +520,7 @@ namespace Palace
                 for (int i = 0; i < s.N; i++)
                 {
                     if (flat[i] < 0f) continue;
-                    flat[i] += Time.unscaledDeltaTime;
+                    flat[i] += Dt;
                     float wobble = Mathf.Exp(-flat[i] * 9f) * Mathf.Sin(flat[i] * 55f);
                     s.Cards[i].localScale = new Vector3(1.3f - 0.3f * wobble, 0.16f + 0.10f * wobble, 1f);
                     s.Cards[i].anchoredPosition = s.Homes[i] - new Vector2(0f, u * 0.40f);

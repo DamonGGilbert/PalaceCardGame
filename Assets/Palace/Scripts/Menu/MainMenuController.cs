@@ -137,7 +137,8 @@ namespace Palace
             // Shop: today's deals while there are any, otherwise the free bonus coins still waiting today.
             bool adsOn = RewardedAds.Available || Shop.HasAdFree;
             int left = RewardedAds.RemainingToday;
-            shopInfo.text = DailyShop.Today().Count > 0 ? Loc.F("Up to {0}% off today", DailyShop.DealOfTheDayOff)
+            int off = DailyShop.BiggestOff;
+            shopInfo.text = off > 0 ? Loc.F("Up to {0}% off today", off)
                 : adsOn && left > 0 ? Loc.F("+{0} coins", RewardedAds.Reward) + "  ·  " + Loc.F("{0} left today", left)
                 : "";
 

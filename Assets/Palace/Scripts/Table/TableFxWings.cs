@@ -118,7 +118,7 @@ namespace Palace
             const float length = 3.1f;
             while (root != null && time < length)
             {
-                time += Time.unscaledDeltaTime;
+                time += Dt;
                 float spread = UIMotion.BackOut(Mathf.Clamp01(time / 0.8f)), gone = Mathf.Clamp01((time - length + 0.45f) / 0.45f);
                 float beat = Mathf.Sin(Mathf.Max(0f, time - 0.6f) * 4.6f) * Mathf.Clamp01((time - 0.6f) * 2f);
                 wings.Root.anchoredPosition = heart + new Vector2(0f, (18f * beat + 160f * gone * gone) * k);
@@ -137,9 +137,9 @@ namespace Palace
                     Flash(seat, new Color(1f, 0.96f, 0.85f, 0.9f), 520f * k);
                     Spray(seat, FxSprites.Star, AuroraGold, 20, 760f * k, 54f * k, 0.8f);
                 }
-                int now = Mathf.FloorToInt(beats += Time.unscaledDeltaTime * 4.6f / (Mathf.PI * 2f));
-                if (now != Mathf.FloorToInt(beats - Time.unscaledDeltaTime * 4.6f / (Mathf.PI * 2f)) && time > 0.7f) Sound(Sfx.Whoosh, 0.35f); // each beat
-                for (owed += Time.unscaledDeltaTime * 22f; owed >= 1f; owed -= 1f)
+                int now = Mathf.FloorToInt(beats += Dt * 4.6f / (Mathf.PI * 2f));
+                if (now != Mathf.FloorToInt(beats - Dt * 4.6f / (Mathf.PI * 2f)) && time > 0.7f) Sound(Sfx.Whoosh, 0.35f); // each beat
+                for (owed += Dt * 22f; owed >= 1f; owed -= 1f)
                     if (gone <= 0f) DropFeather(new Vector2(Random.Range(-1f, 1f) * hw, Random.Range(0.1f, 1f) * hh), 90f * k, 260f * k);
                 yield return null;
             }

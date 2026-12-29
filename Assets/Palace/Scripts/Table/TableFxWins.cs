@@ -136,9 +136,10 @@ namespace Palace
         }
 
         // The same show on a small tile: silent, fewer bits, and straight to the bang.
-        public void PlaySmall(CelebrationStyle style)
+        public void PlaySmall(CelebrationStyle style, float speed = 1f)
         {
             ClearSmall();
+            pace = speed;
             StartCoroutine(CelebrateRoutine(Vector2.zero, style));
         }
 
@@ -151,7 +152,7 @@ namespace Palace
             IEnumerator Routine()
             {
                 yield return Burn(cards, new Vector2(0f, -60f), 1.02f, style);
-                for (float waited = 0f; live.Count > 0 && waited < 0.7f; waited += Time.unscaledDeltaTime) yield return null;
+                for (float waited = 0f; live.Count > 0 && waited < 0.7f; waited += Dt) yield return null;
                 done();
             }
         }
@@ -207,7 +208,7 @@ namespace Palace
             float life = 0f;
             while (!small && life < 0.6f && root != null)
             {
-                life += Time.unscaledDeltaTime;
+                life += Dt;
                 float t = Mathf.Clamp01(life / 0.6f);
                 Vector2 bend = (at + middle) * 0.5f + new Vector2(hw * 0.35f, 60f * k), now = Vector2.Lerp(Vector2.Lerp(at, bend, t), Vector2.Lerp(bend, middle, t), t);
                 Emit(now, FxSprites.Dot, Vector2.zero, 0.4f, 120f * k, Color.Lerp(w.A, Color.white, 0.5f), Clear(w.B), 0f, 0f, 0f);
@@ -244,7 +245,7 @@ namespace Palace
             life = 0f;
             while (life < until && root != null)
             {
-                life += Time.unscaledDeltaTime;
+                life += Dt;
                 if (life >= shot)
                 {
                     shot += 0.36f;
@@ -268,12 +269,12 @@ namespace Palace
             StartCoroutine(Shock(root, middle, w.A, hw * 2.6f, 0f));
             Blast(w, middle, 40, 1000f * k, 44f * k);
             foreach (Vector2 home in homes) Blast(w, home, 16, 560f * k, 36f * k);
-            yield return new WaitForSecondsRealtime(1.05f);
+            yield return Wait(1.05f);
             if (root != null) Destroy(root.gameObject);
         }
 
         // The table dims and two fans of light turn behind everything.
-        private static IEnumerator Lights(RectTransform root, WinLook w, Rect area, Vector2 middle, float length)
+        private IEnumerator Lights(RectTransform root, WinLook w, Rect area, Vector2 middle, float length)
         {
             var shade = Layered(root, null, Color.clear, new Vector2(area.width + 600f, area.height + 600f), Vector2.zero);
             float fan = area.size.magnitude * 1.25f, time = 0f;
@@ -282,7 +283,7 @@ namespace Palace
             var glow = Layered(root, FxSprites.Dot, Clear(w.A), Vector2.one * (fan * 0.3f), middle); // fills the middle of the fans
             while (root != null)
             {
-                time += Time.unscaledDeltaTime;
+                time += Dt;
                 float on = Mathf.Clamp01(time / 0.5f) * Mathf.Clamp01((length - time) / 0.5f), boom = Mathf.Exp(-Mathf.Abs(time - 0.75f) * 4f);
                 shade.color = new Color(0.01f, 0.01f, 0.03f, 0.66f * on);
                 float rays = w.Smoky ? 0f : 1f;
@@ -318,9 +319,9 @@ namespace Palace
         }
 
         // A thick ring racing outwards.
-        private static IEnumerator Shock(RectTransform root, Vector2 at, Color c, float to, float delay)
+        private IEnumerator Shock(RectTransform root, Vector2 at, Color c, float to, float delay)
         {
-            if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
+            if (delay > 0f) yield return Wait(delay);
             if (root == null) yield break;
             var ring = Layered(root, FxSprites.Ring, c, Vector2.one * to, at);
             yield return Tween.Run(0.75f, t =>
@@ -333,7 +334,7 @@ namespace Palace
         }
 
         // A single soft flash over everything (never a strobe).
-        private static IEnumerator FlashScreen(RectTransform root, Rect area, Color c, float strength)
+        private IEnumerator FlashScreen(RectTransform root, Rect area, Color c, float strength)
         {
             var flash = Layered(root, null, Clear(c), new Vector2(area.width + 600f, area.height + 600f), Vector2.zero);
             yield return Tween.Run(0.5f, t => { if (flash != null) flash.color = new Color(c.r, c.g, c.b, strength * (1f - t)); }, e => e);
@@ -341,12 +342,12 @@ namespace Palace
         }
 
         // The big pictures: in with a crash, a proud wobble, then out with the last burst.
-        private static IEnumerator Heroes(RectTransform root, WinLook w, List<Image> heroes, List<Vector2> homes, float size, float hh, float length)
+        private IEnumerator Heroes(RectTransform root, WinLook w, List<Image> heroes, List<Vector2> homes, float size, float hh, float length)
         {
             float time = 0f;
             while (time < length && root != null)
             {
-                time += Time.unscaledDeltaTime;
+                time += Dt;
                 float come = Mathf.Clamp01(time / 0.38f), go = Mathf.Clamp01((time - length + 0.3f) / 0.3f);
                 float squash = time > 0.38f ? 0.16f * Mathf.Exp(-(time - 0.38f) * 5f) * Mathf.Sin(time * 34f) : 0f;
                 for (int i = 0; i < heroes.Count; i++)
@@ -397,7 +398,7 @@ namespace Palace
             const float stare = 1.7f, end = 2.95f;
             while (root != null && time < end)
             {
-                time += Time.unscaledDeltaTime;
+                time += Dt;
                 if (!stared && time >= stare)
                 {
                     stared = true;
@@ -416,7 +417,7 @@ namespace Palace
                     if (time < stare)
                     {
                         if (time >= e.nextLook) { e.look = Random.insideUnitCircle * new Vector2(0.24f, 0.07f) * e.size; e.nextLook = time + Random.Range(0.18f, 0.45f); }
-                        e.iris.anchoredPosition = Vector2.Lerp(e.iris.anchoredPosition, e.look, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 22f));
+                        e.iris.anchoredPosition = Vector2.Lerp(e.iris.anchoredPosition, e.look, 1f - Mathf.Exp(-Dt * 22f));
                     }
                     else
                     {
@@ -435,20 +436,20 @@ namespace Palace
         // What makes each win its own: dragon fire, rockets, lightning, paint on the glass...
         private IEnumerator Signature(CelebrationStyle style, WinLook w, RectTransform root, List<Vector2> homes, Vector2 middle, float k, float hw, float hh, float size)
         {
-            yield return new WaitForSecondsRealtime(0.3f);
+            yield return Wait(0.3f);
             const float last = 2.3f;
             float time = 0f;
-            bool Going() { time += Time.unscaledDeltaTime; return root != null && time < last; }
-            var tick = new WaitForSecondsRealtime(0.03f);
+            bool Going() { time += Dt; return root != null && time < last; }
+            var tick = Wait(0.03f);
             float begun = Time.unscaledTime;
-            bool Still() { time = Time.unscaledTime - begun; return root != null && time < last; } // for loops that wait between steps
+            bool Still() { time = (Time.unscaledTime - begun) * pace; return root != null && time < last; } // for loops that wait between steps
             switch (style)
             {
                 case CelebrationStyle.Fireworks:
                     for (int i = 0; i < 10 && root != null; i++)
                     {
                         StartCoroutine(RocketUp(new Vector2(Random.Range(-0.85f, 0.85f) * hw, -hh), new Vector2(Random.Range(-0.85f, 0.85f) * hw, Random.Range(0.15f, 0.85f) * hh), Bright[i % Bright.Length], k));
-                        yield return new WaitForSecondsRealtime(i > 5 ? 0.1f : 0.24f);
+                        yield return Wait(i > 5 ? 0.1f : 0.24f);
                     }
                     break;
 
@@ -491,7 +492,7 @@ namespace Palace
                         }
                         StartCoroutine(FlashScreen(root, Layer.rect, new Color(0.75f, 0.88f, 1f), count == 5 ? 0.5f : 0.22f));
                         Sound(Sfx.Thunder, count == 5 ? 0.7f : 0.4f);
-                        yield return new WaitForSecondsRealtime(i == 5 ? 0.6f : 0.36f);
+                        yield return Wait(i == 5 ? 0.6f : 0.36f);
                     }
                     break;
 
@@ -511,7 +512,7 @@ namespace Palace
                             splat.rectTransform.anchoredPosition = hit - new Vector2(0f, 130f * k * t * t);
                             splat.color = new Color(c.r, c.g, c.b, Mathf.Clamp01((1f - t) * 3f));
                         }, e => e));
-                        yield return new WaitForSecondsRealtime(0.2f);
+                        yield return Wait(0.2f);
                     }
                     break;
 
@@ -601,7 +602,7 @@ namespace Palace
                                 thick, new Color(0.3f, 0.28f, 0.36f, 0f), 20f, 30f, 40f);
                         Emit(middle + Random.insideUnitCircle * hw * 0.5f, FxSprites.Puff, Random.insideUnitCircle * 120f * k, 1.2f, Random.Range(200f, 360f) * k,
                             new Color(0.2f, 0.19f, 0.26f, 0.8f), new Color(0.2f, 0.19f, 0.26f, 0f), 10f, 40f, 30f);
-                        yield return new WaitForSecondsRealtime(0.045f);
+                        yield return Wait(0.045f);
                     }
                     break;
                 }
@@ -681,7 +682,7 @@ namespace Palace
                             Emit(new Vector2(side * hw, Random.Range(-hh, hh * 0.3f)), FxSprites.Puff, new Vector2(-side * Random.Range(260f, 620f), Random.Range(20f, 120f)) * k, 1.4f, Random.Range(240f, 420f) * k,
                                 new Color(w.B.r, w.B.g, w.B.b, 0.5f), Clear(w.B), 20f, 30f, 30f);
                         Emit(new Vector2(Random.Range(-hw, hw), Random.Range(-hh, hh)), FxSprites.Sparkle, Vector2.zero, 0.7f, Random.Range(40f, 90f) * k, Color.white, Clear(w.A), 0f, 140f, 0f);
-                        yield return new WaitForSecondsRealtime(0.05f);
+                        yield return Wait(0.05f);
                     }
                     break;
 
@@ -708,7 +709,7 @@ namespace Palace
                     while (Still())
                     {
                         Emit(new Vector2(Random.Range(-hw, hw), -hh), FxSprites.Puff, new Vector2(Random.Range(-120f, 120f), Random.Range(120f, 320f)) * k, 1.3f, Random.Range(200f, 360f) * k, new Color(0.85f, 0.62f, 0.38f, 0.55f), new Color(0.6f, 0.4f, 0.22f, 0f), 0f, 20f, 20f);
-                        yield return new WaitForSecondsRealtime(0.05f);
+                        yield return Wait(0.05f);
                     }
                     break;
 
@@ -726,7 +727,7 @@ namespace Palace
                             b.rectTransform.anchoredPosition = new Vector2(x + Mathf.Sin(t * 7f + sway) * 34f * k, Mathf.Lerp(-hh - big, hh + big, t));
                             if (t >= 1f) Destroy(b.gameObject);
                         }, e => e));
-                        yield return new WaitForSecondsRealtime(0.1f);
+                        yield return Wait(0.1f);
                     }
                     break;
                 }
@@ -739,7 +740,7 @@ namespace Palace
             float t = 0f;
             while (t < 1f)
             {
-                t = Mathf.Min(1f, t + Time.unscaledDeltaTime / 0.42f);
+                t = Mathf.Min(1f, t + Dt / 0.42f);
                 Emit(Vector2.Lerp(from, to, 1f - (1f - t) * (1f - t)), FxSprites.Dot, new Vector2(Random.Range(-30f, 30f), -120f), 0.4f, 30f * k, new Color(1f, 0.9f, 0.6f), new Color(1f, 0.4f, 0.1f, 0f), -100f, 0f, 0f);
                 yield return null;
             }
@@ -763,7 +764,7 @@ namespace Palace
             for (int shape = 0; shape < 3 && bolt != null; shape++)
             {
                 bolt.Strike(from, foot, 17f * k * (1f - 0.2f * shape), 0.13f, 5);
-                for (float t = 0f; t < 0.11f && bolt != null; t += Time.unscaledDeltaTime)
+                for (float t = 0f; t < 0.11f && bolt != null; t += Dt)
                 {
                     bolt.color = new Color(1f, 1f, 1f, 1f - t / 0.11f * (shape == 2 ? 1f : 0.55f));
                     yield return null;

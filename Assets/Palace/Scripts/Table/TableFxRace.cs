@@ -138,7 +138,7 @@ namespace Palace
             bool second = false;
             yield return Act(s, 1.95f, t =>
             {
-                float dt = Time.unscaledDeltaTime;
+                float dt = Dt;
                 clock += dt;
                 if (!second && t > 0.42f) { second = true; Sound(Sfx.Whoosh, 0.8f); }
                 float come = Part(t, 0f, 0.14f), go = Part(t, 0.80f, 1f), here = come * (1f - go);
@@ -205,7 +205,7 @@ namespace Palace
                 Sound(Sfx.Whoosh, 0.6f);
                 while (time < 0.75f && root != null)
                 {
-                    time += Time.unscaledDeltaTime;
+                    time += Dt;
                     float x = Mathf.Lerp(-1f, 1f, time / 0.75f) * (hw + length) * way;
                     car.rectTransform.anchoredPosition = new Vector2(x, y);
                     foreach (var w in wheels) w.rectTransform.localEulerAngles = new Vector3(0f, 0f, -time * 2400f);
@@ -215,7 +215,7 @@ namespace Palace
                     yield return null;
                 }
                 if (car != null) Destroy(car.gameObject);
-                yield return new WaitForSecondsRealtime(0.12f);
+                yield return Wait(0.12f);
             }
         }
 
@@ -227,7 +227,7 @@ namespace Palace
             foreach (Vector2 _ in homes) funnels.Add(Layered(root, BurnArt.Tornado(0), Color.clear, new Vector2(tall * 0.8f, tall), Vector2.zero));
             while (root != null && (still() || fade > 0f))
             {
-                float dt = Time.unscaledDeltaTime;
+                float dt = Dt;
                 time += dt;
                 fade = Mathf.MoveTowards(fade, still() ? 1f : 0f, dt * 2.4f);
                 for (int i = 0; i < funnels.Count; i++)

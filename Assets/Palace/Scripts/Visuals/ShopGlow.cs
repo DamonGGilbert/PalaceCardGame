@@ -45,7 +45,7 @@ namespace Palace
             MenuFx.Shine(button);
         }
 
-        private void Update()
+        private void LateUpdate()
         {
             if (!UIMotion.Enabled) { Tint(Colours[0], 0.7f); return; }
             float t = Time.unscaledTime / Each;
@@ -56,7 +56,16 @@ namespace Palace
         private void Tint(Color c, float glow)
         {
             face.color = c;
-            if (halo != null) halo.color = new Color(c.r, c.g, c.b, glow);
+            if (halo == null) return;
+            // The light grows with the button as it pops in, so it's never there on its own.
+            float shown = Mathf.Clamp01(transform.localScale.x);
+            halo.color = new Color(c.r, c.g, c.b, glow * shown * shown);
+            halo.transform.localScale = Vector3.one * shown;
+        }
+
+        private void OnDisable()
+        {
+            if (halo != null) halo.color = Color.clear;
         }
     }
 }

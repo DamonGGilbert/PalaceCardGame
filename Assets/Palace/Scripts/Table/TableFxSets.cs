@@ -212,7 +212,7 @@ namespace Palace
             yield return Act(s, Mathf.Min(1.9f, whole + 0.35f), t =>
             {
                 float come = UIMotion.BackOut(Part(t, 0f, 0.16f)), go = Part(t, 0.9f, 1f);
-                turn += Time.unscaledDeltaTime * (150f + 90f * Part(t, 0.1f, 0.3f));
+                turn += Dt * (150f + 90f * Part(t, 0.1f, 0.3f));
                 Vector2 off = new Vector2(0f, apart + (1f - come) * u * 2.2f + go * go * u * 2.4f), shake = Random.insideUnitCircle * (u * 0.012f * Part(t, 0.15f, 0.2f) * (1f - go));
                 top.rectTransform.anchoredPosition = nip + off + shake;
                 bottom.rectTransform.anchoredPosition = nip - off + shake;
@@ -279,7 +279,7 @@ namespace Palace
                 }
                 puddle.color = new Color(0.3f, 0.58f, 0.9f, 0.55f * Part(t, 0.25f, 0.7f) * (1f - gone));
                 puddle.rectTransform.localScale = new Vector3(0.4f + 0.6f * Part(t, 0.25f, 0.8f), 1f, 1f);
-                owed += pour * Time.unscaledDeltaTime * 230f;
+                owed += pour * Dt * 230f;
                 for (; owed >= 1f; owed -= 1f)
                 {
                     float x = Random.Range(-1f, 1f) * wide;
@@ -388,7 +388,7 @@ namespace Palace
             float time = 0f;
             while (root != null && time < 2.6f)
             {
-                time += Time.unscaledDeltaTime;
+                time += Dt;
                 float open = Tween.EaseInOut(Mathf.Clamp01((time - 0.1f) / 0.75f)), gone = 1f - Mathf.Clamp01((time - 2.2f) / 0.4f);
                 float at = Mathf.Lerp(hw * 0.52f, hw * 1.28f, open), thin = Mathf.Lerp(1f, 0.55f, open);
                 left.rectTransform.anchoredPosition = new Vector2(-at, 0f);
@@ -435,7 +435,7 @@ namespace Palace
             float time = 0f, puff = 0.3f, clank = 0.3f;
             while (root != null && time < 2.6f)
             {
-                time += Time.unscaledDeltaTime;
+                time += Dt;
                 float come = UIMotion.BackOut(Mathf.Clamp01(time / 0.45f)), gone = Mathf.Clamp01((time - 2.2f) / 0.4f);
                 foreach (var c in cogs)
                 {
@@ -474,7 +474,7 @@ namespace Palace
             float time = 0f;
             while (root != null && time < 2.6f)
             {
-                float dt = Time.unscaledDeltaTime;
+                float dt = Dt;
                 time += dt;
                 float on = Mathf.Clamp01(time / 0.25f) * (1f - Mathf.Clamp01((time - 2.2f) / 0.4f));
                 foreach (var r in rain)
@@ -514,7 +514,7 @@ namespace Palace
             int beats = 0;
             while (root != null && time < 2.6f)
             {
-                time += Time.unscaledDeltaTime;
+                time += Dt;
                 float next = beats / 2 * 0.72f + (beats % 2 == 0 ? 0.05f : 0.24f);
                 if (time > next && beats < 6)
                 {

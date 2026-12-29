@@ -129,7 +129,7 @@ namespace Palace
             room.localScale = Vector3.one * Mathf.Min(size.x / 440f, size.y / 540f);
             float spare = Mathf.Max(0f, size.y / room.localScale.x - 540f) * 0.25f; // tall screens spread out a little
 
-            DrawSeat(room, 192f + spare);
+            DrawSeat(room, 184f + spare);
 
             // Your table, or the burn or win you tapped, playing.
             var middle = Placed(room, "Table", new Vector2(0f, 12f), 1.4f);

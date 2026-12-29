@@ -398,6 +398,11 @@ namespace Palace
 
         // A win played small and silent on its Customise tile (WinTile).
         private bool small, frozen;
+
+        // How fast shows run: a shop tile's first showing hurries to its best moment. Always 1 in a game.
+        private float pace = 1f;
+        private float Dt => Time.unscaledDeltaTime * pace;
+        private WaitForSecondsRealtime Wait(float seconds) => new WaitForSecondsRealtime(seconds / pace);
         private void Sound(Sfx sfx, float volume = 1f) { if (!small) AudioManager.Play(sfx, volume); }
         private void Note(int semitone, float volume = 1f) { if (!small) AudioManager.PlayNote(semitone, volume); }
         private void Buzz() { if (!small) Haptics.Buzz(); }
@@ -560,7 +565,7 @@ namespace Palace
             float time = 0f;
             while (time < duration)
             {
-                time += Time.unscaledDeltaTime;
+                time += Dt;
                 float t = Mathf.Clamp01(time / duration);
                 for (int i = 0; i < n; i++)
                 {
@@ -773,7 +778,7 @@ namespace Palace
             foreach (var (_, length, _) in tune) total += length * eighth;
             while (root != null && played < total)
             {
-                played = Time.unscaledTime - born;
+                played = (Time.unscaledTime - born) * pace;
                 while (notes.Count < tune.Length && played >= next)
                 {
                     int i = notes.Count;
@@ -891,7 +896,7 @@ namespace Palace
                 Vector2 p = at + new Vector2(Random.Range(-470f, 470f), Random.Range(170f, 330f));
                 if (i % 12 == 0) Emit(p, FxSprites.Football, new Vector2(Random.Range(-70f, 70f), Random.Range(-40f, 60f)), 1.9f, Random.Range(34f, 52f), Color.white, new Color(1f, 1f, 1f, 0f), -420f, Random.Range(-300f, 300f), 0f);
                 else Emit(p, null, new Vector2(Random.Range(-70f, 70f), Random.Range(-60f, 20f)), Random.Range(1.5f, 2.2f), Random.Range(11f, 18f), c, new Color(c.r, c.g, c.b, 0f), -260f, Random.Range(-420f, 420f), 60f, 0.55f);
-                if (i % 8 == 7) yield return new WaitForSecondsRealtime(0.05f);
+                if (i % 8 == 7) yield return Wait(0.05f);
             }
         }
 
@@ -946,7 +951,7 @@ namespace Palace
         private void Update()
         {
             if (frozen) return;
-            float dt = Time.unscaledDeltaTime;
+            float dt = Dt;
             TickPieces(dt);
             for (int i = live.Count - 1; i >= 0; i--)
             {
