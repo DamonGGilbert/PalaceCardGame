@@ -584,8 +584,7 @@ namespace Palace
                 {
                     var text = UIBuild.Text("Name", tile, PreviewName, 46f, style.face, area, centre,
                         TextAlignmentOptions.Center, UIKit.Font, true, false);
-                    text.outlineWidth = style.outlineWidth;
-                    text.outlineColor = style.outline;
+                    UIBuild.Outline(text, style.outlineWidth, style.outline);
                     break;
                 }
                 case FontSkin font:

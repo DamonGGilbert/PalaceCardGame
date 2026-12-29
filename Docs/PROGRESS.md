@@ -511,3 +511,6 @@
 - [x] Buttons round the edge of the main menu and on Daily games are slightly smaller
 - [x] Unused code removed, and one place now sets up a single player game
 - [ ] Not yet tried on a real phone
+
+## Shop error fixed, 29 Dec 2026
+- [x] Going from the Shop to another tab with an outlined name style on no longer gives an error or leaves the tab empty. All outlined text now goes through one safe helper, and a new test covers it

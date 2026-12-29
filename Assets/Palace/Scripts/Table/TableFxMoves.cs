@@ -82,8 +82,7 @@ namespace Palace
             var glow = Spark(FxSprites.Dot, Color.clear, 1f, at);
             glow.rectTransform.sizeDelta = new Vector2(420f, 190f);
             var text = UIBuild.Text("Tag", Layer, words, 46f + heat * 6f, colour, new Vector2(420f, 100f), at, TextAlignmentOptions.Center, UIKit.Font, true);
-            text.outlineWidth = 0.24f;
-            text.outlineColor = new Color32(40, 14, 4, 255);
+            UIBuild.Outline(text, 0.24f, new Color32(40, 14, 4, 255));
             var rt = text.rectTransform;
             rt.localEulerAngles = new Vector3(0f, 0f, 7f);
             TextGleam.Add(text, 0f, 0.2f, 0.45f);

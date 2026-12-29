@@ -275,8 +275,7 @@ namespace Palace
         {
             var text = UIBuild.Text("Announce", FxRoot, message, size, color, new Vector2(900f, 120f), position,
                 TextAlignmentOptions.Center, tableTheme != null ? tableTheme.font : null, true);
-            text.outlineWidth = 0.18f;
-            text.outlineColor = new Color32(0, 0, 0, 200);
+            UIBuild.Outline(text, 0.18f, new Color32(0, 0, 0, 200));
             StartCoroutine(AnnounceRoutine(text));
         }
 

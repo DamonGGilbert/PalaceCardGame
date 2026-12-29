@@ -179,8 +179,7 @@ namespace Palace
             name.fontSizeMax = 32f * (ownFont ? font.sizeScale : 1f);
             if (styled)
             {
-                name.outlineWidth = style.outlineWidth;
-                name.outlineColor = style.outline;
+                UIBuild.Outline(name, style.outlineWidth, style.outline);
             }
 
             wearingPicture = tryingPicture;

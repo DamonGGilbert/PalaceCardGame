@@ -23,8 +23,7 @@ namespace Palace
             call.glow.raycastTarget = call.flash.raycastTarget = false;
             var text = UIKit.Label(root, "YOUR TURN", 56f, new Vector2(430f, 70f), new Vector2(0f, 25f), TextAlignmentOptions.Center, Gold, true);
             Fit(text, 56f);
-            text.outlineWidth = 0.18f;
-            text.outlineColor = new Color32(60, 22, 0, 255);
+            UIBuild.Outline(text, 0.18f, new Color32(60, 22, 0, 255));
             call.title = text.rectTransform;
             TextGleam.Add(text, 1.8f, 0.5f, 0.8f);
             call.need = UIKit.Label(root, "", 28f, new Vector2(430f, 38f), new Vector2(0f, -26f), TextAlignmentOptions.Center, UIKit.Text, true);

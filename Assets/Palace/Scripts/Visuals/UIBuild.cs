@@ -63,6 +63,14 @@ namespace Palace
             return img;
         }
 
+        // Always outline text through here. TextMeshPro crashes if it's outlined while hidden, unless its renderer has been asked for first.
+        public static void Outline(TextMeshProUGUI text, float width, Color32 colour)
+        {
+            _ = text.canvasRenderer;
+            text.outlineWidth = width;
+            text.outlineColor = colour;
+        }
+
         public static TextMeshProUGUI Text(string name, Transform parent, string text, float fontSize, Color color,
             Vector2 size, Vector2 position, TextAlignmentOptions alignment, TMP_FontAsset font = null, bool bold = false,
             bool uiText = true)

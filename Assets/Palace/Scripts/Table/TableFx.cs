@@ -871,8 +871,7 @@ namespace Palace
             Ripple(root.anchoredPosition + corner, new Color(team.r, team.g, team.b, 0.95f));
             // Inside the net, so the big WINS banner never covers it.
             var shout = UIKit.Label(root, "GOAL!", 92f, new Vector2(700f, 120f), new Vector2(0f, size * -0.2f), TMPro.TextAlignmentOptions.Center, Color.white, true);
-            shout.outlineWidth = 0.22f;
-            shout.outlineColor = new Color32(255, 255, 255, 255);
+            UIBuild.Outline(shout, 0.22f, new Color32(255, 255, 255, 255));
             StartCoroutine(GoalConfetti(root.anchoredPosition, team));
             yield return Tween.Run(1.7f, t =>
             {

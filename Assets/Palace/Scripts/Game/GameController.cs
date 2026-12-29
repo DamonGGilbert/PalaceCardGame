@@ -3114,8 +3114,7 @@ namespace Palace
             UIBuild.Image("Pin", srt, UIKit.CircleSprite, ink, new Vector2(10f, 10f), Vector2.zero).raycastTarget = false;
             speedLabel = UIBuild.Text("SpeedText", srt, "x1", 32f, Color.white, new Vector2(90f, 50f), new Vector2(82f, 0f),
                 TextAlignmentOptions.Left, UIKit.Font, true, false);
-            speedLabel.outlineWidth = 0.3f;
-            speedLabel.outlineColor = new Color32(0, 0, 0, 220);
+            UIBuild.Outline(speedLabel, 0.3f, new Color32(0, 0, 0, 220));
             speedButton.gameObject.SetActive(false);
 
             // Under the clock, once you've finished: straight to the results.

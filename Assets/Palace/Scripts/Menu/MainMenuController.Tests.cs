@@ -659,6 +659,25 @@ namespace Palace
             int bad = 0;
             void Check(string what, bool ok) { if (!ok) bad++; Debug.Log("[Fixes] " + (ok ? "ok: " : "WRONG: ") + what); }
 
+            // From the Shop, where your look is hidden, to another tab with an outlined name on: it used to crash.
+            NameStyle outlined = CosmeticLibrary.Instance.nameStyles.Find(n => n.outlineWidth > 0f);
+            Show(customisePanel);
+            customise.OpenShop();
+            yield return null;
+            bool drawn = false;
+            try
+            {
+                customise.TestTryOn(CosmeticCategory.NameStyle, outlined.id, false);
+                customise.TestShow(CosmeticCategory.Table, 1f);
+                drawn = true;
+            }
+            catch (NullReferenceException) { }
+            yield return null;
+            Check("shop: an outlined name is drawn while hidden, and keeps its outline",
+                drawn && customisePanel.GetComponentsInChildren<TextMeshProUGUI>().Any(t => t.name == "Name" && Mathf.Approximately(t.outlineWidth, outlined.outlineWidth)));
+            customise.TestLeave();
+            Show(mainPanel);
+
             int realCoins = Cosmetics.Coins, realPicture = GameSettings.Avatar;
             string realName = GameSettings.PlayerName, realSaved = PlayerPrefs.GetString("palace.cloud.savedAt", "0");
             bool hadOld = PlayerPrefs.HasKey("palace.cloud.oldsave");

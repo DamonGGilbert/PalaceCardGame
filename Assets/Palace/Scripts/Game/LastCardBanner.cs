@@ -95,8 +95,7 @@ namespace Palace
             string titleText = win ? Loc.T(isYou ? "WIN!" : "WINS!") : shed ? Loc.T("SHEDHEAD!") : Loc.T("LAST CARD");
             var title = UIBuild.Text("Title", holder, titleText, win ? 150f : big ? 112f : 96f, accent, new Vector2(1600f, win ? 180f : 140f),
                 new Vector2(0f, win ? -12f : big ? -22f : -18f), TextAlignmentOptions.Center, UIKit.Font, true, false);
-            title.outlineWidth = 0.2f;
-            title.outlineColor = new Color32(0, 0, 0, 220);
+            UIBuild.Outline(title, 0.2f, new Color32(0, 0, 0, 220));
             title.alpha = 0f;
             TextMeshProUGUI place = null;
             if (win)

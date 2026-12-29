@@ -150,13 +150,11 @@ namespace Palace
             if (style != null && style.outlineWidth > 0f)
             {
                 text.color = style.face;
-                text.outlineWidth = style.outlineWidth;
-                text.outlineColor = style.outline;
+                UIBuild.Outline(text, style.outlineWidth, style.outline);
             }
             else if (banner != null && banner.textOutline > 0f)
             {
-                text.outlineWidth = banner.textOutline;
-                text.outlineColor = new Color32(20, 12, 6, 255);
+                UIBuild.Outline(text, banner.textOutline, new Color32(20, 12, 6, 255));
             }
             if (!string.IsNullOrEmpty(p.crewTag))
                 UIKit.Label(parent, Crew.TagPrefix(p.crewTag, p.crewColour).Trim(), 34f, new Vector2(260f, 60f), pos + new Vector2(385f, 0f), TextAlignmentOptions.Left, UIKit.Text, true);

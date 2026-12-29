@@ -562,8 +562,7 @@ namespace Palace
         private void ShowToast(string text)
         {
             var label = UIKit.Label(root.parent, text, 46f, new Vector2(1200f, 80f), new Vector2(0f, 40f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            label.outlineWidth = 0.2f;
-            label.outlineColor = new Color32(30, 18, 8, 255);
+            UIBuild.Outline(label, 0.2f, new Color32(30, 18, 8, 255));
             label.raycastTarget = false;
             StartCoroutine(FloatAway(label));
         }
@@ -846,8 +845,7 @@ namespace Palace
             var nameText = UIBuild.Text("Title", mark.transform, "SHEDHEAD", hasLogo ? 112f : 150f, UIKit.Gold, new Vector2(1200f, 160f),
                 new Vector2(0f, hasLogo ? -310f : 0f), TextAlignmentOptions.Center, UIKit.Font, true);
             nameText.characterSpacing = 14f;
-            nameText.outlineWidth = 0.18f;
-            nameText.outlineColor = new Color32(0, 0, 0, 200);
+            UIBuild.Outline(nameText, 0.18f, new Color32(0, 0, 0, 200));
             var sub = UIBuild.Text("Subtitle", layer, Tagline, 34f, UIKit.Muted, new Vector2(1200f, 60f),
                 new Vector2(0f, -300f), TextAlignmentOptions.Center, UIKit.Font, true);
             sub.characterSpacing = 8f;
@@ -924,8 +922,7 @@ namespace Palace
             halo.raycastTarget = false;
             var title = UIKit.Label(p, "SHEDHEAD", tight ? 96f : 122f, new Vector2(tight ? 860f : 1100f, 190f), new Vector2(tight ? 40f : 0f, 420f), TextAlignmentOptions.Center, UIKit.Gold, true);
             title.characterSpacing = 16f;
-            title.outlineWidth = 0.12f;
-            title.outlineColor = new Color32(0, 0, 0, 180);
+            UIBuild.Outline(title, 0.12f, new Color32(0, 0, 0, 180));
             title.gameObject.AddComponent<Bob>().Height = 7f;
             var sub = UIKit.Label(p, Tagline, 26f, new Vector2(1100f, 44f), new Vector2(0f, 322f), TextAlignmentOptions.Center, UIKit.Muted, true);
             sub.characterSpacing = 4f;

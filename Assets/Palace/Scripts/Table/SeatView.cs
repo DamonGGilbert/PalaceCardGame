@@ -381,8 +381,7 @@ namespace Palace
             nameText.color = OnDark(skin.text);
             if (skin.textOutline > 0f)
             {
-                nameText.outlineWidth = skin.textOutline;
-                nameText.outlineColor = new Color32(20, 12, 6, 255);
+                UIBuild.Outline(nameText, skin.textOutline, new Color32(20, 12, 6, 255));
             }
             SetTurn(isTurn);
         }
@@ -482,13 +481,11 @@ namespace Palace
         {
             if (nameStyle != null)
             {
-                nameText.outlineWidth = nameStyle.outlineWidth;
-                nameText.outlineColor = nameStyle.outline;
+                UIBuild.Outline(nameText, nameStyle.outlineWidth, nameStyle.outline);
             }
             else if (banner != null && banner.textOutline > 0f)
             {
-                nameText.outlineWidth = banner.textOutline;
-                nameText.outlineColor = new Color32(20, 12, 6, 255);
+                UIBuild.Outline(nameText, banner.textOutline, new Color32(20, 12, 6, 255));
             }
         }
 
@@ -499,8 +496,7 @@ namespace Palace
             nameStyle = style != null && style.outlineWidth > 0f ? style : null;
             if (nameStyle == null) return;
             nameText.color = style.face;
-            nameText.outlineWidth = style.outlineWidth;
-            nameText.outlineColor = style.outline;
+            UIBuild.Outline(nameText, style.outlineWidth, style.outline);
         }
 
         // A fan of card backs that grows with the hand, and a count coloured by how close they are to going out.
@@ -535,8 +531,7 @@ namespace Palace
             rt.anchoredPosition = new Vector2(50f, 2f);
             countText.rectTransform.sizeDelta = new Vector2(BubbleSize, BubbleSize);
             countText.fontSize = 40f;
-            countText.outlineWidth = 0.2f;
-            countText.outlineColor = new Color32(0, 0, 0, 160);
+            UIBuild.Outline(countText, 0.2f, new Color32(0, 0, 0, 160));
             if (countLabel != null)
             {
                 countLabel.fontSize = 19f;
@@ -650,8 +645,7 @@ namespace Palace
                 TextAlignmentOptions.Center, plainFont != null ? plainFont : (tableTheme != null ? tableTheme.font : null), true, false);
             countLabel = UIBuild.Text("Cards", countBubble.transform, "cards", 15f, new Color(1f, 1f, 1f, 0.85f), new Vector2(70f, 20f),
                 new Vector2(0f, -36f), TextAlignmentOptions.Center, plainFont != null ? plainFont : (tableTheme != null ? tableTheme.font : null), true);
-            countLabel.outlineWidth = 0.25f;
-            countLabel.outlineColor = new Color32(0, 0, 0, 200);
+            UIBuild.Outline(countLabel, 0.25f, new Color32(0, 0, 0, 200));
         }
 
         private TextMeshProUGUI countLabel;

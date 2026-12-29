@@ -120,8 +120,7 @@ namespace Palace
                 label.lineSpacing = -18f;
                 if (!prizes[i].Jackpot)
                 {
-                    label.outlineWidth = 0.2f;
-                    label.outlineColor = new Color32(0, 0, 0, 150);
+                    UIBuild.Outline(label, 0.2f, new Color32(0, 0, 0, 150));
                 }
                 label.rectTransform.localEulerAngles = new Vector3(0f, 0f, deg <= 180f ? 90f - deg : 270f - deg);
             }

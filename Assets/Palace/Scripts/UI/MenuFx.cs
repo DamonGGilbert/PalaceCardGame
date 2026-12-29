@@ -115,8 +115,7 @@ namespace Palace
             var shade = UIBuild.Image("Shade", layer, FxSprites.Dot, new Color(0f, 0f, 0f, 0.85f), new Vector2(900f, 360f), at); // dark behind it, so it stands out over the buttons
             shade.raycastTarget = false;
             var text = UIKit.Label(layer, "+" + Cosmetics.Amount(amount), 110f, new Vector2(900f, 150f), at, TextAlignmentOptions.Center, new Color(1f, 0.86f, 0.36f), true);
-            text.outlineWidth = 0.22f;
-            text.outlineColor = new Color32(70, 34, 4, 255);
+            UIBuild.Outline(text, 0.22f, new Color32(70, 34, 4, 255));
             TextGleam.Add(text, 0f, 0.3f);
             yield return Tween.Run(1.5f, t =>
             {
