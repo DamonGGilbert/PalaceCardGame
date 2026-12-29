@@ -14,7 +14,6 @@ namespace Palace
             public int Amount;   // coins or XP (CoinsAndSpin: the coins)
         }
 
-        // The week, Day 1 to Day 7.
         public static readonly Reward[] Week =
         {
             new Reward { Type = Kind.Coins, Amount = 75 },
@@ -42,10 +41,9 @@ namespace Palace
         // Which week of an unbroken streak a day streak is in (days 1-7 = week 1, 8-14 = week 2...).
         public static int WeekFor(int streak) => (Math.Max(1, streak) - 1) / 7 + 1;
 
-        // The current week of the streak.
         public static int CurrentWeek => WeekFor(Progress.DayStreak);
 
-        // The weekly prize grows every week you keep the streak going: 500, 750, 1,000, then 1,250 coins (+ a free spin).
+        // The Day 7 prize grows with each week of the streak: 500, 750, 1,000, then 1,250 coins.
         public const int BigPrizeStart = 500, BigPrizeStep = 250, BigPrizeMax = 1250;
         public static int BigPrize(int week) => Mathf.Min(BigPrizeMax, BigPrizeStart + BigPrizeStep * Mathf.Max(0, week - 1));
 

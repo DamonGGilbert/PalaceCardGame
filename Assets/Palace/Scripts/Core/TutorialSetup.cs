@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace Palace.Core
 {
-    // The guided first game: you plus two easy computer players, with the deck stacked so the lesson starts well.
+    // The guided first game: you and two easy computers, with a stacked deck.
     public static class TutorialSetup
     {
         public const int Players = 3;

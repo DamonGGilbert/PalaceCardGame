@@ -12,7 +12,7 @@ using Unity.Services.Core;
 
 namespace Palace
 {
-    // Backs up coins, unlocked cosmetics, equipped items and purchases to Unity Cloud Save, and restores them on another phone.
+    // Backs up coins, unlocks, equipped items and purchases to Unity Cloud Save.
     public static class CloudProgress
     {
         private const string CloudKey = "palace_progress";
@@ -111,7 +111,7 @@ namespace Palace
             return snap;
         }
 
-        // Coins are added up, not overwritten: the cloud's coins, plus what was won or spent here since this save last matched it.
+        // Coins are merged, not overwritten: the cloud's total plus what changed here since they last matched.
         private static int MergedCoins(string player, Snapshot remote, bool firstTime)
         {
             int here = Cosmetics.Coins;
@@ -138,7 +138,7 @@ namespace Palace
             PlayerPrefs.SetInt(SyncedKey + player, remote.coins);
             Cosmetics.SetCoinsFromCloud(coins); // saves both together
 
-            // What you wear, your name and picture: the newer copy, and always the cloud's when signing in on a new phone.
+            // Look, name and picture: the newer copy wins, but always the cloud's on a new phone.
             if (remote.savedAt > LocalSavedAt || (firstTime && PlayerPrefs.GetInt(OldSaveKey, 0) == 0))
             {
                 foreach (string pair in remote.equipped)
@@ -232,7 +232,7 @@ namespace Palace
             }
         }
 
-        // Settings > Cloud save: sign in with Google Play Games / Game Center so progress follows you to a new phone.
+        // Settings > Cloud save: sign in so progress follows you to a new phone.
         public static async void SignInWithAccount()
         {
             if (!Supported || Busy) return;
@@ -309,7 +309,7 @@ namespace Palace
                 catch (AuthenticationException e) when (e.ErrorCode == AuthenticationErrorCodes.AccountAlreadyLinked
                                                         || e.ErrorCode == AuthenticationErrorCodes.AccountLinkLimitExceeded)
                 {
-                    // That Google account already has a player (or this one is linked already): sign in as it. Codes are single use, so get a fresh one.
+                    // That account already has a player, so sign in as it. Codes only work once: get a fresh one.
                     string again = await PlatformSignIn.GoogleCodeAsync(false);
                     if (again == null) return false;
                     auth.SignOut();

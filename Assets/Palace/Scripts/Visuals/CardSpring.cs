@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // Springy card movement: cards glide to their place in your hand, spring up when picked, and a glint runs across them.
+    // Springy cards: they glide into place, spring up when picked, and catch the light.
     // It sleeps when nothing is moving.
     public sealed class CardSpring : MonoBehaviour
     {

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The drawings of Sugar Rush, Pharaoh's Gold, Emerald Dragon and Event Horizon. Everything sits within about 1 either way.
+    // Drawings for Sugar Rush, Pharaoh's Gold, Emerald Dragon and Event Horizon, about 1 either way.
     public static partial class ThemeArt
     {
         private static Color Solid(Color c) => new Color(c.r, c.g, c.b, 1f);
@@ -168,7 +168,7 @@ namespace Palace
 
         // Emerald Dragon
 
-        // Overlapping scales, one per unit: how far across the scale this point is (0 middle, 1 edge), and a number for that scale.
+        // Overlapping scales, one per unit: how far across the scale (0-1) and a number for it.
         public static float ScaleTile(Vector2 p, out float id)
         {
             int iy = Mathf.FloorToInt(p.y);
@@ -307,7 +307,7 @@ namespace Palace
             return c;
         }
 
-        // A black hole seen nearly edge-on: gas behind, the light bent up over the top, the black middle, and gas in front.
+        // A black hole nearly edge-on, the light bent up over the top.
         public static Color BlackHole(Vector2 p, float px, float turn, bool back)
         {
             Color c = Color.clear;

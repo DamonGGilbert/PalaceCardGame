@@ -8,7 +8,7 @@ namespace Palace
     // The no-table worlds sold with the tables: everything about them is drawn in code.
     public static class Worlds
     {
-        // Before Cosmetics.PriceMultiplier (x10): about 20,000 coins in the game (ShopPrices spreads them a little).
+        // Before the x10 multiplier: about 20,000 coins (ShopPrices spreads them a little).
         public const int Price = 2000;
         public const string IdPrefix = "table_world_";
 

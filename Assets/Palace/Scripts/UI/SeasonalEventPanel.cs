@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // The seasonal event screen: the event's name and how long is left, a progress bar of games finished during the event, and the reward track.
+    // The seasonal event screen: time left, games finished and the reward track.
     public sealed class SeasonalEventPanel : MonoBehaviour
     {
         public static SeasonalEventPanel Open(Transform parent)

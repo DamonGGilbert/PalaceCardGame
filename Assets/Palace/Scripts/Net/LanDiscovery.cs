@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Palace.Net
 {
-    // Finds Palace games on the same Wi-Fi. A host shouts "I'm hosting" once a second (UDP broadcast); joiners listen and list what they hear.
+    // Finds games on the same Wi-Fi: hosts announce themselves once a second by UDP broadcast.
     public class LanDiscovery : IDisposable
     {
         public const int DiscoveryPort = 47778;

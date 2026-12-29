@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // "Enjoying Shedhead?" — asked on the main menu after a game, once the player has played a few games and won a couple.
+    // "Enjoying Shedhead?" is asked on the menu once the player has played a few games and won a couple.
     public static class RatePrompt
     {
         public const string FeedbackEmail = "shedheadgame@gmail.com";

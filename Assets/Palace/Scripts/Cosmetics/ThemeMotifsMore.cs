@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The pictures on the Sugar Rush, Pharaoh's Gold, Emerald Dragon and Event Horizon card backs, banners and tables. Everything loops exactly.
+    // Sugar Rush, Pharaoh's Gold, Emerald Dragon and Event Horizon. Everything loops exactly.
     public static partial class CodeCosmetics
     {
         private static readonly Color[] SweetColours = { ThemeArt.C(0xFF5AA0), ThemeArt.C(0x3CC8B4), ThemeArt.C(0xFFB52E), ThemeArt.C(0x8A6AF0), ThemeArt.C(0xFF6A4A) };
@@ -86,7 +86,7 @@ namespace Palace
             return col;
         }
 
-        // Emerald Dragon: a wall of glittering scales with a great golden eye that narrows and blinks, and green fire below.
+        // Emerald Dragon: glittering scales, a golden eye that blinks and green fire below.
         private static Color DragonEye(ArtStyle s, Vector2 l, float cell)
         {
             Color a = s.a, b = s.b, c = s.c;

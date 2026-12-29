@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // "YOUR TURN" below the table: big gold letters that pop in with a flash and glow while it waits, with what you can play in small letters underneath.
+    // "YOUR TURN" below the table, with what you can play in small letters underneath.
     public sealed class TurnCall : MonoBehaviour
     {
         private static readonly Color Gold = new Color(1f, 0.82f, 0.32f);

@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // A burn's cartoon picture on its tile in Customise. Only one is drawn per frame, and in the background, so opening the tab doesn't stutter.
+    // A burn's picture on its Customise tile, drawn one per frame so the tab doesn't stutter.
     public class BurnStar : MonoBehaviour
     {
         public FxStyle Style;

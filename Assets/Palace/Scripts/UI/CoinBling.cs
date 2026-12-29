@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // Coins that feel good to earn: a gold plate and a turning coin beside your total, and coins that pour into it with a climbing chime.
+    // The gold plate and turning coin beside your total, and the coins that pour into it.
     // Only ever for coins you really have or have just been given.
     public sealed class CoinBling : MonoBehaviour
     {

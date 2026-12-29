@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The optional "watch an ad for 100 coins" (twice a day) bonus through Unity LevelPlay (rewarded ad unit "Bonus Coins", AdsConfig.RewardedId).
+    // The optional "watch an ad for 100 coins" bonus, twice a day.
     public sealed class RewardedAdManager : MonoBehaviour, IRewardedAdBackend
     {
         private LevelPlayRewardedAd rewardedAd;
@@ -14,7 +14,7 @@ namespace Palace
         private bool showing;          // our ad is on screen (a reward event at any other time is ignored)
         private DateTime shownAt, closedAt;
         private bool hasClosed;
-        // Rewarded ads pay out at the end of a 15-30 second advert; a "reward" for an ad closed sooner than this was not watched.
+        // Rewarded ads last 15-30 seconds, so one closed sooner than this wasn't watched.
         private const double MinWatchSeconds = 10;
         private float retryDelay = RetryMin;
         private const float RetryMin = 15f, RetryMax = 300f;
@@ -57,7 +57,7 @@ namespace Palace
             rewardedAd.LoadAd();
         }
 
-        // Shows the ad; calls finished(true) only if LevelPlay confirmed the reward for this ad and it stayed on screen long enough to have been.
+        // finished(true) only if LevelPlay confirmed the reward and the ad was up long enough to have earned it.
         public void Show(Action<bool> finished)
         {
             RewardedAds.LastClosedEarly = false;
@@ -132,7 +132,7 @@ namespace Palace
 
         private bool closing; // the ad has closed and we're giving a late reward a moment to arrive
 
-        // The game is back on screen but the ad never said it closed (the player left through the ad and came back by the game's icon): settle up and carry on.
+        // Back from the ad by the game's icon, so it never said it closed: settle up and carry on.
         private void OnApplicationPause(bool paused)
         {
             if (back != null) StopCoroutine(back);

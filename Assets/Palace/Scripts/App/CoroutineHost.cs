@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // One hidden object that lasts for the whole session, for code that isn't on a GameObject but needs coroutines.
+    // One hidden object for the whole session, for coroutines that don't belong to a GameObject.
     public sealed class CoroutineHost : MonoBehaviour
     {
         private static CoroutineHost instance;

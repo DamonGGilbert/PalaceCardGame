@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The pictures on the Origami Garden and Ghost Train card backs, banners and tables. Everything loops exactly.
+    // Origami Garden and Ghost Train. Everything loops exactly.
     public static partial class CodeCosmetics
     {
         private static readonly Color[] CranePapers = { ThemeArt.C(0xFFFFFF), ThemeArt.C(0xFF6A5A), ThemeArt.C(0xFFC24A), ThemeArt.C(0x4AC0B4), ThemeArt.C(0xFF9CC0) };

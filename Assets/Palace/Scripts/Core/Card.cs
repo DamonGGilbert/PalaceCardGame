@@ -10,7 +10,7 @@ namespace Palace.Core
         Spades = 3
     }
 
-    // Card ranks. The numeric value IS the playing strength, so "higher or equal" checks are a simple integer comparison (Ace = 14 is the highest).
+    // The number is the playing strength, so "higher or equal" is a plain comparison.
     public enum Rank
     {
         Two = 2,
@@ -28,7 +28,7 @@ namespace Palace.Core
         Ace = 14
     }
 
-    // One runtime playing card. Pure data: no Unity types, so the rules engine can be tested (and later run on a server) without any visuals.
+    // One playing card. No Unity types, so the rules can be tested on their own.
     public readonly struct Card : IEquatable<Card>
     {
         public readonly int Id;

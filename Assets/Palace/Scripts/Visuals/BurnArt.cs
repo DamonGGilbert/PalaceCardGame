@@ -5,7 +5,7 @@ using static Palace.EmojiArt;
 
 namespace Palace
 {
-    // The cartoon characters and props in the burn effects (TableFxShows.cs), drawn in code the first time they're needed. Everyone faces right.
+    // Characters and props for the burns, drawn when first needed. Everyone faces right.
     public static class BurnArt
     {
         private static readonly Dictionary<string, Sprite> cache = new Dictionary<string, Sprite>();
@@ -529,7 +529,7 @@ namespace Palace
         });
 
         // A sack of coins for the shop: 1 small, 2 medium, 3 bursting.
-        // The Remove Ads badge: a white disc in a red ring (the letters AD go on top), then the red slash over them.
+        // The Remove Ads badge: a white disc in a red ring, with a slash over the letters.
         public static Sprite NoAdsDisc => Get("noadsdisc", 256, p =>
         {
             Color c = Color.clear;
@@ -786,7 +786,7 @@ namespace Palace
             return Get("flames" + frame, 128, p => CodeCosmetics.FlameClump(p, frame / (float)FlameFrames));
         }
 
-        // A tornado turning on the spot: streaks of wind wound round a funnel, the far side showing through. It repeats three times round, so a third of a turn loops.
+        // A turning tornado. It repeats three times round, so a third of a turn loops.
         public const int TornadoFrames = 8;
         public static Sprite Tornado(int frame)
         {
@@ -916,7 +916,7 @@ namespace Palace
             return c;
         });
 
-        // The All-Seeing win's eyes, in three layers: the white, the iris that looks about, and the dark flesh round the opening.
+        // The All-Seeing win's eyes in three layers: the white, the iris and the lids.
         private static float Almond(Vector2 p) => Mathf.Abs(p.x) >= 0.98f ? 1f : Mathf.Abs(p.y) - 0.46f * (1f - p.x * p.x / 0.96f); // < 0 inside the eye
 
         public static Sprite EyeWhite => Get("eyewhite", 192, p =>

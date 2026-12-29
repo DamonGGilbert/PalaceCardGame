@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // Above the Stars, the level 100 world: vast wings beat slowly behind the pile, under a crown of stars, with cloud and feathers drifting by.
+    // Above the Stars, the level 100 world: vast wings under a crown of stars, with drifting cloud.
     public sealed partial class WorldView
     {
         private void BuildHeaven()

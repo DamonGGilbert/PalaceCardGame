@@ -144,7 +144,7 @@ namespace Palace
 
         private static readonly int[] BedOrder = { 0, 1, 4, 3, 2 }; // which flower grows on which card
 
-        // Full Bloom: a watering can sprinkles the row; a flower springs from every card and scatters it as petals.
+        // Full Bloom: a flower springs from every card and scatters it as petals.
         private IEnumerator BloomShow(Show s)
         {
             float u = s.H, size = u * 1.25f;
@@ -190,7 +190,7 @@ namespace Palace
 
         private static readonly Color[] BloomTints = { new Color(1f, 0.78f, 0.15f), new Color(1f, 0.55f, 0.72f), Color.white, new Color(0.93f, 0.2f, 0.18f), new Color(0.45f, 0.55f, 1f) };
 
-        // Mermaid's Sword: the mermaid leaps from the river, her sword flashes through the row, and it falls apart in poppies.
+        // Mermaid's Sword: she leaps from the river and cuts the row, which falls apart in poppies.
         private IEnumerator SwordShow(Show s)
         {
             float u = s.H, size = u * 1.85f, tilt = Mathf.Min(11f, Mathf.Atan2(u * 0.26f, s.Half) * Mathf.Rad2Deg), length = s.Half * 2f + u * 0.9f;
@@ -256,7 +256,7 @@ namespace Palace
             });
         }
 
-        // Flaming Pan: the cards tumble into a frying pan, are tossed like a pancake, and go up in one great flame.
+        // Flaming Pan: the cards are tossed like a pancake and go up in one great flame.
         private IEnumerator PanShow(Show s)
         {
             float u = s.H, size = u * 2.7f;

@@ -11,7 +11,7 @@ namespace Palace
         void ReleaseArt(HashSet<Sprite> inUse);
     }
 
-    // Clears out the card backs, banners and frames painted while browsing Customise. Without this they filled the phone's memory and the menu lagged.
+    // Frees the art painted while browsing Customise. Without this it filled the phone's memory.
     public static class DrawnArt
     {
         public static void ReleaseUnused()

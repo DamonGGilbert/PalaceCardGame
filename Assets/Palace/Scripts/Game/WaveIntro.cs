@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // Shown before each game of Five Waves: which wave it is, how many face-down cards there are, and which card powers work this time.
+    // Shown before each Five Waves game: the wave, the face-down cards and which powers work.
     public static class WaveIntro
     {
         private static readonly Color BossRed = new Color(1f, 0.36f, 0.28f);

@@ -4,7 +4,7 @@ using static Palace.EmojiArt;
 
 namespace Palace
 {
-    // The computer characters' portraits (Characters), drawn in code like the players' own pictures. Players can't unlock these.
+    // The computer characters' portraits. Players can't unlock these.
     public static class CharacterArt
     {
         // In the same order as the drawings in Paint.

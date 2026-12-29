@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The "House rules" pop-up: a checklist of card powers to switch on or off (gold = on), plus the number of decks.
+    // The "House rules" pop-up: card powers on or off (gold = on) and the number of decks.
     public static class GameModePanel
     {
         public const string PowersInfoTitle = "Card powers";

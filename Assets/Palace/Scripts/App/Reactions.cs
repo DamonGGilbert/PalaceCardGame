@@ -58,7 +58,7 @@ namespace Palace
             return c == null ? (-1, -1) : (who, Characters.LineIndex(c, moment));
         }
 
-        // A character set off by someone else's move (or their own): who, or null. Their quirk decides what they say.
+        // Which character, if any, reacts to a move. Their quirk decides what they say.
         public static (int player, Character who) QuirkFor(GameEvent e, GameState s, System.Random rng)
         {
             When others, own = 0;
@@ -83,7 +83,7 @@ namespace Palace
             return (-1, null);
         }
 
-        // How a computer player might react to something that just happened. Returns the reaction index and who says it, or index -1 for no reaction.
+        // What a computer player might say about something that just happened. Index -1 = nothing.
         public static (int player, int index) BotReaction(GameEvent e, GameState s, System.Random rng)
         {
             int Bot(int except)

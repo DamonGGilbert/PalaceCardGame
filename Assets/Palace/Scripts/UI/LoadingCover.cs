@@ -97,7 +97,7 @@ namespace Palace
         private IEnumerator HideWhenSmooth()
         {
             hiding = true;
-            // Wait for a few smooth frames in a row (the first frames after building the table are slow), but never more than a few seconds.
+            // Waits for a few smooth frames in a row, but never more than a few seconds.
             float giveUp = Time.realtimeSinceStartup + 4f, latest = giveUp + 11f;
             int smooth = 0;
             while (Painting && Time.realtimeSinceStartup < latest || (smooth < 4 || !picturesReady) && Time.realtimeSinceStartup < giveUp)

@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // Buttons squish when pressed, spring back past their size, and light spreads from where you touched. They grow a touch on hover (mouse).
+    // Buttons squish when pressed, spring back, and light spreads from where you touched.
     public sealed class ButtonBounce : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
     {
         private float target = 1f, current = 1f, speed;

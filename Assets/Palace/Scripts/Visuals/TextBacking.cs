@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // A dark rounded strip behind a line of text on the table, always just big enough for the words, so it reads clearly on every table design.
+    // A dark strip behind a line of text, so it reads clearly on every table.
     public sealed class TextBacking : MonoBehaviour
     {
         public static readonly Color Dark = new Color(0.03f, 0.02f, 0.02f, 0.8f);

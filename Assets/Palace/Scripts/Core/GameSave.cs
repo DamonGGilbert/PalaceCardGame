@@ -3,7 +3,7 @@ using System.IO;
 
 namespace Palace.Core
 {
-    // A whole game as bytes, so it can be put away and carried on later. Read throws if the bytes aren't a proper game.
+    // A whole game as bytes. Read throws if they aren't a proper game.
     public static class GameSave
     {
         public static void Write(BinaryWriter w, PalaceGame game)

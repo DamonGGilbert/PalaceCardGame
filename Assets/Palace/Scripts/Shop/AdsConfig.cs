@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The LevelPlay app keys and ad unit IDs, all in one place (from the LevelPlay dashboard: Apps for the keys, Setup > Ad units for the IDs).
+    // LevelPlay app keys and ad unit IDs (dashboard: Apps for the keys, Setup > Ad units for the IDs).
     public static class AdsConfig
     {
         // Android (Shedhead, com.shedhead.game)

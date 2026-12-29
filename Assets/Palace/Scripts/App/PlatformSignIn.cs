@@ -31,7 +31,7 @@ namespace Palace
 
         private static bool googleActive;
 
-        // Signs in to Google Play Games (quietly, or with Google's sign-in screen when manual) and returns a one-time code for Unity's sign-in.
+        // Signs in to Google Play Games and returns a one-time code for Unity. manual = show Google's own screen.
         public static Task<string> GoogleCodeAsync(bool manual)
         {
             var done = new TaskCompletionSource<string>();

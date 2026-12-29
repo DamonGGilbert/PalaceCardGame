@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // The daily rewards calendar: Day 1 to Day 7 in a row, today's tile glowing, days already collected ticked.
+    // The daily rewards calendar, with today's tile glowing.
     public sealed class DailyRewardsPanel : MonoBehaviour
     {
         private const float TileW = 150f, BigTileW = 190f, TileH = 200f, Gap = 14f, TilesWidth = 6f * TileW + BigTileW + 6f * Gap;
@@ -184,7 +184,7 @@ namespace Palace
             }
         }
 
-        // Puts a coin in front of the amount, the pair in the middle of the tile and clear of the tick. A long amount keeps the full width, with the coin up beside the day.
+        // Centres the coin and amount. A long amount keeps the full width, with the coin up by the day.
         private static void PlaceAmount(Transform tile, TextMeshProUGUI amount, bool coins, bool claimed, float k)
         {
             float left = -MonthTileW * 0.5f + 7f, right = claimed ? MonthTileW * 0.5f - 34f : -left;
@@ -318,7 +318,7 @@ namespace Palace
             if (moveToMonth) StartCoroutine(HoldClaim());
         }
 
-        // CLAIM is in the same place on both calendars: a quick double tap mustn't collect the month's reward unseen.
+        // Both CLAIM buttons share a spot, so a double tap mustn't collect the month's unseen.
         private IEnumerator HoldClaim()
         {
             claimButton.interactable = false;

@@ -12,7 +12,7 @@ namespace Palace
         void Show(Action<bool> finished); // true = watched to the end, give the reward
     }
 
-    // Optional rewarded ads: a player CHOOSES to watch a short ad for bonus coins (no forced ads, which suits a teen audience).
+    // Optional ads for bonus coins. Never forced.
     public static class RewardedAds
     {
         public const int Reward = 100;

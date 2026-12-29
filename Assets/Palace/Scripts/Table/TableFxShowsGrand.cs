@@ -176,7 +176,7 @@ namespace Palace
             });
         }
 
-        // Lightning: a grumpy little cloud zaps the cards to embers, one by one. Thunder: one enormous strike, arcs leaping from card to card, and everything shatters.
+        // Lightning: a grumpy little cloud zaps the cards one by one. Thunder: one enormous strike.
         private IEnumerator StormShow(Show s)
         {
             float u = s.H;
@@ -260,7 +260,7 @@ namespace Palace
             });
         }
 
-        // Shadow Veil: darkness rolls in from both sides, something in it opens its eyes, and when it clears the cards are gone.
+        // Shadow Veil: darkness rolls in, opens its eyes, and when it clears the cards are gone.
         private IEnumerator VeilShow(Show s)
         {
             float u = s.H, reach = s.Half + u * 0.9f;

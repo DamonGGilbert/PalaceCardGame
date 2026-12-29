@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The favourite items you show off on your player card (up to four you own), sent to the people you play online with.
+    // Up to four favourite items shown on your player card, sent to people you play online.
     public static class Showcase
     {
         public const int Max = 4;

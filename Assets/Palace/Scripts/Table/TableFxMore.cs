@@ -12,7 +12,7 @@ namespace Palace
         private static readonly Color[] SweetTints = { new Color(1f, 0.35f, 0.63f), new Color(0.24f, 0.85f, 0.72f), new Color(1f, 0.75f, 0.25f), new Color(0.62f, 0.5f, 1f), new Color(1f, 1f, 1f) };
         private static Color AnySweet => SweetTints[Random.Range(0, SweetTints.Length)];
 
-        // Gobstopper: a giant ball of sugar bounces along the row, squashing each card flat into a burst of sprinkles.
+        // Gobstopper: a giant ball of sugar squashes each card into a burst of sprinkles.
         private IEnumerator CandyShow(Show s)
         {
             float u = s.H, size = u * 1.15f;
@@ -65,7 +65,7 @@ namespace Palace
             Ripple(at, s.Look.Ripple);
         }
 
-        // Sealed Tomb: two carved slabs slam shut over the row, the carvings blaze with light, and it all pours away as golden sand.
+        // Sealed Tomb: two carved slabs slam shut over the row and it pours away as golden sand.
         private IEnumerator TombShow(Show s)
         {
             float u = s.H, wide = s.Half + u * 0.14f, tall = u * 1.36f;
@@ -120,7 +120,7 @@ namespace Palace
             });
         }
 
-        // Dragon's Bite: the row freezes into solid emerald, then a huge dragon lunges through it, crunching every card into gems.
+        // Dragon's Bite: the row freezes into emerald, then a dragon crunches it into gems.
         private IEnumerator DragonBiteShow(Show s)
         {
             float u = s.H, size = u * 2.3f;
@@ -172,7 +172,7 @@ namespace Palace
             });
         }
 
-        // Spaghettified: a black hole tears open; each card comes apart into strips, and every strip is drawn out long and thin and slurped in.
+        // Spaghettified: a black hole stretches each card into long thin strips and slurps them in.
         private IEnumerator HoleShow(Show s)
         {
             float u = s.H, size = u * 2.1f, spin = 0f;
@@ -242,7 +242,7 @@ namespace Palace
             Spray(s.C, FxSprites.Dot, new Color(0.85f, 0.35f, 1f), 16, u * 3.4f, u * 0.14f, 0.8f);
         }
 
-        // Sweet Victory: giant lollipops shoot up along the bottom like flowers, spinning, while sweets rain down.
+        // Sweet Victory: giant lollipops shoot up like flowers while sweets rain down.
         private IEnumerator CandySignature(RectTransform root, Vector2 middle, float k, float hw, float hh)
         {
             var pops = new List<(Image img, float x, float top, float size, float late, float way)>();
@@ -272,7 +272,7 @@ namespace Palace
             foreach (var p in pops) if (p.img != null) Destroy(p.img.gameObject);
         }
 
-        // Rise of the Pharaoh: carved pillars grind up at both sides, golden scarabs circle the banner and sand streams down.
+        // Rise of the Pharaoh: carved pillars grind up, scarabs circle and sand streams down.
         private IEnumerator PharaohSignature(RectTransform root, Vector2 middle, float k, float hw, float hh)
         {
             var slabs = new List<(Image stone, Image glow, float x, float late)>();
@@ -319,7 +319,7 @@ namespace Palace
             foreach (var b in bugs) if (b != null) Destroy(b.gameObject);
         }
 
-        // Dragon's Roar: two huge dragons rise from the bottom corners and breathe crossing jets of green fire over the banner.
+        // Dragon's Roar: two dragons breathe crossing jets of green fire over the banner.
         private IEnumerator DragonSignature(RectTransform root, Vector2 middle, float k, float hw, float hh)
         {
             float size = hh * 1.25f;
@@ -364,7 +364,7 @@ namespace Palace
             if (glow != null) Destroy(glow.gameObject);
         }
 
-        // Supernova: a vast black hole opens behind the banner and drags the stars in, then bursts outwards in rings of light.
+        // Supernova: a black hole drags the stars in, then bursts outwards in rings of light.
         private IEnumerator HoleSignature(RectTransform root, Vector2 middle, float k, float hw, float hh)
         {
             float size = hw * 2.5f, spin = 0f;

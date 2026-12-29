@@ -10,7 +10,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // Multiplayer screens: choose Wi-Fi or online, host or join, then the game room (players, ready status, computer players, Start).
+    // Multiplayer screens: Wi-Fi or online, host or join, then the game room.
     public partial class MultiplayerMenu : MonoBehaviour
     {
         private RectTransform root;
@@ -148,9 +148,9 @@ namespace Palace
         {
             Transform p = Panel("Game room", new Vector2(1200f, 960f), out room);
             roomInfo = UIKit.Label(p, "", 40f, new Vector2(1100f, 60f), new Vector2(-90f, 330f), TextAlignmentOptions.Center, UIKit.Text, true);
-            // Send the code to friends with the phone's share sheet (WhatsApp, Messages...); on PC it's copied instead.
+            // The phone's share sheet; on PC the code is copied instead.
             shareButton = UIKit.Button(p, "Share code", new Vector2(200f, 64f), new Vector2(460f, 330f), ShareCode, true, 24f).gameObject;
-            // ...or just copy the code, to paste into any chat. The game keeps the room open while you're in another app.
+            // Or just copy the code. The room stays open while you're in another app.
             copyButton = UIKit.Button(p, "Copy", new Vector2(140f, 64f), new Vector2(280f, 330f), CopyCode, false, 24f).gameObject;
             seatList = UIBuild.Rect("Seats", p, new Vector2(1120f, 520f), new Vector2(0f, 20f));
             roomStatus = UIKit.Label(p, "", 24f, new Vector2(1100f, 40f), new Vector2(0f, -275f), TextAlignmentOptions.Center, UIKit.Muted);
@@ -293,7 +293,7 @@ namespace Palace
             }
         }
 
-        // One seat in the room: the player's picture, name, level and whether they're ready. Empty seats invite someone.
+        // One seat in the room. Empty seats invite someone.
         private void SeatTile(int i, int count, NetSession net)
         {
             bool oneRow = count <= 5;
@@ -347,7 +347,7 @@ namespace Palace
             else homeMessage.text = Loc.T(Net.LastError ?? "");
         }
 
-        // Back, part way through joining: let go of the game too, or it would pull the player in a few seconds later.
+        // Back while joining: leave the game too, or it would pull the player in a few seconds later.
         private void StopJoining()
         {
             var net = NetSession.Instance;
@@ -405,7 +405,7 @@ namespace Palace
             RefreshRoom();
         }
 
-        // Back in the room after the connection dropped (e.g. the host was in another app): ready again if you were.
+        // Back in the room after a dropped connection: ready again if you were.
         private void OnBackInRoom()
         {
             if (this == null) return;

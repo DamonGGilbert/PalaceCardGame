@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The scenery and moving pictures of the deep-sky worlds. Scenes: p.x runs -1.5 to 1.5 and p.y -0.75 to 0.75.
+    // The deep-sky worlds. Scenes: p.x runs -1.5 to 1.5 and p.y -0.75 to 0.75.
     public static partial class ThemeArt
     {
         public const float EclipseY = 0.07f, EclipseR = 0.29f;
@@ -273,7 +273,7 @@ namespace Palace
             return V(Mathf.Cos(a), Mathf.Sin(a)) * r;
         }
 
-        // One piece of a burst planet, where it used to be in the whole: land and sea outside, still molten where it broke.
+        // One piece of a burst planet: land and sea outside, still molten where it broke.
         public static Color PlanetPiece(Vector2 p, float px, int piece)
         {
             float r = p.magnitude;

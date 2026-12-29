@@ -537,7 +537,7 @@ namespace Palace
             yield return RunShow(style, look, holders, cards, w, h, scale);
         }
 
-        // The Encore burn: one after another the cards flip over into big bright notes, playing a rising chord, then dance off the table.
+        // Encore burn: the cards flip into bright notes, play a rising chord and dance off the table.
         private IEnumerator TurnIntoNotes(Look look, List<RectTransform> holders, float w, float h)
         {
             int n = holders.Count;
@@ -664,7 +664,7 @@ namespace Palace
             if (ball != null) Destroy(ball.gameObject);
         }
 
-        // An Ace used as a burn: a big flash on the pile, shockwave rings and a burst of the burner's particles flying outwards.
+        // An Ace as a burn: a flash on the pile, shockwave rings and the burner's particles.
         public void BurnFlare(Vector2 at)
         {
             if (Enabled) StartCoroutine(BurnFlareRoutine(at));
@@ -730,11 +730,11 @@ namespace Palace
             Destroy(ball.gameObject);
         }
 
-        // The Encore win: a stave unrolls by the winner, the tune plays with each note landing on it, then they all leap off in a shower of music.
+        // Encore win: a stave unrolls, the tune plays note by note, then they all leap off.
         private IEnumerator PlayMelody(Vector2 at)
         {
             const float width = 800f, space = 20f, eighth = 0.145f, noteSize = 92f;
-            // In a game: below the big WINS banner, so neither covers the other. In the small preview: just above the middle.
+            // In a game, below the WINS banner. In the small preview, just above the middle.
             Rect area = Layer.rect;
             bool fullTable = area.height > 800f;
             Vector2 centre = fullTable ? new Vector2(Mathf.Clamp(at.x, -200f, 200f), -205f)
@@ -823,10 +823,10 @@ namespace Palace
             if (root != null) Destroy(root.gameObject);
         }
 
-        // The Matchday win: a goal drops in, the winner's shot curls into the top corner, the net bulges and team confetti rains down.
+        // Matchday win: the winner's shot curls into the top corner and team confetti rains down.
         private IEnumerator ScoreGoal(Vector2 at, Color team)
         {
-            // In a game: below the big WINS banner, so neither covers the other. In the small preview: just above the middle.
+            // In a game, below the WINS banner. In the small preview, just above the middle.
             Rect area = Layer.rect;
             bool fullTable = area.height > 800f;
             Vector2 centre = fullTable ? new Vector2(Mathf.Clamp(at.x, -200f, 200f), -205f)

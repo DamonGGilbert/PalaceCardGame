@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // Customise screen: tabs for each category, a grid of items with previews, and Equip / Buy buttons. Coins are earned by finishing games.
+    // The Customise screen: a tab per category, previews, and Equip / Buy buttons.
     public class CustomiseMenu : MonoBehaviour
     {
         private static readonly string[] TabNames = { "Table", "Cards", "Card back", "Banner", "Name style", "Effects", "Font", "Win", "Frame", "Picture", "Shop" };
@@ -524,7 +524,7 @@ namespace Palace
             {
                 case DeckSkin deck:
                 {
-                    // A fan of that deck's cards exactly as they look in a game (the real cards, drawn by the game's own card code).
+                    // A fan of that deck's cards, drawn by the game's own card code.
                     var fan = UIBuild.Rect("Fan", tile, area, centre);
                     var cards = new RectTransform[3];
                     for (int i = 0; i < cards.Length; i++)
@@ -640,7 +640,7 @@ namespace Palace
         private CardTheme cardTheme;
         private GameObject previewOverlay;
 
-        // Tapping an item's picture opens it big; burn effects and win celebrations (with a play badge) play for real.
+        // Tap a picture to see it big. Burns and wins play for real.
         private void AddPreviewTap(CosmeticItem item, Transform tile)
         {
             var hit = UIBuild.Image("SeeBigger", tile, null, new Color(0f, 0f, 0f, 0.001f), new Vector2(300f, 150f), new Vector2(0f, 50f));
@@ -679,7 +679,7 @@ namespace Palace
         // Set by the main menu: the whole menu area, which the "You won!" pop-up covers.
         public RectTransform RevealParent;
 
-        // An item just won (prize wheel, mystery cards, rewards): show it as soon as the menu is up and nothing else is open.
+        // An item just won: show it as soon as the menu is up and nothing else is open.
         private void Update()
         {
             ShopShow.Held = previewOverlay != null;
@@ -718,7 +718,7 @@ namespace Palace
 
         private void OpenPreview(CosmeticItem item) => OpenPreview(item, false);
 
-        // Over the Customise screen while it's open (the menu area would sit behind it), otherwise over the whole menu.
+        // Over the Customise screen while it's open, otherwise over the whole menu.
         private Transform PromptParent => ItemReveal.Over != null ? ItemReveal.Over : (screen != null && screen.activeInHierarchy) || RevealParent == null ? screen.transform : (Transform)RevealParent;
 
         // The big preview. won = an item just gained (won, or bought when bought is true).
@@ -922,7 +922,7 @@ namespace Palace
             shade.gameObject.AddComponent<Button>().onClick.AddListener(ClosePreview);
         }
 
-        // The burn's own picture over a glowing edge and its particles. Now and then the real burn plays there (see BurnShow).
+        // The burn's picture over a glowing edge. Now and then the real burn plays (BurnShow).
         private void EffectPreview(Transform tile, EffectSkin effect, Vector2 area, Vector2 centre)
         {
             FxStyle style = effect.style;
@@ -1003,7 +1003,7 @@ namespace Palace
         private void Deal(DailyShop.Deal deal, Vector2 pos) => AddSlot(pos, slot => BuildDealTile(deal, slot));
         private void Product(ShopProduct product, Vector2 pos) => AddSlot(pos, slot => BuildProductTile(product, slot));
 
-        // One of today's deals: the item, a "-50%" ribbon, what kind of thing it is, the old price and the deal price.
+        // One of today's deals, with the old price and the deal price.
         private void BuildDealTile(DailyShop.Deal deal, Transform slot)
         {
             var item = deal.Item;
@@ -1133,7 +1133,7 @@ namespace Palace
             if (this != null && message != null) message.text = Loc.T(text);
         }
 
-        // One copy of the card theme per deck, so each deck's preview card keeps its own look (the shared theme always carries the equipped deck).
+        // One card theme per deck so each preview keeps its own look (the shared one follows the equipped deck).
         private readonly Dictionary<string, CardTheme> deckThemes = new Dictionary<string, CardTheme>();
 
         private CardTheme ThemeFor(DeckSkin deck)

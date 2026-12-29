@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // A football drawn in code (the Matchday sets): a real 32-panel ball, 12 dark patches and 20 white panels, that can spin.
+    // A real 32-panel football, drawn in code, that can spin.
     public static class FootballArt
     {
         private const float PatchAt = 2.32744f, PanelAt = 2.26728f;   // how far each kind of panel sits from the middle of the ball
@@ -11,7 +11,7 @@ namespace Palace
         private static readonly Vector3 Light = new Vector3(-0.45f, 0.62f, 0.64f).normalized;
         private static readonly Vector3[] rolling = Panels(Axis), facing = Panels(Vector3.forward); // the 12 patches first, then the 20 panels
 
-        // The colour of a ball at p (the ball fills a circle of radius 1). turn 0 to 1 is one seamless step of its spin.
+        // p is in ball radiuses. turn 0 to 1 is one seamless step of its spin.
         public static Color Ball(Vector2 p, float turn, Color patch, float radiusPx) => Shade(p, turn, patch, radiusPx, rolling, Axis);
 
         // The same ball with one dark patch facing you: easiest to recognise when it's tiny.

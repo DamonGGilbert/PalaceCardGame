@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // Everyday moves made satisfying: cards landing, combos, and the go passing from player to player. Looks only, never the rules.
+    // Everyday moves: cards landing, combos and the go passing round. Looks only, never the rules.
     public partial class TableFx
     {
         private readonly Stack<Image> moveSpare = new Stack<Image>();

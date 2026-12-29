@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // The card log: a "Log" button at the bottom left of the table opens a panel listing every card played this game, turn by turn.
+    // The Log button: every card played this game, turn by turn.
     public sealed class CardLog : MonoBehaviour
     {
         private struct Entry

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Aurora Wings (the level 60 card back and the level 75 banner): great wings beating round a star, under curtains of northern light. It loops exactly.
+    // Aurora Wings, the level 60 card back and level 75 banner: wings beating round a star.
     public static partial class CodeCosmetics
     {
         private static Color AuroraWings(ArtStyle s, Vector2 l, float cell)

@@ -150,7 +150,7 @@ namespace Palace
             Debug.Log("[InviteTest] will join: " + (FriendWatch.JoinNext != null ? FriendWatch.JoinNext.Name : "nobody"));
         }
 
-        // A friend's invite reaches you during a game against computers too (not in daily games or the guided one, where leaving costs you).
+        // Friends' invites show here too, but not in games where leaving would cost you.
         private void WatchForInvites()
         {
             string[] args = TestArgs.All;
@@ -345,7 +345,7 @@ namespace Palace
             if (Game != null) RefreshAll();
         }
 
-        // Time played: counted while a game is on (not while paused on your own), saved every half minute and on leaving.
+        // Time played, not counting pauses. Saved every half minute and on leaving.
         private float unsavedPlaySeconds;
 
         private void CountPlayTime()
@@ -427,7 +427,7 @@ namespace Palace
         private CelebrationStyle CelebrationOf(int player) =>
             player >= 0 && player < looks.Count ? looks[player].Celebration : CelebrationStyle.Confetti;
 
-        // You wear your own choices; friends online wear theirs (sent through the game room); computer players wear a random but steady mix.
+        // You and online friends wear your own choices; computer players wear a random but steady mix.
         private PlayerLook LookFor(int player)
         {
             var lib = CosmeticLibrary.Instance;
@@ -650,7 +650,7 @@ namespace Palace
 
         private bool CanSaveMatch => Game != null && !IsNetworked && !isTutorial && !isDuel && !isWave && localPlayer >= 0 && (!AutoPlayHarness.Active || AutoPlayHarness.ContinueTest);
 
-        // After every move, before it's shown: the coins count what the move just did, so closing the game never takes a move back.
+        // Coins count before the move is shown, so closing the game never takes one back.
         private void SaveMatch(IReadOnlyList<GameEvent> events)
         {
             PlayCoins coins = playCoins.Copy();
@@ -715,7 +715,7 @@ namespace Palace
 
         private bool picturesReady = true;
 
-        // Everyone's burn and win pictures, painted while the loading screen is up so the big moments don't stutter.
+        // Everyone's burn and win art, painted behind the loading screen so the big moments don't stutter.
         private IEnumerator PaintPictures()
         {
             picturesReady = false;
@@ -881,7 +881,7 @@ namespace Palace
         private bool skipFailed, skipAsked, finishSeen; // finishSeen: your own finish has been shown
         private Button skipButton;
 
-        // Single player: you've finished and only computers are still playing. Skip appears under the clock once your finish (and the win animation) is over.
+        // Finished, with only computers still playing: Skip appears once the win animation is over.
         public bool CanSkip =>
             !IsNetworked && !isTutorial && !isDuel && !skipFailed && finishSeen && !fx.Celebrating && localPlayer >= 0 && Game != null
             && Game.State.Phase != GamePhase.GameOver && Game.State.Players[localPlayer].IsFinished;
@@ -926,7 +926,7 @@ namespace Palace
             RefreshAll();
         }
 
-        // cards in the air Cards being drawn or picked up only appear in a hand (and in a hand count) once they land.
+        // Cards in the air only show in a hand, or its count, once they land.
 
         private readonly HashSet<int> arriving = new HashSet<int>();                 // your cards still flying in
         private readonly Dictionary<int, int> pendingCards = new Dictionary<int, int>(); // player -> cards still flying in
@@ -1053,7 +1053,7 @@ namespace Palace
 
         private BotLevel botLevel = BotLevel.Normal;
 
-        // How well the computer plays a seat: real computer players at the chosen level; someone who lost connection gets an Easy stand-in.
+        // Real computer players use the chosen level; someone who lost connection gets an Easy stand-in.
         private BotLevel LevelFor(int player)
         {
             if (Game.State.Players[player].IsBot) return botLevel;
@@ -1281,7 +1281,7 @@ namespace Palace
             BotSays(who, index);
         }
 
-        // How long the whole table stays quiet after one of them speaks, so it's a treat and not a running commentary.
+        // How long the table stays quiet after someone speaks, so it doesn't become a commentary.
         private float QuietTime() => UnityEngine.Random.Range(40f, 65f);
 
         private void BotSays(int player, int index)
@@ -1314,7 +1314,7 @@ namespace Palace
             BotSays(player, Characters.Say(c, quirkTurn++, heard));
         }
 
-        // Someone said something: a character who can't resist answering does (host / single player only). True if one did.
+        // A character who can't resist answering does (host or single player). True if one did.
         private bool AnswerWithQuirk(int speaker, int index)
         {
             if (isTutorial || Time.unscaledTime < botReactAt) return false;
@@ -1328,7 +1328,7 @@ namespace Palace
             return false;
         }
 
-        // Testing: an Ace is held, a 2 is played and another 2 is drawn. The game must not mention the Ace, and PLAY must play the 2.
+        // Testing: holding an Ace, play a 2 and draw another. PLAY must play the 2 and never mention the Ace.
         public bool AceTesting { get; private set; }
         public IEnumerator TestHeldAce(Action<string> shot)
         {
@@ -1407,7 +1407,7 @@ namespace Palace
             Vector2 seat = SeatPointFor(player);
             bool line = index >= Reactions.Count; // a character's own line: a wider bubble
             SeatView view = SeatFor(player);
-            // Right by the portrait and clear of the name: above the name plate, or below it when the plate is under the cards. Seats at the very top: below their cards.
+            // Beside the portrait, clear of the name plate. Seats at the very top: below their cards.
             Vector2 plate = tableHud.InverseTransformPoint(view.PortraitPosition);
             Vector2 at = seat.y > 330f ? seat + new Vector2(0f, -150f) : new Vector2(seat.x, plate.y + (view.PlateIsBelow && player != localPlayer ? -92f : 92f));
             if (player == localPlayer) at.x = plate.x + 100f;
@@ -1534,7 +1534,7 @@ namespace Palace
 
         // fast-forward
 
-        // x1 plays a touch quicker than the original pace (computers wait about 1s, not 1.25s; cards move 25% faster).
+        // x1 is a touch quicker than it used to be: computers wait about 1s and cards move 25% faster.
         private static readonly float[] Speeds = { 1.25f, 2f, 4f };
         private static readonly string[] SpeedNames = { "x1", "x2", "x4" };
         private Button speedButton;
@@ -1545,7 +1545,7 @@ namespace Palace
         // Top left: x1, x2 or x4 for everything (animations, computer turns, pauses).
         private bool CanFastForward => (!IsNetworked && !isTutorial && Game != null && Game.State.Phase != GamePhase.GameOver) || OnlyBotsLeft;
 
-        // Online: every person at the table has finished and only computers are still playing, so anyone can speed them up (x2, x4).
+        // Online: only computers are still playing, so anyone can speed them up (x2, x4).
         private bool OnlyBotsLeft
         {
             get
@@ -1612,7 +1612,7 @@ namespace Palace
 
         private readonly List<Card> shownHand = new List<Card>();   // the hand in on-screen order
 
-        // PC shortcuts: 1-9 / 0 pick a card, Enter or Space plays, P picks up, H / L call a 7, J Q K A or 2-9 choose an Ace's value (B burns).
+        // PC keys: 1-9/0 pick a card, Enter/Space play, P picks up, H/L call a 7, 2-9 J Q K A B answer an Ace.
         private void HandleKeyboard()
         {
             if (coach != null && coach.Showing)
@@ -1735,7 +1735,7 @@ namespace Palace
 
         private void OnDragging(UnityEngine.EventSystems.PointerEventData e) => table.SetDropHighlight(IsOverPile(e));
 
-        // Dragging one of several selected hand cards: the others fan out behind it and travel with it, so it's clear they'll all be played.
+        // Dragging several selected cards: the others fan out behind so it's clear they'll all be played.
         private void DragFollowers(CardView dragged)
         {
             if (localPlayer < 0 || selectedSource != PlaySource.Hand || selected.Count < 2 || !dragged.CurrentCard.HasValue) return;
@@ -1807,7 +1807,7 @@ namespace Palace
         private int timerShownSeconds = -1;
         private bool timerFired;
 
-        // Every device shows a countdown on the seat of the person whose go it is, starting once the table has settled. It resets for every new go.
+        // A countdown on the seat whose go it is, starting once the table has settled.
         private void TickTurnTimer()
         {
             int actor = -1;
@@ -1848,7 +1848,7 @@ namespace Palace
             }
         }
 
-        // Host: someone's clock ran out. They pick up the pile; with an empty pile (or a 7 / Ace call waiting) a move is made for them.
+        // Host: time ran out. They pick up the pile, or a move is made for them if there's nothing to pick up.
         private void TimeOutTurn(int player)
         {
             // In a face-down run, running out of time just ends the run (the cards already played stay played).
@@ -2002,7 +2002,7 @@ namespace Palace
             if (LocalCanPassSkip) Submit(new NetCommand { Type = NetCommandType.DeclineSkip });
         }
 
-        // An Ace or a 3 picked up just now, when it's the only thing keeping this player's run open. One already held is never mentioned.
+        // An Ace or 3 just picked up that keeps this player's run open. One already held is never mentioned.
         private Card? RunAceOffer()
         {
             var s = Game?.State;
@@ -2087,7 +2087,7 @@ namespace Palace
         private bool IsWildInSet(Card c) =>
             (Game.Rules.ThreeCopies && c.Rank == Rank.Three) || (Game.Rules.AceChoice && c.Rank == Rank.Ace);
 
-        // The rank of the selected cards (ignoring 3s and Aces, which join any set; null if only those are selected).
+        // The selected cards' rank, ignoring 3s and Aces (they join any set). Null if that's all there is.
         private Rank? FindSelectedRank(bool ignoreWild = false)
         {
             PlayerState me = Game.State.Players[localPlayer];
@@ -2113,7 +2113,7 @@ namespace Palace
             Submit(new NetCommand { Type = NetCommandType.PickUp });
         }
 
-        // Pick up any time: you could play, but take the pile instead. The first tap asks for a second one, so a stray tap never costs you a pile.
+        // Pick up any time. It asks for a second tap, so a stray one never costs you a pile.
         private void OnPickUpByChoicePressed()
         {
             if (!LocalCanAct || !Game.CanPickUpByChoice(localPlayer)) return;
@@ -2134,7 +2134,7 @@ namespace Palace
             if (pickUpChoiceButton != null) UIKit.SetButtonLabel(pickUpChoiceButton, "Pick up pile");
         }
 
-        // Your turn, nothing can be played, and you're on face-up cards: you choose one to take with the pile (Q11).
+        // Nothing can be played and you're on face-up cards: choose one to take with the pile (Q11).
         private bool MustTakeFaceUp => LocalCanAct && Game.MustPickUp(localPlayer) && Game.PickUpNeedsFaceUpChoice(localPlayer);
 
         private void OnSevenCall(SevenCall call)
@@ -2296,11 +2296,11 @@ namespace Palace
             turnCall.Set(turnNeed);
             // Below the table, unless one of the big buttons is there.
             bool bigButton = playButton.gameObject.activeSelf || endRunButton.gameObject.activeSelf || takeSkipButton.gameObject.activeSelf || readyButton.gameObject.activeSelf;
-            // View pile steps aside while a question pop-up (760 wide) covers its place, so you can still look before you answer.
+            // View pile steps aside when a question covers it, so you can still look before answering.
             bool asking = sevenPanel.activeSelf || aceRunPanel.activeSelf || threeRunPanel.activeSelf;
             viewPileButton.anchoredPosition = asking ? new Vector2(Mathf.Max(viewPileHome.x, 466f), viewPileHome.y) : viewPileHome;
             statusText.rectTransform.anchoredPosition = new Vector2(733f, bigButton ? -346f : -408f);
-            // The table keeps its shape, so squarer screens have room under it: the corner moves down to sit level with the Log button.
+            // Squarer screens have room under the table, so the corner moves down level with the Log button.
             float floor = tableHud.InverseTransformPoint(hudRoot.TransformPoint(new Vector3(0f, hudRoot.rect.yMin))).y;
             actionCorner.anchoredPosition = new Vector2(0f, Mathf.Min(0f, floor + 540f));
         }
@@ -2482,7 +2482,7 @@ namespace Palace
             {
                 GameEvent e = events[i];
                 yield return AnimateEvent(e, origins, onPile);
-                // A face-down card that couldn't be played: show it big for a moment, so everyone knows what went into that player's hand.
+                // A face-down card that couldn't be played: show it big so everyone knows who picked it up.
                 if (e.Type == GameEventType.FaceDownRevealed && i + 1 < events.Count && events[i + 1].Player == e.Player
                     && (events[i + 1].Type == GameEventType.PileCollected || events[i + 1].Type == GameEventType.FaceDownTaken))
                     yield return ShowMissedFlip(e);
@@ -2871,7 +2871,7 @@ namespace Palace
         // Your go starts and ends at your hand; everyone else's at their seat.
         private Vector2 TurnPoint(int player) => player == localPlayer ? table.HandCenter : SeatPointFor(player);
 
-        // Cards have hit the pile: sparks, and a call-out for pairs, threes and goes in a row. Just for show: it doesn't change the game.
+        // Sparks and call-outs for pairs, threes and goes in a row. Just for show.
         private void ShowCombo(GameEvent e, Color light)
         {
             fx.Land(table.DiscardPoint, light, e.Cards.Count);
@@ -2897,7 +2897,7 @@ namespace Palace
             else view.ShowBack();
 
             var rt = (RectTransform)view.transform;
-            // A thrown card: it curves, lifts off the table and tilts into the throw, with a comet of light behind it when it's played.
+            // A thrown card curves, lifts and tilts, with a trail of light behind it when it's played.
             Vector2 way = to - from, side = new Vector2(-way.y, way.x).normalized * Mathf.Min(90f, way.magnitude * 0.14f) * (way.x > 0f ? 1f : -1f);
             float tilt = Mathf.Clamp(-way.x * 0.03f, -22f, 22f), end = light.HasValue ? 0f : UnityEngine.Random.Range(-12f, 12f), rise = light.HasValue ? 0.22f : 0.1f;
             Transform tail = view.transform.Find("Comet");
@@ -3027,7 +3027,7 @@ namespace Palace
             ((Image)pickUpButton.targetGraphic).color = new Color(0.55f, 0.16f, 0.14f, 0.97f);
             endRunButton = UIKit.Button(actionCorner, "END TURN", new Vector2(344f, 108f), new Vector2(737f, -464f), OnEndRunPressed, true, 36f);
             endRunButton.gameObject.SetActive(false);
-            // An 8 is about to skip you and you hold an 8: play it (PLAY appears when it's selected) or take the skip.
+            // About to be skipped and holding an 8: play it, or take the skip.
             takeSkipButton = UIKit.Button(actionCorner, "TAKE THE SKIP", new Vector2(344f, 108f), new Vector2(737f, -464f), OnTakeSkipPressed, false, 36f);
             takeSkipButton.gameObject.SetActive(false);
             readyButton = UIKit.Button(actionCorner, "READY", new Vector2(344f, 108f), new Vector2(737f, -464f), OnReadyPressed, true, 36f);
@@ -3058,12 +3058,12 @@ namespace Palace
             pileTap.gameObject.AddComponent<Button>().onClick.AddListener(OpenPileViewer);
             viewPileHome = table.DiscardPoint + new Vector2(CardView.Width * 0.5f * table.PileCardScale + 104f, 0f);
             viewPileButton = (RectTransform)UIKit.Button(tableHud, "View pile", new Vector2(154f, 68f), viewPileHome, OpenPileViewer, false, 26f).transform;
-            // Pick up any time: in the corner where the other action buttons go (it was a small one by the pile that people missed).
+            // In the corner with the other action buttons; people missed the small one by the pile.
             pickUpChoiceButton = UIKit.Button(actionCorner, "Pick up pile", new Vector2(250f, 66f), new Vector2(737f, -494f), OnPickUpByChoicePressed, false, 28f);
             pickUpChoiceButton.targetGraphic.raycastPadding = new Vector4(-24f, -14f, -24f, -10f);
             ((Image)pickUpChoiceButton.targetGraphic).color = new Color(0.5f, 0.17f, 0.13f, 0.95f);
             pickUpChoiceButton.gameObject.SetActive(false);
-            // The choice panels (HIGHER / LOWER, the Ace) sit over the pile: keep them on top so their buttons get the tap.
+            // These sit over the pile, so keep them on top or their buttons don't get the tap.
             sevenPanel.transform.SetAsLastSibling();
             acePanel.transform.SetAsLastSibling();
             aceRunPanel.transform.SetAsLastSibling();
@@ -3368,7 +3368,7 @@ namespace Palace
                 return;
             }
 
-            // Burning is what an Ace is used for most of the time, so it's the big, glowing choice on top; the values sit underneath as smaller buttons.
+            // Most Aces are used to burn, so that's the big button; the values sit underneath.
             panelRt.sizeDelta = new Vector2(1000f, 420f);
             var glow = UIBuild.Image("BurnGlow", aceButtons, FxSprites.Dot, new Color(1f, 0.45f, 0.08f, 0.55f), new Vector2(820f, 230f), new Vector2(0f, 112f));
             glow.gameObject.AddComponent<Pulse>().Amount = 0.08f;
@@ -3429,7 +3429,7 @@ namespace Palace
 
         private GameObject BuildChoice(string title, string a, Action onA, string b, Action onB, bool calm = false)
         {
-            // calm: the question is the big part and the two answers are smaller, plain and equal, so neither feels like the one to press.
+            // calm: two plain, equal answers, so neither feels like the one to press.
             float letters = calm ? 40f : 30f;
             var panel = UIKit.Panel(tableHud, new Vector2(760f, 284f), new Vector2(0f, 20f));
             var question = UIKit.Label(panel.transform, title, letters, new Vector2(700f, calm ? 136f : 96f), new Vector2(0f, calm ? 56f : 74f), TextAlignmentOptions.Center, UIKit.Text, true);
@@ -3488,7 +3488,7 @@ namespace Palace
         private int CoinLevel => IsNetworked ? (onlineCoins ?? (onlineCoins = OnlineCoinLevel())).Value : (int)botLevel;
         private int? onlineCoins; // settled once as the game starts, so somebody dropping out never lowers it
 
-        // A game with a join code is friends playing, and so is any table with a friend or Crewmate at it. Other random games are strangers.
+        // Any game with a join code, a friend or a Crewmate counts as friends. The rest are strangers.
         private int OnlineCoinLevel()
         {
             var people = net.Seats.Where(seat => seat != null && !seat.IsBot && seat.PlayerId != Friends.MyId).ToList();
@@ -3674,7 +3674,7 @@ namespace Palace
         private bool celebrating;
         private GameObject celebrationBanner; // the one showing now
 
-        // A new game stops every animation, including the ones that slide banners away, so take any banner down here.
+        // A new game stops every animation, even the one that slides a banner away, so take it down here.
         private void ClearBanners()
         {
             LastCardBanner.Clear();

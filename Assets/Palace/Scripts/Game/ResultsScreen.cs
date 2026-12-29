@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // What the end of a game looks like: a podium for the first three, everyone else under it, and cards for the coins, level and challenges.
+    // The end of a game: a podium, everyone else under it, then coins, level and challenges.
     public static class ResultsScreen
     {
         public sealed class Seat

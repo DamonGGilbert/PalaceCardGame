@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // The Daily games screen: Higher or Lower (played right here), the Quick Duel (opens the table), Don't Get Burnt and Card Sudoku (screens of their own).
+    // The Daily games screen. Higher or Lower is played right here; the others open their own.
     public sealed class DailyGamesPanel : MonoBehaviour
     {
         private const float CardW = 128f, CardH = 179f, TextX = 146f, TextW = 590f; // each tile: the picture on the left, the words on the right

@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The daily Five Waves run: five games with changing rules. Come last once and you may try that wave again; come last twice and the run is over.
+    // The daily Five Waves run. Come last once and you can retry that wave; twice and the run is over.
     // The next run opens 24 hours after this one was started.
     public static class WaveRun
     {
@@ -21,7 +21,7 @@ namespace Palace
 
         private static DateTime Started => long.TryParse(PlayerPrefs.GetString(StartKey, "0"), NumberStyles.Integer, CultureInfo.InvariantCulture, out long ticks) ? new DateTime(ticks, DateTimeKind.Utc) : default;
 
-        // Until the next run opens. A clock moved backwards never makes it longer than a day, and never opens one early.
+        // Until the next run opens. Changing the clock never opens one early or adds more than a day.
         public static TimeSpan Left
         {
             get
@@ -37,7 +37,7 @@ namespace Palace
         public static bool ChanceUsed => PlayerPrefs.GetInt(UsedKey, 0) == 1;
         // Who you face: the same people, dressed the same, if you try a wave again.
         public static int PeopleSeed => unchecked(PlayerPrefs.GetInt(SeedKey, 1) * 131 + Wave * 7919);
-        // The boss plays you in one of the moving worlds, picked with the run so it stays the same if you try again.
+        // The boss plays you in a moving world, picked with the run so a retry gets the same one.
         public static TableSkin BossTable
         {
             get

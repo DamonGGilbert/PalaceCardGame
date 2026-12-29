@@ -36,7 +36,7 @@ namespace Palace.Core
         public static PalaceGame Create(IReadOnlyList<string> names, IReadOnlyList<bool> isBot, HouseRules rules, int seed)
             => Create(names, isBot, rules, seed, null, -1);
 
-        // A game with a stacked deck (used by the guided first game). dealOrder lists the ranks of the cards in the order they come off the deck.
+        // A game with a stacked deck, for the guided first game. dealOrder is the order the cards come off it.
         public static PalaceGame Create(IReadOnlyList<string> names, IReadOnlyList<bool> isBot, HouseRules rules, int seed,
             IReadOnlyList<Rank> dealOrder, int firstPlayer)
         {
@@ -137,7 +137,7 @@ namespace Palace.Core
         // A 3 played as a copy of the card below it (rather than as a plain 3).
         private bool IsCopy(Card c) => Rules.ThreeCopies && c.Rank == Rank.Three;
 
-        // The values an Ace could stand for right now: equal to or higher than the card on the pile (never lower).
+        // What an Ace could stand for now: equal to or higher than the pile, never lower.
         public List<Rank> AceValueOptions()
         {
             var options = new List<Rank>();
@@ -261,7 +261,7 @@ namespace Palace.Core
                 if (!found) return CommandResult.Fail("That card isn't available");
             }
 
-            // Split into the cards that set the rank and the "copies" (3s, and Aces played with other cards), which go on top of them on the pile.
+            // Splits the cards that set the rank from the copies (3s, and Aces in a set), which go on top.
             bool anyPlain = cards.Exists(c => !IsCopy(c) && !IsWildAceCandidate(c));
             var main = new List<Card>();
             var copies = new List<Card>();
@@ -316,7 +316,7 @@ namespace Palace.Core
                 Cards = ordered, Slots = orderedSlots
             });
 
-            // Runs: emptying the hand (deck gone) or the face-up row lets the player carry on with the next cards in the same go: matching face-up cards.
+            // Emptying the hand or the face-up row lets a run carry on into the next cards in the same go.
             runAfterChoice = false;
             if (TryStartRun(result, p, player, source, counts, cards.Count, copyOnly, aceValues, aceBurn))
                 return result;
@@ -327,7 +327,7 @@ namespace Palace.Core
         // An Ace that would join a set as a copy (the Ace's power is on).
         private bool IsWildAceCandidate(Card c) => Rules.AceChoice && c.Rank == Rank.Ace;
 
-        // A run carried on with hand cards (a match just drawn from the deck) or face-up cards (after the hand ran out).
+        // A run carried on with a card just drawn, or with face-up cards once the hand ran out.
         private CommandResult ContinueRunWith(int player, PlayerState p, PlaySource source, List<Card> main, List<Card> copies, List<int> mainSlots, List<int> copySlots)
         {
             if (source == PlaySource.Hand)
@@ -460,7 +460,7 @@ namespace Palace.Core
             return FinishRun(new CommandResult { Ok = true }, player);
         }
 
-        // Start a face-down run if the player is now on their face-down cards (and the play doesn't burn the pile straight away).
+        // Starts a face-down run if that's where the player is now and the pile isn't about to burn.
         private bool TryStartRun(CommandResult result, PlayerState p, int player, PlaySource source, Rank counts, int played, bool copyOnly, List<Rank> aceValues, bool aceBurn)
         {
             bool burnsNow = (counts == Rank.Ten && Rules.TenBurns) || (Rules.FourOfAKindBurns && TopRunLength() >= 4);
@@ -477,7 +477,7 @@ namespace Palace.Core
             if (source == PlaySource.FaceUp && p.FaceUpCount > 0) return false;                      // matching face-up cards could have gone down together
             if (NeedsChoice(counts, aceValues, copyOnly))
             {
-                // A 7 or an Ace: the player decides first (higher / lower, or the Ace's value), then the run starts (see DeclareSeven / ChooseAce).
+                // A 7 or an Ace: the player decides first, then the run starts (DeclareSeven / ChooseAce).
                 runAfterChoice = true;
                 return false;
             }
@@ -503,7 +503,7 @@ namespace Palace.Core
         private bool runCopyOnly; // host only: the run so far is only 3s copying the card below (e.g. an Ace's value)
         private int offeredAceId = -1; // host only: an Ace (or a face-down 3) picked up during this run, which the player may play for the run or keep
 
-        // An Ace just drawn during a run of another rank: offered to the player (play it for the run, or keep it).
+        // An Ace just drawn during another rank's run: play it for the run, or keep it.
         private void OfferDrawnAce(List<Card> drawn, Rank runRank)
         {
             offeredAceId = -1;
@@ -540,7 +540,7 @@ namespace Palace.Core
         {
             PlayerState p = State.Players[player];
             bool matches = CarriesRun(card, State.RunRank);
-            // An Ace or a 3 turned over in a run of another rank may be worth more kept (an Ace can burn, a 3 copies), so the player always chooses.
+            // An Ace or 3 turned over in another rank's run may be worth keeping, so the player always chooses.
             bool offerable = (card.Rank == Rank.Ace && State.RunRank != Rank.Ace) || (IsCopy(card) && State.RunRank != Rank.Three);
             if (matches && offerable)
             {
@@ -587,7 +587,7 @@ namespace Palace.Core
             State.PendingPlayer = -1;
             if (runChoiceMade)
             {
-                // The 7's call / the Ace's value was chosen before the run, so it stands: just check for four of a kind, then play passes on.
+                // The value was chosen before the run, so it stands. Check for four of a kind and move on.
                 runChoiceMade = false;
                 Replenish(result, player);
                 CheckFinished(result, player);
@@ -605,7 +605,7 @@ namespace Palace.Core
             return result;
         }
 
-        // Pick up any time (house rule): on your turn, while you still have cards in your hand, you may take the pile instead of playing.
+        // Pick up any time (house rule): take the pile instead of playing, while you still have a hand.
         public bool CanPickUpByChoice(int player) =>
             Rules.PickUpByChoice && State.Phase == GamePhase.Playing && State.Current == player
             && State.Discard.Count > 0 && State.Players[player].ActiveSource == PlaySource.Hand;
@@ -649,7 +649,7 @@ namespace Palace.Core
             return result;
         }
 
-        // Multiplayer turn timer: the player ran out of time, so they pick up the pile whether or not they could have played.
+        // Out of time online: they pick up the pile whether or not they could have played.
         public CommandResult PickUpOnTimeout(int player)
         {
             if (State.Phase != GamePhase.Playing) return CommandResult.Fail("Waiting for a choice to be made");
@@ -725,7 +725,7 @@ namespace Palace.Core
             return result;
         }
 
-        // After playing an Ace: burn the pile (Ace as a 10), or keep it standing for value, which must be one of State.PendingAceValues.
+        // After an Ace: burn the pile, or keep it for value (one of State.PendingAceValues).
         public CommandResult ChooseAce(int player, bool burn, Rank value = Rank.Ace)
         {
             if (State.Phase != GamePhase.AwaitingAceChoice || player != State.PendingPlayer)
@@ -1005,7 +1005,7 @@ namespace Palace.Core
             return result;
         }
 
-        // Take the skip: don't pass it on (the skips land as they would have; later players may still pass it on).
+        // Take the skip. The skips land as usual; later players may still pass theirs on.
         public CommandResult DeclineSkip(int player)
         {
             if (State.Phase != GamePhase.AwaitingSkipResponse || player != State.PendingPlayer) return CommandResult.Fail("No skip to answer");
@@ -1077,7 +1077,7 @@ namespace Palace.Core
             result.Events.Add(new GameEvent { Type = GameEventType.TurnChanged, Player = next });
         }
 
-        // How many cards of the same rank are in a row on top of the pile (for four of a kind). 3s count as the card they copy, so 9 9 3 9 is four 9s.
+        // Matching cards in a row on top of the pile. 3s count as the card they copy, so 9 9 3 9 is four 9s.
         public int TopRunLength()
         {
             var d = State.Discard;

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Small, friendly menu animations: screens pop open, buttons pop in one after another and squish when pressed.
+    // Small menu animations.
     public static class UIMotion
     {
         public static bool Enabled => GameSettings.AnimationScale > 0f;
@@ -14,7 +14,7 @@ namespace Palace
         {
             if (!Enabled || screen == null) yield break;
             if (screen.parent != null && screen.parent.TryGetComponent(out FitScreen fit)) screen = fit.transform; // the wood opens with what's on it
-            // TryGetComponent, not "GetComponent ??
+            // TryGetComponent, not GetComponent with ??, which ignores Unity's "destroyed" null.
             if (!screen.TryGetComponent(out CanvasGroup group)) group = screen.gameObject.AddComponent<CanvasGroup>();
             float t = 0f;
             const float duration = 0.3f;

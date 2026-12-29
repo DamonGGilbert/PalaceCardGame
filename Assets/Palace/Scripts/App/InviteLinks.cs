@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Links that open the game: a join code (straight into the room) or a friend code. The web page (Docs/join.html) passes them on,
+    // Links that open the game with a join code or a friend code. They go through a web page (Docs/join.html)
     // because chat apps only make ordinary web addresses tappable.
     public static class InviteLinks
     {

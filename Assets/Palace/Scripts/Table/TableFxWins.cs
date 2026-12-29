@@ -7,12 +7,12 @@ using Random = UnityEngine.Random;
 
 namespace Palace
 {
-    // The win celebrations: the table dims, light fans out behind the winner, and first place goes off with a bang.
+    // The win celebrations.
     public partial class TableFx
     {
         private enum Enter { Slam, Side, Pop }
 
-        // How one win looks: its colours, the bits that fly about, and the big pictures either side of the banner.
+        // How a win looks: its colours, what flies about, and the big pictures either side.
         private struct WinLook
         {
             public Color A, B, Tint;
@@ -367,7 +367,7 @@ namespace Palace
             foreach (var hero in heroes) if (hero != null) hero.gameObject.SetActive(false);
         }
 
-        // Eyes slide in from every edge and open, look all about, then every one of them turns and stares straight out at the players.
+        // Eyes open at every edge, look about, then all turn and stare at the players.
         private IEnumerator AllSeeing(RectTransform root, Vector2 middle, float k, float hw, float hh)
         {
             Sound(Sfx.Dread, 0.5f);

@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Paints the picture frames: polished rings, cut gems, laurel leaves, fire, ice and the rest. Every point is worked out from the shape, lit from the top left.
-    // Lengths are fractions of the picture's half-size; v runs from -1 (the ring's inner edge) to 1 (its outer edge), and shapes may stick out past it.
+    // Paints the picture frames, worked out point by point and lit from the top left.
+    // Lengths are fractions of the half-size. v runs from -1 (inner edge) to 1 (outer edge).
     internal static partial class FrameArt
     {
         private const float Mid = (AvatarFrames.Inner + AvatarFrames.Outer) * 0.5f, W = (AvatarFrames.Outer - AvatarFrames.Inner) * 0.5f, Px = 2f / AvatarFrames.Size;
@@ -114,7 +114,7 @@ namespace Palace
         private static float Band(Spot s, float from, float to) => Mathf.Max(from - s.v, s.v - to) * W;
         private static float Rnd(int i, int j) => CodeCosmetics.Hash(i * 7 + 3, j * 13 + 5);
 
-        // The nearest of n places spaced round the ring: x runs clockwise from it and y outwards from the middle of the ring.
+        // The nearest of n places round the ring: x clockwise from it, y outwards from the middle.
         private static Vector2 Place(Spot s, int n, float shift, out int id)
         {
             float seg = s.turn * n + shift + 0.5f;
@@ -220,7 +220,7 @@ namespace Palace
             Cut(ref c, s, id % 2 == 0 ? b : Mix(b, new Color(0.25f, 0.35f, 1f), 0.75f), q, W * 1.38f);
         }
 
-        // Northern light under glass between two gold rims, with a star set at each corner and pearls between them.
+        // Northern light under glass between gold rims, with stars and pearls.
         private static void Aurora(ref Color c, Spot s, Color a, Color b)
         {
             float wave = 0.5f + 0.5f * Mathf.Sin(s.turn * Mathf.PI * 6f + s.v * 1.2f);

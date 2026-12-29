@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 namespace Palace
 {
-    // Keyboard shortcuts for PC players. Works with the new Input System (this project's default) or the old Input Manager.
+    // Keyboard shortcuts for PC. Works with the new Input System or the old Input Manager.
     public static class KeyInput
     {
         // A letter (a-z) or digit (0-9) pressed this frame.

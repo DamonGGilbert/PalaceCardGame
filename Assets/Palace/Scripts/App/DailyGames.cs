@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The daily mini-games: Higher or Lower (call a 7, up to 3 in a row), the Quick Duel (a very short 1v1), Don't Get Burnt (find the burn cards) and Card Sudoku.
+    // The daily mini-games: Higher or Lower, the Quick Duel, Don't Get Burnt and Card Sudoku.
     public static class DailyGames
     {
         // Higher or Lower: the total won for 1, 2 and 3 right in a row.
@@ -31,7 +31,7 @@ namespace Palace
         public static int RightToday => NewDay(CallDay) ? 0 : PlayerPrefs.GetInt(CallRight, 0);
         public static bool CanCall => NewDay(CallDay) || (PlayerPrefs.GetInt(CallDay, -10) == Progress.Today && PlayerPrefs.GetInt(CallOver, 0) == 0);
 
-        // Make a call: a fair 50/50, never another 7. Returns the card, whether it was right and the coins just won (paid straight away).
+        // A fair 50/50, never another 7. The coins are paid straight away.
         public static (Card card, bool right, int coins) Call(bool higher)
         {
             int had = RightToday;
@@ -57,7 +57,7 @@ namespace Palace
         public static int DuelStreak => PlayerPrefs.GetInt(DuelOpen, 0) == 1 ? 0 : PlayerPrefs.GetInt(DuelStreakKey, 0);
         public static int StreakBonus(int streak) => Mathf.Clamp((streak - 1) * DuelStreakStep, 0, DuelStreakMax);
 
-        // Sets up the duel as the next game: you and one easy computer player. Leaving part way uses up today's go.
+        // You against one easy computer player. Leaving part way uses up today's go.
         public static void StartDuel()
         {
             DuelForCoins = CanDuel;
@@ -78,7 +78,7 @@ namespace Palace
             GameLaunch.Duel = true;
         }
 
-        // The duel ended: pays today's prize. Returns the coins won (0 when it was just for fun) and the win streak.
+        // Pays today's duel prize. Returns the coins (0 when it was just for fun) and the win streak.
         public static (int coins, int bonus, int streak) FinishDuel(bool won)
         {
             if (!DuelForCoins) return (0, 0, DuelStreak);
@@ -93,7 +93,7 @@ namespace Palace
             return (coins, bonus, streak);
         }
 
-        // Don't Get Burnt: the first table cleared each day pays; there's no cost for getting burned and no limit on tries.
+        // Don't Get Burnt: the first table cleared each day pays. Tries are free and unlimited.
         public const int FieldPrize = 500;
         public static bool CanFieldPay => NewDay(FieldDay);
 
@@ -114,7 +114,7 @@ namespace Palace
         public const int SudokuPrize = 100, SudokuHints = 3;
         public static bool CanSudokuPay => NewDay(SudokuDay);
 
-        // day = the day the puzzle belongs to: one finished just after midnight pays for its own day and leaves the new day's prize.
+        // day = the puzzle's own day, so finishing just after midnight doesn't use up the new day's prize.
         public static int FinishSudoku(int day) => PayOnce(SudokuDay, day, SudokuPrize);
 
         // Today's puzzle as it was left: its numbers (null if not started) and the hints left.

@@ -65,7 +65,7 @@ namespace Palace.Core
         }
     }
 
-    // Everything about a game in progress. Plain data: the engine (PalaceGame) is the only thing that changes it, which keeps the rules in one place.
+    // A game in progress. Only the engine (PalaceGame) changes it.
     public sealed class GameState
     {
         public readonly List<PlayerState> Players = new List<PlayerState>();
@@ -93,10 +93,10 @@ namespace Palace.Core
         // Runs: the rank being run (a 3 or an Ace matches it too). Only meaningful in FaceDownRun.
         public Rank RunRank;
 
-        // Runs: a face-down card has been turned over in this run, so the player can't stop now (they keep turning cards over until one doesn't match).
+        // A face-down card has been turned over in this run, so the player can't stop until one doesn't match.
         public bool RunTurnedOver;
 
-        // Passing an 8 on (AwaitingSkipResponse): who the skips count from, and whether they've been passed on already.
+        // Passing an 8 on: who the skips count from, and whether they've been passed on already.
         public int SkipFrom = -1;
         public bool SkipPassedOn;
 
@@ -112,10 +112,10 @@ namespace Palace.Core
         // The card actually on top of the pile.
         public Rank? TopRank => Discard.Count > 0 ? Discard[Discard.Count - 1].Rank : (Rank?)null;
 
-        // Aces on the pile that were played in a set with other cards (J J A): like a 3, each counts as the card below it. Card ids.
+        // Ids of Aces played in a set with other cards (J J A). Like a 3, each counts as the card below it.
         public readonly HashSet<int> WildAces = new HashSet<int>();
 
-        // The rank the card at this pile position counts as: a 3 (or an Ace played in a set) copies the card below it.
+        // What the card at this position counts as: a 3 (or an Ace in a set) copies the card below.
         public Rank CountsAs(int index)
         {
             while (index > 0 && ((ThreesCopy && Discard[index].Rank == Rank.Three) || WildAces.Contains(Discard[index].Id))) index--;

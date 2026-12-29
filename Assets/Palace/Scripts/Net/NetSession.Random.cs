@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace Palace.Net
 {
-    // Random online games: host one that anyone can join, or join one that's open (nearest first, by ping to Unity's relay regions).
+    // Random online games: host one anyone can join, or join the nearest open one.
     public partial class NetSession
     {
         public const int RandomPlayers = 4;
@@ -20,7 +20,7 @@ namespace Palace.Net
         public bool IsRandom { get; private set; }
         // Looking for a room to join (or moving to a better one).
         public bool FindingRandom { get; private set; }
-        // Seconds until the game starts by itself (-1 while waiting for a second person). Guests get it from the host.
+        // Seconds until the game starts itself (-1 = waiting for a second person). Guests get it from the host.
         public int StartsIn => startsAt < 0f ? -1 : Mathf.Max(0, Mathf.CeilToInt(startsAt - Time.realtimeSinceStartup));
         public int RoomLimit => IsRandom ? RandomPlayers : MaxPlayers;
         public HouseRules RoomRules => IsRandom ? new HouseRules() : GameModes.BuildRules();
@@ -111,7 +111,7 @@ namespace Palace.Net
             return options;
         }
 
-        // The closest relay regions by ping: the best one, plus any others nearly as quick. Empty if it couldn't be measured.
+        // The closest relay region and any nearly as quick. Empty if they couldn't be measured.
         private static async Task<List<string>> NearbyRegions()
         {
             var near = new List<string>();
@@ -128,7 +128,7 @@ namespace Palace.Net
             return near;
         }
 
-        // The best open random room: nearest region first, then the one waiting longest. With ourRoom set, only rooms older than ours.
+        // Nearest region first, then the longest waiting. With ourRoom set, only rooms older than ours.
         private async Task<ISessionInfo> FindRoom(string ourRoom)
         {
             var query = new QuerySessionsOptions { Count = 50 };
@@ -182,7 +182,7 @@ namespace Palace.Net
             return false;
         }
 
-        // Host of a random room, every frame: the countdown once someone's here, or looking for an older room while alone.
+        // Host, every frame: the countdown, or looking for an older room while alone.
         private void UpdateRandom()
         {
             if (!IsRandom || !IsHost || !Connected || InGame || Reconnecting) return;
@@ -233,7 +233,7 @@ namespace Palace.Net
             }
         }
 
-        // The game is starting: take the room out of the searches (people who drop out can still get back in with its code).
+        // Starting: hide the room from searches. Anyone who drops out can still use its code.
         private async void HideRandomRoom()
         {
             if (!IsRandom || session == null) return;

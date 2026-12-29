@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The picture on the Kraken card back, banner and table: the beast in deep water, its arms curling and uncurling.
+    // The Kraken card back, banner and table: the beast in deep water, arms curling.
     public static partial class CodeCosmetics
     {
         [System.ThreadStatic] private static ThemeArt.Arm[] beast; // this frame's arms, one set per painter thread

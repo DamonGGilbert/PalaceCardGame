@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Which build this is, e.g. "Version 1.0.0 (5)": the number the stores show (PalaceBuildStamp writes it into each phone build).
+    // The version and build number, e.g. "Version 1.0.0 (5)". PalaceBuildStamp fills it in.
     public static class BuildInfo
     {
         private static string label;

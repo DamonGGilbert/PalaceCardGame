@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Small white shapes for effects (arrows, rings, sparks), drawn in code the first time they're needed. White so they can be tinted any colour.
+    // Small white shapes for effects, drawn when first needed and tinted as required.
     public static class FxSprites
     {
         private static Sprite chevron, ring, noEntry, dot;
@@ -104,7 +104,7 @@ namespace Palace
             return Mathf.Clamp01(diamond * 6f) * (0.55f + 0.45f * Mathf.Clamp01(1f - dx * 1.6f));
         });
 
-        // An open eye: almond outline, a faint white, a solid iris and a slit pupil cut out (the All-Seeing burn).
+        // An open eye with a slit pupil cut out (the All-Seeing burn).
         public static Sprite Eye => eye != null ? eye : eye = MakeAlpha("fx_eye", 64, (x, y) =>
         {
             float lx = (x - 32f) / 30f, ly = (y - 32f) / 30f;
@@ -208,7 +208,7 @@ namespace Palace
             }
         }
 
-        // A goal with its net, as wide as the picture and a little over half as tall, standing on the bottom edge.
+        // A goal with its net, standing on the bottom edge.
         public static Sprite Goal => goal != null ? goal : goal = MakeAlpha("fx_goal", 256, (x, y) =>
         {
             float frame = Mathf.Min(Mathf.Min(Segment(x, y, 8f, 4f, 8f, 142f), Segment(x, y, 248f, 4f, 248f, 142f)), Segment(x, y, 8f, 142f, 248f, 142f)) - 4.5f;

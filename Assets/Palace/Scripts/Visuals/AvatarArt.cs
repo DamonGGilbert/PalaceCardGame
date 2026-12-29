@@ -76,7 +76,7 @@ namespace Palace
 
         public static int Count => Pictures.Length;
 
-        // A picture that exists: one unlocked by level, or a character's (Secrets), numbered from Secrets.FirstPicture.
+        // One unlocked by level, or a character's (Secrets), numbered from Secrets.FirstPicture.
         public static bool Exists(int index) => index >= 0 && index < Count || IsSecret(index);
         public static bool IsSecret(int index) => index >= Secrets.FirstPicture && index < Secrets.FirstPicture + Secrets.Count;
         public static bool Unlocked(int index) => IsSecret(index) ? Secrets.Found(index - Secrets.FirstPicture) : Exists(index) && Progress.Level >= Pictures[index].level;
@@ -97,7 +97,7 @@ namespace Palace
         private static readonly Dictionary<string, Color[]> painted = new Dictionary<string, Color[]>();     // painted ahead, waiting to be made into pictures
         private static Task painting;
 
-        // Paints every picture that `ask` asks for on the spare processor cores. Ask again once it's finished to get them straight away.
+        // Paints what `ask` asks for on the spare cores. Ask again afterwards to get them straight away.
         public static Task PaintAhead(System.Action ask)
         {
             painted.Clear();
@@ -139,7 +139,7 @@ namespace Palace
         private static readonly HashSet<string> browsed = new HashSet<string>(); // painted for the shop: they can go when its tab closes
         public static bool Browsed(string name) => browsed.Remove(name);
 
-        // Paints everything `ask` asks for in the background, for the shop, and says when it is all there. hurry: someone is waiting for it.
+        // The same in the background, for the shop. hurry: someone is waiting for it.
         public static void PaintAll(System.Action ask, System.Action done, bool hurry)
         {
             var jobs = wanted = new List<(string name, System.Func<float, float, Color> paint, int size)>();
@@ -196,7 +196,7 @@ namespace Palace
                     pixels[y * size + x] = paint((x + 0.5f) / size * 2f - 1f, (y + 0.5f) / size * 2f - 1f);
         }
 
-        // A round picture painted pixel by pixel; u and v run from -1 to 1. Also used for the computer characters (CharacterArt).
+        // A round picture; u and v run from -1 to 1. CharacterArt uses this too.
         public static Sprite Make(string name, System.Func<float, float, Color> paint, int size = N)
         {
             if (wanted != null)

@@ -11,7 +11,7 @@ using Unity.Notifications.iOS;
 
 namespace Palace
 {
-    // Optional reminders (one switch, Settings > Reminders, off until the player turns it on there or on the daily reward pop-up).
+    // Optional reminders, off until the player turns them on.
     public static class StreakReminder
     {
         private const string ChannelId = "palace_streak";
@@ -67,7 +67,7 @@ namespace Palace
 
         private static DateTime FireTime => DateTime.Now.Date.AddDays(1).AddHours(ReminderHour);
 
-        // Everything to schedule now: tomorrow's daily reminder, "ends tomorrow" for the event on now (if there are rewards still to earn).
+        // Tomorrow's reminder, plus "ends tomorrow" for an event with rewards still to earn.
         private static List<(int id, string key, string body, DateTime when)> Planned()
         {
             var list = new List<(int, string, string, DateTime)> { (NotificationId, ChannelId, Body(), FireTime) };

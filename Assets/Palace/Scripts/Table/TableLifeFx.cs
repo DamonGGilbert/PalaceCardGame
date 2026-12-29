@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // The moving part of an animated table (LiveTables): soft lights, embers, stars, neon or bubbles drifting over the painted felt.
+    // The moving part of an animated table: lights, embers, stars or bubbles over the felt.
     public class TableLifeFx : MonoBehaviour
     {
         private sealed class Bit

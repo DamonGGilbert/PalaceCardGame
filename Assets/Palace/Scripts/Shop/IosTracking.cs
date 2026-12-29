@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Apple's App Tracking Transparency prompt ("Allow Shedhead to track your activity...?"), shown once before LevelPlay starts.
+    // Apple's tracking prompt, shown once before LevelPlay starts.
     public static class IosTracking
     {
         private delegate void Callback(int status);

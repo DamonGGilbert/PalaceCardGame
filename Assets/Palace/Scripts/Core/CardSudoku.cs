@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Palace.Core
 {
-    // Card Sudoku: a 6 x 6 grid in boxes of 2 rows by 3 columns. Every row, column and box holds each number from 1 to 6 once.
+    // A 6 x 6 grid in 2 x 3 boxes. Every row, column and box holds 1 to 6 once.
     public sealed class CardSudoku
     {
         public const int Size = 6, Cells = Size * Size, BoxRows = 2, BoxColumns = 3, Clues = 15;
@@ -48,7 +48,7 @@ namespace Palace.Core
         // The same number is already in this card's row, column or box.
         public bool Clashes(int cell) => shown[cell] > 0 && Peers[cell].Any(p => shown[p] == shown[cell]);
 
-        // Fills in one right number: puts a mistake right first, otherwise the easiest next card. Returns the card, or -1 if there's nothing to do.
+        // Fixes a mistake first, otherwise fills in the easiest card. -1 = nothing to do.
         public int Hint()
         {
             int cell = -1;

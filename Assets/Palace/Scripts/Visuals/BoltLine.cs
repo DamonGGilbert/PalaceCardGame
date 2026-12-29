@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // A crackling fork of lightning between two points: a white-hot core in a coloured glow, with branches. Strike again for a new shape.
+    // A fork of lightning between two points. Strike again for a new shape.
     [RequireComponent(typeof(CanvasRenderer))] // the Editor complains without it; a built game adds it by itself
     public sealed class BoltLine : MaskableGraphic
     {

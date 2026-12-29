@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // The Shop and Customise buttons on the main menu: their colour drifts from violet to blue to pink so they're the first thing you spot. With animations off it stays violet.
+    // The Shop and Customise buttons drift from violet to blue to pink. Animations off: they stay violet.
     public sealed class ShopGlow : MonoBehaviour
     {
         private static readonly Color[] Colours = { new Color(0.56f, 0.20f, 0.96f), new Color(0.05f, 0.46f, 0.95f), new Color(0.93f, 0.14f, 0.52f) };

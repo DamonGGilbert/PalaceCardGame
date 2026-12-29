@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The big rewards for reaching level 60 and beyond: the Aurora Wings set. It's only ever earned, never sold.
+    // The Aurora Wings set, for level 60 and beyond. Earned, never sold.
     public static class LevelRewards
     {
         public const int Top = 100, TopCoins = 10000; // coins for reaching level 100, on top of the usual level-up coins
@@ -71,7 +71,7 @@ namespace Palace
         // Colour of a level's badge: brown and gold, then midnight blue from 60, and violet at 100.
         public static Color BadgeColour(int level) => level >= Top ? new Color(0.42f, 0.10f, 0.52f) : level >= 60 ? new Color(0.08f, 0.12f, 0.42f) : new Color(0.16f, 0.1f, 0.05f);
 
-        // Adds the set to the library. storeOnly keeps it out of the shop, the daily deals, the prize wheel and mystery cards.
+        // storeOnly keeps the set out of the shop, daily deals, prize wheel and mystery cards.
         public static void AddTo(CosmeticLibrary lib)
         {
             if (!lib.nameStyles.Exists(n => n.id == Name))

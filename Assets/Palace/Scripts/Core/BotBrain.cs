@@ -100,7 +100,7 @@ namespace Palace.Core
 
             var ranks = legal.Select(c => c.Rank).Distinct().OrderBy(r => Cost(game, r)).ToList();
 
-            // Four of a kind: if our cards (plus any 3s, which copy them) complete four in a row on the pile, burn it and go again.
+            // If our cards (and any 3s) make four in a row on the pile, burn it and go again.
             if (level != BotLevel.Easy && game.Rules.FourOfAKindBurns)
             {
                 var threes = game.Rules.ThreeCopies ? available.Where(c => c.Rank == Rank.Three).ToList() : new List<Card>();
@@ -113,7 +113,7 @@ namespace Palace.Core
                 }
             }
 
-            // Pick up any time is for people: bots always play when they can (play-testing found their pick-ups felt random).
+            // Only people pick up when they could play; it felt random when the computers did it.
 
             Rank best;
             List<int> ids;
@@ -226,7 +226,7 @@ namespace Palace.Core
             GameState s = game.State;
             var normal = ranks.Where(r => !IsSpecial(game, r)).ToList();
 
-            // Very long games are usually two players passing the same cards back and forth: play less predictably until the loop breaks.
+            // Very long games are usually two players swapping the same cards: play less predictably.
             if (rng.NextDouble() < (s.TurnNumber > 250 ? 0.35 : 0.04)) return ranks[rng.Next(ranks.Count)];
 
             if (normal.Count > 0)
@@ -241,7 +241,7 @@ namespace Palace.Core
                     if (normal.Contains(Rank.Queen) && game.Rules.QueenReverses && !AboutToFinish(s.Players[PreviousActive(game, player)])) return Rank.Queen;
                 }
 
-                // The next player is down to face-up cards we can all see: play something none of them can beat, so they have to pick up.
+                // The next player is on face-up cards we can all see: play something none of them can beat.
                 if (next.Hand.Count == 0 && next.FaceUpCount > 0
                     && next.FaceUp.All(c => !c.HasValue || !IsSpecial(game, c.Value.Rank)))
                 {
@@ -250,7 +250,7 @@ namespace Palace.Core
                         if ((int)r > theirBest && (r != Rank.Seven || !game.Rules.SevenHigherLower)) return r;
                 }
 
-                // Otherwise the cheapest normal card, but don't leave three of a kind on top for the next player to finish off with a fourth.
+                // Otherwise the cheapest normal card, but never leave three of a kind for someone to finish.
                 if (game.Rules.FourOfAKindBurns)
                 {
                     PlayerState me = s.Players[player];
@@ -314,7 +314,7 @@ namespace Palace.Core
             return new BotMove { Type = BotMoveType.ChooseAce, Burn = burn, AceValue = value };
         }
 
-        // As high as possible, unless the next player is about to go out: then skip them with the Ace as an 8, or turn play away with it as a Queen.
+        // As high as possible, or if the next player is about to go out, skip them (8) or turn play away (Queen).
         private static Rank AceValueFor(PalaceGame game, int player, List<Rank> values)
         {
             if (values.Count == 0) return Rank.Ace;
@@ -347,7 +347,7 @@ namespace Palace.Core
 
             if (level == BotLevel.Hard && rng.NextDouble() < 0.9)
             {
-                // Count the cards nobody can see yet (everything minus our hand, the face-up cards and the pile) and pick the side the next player is.
+                // Counts the cards nobody can see yet and picks the likelier side for the next player.
                 int[] unseen = UnseenCounts(game, player);
                 int higher = 0, lower = 0;
                 for (int r = 3; r <= 14; r++)

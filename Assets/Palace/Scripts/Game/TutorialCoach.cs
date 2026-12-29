@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The tips: all of them in the guided first game, and once each in a new player's ordinary games (GameSettings.BeginnerHelp).
+    // The tips: all of them in the guided first game, then once each in a new player's ordinary games.
     public sealed class TutorialCoach
     {
         private readonly GameController game;

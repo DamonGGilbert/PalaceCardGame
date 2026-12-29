@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // The Progress screen: today's daily challenges and streak, every achievement with its progress, and lifetime stats.
+    // The Progress screen: challenges, achievements, stats, friends, Crew and levels.
     public class ProgressMenu : MonoBehaviour
     {
         private static readonly string[] TabNames = { "Daily", "Achievements", "Stats", "Friends", "Crew", "Levels" };
@@ -146,7 +146,7 @@ namespace Palace
 
         private Button[] tabButtons;
 
-        // Open on one tab (0 Daily, 1 Achievements, 2 Stats, 3 Friends, 4 Crew, 5 Levels), e.g. from the main menu's Friends button.
+        // Tabs: 0 Daily, 1 Achievements, 2 Stats, 3 Friends, 4 Crew, 5 Levels.
         public void OpenTab(int index)
         {
             tab = index;
@@ -217,7 +217,7 @@ namespace Palace
                 y -= 136f;
             }
 
-            // The daily bonus: three ticks (one per challenge) leading to the prize, which lights up once all are done.
+            // The daily bonus: a tick per challenge, and a prize once all three are done.
             int doneCount = 0;
             for (int i = 0; i < dailies.Length; i++) if (Progress.DailyDone(i)) doneCount++;
             bool allDone = doneCount >= dailies.Length;
@@ -257,7 +257,7 @@ namespace Palace
             return -(y - 90f);
         }
 
-        // The level road: what's next, then every big reward from level 55 to 100. Tapping one shows it (burns and wins play), earned or not.
+        // The level road: what's next, then every big reward from 55 to 100. Tap one to see it.
         private float BuildLevels()
         {
             int level = Progress.LevelFor(Progress.TotalXp, out int into, out int needed), next = LevelRewards.NextAfter(level);
@@ -351,7 +351,7 @@ namespace Palace
             return -(top - rows * 132f - 20f);
         }
 
-        // Stats made for Shedhead: in this game not being last matters more than winning, so the headline is how often you escaped.
+        // Not being last matters more than winning here, so the headline is how often you escaped.
         private float BuildStats()
         {
             Progress.BackfillFunStats();
@@ -495,7 +495,7 @@ namespace Palace
             return y;
         }
 
-        // The weekly leaderboard: you and everyone you've played with online, ranked by points this week (see Friends).
+        // This week's leaderboard: you and everyone you've played online (see Friends).
         private float BuildFriends()
         {
             float y = -20f;
@@ -620,7 +620,7 @@ namespace Palace
             return -(y - 80f);
         }
 
-        // Under a name on the leaderboard: wins and Shedheads this week, then (friends) the head-to-head record and any streak.
+        // Under a name: wins and Shedheads this week, then the head-to-head and any streak for friends.
         private static string RowStats(string id, bool me)
         {
             int wins, sheds;

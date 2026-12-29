@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Keeps a UI piece turning clockwise, easing to a new speed when Speed changes (degrees per second): the main menu's little prize wheel.
+    // Keeps something turning clockwise, easing to a new speed when Speed changes (degrees a second).
     public sealed class SpinAround : MonoBehaviour
     {
         public float Speed = 14f;

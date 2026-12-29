@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // Moves an animated avatar frame: a neon pulse, a spinning rainbow, twinkling gold sparkles, a flickering fire ring or a frosty shimmer.
+    // Plays an animated avatar frame.
     public sealed class FrameAnimator : MonoBehaviour
     {
         private FrameAnimation mode;

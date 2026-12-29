@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // The All-Seeing: one enormous eye behind the pile and a crowd of others in the dark, all watching whoever's turn it is.
+    // The All-Seeing: one enormous eye and a crowd of others, all watching whose turn it is.
     public sealed partial class WorldView
     {
         private void BuildEyes()
@@ -65,7 +65,7 @@ namespace Palace
             });
         }
 
-        // The great eye: its fibres turn slowly, its star-shaped pupil breathes, and it goes wide when the pile burns.
+        // Its fibres turn slowly, the pupil breathes, and it goes wide when the pile burns.
         private void GreatEye(Vector2 centre)
         {
             const float size = 1500f;

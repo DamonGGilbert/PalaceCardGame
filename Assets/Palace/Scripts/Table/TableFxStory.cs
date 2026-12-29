@@ -12,7 +12,7 @@ namespace Palace
         private static readonly Color[] PaperTints = { new Color(1f, 0.45f, 0.38f), new Color(1f, 0.78f, 0.32f), new Color(0.32f, 0.78f, 0.73f), new Color(1f, 0.63f, 0.77f), new Color(0.98f, 0.97f, 0.94f) };
         private static readonly Color Mist = new Color(0.62f, 1f, 0.9f, 0.75f), MistGone = new Color(0.1f, 0.5f, 0.5f, 0f);
 
-        // Paper Cranes: each card turns to patterned paper, folds itself up step by step into a crane, and flies away.
+        // Paper Cranes: each card folds itself into a crane, step by step, and flies away.
         private IEnumerator CraneShow(Show s)
         {
             float u = s.H, size = u * 1.12f;
@@ -51,7 +51,7 @@ namespace Palace
             });
         }
 
-        // All Aboard: rails light up under the row and a ghost train thunders through; the cards leap up and land in its wagons.
+        // All Aboard: a ghost train thunders through and the cards land in its wagons.
         private IEnumerator TrainShow(Show s)
         {
             float u = s.H, size = u * 2.1f, rail = s.C.y - u * 0.62f, long_ = s.Half + u * 2.4f;
@@ -126,7 +126,7 @@ namespace Palace
             });
         }
 
-        // Thousand Cranes: paper hills unfold along the bottom like a pop-up book and a great flock of cranes wheels past the banner.
+        // Thousand Cranes: paper hills unfold like a pop-up book and a flock of cranes wheels past.
         private IEnumerator CraneSignature(RectTransform root, Vector2 middle, float k, float hw, float hh)
         {
             Color[] land = { new Color(0.98f, 0.66f, 0.55f), new Color(0.86f, 0.42f, 0.5f), new Color(0.5f, 0.27f, 0.5f), new Color(0.26f, 0.18f, 0.4f) };
@@ -173,7 +173,7 @@ namespace Palace
             foreach (var h in hills) if (h != null) Destroy(h.gameObject);
         }
 
-        // Midnight Arrival: a lamp far off in the dark, then the ghost train bears down, bursts through in a wall of steam and stands glaring.
+        // Midnight Arrival: a ghost train bears down out of the dark and bursts through a wall of steam.
         private IEnumerator TrainSignature(RectTransform root, Vector2 middle, float k, float hw, float hh)
         {
             float size = hh * 2f;

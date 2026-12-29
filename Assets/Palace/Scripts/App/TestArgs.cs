@@ -2,7 +2,7 @@ using System;
 
 namespace Palace
 {
-    // The "-palace-..." switches used for testing on a PC. Phone releases ignore them, so nobody can use them to unlock things.
+    // The "-palace-..." switches for testing on a PC. Phone releases ignore them.
     public static class TestArgs
     {
 #if UNITY_EDITOR || UNITY_STANDALONE || DEVELOPMENT_BUILD

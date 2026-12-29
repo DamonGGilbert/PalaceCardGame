@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // A sheet of violet glass that cracks from one point and then bursts into shards. It can carry a picture, which breaks up with it.
+    // A sheet of glass that cracks from one point and bursts. It can carry a picture, which breaks with it.
     public sealed class GlassPane : MonoBehaviour
     {
         private sealed class Shard
@@ -129,7 +129,7 @@ namespace Palace
             picture.enabled = glass.enabled = false;
         }
 
-        // cracks: 0 to 1, how far the cracks have run. flying: seconds since it burst (below 0: not yet). sheen: how strongly the whole sheet shows, 0 to 1.
+        // cracks: how far they've run, 0 to 1. flying: seconds since it burst (below 0: not yet). sheen: 0 to 1.
         public void Pose(float cracks, float flying, float sheen)
         {
             if (flying > Over || cracks <= 0f && sheen <= 0f && flying < 0f)

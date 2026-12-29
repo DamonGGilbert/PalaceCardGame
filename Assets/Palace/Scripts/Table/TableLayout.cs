@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Pure layout maths for seating 2-10 players around a poker-style (stadium) table. No GameObjects here, so it is easy to test and tweak.
+    // Seats 2-10 players round a stadium-shaped table. Maths only, so it's easy to test.
     public static class TableLayout
     {
         public struct Item
@@ -27,7 +27,7 @@ namespace Palace
             return 2f * straight + 2f * Mathf.PI * r;
         }
 
-        // Point on a stadium (racetrack) outline centred on (0,0). distance = 0 is bottom centre; increasing distance travels clockwise.
+        // A point on the outline, centred on (0,0). distance 0 is bottom centre, going clockwise.
         public static Vector2 PointOnStadium(Vector2 size, float distance)
         {
             float r = size.y * 0.5f;
@@ -78,7 +78,7 @@ namespace Palace
             return result;
         }
 
-        // Returns the largest scale (between minScale and maxScale) at which no two items overlap and every scalable item stays inside bounds.
+        // The largest scale at which nothing overlaps and every scalable item stays inside bounds.
         public static float FitScale(IReadOnlyList<Item> items, Rect bounds, float margin, float minScale, float maxScale)
         {
             float scale = maxScale;

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The player's choice about personalised ads: asked once on first launch (main menu) and changeable any time in Settings.
+    // Personalised ads or not: asked once on first launch, changeable in Settings.
     public static class AdConsent
     {
         private const string Key = "palace.ads.personalised"; // -1 = not asked yet, 0 = no, 1 = yes

@@ -6,7 +6,6 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // The prize wheel screen: the wheel (drawn in code), a pointer at the top, SPIN, the spins left or the time until the next free one.
     public sealed class PrizeWheelPanel : MonoBehaviour
     {
         private const float Radius = 290f, WheelX = -370f, WheelY = -16f, SideX = 350f;
@@ -109,7 +108,7 @@ namespace Palace
             float step = 360f / prizes.Length;
             for (int i = 0; i < prizes.Length; i++)
             {
-                // Two lines along each spoke: the prize in big letters, and a small word saying what it is ("10" / "coins").
+                // Two lines along each spoke: the prize, and a small word for what it is.
                 float deg = (i + 0.5f) * step, a = deg * Mathf.Deg2Rad;
                 var (big, small) = prizes[i].WheelText;
                 string text = "<b>" + big + "</b>\n<size=55%>" + small + "</size>";
@@ -332,7 +331,7 @@ namespace Palace
             return iconTexture = DrawWheel(PrizeWheel.Prizes, 256);
         }
 
-        // The modern wheel: bright segments that glow lighter towards the rim, a soft shadow just inside the rim (so the segments look set in).
+        // Bright segments, lighter towards the rim, with a soft shadow so they look set in.
         public static Texture2D DrawWheel(PrizeWheel.Prize[] prizes, int size)
         {
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "prize_wheel", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };

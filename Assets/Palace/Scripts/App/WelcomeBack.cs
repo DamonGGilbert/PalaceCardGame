@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // A gift for coming back after a few days away: 300 coins and a free spin after 3 days, 600 coins and a free spin after a week or more.
+    // A gift after a few days away: 300 coins and a spin after 3 days, 600 and a spin after a week.
     public static class WelcomeBack
     {
         public const int MinDaysAway = 3, LongAway = 7, CooldownDays = 14;

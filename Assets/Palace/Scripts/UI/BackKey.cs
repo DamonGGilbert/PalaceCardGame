@@ -15,7 +15,7 @@ namespace Palace
             "Button Back", "Button Close", "Button Done", "Button OK", "Button Not now", "Button Go back", "Button Skip", "Button Exit"
         };
 
-        // The closing button in front, or null: one covered by something else, greyed out or still off screen doesn't count.
+        // The front-most closing button that can really be tapped, or null.
         public static Button InFront(Transform root)
         {
             Button found = null;

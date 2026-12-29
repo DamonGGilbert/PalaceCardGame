@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // The visual for ONE card. It only displays what it is told to display: it never decides whether a play is legal (that is the rules engine's job).
+    // One card on screen. It never decides whether a play is legal; that's the rules engine's job.
     [RequireComponent(typeof(RectTransform))]
     public class CardView : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
     {
@@ -74,7 +74,7 @@ namespace Palace
 
         private BackSkin backOverride;
 
-        // Show this card back instead of your own (a seat's face-down cards show that player's back). Null = yours.
+        // Another player's card back to show instead of your own. Null = yours.
         public void SetBackSkin(BackSkin skin)
         {
             if (backOverride == skin) return;

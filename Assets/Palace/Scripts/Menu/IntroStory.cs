@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // The story behind Shedhead, shown once after the splash on the first launch (and from Credits > Our story).
+    // The story behind Shedhead, shown on the first launch and from Credits > Our story.
     public static class IntroStory
     {
         // Each page's lines appear one after another; the last line of the last page is the signature.

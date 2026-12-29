@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // Every prize from Spin all, dealt face down like a pack of cards and turned over one after another. Tap to turn the rest over at once.
+    // Every prize from Spin all, dealt face down and turned over in turn. Tap to turn the rest.
     // The prizes are already the player's, so closing the game here loses nothing.
     public sealed class WheelCards : MonoBehaviour
     {

@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Original drawings for the Sunset Drive, Vapour Dream and Crimson Clan sets, shared by their sprites and their card backs.
-    // p runs -1 to 1 across the picture; px is one pixel in those units. Each returns a colour with its own alpha.
+    // Drawings for Sunset Drive, Vapour Dream and Crimson Clan.
+    // p runs -1 to 1 across the picture and px is one pixel. Each returns a colour with alpha.
     public static partial class ThemeArt
     {
         private static Vector2 V(float x, float y) => new Vector2(x, y);
@@ -108,7 +108,7 @@ namespace Palace
             return c;
         }
 
-        // A real katana pointing up and right: a long curved blade, dark along its back and polished along the edge with a wavy temper line,
+        // A katana pointing up and right: a long curved blade with a wavy temper line,
         // a gold collar, a thin iron guard, and a long grip of ray skin under crossed silk wrap.
         public static Color Katana(Vector2 p, float px)
         {
@@ -149,7 +149,7 @@ namespace Palace
             return c;
         }
 
-        // A synthwave sun: yellow at the top to hot pink below, with bands cut out of its lower half, and a pink haze.
+        // A synthwave sun, yellow to hot pink, with bands cut out of its lower half.
         public static Color RetroSun(Vector2 p, float px, float slide)
         {
             Color c = Color.clear;
@@ -162,7 +162,7 @@ namespace Palace
             return c;
         }
 
-        // A palm tree silhouette (white, to tint), trunk from the bottom, fronds drooping from the crown. sway 0-1 moves the fronds.
+        // A white palm silhouette, to tint. sway 0-1 moves the fronds.
         public static float PalmDistance(Vector2 p, float sway)
         {
             float s = Mathf.Sin(sway * Mathf.PI * 2f) * 0.04f;

@@ -23,7 +23,7 @@ namespace Palace
         private static readonly Dictionary<Sfx, float[]> sounds = new Dictionary<Sfx, float[]>(); // worked out, not yet needed
         private static Task making;
 
-        // Works out every sound in the background as the game opens, so the first tap doesn't freeze while they're made.
+        // Makes every sound in the background as the game opens, so the first tap doesn't freeze.
         public static void Warm()
         {
             if (making == null && !Application.isBatchMode) making = Task.Run(MakeSounds);
@@ -284,7 +284,7 @@ namespace Palace
             return Mathf.Sin(Tau * freq * lt) * Mathf.Exp(-lt * 12f) * Mathf.Clamp01(lt / 0.005f) * 0.4f;
         }
 
-        // Takes the sharp edge off a sound: rolls off the hiss above about 3 kHz (small speakers exaggerate it) and eases the first few milliseconds in.
+        // Softens a sound: less hiss above 3 kHz (small speakers make it worse) and a gentler start.
         private static void Soften(float[] data)
         {
             const float keep = 0.35f, easeIn = SampleRate * 0.003f;

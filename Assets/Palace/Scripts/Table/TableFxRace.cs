@@ -119,7 +119,7 @@ namespace Palace
             });
         }
 
-        // Gale: a tornado sweeps in, sucks the cards up one by one, whirls them round and flings them into the sky.
+        // Gale: a tornado sucks the cards up one by one and flings them into the sky.
         private IEnumerator TornadoShow(Show s)
         {
             float u = s.H, tall = u * 3.1f, foot = s.C.y - u * 0.75f;

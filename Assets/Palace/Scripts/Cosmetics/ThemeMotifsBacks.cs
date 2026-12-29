@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Whole pictures for the older card backs and banners, in place of small repeating patterns. Everything that moves loops exactly.
+    // Full pictures for the older card backs and banners. Everything that moves loops exactly.
     public static partial class CodeCosmetics
     {
         private static Vector2 P(float x, float y) => new Vector2(x, y);
@@ -803,7 +803,7 @@ namespace Palace
             return col;
         }
 
-        // The All-Seeing: one great eye that looks about, and a crowd of small ones opening and closing in the dark round it.
+        // The All-Seeing: one great eye that looks about, with small ones opening round it.
         private static Color GreatEye(ArtStyle s, Vector2 l, float cell)
         {
             float w = Now * Mathf.PI * 2f;

@@ -28,7 +28,7 @@ namespace Palace
         // The ring itself (drawn the first time it's needed). Null for "No frame".
         public Sprite Sprite => !HasRing ? null : Ready ? sprite : sprite = AvatarFrames.Draw(this);
 
-        // The ring if it's drawn; otherwise null and it's painted in the background (for screens showing lots at once).
+        // Null if it isn't drawn yet; it's then painted in the background.
         public Sprite TrySprite()
         {
             if (!HasRing) return null;
@@ -53,7 +53,7 @@ namespace Palace
         }
     }
 
-    // The avatar frames, made in code (no image files): mostly simple coloured rings, plus a few animated premium ones.
+    // The avatar frames, drawn in code.
     public static class AvatarFrames
     {
         private static List<CosmeticItem> items;

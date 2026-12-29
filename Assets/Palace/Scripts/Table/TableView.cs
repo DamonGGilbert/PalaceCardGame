@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // The poker table: felt, centre area (deck, discard pile, effect banner), the seats around the edge and the local player's hand area.
+    // The table: felt, deck, pile, the seats round the edge and the local player's hand.
     [RequireComponent(typeof(RectTransform))]
     public class TableView : MonoBehaviour
     {
@@ -87,14 +87,14 @@ namespace Palace
         // Scale of the cards in your hand (the hand area is scaled as a whole).
         public float HandScale => handScale;
 
-        // The middle, from the bottom up: deck and pile, their labels just above them, then one line that shows the direction of play.
+        // The middle, from the bottom up: deck and pile, their labels, then the direction of play.
         private float PileTopY => DeckPosition.y + CardView.Height * 0.5f * pileCardScale;
         private float PileBottomY => DeckPosition.y - CardView.Height * 0.5f * pileCardScale;
         private float PileLabelY => PileTopY + 20f;
         private float InfoLineY => PileLabelY + 50f;
         private Vector2 centerAreaOffset;
 
-        // The table is built once in the scene, so the sizes are applied here when it wakes up: the deck and pile, your hand.
+        // The table is built once in the scene, so the sizes are applied here as it wakes up.
         private void ApplySizes()
         {
             bool large = GameSettings.LargeText;
@@ -130,7 +130,7 @@ namespace Palace
 
             if (handRoot != null)
             {
-                // Grows upwards as little as possible: the bottom of the hand may go just off-screen, as when holding real cards; the corners.
+                // Grows upwards as little as possible: the bottom of the hand may go just off screen, like real cards.
                 handRoot.localScale = Vector3.one * handScale;
                 handRoot.anchoredPosition = handAreaCenter + new Vector2(0f, -(handScale - 1f) * 100f);
             }
@@ -250,7 +250,7 @@ namespace Palace
         private Image pileGlow;
         private float pileGlowFade;
 
-        // A soft glow behind the pile that gently breathes while it's your go. Call it every frame; it fades in and out by itself.
+        // A soft glow behind the pile on your go. Call it every frame; it fades by itself.
         public void TickPileGlow(bool on)
         {
             if (discardSlot == null) return;
@@ -280,7 +280,7 @@ namespace Palace
             StartCoroutine(AnnounceRoutine(text));
         }
 
-        // A short line on a small wooden panel (e.g. under "BURN!"), on top of the cards and effects, so it stays readable whatever is flying past.
+        // A short line on a small wooden panel, on top of everything so it stays readable.
         public void Caption(string message, Vector2 position, float size = 30f)
         {
             var panel = UIKit.Panel(FxRoot, new Vector2(720f, 60f), position);
@@ -297,7 +297,7 @@ namespace Palace
 
         private System.Collections.IEnumerator CaptionRoutine(GameObject panel, CanvasGroup group)
         {
-            // Kept in front the whole time: the burning cards are made after it and would otherwise fly over the words.
+            // Kept in front: the burning cards are made after it and would fly over the words.
             var front = panel.transform;
             yield return Tween.Run(Mathf.Max(0.1f, Tween.Scaled(0.15f)), t => { group.alpha = t; front.SetAsLastSibling(); });
             yield return Tween.Run(Mathf.Max(1.1f, Tween.Scaled(1.4f)), t => front.SetAsLastSibling());
@@ -349,7 +349,7 @@ namespace Palace
 
         // Seats
 
-        // Creates one seat per name. Index 0 must be the player using this device; the others follow in clockwise turn order.
+        // One seat per name. Index 0 is this device's player; the rest follow clockwise.
         public IReadOnlyList<SeatView> BuildSeats(IReadOnlyList<string> playerNames)
         {
             EnsureBuilt();

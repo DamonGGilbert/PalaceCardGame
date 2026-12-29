@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // Keeps an image hidden until its picture has been painted in the background (see ArtPainter), then shows it and goes away.
+    // Keeps an image hidden until it's been painted in the background (ArtPainter).
     public sealed class PaintedImage : MonoBehaviour
     {
         private Image image;

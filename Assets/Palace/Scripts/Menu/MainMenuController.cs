@@ -11,7 +11,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // Splash screen and every menu screen: Main menu, Single Player, Multiplayer, How to Play, Settings and Credits.
+    // The splash screen and main menu, and the screens they open.
     public partial class MainMenuController : MonoBehaviour
     {
         [SerializeField] private TableTheme tableTheme;
@@ -232,7 +232,7 @@ namespace Palace
             FriendsUI.AddFriend(progressPanel.transform, code);
         }
 
-        // Android's back button, or Esc: closes what's open, one screen at a time. On the main menu it asks before leaving.
+        // Android's back button or Esc: closes one screen at a time, and asks before leaving the game.
         private void GoBack()
         {
             if (BackKey.Typing) return;
@@ -356,13 +356,13 @@ namespace Palace
             Progress.Changed += RefreshBadges;
             RefreshBadges();
 
-            // The first visit each day moves the day streak on; the daily rewards calendar then opens with today's reward to claim.
+            // The first visit each day moves the streak on and opens the daily rewards.
             bool automated = false;
             CheckTestRun(ref automated);
             bool backFromGame = GameLaunch.SplashShown;
             if (!automated)
             {
-                // One at a time, in this order: (splash) ads question, then the story (first launch), then the menu with sign-in.
+                // In order: ads question, story (first launch), then the menu with sign-in.
                 Progress.CheckIn();
                 if (SeasonalEvents.Active != null) StartCoroutine(AnnounceEventWhenReady());
                 askContinue = !backFromGame && SavedMatch.Exists;
@@ -445,7 +445,7 @@ namespace Palace
         private bool menuReady;
         private static bool FirstRunTest => TestArgs.Has("-palace-firstrun");
 
-        // The start-up pop-ups, one after another once the splash (and, on the first launch, the ads question and the story) has finished: sign-in.
+        // The start-up pop-ups, one after another, once the splash has finished.
         private IEnumerator StartupPopups(bool backFromGame)
         {
             while (!menuReady) yield return null;
@@ -456,7 +456,7 @@ namespace Palace
                 while (popup != null) yield return null;
             }
 
-            // Sign in (once): only for players the quiet sign-in didn't sign in. Give the quiet sign-in a moment to finish.
+            // Only for players the quiet sign-in missed, so give that a moment to finish.
             if (CloudProgress.PlatformName != null && !CloudProgress.AccountSignedIn)
             {
                 for (float t = 0f; t < 6f && !CloudProgress.QuietSignInTried; t += Time.unscaledDeltaTime) yield return null;
@@ -483,7 +483,7 @@ namespace Palace
         private bool MenuIsClear => startupDone && menuReady && popup == null && mainPanel.activeSelf && !ItemReveal.HasPending && !Net.NetSession.Active
                                     && BackKey.InFront(root.parent) is Button b && b.name == "Button Exit";
 
-        // A newer version is in the store. "Later" asks again tomorrow; a version too old to carry on with has no Later.
+        // "Later" asks again tomorrow; a version too old to carry on with has no Later.
         private void TellAboutUpdate()
         {
             if (UpdateCheck.Must)
@@ -612,7 +612,7 @@ namespace Palace
                 });
         }
 
-        // One time only, on the menu after the splash, for players the quiet sign-in didn't sign in (see CloudProgress).
+        // Asked once, for players the quiet sign-in missed (see CloudProgress).
         private void ShowSignInSuggestion(string platform)
         {
             Popup(Loc.T("Keep your progress safe?"),
@@ -654,7 +654,7 @@ namespace Palace
 
         private Transform eventButton;
 
-        // The first time the menu opens during a new seasonal event: a chime, a buzz and a bounce of the event button (once per event per year).
+        // A new seasonal event: a chime, a buzz and a bouncing button, once per event per year.
         private IEnumerator AnnounceEventWhenReady()
         {
             var ev = SeasonalEvents.Active;
@@ -681,7 +681,7 @@ namespace Palace
             }
         }
 
-        // The daily rewards calendar. After it closes, from day 2, offer (once) a reminder so the streak isn't lost.
+        // The daily rewards calendar. From day 2 it offers a reminder, once.
         private void OpenDailyRewards()
         {
             DailyRewardsPanel.Open(root, () =>
@@ -801,7 +801,7 @@ namespace Palace
             skipButton.transition = Selectable.Transition.None;
             skipButton.onClick.AddListener(() => skip = true);
 
-            // The Shedhead logo (a picture of the game, the same as the app icon) pops in with a little bounce, with the name under it.
+            // The logo pops in with a little bounce, with the name under it.
             bool hasLogo = Logo != null;
             var mark = UIBuild.Image("Logo", layer, Logo, hasLogo ? Color.white : Color.clear, new Vector2(440f, 440f), new Vector2(0f, 120f));
             mark.preserveAspect = true;
@@ -835,7 +835,7 @@ namespace Palace
 
             bool automated = TestArgs.Any && !FirstRunTest;
 
-            // The very first launch on a phone: the personalised-ads question comes first, over the splash, before the story.
+            // First launch on a phone: the personalised-ads question comes before the story.
             if (AdConsent.NeedsAsking && !automated)
             {
                 yield return new WaitForSecondsRealtime(0.2f);
@@ -879,7 +879,7 @@ namespace Palace
 
             var halo = UIBuild.Image("Halo", p, FxSprites.Dot, new Color(1f, 0.78f, 0.35f, 0.13f), new Vector2(1300f, 420f), new Vector2(0f, 410f)); // a soft glow behind the title
             halo.raycastTarget = false;
-            // On squarer screens the corners are close, so the title is smaller and sits between your picture and the coins.
+            // Squarer screens have less room, so the title is smaller and sits between the corners.
             bool tight = FitScreen.Area.x < 2150f && FitScreen.Area.y < 1250f;
             var title = UIKit.Label(p, "SHEDHEAD", tight ? 96f : 122f, new Vector2(tight ? 860f : 1100f, 190f), new Vector2(tight ? 40f : 0f, 420f), TextAlignmentOptions.Center, UIKit.Gold, true);
             title.characterSpacing = 16f;
@@ -1007,7 +1007,7 @@ namespace Palace
             coinsLabel.text = Loc.F("{0} coins", Cosmetics.Coins);
             CoinBling.Dress(coinsLabel);
 
-            // The prize wheel, under the coins: a little wheel that turns (faster when a spin is waiting), with a red dot counting spins waiting.
+            // The prize wheel under the coins. It turns faster when a spin is waiting.
             const float wheelSize = 140f;
             var wheelHit = UIBuild.Image("Prize wheel", tr, UIKit.CircleSprite, new Color(0f, 0f, 0f, 0.35f), new Vector2(wheelSize + 12f, wheelSize + 12f), Vector2.zero);
             wheelHit.raycastTarget = true;
@@ -1082,7 +1082,7 @@ namespace Palace
             MysteryCards.Changed += RefreshMystery;
             RefreshMystery();
 
-            // Bottom corners: the shop (left: today's deals, the coin bags and the free bonus coins are all in there, with a "New" dot until today's.
+            // Bottom left: the shop, with a "New" dot until today's deals have been seen.
             var shop = CornerButton(bl, "Shop", new Vector2(0f, 0f), new Vector2(190f, 78f), new Vector2(310f, 92f), OpenShopFromMenu);
             CornerIcon(shop.transform, FxSprites.Coin, new Color(1f, 0.82f, 0.3f), new Vector2(-112f, 0f), 46f);
             UIBuild.Image("Coin2", shop.transform, FxSprites.Coin, new Color(0.95f, 0.72f, 0.2f), new Vector2(34f, 34f), new Vector2(-94f, -14f)).raycastTarget = false;

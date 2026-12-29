@@ -221,10 +221,8 @@ namespace Palace
         // A friend's points this week (0 if what we know is from an earlier week).
         public static int PointsThisWeek(Friend f) => f.week == WeekId ? f.points : 0;
 
-        // A friend's wins this week.
         public static int WinsThisWeek(Friend f) => f.week == WeekId ? f.wins : 0;
 
-        // Times a friend was the Shedhead this week.
         public static int ShedheadsThisWeek(Friend f) => f.week == WeekId ? f.shedheads : 0;
 
         // Everyone remembered, by id (null if not known).
@@ -240,7 +238,7 @@ namespace Palace
             f.week = WeekId;
         }
 
-        // The players in a game room: update everyone you know and remember the rest (as friends, or in random games just as recently played).
+        // Updates everyone in the room you know, and remembers the rest.
         public static void MeetAll(IReadOnlyList<LobbySeat> seats, bool addNew = true)
         {
             if (seats == null) return;
@@ -280,8 +278,8 @@ namespace Palace
             if (changed) Save();
         }
 
-        // A game with friends ended: add what each of them just earned (we all saw the finishing order), and the head-to-head result against you.
-        // Returns lines for the results screen: streaks with friends, and friendship levels reached (with their coins).
+        // After a game with friends: this week's points and your head-to-head results.
+        // Returns the streak and friendship lines for the results screen.
         public static List<string> GameFinished(IEnumerable<(string playerId, int position)> results, int players, int myPosition)
         {
             var lines = new List<string>();
@@ -314,7 +312,7 @@ namespace Palace
         // People from random games who aren't friends yet, newest first.
         public static IReadOnlyList<Friend> Recent => Data.recent;
 
-        // Ask someone you just played to be a friend, or say yes if they've asked you (the + Friend buttons). Keeps the result of the games you've had.
+        // The + Friend buttons after a game. Keeps the results of games you've already had.
         public static void Add(string id)
         {
             if (HasAsked(id)) { Accept(id); return; }

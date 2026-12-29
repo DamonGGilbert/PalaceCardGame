@@ -2,10 +2,10 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Music notes and the treble clef, drawn in code (the Encore set): distances for the card art, pictures, frame and effects.
+    // Music notes and the treble clef for the Encore set.
     public static class MusicArt
     {
-        // Distance to a note in a -1 to 1 box. Kinds: 0 a quarter note, 1 an eighth note with its flag, 2 a beamed pair.
+        // Distance to a note in a -1 to 1 box: 0 a quarter note, 1 an eighth note, 2 a beamed pair.
         public static float Note(Vector2 p, int kind)
         {
             if (kind == 2)
@@ -28,7 +28,7 @@ namespace Palace
             return (new Vector2(p.x / rx, p.y / ry).magnitude - 1f) * ry;
         }
 
-        // The clef's line, from the inner curl to the tail, in stave spaces from the G line (z = half its thickness).
+        // The clef's line in stave spaces from the G line (z = half its thickness).
         private static readonly Vector3[] ClefPoints =
         {
             new Vector3(-0.30f, -0.42f, 0.08f), new Vector3(-0.50f, 0.05f, 0.10f), new Vector3(-0.25f, 0.55f, 0.13f), new Vector3(0.25f, 0.74f, 0.17f),
@@ -66,7 +66,7 @@ namespace Palace
             return line;
         }
 
-        // Distance to a treble clef, in stave spaces from where the G line crosses it (about 7.8 tall, -2.8 to 5).
+        // Distance to a treble clef, in stave spaces from the G line (about -2.8 to 5).
         public static float Clef(Vector2 p) => Mathf.Min((p - new Vector2(-0.42f, -2.2f)).magnitude - 0.32f, Along(p, ClefLine));
 
         // Distance to a line whose thickness changes along it.
@@ -91,7 +91,7 @@ namespace Palace
             new Color(0.72f, 0.58f, 1f), new Color(0.5f, 1f, 0.66f), new Color(1f, 0.62f, 0.36f)
         };
 
-        // The winner's tune (written for the game): semitones from middle-octave C, length in eighth notes, and height on the stave (0 = bottom line).
+        // The winner's tune: semitones from C, length in eighth notes, height on the stave (0 = bottom line).
         public static readonly (int semitone, int length, int step)[] Tune =
         {
             (-5, 1, 2), (0, 1, 5), (2, 1, 6), (4, 2, 7), (2, 1, 6), (4, 1, 7), (7, 2, 9),

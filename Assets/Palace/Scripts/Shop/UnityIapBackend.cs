@@ -109,7 +109,7 @@ namespace Palace
                 return;
             }
 
-            // Grant + save first; only then confirm. If saving failed, leaving it unconfirmed means the store delivers it again next launch.
+            // Save first, then confirm. If saving fails, the store delivers it again next launch.
             foreach (var item in order.CartOrdered.Items())
                 if (!Shop.Grant(item.Product.definition.id, order.Info.TransactionID)) return;
             store.ConfirmPurchase(order);
@@ -119,7 +119,7 @@ namespace Palace
         private UnityEngine.Purchasing.Security.CrossPlatformValidator validator;
 #endif
 
-        // Google Play: checks the purchase was really signed by Google, using the licence key Unity stored in GooglePlayTangle.
+        // Checks Google really signed the purchase, using the licence key in GooglePlayTangle.
         private bool ReceiptIsGenuine(PendingOrder order)
         {
 #if PALACE_RECEIPT_CHECK && UNITY_ANDROID && !UNITY_EDITOR

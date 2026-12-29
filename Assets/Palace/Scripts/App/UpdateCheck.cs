@@ -5,8 +5,8 @@ using UnityEngine.Networking;
 
 namespace Palace
 {
-    // Tells players when a newer version is in their store. The newest numbers are in a small file on the website (Docs/version.json has the same one):
-    // change it only once the new version can really be downloaded. No file, no internet or no build number: nothing is shown.
+    // Tells players there's a newer version in their store. The numbers live in version.json on the website:
+    // only change it once the new version can be downloaded. No file or no internet: nothing is shown.
     public static class UpdateCheck
     {
         [Serializable]

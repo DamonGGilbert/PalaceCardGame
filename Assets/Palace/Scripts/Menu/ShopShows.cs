@@ -25,7 +25,7 @@ namespace Palace
         protected abstract bool Play(float time); // false once it has finished
         protected abstract void Rest();
 
-        // A place to play in, built at the big preview's size and shrunk. Its own canvas, so the rest of the shop isn't redrawn with it.
+        // A table built full size and shrunk, on its own canvas so the shop isn't redrawn with it.
         protected static RectTransform Stage(RectTransform box, Vector2 area, float width)
         {
             var stage = UIBuild.Rect("Show", box, new Vector2(width, width * area.y / area.x), Vector2.zero);

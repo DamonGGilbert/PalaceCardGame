@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Three worlds of overwhelming power, all our own: every path there could be, a hall where nothing is where it seems, and a star that splits the land.
+    // Three worlds of great power: branching paths, a hall of illusions and a star that splits the land.
     public static partial class ThemeArt
     {
         private static Color PowerScenes(TableWorld world, Vector2 p)
@@ -17,7 +17,7 @@ namespace Palace
             }
         }
 
-        // Thousand Fates: threads that fork again and again on their way out. WorldView sends lights along the same paths.
+        // Thousand Fates: threads that keep forking. WorldView sends lights along the same paths.
         public const int FateRoots = 7;
         public const float FateStart = 0.17f, FateY = 0.04f;
         public static float FateBend(float r) => 0.022f * Mathf.Sin(r * 7f) + 0.05f * r;
@@ -128,7 +128,7 @@ namespace Palace
             return c;
         }
 
-        // A standing mirror; each one shows a different place, with still water in front. The last three are for the great mirror.
+        // A standing mirror, each showing a different place. The last three are for the great mirror.
         public const int MirrorKinds = 6;
         private static float MirrorShape(Vector2 q) => (q.y > 0.28f ? V(q.x, (q.y - 0.28f) / 0.64f).magnitude - 1f : q.y < -0.6f ? V(q.x, (q.y + 0.6f) / 0.32f).magnitude - 1f : Mathf.Abs(q.x) - 1f) * 0.5f;
 

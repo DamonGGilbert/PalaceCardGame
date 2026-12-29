@@ -8,7 +8,7 @@ using Random = UnityEngine.Random;
 
 namespace Palace
 {
-    // The burns that are a little show of their own: a raccoon shooting the cards, goo melting them, a shark eating them...
+    // The burns that are a little show of their own.
     public partial class TableFx
     {
         // Everything one show needs. Its cards and props live under Root, so clearing the table ends it cleanly.
@@ -253,7 +253,7 @@ namespace Palace
 
         private void Flash(Vector2 at, Color color, float size) => Emit(at, FxSprites.Dot, Vector2.zero, 0.22f, size, color, Clear(color), 0f, 0f, 0f);
 
-        // Shows only the part of card i right of `left` and above `bottom` (both 0 to 1), with the card itself staying put.
+        // Shows only the part of card i right of `left` and above `bottom` (0 to 1).
         private static void Crop(Show s, int i, float left, float bottom)
         {
             var rt = s.Cards[i];
@@ -1212,7 +1212,7 @@ namespace Palace
             });
         }
 
-        // Shattered Illusion: the table itself was only a reflection. Glass closes over the whole screen, cracks run right across it, and it all bursts out at you.
+        // Shattered Illusion: glass closes over the whole screen, cracks, and bursts out at you.
         private IEnumerator IllusionShow(Show s)
         {
             float u = s.H;
@@ -1282,7 +1282,7 @@ namespace Palace
             });
         }
 
-        // Frostbite: the cards are frozen into a slab of ice, which cracks in jumps and bursts, taking them with it.
+        // Frostbite: the cards freeze into a slab of ice, which cracks in jumps and bursts.
         private IEnumerator IceShow(Show s)
         {
             float u = s.H;

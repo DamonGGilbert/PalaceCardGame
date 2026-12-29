@@ -2,12 +2,12 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Original drawings for the Grand Illusion, Clockwork, Downpour and Azure Veins sets, shared by their sprites and their card backs.
+    // Drawings for Grand Illusion, Clockwork, Downpour and Azure Veins.
     public static partial class ThemeArt
     {
         // Grand Illusion
 
-        // A magician's top hat, brim up. front = the side facing you; otherwise the opening behind whatever comes out of it.
+        // A top hat, brim up. front = the side facing you, otherwise the opening behind.
         public static Color Hat(Vector2 p, float px, bool front)
         {
             Color c = Color.clear; float edge = px * 2f;
@@ -173,7 +173,7 @@ namespace Palace
 
         // Azure Veins
 
-        // Veins branching out from the middle, forking as they go. Gives the distance to the nearest one, and how thick it is there.
+        // Veins forking out from the middle. Gives the distance to the nearest and how thick it is.
         public static float VeinDistance(Vector2 p, out float half)
         {
             float r = p.magnitude;

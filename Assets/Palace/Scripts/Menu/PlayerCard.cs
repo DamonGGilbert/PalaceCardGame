@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // A player's card: their picture, banner, level and collection, with the items they're showing off. Opened from the Friends tab.
+    // A player's card: picture, banner, level and the items they're showing off.
     public static class PlayerCard
     {
         public sealed class Info
@@ -24,7 +24,7 @@ namespace Palace
             public Action onReport, onBlock; // other people only
         }
 
-        // draw fills a 350 x 300 tile with an item's picture (tap it to see it big); onChoose opens your own items.
+        // draw fills a 350 x 300 tile with an item's picture; onChoose opens your own items.
         public static GameObject Open(Transform parent, Info p, Action<CosmeticItem, Transform, Info> draw, Action onChoose, Action onRemoved)
         {
             var lib = CosmeticLibrary.Instance;

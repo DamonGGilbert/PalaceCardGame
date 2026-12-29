@@ -25,7 +25,7 @@ namespace Palace
 
         private static TMP_FontAsset warmed;
 
-        // Draws every letter the game uses in one go. One at a time, as each first appears, made small stutters all through a game.
+        // Draws every letter the game uses in one go; one at a time caused small stutters.
         private static void WarmFont()
         {
             if (Font == null || warmed == Font || !Application.isPlaying) return;
@@ -72,7 +72,7 @@ namespace Palace
             return img;
         }
 
-        // A menu screen: wood over nearly the whole screen, with what you build on it (size units) scaled up to fit.
+        // A menu screen: wood over nearly the whole screen, contents (size units) scaled to fit.
         public static Transform FullPanel(Transform parent, Vector2 size) => FitScreen.Create(parent, size, true, 1.6f).Content;
 
         // A pop-up: as big as it can comfortably be.
@@ -122,10 +122,10 @@ namespace Palace
             return wash;
         }
 
-        // "Done" green for ticks and finished rows (a blue in the colour-blind modes, see GameSettings.ColourMode).
+        // "Done" green for ticks and finished rows (blue in the colour-blind modes).
         public static Color Good => ColourModes.Good;
 
-        // A small button in a corner of the table screen, a third smaller than the rest. It can be pressed a little outside its edges, so it's still easy to hit.
+        // A small corner button. It can be pressed a little outside its edges, so it's still easy to hit.
         public static Button CornerButton(Transform parent, string label, Vector2 corner, Vector2 position, Action onClick, bool primary = false)
         {
             var button = Button(parent, label, new Vector2(130f, 58f), Vector2.zero, onClick, primary, 26f);

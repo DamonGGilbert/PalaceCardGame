@@ -52,7 +52,7 @@ namespace Palace
             return c;
         }
 
-        // The card on its way to being a crane: 0 a square of paper, 1 folded corner to corner, 2 folded again into a kite.
+        // Folding into a crane: 0 a square, 1 corner to corner, 2 folded again into a kite.
         public static Color Folded(Vector2 p, float px, int step, Color paper)
         {
             Color c = Color.clear;
@@ -135,7 +135,6 @@ namespace Palace
                 float slat = Mathf.Abs(Mathf.Repeat(p.x / (0.36f + (-0.52f - p.y) * 0.55f) * 4f, 1f) - 0.5f);
                 Plate(ref c, slat > 0.32f ? C(0x050B10) : Color.Lerp(C(0x31505E), Iron, slat * 3f), skirt, px);
             }
-            // the lamp
             float lamp = Circle(p, 0f, 0.62f, 0.13f);
             Plate(ref c, C(0xB08A3C), lamp, px);
             Lay(ref c, Color.Lerp(LampGlow, Color.white, Mathf.Clamp01(1.2f - V(p.x, p.y - 0.62f).magnitude * 9f)), lamp + 0.035f, px);
@@ -156,7 +155,6 @@ namespace Palace
             Plate(ref c, C(0x31505E), EmojiArt.Box(p - V(0.52f, 0.62f), V(0.15f, 0.03f), 0.02f), px);
             Plate(ref c, C(0xB08A3C), Min(Circle(p, 0.18f, 0.24f, 0.1f), Mathf.Max(Mathf.Abs(p.x - 0.18f) - 0.1f, Mathf.Abs(p.y - 0.17f) - 0.08f)), px);
             Plate(ref c, Iron, Min(Circle(p, -0.1f, 0.23f, 0.075f), Mathf.Max(Mathf.Abs(p.x + 0.1f) - 0.075f, Mathf.Abs(p.y - 0.17f) - 0.07f)), px);
-            // the boiler
             float boiler = EmojiArt.Box(p - V(0.18f, -0.02f), V(0.56f, 0.215f), 0.05f), round = Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Pow((p.y + 0.02f) / 0.215f, 2f)));
             Color shell = Color.Lerp(Iron * 0.55f, C(0x36566A), Mathf.Clamp01(round * 0.45f + (p.y + 0.02f) * 2.2f));
             float hoop = Mathf.Abs(Mathf.Repeat(p.x * 4.6f + 0.3f, 1f) - 0.5f);

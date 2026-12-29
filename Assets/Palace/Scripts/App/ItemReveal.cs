@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Every cosmetic you gain (the prize wheel, mystery cards, monthly rewards, seasonal events, real-money packs, and pictures unlocked by levelling.
+    // The pop-up for every cosmetic you gain, however you got it.
     public static class ItemReveal
     {
         public struct Entry

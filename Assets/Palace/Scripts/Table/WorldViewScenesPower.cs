@@ -18,7 +18,7 @@ namespace Palace
             }
         }
 
-        // Lights run out along every path from the hourglass in the middle, choosing a way at each fork; great rings turn round it.
+        // Lights run out from the hourglass, choosing a way at each fork.
         private void BuildFates()
         {
             var centre = new Vector2(0f, ThemeArt.FateY * 1000f);

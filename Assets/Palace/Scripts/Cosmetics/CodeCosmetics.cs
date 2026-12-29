@@ -45,7 +45,7 @@ namespace Palace
         float FramesPerSecond { get; }
         // The frame, painted now if it isn't yet (can take a moment: use TryFrame where lots show at once).
         Sprite Frame(int index);
-        // The frame if it's painted, otherwise null and it's painted in the background (urgent: nothing is showing yet).
+        // Null if it isn't painted yet; it's then done in the background. urgent: nothing is showing.
         Sprite TryFrame(int index, bool urgent);
     }
 
@@ -145,7 +145,7 @@ namespace Palace
         public Sprite TryFrame(int index, bool urgent) => Frames.TryGet(index, urgent);
     }
 
-    // Card backs and banners drawn entirely in code (no image files): cute, girly, cool and classic designs at the lowest prices.
+    // Card backs and banners drawn in code, at the lowest prices.
     public static partial class CodeCosmetics
     {
         private static List<BackSkin> backs;
@@ -165,7 +165,7 @@ namespace Palace
         {
             CodeBack B(string id, string name, int price, ArtStyle s) =>
                 new CodeBack { id = id, displayName = name, price = price, style = s, premium = s.motion != ArtMotion.None };
-            // A seasonal event reward: never sold (price is only a placeholder; Customise shows the event instead), no PREMIUM badge.
+            // A seasonal event reward: never sold, so the price is only a placeholder.
             CodeBack E(string id, string name, ArtStyle s) => new CodeBack { id = id, displayName = name, price = 1, style = s, premium = false };
             var list = BuildBackList(B, E);
             // The Strike range (animated, 12,000 coins), before the seasonal rewards.
@@ -443,7 +443,7 @@ namespace Palace
             return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), ppu, 0, SpriteMeshType.FullRect, border);
         }
 
-        // The design at a point (p in pixels from the centre; u, v 0-1 across the picture; t 0-1 through the loop).
+        // The design at p (pixels from the centre); u, v across the picture and t through the loop, all 0-1.
         private static Color Design(ArtStyle s, Vector2 p, float u, float v, float t)
         {
             float cell = Mathf.Max(4f, s.cell);
@@ -486,7 +486,7 @@ namespace Palace
             return col;
         }
 
-        // The design at a point, still (used by the editor to paint the matching table felt): p in pixels from the centre.
+        // The still design at p, used by the editor to paint the matching table felt.
         public static Color Sample(ArtStyle s, Vector2 p, float u, float v)
         {
             var still = s;
@@ -494,7 +494,7 @@ namespace Palace
             return Design(still, p, u, v, 0f);
         }
 
-        // Where the current frame is in its loop (0-1), for the designs that move inside themselves (smoke, sparks); -1 = still.
+        // How far through the loop this frame is (0-1), or -1 = still.
         [System.ThreadStatic] private static float loopT; // one per painter thread (set at the start of every Design call)
         private static Vector2 LoopCircle(float radius) => loopT < 0f ? Vector2.zero
             : new Vector2(Mathf.Cos(loopT * Mathf.PI * 2f), Mathf.Sin(loopT * Mathf.PI * 2f)) * radius;
@@ -1135,7 +1135,7 @@ namespace Palace
                 case Motif.Kitchen: return Kitchen(s, q, cell);
                 case Motif.TailScales:
                 {
-                    // Mermaid-tail scales: rounded scales with gold rims, a sheen of colour rolling across them and a few glints.
+                    // Mermaid-tail scales with gold rims and a rolling sheen.
                     float T = loopT < 0f ? 0f : loopT;
                     float w = T * Mathf.PI * 2f;
                     Vector2 l = Local(new Vector2(q.x, q.y * 1.4f), true);
@@ -1166,7 +1166,7 @@ namespace Palace
         private static readonly Color Pearl = new Color(0.97f, 0.9f, 0.84f);
         private static readonly Color Crimson = new Color(0.78f, 0.1f, 0.16f);
 
-        // A mermaid rising from the waves with a raised sword and a round shield (an original design in the spirit of Warsaw's mermaid).
+        // A mermaid with a raised sword and round shield, our own take on Warsaw's.
         private static Color Mermaid(ArtStyle s, Vector2 l, float cell)
         {
             Color a = s.a, b = s.b, c = s.c;
@@ -1179,7 +1179,7 @@ namespace Palace
             float ray = Mathf.Sin(l.x * 2.6f + l.y * 0.8f + sway * 0.2f) * Mathf.Sin(l.x * 4.7f - l.y * 0.5f + 1.3f);
             col = Color.Lerp(col, Color.Lerp(b, Color.white, 0.45f), Mathf.Clamp01(ray - 0.3f) * 0.3f * Mathf.Clamp01(l.y * 0.4f + 0.7f));
 
-            // Rising bubbles: streams in columns (each loop moves them two rows, and the pattern repeats every two rows).
+            // Rising bubbles. Each loop moves them two rows, which is how often the pattern repeats.
             {
                 const float k = 3.2f;
                 int bx = Mathf.FloorToInt(l.x * k);
@@ -1307,7 +1307,7 @@ namespace Palace
 
         private static readonly Color Bandana = new Color(0.72f, 0.12f, 0.10f);
 
-        // A cowboy spinning a lasso at sunset, with mesas, cacti and a rolling tumbleweed (a seamless loop when animated).
+        // A cowboy spinning a lasso at sunset, with mesas, cacti and a tumbleweed.
         private static Color Cowboy(ArtStyle s, Vector2 l, float cell)
         {
             Color a = s.a, b = s.b, c = s.c;
@@ -1479,7 +1479,7 @@ namespace Palace
             return Color.Lerp(col, Color.Lerp(c, Color.white, 0.45f), Cover(stitch) * 0.9f);
         }
 
-        // Encore: a treble clef on stage, with notes riding the stave over a dancing equaliser and a piano (a seamless loop when animated)
+        // Encore: a treble clef on stage, notes on the stave, a dancing equaliser and a piano.
         private static Color Melody(ArtStyle s, Vector2 l, float cell)
         {
             Color a = s.a, b = s.b, c = s.c;
@@ -1601,7 +1601,7 @@ namespace Palace
             return ky < 0.05f ? PianoKeys(col, q.x, ky, 15f / cell, 28f / cell, a, c, cell, 0f) : col;
         }
 
-        // Matchday: a spinning football on the pitch under the floodlights, with the goal and a bouncing crowd behind (a seamless loop when animated)
+        // Matchday: a spinning football under the floodlights, with a goal and a bouncing crowd.
         private static Color Stadium(ArtStyle s, Vector2 l, float cell)
         {
             Color a = s.a, b = s.b, c = s.c;
@@ -1812,7 +1812,7 @@ namespace Palace
         // helpers
 
         // Position within the current repeat, centred on (0, 0); every other row is shifted half a repeat.
-        // A small shape that looks raised: a soft shadow round it, lit from the top left, rounder at its edge. at is -1 to 1 across it.
+        // A small raised shape, lit from the top left. at runs from -1 to 1 across it.
         private static Color Puffy(Color ground, Color fill, float d, Vector2 at, float cell)
         {
             Color col = Color.Lerp(ground, Color.Lerp(ground, fill, 0.5f) * 0.72f, 0.45f * Mathf.Exp(-Mathf.Max(0f, d + 0.03f * at.y) * 17f));

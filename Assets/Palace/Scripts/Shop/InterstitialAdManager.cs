@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The after-match ad through Unity LevelPlay (interstitial ad unit "After Match", AdsConfig.InterstitialId).
+    // The after-match ad, through Unity LevelPlay.
     public sealed class InterstitialAdManager : MonoBehaviour, IInterstitialAdBackend
     {
         private LevelPlayInterstitialAd interstitialAd;
@@ -62,7 +62,7 @@ namespace Palace
             interstitialAd.ShowAd();
         }
 
-        // The game is back on screen but the ad never said it closed (the player left through the ad and came back by the game's icon): carry on, don't wait for ever.
+        // Back from the ad by the game's icon, so it never said it closed: carry on rather than wait.
         private void OnApplicationPause(bool paused)
         {
             StopAllCoroutines();

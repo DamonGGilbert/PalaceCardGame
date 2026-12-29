@@ -78,13 +78,13 @@ namespace Palace
             tmp.alignment = alignment;
             tmp.fontStyle = bold ? FontStyles.Bold : FontStyles.Normal;
             tmp.textWrappingMode = TextWrappingModes.NoWrap;
-            // Let text draw past its box rather than vanish (Truncate hides a line that is too TALL, which made big titles disappear with taller fonts).
+            // Truncate hides a line that's too tall, which made big titles vanish, so let text draw past its box.
             tmp.overflowMode = TextOverflowModes.Overflow;
             tmp.raycastTarget = false;
             return tmp;
         }
 
-        // Fixed-size labels shrink (never grow) so their text always stays inside the box: longer translations, Large text.
+        // Labels shrink, never grow, so their text always fits the box.
         public static void Fit(TextMeshProUGUI tmp, float baseSize, Vector2 box)
         {
             float scale = Application.isPlaying ? GameSettings.TextScale : 1f;

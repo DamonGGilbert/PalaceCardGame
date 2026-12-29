@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // The Mystery cards screen: three slots (locked until levels 10 and 20), "Place a card" when a pick is waiting (choose one of five face-down cards).
+    // The Mystery cards screen: three slots, two of them locked until levels 10 and 20.
     public sealed class MysteryCardsPanel : MonoBehaviour
     {
         private const float CardW = 190f, CardH = 266f, SlotGap = 360f;

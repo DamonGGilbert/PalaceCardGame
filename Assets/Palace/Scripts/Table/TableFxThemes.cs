@@ -11,7 +11,7 @@ namespace Palace
     {
         private static readonly Color NeonPink = new Color(1f, 0.25f, 0.65f), NeonCyan = new Color(0.25f, 0.95f, 1f), NeonMint = new Color(0.4f, 1f, 0.7f);
 
-        // Night Drive: a striped sun rises behind the pile and the cards race off down the road into it, neon lines streaking past.
+        // Night Drive: the cards race off down the road into a striped sun.
         private IEnumerator DriveShow(Show s)
         {
             float u = s.H;
@@ -53,7 +53,7 @@ namespace Palace
             });
         }
 
-        // Glitch Out: the cards stutter and tear, glitch bars roll over them, then they switch off like an old TV.
+        // Glitch Out: the cards stutter and tear, then switch off like an old TV.
         private IEnumerator GlitchShow(Show s)
         {
             float u = s.H;

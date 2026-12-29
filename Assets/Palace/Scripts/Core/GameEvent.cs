@@ -29,7 +29,7 @@ namespace Palace.Core
         SkipPassedOn        // Player passed the skip on with their 8s, Count = the skips now (they land on the players after them)
     }
 
-    // Something that happened, in order. The Unity side plays these back as animations and sounds. Later the same events can be sent over the network.
+    // Something that happened, in order. The table plays these back, and online games send them.
     public sealed class GameEvent
     {
         public GameEventType Type;

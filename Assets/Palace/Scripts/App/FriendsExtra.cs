@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Friend codes, who can see your rooms, and what playing together builds up: a daily streak and a friendship level with each friend.
+    // Friend codes, who can see your rooms, and the streaks and levels you build up with friends.
     public static partial class Friends
     {
         private const string Letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O or 1/I to mix up
@@ -14,7 +14,7 @@ namespace Palace
 
         // friend codes
 
-        // Your friend code, e.g. K3M9Q-7TXWA-2BCD: your player id in letters, with one letter to catch typing mistakes.
+        // Your player id in letters (K3M9Q-7TXWA-2BCD), with a check letter to catch typing mistakes.
         public static string MyCode => CodeOf(MyId);
 
         public static string CodeOf(string player)
@@ -120,7 +120,7 @@ namespace Palace
             Save();
         }
 
-        // Someone you don't want to meet: off every list, no requests or invites from them, and never in the same random game.
+        // Blocked: off every list, no requests or invites, and never in the same random game.
         public static void BlockPerson(string id)
         {
             Block(KeyOf(id));
@@ -171,7 +171,7 @@ namespace Palace
             lines.Add(Loc.F("You and {0} are now {1}!  +{2} coins", f.name, Loc.T(BondLevels[level].name), BondLevels[level].coins));
         }
 
-        // One line about a friendship, e.g. "Card buddies  ·  3 days in a row  ·  4 more games to Partners in crime".
+        // e.g. "Card buddies  ·  3 days in a row  ·  4 more games to Partners in crime".
         public static string BondLine(Friend f)
         {
             int level = BondLevel(f.together), streak = DayStreak(f);

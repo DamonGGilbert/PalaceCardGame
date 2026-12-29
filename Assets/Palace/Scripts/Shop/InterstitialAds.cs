@@ -10,7 +10,7 @@ namespace Palace
         void Show(Action closed); // always calls closed (shown, skipped or failed), so the game carries on
     }
 
-    // The ad after a single-player match: after every 2nd finished single-player game, never in a player's first 3 games, never online.
+    // After every 2nd single-player game, never in a player's first 3, never online.
     public static class InterstitialAds
     {
         public const int EveryNthGame = 2;

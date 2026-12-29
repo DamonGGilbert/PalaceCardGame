@@ -3,13 +3,13 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // The Aurora Wings set (earned from level 60 to 100, never sold): wings of coloured light, a crown of stars and the sky above the clouds.
+    // The Aurora Wings set, earned from level 60 to 100 and never sold.
     public static partial class ThemeArt
     {
         public const int WingLayers = 3; // long feathers, middle ones, then the small gold ones on top
         public static int WingCount(int layer) => 14 - layer * 2;
 
-        // One feather of a right-hand wing: where it grows, which way it points (degrees) and how long it is. open: 0 folded, 1 spread.
+        // One feather of a right-hand wing. open: 0 folded, 1 spread.
         public static void WingFeather(int layer, int i, float open, out Vector2 at, out float angle, out float length)
         {
             float k = i / (WingCount(layer) - 1f);
@@ -48,7 +48,7 @@ namespace Palace
             return c;
         }
 
-        // A whole right-hand wing with its shoulder at (0, 0): it reaches about 1.2 across, 0.85 up and 0.35 down.
+        // A right-hand wing, shoulder at (0, 0): about 1.2 across, 0.85 up and 0.35 down.
         public static Color Wing(Vector2 p, float px, float open, float hue = 0f)
         {
             Color c = Color.clear;

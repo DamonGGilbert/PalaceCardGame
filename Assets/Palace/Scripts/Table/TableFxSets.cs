@@ -10,7 +10,7 @@ namespace Palace
     // The burns and wins of Grand Illusion, Clockwork, Downpour and Azure Veins, and Crimson Clan's katana.
     public partial class TableFx
     {
-        // Katana: the sword waits with light running up its edge, then one fast cut through the whole row. A beat of nothing... and the cards slide apart along the cut.
+        // Katana: one fast cut through the whole row, a beat of nothing, then the cards slide apart.
         private IEnumerator KatanaShow(Show s)
         {
             float u = s.H, tilt = Mathf.Min(13f, Mathf.Atan2(u * 0.3f, s.Half) * Mathf.Rad2Deg);
@@ -23,7 +23,7 @@ namespace Palace
             line.rectTransform.localEulerAngles = new Vector3(0f, 0f, tilt);
             var sword = s.Prop(BurnArt.Katana, Color.clear, Vector2.one * size, s.C);
 
-            // g: 0 = raised on the left, 1 = through to the right. A point near the end of the blade follows the cut; the hands swing round behind it.
+            // g: 0 = raised on the left, 1 = through to the right. The blade's tip follows the cut.
             void Pose(Image img, float g, float wind)
             {
                 float angle = Mathf.LerpUnclamped(128f, 38f, g) + wind;
@@ -130,7 +130,7 @@ namespace Palace
             return (rt, img.gameObject.AddComponent<CanvasGroup>());
         }
 
-        // Vanishing Act: a top hat slides in, the cards leap up and spiral down into it, a tap of the wand, and out pops a rabbit.
+        // Vanishing Act: the cards spiral into a top hat, a tap of the wand, and out pops a rabbit.
         private IEnumerator HatShow(Show s)
         {
             float u = s.H, size = u * 1.75f;
@@ -198,7 +198,7 @@ namespace Palace
             if (s.Root != null) Spray(hatAt, FxSprites.Sparkle, gold, 14, u * 2.4f, u * 0.24f);
         }
 
-        // Cog Crusher: two huge cogs roll together at the end of the row and drag the cards in between their teeth, in a shower of sparks and steam.
+        // Cog Crusher: two huge cogs drag the cards in between their teeth, with sparks and steam.
         private IEnumerator CogShow(Show s)
         {
             float u = s.H, size = u * 1.9f, turn = 0f;
@@ -246,7 +246,7 @@ namespace Palace
             });
         }
 
-        // Downpour: black clouds roll in and the rain hammers down; the cards soak through, sag, and run away in wet strips.
+        // Downpour: the rain hammers down and the cards run away in wet strips.
         private IEnumerator RainShow(Show s)
         {
             float u = s.H, wide = s.Half + u * 0.55f;
@@ -325,7 +325,7 @@ namespace Palace
             });
         }
 
-        // Vein Surge: a blue heart beats behind the row, glowing veins spread across every card with it, and they burn away into rising light.
+        // Vein Surge: a blue heart beats, glowing veins spread over the cards and they burn into light.
         private IEnumerator VeinShow(Show s)
         {
             float u = s.H, web = Mathf.Max(s.Half * 2.5f, u * 2.6f);
@@ -458,7 +458,7 @@ namespace Palace
             foreach (var c in cogs) if (c.img != null) Destroy(c.img.gameObject);
         }
 
-        // Cloudburst: sheets of rain across the whole screen, splashing along the bottom, with one soft glow of lightning.
+        // Cloudburst: sheets of rain across the screen, with one soft glow of lightning.
         private IEnumerator RainSignature(RectTransform root, Vector2 middle, float k, float hw, float hh)
         {
             var sky = Layered(root, FxSprites.Dot, Color.clear, new Vector2(hw * 3f, hh * 1.6f), new Vector2(0f, hh));
@@ -502,7 +502,7 @@ namespace Palace
             if (sky != null) Destroy(sky.gameObject);
         }
 
-        // Azure Awakening: great blue veins race out from the banner to the edges of the screen and pulse with a heartbeat.
+        // Azure Awakening: blue veins race out from the banner and pulse with a heartbeat.
         private IEnumerator VeinSignature(RectTransform root, Vector2 middle, float k, float hw, float hh)
         {
             float size = hw * 2.7f;

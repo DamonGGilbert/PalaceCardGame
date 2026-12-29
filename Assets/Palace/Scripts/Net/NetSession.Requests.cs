@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Palace.Net
 {
-    // Carries friend requests with no server of our own: while you have some to deliver, a tiny empty room holds them, and the phones they're for look for it.
+    // Friend requests without a server: a tiny empty room holds them for the other phone to find.
     // So a request arrives the next time both people have the game open (it's kept for two weeks).
     public partial class NetSession
     {

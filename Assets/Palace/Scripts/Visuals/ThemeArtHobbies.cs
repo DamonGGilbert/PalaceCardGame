@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The drawings of Country Barn, Power Trio, Cottage Garden, Warsaw Folk and Head Chef. Everything sits within about 1 either way.
+    // Drawings for Country Barn, Power Trio, Cottage Garden, Warsaw Folk and Head Chef, about 1 either way.
     public static partial class ThemeArt
     {
         private static readonly Color Bark = C(0x24120A), Chrome = C(0xDDE4EE), Steel = C(0x7C8798);
@@ -201,7 +201,7 @@ namespace Palace
             Lay(ref c, Solid(Color.Lerp(col * 0.8f, Color.Lerp(col, Color.white, 0.35f), Mathf.Clamp01(0.5f + (p.y - p.x) / r * 0.5f))), p.magnitude - r, px);
         }
 
-        // A flower seen from the front: 0 sunflower, 1 rose, 2 daisy, 3 poppy, 4 cornflower, 5 a Polish folk-art flower.
+        // A flower from the front: 0 sunflower, 1 rose, 2 daisy, 3 poppy, 4 cornflower, 5 Polish folk art.
         public const int Blooms = 6;
         public static Color Bloom(Vector2 p, float px, int kind)
         {
@@ -294,7 +294,7 @@ namespace Palace
 
         // Warsaw Folk
 
-        // Warsaw's legendary mermaid with her sword and shield, in a folk waistcoat and a crown of flowers. Our own drawing.
+        // Warsaw's legendary mermaid with her sword and shield. Our own drawing.
         public static Color Syrenka(Vector2 p, float px)
         {
             p *= 1.08f;
@@ -501,7 +501,7 @@ namespace Palace
             return c;
         }
 
-        // The same pan from the side, its handle to the right. The dish runs from -0.8 to 0.36 and its rim is at 0.
+        // The same pan from the side. The dish runs from -0.8 to 0.36 and its rim is at 0.
         public static Color PanSide(Vector2 p, float px)
         {
             Color c = Color.clear;

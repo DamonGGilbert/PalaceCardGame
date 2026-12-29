@@ -5,13 +5,13 @@ using Palace.Core;
 
 namespace Palace
 {
-    // What a game pays: coins for the place you finish, plus coins for the good plays you made, both worth more against tougher computers.
-    // Nothing here is left to chance: the same game always pays the same. No Unity in this file, so thousands of games can be run through it to check the balance.
+    // What a game pays: your finishing place plus the good plays you made, more against tougher computers.
+    // No luck involved, and no Unity in this file, so the balance can be tested over thousands of games.
     public sealed class PlayCoins
     {
         public enum Play { FourOfAKind, Burn, BigBurn, Reverses, Skips, BigSet, SkipPassedOn, LuckyRun, NoPickUps, Comeback, BigTable }
 
-        // Coins each (before the skill multiplier), and the most times it can pay in one game, so dragging a game out never beats winning it.
+        // Coins each, and the most times it pays in one game, so dragging a game out never beats winning it.
         private static readonly (string name, int coins, int most)[] Table =
         {
             ("Four of a kind burn", 8, 3),
@@ -27,7 +27,7 @@ namespace Palace
             ("Big table win", 10, 1)
         };
 
-        // What a game is worth: the computers' skill (0 Easy, 1 Normal, 2 Hard), or online, who you're playing. -1 (online with only computers) pays like Easy.
+        // 0 Easy, 1 Normal, 2 Hard, or online by who you're playing. -1 (online, computers only) pays like Easy.
         public const int WithFriends = 3, WithStrangers = 4;
 
         public const int WinCoins = 30, LastCoins = 10, MostPlayCoins = 80;
@@ -75,7 +75,7 @@ namespace Palace
             }
         }
 
-        // Everything that happens at the table, in order; only what this player does counts. Returns the plays that just paid, or null.
+        // Pass in everything that happens; only this player's plays count. Returns what just paid, or null.
         public List<Play> OnEvent(GameEvent e, int player)
         {
             if (e.Player != player) return null;

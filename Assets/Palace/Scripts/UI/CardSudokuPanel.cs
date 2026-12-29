@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // Card Sudoku: one 6 x 6 puzzle a day, played with your own cards. No clock; a half-finished puzzle is kept until midnight.
+    // Card Sudoku: one puzzle a day, no clock, and it's kept half finished until midnight.
     public sealed class CardSudokuPanel : MonoBehaviour
     {
         private const float CardW = 88f, CardH = 117f, StepX = 98f, StepY = 122f, BoxGap = 14f, AreaW = 660f, AreaH = 776f;

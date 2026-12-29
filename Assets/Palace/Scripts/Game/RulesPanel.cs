@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The Rules button: what's switched on and off in the game being played. Five Waves shows the same tiles before each wave.
+    // The Rules button: what's on and off in this game. Five Waves shows the same tiles.
     public static class RulesPanel
     {
         private static readonly Rank[] Faces = { Rank.Two, Rank.Three, Rank.Seven, Rank.Eight, Rank.Ten, Rank.Queen, Rank.Ace, Rank.Five };
@@ -44,7 +44,7 @@ namespace Palace
             return layer;
         }
 
-        // The eight card powers, four to a row, each with its card and ON or OFF. top is the middle of the first row.
+        // The eight card powers, four to a row. top is the middle of the first row.
         public static List<Transform> Tiles(Transform parent, CardTheme theme, HouseRules rules, float top)
         {
             var tiles = new List<Transform>();

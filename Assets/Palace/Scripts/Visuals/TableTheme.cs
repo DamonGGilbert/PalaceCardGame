@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Everything that controls how the table and player seats LOOK. Swap this asset to change the table style (later: the "Table appearance" setting).
+    // How the table and seats look. Swap this asset to change the style.
     [CreateAssetMenu(menuName = "Palace/Table Theme", fileName = "TableTheme")]
     public class TableTheme : ScriptableObject
     {

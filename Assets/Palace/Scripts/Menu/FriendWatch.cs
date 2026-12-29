@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // Looks for friends' open rooms and friend requests, and drops a banner with a button ("Mia invited you to play!"). In a game against computers only invites show.
+    // Watches for friends' rooms and requests and shows a banner. During a game only invites show.
     public sealed class FriendWatch : MonoBehaviour
     {
         private const float LookEvery = 10f, SlowLook = 60f, ShowFor = 25f;

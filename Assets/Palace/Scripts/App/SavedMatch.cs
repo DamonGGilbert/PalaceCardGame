@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Your game against computers, kept after every move, so it can be carried on if the phone closes Shedhead or you leave part way.
+    // A game against computers, saved after every move so it can be carried on later.
     // Not used for online games, the guided game, or the daily games.
     public sealed class SavedMatch
     {

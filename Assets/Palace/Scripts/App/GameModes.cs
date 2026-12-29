@@ -3,14 +3,14 @@ using UnityEngine;
 
 namespace Palace
 {
-    // House rules (saved on the device): which card powers are on, how many decks, how many cards in hand, and Swap before play.
+    // House rules, saved on the device.
     public static class GameModes
     {
         public static readonly string[] DeckNames = { "Auto", "1", "2", "3" };
         public static readonly string[] HandNames = { "3", "4", "5" };
         public const int MinHand = 3, MaxHand = 5, MaxDecks = 3;
 
-        // One card power in the checklist: its button label, the short name used in summaries, and where it's saved.
+        // A card power in the checklist: button label, short name and where it's saved.
         public sealed class Power
         {
             public string Label, Short, Key;

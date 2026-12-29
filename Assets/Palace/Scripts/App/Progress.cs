@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Everything that gives players a reason to come back, saved on the device (and in the cloud backup): lifetime stats, XP and levels, achievements.
+    // Lifetime stats, XP, levels, achievements and challenges, saved here and in the cloud backup.
     public static class Progress
     {
         public enum Stat
@@ -326,7 +326,7 @@ namespace Palace
             Save();
         }
 
-        // Escapes (games you weren't the Shedhead) were added later: older saves get theirs from games played minus times they were the Shedhead, once.
+        // Escapes were added later, so older saves work theirs out once from games played.
         public static void BackfillFunStats()
         {
             if (PlayerPrefs.GetInt("palace.stat.backfill1", 0) == 1) return;
@@ -465,7 +465,7 @@ namespace Palace
         public static bool DailyDone(int slot) => PlayerPrefs.GetInt("palace.daily.done" + slot, 0) == 1;
         public static bool DailyBonusClaimed => PlayerPrefs.GetInt("palace.daily.bonus", 0) == 1;
 
-        // The Progress button's red dot: things new since the player last opened Progress — today's fresh challenges.
+        // The Progress button's red dot: today's fresh challenges, until the player has looked.
         public static int NewToSee
         {
             get

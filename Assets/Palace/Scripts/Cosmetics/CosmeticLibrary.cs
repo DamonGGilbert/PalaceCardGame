@@ -58,7 +58,7 @@ namespace Palace
 
         [NonSerialized] public TableWorld world; // no table at all: a world to play in (Worlds; listed in code, never saved in the library)
 
-        // Tables are big (2048 x 1024), so only the one you're using is in memory: it's loaded when first needed and released when you switch to another.
+        // Tables are big (2048 x 1024), so only the one in use stays in memory.
         [NonSerialized] private Sprite loaded;
 
         public Sprite Load()
@@ -120,7 +120,7 @@ namespace Palace
         public CelebrationStyle style;
     }
 
-    // Every cosmetic in the game. Lives at Assets/Palace/Resources/CosmeticLibrary.asset and is filled in by Palace > Setup > 2 - Generate Art.
+    // Every cosmetic in the game. Filled in by Palace > Setup > 2 - Generate Art.
     [CreateAssetMenu(menuName = "Palace/Cosmetic Library", fileName = "CosmeticLibrary")]
     public class CosmeticLibrary : ScriptableObject
     {
@@ -153,7 +153,7 @@ namespace Palace
             }
         }
 
-        // Effects and celebrations are drawn entirely in code, so they're listed here rather than by Generate Art.
+        // Effects and wins are drawn in code, so they're listed here, not by Generate Art.
         private static readonly (string id, string name, int price, FxStyle style)[] CodeEffects =
         {
             ("fx_neon", "Neon", 400, FxStyle.Neon),
@@ -175,7 +175,7 @@ namespace Palace
             ("fx_event_halloween", "Bat Swarm", 1, FxStyle.Bats)
         };
 
-        // Items no longer in the game, and what their owners have instead. Saves keep the old ids, so never remove a line.
+        // Retired items and what their owners get instead. Saves keep the old ids, so never remove a line.
         public static readonly Dictionary<string, string> Retired = new Dictionary<string, string>
         {
             { "fx_frost", "fx_shredder" },
@@ -210,7 +210,7 @@ namespace Palace
                     nameStyles.Insert(at++, new NameStyle { id = id, displayName = label, price = 0, face = face, outline = new Color(0.05f, 0.03f, 0.02f, 1f), outlineWidth = 0.24f });
             if (!fonts.Exists(f => f.id == "font_default")) // the game's own font, free (the name fonts come from Generate Art)
                 fonts.Insert(0, new FontSkin { id = "font_default", displayName = "Classic", price = 0, font = null });
-            // The old Supporter Pack items are now ordinary (expensive) coin items, even in a library generated before the shop was simplified.
+            // The old Supporter Pack items are ordinary coin items now, even in an older library.
             foreach (var item in banners)
                 if (item.id == "banner_supporter" && item.storeOnly) { item.storeOnly = false; item.price = 800; item.displayName = "Royal Gold"; }
             foreach (var item in nameStyles)
@@ -246,7 +246,7 @@ namespace Palace
             Worlds.AddTo(tables); // the no-table worlds
             LevelRewards.AddTo(this);
 
-            // Card backs and banners drawn in code (cute, girly, cool and classic designs; the animated ones are dear).
+            // Card backs and banners drawn in code.
             backs.RemoveAll(x => !(x is CodeBack) && CodeCosmetics.Backs.Exists(b => b.id == x.id));
             banners.RemoveAll(x => !(x is CodeBanner) && CodeCosmetics.Banners.Exists(b => b.id == x.id));
             foreach (var b in CodeCosmetics.Backs)

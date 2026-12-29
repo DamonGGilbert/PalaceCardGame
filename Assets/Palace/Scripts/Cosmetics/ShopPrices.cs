@@ -5,14 +5,14 @@ using UnityEngine;
 
 namespace Palace
 {
-    // What things cost, by how much they move: still ones are cheapest, a little movement is in the middle, and whole moving scenes are dearest.
+    // Prices go by movement: still items are cheapest, full moving scenes are dearest.
     public static class ShopPrices
     {
         public enum Moves { Still, Little, Scene }
 
         private const int Step = 25; // prices go up in steps of 250 coins (they're stored before Cosmetics.PriceMultiplier, x10)
 
-        // From the plainest to the grandest. Anything not listed goes before these, in the order of its old price.
+        // Plainest to grandest. Anything not listed goes first, in its old price order.
         private static readonly string[] SmallBurns =
         {
             "fx_confetti", "fx_water", "fx_shredder", "fx_neon", "fx_bonk", "fx_gold", "fx_shadow", "fx_strike_matchwhite", "fx_strike_matchblue", "fx_strike_matchred", "fx_frog",

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Palace.Core
 {
-    // Five Waves: five games in a row, each with its own players, card powers, face-down cards and twist. The same seed always gives the same five.
+    // Five Waves: five games, each with its own rules. The same seed always gives the same five.
     public sealed class WaveRules
     {
         public const int Count = 5;

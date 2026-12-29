@@ -83,7 +83,7 @@ namespace Palace
             string plain = Normalise(name);       // lower case, accents and look-alike symbols undone
             var tokens = new List<string>(Tokens(name, plain));
 
-            // Each word on its own; and the letters joined up when the name is spelled out in short pieces ("f u c k", "f*ck", "a.s.s").
+            // Each word on its own, plus the letters joined up when a name is spelled out ("a.s.s").
             bool spelledOut = false;
             foreach (string t in tokens) if (t.Length <= 2 && char.IsLetter(t[0])) spelledOut = true;
             if (spelledOut) tokens.Add(LettersOnly(plain));

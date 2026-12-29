@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The scenery of the no-table worlds (WorldView): one wide painting behind everything for each, and the pictures that move in front of it.
+    // Scenery for the worlds (WorldView): a wide painting each, and the pieces that move in front.
     public static partial class ThemeArt
     {
         private const float WorldPx = 3f / 1280f; // one painted pixel
@@ -401,7 +401,7 @@ namespace Palace
             return c;
         }
 
-        // The middle of a black hole: the dark, its bright rim, and the light bent over the top. The gas is a picture of its own.
+        // The middle of a black hole: the dark, its rim and the bent light. The gas is separate.
         public static Color HoleCore(Vector2 p, float px)
         {
             float r = p.magnitude, bent = (r - 0.44f) / 0.075f, arc = Mathf.Exp(-bent * bent) * K(p.y * 5f + 0.55f);
@@ -495,7 +495,7 @@ namespace Palace
             return c;
         }
 
-        // A made-up magic sign: hoops, crescents and dots. All curves on purpose, so none can look like a real rune.
+        // A made-up magic sign. All curves on purpose, so none can look like a real rune.
         private static float Rune(Vector2 q, int which)
         {
             float d;
@@ -547,7 +547,7 @@ namespace Palace
             return Lit(d, px);
         }
 
-        // A lump of land hanging in the sky: grass on top, bare rock and crystals underneath. kind picks its shape and what stands on it.
+        // A floating island: grass on top, rock and crystals below. kind picks its shape and what's on it.
         public static Color Island(Vector2 p, float px, int kind)
         {
             Color c = Color.clear;

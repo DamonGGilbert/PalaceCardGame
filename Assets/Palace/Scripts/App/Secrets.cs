@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Pictures of the computer characters, from when the game had hidden surprises to find. There's nothing left to find, but whoever has one keeps it.
+    // Pictures from the old hidden surprises. They can't be found any more, but whoever has one keeps it.
     public static class Secrets
     {
         public const int FirstPicture = 100; // numbered from here, well clear of the ones unlocked by level

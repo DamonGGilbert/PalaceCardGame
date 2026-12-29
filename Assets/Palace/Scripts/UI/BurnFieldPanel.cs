@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // Don't Get Burnt: the four 10s are the burn cards. Turn over every other card, using the numbers to work out where they are. No clock, and never a guess.
+    // Don't Get Burnt: find the four 10s by their numbers. No clock, and never a guess.
     public sealed class BurnFieldPanel : MonoBehaviour
     {
         private const float CardW = 122f, CardH = 170f, StepX = 132f, StepY = 181f, AreaW = 840f, AreaH = 760f;
@@ -313,7 +313,7 @@ namespace Palace
             glow.gameObject.AddComponent<Pulse>();
         }
 
-        // Testing only: plays safe cards until the table is cleared, or turns over a burn card near the end. Returns when it's over.
+        // Testing only: clears the table, or turns over a burn card near the end.
         public IEnumerator TestPlay(Action<string> shot, bool lose)
         {
             shot("start");
@@ -342,7 +342,7 @@ namespace Palace
         }
     }
 
-    // One card on a minigame's table: a tap plays it; holding it (or a right click) marks it, where the game has marks.
+    // A minigame card: tap to play it, hold or right-click to mark it.
     public sealed class BurnFieldTile : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler, IPointerClickHandler
     {
         private const float HoldFor = 0.38f;

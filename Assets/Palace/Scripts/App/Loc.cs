@@ -2,7 +2,7 @@ using System;
 
 namespace Palace
 {
-    // The words on screen. The game is in English only; everything still goes through here, so a language could be added later.
+    // The words on screen. English only, but it all goes through here in case a language is added.
     public static class Loc
     {
         public static string T(string english) => english;

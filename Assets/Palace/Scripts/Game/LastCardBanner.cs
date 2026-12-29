@@ -7,7 +7,7 @@ using Random = UnityEngine.Random;
 
 namespace Palace
 {
-    // Big sweep-across announcements: - LAST CARD: when a player is down to their very last card (hand and table). - WINNER.
+    // Big banners that sweep across: LAST CARD, the winner and the Shedhead.
     public static class LastCardBanner
     {
         private enum Kind { LastCard, Win, Shedhead }

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Starts Unity LevelPlay (ads) once per launch, on Android and iPhone only: 1. waits until the player has answered the personalised-ads question.
+    // Starts LevelPlay once per launch, on phones only, after the personalised-ads question is answered.
     public sealed class LevelPlayAds : MonoBehaviour
     {
         private static LevelPlayAds instance;
@@ -42,13 +42,13 @@ namespace Palace
             while (!AdConsent.Answered) yield return null;
 
 #if UNITY_IOS && !UNITY_EDITOR
-            // Apple requires its tracking prompt before any tracking. Only asked if the player wants personalised ads.
+            // Apple's prompt must come before any tracking, so only ask if they want personalised ads.
             if (AdConsent.Personalised) yield return IosTracking.Request();
 #endif
             ApplyPrivacy();
             Debug.Log("LevelPlay: starting (personalised ads: " + (AdConsent.Personalised ? "yes" : "no") + ")");
 #if PALACE_ADS_TESTSUITE
-            // Test builds only (never release): LevelPlay's Test Suite, to check real ads on a phone network by network.
+            // Test builds only: LevelPlay's Test Suite, to check real ads network by network.
             LevelPlay.SetMetaData("is_test_suite", "enable");
 #endif
             LevelPlay.OnInitSuccess += OnInitSuccess;

@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // The friends bits shared by the menus: pictures, tiles, and the "Add a friend" and "Invite friends" windows.
+    // Friends pieces shared by the menus, and the "Add a friend" and "Invite friends" windows.
     public static class FriendsUI
     {
         public static readonly Color Online = new Color(0.35f, 0.85f, 0.45f);

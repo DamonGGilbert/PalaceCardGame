@@ -18,8 +18,8 @@ namespace Palace.Net
         public bool CanJoin => !Playing && Players < Max;
     }
 
-    // Friends see each other's rooms with no code. The room carries a list of the host's friends (as short keys, not their ids),
-    // and only a phone on that list shows it. It uses the same free Unity rooms as the rest of the online play.
+    // Friends see each other's rooms without a code. The room lists the host's friends as short keys,
+    // and only phones on that list show it. Uses the same free Unity rooms as other online games.
     public partial class NetSession
     {
         private const string HostProp = "host", NameProp = "name", LookProp = "look", GuestsProp = "guests", InvitedProp = "invited", StateProp = "state";
@@ -68,7 +68,7 @@ namespace Palace.Net
             };
         }
 
-        // Host: the room's details changed (an invite, a new friend, the game starting). Saved at most once a second or so.
+        // Host: the room changed (an invite, a new friend, the start). Saved about once a second at most.
         public async void FriendRoomChanged()
         {
             if (!FriendRoomActive || friendSavePending) return;

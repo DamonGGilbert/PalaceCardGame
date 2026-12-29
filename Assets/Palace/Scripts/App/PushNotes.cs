@@ -8,8 +8,8 @@ using Unity.Services.PushNotifications;
 
 namespace Palace
 {
-    // Phone notifications from friends while the game is closed: invites, requests and answers. Off until the player says yes (Settings > Playing > Friend alerts,
-    // or the one-time question). Set-up: Docs/Phone-Notifications-Setup.md. The daily reminder is separate (StreakReminder).
+    // Friend notifications while the game is closed. Off until the player says yes.
+    // Set-up: Docs/Phone-Notifications-Setup.md. The daily reminder is separate (StreakReminder).
     public static class PushNotes
     {
         private const string OnKey = "palace.push.friends", AskedKey = "palace.push.asked";
@@ -66,7 +66,7 @@ namespace Palace
 #endif
         }
 
-        // Each time the game opens: keeps this phone's address up to date, and finds out if a notification opened the game.
+        // Each time the game opens: refreshes this phone's address and checks for a tapped notification.
         public static async void Start()
         {
             if (Supported && On) await Register();

@@ -7,7 +7,7 @@ namespace Palace
     {
         private static float Now => loopT < 0f ? 0f : loopT;
 
-        // The floor of a synthwave scene: how far away a point below the horizon is, and how many grid squares one pixel covers.
+        // A synthwave floor: distance below the horizon, and grid squares per pixel.
         private static void Floor(Vector2 l, float horizon, float cell, out float z, out float x, out float perPixel)
         {
             float depth = horizon - l.y + 0.02f;
@@ -64,7 +64,7 @@ namespace Palace
             return col;
         }
 
-        // Vapour Dream: pastel sunset, a neon triangle round a soft sun, palms either side, a checked floor, and a glitch rolling down.
+        // Vapour Dream: a pastel sunset, neon triangle, palms and a checked floor with a glitch rolling down.
         private static Color Vapor(ArtStyle s, Vector2 l, float cell)
         {
             Color a = s.a, b = s.b, c = s.c, peach = ThemeArt.C(0xFFD09A), palm = ThemeArt.C(0x2A0F48);
@@ -111,7 +111,7 @@ namespace Palace
             return col;
         }
 
-        // Crimson Clan: two koi circling under a blood-red moon, over gold-lined waves, with dark red petals falling.
+        // Crimson Clan: two koi under a blood-red moon, gold-lined waves and falling petals.
         private static Color Koi(ArtStyle s, Vector2 l, float cell)
         {
             Color a = s.a, b = s.b, c = s.c;

@@ -3,10 +3,10 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The pictures on the Grand Illusion, Clockwork, Downpour and Azure Veins card backs, banners and tables. Everything loops exactly.
+    // Grand Illusion, Clockwork, Downpour and Azure Veins. Everything loops exactly.
     public static partial class CodeCosmetics
     {
-        // Grand Illusion: velvet curtains either side of a spotlit stage, a rabbit popping out of a top hat, and trick cards floating round it.
+        // Grand Illusion: a spotlit stage, a rabbit popping out of a top hat and floating cards.
         private static Color Magician(ArtStyle s, Vector2 l, float cell)
         {
             Color a = s.a, b = s.b, c = s.c;
@@ -136,7 +136,7 @@ namespace Palace
             return col;
         }
 
-        // Downpour: heavy slanting rain in the dark, a yellow umbrella with the drops bouncing off it, puddles ringing below, and a glow of lightning.
+        // Downpour: slanting rain, a yellow umbrella, rippling puddles and distant lightning.
         private static Color Rain(ArtStyle s, Vector2 l, float cell)
         {
             Color a = s.a, b = s.b, c = s.c;
@@ -202,7 +202,7 @@ namespace Palace
             return col;
         }
 
-        // Azure Veins: glowing blue veins forking out of a bright core, a pulse of light running down them with every heartbeat.
+        // Azure Veins: blue veins from a bright core, pulsing with a heartbeat.
         private static Color Veins(ArtStyle s, Vector2 l, float cell)
         {
             Color a = s.a, b = s.b, c = s.c;
@@ -226,7 +226,6 @@ namespace Palace
             Color blood = Color.Lerp(b, c, Mathf.Clamp01(-d / half * 0.7f + 0.15f + 0.8f * wave));
             col = Color.Lerp(col, blood, inside * far);
 
-            // the core
             float core = r - (0.115f + 0.02f * beat);
             col += b * (Mathf.Exp(-Mathf.Max(0f, core) * 5.5f) * (0.35f + 0.4f * beat));
             col = Color.Lerp(col, Color.Lerp(c, Color.white, 0.4f + 0.6f * Mathf.Clamp01(-core * 14f)), Cover(core * cell));

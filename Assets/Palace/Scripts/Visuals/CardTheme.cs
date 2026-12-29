@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Everything that controls how a card LOOKS. Swap this asset to change the card style (later: the "Card appearance" setting).
+    // How the cards look. Swap this asset to change the style.
     [CreateAssetMenu(menuName = "Palace/Card Theme", fileName = "CardTheme")]
     public class CardTheme : ScriptableObject
     {

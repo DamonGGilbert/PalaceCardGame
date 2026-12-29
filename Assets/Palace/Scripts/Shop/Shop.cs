@@ -16,7 +16,7 @@ namespace Palace
         void Restore();
     }
 
-    // Real-money shop. Delivers what was bought (coins, cosmetics, ad-free bonus) and remembers non-consumable purchases.
+    // The real-money shop: delivers what was bought and remembers one-off purchases.
     public static class Shop
     {
         public static IStoreBackend Backend { get; private set; }

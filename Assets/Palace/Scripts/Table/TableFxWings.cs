@@ -15,7 +15,7 @@ namespace Palace
             Emit(at, BurnArt.Feather(Random.Range(0, 3)), new Vector2(Random.Range(-0.5f, 0.5f), Random.Range(-0.7f, -0.2f)) * speed, Random.Range(1.1f, 1.8f), size * Random.Range(0.7f, 1.2f), Color.white, new Color(1f, 0.9f, 1f, 0f), -20f, Random.Range(-90f, 90f), speed * 0.35f, 0.40f);
         }
 
-        // Ascension: the sky opens in a ring of light, every card grows a pair of wings, and they fly up into it one after another.
+        // Ascension: every card grows wings and flies up into a ring of light.
         private IEnumerator AscensionShow(Show s)
         {
             float u = s.H, gateSize = u * 1.5f;
@@ -102,7 +102,7 @@ namespace Palace
             for (int n = 0; n < 12; n++) DropFeather(gate + new Vector2(Random.Range(-1f, 1f) * (s.Half + u * 0.6f), Random.Range(-0.3f, 0.4f) * u), u * 0.42f, u * 1.0f);
         }
 
-        // Take Flight: vast wings unfold behind the banner and beat, while a crown of stars comes down from above.
+        // Take Flight: vast wings beat behind the banner as a crown of stars comes down.
         private IEnumerator WingSignature(RectTransform root, Vector2 middle, float k, float hw, float hh)
         {
             float size = Mathf.Min(hw * 0.80f, hh * 1.35f);

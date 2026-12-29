@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The reaction emojis, painted in code when first needed (128 x 128, cached), so no emoji font or downloaded art is used.
+    // The reaction emojis, painted in code when first needed and kept.
     public static class EmojiArt
     {
         public static readonly string[] Names =

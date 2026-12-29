@@ -14,7 +14,7 @@ namespace Palace
             public float Way; // which side the suckers are on
         }
 
-        // Builds a tentacle from its root. curl is roughly how many turns the tip makes (minus = clockwise); wave (0 to 1, looping) sways it.
+        // A tentacle from its root. curl is roughly how many turns the tip makes; wave (0 to 1) sways it.
         public static Arm Tentacle(Vector2 root, float heading, float length, float thick, float curl, float sway, float wave)
         {
             const int n = 30;
@@ -114,7 +114,7 @@ namespace Palace
             return c;
         }
 
-        // One tentacle on its own, standing up from the bottom edge; frame 0 is nearly straight, the last is tightly curled.
+        // One tentacle standing up from the bottom; frame 0 nearly straight, the last tightly curled.
         public const int ArmFrames = 8;
         private static readonly Arm[] Curling = BuildCurling();
 

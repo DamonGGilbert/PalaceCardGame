@@ -5,12 +5,12 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // The quick guide: the whole game on one screen, in a few short lines. Used by How to Play and the Help button in a game.
+    // The whole game on one screen, for How to Play and the Help button.
     public static class HelpSheet
     {
         public static readonly Vector2 Size = new Vector2(1480f, 640f);
 
-        // What a special card does, in a word or two (also the little label on the cards in your hand). Null = an ordinary card in these rules.
+        // A special card in a word or two, also used as its label. Null = an ordinary card in these rules.
         public static string PowerWord(Rank r, HouseRules rules)
         {
             switch (r)

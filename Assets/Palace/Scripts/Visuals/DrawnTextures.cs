@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Every picture the game draws in code (card backs, banners, pictures, frames, emojis, effects, the prize wheel).
+    // Every picture the game draws in code.
     public sealed class DrawnTextures : MonoBehaviour
     {
         private static readonly List<Texture2D> all = new List<Texture2D>();

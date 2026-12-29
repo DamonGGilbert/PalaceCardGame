@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Palace
 {
-    // Computer players with a personality: a name, a portrait, a look they always wear and things they say. They play cards like any other computer player.
+    // Computer players with a name, portrait, look and sayings of their own. They play like any other computer.
     public sealed class Character
     {
         public string Name, Picture;                          // Picture: one of CharacterArt.Names
@@ -13,7 +13,7 @@ namespace Palace
         public int Level;
         public (string en, string pl, string es)[] Lines;     // one for each Moment, in order
 
-        // The quirk: what sets them off, what they come out with (a Reactions index, or one of the specials below) and how likely it is.
+        // What sets them off, what they say (a Reactions index or one of the specials below) and how often.
         public When Triggers;
         public int[] Says;
         public double Chance = 0.5;
@@ -301,7 +301,7 @@ namespace Palace
             return say >= 0 ? say : LineIndex(c, say == Character.Quirk ? Moment.Quirk : Moment.Quirk2);
         }
 
-        // Every line has a number, after the phrases and emojis people can send (Reactions), so it can be sent in online games.
+        // Numbered after the phrases and emojis in Reactions, so lines can be sent online too.
         public static int LineCount => All.Length * Moments;
         public static int LineIndex(Character c, Moment m) => Reactions.Count + Array.IndexOf(All, c) * Moments + (int)m;
         public static string Line(int index)
@@ -310,7 +310,7 @@ namespace Palace
             return at < 0 || at >= LineCount ? "" : All[at / Moments].Lines[at % Moments].en;
         }
 
-        // Names for a game's computer players: about half are characters (always at least one), the rest everyday names.
+        // About half are characters (always at least one), the rest everyday names.
         public static void Mix(string[] names, Random rng, ICollection<string> taken)
         {
             if (names.Length == 0) return;

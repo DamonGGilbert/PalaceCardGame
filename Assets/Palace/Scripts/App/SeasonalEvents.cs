@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Seasonal events, every year on the same dates (Easter moves with Easter Sunday): Winter Festival, New Year Sparkle, Sweetheart Week, Lucky Clover.
+    // Seasonal events, on the same dates every year (Easter moves with Easter Sunday).
     public static class SeasonalEvents
     {
         public sealed class Reward
@@ -67,7 +67,7 @@ namespace Palace
 
         // which event, and when
 
-        // The event on now (or null). Dates are local; an event that runs over New Year counts from last year too.
+        // The event on now, or null. Local dates; one that runs over New Year counts from last year.
         public static SeasonEvent Active => ActiveOn(DateTime.Now.Date, out _);
 
         // The year an active event belongs to (its start year), so progress is kept per event per year.
@@ -97,7 +97,7 @@ namespace Palace
             return left;
         }
 
-        // Spring Egg Hunt: from 10 days before Easter Sunday to a week after, but never while Lucky Clover (10-20 March) is on.
+        // From 10 days before Easter Sunday to a week after, but never during Lucky Clover.
         private static (DateTime, DateTime) EasterDates(int y)
         {
             DateTime start = EasterSunday(y).AddDays(-10), cloverEnd = new DateTime(y, 3, 20);
@@ -140,7 +140,7 @@ namespace Palace
 
         public static event Action Changed;
 
-        // A finished game: counts towards the event on now. Returns the lines for the results screen (rewards earned).
+        // Counts a finished game towards the event. Returns the lines for the results screen.
         public static List<string> GameFinished()
         {
             var lines = new List<string>();

@@ -35,7 +35,7 @@ namespace Palace
             public bool Jackpot => Type == Kind.Coins && Amount >= 5000;
             public bool PaysCoins => Type == Kind.Coins || Type == Kind.Lottery;
 
-            // What the wheel shows, as two lines: the big part and a small word saying what it is ("10" / "coins", "100" / "XP", "Frame" / "free item").
+            // Two lines on the wheel: the prize and a small word for what it is ("10" / "coins").
             public (string big, string small) WheelText
             {
                 get
@@ -151,7 +151,7 @@ namespace Palace
         {
             // A weighted draw without repeats: each prize gets a random key, scaled by how often it appears.
             var keyed = new List<KeyValuePair<double, Prize>>();
-            // Cosmetic prizes only while there is something left to win in them: once you own it all, coins and XP instead.
+            // Once you own everything there is to win, it's coins and XP instead.
             foreach (var p in Pool)
                 if (p.Type != Kind.Cosmetic || AnyUnowned(p.From))
                     keyed.Add(new KeyValuePair<double, Prize>(Math.Pow(Rng.NextDouble(), 1.0 / Math.Max(1, p.Appear)), p));
@@ -198,7 +198,7 @@ namespace Palace
             {
                 if (!long.TryParse(PlayerPrefs.GetString(LastKey, ""), out long ticks)) return DateTime.MinValue;
                 var last = new DateTime(Math.Max(0, Math.Min(ticks, DateTime.MaxValue.Ticks)), DateTimeKind.Utc);
-                // The clock was moved back: start the wait again from now, so moving the clock about never hands out extra spins.
+                // The clock was moved back: start the wait again, so changing it never gives extra spins.
                 if (last > DateTime.UtcNow.AddMinutes(5)) { LastFreeSpin = DateTime.UtcNow; return DateTime.UtcNow; }
                 return last;
             }
@@ -226,7 +226,7 @@ namespace Palace
         // A bonus spin (banked, up to the limit). Returns false if the bank was already full.
         public static bool AddBonusSpin() => AddBonusSpins(1) == 1;
 
-        // Several bonus spins at once (rewards). Returns how many fit in the bank; the caller pays the rest as coins.
+        // Adds bonus spins and returns how many fit in the bank; the caller pays the rest as coins.
         public static int AddBonusSpins(int count)
         {
             int added = Mathf.Clamp(MaxBonusSpins - BonusSpins, 0, Mathf.Max(0, count));
@@ -252,7 +252,7 @@ namespace Palace
             return earned;
         }
 
-        // Uses a spin (the free one first, then a bonus one), picks a prize from the wheel on show, gives it, then draws the next wheel.
+        // Free spin first, then bonus ones. Gives the prize and draws the next wheel.
         public static Result Spin()
         {
             Result r = SpinOnce();
@@ -265,7 +265,7 @@ namespace Palace
 
         public const int MostAtOnce = 24;
 
-        // Uses every spin, and any extra spins won on the way, at the same chances as one at a time. The new items wait on the prize cards instead of popping up.
+        // Every spin at once, at the same chances. New items wait on the prize cards instead of popping up.
         public static List<Result> SpinAll()
         {
             var all = new List<Result>();

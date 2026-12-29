@@ -78,7 +78,7 @@ namespace Palace
             if (running || noThreads) return;
             running = true;
             signal = new SemaphoreSlim(0);
-            // Leave a core for the game itself; more than 4 painters doesn't help (they finish faster than we can show them).
+            // Leave a core for the game. More than 4 painters doesn't help.
             int count = Mathf.Clamp(SystemInfo.processorCount - 1, 1, 4);
             try
             {
@@ -112,7 +112,7 @@ namespace Palace
 
         [ThreadStatic] private static bool painter; // true on the painter threads
 
-        // Runs row(y) for every row of a picture. On the main thread the spare cores help, because the game is waiting for it.
+        // Runs row(y) for every row, on the spare cores if the main thread is waiting.
         public static void Rows(int count, Action<int> row)
         {
             if (painter) for (int y = 0; y < count; y++) row(y);

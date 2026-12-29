@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // The big action button in the corner (PLAY, END TURN, PICK UP PILE...): it pops in when it appears and glows softly while it waits.
+    // The big action button: pops in, then glows softly while it waits.
     public sealed class ActionButtonGlow : MonoBehaviour
     {
         private Color colour = new Color(1f, 0.82f, 0.35f, 1f);

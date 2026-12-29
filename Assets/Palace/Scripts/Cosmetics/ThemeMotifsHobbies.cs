@@ -2,10 +2,10 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The pictures on the Country Barn, Power Trio, Cottage Garden, Warsaw Folk and Head Chef card backs, banners and tables. They don't move.
+    // Country Barn, Power Trio, Cottage Garden, Warsaw Folk and Head Chef. These don't move.
     public static partial class CodeCosmetics
     {
-        // The banner's middle is kept clear for the name and the table's for the cards: there, pictures go at both ends.
+        // Pictures go at both ends: the banner needs room for the name, the table for the cards.
         private static Vector2 Ends(Vector2 l, float cell) => cell < 60f ? new Vector2(Mathf.Abs(l.x) - 3.1f, l.y) : cell > 200f ? new Vector2(Mathf.Abs(l.x) - 1.75f, l.y) : l;
 
         // Lays a drawing over the picture; at is its middle, size half its width.
@@ -196,7 +196,7 @@ namespace Palace
             return Color.Lerp(col, s.c, Cover((Mathf.Abs(Mathf.Abs(y) - half * 1.08f) - half * 0.1f) * cell));
         }
 
-        // Warsaw Folk: the city's mermaid on a doily of cut paper, with cockerels, folk flowers and embroidery in red and white.
+        // Warsaw Folk: the city's mermaid on cut paper, with cockerels, flowers and embroidery.
         private static Color Folk(ArtStyle s, Vector2 l, float cell)
         {
             bool banner = cell < 60f, table = cell > 200f;

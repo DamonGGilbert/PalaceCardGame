@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // The menu's sparkle: drifting suits behind the buttons, twinkles on the title, bursts on presses and prizes, and coins that fly to your total.
+    // The menu's sparkle: drifting suits, twinkles, bursts and flying coins.
     // Everything that moves sits on canvases of its own, so the menu itself isn't redrawn each frame.
     public sealed class MenuFx : MonoBehaviour
     {

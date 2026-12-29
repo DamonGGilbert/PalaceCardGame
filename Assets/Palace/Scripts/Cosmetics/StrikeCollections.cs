@@ -3,10 +3,10 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The Strike range: thirty themed collections (tactical, neon, explosive, healing, stealth, the mermaid, the cowboy, music, football, synthwave, the clan...), each with a matching table.
+    // The Strike range: thirty themed collections, each with a matching table.
     public static class StrikeCollections
     {
-        // Prices before Cosmetics.PriceMultiplier (x10): only for the order things are shown and priced in; the real prices are set in ShopPrices.
+        // These only set the order things are listed in; the real prices are in ShopPrices.
         public const int NamePrice = 500, DeckPrice = 700, BannerPrice = 1000, FramePrice = 1100, BackPrice = 1200,
                          TablePrice = 1500, WinPrice = 1800, BurnPrice = 2000;
 
@@ -226,7 +226,7 @@ namespace Palace
             },
             new Set
             {
-                // A spinning football under the floodlights, a pitch table, a knitted scarf banner and a ball-and-scarf frame: the red team...
+                // Matchday: a floodlit football, a pitch table, a knitted scarf banner and frame. The red team...
                 key = "matchred", name = "Matchday Red",
                 back = S(Motif.Stadium, 0x24050A, 0xD8202C, 0xFFF1D6, 100, ArtMotion.Tide),
                 banner = S(Motif.Scarf, 0x3C060C, 0xCE1B28, 0xF7F3EC, 40, ArtMotion.Tide),

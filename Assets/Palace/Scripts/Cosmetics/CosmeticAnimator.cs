@@ -17,7 +17,7 @@ namespace Palace
         // Animate this image with the design, or just watch over the still when it doesn't move.
         public static void Apply(Image image, object design) => Apply(image, design, false);
 
-        // The same, and background: true leaves the image empty (see-through) until the first frame has been painted in the background.
+        // background: true leaves the image empty until its first frame has been painted.
         public static void Apply(Image image, object design, bool background)
         {
             if (image == null) return;
@@ -80,7 +80,7 @@ namespace Palace
             if (!lost && image.canvasRenderer.cull) return;
             int frame = UIMotion.Enabled ? (int)((Time.unscaledTime + offset) * art.FramesPerSecond) % art.FrameCount : 0;
             if (frame == shown && !lost) return;
-            // The next frame if it's painted; if not it's painted in the background and the current one stays up meanwhile.
+            // If the next frame isn't painted yet, the current one stays up meanwhile.
             Show(art.TryFrame(frame, lost), frame);
             if (lost && image.sprite == null) Show(art.TryFrame(0, true), 0);
         }

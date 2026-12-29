@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Friend requests: you ask, they accept or decline (the Pending box on the Friends tab). NetSession.Requests carries them between phones.
+    // Friend requests: ask, accept or decline. NetSession.Requests carries them between phones.
     public static partial class Friends
     {
         private const int AskDays = 14, MaxAsks = 20;
@@ -110,7 +110,7 @@ namespace Palace
         public static void TestForget(string id) { Data.blocked.Remove(KeyOf(id)); Forget(id); Save(); } // testing only
         public static string TestScramble(string from, string to) => Scramble(from, to); // testing only
 
-        // The same requests and answers for our cloud program (NetSession.Cloud). Each is sent once, so nobody is asked twice.
+        // The same for our cloud program. Each is sent once, so nobody is asked twice.
         public static List<(string id, string kind)> CloudWaiting =>
             Data.sent.Where(f => !f.cloud).Select(f => (f.id, "ask")).Concat(Data.answers.Where(a => !a.cloud).Select(a => (a.id, "yes"))).ToList();
 

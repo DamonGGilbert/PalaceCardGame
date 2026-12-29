@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Palace.Core
 {
-    // Don't Get Burnt: face-down cards, a few of them burn cards. Turn over every other card; a number says how many burn cards touch it.
+    // Don't Get Burnt: turn over every card that isn't a burn card. Numbers say how many burn cards touch.
     public sealed class BurnField
     {
         public const int Columns = 6, Rows = 4, Cells = Columns * Rows, BurnCards = 4;
@@ -27,7 +27,7 @@ namespace Palace.Core
         public int SafeLeft { get { int n = Cells - BurnCards; foreach (bool o in open) if (o) n--; return n; } }
         public int Number(int cell) => CountIn(burn, Around[cell]);
 
-        // Turns a card over, and everything round it while nothing there touches a burn card. Returns the cards turned, nearest first.
+        // Turns a card over, and its neighbours while nothing there touches a burn card. Nearest first.
         public List<int> Turn(int cell)
         {
             var turned = new List<int>();
@@ -54,7 +54,7 @@ namespace Palace.Core
             return true;
         }
 
-        // A card that can be proved safe from what is showing, or -1 (before the first card, or when the table is over).
+        // A card that can be proved safe, or -1.
         public int SafeCard()
         {
             if (State != Result.Playing || !dealt) return -1;
@@ -67,7 +67,7 @@ namespace Palace.Core
             return pick;
         }
 
-        // Deals the burn cards away from the first card, and only keeps a table that can be cleared without ever guessing.
+        // Keeps burn cards away from the first pick, and only deals tables that never need a guess.
         private void Deal(int first)
         {
             dealt = true;
@@ -119,7 +119,7 @@ namespace Palace.Core
             }
         }
 
-        // Every hidden card that can't be a burn card: tries each way the burn cards could lie that fits the numbers showing.
+        // Tries every way the burn cards could lie that fits the numbers showing.
         private ulong CannotBurn()
         {
             ulong hidden = 0, edge = 0;
@@ -161,7 +161,7 @@ namespace Palace.Core
             return hidden & ~could;
         }
 
-        // The hidden cards a person could show to be safe, by comparing the numbers with each other and with how many burn cards there are.
+        // The hidden cards that can be proved safe from the numbers and the burn cards left.
         private ulong Proved(bool[] shown)
         {
             ulong hidden = 0;

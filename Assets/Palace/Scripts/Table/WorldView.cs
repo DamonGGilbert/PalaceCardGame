@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // A world to play in instead of a table (Worlds): a painted scene with things living in it. They look at whoever's turn it is and stir when the pile burns.
+    // A living scene to play in instead of a table. Things in it watch whoever's turn it is.
     public sealed partial class WorldView : MonoBehaviour
     {
         private static readonly Vector2 SceneSize = new Vector2(3000f, 1500f); // covers the widest phone and a square tablet
@@ -24,7 +24,7 @@ namespace Palace
         public void LookAt(Vector2 point) => lookAt = point;
         public void Stir() => stirredAt = Time.unscaledTime;
 
-        // Fills the area behind everything else in parent. still: its tile in Customise, with fewer pieces, that only moves while Moving is on.
+        // Fills the area behind parent. still: a Customise tile, which only moves while Moving is on.
         public static WorldView Create(Transform parent, int siblingIndex, TableWorld world, bool still = false)
         {
             var root = UIBuild.Stretch("World", parent);
@@ -78,7 +78,7 @@ namespace Palace
             private Sprite sprite;
             private event Action<Sprite> Painted;
 
-            // Worth having: it's up somewhere, or it's the one you play in (so going from the menu to a game doesn't paint it again).
+            // Keep it if it's showing, or if it's the one you play in, so it isn't painted twice.
             private bool Wanted => users > 0 || key.Item2 == Full && (Cosmetics.Table != null && Cosmetics.Table.world == key.Item1 || Cosmetics.BossTable != null && Cosmetics.BossTable.world == key.Item1);
 
             public static void Tidy()
@@ -231,7 +231,7 @@ namespace Palace
             return rt;
         }
 
-        // Little things drifting the same way for ever: bubbles, embers, petals, dust. v is their speed; they come back in on the other side.
+        // Bubbles, embers, petals or dust drifting for ever. v is their speed; they wrap round the edges.
         private void Motes(int count, Sprite sprite, Func<Color> color, float small, float big, Vector2 v, float sway, float twinkle, bool tumble = false, Func<Vector2, float, Color> paint = null, string name = null)
         {
             if (still) count /= 3;

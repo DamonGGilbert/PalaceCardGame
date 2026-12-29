@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // One player's place at the table: name plate with avatar, hand-size badge, three face-down cards and three face-up cards on top of them.
+    // One player's place at the table: name plate, hand size and their table cards.
     [RequireComponent(typeof(RectTransform))]
     public class SeatView : MonoBehaviour
     {
@@ -190,7 +190,7 @@ namespace Palace
         private TextMeshProUGUI timerText;
         private int timerSeconds = -1;
 
-        // The countdown on this player\x27s name plate: a bar along its bottom edge that empties (green, then amber, then red), and the seconds
+        // The countdown: a bar along the name plate's bottom edge (green, amber, red) with the seconds
         // in a small tag on its top right corner. Nothing covers their picture, frame or level.
         public void SetTimer(float fraction, int seconds)
         {
@@ -234,7 +234,7 @@ namespace Palace
             fraction = Mathf.Clamp01(fraction);
             float full = timerTrack.rectTransform.sizeDelta.x - 4f;
             timerBar.rectTransform.sizeDelta = new Vector2(Mathf.Max(9f, full * fraction), 9f);
-            // Green, easing to amber; red for the last 10 seconds, with the seconds throbbing so it can\x27t be missed.
+            // Green, easing to amber, then red and throbbing for the last 10 seconds.
             Color green = new Color(0.35f, 0.85f, 0.4f), amber = new Color(1f, 0.75f, 0.2f), red = new Color(0.95f, 0.22f, 0.18f);
             bool hurry = seconds <= RedSeconds;
             timerBar.color = hurry ? red : Color.Lerp(amber, green, fraction);
@@ -392,7 +392,7 @@ namespace Palace
         private const float NameSizeMin = 17f; // long names shrink to fit before they're cut short
         private float NameSize => plateSide == PlateSide.Left ? 38f : 32f;
 
-        // The seat badge, laid out like the player badges at a casino table: a big round portrait, the banner picture in its own window
+        // The seat badge: a big round portrait, the banner in its own window
         // beside it, and the name on a solid bar underneath, so neither covers the other.
         private const float PortraitX = 34f, PortraitScale = 1.3f, PictureEdge = 76f, BadgePad = 5f;
         private float FlagWidth => plateSide == PlateSide.Left ? 212f : 164f;
@@ -403,7 +403,7 @@ namespace Palace
 
         private Image badgeRim, badgeBody, flag;
 
-        // One part of the badge. A saved seat may already have it, without its picture (those are drawn while the game runs).
+        // One part of the badge. A saved seat may have it already, but without its picture.
         private Image BadgePart(string partName, Sprite sprite, Color colour)
         {
             var saved = plate.transform.Find(partName);
@@ -503,7 +503,7 @@ namespace Palace
             nameText.outlineColor = style.outline;
         }
 
-        // Hand size: a fan of card backs that grows with the hand, plus a big count bubble coloured by how close the player is to going out.
+        // A fan of card backs that grows with the hand, and a count coloured by how close they are to going out.
 
         private const int MaxFanCards = 8;
         private const float BubbleSize = 68f;
@@ -656,7 +656,7 @@ namespace Palace
 
         private TextMeshProUGUI countLabel;
 
-        // How many face-down cards this game deals (3, unless a Five Waves game says otherwise). Call once the seat is in its place.
+        // How many face-down cards this game deals. Call once the seat is in its place.
         public void SetFaceDownCount(int count)
         {
             EnsureBuilt();
@@ -799,7 +799,7 @@ namespace Palace
         {
             if (cardsBlock == null) return;
             cardsBlock.sizeDelta = BlockSize;
-            // More than three: yours spread out to the right, where there is room; everyone else's overlap in the same width.
+            // More than three: yours spread to the right; everyone else's overlap.
             bool wide = plateSide == PlateSide.Left && faceDownCount > 3;
             float step = faceDownCount <= 3 ? CardStep : wide ? 100f : CardStep * 2f / (faceDownCount - 1);
             float first = wide ? -CardStep : -step * (faceDownCount - 1) * 0.5f;

@@ -316,10 +316,10 @@ namespace Palace.Net
             Reset();
         }
 
-        // We closed the connection ourselves: the "disconnected" that arrives a moment later isn't a problem to report.
+        // We closed the connection ourselves, so the "disconnected" that follows isn't a problem.
         private bool shutDownOnPurpose;
 
-        // Bumped every time we leave, so a join or reopen still running in the background knows it's no longer wanted.
+        // Goes up every time we leave, so a join still running knows it's no longer wanted.
         private int generation;
         private Task leaving = Task.CompletedTask;
 
@@ -329,7 +329,7 @@ namespace Palace.Net
             catch (Exception e) { Debug.Log("[Palace] net: leaving the old game: " + e.Message); }
         }
 
-        // Before hosting or joining: let the last game finish closing, then leave any game this phone is somehow still in.
+        // Let the last game finish closing, then leave any this phone is somehow still in.
         private async Task ClearOldGames()
         {
             try { await leaving; } catch (Exception) { }
@@ -491,10 +491,9 @@ namespace Palace.Net
             if (IsHost) RelayReaction(player, index);
         }
 
-        // Client: ask the host for a rematch.
         public void RequestRematch() => SendTo(NetworkManager.ServerClientId, NetProtocol.Rematch(-1));
 
-        // Ask for the computers to play faster (0 = normal, 1 = x2, 2 = x4). The host decides (only once every person has finished).
+        // Asks for faster computers (0 normal, 1 = x2, 2 = x4). The host decides.
         public void RequestSpeed(int index)
         {
             if (IsHost) SpeedRequested?.Invoke(index);
@@ -595,7 +594,7 @@ namespace Palace.Net
                     string token = "", roomCode = "";
                     try
                     {
-                        // A different version may lay this message out differently: if it doesn't read cleanly, the versions don't match.
+                        // If this doesn't read cleanly, the other phone has a different version.
                         if (r.BaseStream.Position < r.BaseStream.Length) look.ReadLook(r);
                         version = r.BaseStream.Position + 4 <= r.BaseStream.Length ? r.ReadInt32() : 0;
                         token = r.BaseStream.Position < r.BaseStream.Length ? r.ReadString() : "";
@@ -823,7 +822,7 @@ namespace Palace.Net
         // Client: the connection dropped mid-game and we're trying to get back in.
         public bool Reconnecting { get; private set; }
 
-        // The game on the table has finished (results showing): a dropped connection now just means the game is over.
+        // Results are showing, so a dropped connection just means the game is over.
         public bool MatchOver { get; set; }
         public event Action ReconnectStarted;
         public event Action Reconnected;
@@ -838,7 +837,7 @@ namespace Palace.Net
             {
                 LobbySeat seat = Seats[i];
                 if (seat.Token != token) continue;
-                // Their old connection may not have timed out here yet (a phone can reconnect faster than the host notices it went).
+                // Their old connection may not have timed out yet: phones can reconnect before the host notices.
                 ulong old = seat.ClientId;
                 if (!seat.Dropped && old == sender) return false;
                 seat.ClientId = sender;
@@ -1022,10 +1021,10 @@ namespace Palace.Net
             pendingClose = "Lost connection to the host.";
         }
 
-        // Back into the online game: join with the code again, or, if the host had to reopen the game (their own connection dropped).
+        // Back into an online game, or into the reopened one if the host lost connection.
         private async Task RejoinOnline()
         {
-            // ReconnectToSessionAsync was tried first, but after a dropped Relay connection Unity has already removed us from the session.
+            // Not ReconnectToSessionAsync: after a dropped Relay connection Unity has already removed us.
             try
             {
                 int gen = generation;
@@ -1061,7 +1060,7 @@ namespace Palace.Net
                         }
                         catch (Exception e2) { Debug.Log("[Palace] net: reconnecting to our place failed (" + Describe(e2) + ")"); }
 
-                        // The live link to the service hasn't recovered: clear our old place with a plain request instead, then join again.
+                        // The link hasn't recovered: clear our old place with a plain request, then join again.
                         try
                         {
                             await Unity.Services.Lobbies.LobbyService.Instance.RemovePlayerAsync(lastSessionId, AuthenticationService.Instance.PlayerId);
@@ -1088,7 +1087,7 @@ namespace Palace.Net
                 if (found.Sessions != null) foreach (var info in found.Sessions) if (info.Id != lastSessionId) reopenedGames.Add(info);
                 if (reopenedGames.Count == 0)
                 {
-                    // The game has gone and no reopened copy has appeared: the host left (or the game ended) while this phone was away.
+                    // No game and no reopened copy: the host left while this phone was away.
                     if (gameGoneSince >= 0f && Time.realtimeSinceStartup - gameGoneSince > GameGoneSeconds && Reconnecting)
                     {
                         Debug.Log("[Palace] net: the game has gone, stopping");
@@ -1233,7 +1232,7 @@ namespace Palace.Net
 
         private float pausedAt = -1f;
 
-        // Phones pause the game when you switch apps or lock the screen, and the connection usually drops within seconds.
+        // Phones pause the game when you switch apps, and the connection drops within seconds.
         private void OnApplicationPause(bool paused)
         {
             if (paused) { pausedAt = Time.realtimeSinceStartup; return; }
@@ -1248,7 +1247,7 @@ namespace Palace.Net
             if (!InGame || MatchOver || leavingOnPurpose) return;
             if (IsHost)
             {
-                // Relay drops a connection that has been silent for about 10 seconds, but Unity can take another minute to say so.
+                // Relay drops a silent connection after about 10 seconds, but Unity can take a minute to say so.
                 if (CurrentMode == Mode.Online && away >= 10f && !rehosting)
                 {
                     Debug.Log("[Palace] net: back after " + (int)away + "s away, reopening the game");

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Player preferences, saved on the device with PlayerPrefs. Read anywhere with e.g. GameSettings.SfxVolume.
+    // Player preferences, saved with PlayerPrefs.
     public static class GameSettings
     {
         public enum AnimationSpeed { Off = 0, Fast = 1, Normal = 2 }
@@ -154,7 +154,7 @@ namespace Palace
             set => PlayerPrefs.SetInt("palace.introseen", value ? 1 : 0);
         }
 
-        // Help for new players: tips the first time something comes up, the Hint button and the labels on special cards.
+        // Help for new players: tips, the Hint button and labels on special cards.
         // On until you've played a few games, unless you choose otherwise.
         public static bool BeginnerHelp
         {
@@ -175,7 +175,7 @@ namespace Palace
             }
         }
 
-        // The tips that pop up in single player (the Hint button and card labels have their own switch, Beginner help).
+        // Pop-up tips in single player. The Hint button and labels are under Beginner help.
         public static bool Tips
         {
             get => AutoPlayHarness.BeginnerTest || (BeginnerHelp && PlayerPrefs.GetInt("palace.tips", 1) == 1);
@@ -240,7 +240,7 @@ namespace Palace
 
         public static readonly string[] CardFaceNames = { "Classic", "Simple" };
 
-        // Card faces: 0 Classic (traditional pip patterns, picture court cards, compact corners, like a real deck) or 1 Simple.
+        // Card faces: 0 Classic, 1 Simple.
         public static int CardFaceStyle
         {
             get => Mathf.Clamp(PlayerPrefs.GetInt("palace.cardfaces", 0), 0, 1);
@@ -285,7 +285,7 @@ namespace Palace
         public static void ApplyFrameRate()
         {
             Application.targetFrameRate = FrameRateIndex == 0 ? 30 : 60;
-            // Nothing here is brighter than white, so skip the extra-bright copy of the screen: less work and battery on phones.
+            // Nothing here is brighter than white, so skip HDR: less work and battery on phones.
             if (Camera.main != null) Camera.main.allowHDR = false;
         }
 

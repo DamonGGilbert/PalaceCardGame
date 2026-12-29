@@ -93,7 +93,7 @@ namespace Palace
             var parsed = Parse(code);
             if (parsed == null) return Loc.T("That doesn't look like a Crew code. It looks like ACE-7K3M9Q.");
             if (parsed.Value.id == Id) return Loc.T("You're already in this Crew.");
-            // The name and colour come from a Crewmate the first time you play together (or from a friend who's in it).
+            // The name and colour arrive the first time you play with a Crewmate.
             var known = Friends.All.FirstOrDefault(f => f.crewId == parsed.Value.id && !string.IsNullOrEmpty(f.crewName));
             Set(parsed.Value.id, known != null ? known.crewName : "", known != null ? known.crewTag : parsed.Value.tag, known != null ? known.crewColour : IdColour(parsed.Value.id));
             return null;
@@ -123,7 +123,7 @@ namespace Palace
             return (m.Groups[1].Value, m.Groups[2].Value);
         }
 
-        // A Crew code from the clipboard: on its own, or picked out of a pasted invite message. Null if there isn't one.
+        // A Crew code from the clipboard, on its own or inside a pasted invite. Null if there isn't one.
         public static string PasteCode()
         {
             string text;
@@ -228,7 +228,7 @@ namespace Palace
             look.CrewColour = InCrew ? ColourIndex : 0;
         }
 
-        // Someone in your Crew is in the room: if you joined by code and don't know the Crew's name yet, take it from them (and its colour and tag).
+        // Joined by code and don't know the Crew's name yet? Take it from a Crewmate in the room.
         public static void Met(IReadOnlyList<LobbySeat> seats)
         {
             if (!InCrew || !string.IsNullOrEmpty(Name) || seats == null) return;
@@ -251,7 +251,7 @@ namespace Palace
         // The bonus for this many Crewmates at the table, in percent.
         public static int BonusPercent(int crewmates) => crewmates <= 0 ? 0 : crewmates == 1 ? BonusOne : BonusMore;
 
-        // An online game ended with Crewmates at the table: count it towards the weekly goal and the streak, and settle any Crew battle.
+        // After an online game with Crewmates: weekly goal, streak and any Crew battle.
         public static List<string> GameFinished(IReadOnlyList<LobbySeat> seats, IReadOnlyList<int> positions)
         {
             var lines = new List<string>();
@@ -279,7 +279,7 @@ namespace Palace
                 else if (!GoalClaimed) lines.Add(Loc.F("Crew goal: {0} / {1} games together this week", games, GoalGames));
             }
 
-            // A Crew battle: two or more Crews at the table, and yours is one of them. The Crew whose best player finished highest wins.
+            // A Crew battle needs two or more Crews at the table, one of them yours. The best finisher wins it.
             var best = new Dictionary<string, (string tag, int position)>();
             for (int i = 0; i < seats.Count && i < positions.Count; i++)
             {

@@ -36,10 +36,10 @@ namespace Palace.Net
         public string PlayerId = "";
         public int WeekPoints, WeekId;
         public int WeekWins, WeekShedheads; // this week: games won, and times the Shedhead (last), for the leaderboard rivalries
-        // Their Crew (App/Crew.cs): its id, tag, name and colour, so everyone sees the tag and Crewmates find each other.
+        // Their Crew's id, tag, name and colour.
         public string CrewId = "", CrewTag = "", CrewName = "";
         public int CrewColour;
-        // What they show off on their player card (Showcase ids) and how many items they've collected. Null = their version doesn't send it.
+        // What they show off (Showcase ids) and how many items they own. Null = an older version.
         public string Showcase;
         public int Collected;
         // Host only (never sent): the device's rejoin token, and whether it dropped out mid-game.

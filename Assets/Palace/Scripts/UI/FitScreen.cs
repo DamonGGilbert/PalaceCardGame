@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Menu panels fill nearly the whole screen: the wood stretches to the safe area and everything on it is scaled up to fit.
+    // Menu panels fill nearly the whole safe area, with their contents scaled to fit.
     public sealed class FitScreen : MonoBehaviour
     {
         private const float Margin = 14f;
@@ -14,11 +14,11 @@ namespace Palace
         private Rect lastSafe;
         private readonly UnityEngine.UI.Image[] suits = new UnityEngine.UI.Image[4];
 
-        // The suit pictures (spades, hearts, diamonds, clubs), drawn faintly on the wood either side of narrow menus.
+        // Drawn faintly on the wood either side of narrow menus.
         public static Sprite[] SuitSprites;
         private Vector2 lastCanvas;
 
-        // content: what the menu code builds on, size units big. fill: the wood covers the screen; otherwise it's just round the content.
+        // content: what the menu is built on, size units big. fill: the wood covers the whole screen.
         public static FitScreen Create(Transform parent, Vector2 size, bool fill, float maxScale)
         {
             var holder = UIBuild.Rect("Fit", parent, Vector2.zero, Vector2.zero);
@@ -51,7 +51,7 @@ namespace Palace
             return Mathf.Max(min, area.x / Mathf.Min(area.y / height, area.x / min));
         }
 
-        // The canvas is 1920 x 1080, stretched longer or taller to match the screen's shape (CanvasScaler "Expand").
+        // The canvas is 1920 x 1080, stretched to the screen's shape (CanvasScaler "Expand").
         private static Vector2 CanvasSize
         {
             get

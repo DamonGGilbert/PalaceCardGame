@@ -10,8 +10,8 @@ using UnityEngine.Networking;
 
 namespace Palace.Net
 {
-    // Friend requests, answers and invites through our small program in Unity Cloud Code (Cloud/ShedheadFriends). It keeps them until the other person
-    // opens the game, and turns them into phone notifications for people who've said yes to those. Until it's switched on, NetSession.Requests carries on alone.
+    // Friend requests and invites through our Unity Cloud Code program (Cloud/ShedheadFriends).
+    // It keeps them until the other person opens the game. Until it's on, NetSession.Requests works alone.
     public partial class NetSession
     {
         private const string NoCloud = "not switched on yet";
@@ -62,7 +62,7 @@ namespace Palace.Net
         // Look again straight away (a notification just arrived).
         public static void NudgeCloud() => cloudNext = 0f;
 
-        // Collects what's waiting and sends what you've asked or answered. Cheap to call often: it only goes online when something changed, or every few minutes.
+        // Fine to call often: it only goes online when something changed, or every few minutes.
         public static async Task SyncCloud()
         {
             if (!CloudReady || cloudBusy) return;

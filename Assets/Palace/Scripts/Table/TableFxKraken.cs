@@ -9,7 +9,7 @@ namespace Palace
     // Kraken: the burn and the win.
     public partial class TableFx
     {
-        // Kraken's Grip: a whirlpool opens under the row, tentacles rise out of it, curl over the cards and drag them under.
+        // Kraken's Grip: tentacles rise from a whirlpool, curl over the cards and drag them under.
         private IEnumerator KrakenShow(Show s)
         {
             float u = s.H, wide = s.Half + u * 0.75f, size = u * 2.05f;
@@ -68,7 +68,7 @@ namespace Palace
             });
         }
 
-        // From the Deep: giant tentacles heave in over every edge of the screen, writhing, while bubbles stream up.
+        // From the Deep: giant tentacles heave in over every edge while bubbles stream up.
         private IEnumerator KrakenSignature(RectTransform root, Vector2 middle, float k, float hw, float hh)
         {
             var sea = Layered(root, FxSprites.Dot, Color.clear, new Vector2(hw * 3.2f, hh * 2.4f), new Vector2(0f, -hh));

@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Protects coins and unlocks from the two common cheats on a hacked phone or PC. 1.
+    // Guards coins and unlocks against edited saves and memory-changing cheat tools.
     public static class WalletGuard
     {
         private const string CoinsKey = "palace.coins";

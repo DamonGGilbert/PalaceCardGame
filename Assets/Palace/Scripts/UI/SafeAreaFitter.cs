@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // Shrinks this RectTransform to the device's safe area, so buttons and text are never hidden behind a phone's notch, camera hole or rounded corners.
+    // Keeps buttons and text clear of a phone's notch, camera hole and rounded corners.
     [RequireComponent(typeof(RectTransform))]
     public class SafeAreaFitter : MonoBehaviour
     {

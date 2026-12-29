@@ -9,12 +9,12 @@ using Unity.Services.CloudSave;
 
 namespace Palace
 {
-    // Settings > Save & ads > Delete my data: the online backup, friend records and player ID, then everything on this phone. Needs the internet.
+    // Settings > Save & ads > Delete my data. Online first, then this phone, so it needs the internet.
     public static class DeleteMyData
     {
         private const string FreshKey = "palace.startfresh";
 
-        // Anything saved between deleting and closing the game is cleared here (called first thing by PrefsMigration).
+        // Clears anything saved between deleting and closing the game. PrefsMigration calls it first.
         public static void StartFresh()
         {
             if (PlayerPrefs.GetInt(FreshKey, 0) != 1) return;
