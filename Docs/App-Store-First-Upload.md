@@ -89,11 +89,13 @@ Apple doesn't ask for testers, but the game has never run on a real iPhone, and 
 | Apple data type | Used for | Linked to the player? | Used to track? |
 |---|---|---|---|
 | Identifiers → **User ID** (anonymous Unity player ID) | App Functionality | Yes | No |
-| Usage Data → **Product Interaction** | Analytics | No | No |
+| Purchases → **Purchase History** (Unity's purchasing service is told about each coin bag bought) | App Functionality | Yes | No |
 | User Content → **Gameplay Content** (cloud save: coins, unlocks, level; your nickname) | App Functionality | Yes | No |
-| Diagnostics → **Crash Data** and **Performance Data** | App Functionality, Analytics | No | No |
+| Identifiers → **Device ID** (random installation ID, and the notification address) | App Functionality | Yes | No |
+| Contacts → **Contacts** (friends made in the game; never the phone's own contacts) | App Functionality | Yes | No |
 
-The first iPhone version has no ads. If ads are added later, this section and the tracking answers must change first.
+There are no ads, analytics or crash-reporting kits in the game, so nothing is ticked for tracking or diagnostics. (Apple still
+shows you crashes from players who agreed to share them in their iPhone's settings.)
 
 **The version page (iOS App 1.0)**
 - **Screenshots:** iPhone 6.9" display: drag in the 8 files from `Docs/StoreAssets/Screenshots/iPhone_6.7in_2796x1290`
@@ -114,10 +116,8 @@ These need doing first, or the reviewer finds a shop whose buttons don't work:
    details (a UK W-8BEN form, Apple guides you through it).
 2. **In-app purchases:** your app → **Monetization → In-App Purchases → +**. Make three, all **Consumable**, with
    exactly these IDs: `palace.coins.small` (£0.99), `palace.coins.medium` (£2.99), `palace.coins.big` (£5.99).
-   Don't make `palace.removeads`: the iPhone version hides it while it has no ads. Each needs a display name, a description, a price and a screenshot of
+   Each needs a display name, a description, a price and a screenshot of
    the shop. Then on the version page, under **In-App Purchases**, add all three so they're reviewed with the app.
-3. **iPhone ads (not for the first version):** later, in LevelPlay add an **iOS** app (`com.shedhead.game`) with an Interstitial and a Rewarded ad unit,
-   and send me the app key and the two IDs. I'll put them in and make a new build.
 
 ## Part 8. Submit
 

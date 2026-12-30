@@ -10,10 +10,6 @@ namespace Palace.EditorTools
     // iPhone builds: the sentences for Apple's permission prompts, and the export-compliance answer.
     public static class PalaceIosPlist
     {
-
-        private const string TrackingReason =
-            "This lets Shedhead show you ads that suit you better. The game is free and plays exactly the same either way.";
-
         private const string LocalNetworkReason = "Shedhead uses your Wi-Fi to find games hosted by friends nearby.";
 
         [PostProcessBuild(100)]
@@ -23,9 +19,8 @@ namespace Palace.EditorTools
             string plistPath = Path.Combine(pathToBuiltProject, "Info.plist");
             var plist = new PlistDocument();
             plist.ReadFromFile(plistPath);
-            // Apple's "Allow tracking?" prompt. Left out while the iPhone version has no ads: Apple rejects the text if the app says it doesn't track.
-            if (string.IsNullOrEmpty(AdsConfig.IosAppKey)) plist.root.values.Remove("NSUserTrackingUsageDescription");
-            else plist.root.SetString("NSUserTrackingUsageDescription", TrackingReason);
+            // Shedhead doesn't track anyone, so it never asks to. Apple rejects an app that has the text but says it doesn't track.
+            plist.root.values.Remove("NSUserTrackingUsageDescription");
             // Same-Wi-Fi games find each other on the local network (Net/LanDiscovery), which iPhones ask about first.
             plist.root.SetString("NSLocalNetworkUsageDescription", LocalNetworkReason);
             // Only the standard encryption built into iOS (HTTPS), so App Store Connect doesn't ask about it on every upload.

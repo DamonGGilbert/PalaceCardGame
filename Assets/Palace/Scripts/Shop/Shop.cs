@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using UnityEngine;
 
 namespace Palace
@@ -40,9 +39,6 @@ namespace Palace
             WalletGuard.EnsureChecked(); // edited saves are put back before anything is read
             return PlayerPrefs.GetInt("palace.iap.owned." + productId, 0) == 1;
         }
-
-        // Remove Ads bought: no ads after matches, and bonus coins without watching an ad.
-        public static bool HasAdFree => ShopCatalog.Products.Any(p => p.AdFree && IsOwned(p.Id));
 
         public static string PriceLabel(ShopProduct product) => Backend?.LocalizedPrice(product.Id) ?? product.FallbackPrice;
 

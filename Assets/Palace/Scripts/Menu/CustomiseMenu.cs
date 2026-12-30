@@ -1001,36 +1001,26 @@ namespace Palace
         private void BuildShop()
         {
             Shop.Initialize();
-            var products = ShopCatalog.Offered();
 
-            // Top row: the ad things (free bonus coins, and Remove Ads). Second row: the coin bags.
-            bool ads = RewardedAds.Available || Shop.HasAdFree;
-            var adRow = new List<ShopProduct>();
-            var coinRow = new List<ShopProduct>();
-            foreach (var product in products) (product.AdFree ? adRow : coinRow).Add(product);
-
-            // Today's deals first, then the coin bags, then the ad row (scroll down).
+            // Today's deals, then the free coins and the coin bags.
             var deals = DailyShop.Today();
-            int dealRows = deals.Count > 0 ? 1 : 0;
-            int productRows = ads ? 2 : 1;
-            LayoutGrid((dealRows + productRows) * (int)Columns);
+            var bags = ShopCatalog.Products;
+            int bagRow = deals.Count > 0 ? 1 : 0;
+            LayoutGrid((bagRow + 1) * (int)Columns);
             float RowY(int row) => SlotPosition(row * (int)Columns).y;
 
             for (int i = 0; i < deals.Count; i++) Deal(deals[i], new Vector2(RowX(i, deals.Count), RowY(0)));
-            for (int i = 0; i < coinRow.Count; i++) Product(coinRow[i], new Vector2(RowX(i, coinRow.Count), RowY(dealRows)));
-            if (ads)
-            {
-                int adCount = adRow.Count + 1;
-                AddSlot(new Vector2(RowX(0, adCount), RowY(dealRows + 1)), BuildBonusTile);
-                for (int i = 0; i < adRow.Count; i++) Product(adRow[i], new Vector2(RowX(i + 1, adCount), RowY(dealRows + 1)));
-            }
+            AddSlot(new Vector2(RowX(0, bags.Length + 1), RowY(bagRow)), BuildGiftTile);
+            for (int i = 0; i < bags.Length; i++) Product(bags[i], new Vector2(RowX(i + 1, bags.Length + 1), RowY(bagRow)));
 
             string status = Shop.Backend != null && !string.IsNullOrEmpty(Shop.Backend.StatusMessage) ? Shop.Backend.StatusMessage : "";
             TimeSpan left = DailyShop.UntilNew;
             string dealsLine = deals.Count > 0 ? Loc.F("Today's deals change in {0}h {1}m.", left.Hours, left.Minutes) : "";
             message.text = !string.IsNullOrEmpty(shopNote) ? Loc.T(shopNote) : !string.IsNullOrEmpty(status) ? Loc.T(status) : dealsLine;
 
-            restoreButton = ShopLook.Pill(title.transform.parent, "Restore purchases", new Vector2(290f, 56f), new Vector2(width * 0.5f - 590f, height * 0.5f - 56f), Shop.Restore, ShopLook.PillColour, Color.white, 24f).gameObject;
+            // Only one-off purchases can be restored; coins are used up, so there's nothing to bring back.
+            if (Array.Exists(bags, p => p.Type == ShopProductType.NonConsumable))
+                restoreButton = ShopLook.Pill(title.transform.parent, "Restore purchases", new Vector2(290f, 56f), new Vector2(width * 0.5f - 590f, height * 0.5f - 56f), Shop.Restore, ShopLook.PillColour, Color.white, 24f).gameObject;
         }
 
         private void Deal(DailyShop.Deal deal, Vector2 pos) => AddSlot(pos, slot => BuildDealTile(deal, slot));
@@ -1078,57 +1068,44 @@ namespace Palace
         // x of item i in a centred row of n tiles (same spacing as the grid).
         private float RowX(int i, int n) => (i - (n - 1) * 0.5f) * CellWidth;
 
-        private void BuildBonusTile(Transform slot)
+        // Free coins, once a day.
+        private void BuildGiftTile(Transform slot)
         {
-            Transform t = ShopLook.Tile(slot, out Transform holder);
-            UIBuild.Image("Coin", holder, BurnArt.BigCoin, Color.white, Vector2.one * 74f, new Vector2(0f, 82f));
-            UIKit.Label(holder, "+" + RewardedAds.Reward + " coins\n" + RewardedAds.RemainingToday + " left today", 24f,
-                new Vector2(280f, 66f), new Vector2(0f, 12f), TextAlignmentOptions.Center, UIKit.Text, true);
-            ShopLook.Name(t, "Bonus Coins");
+            bool ready = DailyGift.Ready;
+            Transform t = ShopLook.Tile(slot, out Transform holder, ready ? new Color(0.55f, 0.95f, 0.6f, 0.75f) : (Color?)null);
+            if (ready) MenuFx.Rays(holder, new Vector2(0f, 62f), 250f, new Color(1f, 0.9f, 0.55f, 0.16f));
+            var box = UIBuild.Image("Gift", holder, DailyArt.Gift, ready ? Color.white : new Color(1f, 1f, 1f, 0.45f), Vector2.one * 112f, new Vector2(0f, 66f));
+            if (ready) box.gameObject.AddComponent<Pulse>().Amount = 0.04f;
+            UIKit.Label(holder, Loc.F("{0} coins", DailyGift.Coins), 24f, new Vector2(280f, 32f), new Vector2(0f, -7f), TextAlignmentOptions.Center, ready ? UIKit.Gold : UIKit.Muted, true);
+            ShopLook.Name(t, "Free Coins");
 
-            var button = ShopLook.Main(t, Shop.HasAdFree ? "Claim" : "Watch an ad", () =>
+            if (!ready)
             {
-                RewardedAds.Claim(ok =>
-                {
-                    if (this == null) return;
-                    message.text = ok ? Loc.F("+{0} coins!", RewardedAds.Reward)
-                        : RewardedAds.LastClosedEarly ? Loc.T("The ad was closed before the end, so no coins this time.") : Loc.T("No bonus available right now.");
-                    Refresh();
-                });
+                TimeSpan left = Progress.UntilTomorrow;
+                ShopLook.Note(t, Loc.F("More in {0}h {1}m", left.Hours, left.Minutes), UIKit.Muted);
+                return;
+            }
+            ShopLook.Tag(t, "Free", new Color(0.24f, 0.62f, 0.30f), Color.white);
+            ShopLook.Main(t, "Claim", () =>
+            {
+                if (!DailyGift.Claim()) return;
+                Refresh(); // the coins fly to your total
+                message.text = Loc.F("+{0} coins! Come back tomorrow for more.", DailyGift.Coins);
             });
-            button.interactable = RewardedAds.CanClaim;
         }
 
         private void BuildProductTile(ShopProduct product, Transform slot)
         {
-            bool owned = product.Type == ShopProductType.NonConsumable && Shop.IsOwned(product.Id);
+            // A glowing sack of coins, fuller for the bigger bags.
             Transform t = ShopLook.Tile(slot, out Transform holder);
-            bool bag = !product.AdFree;
-            if (bag) // a glowing sack of coins, fuller for the bigger bags
-            {
-                int fill = product.Coins < 5000 ? 1 : product.Coins < 20000 ? 2 : 3;
-                var glow = UIBuild.Image("Glow", holder, FxSprites.Dot, new Color(1f, 0.8f, 0.35f, 0.22f + 0.08f * fill), new Vector2(270f, 146f), new Vector2(0f, 50f));
-                glow.gameObject.AddComponent<Pulse>().Amount = 0.02f;
-                var sack = UIBuild.Image("Bag", holder, BurnArt.CoinBag(fill), Color.white, Vector2.one * 106f, new Vector2(0f, 68f));
-                sack.gameObject.AddComponent<Pulse>().Amount = 0.04f;
-            }
-            else // the no-ads badge: AD crossed out
-            {
-                var disc = UIBuild.Image("NoAds", holder, BurnArt.NoAdsDisc, Color.white, Vector2.one * 78f, new Vector2(0f, 82f));
-                var letters = UIKit.Label(disc.transform, "AD", 28f, new Vector2(74f, 46f), new Vector2(0f, -1f), TextAlignmentOptions.Center, new Color(0.13f, 0.10f, 0.15f), true);
-                letters.characterSpacing = -4f;
-                UIBuild.Image("Slash", disc.transform, BurnArt.NoAdsSlash, Color.white, Vector2.one * 78f, Vector2.zero);
-            }
-            var desc = UIKit.Label(holder, product.Description, bag ? 24f : 20f, new Vector2(280f, bag ? 32f : 60f), new Vector2(0f, bag ? -7f : 10f), TextAlignmentOptions.Center, bag ? UIKit.Gold : UIKit.Text, true);
-            desc.textWrappingMode = TextWrappingModes.Normal;
+            int fill = product.Coins < 5000 ? 1 : product.Coins < 20000 ? 2 : 3;
+            var glow = UIBuild.Image("Glow", holder, FxSprites.Dot, new Color(1f, 0.8f, 0.35f, 0.22f + 0.08f * fill), new Vector2(270f, 146f), new Vector2(0f, 50f));
+            glow.gameObject.AddComponent<Pulse>().Amount = 0.02f;
+            var sack = UIBuild.Image("Bag", holder, BurnArt.CoinBag(fill), Color.white, Vector2.one * 106f, new Vector2(0f, 68f));
+            sack.gameObject.AddComponent<Pulse>().Amount = 0.04f;
+            UIKit.Label(holder, product.Description, 24f, new Vector2(280f, 32f), new Vector2(0f, -7f), TextAlignmentOptions.Center, UIKit.Gold, true);
             ShopLook.Name(t, product.Title);
-
-            if (owned) ShopLook.Worn(t, "Owned");
-            else
-            {
-                var price = ShopLook.Main(t, Shop.PriceLabel(product), () => Shop.Buy(product));
-                if (bag) MenuFx.Shine(price);
-            }
+            MenuFx.Shine(ShopLook.Main(t, Shop.PriceLabel(product), () => Shop.Buy(product)));
         }
 
         private void OnShopChanged()

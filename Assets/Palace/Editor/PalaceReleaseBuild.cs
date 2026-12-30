@@ -89,11 +89,6 @@ namespace Palace.EditorTools
             var wanted = GameScenes();
             EditorBuildSettings.scenes = EditorBuildSettings.scenes.Select(s => new EditorBuildSettingsScene(s.path, wanted.Contains(s.path))).ToArray();
 
-            string defines = PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Android);
-            if (defines.Contains("PALACE_ADS_TESTSUITE"))
-                PlayerSettings.SetScriptingDefineSymbols(NamedBuildTarget.Android,
-                    string.Join(";", defines.Split(';').Where(d => d != "PALACE_ADS_TESTSUITE")));
-
             AssetDatabase.SaveAssets();
 
             if (!PlayerSettings.Android.useCustomKeystore || !File.Exists(PlayerSettings.Android.keystoreName))

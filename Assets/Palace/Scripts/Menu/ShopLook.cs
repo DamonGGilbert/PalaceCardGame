@@ -181,7 +181,7 @@ namespace Palace
             return button;
         }
 
-        // ...real money for the coin bags and Remove Ads...
+        // ...the store's own price for a coin bag...
         public static Button Main(Transform tile, string label, Action onClick) => Pill(tile, label, ActionSize, ActionAt, onClick, UIKit.Gold, UIKit.Ink, 27f);
 
         // ...or a line saying what's worn, or how to get it.

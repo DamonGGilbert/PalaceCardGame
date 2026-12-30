@@ -433,13 +433,6 @@ namespace Palace
         private IEnumerator StartupPopups(bool backFromGame)
         {
             while (!menuReady) yield return null;
-            if (AdConsent.NeedsAsking) // the splash asks first; this only covers starts without the splash
-            {
-                yield return new WaitForSecondsRealtime(0.3f);
-                AskAdConsent();
-                while (popup != null) yield return null;
-            }
-
             // Only for players the quiet sign-in missed, so give that a moment to finish.
             if (CloudProgress.PlatformName != null && !CloudProgress.AccountSignedIn)
             {
@@ -507,7 +500,7 @@ namespace Palace
 
         private void AskDeleteData()
         {
-            Popup(Loc.T("Delete my data?"), Loc.T("This deletes your coins, unlocks, level, friends and online backup, on this phone and on our servers. Remove Ads can be restored, but bought coins can't."),
+            Popup(Loc.T("Delete my data?"), Loc.T("This deletes your coins, unlocks, level, friends and online backup, on this phone and on our servers. Bought coins can't be brought back."),
                 "Keep my data", () => { }, "Delete it", () =>
                 Popup(Loc.T("Are you sure?"), Loc.T("Everything goes for good, and it can't be undone."), "Keep my data", () => { }, "Delete for good", DeleteData));
         }
@@ -627,14 +620,6 @@ namespace Palace
                 "Not really", () =>
                 Popup(Loc.T("Sorry to hear that"), Loc.T("Tell us what to make better and we'll read every message."),
                     "Send feedback", () => { RatePrompt.Done(); RatePrompt.SendFeedback(); }, "No thanks", null));
-        }
-
-        // First launch: personalised ads, yes or no (changeable in Settings). Ads show either way.
-        private void AskAdConsent()
-        {
-            Popup(Loc.T("Ads in Shedhead"),
-                Loc.T("Shedhead is free and has a few ads. Would you like to see ads that match your interests? You'll see the same number of ads either way. You can change this any time in Settings, under Personalised ads."),
-                "Yes please", () => AdConsent.Set(true), "No thanks", () => AdConsent.Set(false));
         }
 
         private Transform eventButton;
@@ -870,15 +855,6 @@ namespace Palace
             }
 
             bool automated = TestArgs.Any && !FirstRunTest;
-
-            // First launch on a phone: the personalised-ads question comes before the story.
-            if (AdConsent.NeedsAsking && !automated)
-            {
-                yield return new WaitForSecondsRealtime(0.2f);
-                AskAdConsent();
-                while (popup != null) yield return null;
-                yield return new WaitForSecondsRealtime(0.3f);
-            }
 
             // Then the story behind the game (replayable from Credits > Our story).
             if ((!GameSettings.IntroSeen || FirstRunTest) && !automated)
@@ -1410,7 +1386,7 @@ namespace Palace
             for (int t = 0; t < tabs.Length; t++) tabs[t] = UIBuild.Stretch("Tab" + t, p);
             settingsTabs = tabs;
             int firstTab = Mathf.Max(0, GameLaunch.ReopenSettingsTab);
-            UIKit.Segmented(p, new[] { "Sound & speed", "Display", "Playing", "Save & ads" }, firstTab, new Vector2(1220f, 66f), new Vector2(0f, 252f), ShowSettingsTab);
+            UIKit.Segmented(p, new[] { "Sound & speed", "Display", "Playing", "Save & privacy" }, firstTab, new Vector2(1220f, 66f), new Vector2(0f, 252f), ShowSettingsTab);
 
             // Sound & speed
             Transform a = tabs[0], g = tabs[2];
@@ -1525,13 +1501,8 @@ namespace Palace
             CloudProgress.Changed += RefreshCloud;
             RefreshCloud();
 
-            // Personalised ads (phones only): the first-launch choice, changeable here. Ads show either way.
-            if (LevelPlayAds.Supported || TestArgs.Has("-palace-alerts")) // (testing: the phone's layout)
-            {
-                Row(c, "Personalised ads", -134f);
-                UIKit.Segmented(c, GameSettings.OnOffNames, AdConsent.Personalised ? 1 : 0, controlSize, new Vector2(controlX, -134f),
-                    i => AdConsent.Set(i == 1));
-            }
+            UIKit.Label(c, "Shedhead has no ads and no tracking. It never asks for your location, contacts, camera or microphone.", 24f,
+                new Vector2(1240f, 44f), new Vector2(0f, -140f), TextAlignmentOptions.Center, UIKit.Text);
 
             UIKit.Button(c, "Privacy policy", new Vector2(360f, 66f), new Vector2(-195f, -216f), WebPages.OpenPrivacy, false, 27f);
             UIKit.Button(c, "Delete my data", new Vector2(360f, 66f), new Vector2(195f, -216f), AskDeleteData, false, 27f);

@@ -7,16 +7,13 @@ devices.
 
 ## What works in this test build
 - Single player, online games with friends, same-Wi-Fi games, the shop's coin items, daily rewards, the wheel.
-- **Not yet:** ads (the iPhone ad keys aren't set up in LevelPlay yet), real purchases (the products don't exist in
+- **Not yet:** real purchases (the products don't exist in
   App Store Connect yet, so the shop says the store is unavailable), and Game Center sign-in.
 
 ## One-time setup on the Mac
 1. **Xcode:** install it free from the Mac App Store (it's big, allow an hour). Open it once and let it install
    its extra parts. A very old Mac that can't run a recent macOS may not run a new enough Xcode.
-2. **CocoaPods** (fetches the ad network's iPhone code): open **Terminal** and run
-   `brew install cocoapods`. If it says `brew: command not found`, first install Homebrew with the one line at
-   https://brew.sh, then run `brew install cocoapods` again.
-3. **Your Apple ID in Xcode:** Xcode → Settings → Accounts → **+** → Apple ID. Any family member's Apple ID works
+2. **Your Apple ID in Xcode:** Xcode → Settings → Accounts → **+** → Apple ID. Any family member's Apple ID works
    (the game's own Apple ID is better once you have one).
 
 ## Each new build
@@ -25,10 +22,9 @@ devices.
 2. In **Terminal** (type `cd ` then drag the unzipped `Shedhead-Xcode` folder into the window and press Return):
    ```
    chmod +x process_symbols.sh process_symbols_il2cpp.sh usymtool usymtoolarm64
-   pod install
    ```
    (The first line puts back file permissions that are lost when zipping on Windows.)
-3. Open **`Unity-iPhone.xcworkspace`** (the white icon), **not** `Unity-iPhone.xcodeproj`.
+3. Open **`Unity-iPhone.xcodeproj`**.
 4. In the left column click **Unity-iPhone** (the blue icon at the top) → target **Unity-iPhone** →
    **Signing & Capabilities** → tick **Automatically manage signing** → **Team:** your name *(Personal Team)*.
    - If it says the bundle identifier isn't available, change **Bundle Identifier** to something unique, such as

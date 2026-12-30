@@ -44,7 +44,6 @@ namespace Palace
             if (TestArgs.Has("-palace-showcase")) Cosmetics.ShowcaseForTesting();
             if (TestArgs.Value("-palace-event") != null) SeasonalEvents.TestEventId = TestArgs.Value("-palace-event");
             if (TestArgs.Value("-palace-colour") != null) ColourModes.TestMode = TestArgs.Int("-palace-colour", 0);
-            if (FirstRunTest) AdConsent.TestAsk = true;
         }
 
         partial void CheckTestRun(ref bool yes) =>
@@ -170,6 +169,10 @@ namespace Palace
             Show(settingsPanel);
             yield return new WaitForSecondsRealtime(1f);
             TestShots.Capture(Path.Combine(dir, "settings.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            ShowSettingsTab(3);
+            yield return new WaitForSecondsRealtime(0.3f);
+            TestShots.Capture(Path.Combine(dir, "settings_save.png"));
             yield return new WaitForSecondsRealtime(0.3f);
             DailyGamesPanel.Open(root, cardTheme);
             yield return new WaitForSecondsRealtime(1.2f);
@@ -341,8 +344,7 @@ namespace Palace
             yield return new WaitForSecondsRealtime(0.5f);
             if (popup != null) ClosePopup();
 
-            var keys = new List<string> { "palace.coins", "palace.sig", "palace.ui.k2", "palace.ui.k3", "palace.ads.spgames", "palace.ads.shownat",
-                "palace.ads." + DateTime.UtcNow.ToString("yyyyMMdd") };
+            var keys = new List<string> { "palace.coins", "palace.sig", "palace.ui.k2", "palace.ui.k3", "palace.gift.day" };
             foreach (var p in ShopCatalog.Products) keys.Add("palace.iap.owned." + p.Id);
             var saved = new Dictionary<string, (bool has, int i, string s)>();
             foreach (string k in keys) saved[k] = (PlayerPrefs.HasKey(k), PlayerPrefs.GetInt(k, int.MinValue), PlayerPrefs.GetString(k, null));
@@ -352,11 +354,6 @@ namespace Palace
             int passed = 0, failed = 0;
             void Check(bool ok, string what) { if (ok) passed++; else failed++; Debug.Log("[ShopTest] " + (ok ? "OK    " : "FAILED ") + what); }
             string Tx() => "shoptest-" + Guid.NewGuid().ToString("N");
-            // Stand in for the ad network (release builds have no ads until LevelPlay is connected).
-            var realInterstitial = InterstitialAds.Backend;
-            var realRewarded = RewardedAds.Backend;
-            InterstitialAds.Backend = new TestInterstitialBackend();
-            RewardedAds.Backend = new TestAdBackend();
 
             // 1. Each coin bag adds exactly its coins.
             foreach (var bag in ShopCatalog.Products)
@@ -375,33 +372,16 @@ namespace Palace
             Shop.Grant("palace.coins.small", order);
             Check(afterFirst == once + ShopCatalog.Find("palace.coins.small").Coins && Cosmetics.Coins == afterFirst, "the same order delivered twice only adds its coins once");
 
-            // 3. After-match ads: due after every 2nd single-player game, never in the first 3.
-            PlayerPrefs.DeleteKey("palace.ads.spgames");
-            PlayerPrefs.DeleteKey("palace.ads.shownat");
-            var dueAfter = new List<int>();
-            for (int g = 1; g <= 8; g++)
-            {
-                InterstitialAds.SinglePlayerGameFinished();
-                if (InterstitialAds.Due) dueAfter.Add(g);
-            }
-            Check(string.Join(",", dueAfter) == "4,6,8", "an ad is due after single-player games " + string.Join(", ", dueAfter) + " (expected 4, 6, 8)");
-            bool carriedOn = false;
-            InterstitialAds.ShowIfDue(() => carriedOn = true);
-            yield return new WaitForSecondsRealtime(3.6f); // the 3-second test ad plays
-            Check(carriedOn && !InterstitialAds.Due, "the ad plays, the game carries on afterwards, and it doesn't play twice for the same match");
+            // 3. The free coins come once a day.
+            PlayerPrefs.DeleteKey("palace.gift.day");
+            int beforeGift = Cosmetics.Coins;
+            Check(DailyGift.Claim() && !DailyGift.Claim() && !DailyGift.Ready && Cosmetics.Coins == beforeGift + DailyGift.Coins, $"the free coins can be claimed once: +{DailyGift.Coins}");
+            PlayerPrefs.SetInt("palace.gift.day", Progress.Today - 1);
+            Check(DailyGift.Ready, "and they're back the next day");
 
-            // 4. Remove Ads: owned, offered no more, after-match ads stop, the ad bonus is instant.
-            Check(ShopCatalog.Offered().Exists(p => p.AdFree), "Remove Ads is in the shop (this build has ads)");
-            Check(Shop.Grant("palace.removeads", Tx()) && Shop.HasAdFree, "Remove Ads is owned once bought");
-            InterstitialAds.SinglePlayerGameFinished();
-            InterstitialAds.SinglePlayerGameFinished();
-            Check(!InterstitialAds.Due, "with Remove Ads, no after-match ads are due");
-            int beforeBonus = Cosmetics.Coins;
-            bool instant = false;
-            RewardedAds.Claim(ok => instant = ok);
-            Check(instant && Cosmetics.Coins == beforeBonus + RewardedAds.Reward, $"with Remove Ads, the bonus is instant: +{RewardedAds.Reward} coins with no ad");
-            Shop.Buy(ShopCatalog.Find("palace.removeads"));
-            Check(Shop.HasAdFree, "buying Remove Ads again is refused politely (already owned), nothing charged twice");
+            // 4. Remove Ads isn't sold any more, but someone who bought it isn't stuck with an unfinished order.
+            int beforeOld = Cosmetics.Coins;
+            Check(ShopCatalog.Find("palace.removeads") == null && Shop.Grant("palace.removeads", Tx()) && Cosmetics.Coins == beforeOld, "an old Remove Ads order is closed quietly");
 
             foreach (var kv in saved)
             {
@@ -411,8 +391,6 @@ namespace Palace
             }
             PlayerPrefs.Save();
             WalletGuard.ForgetCheck();
-            InterstitialAds.Backend = realInterstitial;
-            RewardedAds.Backend = realRewarded;
             Debug.Log($"[ShopTest] done: {passed} passed, {failed} failed (saved values restored, coins {Cosmetics.Coins})");
             Application.Quit();
         }

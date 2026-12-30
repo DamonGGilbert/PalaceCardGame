@@ -3472,13 +3472,6 @@ namespace Palace
             SceneManager.LoadScene(GameLaunch.MainMenuScene);
         }
 
-        // Leaving the results screen of a single-player match: the after-match ad first, if one is due.
-        private Action AfterMatchAd(Action next)
-        {
-            if (IsNetworked || isTutorial) return next;
-            return () => InterstitialAds.ShowIfDue(next);
-        }
-
         private IEnumerator ShowMissedResults()
         {
             while (busy) yield return null;
@@ -3553,7 +3546,6 @@ namespace Palace
                 playCoins = new PlayCoins();
                 onlineCoins = null;
                 report = Progress.FinishGame(position, n, IsNetworked ? -1 : (int)botLevel, IsNetworked, isTutorial, crewBonus, playXp);
-                if (!IsNetworked && !isTutorial) InterstitialAds.SinglePlayerGameFinished(); // counts towards the after-match ad
                 if (!isTutorial)
                 {
                     // The weekly friends leaderboard: your points, and (online) what each friend at the table just earned.
@@ -3626,15 +3618,15 @@ namespace Palace
                 ask.interactable = !rematchAsked;
             }
             else if (wave == WaveRun.Result.Next || wave == WaveRun.Result.Again)
-                UIKit.Button(panel.transform, wave == WaveRun.Result.Next ? "Next wave" : "Try again", new Vector2(340f, 78f), new Vector2(-184f, -top + 58f), AfterMatchAd(NextWave), true);
+                UIKit.Button(panel.transform, wave == WaveRun.Result.Next ? "Next wave" : "Try again", new Vector2(340f, 78f), new Vector2(-184f, -top + 58f), NextWave, true);
             else if (!isWave)
-                UIKit.Button(panel.transform, isTutorial ? "Play a game" : "Rematch", new Vector2(340f, 78f), new Vector2(-184f, -top + 58f), AfterMatchAd(StartNewGame), true);
+                UIKit.Button(panel.transform, isTutorial ? "Play a game" : "Rematch", new Vector2(340f, 78f), new Vector2(-184f, -top + 58f), StartNewGame, true);
             if (IsNetworked)
             {
                 rematchLabel = UIKit.Label(panel.transform, rematchNames.Count > 0 ? Loc.T("Rematch:") + " " + string.Join(", ", rematchNames) : "",
                     22f, new Vector2(700f, 36f), new Vector2(0f, -top + 122f), TextAlignmentOptions.Center, UIKit.Gold);
             }
-            UIKit.Button(panel.transform, IsNetworked ? "Leave game" : "Main Menu", new Vector2(340f, 78f), new Vector2(wave == WaveRun.Result.Won || wave == WaveRun.Result.Lost ? 0f : 184f, -top + 58f), AfterMatchAd(GoToMainMenu));
+            UIKit.Button(panel.transform, IsNetworked ? "Leave game" : "Main Menu", new Vector2(340f, 78f), new Vector2(wave == WaveRun.Result.Won || wave == WaveRun.Result.Lost ? 0f : 184f, -top + 58f), GoToMainMenu);
             AudioManager.Play(Sfx.Win);
         }
 

@@ -30,16 +30,11 @@ check the current prices on each site. Updated 6 December 2026.
 
 ## 3. Money
 - [x] Unity IAP 5.5.1; the shop works (tested with `Palace.exe -palace-shoptest`)
-- [x] Ads: Unity LevelPlay connected (Android keys in `AdsConfig.cs`): an ad after every 2nd single-player match and the
-      optional "watch an ad for 100 coins" (twice a day); Remove Ads stops the match ads
-- [x] The personalised-ads question on first launch, and the switch in Settings → Save & ads
-- [ ] Create the 4 products in Google Play Console with the exact ids in `Docs/Play-Console-Answers.md` (3 coin bags and
-      **`palace.removeads`**, £2.99, one-time)
+- [x] No ads: the ad kit, its question on first launch and Remove Ads were taken out on 30 December 2026. The build stops
+      if an ad or analytics kit is ever added by accident (`Editor/PalacePrivacyBuild.cs`)
+- [ ] Create the 3 coin bags in Google Play Console with the exact ids in `Docs/Play-Console-Answers.md`
+- [ ] In Play Console set `palace.removeads` to inactive, if it was made
 - [ ] Payments profile, tax and bank details in Google Play Console (and App Store Connect for iPhone)
-- [x] **Ad filters:** Unity dashboard → Monetization → Ad Controls: dating, finance, gambling, political, religion,
-      smoking, trading and misleading-UX ads blocked (6 December 2026). Still check the **age limit** suits a 13+ game,
-      and block any bad ad you see in Ad Review
-- [ ] iPhone ads: add an iOS app in LevelPlay with an Interstitial and a Rewarded ad unit, and send me the keys
 
 ## 4. Online services
 - [ ] In the Unity Cloud dashboard, check **Lobby**, **Relay** and **Cloud Save** are on, and set up **usage alerts**
@@ -48,18 +43,20 @@ check the current prices on each site. Updated 6 December 2026.
 - [ ] Cloud save sign-in with Google Play Games: follow `Docs/Cloud-Save-Setup.md` once the Play Console app exists
 
 ## 5. Privacy and ratings
-- [x] Privacy policy live at **https://damonggilbert.github.io/PalaceCardGame/privacy.html**, updated 1 December 2026
-      (ads, personalised-ads choice, cloud save, purchases, the friends leaderboard; no Wi-Fi play)
-- [ ] Google Play **Data safety** form and **Ads** / **Advertising ID** declarations – answers in `Docs/Play-Console-Answers.md`
+- [x] Privacy policy live at **https://damonggilbert.github.io/PalaceCardGame/privacy.html**
+- [ ] Publish the shorter policy (no ads, no tracking) when the first version without ads goes live. It's ready in
+      `Docs/privacy-policy.html` and `Docs/delete-data.html`
+- [ ] At the same time, update Google Play's **Data safety**, **Ads** (No) and **Advertising ID** (No) – answers in
+      `Docs/Play-Console-Answers.md`
 - [ ] Content rating questionnaire (IARC) – answers in `Docs/Play-Console-Answers.md`
 - [ ] Target audience: **13+** only
 - [ ] Apple **App Privacy** labels and age rating – the same answers (when doing the iPhone version)
 
 ## 6. Testing on real devices (most bugs show up here)
 - [ ] Android: one recent phone and one cheap/older phone. Check touch and drag, text size, notch, big burns, sound,
-      vibration, pausing the app (and watching an ad) then coming back
+      vibration, pausing the app then coming back
 - [ ] A full game at 2, 6 and 10 players, the guided game, Swap mode, passing 8s on, and an online game
-- [ ] Buy each product with a license-testing account; check Restore purchases on a reinstall
+- [ ] Buy each product with a license-testing account
 - [ ] Google Play **closed test**: 12+ testers for 14 days (see section 1)
 
 ## 7. Store listing
@@ -72,7 +69,7 @@ check the current prices on each site. Updated 6 December 2026.
 ## 8. Launch
 - [ ] Google Play: closed test → production (a staged rollout at 20% first is a good idea)
 - [ ] App Store: TestFlight with family → submit for review (usually 1–3 days). Once listed, send me the App Store id (the number in the app's App Store link) so the Settings "Rate Shedhead" button appears on iPhone too
-- [ ] After launch: watch crash reports and reviews; ship a fix update within the first week if needed
+- [ ] After launch: watch crashes (Play Console → Quality → Android vitals, and App Store Connect) and reviews; ship a fix update within the first week if needed
 - Next big update planned: ranked matchmaking with RR (needs Matchmaker, Cloud Code and Leaderboards switched on).
   Ranked always uses one fixed set of rules: the standard game (1 deck, 3 cards in hand, every card power on, house
   rules off). There is no House rules button in ranked, so every match is fair and comparable.

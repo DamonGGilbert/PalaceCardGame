@@ -1,7 +1,10 @@
 # Google Play Console: what to upload and how to answer the forms
 
-Written for launch: ads (Unity LevelPlay), in-app purchases, online play, cloud save and local reminder
-notifications. If anything else is added later, update these answers and the privacy policy before releasing that update.
+Written for launch: in-app purchases, online play, cloud save and notifications. **No ads and no tracking** (the ad kit was
+taken out on 30 December 2026). If anything is added later, update these answers and the privacy policy before releasing it.
+
+> **Change the live forms when the first version without ads goes up** (version code 8 or later): Ads → No, Advertising ID → No,
+> and the shorter Data safety table below. Version 7 and older still have the ad kit, so don't change them before then.
 
 ## Store images (Docs/StoreAssets)
 
@@ -21,11 +24,9 @@ Category: **Games → Card**. Tags: Card, Casual, Multiplayer, Offline.
 
 **Privacy policy:** the link above.
 
-**Ads:** **Yes, my app contains ads** (Unity LevelPlay: an ad after some single-player matches, and an optional
-ad for bonus coins).
+**Ads:** **No, my app doesn't contain ads.**
 
-**Advertising ID** (Policy → App content → Advertising ID): **Yes**, the app uses the advertising ID, for
-**Advertising or marketing** (the ad network uses it, only for players who chose personalised ads).
+**Advertising ID** (Policy → App content → Advertising ID): **No**. The build also removes the permission for it.
 
 **App access:** All functionality is available without special access (no login).
 
@@ -48,29 +49,29 @@ unintentionally appeal to children, answer **No**.
 **News app:** No. **Government app:** No. **Financial features:** None. **Health:** None.
 
 **Data safety**
-- Does the app collect or share user data? **Yes**: ads (Unity LevelPlay), online play and cloud save use IDs,
-  and Unity can collect crash and diagnostic data.
+- Does the app collect or share user data? **Yes**: online play, friends, cloud save and purchases use IDs.
+  Nothing is shared with advertisers, and there are no analytics.
 - Is all data encrypted in transit? **Yes**.
-- Can users ask for their data to be deleted? **Yes**, by email (see the privacy policy). Sign-in uses Google
-  Play Games / Game Center, not an account of ours, so there's no account deletion link to give.
+- Can users ask for their data to be deleted? **Yes**, in the game (Settings → Save & privacy → Delete my data) or by email.
+  Link: https://damonggilbert.github.io/PalaceCardGame/delete-data.html
 - Data types to declare:
 
 | Data type | Collected | Shared | Optional | Purpose |
 |---|---|---|---|---|
 | Personal info → **Name** (the nickname players choose, shown to others online) | Yes | No | Yes (only when playing online) | App functionality |
-| Device or other IDs → **Device or other IDs** (anonymous Unity player ID; the **advertising ID** used by the ad network) | Yes | **Yes** (ad network) | No | App functionality, **Advertising or marketing**, Fraud prevention |
-| Location → **Approximate location** (from the IP address, by the ad network) | Yes | **Yes** (ad network) | No | **Advertising or marketing**, Fraud prevention |
-| App activity → **App interactions** (how players interact with ads) | Yes | **Yes** (ad network) | No | **Advertising or marketing**, Analytics |
-| App activity → **Other user-generated content / in-app progress** (cloud save: coins, unlocks, level) | Yes | No | Yes | App functionality |
-| App info and performance → **Crash logs**, **Diagnostics** (Unity engine, ad network) | Yes | No | No | Analytics, App functionality |
+| Personal info → **User IDs** (a random player ID, and the Play Games ID if they sign in) | Yes | No | Yes | App functionality |
+| Contacts → **Contacts** (the list of friends made in the game; Google counts these here. Never the phone's own contacts) | Yes | No | Yes | App functionality |
+| Financial info → **Purchase history** (Unity's purchasing service is told about each coin bag bought) | Yes | No | Yes | App functionality, Fraud prevention |
+| App activity → **Other actions** (cloud save: coins, unlocks, level) | Yes | No | Yes | App functionality |
+| Device or other IDs → **Device or other IDs** (random installation ID for purchases, and the notification address) | Yes | No | No | App functionality |
 
-- **Don't** declare: precise location, contacts, photos, messages, financial info, or purchase history (Google
-  Play handles payments and the game keeps receipts only on the phone).
-- Unity publishes its own Data safety guidance for LevelPlay / Unity Ads; compare against it before submitting in
-  case it has changed (search "LevelPlay Google Play data safety", or start from https://unity.com/legal).
+- **Don't** declare: location, the phone's contacts, photos, messages, crash logs, diagnostics or the advertising ID. The game
+  collects none of them. Google shows crashes in Play Console by itself (Quality → Android vitals), which isn't the game's doing.
+- These are my reading of Google's definitions. Read each description as you tick it. Unity's list for its services:
+  https://docs.unity.com/en-us/cloud/developer-data/google-data-safety
 
 ## In-app products (Monetize → Products → In-app products)
-Create these four products with exactly these IDs. The coin bags are **consumable** in Unity's terms (in Play they're plain
+Create these three products with exactly these IDs. They're **consumable** in Unity's terms (in Play they're plain
 "in-app products"):
 
 | Product ID | Name | Price |
@@ -78,9 +79,8 @@ Create these four products with exactly these IDs. The coin bags are **consumabl
 | `palace.coins.small` | Small Bag of Coins (2,500 coins) | £0.99 |
 | `palace.coins.medium` | Medium Bag of Coins (10,000 coins) | £2.99 |
 | `palace.coins.big` | Big Bag of Coins (30,000 coins) | £5.99 |
-| `palace.removeads` | Remove Ads (no ads after matches; bonus coins without an ad) | £2.99 |
 
-`palace.removeads` is a one-time purchase (non-consumable in Unity's terms). You'll also need a payments profile
+If `palace.removeads` is there from before, set it to **inactive**. You'll also need a payments profile
 (Setup → Payments profile) with bank and tax details before you can sell anything.
 
 ## Testing tracks
