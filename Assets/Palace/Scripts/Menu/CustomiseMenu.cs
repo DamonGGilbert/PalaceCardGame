@@ -613,8 +613,7 @@ namespace Palace
                         Vector2.one * size * 0.74f, Vector2.zero, TextAlignmentOptions.Center, UIKit.Font, true, false);
                     if (frame.HasRing)
                     {
-                        var ring = UIBuild.Image("Frame", tile, null, Color.white, Vector2.one * size * 0.74f / AvatarFrames.Inner * 1.02f, centre);
-                        PaintedImage.Show(ring, frame.TrySprite); // painted in the background (66 frames at once would freeze the screen)
+                        var ring = UIBuild.Image("Frame", tile, frame.Sprite, Color.white, Vector2.one * size * 0.74f / AvatarFrames.Inner * 1.02f, centre);
                         FrameAnimator.Apply(ring, frame);
                     }
                     break;

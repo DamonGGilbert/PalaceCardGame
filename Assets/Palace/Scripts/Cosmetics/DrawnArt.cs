@@ -24,12 +24,14 @@ namespace Palace
             foreach (var image in Resources.FindObjectsOfTypeAll<Image>())
                 if (image.sprite != null) inUse.Add(image.sprite);
 
-            foreach (CosmeticCategory category in new[] { CosmeticCategory.CardBack, CosmeticCategory.Banner, CosmeticCategory.Frame })
+            foreach (CosmeticCategory category in new[] { CosmeticCategory.CardBack, CosmeticCategory.Banner })
             {
                 string worn = Cosmetics.WornId(category);
                 foreach (var item in library.Items(category))
                     if (item.id != worn && item is IDrawnArt art) art.ReleaseArt(inUse);
             }
+            foreach (var frame in library.Items(CosmeticCategory.Frame)) if (frame.id != Cosmetics.WornId(CosmeticCategory.Frame)) ((FrameSkin)frame).Release();
+            LivingPicture.ReleaseUnused();
             BurnArt.ReleaseUnused(inUse);
             foreach (var table in library.tables) if (table != Cosmetics.Table) table.Release(); // big previews of tables
         }

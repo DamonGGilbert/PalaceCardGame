@@ -9,7 +9,7 @@ namespace Palace.EditorTools
     public static class PalaceTableStore
     {
         public const string Folder = "Assets/Palace/Resources/Tables";
-        private const int ThumbWidth = 320, ThumbHeight = 160;
+        private const int ThumbWidth = 448, ThumbHeight = 224;
 
         [MenuItem("Palace/Setup/Organise Table Art (load on demand)", priority = 35)]
         public static void OrganiseMenu()

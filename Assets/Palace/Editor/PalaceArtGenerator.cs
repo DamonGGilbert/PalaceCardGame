@@ -342,6 +342,7 @@ namespace Palace.EditorTools
 
         internal static void Render(string fileName, int width, int height, Func<float, float, Color> pixel)
         {
+            if (ArtPath(fileName).StartsWith(PalaceTableStore.Folder)) return; // a finished table, drawn in Blender: never paint over it
             var pixels = new Color[width * height];
             for (int y = 0; y < height; y++)
                 for (int x = 0; x < width; x++)

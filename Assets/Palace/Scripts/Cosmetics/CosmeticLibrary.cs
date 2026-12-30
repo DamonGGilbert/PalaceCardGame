@@ -49,6 +49,17 @@ namespace Palace
         public bool premium;         // animated items and the sets they belong to: shown with a PREMIUM badge
     }
 
+    // An item with a picture of its own in Resources, loaded the first time it's shown.
+    [Serializable] public abstract class PictureSkin : CosmeticItem
+    {
+        [NonSerialized] private Sprite picture;
+
+        protected abstract string Folder { get; }
+        public string Path => Folder + "/" + id;
+        public Sprite Picture => picture != null ? picture : picture = Resources.Load<Sprite>(Path);
+        public void Release() => picture = null;
+    }
+
     [Serializable] public class TableSkin : CosmeticItem
     {
         public Sprite table;         // only for old libraries; tables are now loaded on demand from tablePath

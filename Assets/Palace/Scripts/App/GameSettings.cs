@@ -42,7 +42,7 @@ namespace Palace
         public static AnimationSpeed Animation
         {
             get => (AnimationSpeed)PlayerPrefs.GetInt("palace.anim", (int)AnimationSpeed.Normal);
-            set => PlayerPrefs.SetInt("palace.anim", (int)value);
+            set { PlayerPrefs.SetInt("palace.anim", (int)value); LivingPicture.Moves(value != AnimationSpeed.Off); }
         }
 
         // Settings calls this Performance: 0 = Normal (30 frames a second, easier on the battery), 1 = High (60).

@@ -725,9 +725,9 @@ namespace Palace
         });
 
         // The Aurora Wings level rewards (WingArt).
-        public static Sprite AuroraWing => Get("aurorawing", 384, p => ThemeArt.WingPicture(p, 2f / 384f));
+        public static Sprite AuroraWing => Resources.Load<Sprite>("Frames/part_wing");
         public static Sprite Feather(int layer) => Get("feather" + layer, 192, p => ThemeArt.Feather(p, 2f / 192f, layer));
-        public static Sprite StarCrown => Get("starcrown", 320, p => ThemeArt.StarCrown(p, 2f / 320f));
+        public static Sprite StarCrown => Resources.Load<Sprite>("Frames/part_crown");
         public static Sprite HaloRing => Get("haloring", 384, p => ThemeArt.FateRing(p, 2f / 384f, 0));
         public static Sprite LightPillar => Get("lightpillar", 192, p => ThemeArt.SoftPillar(p));
         public static Sprite WingedCard => Get("wingedcard", 256, p => ThemeArt.WingedAce(p, 2f / 256f));

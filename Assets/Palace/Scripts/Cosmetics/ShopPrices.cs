@@ -49,11 +49,6 @@ namespace Palace
         // Drawn as whole pictures, but only a little of them moves.
         private static readonly string[] BarelyMoving = { "anim_gold", "anim_hearts", "anim_rainbow", "anim_glitter", "anim_neon" };
 
-        private static readonly FramePattern[] GrandFrames =
-        {
-            FramePattern.Football, FramePattern.Vinyl, FramePattern.Cog, FramePattern.Rails, FramePattern.Folds, FramePattern.DragonScales, FramePattern.Gas, FramePattern.Tentacle
-        };
-
         public static Moves Of(CosmeticItem item)
         {
             switch (item)
@@ -61,7 +56,7 @@ namespace Palace
                 case TableSkin t: return t.world != TableWorld.None ? Moves.Scene : t.life != TableLife.None || t.premium ? Moves.Little : Moves.Still;
                 case EffectSkin e: return SmallBurns.Contains(e.id) ? Moves.Little : Moves.Scene;
                 case CelebrationSkin w: return SmallWins.Contains(w.id) ? Moves.Little : Moves.Scene;
-                case FrameSkin f: return f.animation == FrameAnimation.None ? Moves.Still : GrandFrames.Contains(f.pattern) ? Moves.Scene : Moves.Little;
+                case FrameSkin f: return f.animation == FrameAnimation.None ? Moves.Still : f.grand ? Moves.Scene : Moves.Little;
                 case CodeBack b: return Of(b.id, b.style);
                 case CodeBanner n: return Of(n.id, n.style);
                 default: return Moves.Still;

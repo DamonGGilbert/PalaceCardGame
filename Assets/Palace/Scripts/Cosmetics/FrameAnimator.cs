@@ -4,13 +4,12 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // Plays an animated avatar frame.
+    // Plays an animated avatar frame: the light on the ring, and whatever stands out from it (twinkles, embers, wings, a crown).
     public sealed class FrameAnimator : MonoBehaviour
     {
         private FrameAnimation mode;
-        private Color a, b;
-        private Image image;
         private RectTransform rt;
+        private Image image;
         private readonly List<Image> sparkles = new List<Image>(), embers = new List<Image>(), regalia = new List<Image>();
         private float time, phase;
 
@@ -18,7 +17,9 @@ namespace Palace
         public static void Apply(Image frame, FrameSkin skin)
         {
             var anim = frame.GetComponent<FrameAnimator>();
-            if (skin == null || skin.animation == FrameAnimation.None)
+            bool moves = skin != null && skin.animation != FrameAnimation.None;
+            LivingPicture.Show(frame, skin?.Path, moves ? LivingLooks.Ring(skin) : null);
+            if (!moves)
             {
                 if (anim != null) anim.Stop();
                 return;
@@ -30,20 +31,12 @@ namespace Palace
         private void Setup(Image frame, FrameSkin skin)
         {
             Stop();
-            enabled = true;
             image = frame;
             rt = frame.rectTransform;
             mode = skin.animation;
-            a = skin.colour;
-            b = skin.colour2;
             phase = Random.value * 10f;
-            if (skin.pattern == FramePattern.Fire)
-                for (int i = 0; i < 5; i++)
-                {
-                    var e = UIBuild.Image("Ember", rt, FxSprites.Dot, Color.clear, Vector2.one * rt.sizeDelta.x * 0.07f, Vector2.zero);
-                    e.raycastTarget = false;
-                    embers.Add(e);
-                }
+            if (LivingLooks.Burning(skin.id))
+                for (int i = 0; i < 5; i++) embers.Add(Child("Ember", FxSprites.Dot, 0.07f, Vector2.zero));
             Regalia(mode);
             if (mode == FrameAnimation.Sparkle)
             {
@@ -52,12 +45,17 @@ namespace Palace
                 for (int i = 0; i < 4; i++)
                 {
                     float ang = (i * 90f + 45f) * Mathf.Deg2Rad;
-                    var s = UIBuild.Image("Sparkle", rt, FxSprites.Sparkle, new Color(1f, 0.95f, 0.75f, 0f),
-                        Vector2.one * rt.sizeDelta.x * 0.23f, new Vector2(Mathf.Sin(ang), Mathf.Cos(ang)) * radius);
-                    s.raycastTarget = false;
-                    sparkles.Add(s);
+                    sparkles.Add(Child("Sparkle", FxSprites.Sparkle, 0.23f, new Vector2(Mathf.Sin(ang), Mathf.Cos(ang)) * radius));
                 }
             }
+            enabled = embers.Count + sparkles.Count + regalia.Count > 0; // the ring itself needs no help
+        }
+
+        private Image Child(string name, Sprite sprite, float size, Vector2 at)
+        {
+            var img = UIBuild.Image(name, rt, sprite, Color.clear, Vector2.one * rt.sizeDelta.x * size, at);
+            img.raycastTarget = false;
+            return img;
         }
 
         // Wings either side of the picture, or a crown over it with stars going round.
@@ -131,20 +129,19 @@ namespace Palace
             }
         }
 
+        private void Twinkle(int i, float strength)
+        {
+            sparkles[i].color = new Color(1f, 0.95f, 0.75f, strength);
+            sparkles[i].rectTransform.localScale = Vector3.one * (0.6f + 0.6f * strength);
+        }
+
         private void Stop()
         {
-            foreach (var e in embers) if (e != null) Destroy(e.gameObject);
-            embers.Clear();
-            foreach (var r in regalia) if (r != null) Destroy(r.gameObject);
-            regalia.Clear();
-            foreach (var s in sparkles) if (s != null) Destroy(s.gameObject);
-            sparkles.Clear();
-            if (rt != null)
+            foreach (var parts in new[] { embers, regalia, sparkles })
             {
-                rt.localScale = Vector3.one;
-                rt.localEulerAngles = Vector3.zero;
+                foreach (var p in parts) if (p != null) Destroy(p.gameObject);
+                parts.Clear();
             }
-            if (image != null) image.color = Color.white;
             enabled = false;
         }
 
@@ -153,9 +150,7 @@ namespace Palace
             if (image == null) return;
             if (!UIMotion.Enabled)
             {
-                rt.localScale = Vector3.one;
-                image.color = Color.white;
-                foreach (var s in sparkles) s.color = new Color(1f, 0.95f, 0.75f, 0.8f);
+                for (int i = 0; i < sparkles.Count; i++) Twinkle(i, 0.8f);
                 foreach (var e in embers) e.color = Color.clear;
                 if (regalia.Count > 0) MoveRegalia(0f);
                 return;
@@ -165,39 +160,7 @@ namespace Palace
             float t = time + phase;
             if (embers.Count > 0) Embers(t);
             if (regalia.Count > 0) MoveRegalia(t);
-            switch (mode)
-            {
-                case FrameAnimation.Pulse:
-                {
-                    float s = Mathf.Sin(t * 3.2f);
-                    rt.localScale = Vector3.one * (1f + 0.05f * s);
-                    image.color = new Color(1f, 1f, 1f, 0.78f + 0.22f * s);
-                    break;
-                }
-                case FrameAnimation.Spin:
-                    rt.localEulerAngles = new Vector3(0f, 0f, -t * 70f);
-                    break;
-                case FrameAnimation.Sparkle:
-                    for (int i = 0; i < sparkles.Count; i++)
-                    {
-                        float tw = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(t * 2.4f + i * 1.7f)), 4f);
-                        sparkles[i].color = new Color(1f, 0.95f, 0.75f, tw);
-                        sparkles[i].rectTransform.localScale = Vector3.one * (0.6f + 0.6f * tw);
-                    }
-                    image.color = Color.Lerp(Color.white, new Color(1f, 0.97f, 0.85f), 0.5f + 0.5f * Mathf.Sin(t * 1.3f));
-                    break;
-                case FrameAnimation.Flicker:
-                {
-                    float n = Mathf.PerlinNoise(t * 4f, phase);
-                    rt.localScale = Vector3.one * (0.98f + 0.06f * n);
-                    image.color = new Color(1f, 0.85f + 0.15f * n, 0.75f + 0.25f * n, 0.8f + 0.2f * n);
-                    break;
-                }
-                case FrameAnimation.Shimmer:
-                    rt.localEulerAngles = new Vector3(0f, 0f, -t * 18f);
-                    image.color = new Color(1f, 1f, 1f, 0.75f + 0.25f * Mathf.Sin(t * 2.2f));
-                    break;
-            }
+            for (int i = 0; i < sparkles.Count; i++) Twinkle(i, Mathf.Pow(Mathf.Max(0f, Mathf.Sin(t * 2.4f + i * 1.7f)), 4f));
         }
     }
 }
