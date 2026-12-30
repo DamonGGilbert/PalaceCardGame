@@ -4,4 +4,8 @@
   <assembly fullname="Google.Play.Games" preserve="all" ignoreIfMissing="1" />
   <assembly fullname="Apple.GameKit" preserve="all" ignoreIfMissing="1" />
   <assembly fullname="Apple.Core" preserve="all" ignoreIfMissing="1" />
+  <!-- Scripts/App/Privacy.cs finds this by name to switch off the purchasing package's sign-in report. -->
+  <assembly fullname="Unity.Purchasing.Stores" ignoreIfMissing="1">
+    <type fullname="UnityEngine.Purchasing.Registration.IapCoreInitializeCallback" preserve="all" />
+  </assembly>
 </linker>

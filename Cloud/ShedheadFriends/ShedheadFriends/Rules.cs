@@ -20,6 +20,8 @@ public class Box
     public Dictionary<string, long> Last { get; set; } = new(); // when they last sent what to whom
     public long Day { get; set; }
     public int Count { get; set; }
+    public long AskDay { get; set; }                    // friend requests that have buzzed their phone today
+    public int AskCount { get; set; }
 }
 
 public class Entry
@@ -51,7 +53,7 @@ public interface IStore
 // Who may send what to whom. No Unity services in here, so it can be tested on its own (Cloud/Tests).
 public class Rules
 {
-    public const int PerDay = 60, MaxInbox = 40, MaxList = 300, KeepDays = 14, NoteBytes = 120;
+    public const int PerDay = 60, MaxInbox = 40, MaxList = 300, KeepDays = 14, NoteBytes = 120, AsksADay = 5;
     public const long InviteGap = 5 * 60, AskGap = 20 * 3600;
 
     private readonly IStore store;
@@ -128,14 +130,21 @@ public class Rules
             if (theirs.Blocked.Contains(from)) return "sent";
             if (kind == "invite" && !theirs.Friends.Contains(from)) return "sent";
             if (kind == "yes" && !theirs.Sent.Contains(from) && !theirs.Friends.Contains(from)) return "sent";
+            bool buzz = theirs.Push;
             if (kind != "invite")
             {
                 theirs.Inbox.RemoveAll(e => e.From == id && e.Kind == kind);
                 if (theirs.Inbox.Count >= MaxInbox) return "sent";
                 theirs.Inbox.Add(new Entry { Kind = kind, From = id, Name = name, Look = look, At = now() });
+                if (kind == "ask") // strangers can ask, so only the first few a day make the phone buzz; the rest wait quietly
+                {
+                    long today = now() / 86400;
+                    if (theirs.AskDay != today) { theirs.AskDay = today; theirs.AskCount = 0; }
+                    buzz &= ++theirs.AskCount <= AsksADay;
+                }
                 if (!await store.Save(to, theirs, stamp)) continue;
             }
-            if (theirs.Push) await store.Notify(theirs.Player, NoteFor(kind, name, code, now()));
+            if (buzz) await store.Notify(theirs.Player, NoteFor(kind, name, code, now()));
             return "sent";
         }
         return "busy";

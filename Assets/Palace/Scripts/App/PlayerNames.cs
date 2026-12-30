@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Palace
 {
@@ -28,6 +29,16 @@ namespace Palace
             if (clean.Length > MaxLength) clean = clean.Substring(0, MaxLength).Trim();
             if (NameFilter.IsBlocked(clean)) return fallback; // rude, sexual or hateful names (see NameFilter)
             return clean.Length > 0 ? clean : fallback;
+        }
+
+        // A sentence from someone else's phone: no formatting or web addresses, and never long.
+        public static string CleanText(string text, int max)
+        {
+            var sb = new StringBuilder();
+            foreach (char ch in text ?? "")
+                if (ch != '<' && ch != '>' && !char.IsControl(ch) && !IsInvisible(ch) && sb.Length < max) sb.Append(ch);
+            string clean = sb.ToString().Trim();
+            return Regex.IsMatch(clean, @"\w\.\w|/|@") ? "" : clean;
         }
 
         // Zero-width and direction-changing characters that could make a name look like someone else's or vanish.

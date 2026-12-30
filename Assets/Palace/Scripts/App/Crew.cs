@@ -66,6 +66,9 @@ namespace Palace
             return t.Length > TagMax ? t.Substring(0, TagMax) : t;
         }
 
+        // A Crew id from another phone, or nothing if it isn't one.
+        public static string CleanId(string id) => Regex.IsMatch(id ?? "", "^[A-Z0-9]{6}$") ? id : "";
+
         public static string CleanName(string name)
         {
             string n = Regex.Replace((name ?? "").Trim(), @"\s+", " ");

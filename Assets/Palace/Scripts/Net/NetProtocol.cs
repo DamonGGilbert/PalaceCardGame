@@ -68,7 +68,10 @@ namespace Palace.Net
             WeekId = r.ReadInt32();
             WeekWins = Math.Max(0, (int)r.ReadInt16());
             WeekShedheads = Math.Max(0, (int)r.ReadInt16());
-            CrewId = Clip(r.ReadString()); CrewTag = Clip(r.ReadString()); CrewName = Clip(r.ReadString()); CrewColour = r.ReadByte();
+            CrewId = Crew.CleanId(r.ReadString()); CrewTag = Crew.CleanTag(Clip(r.ReadString()));
+            CrewName = PlayerNames.CleanText(r.ReadString(), Crew.NameMax); CrewColour = r.ReadByte();
+            if (NameFilter.IsBlocked(CrewTag)) CrewTag = "";
+            if (NameFilter.IsBlocked(CrewName)) CrewName = "";
         }
 
         // Sent on the end of a message, where older versions stop reading, so they can still play with this one.

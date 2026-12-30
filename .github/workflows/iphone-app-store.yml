@@ -63,16 +63,21 @@ jobs:
           # zips made on Windows lose the "can run" mark
           chmod +x *.sh usymtool usymtoolarm64
           chmod -R +x Il2CppOutputProject/IL2CPP/build
-          # the CDN source is enough, and the GitHub one is a huge download
-          sed -i '' '/github.com\/CocoaPods\/Specs/d' Podfile
-          pod install
+          # only builds with outside iPhone kits need this
+          if [ -f Podfile ]; then
+            # the CDN source is enough, and the GitHub one is a huge download
+            sed -i '' '/github.com\/CocoaPods\/Specs/d' Podfile
+            pod install
+          fi
 
       - name: Build the game
         run: |
           cd "$PROJECT"
           xcodebuild -version
+          open=(-project Unity-iPhone.xcodeproj)
+          if [ -d Unity-iPhone.xcworkspace ]; then open=(-workspace Unity-iPhone.xcworkspace); fi
           if ! xcodebuild archive \
-            -workspace Unity-iPhone.xcworkspace -scheme Unity-iPhone -configuration Release \
+            "${open[@]}" -scheme Unity-iPhone -configuration Release \
             -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/Shedhead.xcarchive" \
             CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/build.log" 2>&1; then
             grep -E "error:|\*\* ARCHIVE FAILED" "$RUNNER_TEMP/build.log" | sort -u | head -40

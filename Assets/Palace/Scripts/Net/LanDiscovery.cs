@@ -85,7 +85,7 @@ namespace Palace.Net
                     {
                         Address = address,
                         Port = ushort.TryParse(parts[1], out var port) ? port : NetSession.LanPort,
-                        Players = int.TryParse(parts[2], out var players) ? players : 1,
+                        Players = int.TryParse(parts[2], out var players) ? Mathf.Clamp(players, 1, NetSession.MaxPlayers) : 1,
                         HostName = PlayerNames.Clean(parts[3], "Game"),
                         LastSeen = Time.unscaledTime
                     };

@@ -82,6 +82,11 @@ await rules.Forget("P-" + many[0], many[0], Secret(many[0]));
 await rules.Forget("P-" + many[0], many[0], Secret(many[0]));
 Check(!store.Boxes.ContainsKey(many[0]), "Delete my data removes it, and doing it twice is fine");
 
+clock += 86400;
+n = store.Notes.Count;
+foreach (string m in many.Skip(1).Take(8)) await Send(m, tom, "ask", "Zed");
+Check(store.Notes.Count == n + Rules.AsksADay && (await Sync(tom, true)).Count(e => many.Contains(e.From)) == 8, "only the first few requests a day buzz the phone; the rest wait in the game");
+
 store.ClashNext = 2;
 clock += 86400;
 Check(await Send(eve, tom, "ask", "Eve") == "sent" && (await Sync(tom, true)).Any(e => e.From == eve), "two phones writing at once doesn't lose anything");

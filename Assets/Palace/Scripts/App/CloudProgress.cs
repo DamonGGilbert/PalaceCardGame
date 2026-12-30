@@ -270,6 +270,7 @@ namespace Palace
                 if (at >= 0 && at + 1 < args.Length) options.SetProfile(args[at + 1]);
                 await UnityServices.InitializeAsync(options);
             }
+            Privacy.BeforeSignIn();
         }
 
         private static async Task EnsureSignedInAsync()

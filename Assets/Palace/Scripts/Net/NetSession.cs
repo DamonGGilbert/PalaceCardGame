@@ -259,7 +259,15 @@ namespace Palace.Net
             return signInTask;
         }
 
-        private const string TooOldText = "Your Shedhead is older than the host's. Update the game to join.";
+        private const string TooOldText = "Your Shedhead is older than the host's. Update the game to join.", HostLeft = "The host left the game.";
+
+        // The only reasons a host can give. A tampered copy mustn't be able to write its own words on your screen.
+        private static readonly string[] CloseReasons =
+        {
+            HostLeft, TooOldText, "The host's Shedhead is older than yours. Ask them to update the game.",
+            "You and the host have different versions of Shedhead. Update the game on both phones.",
+            "Wrong Wi-Fi code. Ask the host for the 4-digit code on their screen.", "That game is full.", "That game has already started."
+        };
 
         // Signed in to Unity's services (for PushNotes and DeleteMyData).
         public static Task SignedIn() => SignIn();
@@ -275,6 +283,7 @@ namespace Palace.Net
                 if (at >= 0 && at + 1 < args.Length) options.SetProfile(args[at + 1]);
                 await UnityServices.InitializeAsync(options);
             }
+            Privacy.BeforeSignIn();
             if (!AuthenticationService.Instance.IsSignedIn) await AuthenticationService.Instance.SignInAnonymouslyAsync();
         }
 
@@ -302,7 +311,7 @@ namespace Palace.Net
         {
             if (IsHost && Connected && notify && net.IsListening)
                 foreach (var seat in Seats)
-                    if (!seat.IsBot && seat.ClientId != net.LocalClientId) SendTo(seat.ClientId, NetProtocol.Closing("The host left the game."));
+                    if (!seat.IsBot && seat.ClientId != net.LocalClientId) SendTo(seat.ClientId, NetProtocol.Closing(HostLeft));
 
             generation++; // anything still connecting in the background (a rejoin, a reopen) now lets go when it finishes
             leavingOnPurpose = true;
@@ -733,7 +742,7 @@ namespace Palace.Net
                     break;
                 }
                 case MsgType.Error:
-                    ErrorReceived?.Invoke(r.ReadString());
+                    ErrorReceived?.Invoke(PlayerNames.CleanText(r.ReadString(), 100));
                     break;
                 case MsgType.Reaction:
                 {
@@ -750,6 +759,7 @@ namespace Palace.Net
                     break;
                 case MsgType.Closing:
                     pendingClose = r.ReadString();
+                    if (Array.IndexOf(CloseReasons, pendingClose) < 0) pendingClose = HostLeft;
                     Debug.Log("[Palace] the host closed the connection: " + pendingClose);
                     if (pendingClose == TooOldText) UpdateCheck.TooOldOnline();
                     break;
@@ -808,7 +818,7 @@ namespace Palace.Net
                 return;
             }
             if (pendingClose == null)
-                pendingClose = MatchOver ? "The host left the game." : Connected || InGame ? "Lost connection to the host." : "Couldn't reach that game.";
+                pendingClose = MatchOver ? HostLeft : Connected || InGame ? "Lost connection to the host." : "Couldn't reach that game.";
         }
 
         // Dropped connections
@@ -1004,7 +1014,7 @@ namespace Palace.Net
                         // The game has been gone for a minute and no reopened copy has turned up: the host left.
                         Debug.Log("[Palace] net: the game has gone, stopping");
                         Reconnecting = false;
-                        pendingClose = "The host left the game.";
+                        pendingClose = HostLeft;
                         yield break;
                     }
                 }
@@ -1092,7 +1102,7 @@ namespace Palace.Net
                     {
                         Debug.Log("[Palace] net: the game has gone, stopping");
                         Reconnecting = false;
-                        pendingClose = "The host left the game.";
+                        pendingClose = HostLeft;
                     }
                     return; // not reopened yet: the loop tries again
                 }
