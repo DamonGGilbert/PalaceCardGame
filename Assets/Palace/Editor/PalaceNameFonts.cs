@@ -32,10 +32,10 @@ namespace Palace.EditorTools
         [MenuItem("Palace/Setup/Rebuild Name Fonts", priority = 31)]
         public static void RebuildMenu()
         {
-            var lib = AssetDatabase.LoadAssetAtPath<CosmeticLibrary>(PalaceArtGenerator.LibraryPath);
+            var lib = AssetDatabase.LoadAssetAtPath<CosmeticLibrary>(PalaceAssets.Library);
             if (lib == null)
             {
-                Debug.LogWarning("[Palace] Run Palace > Setup > 2 - Generate Art first.");
+                Debug.LogWarning("[Palace] " + PalaceAssets.Library + " is missing.");
                 return;
             }
             AddToLibrary(lib);
@@ -100,7 +100,7 @@ namespace Palace.EditorTools
             if (!string.IsNullOrEmpty(missing))
                 Debug.Log("[Palace] " + file + " has no " + missing.Length + " of the name letters; the game font fills those in.");
             // Letters a display font lacks (Polish / Spanish accents, symbols) come from the game font.
-            var fallback = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(PalaceArtGenerator.SerifAssetPath);
+            var fallback = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(PalaceAssets.SerifFont);
             asset.fallbackFontAssetTable = new List<TMP_FontAsset>();
             if (fallback != null) asset.fallbackFontAssetTable.Add(fallback);
             if (TMP_Settings.instance != null && TMP_Settings.defaultFontAsset != null) asset.fallbackFontAssetTable.Add(TMP_Settings.defaultFontAsset);

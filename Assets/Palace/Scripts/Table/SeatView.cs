@@ -65,8 +65,8 @@ namespace Palace
             SetPlateSide(plateSide);
             if (cardTheme != null)
             {
-                foreach (var fan in handFan) fan.sprite = cardTheme.CurrentBack; // card back chosen in Settings
-                foreach (var card in stackCards) if (card != null) card.sprite = cardTheme.CurrentBack;
+                foreach (var fan in handFan) fan.sprite = cardTheme.CurrentBack;
+                foreach (var card in stackCards) if (card != null) card.sprite = HandBack;
             }
         }
 
@@ -284,7 +284,7 @@ namespace Palace
             badgeRim.color = value ? new Color(1f, 0.8f, 0.32f) : new Color(0.5f, 0.38f, 0.2f); // the edge lights up on their go
             if (banner == null && tableTheme != null) flag.color = tableTheme.panelColor;
             if (nameStyle == null && tableTheme != null)
-                nameText.color = value ? Color.white : (banner != null ? OnDark(banner.text) : tableTheme.textColor);
+                nameText.color = value ? Color.white : tableTheme.textColor;
         }
 
         // cosmetics (your own seat)
@@ -334,10 +334,15 @@ namespace Palace
         // Your name banner from the Customise screen.
         private Image frameImage;
 
-        // This player's card back on their face-down table cards, so everyone sees it (null = the viewer's own).
+        private Sprite ownBack;
+        private Sprite HandBack => ownBack != null ? ownBack : cardTheme != null ? cardTheme.CurrentBack : null;
+
+        // This player's card back on their hand and face-down table cards, so everyone sees it (null = the viewer's own).
         public void ApplyBack(BackSkin skin)
         {
             EnsureBuilt();
+            ownBack = skin != null ? skin.Picture : null;
+            foreach (var card in stackCards) if (card != null) card.sprite = HandBack;
             if (faceDownCards == null) return;
             foreach (var card in faceDownCards) if (card != null) card.SetBackSkin(skin);
         }
@@ -371,18 +376,12 @@ namespace Palace
         public void ApplyBanner(BannerSkin skin)
         {
             EnsureBuilt();
-            if (skin == null || skin.Plate == null) return; // no picture: keep the plain dark plate (never a white one)
+            if (skin == null || skin.Picture == null) return; // no picture: keep the plain dark plate (never a white one)
             banner = skin;
             EnsureBadge();
             flag.type = Image.Type.Simple; // the window has the picture's own shape, so it all shows and nothing is squashed
-            flag.sprite = skin.Plate;
-            flag.color = skin.tint;
-            CosmeticAnimator.Apply(flag, skin); // animated banners shimmer, twinkle or pulse
-            nameText.color = OnDark(skin.text);
-            if (skin.textOutline > 0f)
-            {
-                UIBuild.Outline(nameText, skin.textOutline, new Color32(20, 12, 6, 255));
-            }
+            flag.color = Color.white;
+            skin.ShowOn(flag);
             SetTurn(isTurn);
         }
 
@@ -453,9 +452,6 @@ namespace Palace
             nameText.alignment = TextAlignmentOptions.Center;
         }
 
-        // The name sits on a dark bar: a banner's dark lettering would be lost there.
-        private static Color OnDark(Color c) => c.grayscale < 0.5f ? new Color(1f, 0.95f, 0.84f) : c;
-
         // A name font from the Customise screen (null or the default puts the game font back).
         public void ApplyFont(FontSkin skin)
         {
@@ -466,9 +462,9 @@ namespace Palace
             }
             bool custom = skin != null && skin.font != null;
             nameText.font = custom ? skin.font : defaultNameFont;
-            // An outline (from the banner or name style) gives the text its own copy of the font's material.
+            // An outline gives the text its own copy of the font's material, so it's put back afterwards.
             if (nameText.font != null) nameText.fontSharedMaterial = nameText.font.material;
-            ReapplyOutline();
+            if (nameStyle != null) UIBuild.Outline(nameText, nameStyle.outlineWidth, nameStyle.outline);
             float size = NameSize * (custom ? skin.sizeScale : 1f);
             nameText.fontSize = size;
             nameText.enableAutoSizing = true;
@@ -476,23 +472,10 @@ namespace Palace
             nameText.fontSizeMax = size;
         }
 
-        // The name's outline: the name style's if it has one, otherwise the banner's.
-        private void ReapplyOutline()
-        {
-            if (nameStyle != null)
-            {
-                UIBuild.Outline(nameText, nameStyle.outlineWidth, nameStyle.outline);
-            }
-            else if (banner != null && banner.textOutline > 0f)
-            {
-                UIBuild.Outline(nameText, banner.textOutline, new Color32(20, 12, 6, 255));
-            }
-        }
-
         public void ApplyNameStyle(NameStyle style)
         {
             EnsureBuilt();
-            // "Plain" lettering just uses the banner's own text colour.
+            // "Plain" lettering is the table's own cream.
             nameStyle = style != null && style.outlineWidth > 0f ? style : null;
             if (nameStyle == null) return;
             nameText.color = style.face;
@@ -629,10 +612,9 @@ namespace Palace
             handStack = UIBuild.Rect("HandStack", plate.transform, new Vector2(140f, 70f), Vector2.zero);
             SetAnchor(handStack, new Vector2(1f, 0.5f), new Vector2(-70f, 0f));
 
-            Sprite back = cardTheme != null ? cardTheme.CurrentBack : null;
             for (int i = 0; i < MaxFanCards; i++)
             {
-                var img = UIBuild.Image("HandCard", handStack, back, Color.white, new Vector2(34f, 48f), Vector2.zero);
+                var img = UIBuild.Image("HandCard", handStack, HandBack, Color.white, new Vector2(34f, 48f), Vector2.zero);
                 img.rectTransform.pivot = new Vector2(0.5f, 0.1f);
                 stackCards.Add(img);
             }

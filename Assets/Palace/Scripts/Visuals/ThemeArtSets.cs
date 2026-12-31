@@ -179,7 +179,7 @@ namespace Palace
             float r = p.magnitude;
             float ang = Mathf.Atan2(p.y, p.x) / (Mathf.PI * 2f);
             // sideways wobble, gentler in angle further out so a vein never curls back on itself
-            float wob = ((CodeCosmetics.Noise(p * 2.1f + V(17.3f, 5.1f)) - 0.5f) * 0.036f + (CodeCosmetics.Noise(p * 5.3f + V(3.7f, 29.9f)) - 0.5f) * 0.009f) / Mathf.Max(0.25f, r);
+            float wob = ((ArtNoise.Noise(p * 2.1f + V(17.3f, 5.1f)) - 0.5f) * 0.036f + (ArtNoise.Noise(p * 5.3f + V(3.7f, 29.9f)) - 0.5f) * 0.009f) / Mathf.Max(0.25f, r);
             const int trunks = 7;
             float u = Mathf.Repeat((ang + wob * Mathf.Clamp01(r * 2f)) * trunks, 1f) - 0.5f;
             half = 0.034f;

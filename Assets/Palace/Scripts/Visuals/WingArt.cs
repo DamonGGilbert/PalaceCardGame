@@ -6,7 +6,7 @@ namespace Palace
     // The Aurora Wings set, earned from level 60 to 100 and never sold.
     public static partial class ThemeArt
     {
-        private static float Rough(float x, float y) => CodeCosmetics.Fbm(V(x + 40f, y + 40f)); // 0 to 1
+        private static float Rough(float x, float y) => ArtNoise.Cloud(V(x + 40f, y + 40f)); // 0 to 1
         private static float K(float x) => Mathf.Clamp01(x);
         private static Color Fade(Color c, float alpha) { c.a = alpha; return c; }
 

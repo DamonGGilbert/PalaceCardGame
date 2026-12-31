@@ -8,9 +8,10 @@ namespace Palace
     // The look of the Customise screen: flat rounded tiles, pills and tab strips in the player's menu colour.
     public static class ShopLook
     {
-        public const float TileWidth = 350f, TileHeight = 274f;
+        public const float TileWidth = 350f, TileHeight = 294f;
         public static readonly Vector2 Stage = new Vector2(334f, 167f); // the picture at the top of a tile
-        public const float StageY = 45.5f, StageScale = 334f / 300f;    // previews are built 300 x 150
+        public const float StageY = 55.5f, StageScale = 334f / 300f;    // previews are built 300 x 150
+        public const float ActionY = -115f;                             // the button along the foot
 
         private const float Radius = 48f;
 
@@ -124,8 +125,20 @@ namespace Palace
             button.onClick.AddListener(() => onClick());
         }
 
-        public static void Name(Transform tile, string name) =>
-            UIKit.Label(tile, name, 27f, new Vector2(326f, 36f), new Vector2(0f, -59f), TextAlignmentOptions.Center, UIKit.Text, true);
+        // The name, with the family it belongs to in smaller letters underneath.
+        public static void Name(Transform tile, string name, string collection = null)
+        {
+            bool both = collection != null && collection != name;
+            UIKit.Label(tile, name, 27f, new Vector2(326f, 36f), new Vector2(0f, both ? -47f : -59f), TextAlignmentOptions.Center, UIKit.Text, true);
+            if (both) UIKit.Label(tile, collection, 20f, new Vector2(326f, 26f), new Vector2(0f, -74f), TextAlignmentOptions.Center, new Color(UIKit.Gold.r, UIKit.Gold.g, UIKit.Gold.b, 0.72f));
+        }
+
+        // The dark plate a player's banner and name sit on, as at the table.
+        public static void Badge(Transform parent, Vector2 size, Vector2 at)
+        {
+            Box("Badge edge", parent, new Color(1f, 1f, 1f, 0.16f), size + Vector2.one * 4f, at, 18f);
+            Box("Badge", parent, new Color(0.075f, 0.055f, 0.045f), size, at, 17f);
+        }
 
         // A small tag over the picture's top left corner.
         public static void Tag(Transform tile, string text, Color colour, Color ink)
@@ -135,6 +148,14 @@ namespace Palace
             float width = label.preferredWidth + 26f;
             tag.rectTransform.sizeDelta = new Vector2(width, 30f);
             tag.rectTransform.anchoredPosition = new Vector2(-Stage.x * 0.5f + 8f + width * 0.5f, StageY + Stage.y * 0.5f - 23f);
+        }
+
+        // A small gold star in the same corner, for premium items. It leaves the picture clear.
+        public static void Star(Transform tile)
+        {
+            var badge = UIBuild.Image("Premium", tile, UIKit.CircleSprite, UIKit.Gold, Vector2.one * 38f, new Vector2(-Stage.x * 0.5f + 27f, StageY + Stage.y * 0.5f - 27f));
+            badge.raycastTarget = false;
+            UIBuild.Image("Star", badge.transform, FxSprites.Star, UIKit.Ink, Vector2.one * 27f, Vector2.zero).raycastTarget = false;
         }
 
         // A flat, fully rounded button.
@@ -156,7 +177,7 @@ namespace Palace
             if (text != null) text.color = ink;
         }
 
-        private static readonly Vector2 ActionSize = new Vector2(318f, 48f), ActionAt = new Vector2(0f, -105f);
+        private static readonly Vector2 ActionSize = new Vector2(318f, 48f), ActionAt = new Vector2(0f, ActionY);
 
         // The line at the foot of a tile: a gold outline to wear something you own...
         public static Button Equip(Transform tile, Action onClick)

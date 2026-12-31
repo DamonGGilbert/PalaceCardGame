@@ -207,14 +207,12 @@ namespace Palace
             foreach (var g in face.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
         }
 
+        // Your own card back.
         internal static Image Back(Transform parent, Vector2 at, float w, float h)
         {
-            Sprite back = Cosmetics.Back != null ? Cosmetics.Back.Back : null;
-            if (back == null && CosmeticLibrary.Instance != null && CosmeticLibrary.Instance.backs.Count > 0) back = CosmeticLibrary.Instance.backs[0].Back;
-            var img = UIBuild.Image("Back", parent, back, back != null ? Color.white : new Color(0.5f, 0.15f, 0.12f), new Vector2(w, h), at);
-            img.preserveAspect = true;
+            var img = UIBuild.Image("Back", parent, null, Cosmetics.Back != null ? Color.white : new Color(0.5f, 0.15f, 0.12f), new Vector2(w, h), at);
             img.raycastTarget = false;
-            if (Cosmetics.Back != null) CosmeticAnimator.Apply(img, Cosmetics.Back); // moving backs move here too
+            Cosmetics.Back?.ShowOn(img);
             return img;
         }
 

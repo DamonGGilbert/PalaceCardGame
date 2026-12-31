@@ -186,7 +186,7 @@ namespace Palace
             Plate(ref c, C(0x31505E), EmojiArt.Box(p - V(0f, -0.32f), V(1.0f, 0.03f), 0.01f), px); // the coupling
             float side = Mathf.Max(EmojiArt.Box(p - V(0f, -0.15f), V(0.86f, 0.23f), 0.02f), Mathf.Abs(p.x) - 0.82f - (p.y + 0.15f) * 0.12f);
             float plank = Mathf.Repeat((p.y + 0.38f) / 0.115f, 1f), post = Mathf.Abs(Mathf.Repeat(p.x * 2.4f, 1f) - 0.5f);
-            Color wood = Color.Lerp(C(0x3A1A20), C(0x6A2830), Mathf.Clamp01(plank * 1.2f)) * (0.85f + 0.3f * CodeCosmetics.Noise(V(p.x * 5f, p.y * 40f)));
+            Color wood = Color.Lerp(C(0x3A1A20), C(0x6A2830), Mathf.Clamp01(plank * 1.2f)) * (0.85f + 0.3f * ArtNoise.Noise(V(p.x * 5f, p.y * 40f)));
             wood = Color.Lerp(wood, C(0x0C0A10), Mathf.Clamp01((0.09f - plank) * 14f) * 0.8f);
             if (post < 0.07f) wood = Color.Lerp(C(0x31505E), Iron, post * 9f);
             Plate(ref c, Solid(wood), side, px);

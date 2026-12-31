@@ -38,7 +38,7 @@ namespace Palace
             Transform b = UIKit.PopupPanel(shade.transform, new Vector2(1400f, 860f));
 
             Portrait(b, p, 170f, new Vector2(-530f, 265f));
-            NamePlate(b, p, lib, new Vector2(-170f, 305f));
+            NamePlate(b, p, lib, new Vector2(-237f, 326f));
 
             string line = p.level > 0 ? Loc.F("Level {0}", p.level) : "";
             if (p.collected > 0) line += (line.Length > 0 ? "   ·   " : "") + Loc.F("{0} of {1} items collected", p.collected, Showcase.Total);
@@ -130,17 +130,16 @@ namespace Palace
             FrameAnimator.Apply(img, frame);
         }
 
-        // Their name on their own banner, in their own colour and font, as it looks at the table.
+        // Their banner and their name, in their own colour and font, as they look at the table.
         private static void NamePlate(Transform parent, Info p, CosmeticLibrary lib, Vector2 pos)
         {
             var banner = lib != null ? lib.Find(CosmeticCategory.Banner, p.banner) as BannerSkin ?? lib.banners.FirstOrDefault() : null;
             var style = lib != null ? lib.Find(CosmeticCategory.NameStyle, p.nameStyle) as NameStyle : null;
             var font = lib != null ? lib.Find(CosmeticCategory.Font, p.font) as FontSkin : null;
-            var plate = UIBuild.Image("Banner", parent, banner is IAnimatedArt ? null : banner?.Plate, banner?.tint ?? Color.white, new Vector2(470f, 94f), pos);
-            plate.type = Image.Type.Sliced;
-            if (banner != null) CosmeticAnimator.Apply(plate, banner, true);
-            float size = 42f * (font != null ? font.sizeScale : 1f);
-            var text = UIBuild.Text("Name", plate.transform, p.name ?? "?", size, banner?.text ?? Color.white, new Vector2(430f, 84f), Vector2.zero,
+            ShopLook.Badge(parent, new Vector2(332f, 136f), pos);
+            banner?.ShowOn(UIBuild.Image("Banner", parent, null, Color.white, new Vector2(320f, 80f), pos + new Vector2(0f, 22f)));
+            float size = 34f * (font != null ? font.sizeScale : 1f);
+            var text = UIBuild.Text("Name", parent, p.name ?? "?", size, new Color(1f, 0.95f, 0.84f), new Vector2(312f, 48f), pos + new Vector2(0f, -43f),
                 TextAlignmentOptions.Center, font != null && font.font != null ? font.font : UIKit.Font, true, false);
             text.richText = false;
             text.enableAutoSizing = true;
@@ -152,12 +151,8 @@ namespace Palace
                 text.color = style.face;
                 UIBuild.Outline(text, style.outlineWidth, style.outline);
             }
-            else if (banner != null && banner.textOutline > 0f)
-            {
-                UIBuild.Outline(text, banner.textOutline, new Color32(20, 12, 6, 255));
-            }
             if (!string.IsNullOrEmpty(p.crewTag))
-                UIKit.Label(parent, Crew.TagPrefix(p.crewTag, p.crewColour).Trim(), 34f, new Vector2(260f, 60f), pos + new Vector2(385f, 0f), TextAlignmentOptions.Left, UIKit.Text, true);
+                UIKit.Label(parent, Crew.TagPrefix(p.crewTag, p.crewColour).Trim(), 34f, new Vector2(260f, 60f), pos + new Vector2(318f, 0f), TextAlignmentOptions.Left, UIKit.Text, true);
         }
     }
 }

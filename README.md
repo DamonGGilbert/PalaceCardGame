@@ -5,7 +5,7 @@ A mobile-first (Android / iOS, landscape) and Windows card game made in Unity 6,
 ## Running it
 1. Open the project in **Unity 6000.6.10f1** (Universal 2D template).
 2. First time only, or after pulling changes to the Palace tools: **Palace → Setup → Run Full Setup**.
-   This generates the art and builds the prefabs and the `MainMenu` and `Game` scenes.
+   This sets the project up and builds the prefabs and the `MainMenu` and `Game` scenes. The art is already in the project.
 3. Open `Assets/Palace/Scenes/MainMenu.unity` and press **Play**.
 
 ## What's in the game
@@ -21,7 +21,7 @@ A mobile-first (Android / iOS, landscape) and Windows card game made in Unity 6,
 | `Assets/Palace/Scripts/Core` | **Rules engine**: pure C#, no Unity code. `PalaceGame` is the only place the rules live. |
 | `Assets/Palace/Scripts/Game` | `GameController` (connects the rules to the table, runs the bots, plays animations) |
 | `Assets/Palace/Scripts/Table`, `Visuals`, `UI`, `Menu`, `App` | Views, menus, settings, audio |
-| `Assets/Palace/Editor` | Setup tools: art generator, scene builder |
+| `Assets/Palace/Editor` | Setup tools: scene builder, name fonts, release builds, store screenshots |
 | `Tests/Palace.Core.Tests` | Automated rules tests, run with `dotnet run` |
 | `Cloud/ShedheadFriends` | Our small program in Unity Cloud Code: friend requests, invites and phone notifications. Its tests are in `Cloud/Tests` |
 | `Docs` | Design notes, open rule questions, progress log |

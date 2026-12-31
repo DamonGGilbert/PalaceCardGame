@@ -4,14 +4,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // An item whose picture is painted in code and can be thrown away and painted again.
-    public interface IDrawnArt
-    {
-        // Throw the pictures away unless one of them is in use.
-        void ReleaseArt(HashSet<Sprite> inUse);
-    }
-
-    // Frees the art painted while browsing Customise. Without this it filled the phone's memory.
+    // Lets go of the pictures loaded or painted while browsing Customise. Without this they filled the phone's memory.
     public static class DrawnArt
     {
         public static void ReleaseUnused()
@@ -24,13 +17,11 @@ namespace Palace
             foreach (var image in Resources.FindObjectsOfTypeAll<Image>())
                 if (image.sprite != null) inUse.Add(image.sprite);
 
-            foreach (CosmeticCategory category in new[] { CosmeticCategory.CardBack, CosmeticCategory.Banner })
+            foreach (CosmeticCategory category in new[] { CosmeticCategory.CardBack, CosmeticCategory.Banner, CosmeticCategory.Frame })
             {
                 string worn = Cosmetics.WornId(category);
-                foreach (var item in library.Items(category))
-                    if (item.id != worn && item is IDrawnArt art) art.ReleaseArt(inUse);
+                foreach (var item in library.Items(category)) if (item.id != worn) ((PictureSkin)item).Release();
             }
-            foreach (var frame in library.Items(CosmeticCategory.Frame)) if (frame.id != Cosmetics.WornId(CosmeticCategory.Frame)) ((FrameSkin)frame).Release();
             LivingPicture.ReleaseUnused();
             BurnArt.ReleaseUnused(inUse);
             foreach (var table in library.tables) if (table != Cosmetics.Table) table.Release(); // big previews of tables

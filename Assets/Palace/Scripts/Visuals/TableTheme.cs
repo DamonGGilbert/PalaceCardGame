@@ -15,9 +15,6 @@ namespace Palace
         public Sprite ring;
         public Sprite softGlow;
 
-        [Tooltip("Felt colour choices for Settings > Table (index matches GameSettings.TableColourNames).")]
-        public Sprite[] tableVariants;
-
         // Equipped table cosmetic (set at runtime by Cosmetics.ApplyThemes; never saved).
         [System.NonSerialized] public TableSkin tableSkin;
 
@@ -27,10 +24,7 @@ namespace Palace
             get
             {
                 Sprite equipped = tableSkin != null ? tableSkin.Load() : null; // loaded on demand
-                if (equipped != null) return equipped;
-                if (tableVariants == null || tableVariants.Length == 0) return table;
-                Sprite s = tableVariants[Mathf.Clamp(GameSettings.TableColour, 0, tableVariants.Length - 1)];
-                return s != null ? s : table;
+                return equipped != null ? equipped : table;
             }
         }
 

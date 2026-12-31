@@ -672,8 +672,7 @@ namespace Palace
             bool reward = DailyRewards.CanClaim || MonthlyRewards.CanClaim;
             rewardMedal.Say(reward, reward ? Loc.T("Ready to collect") : Loc.T("Collected"));
 
-            Sprite back = Cosmetics.Back != null ? Cosmetics.Back.Back : null;
-            foreach (var card in mysteryBacks) card.sprite = back != null ? back : ShopIcons.Get(2);
+            foreach (var card in mysteryBacks) Cosmetics.Back?.ShowOn(card);
             int turn = MysteryCards.ReadyCount, picks = MysteryCards.Picks;
             mysteryMedal.Say(turn + picks > 0, turn > 0 ? Loc.F("{0} to turn over", turn) : picks > 0 ? Loc.F("{0} to place", picks) : NextMysteryCard());
             RefreshChallenge();
@@ -929,7 +928,12 @@ namespace Palace
                 eventButton = medal.Button.transform;
             }
             mysteryMedal = new Medal(tr, -Side, Lower, "Mystery cards", () => MysteryCardsPanel.Open(root, cardTheme));
-            for (int i = 0; i < 2; i++) mysteryBacks[i] = mysteryMedal.Picture(null, Color.white, 88f, new Vector2(i * 26f - 13f, 0f), 10f - i * 20f);
+            for (int i = 0; i < 2; i++)
+            {
+                mysteryBacks[i] = mysteryMedal.Picture(null, Color.white, 88f, new Vector2(i * 26f - 13f, 0f), 10f - i * 20f);
+                mysteryBacks[i].preserveAspect = false; // the back's file is square, so the shape comes from here
+                mysteryBacks[i].rectTransform.sizeDelta = new Vector2(63f, 88f);
+            }
             BuildTip(p, narrow);
 
             DailyGames.Changed += RefreshDaily;

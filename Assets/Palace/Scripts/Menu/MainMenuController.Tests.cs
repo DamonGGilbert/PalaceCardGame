@@ -58,7 +58,7 @@ namespace Palace
                 StartCoroutine(multi.RunNetTest(net, TestArgs.Int("-palace-players", 4)));
                 return;
             }
-            if (TestShots.ArtSheet() || TestShots.PriceList()) return;
+            if (TestShots.PriceList()) return;
             foreach (var test in Tests)
                 if (TestArgs.Has(test.Key))
                 {
@@ -505,7 +505,7 @@ namespace Palace
                 customise.TestPreview(CosmeticCategory.Table, -1);
             }
             customise.TestIdFilter = null;
-            // Prices: nothing without the PREMIUM tag may cost more than 15,000 coins (tables 11,000).
+            // Prices: nothing without the gold star may cost more than 15,000 coins (tables 11,000).
             foreach (CosmeticCategory c in Enum.GetValues(typeof(CosmeticCategory)))
             {
                 var all = CosmeticLibrary.Instance.Items(c);

@@ -743,7 +743,7 @@ namespace Palace
         // Violet glass, bursting: the pieces part further the nearer they are to the edge.
         public static Sprite BrokenGlass => Get("brokenglass", 256, p =>
         {
-            Vector2 Seed(int x, int y) => V((x + CodeCosmetics.Hash(x + 40, y + 7)) * 0.36f, (y + CodeCosmetics.Hash(x + 9, y + 60)) * 0.36f);
+            Vector2 Seed(int x, int y) => V((x + ArtNoise.Hash(x + 40, y + 7)) * 0.36f, (y + ArtNoise.Hash(x + 9, y + 60)) * 0.36f);
             Vector2 q = p / (1f + 0.16f * p.magnitude), best = Vector2.zero;
             float near = 9f, second = 9f;
             int cx = Mathf.FloorToInt(q.x / 0.36f), cy = Mathf.FloorToInt(q.y / 0.36f), id = 0;
@@ -757,7 +757,7 @@ namespace Palace
                 }
             Color c = new Color(0.62f, 0.3f, 1f, 0.55f * Mathf.Exp(-p.sqrMagnitude * 3f));
             if (best.magnitude > 0.76f) return c;
-            float edge = Mathf.Sqrt(second) - Mathf.Sqrt(near), gap = 0.012f + 0.09f * best.magnitude, shade = CodeCosmetics.Hash(id, 3);
+            float edge = Mathf.Sqrt(second) - Mathf.Sqrt(near), gap = 0.012f + 0.09f * best.magnitude, shade = ArtNoise.Hash(id, 3);
             Color glass = Color.Lerp(C(0x5A22C8), C(0xE8C4FF), Mathf.Clamp01(0.25f + 0.5f * shade + 0.7f * (q.y - best.y) + 0.5f * (q.x - best.x)));
             Layer(ref c, Color.white, gap - edge);
             Layer(ref c, glass, gap + 0.04f - edge);
@@ -769,7 +769,28 @@ namespace Palace
         public static Sprite Flames(int frame)
         {
             frame = ((frame % FlameFrames) + FlameFrames) % FlameFrames;
-            return Get("flames" + frame, 128, p => CodeCosmetics.FlameClump(p, frame / (float)FlameFrames));
+            float t = frame / (float)FlameFrames;
+            return Get("flames" + frame, 128, p =>
+            {
+                float h = (p.y + 1f) * 0.5f;
+                float Rise(Vector2 at, float up) => Mathf.Lerp(ArtNoise.Cloud(at - V(0f, t * up)), ArtNoise.Cloud(at - V(0f, (t - 1f) * up)), t); // the last frame runs into the first
+                var q = V(p.x * 2.1f + 5f, p.y + 5f);
+                q.x += 0.5f * (Rise(q * 0.9f + V(9f, 3f), 0.9f) - 0.5f) * (0.4f + h);
+                float large = Rise(q, 1.7f), fine = Rise(q * 2.3f + V(4f, 7f), 2.6f), across = Mathf.Abs(p.x) * (0.86f + 0.5f * h);
+                float heat = 1.18f - h * 1.25f - across * across * 1.05f + (large - 0.5f) * 1.75f + (fine - 0.5f) * 0.7f;
+                Color c = Color.Lerp(C(0xC8200A), C(0xFF6A12), Smooth(0.12f, 0.42f, heat));
+                c = Color.Lerp(c, C(0xFFC234), Smooth(0.38f, 0.72f, heat));
+                c = Color.Lerp(c, C(0xFFFADC), Smooth(0.75f, 1.15f, heat));
+                c.a = Smooth(0.05f, 0.26f, heat) * Smooth(1f, 0.82f, Mathf.Abs(p.x)) * Smooth(1f, 0.88f, h) * Smooth(0f, 0.24f, h - 0.06f * Mathf.Sin(p.x * 7f));
+                return c;
+            });
+        }
+
+        // 0 to 1 as x goes from one number to the other, easing at both ends.
+        private static float Smooth(float from, float to, float x)
+        {
+            float k = Mathf.Clamp01((x - from) / (to - from));
+            return k * k * (3f - 2f * k);
         }
 
         // A turning tornado. It repeats three times round, so a third of a turn loops.
@@ -781,7 +802,7 @@ namespace Palace
             return Get("tornado" + frame, 256, p =>
             {
                 float h = (p.y + 1f) * 0.5f, wide = Mathf.Lerp(0.09f, 0.90f, Mathf.Pow(h, 1.45f)), x = (p.x - 0.09f * Mathf.Sin(h * 5.2f) * (1f - h)) / wide;
-                float ragged = 1f + 0.16f * (CodeCosmetics.Noise(V(h * 22f, 3f + (x > 0f ? 9f : 0f))) - 0.5f);
+                float ragged = 1f + 0.16f * (ArtNoise.Noise(V(h * 22f, 3f + (x > 0f ? 9f : 0f))) - 0.5f);
                 if (Mathf.Abs(x) > ragged) return Color.clear;
                 float round = Mathf.Asin(Mathf.Clamp(x / ragged, -1f, 1f)), near = WindOn(round, h, turned), far = WindOn(Mathf.PI - round, h, turned);
                 float side = Mathf.Abs(x / ragged), a = Mathf.Clamp01(near * 0.95f + far * 0.30f + 0.16f + 0.25f * side * side) * Mathf.Clamp01((1f - side) * 7f) * Mathf.Clamp01((1f - h) * 5f) * Mathf.Clamp01(h * 9f);
@@ -797,7 +818,7 @@ namespace Palace
         {
             float a = round * 3f + turned + h * 7f;
             var q = V(Mathf.Sin(a), Mathf.Cos(a));
-            float streak = CodeCosmetics.Noise(q * 0.9f + V(h * 30f + 5f, h * 17f + 9f)) * 0.65f + CodeCosmetics.Noise(q * 1.7f + V(h * 58f + 40f, 7f - h * 21f)) * 0.35f;
+            float streak = ArtNoise.Noise(q * 0.9f + V(h * 30f + 5f, h * 17f + 9f)) * 0.65f + ArtNoise.Noise(q * 1.7f + V(h * 58f + 40f, 7f - h * 21f)) * 0.35f;
             return Mathf.Clamp01((streak - 0.36f) * 2.5f);
         }
 
@@ -852,19 +873,31 @@ namespace Palace
         });
 
         // A spiral galaxy, seen from above.
-        public static Sprite Galaxy => Get("galaxy", 384, CodeCosmetics.GalaxyArt);
+        public static Sprite Galaxy => Get("galaxy", 384, p =>
+        {
+            float r = p.magnitude + 0.0001f, a = Mathf.Atan2(p.y, p.x);
+            if (r > 1f) return Color.clear;
+            float dust = ArtNoise.Cloud(p * 5f + V(9f, 9f)), phase = 2f * a - 5.4f * Mathf.Log(r + 0.05f), arm = Mathf.Pow(0.5f + 0.5f * Mathf.Cos(phase), 2f), edge = Smooth(1f, 0.25f, r);
+            float light = edge * (0.14f + 1.5f * arm * (0.3f + 1.3f * dust)) + 1.4f * Mathf.Exp(-r * 8f);
+            float star = ArtNoise.Hash(Mathf.FloorToInt((p.x + 2f) * 95f), Mathf.FloorToInt((p.y + 2f) * 95f)), twinkle = star > 0.975f ? edge * (0.4f + arm) : 0f;
+            Color c = Color.Lerp(C(0xFFE9B8), Color.Lerp(C(0x7AA8FF), C(0xF07AE0), Smooth(0.42f, 0.62f, dust)), Smooth(0.04f, 0.5f, r));
+            c = Color.Lerp(c, Color.white, Mathf.Clamp01(light - 0.7f + twinkle));
+            c = Color.Lerp(C(0x2A1470), c, Mathf.Clamp01(light * 1.6f + twinkle));
+            c.a = Mathf.Clamp01(light * 1.5f + twinkle + 0.45f * edge * Smooth(0.3f, 0.6f, dust));
+            return c;
+        });
 
         // A ragged tear in the air: stars and violet cloud inside, burning at the edges.
         public static Sprite Tear => Get("tear", 384, p =>
         {
-            float along = Mathf.Clamp01(1f - p.x * p.x / 0.92f), rag = 0.10f * (CodeCosmetics.Fbm(V(p.x * 7f, p.y > 0f ? 3f : 30f)) * 2f - 1f) + 0.05f * (CodeCosmetics.Fbm(V(p.x * 19f, p.y > 0f ? 13f : 50f)) * 2f - 1f);
+            float along = Mathf.Clamp01(1f - p.x * p.x / 0.92f), rag = 0.10f * (ArtNoise.Cloud(V(p.x * 7f, p.y > 0f ? 3f : 30f)) * 2f - 1f) + 0.05f * (ArtNoise.Cloud(V(p.x * 19f, p.y > 0f ? 13f : 50f)) * 2f - 1f);
             float half = 0.56f * Mathf.Pow(along, 0.8f) + rag * Mathf.Clamp01(along * 3f), d = Mathf.Abs(p.y) - half;
             if (Mathf.Abs(p.x) > 0.96f) return Color.clear;
             if (d > 0f) return Color.Lerp(new Color(0.62f, 0.25f, 1f, 0.95f * Mathf.Exp(-d * 11f) * Mathf.Clamp01(along * 4f)), new Color(1f, 0.9f, 1f, 1f), Mathf.Exp(-d * 60f) * Mathf.Clamp01(along * 4f));
-            float cloud = CodeCosmetics.Fbm(V(p.x * 4.5f + 3f, p.y * 2.2f + 8f)), cloud2 = CodeCosmetics.Fbm(V(p.x * 8f + 20f, p.y * 4f));
+            float cloud = ArtNoise.Cloud(V(p.x * 4.5f + 3f, p.y * 2.2f + 8f)), cloud2 = ArtNoise.Cloud(V(p.x * 8f + 20f, p.y * 4f));
             Color c = Color.Lerp(C(0x05010E), C(0x4A14A0), Mathf.Clamp01(cloud * 2.4f - 0.85f));
             c = Color.Lerp(c, C(0xE05AE8), Mathf.Clamp01(cloud2 * 3f - 1.7f) * 0.55f);
-            float star = CodeCosmetics.Hash(Mathf.FloorToInt((p.x + 2f) * 110f), Mathf.FloorToInt((p.y + 2f) * 50f));
+            float star = ArtNoise.Hash(Mathf.FloorToInt((p.x + 2f) * 110f), Mathf.FloorToInt((p.y + 2f) * 50f));
             c = Color.Lerp(c, Color.white, star > 0.985f ? 0.9f : 0f);
             c = Color.Lerp(c, C(0xA04AFF), Mathf.Exp(d * 9f) * 0.8f);
             c = Color.Lerp(c, C(0xFFF0FF), Mathf.Exp(d * 34f));
@@ -887,18 +920,6 @@ namespace Palace
             var bolt = new[] { V(0.08f, 0.36f), V(-0.22f, -0.04f), V(-0.03f, -0.04f), V(-0.08f, -0.36f), V(0.22f, 0.06f), V(0.03f, 0.06f) };
             Layer(ref c, Color.white, Polygon(p, bolt));
             Layer(ref c, glow, Circle(p, V(-0.42f, 0.42f), 0.035f));
-            return c;
-        });
-
-        // A sleepy silver moon.
-        public static Sprite Moon => Get("moon", 256, p =>
-        {
-            Color c = Color.clear;
-            float d = Mathf.Max(Circle(p, Vector2.zero, 0.84f), -Circle(p, V(0.42f, 0.22f), 0.66f));
-            Layer(ref c, C(0x3B3478), d - 0.045f);
-            Layer(ref c, Color.Lerp(C(0x9C93E0), Color.white, Mathf.Clamp01(0.5f - p.x * 0.7f + p.y * 0.3f)), d);
-            Layer(ref c, new Color(0.55f, 0.50f, 0.82f, 0.7f), Min(Circle(p, V(-0.56f, 0.28f), 0.09f), Circle(p, V(-0.02f, -0.66f), 0.07f), Circle(p, V(-0.66f, -0.14f), 0.05f)));
-            Layer(ref c, Ink, Min(Line(p, -0.46f, -0.02f, -0.30f, -0.06f, 0.028f), Line(p, -0.38f, -0.36f, -0.22f, -0.32f, 0.026f)));
             return c;
         });
 

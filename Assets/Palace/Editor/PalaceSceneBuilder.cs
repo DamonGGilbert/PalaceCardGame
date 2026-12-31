@@ -20,7 +20,7 @@ namespace Palace.EditorTools
         public const string ScenePath = SceneFolder + "/" + GameLaunch.GameScene + ".unity";
         public const string MenuScenePath = SceneFolder + "/" + GameLaunch.MainMenuScene + ".unity";
 
-        [MenuItem("Palace/Setup/3 - Build Prefabs and Scenes", priority = 3)]
+        [MenuItem("Palace/Setup/2 - Build Prefabs and Scenes", priority = 2)]
         public static void BuildPrefabsAndScene()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -31,8 +31,8 @@ namespace Palace.EditorTools
             // Opening a scene unloads unused assets, so assets are (re)loaded after every NewScene.
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var themes = LoadThemes();
-            PalaceArtGenerator.EnsureFolder(PrefabFolder);
-            PalaceArtGenerator.EnsureFolder(SceneFolder);
+            PalaceAssets.EnsureFolder(PrefabFolder);
+            PalaceAssets.EnsureFolder(SceneFolder);
             BuildCardPrefab(themes.card);
             BuildSeatPrefab(themes.table, themes.card, AssetDatabase.LoadAssetAtPath<CardView>(CardPrefabPath));
 
@@ -46,18 +46,8 @@ namespace Palace.EditorTools
             Debug.Log("[Palace] Built prefabs and the MainMenu and Game scenes. Open MainMenu and press Play.");
         }
 
-        private static (CardTheme card, TableTheme table) LoadThemes()
-        {
-            var card = AssetDatabase.LoadAssetAtPath<CardTheme>(PalaceArtGenerator.CardThemePath);
-            var table = AssetDatabase.LoadAssetAtPath<TableTheme>(PalaceArtGenerator.TableThemePath);
-            if (card == null || table == null)
-            {
-                PalaceArtGenerator.GenerateAll();
-                card = AssetDatabase.LoadAssetAtPath<CardTheme>(PalaceArtGenerator.CardThemePath);
-                table = AssetDatabase.LoadAssetAtPath<TableTheme>(PalaceArtGenerator.TableThemePath);
-            }
-            return (card, table);
-        }
+        private static (CardTheme card, TableTheme table) LoadThemes() =>
+            (AssetDatabase.LoadAssetAtPath<CardTheme>(PalaceAssets.CardTheme), AssetDatabase.LoadAssetAtPath<TableTheme>(PalaceAssets.TableTheme));
 
         // prefabs
 

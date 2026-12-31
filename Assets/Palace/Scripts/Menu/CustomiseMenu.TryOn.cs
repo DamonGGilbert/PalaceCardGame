@@ -158,20 +158,13 @@ namespace Palace
         // The badge you have in a game: picture and frame, banner, and your name underneath.
         private void DrawSeat(Transform room, float y)
         {
-            ShopLook.Box("Badge edge", room, new Color(1f, 1f, 1f, 0.16f), new Vector2(372f, 116f), new Vector2(22f, y), 18f);
-            ShopLook.Box("Badge", room, new Color(0.075f, 0.055f, 0.045f), new Vector2(368f, 112f), new Vector2(22f, y), 17f);
-
-            var banner = Look<BannerSkin>(CosmeticCategory.Banner);
-            if (banner != null)
-            {
-                var plate = UIBuild.Image("Banner", room, banner is IAnimatedArt ? null : banner.Plate, banner.tint, new Vector2(256f, 64f), new Vector2(72f, y + 19f));
-                CosmeticAnimator.Apply(plate, banner, true);
-            }
+            ShopLook.Badge(room, new Vector2(368f, 112f), new Vector2(22f, y));
+            Look<BannerSkin>(CosmeticCategory.Banner)?.ShowOn(UIBuild.Image("Banner", room, null, Color.white, new Vector2(256f, 64f), new Vector2(72f, y + 19f)));
 
             var font = Look<FontSkin>(CosmeticCategory.Font);
             var style = Look<NameStyle>(CosmeticCategory.NameStyle);
             bool styled = style != null && style.outlineWidth > 0f, ownFont = font != null && font.font != null;
-            Color ink = styled ? style.face : banner != null && banner.text.grayscale >= 0.5f ? banner.text : new Color(1f, 0.95f, 0.84f);
+            Color ink = styled ? style.face : new Color(1f, 0.95f, 0.84f);
             var name = UIBuild.Text("Name", room, GameSettings.PlayerName, 32f, ink, new Vector2(250f, 44f), new Vector2(72f, y - 35f),
                 TextAlignmentOptions.Center, ownFont ? font.font : UIKit.Font, !ownFont, false);
             name.enableAutoSizing = true;
@@ -211,16 +204,16 @@ namespace Palace
                 return;
             }
 
-            string kind = Loc.T(pickedPicture.HasValue ? "profile picture" : RewardBag.CategoryName(ItemReveal.CategoryOf(picked)));
+            string kind = pickedPicture.HasValue ? "Profile picture" : KindOf(picked);
             string title = pickedPicture.HasValue ? pickedPicture < 0 ? "Your initial" : AvatarArt.NameOf(pickedPicture.Value) : picked.displayName;
-            UIKit.Label(lookFoot, title, 32f, new Vector2(wide - 10f, 42f), new Vector2(0f, 80f), TextAlignmentOptions.Center, UIKit.Text, true);
-            UIKit.Label(lookFoot, char.ToUpperInvariant(kind[0]) + kind.Substring(1), 21f, new Vector2(wide - 10f, 28f), new Vector2(0f, 46f), TextAlignmentOptions.Center, UIKit.Muted);
+            UIKit.Label(lookFoot, title, 32f, new Vector2(wide - 10f, 42f), new Vector2(0f, 87f), TextAlignmentOptions.Center, UIKit.Text, true);
+            UIKit.Label(lookFoot, kind, 21f, new Vector2(wide - 10f, 28f), new Vector2(0f, 55f), TextAlignmentOptions.Center, UIKit.Muted);
 
             // The same button as the tile's, bigger.
             var action = UIBuild.Rect("Action", lookFoot, Vector2.zero, Vector2.zero);
             float scale = Mathf.Min(1.28f, wide / 318f);
             action.localScale = Vector3.one * scale;
-            action.anchoredPosition = new Vector2(0f, 2f + 105f * scale);
+            action.anchoredPosition = new Vector2(0f, 2f - ShopLook.ActionY * scale);
             if (pickedPicture.HasValue)
             {
                 PictureAction(action, pickedPicture.Value);

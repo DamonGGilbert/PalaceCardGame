@@ -16,9 +16,6 @@ namespace Palace
         public Sprite glow;
         public Sprite outline;
 
-        [Tooltip("Card back choices for Settings > Card back (index matches GameSettings.CardBackNames).")]
-        public Sprite[] backVariants;
-
         [Header("Suit sprites (white, tinted in code)")]
         public Sprite clubs;
         public Sprite diamonds;
@@ -67,17 +64,8 @@ namespace Palace
             return darkDeck ? FourGreenLight : FourGreen;
         }
 
-        // The equipped card back (falls back to the default back).
-        public Sprite CurrentBack
-        {
-            get
-            {
-                if (backSkin != null && backSkin.Back != null) return backSkin.Back;
-                if (backVariants == null || backVariants.Length == 0) return back;
-                Sprite s = backVariants[Mathf.Clamp(GameSettings.CardBack, 0, backVariants.Length - 1)];
-                return s != null ? s : back;
-            }
-        }
+        // The equipped card back's picture, keeping still (falls back to the house back).
+        public Sprite CurrentBack => backSkin != null && backSkin.Picture != null ? backSkin.Picture : back;
 
         public Sprite GetCourtIcon(Rank rank)
         {

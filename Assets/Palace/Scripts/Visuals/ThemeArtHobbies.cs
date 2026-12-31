@@ -19,7 +19,7 @@ namespace Palace
             float pegs = Min(Oval(m, 0.155f, 0.75f, 0.045f, 0.026f), Min(Oval(m, 0.16f, 0.83f, 0.045f, 0.026f), Oval(m, 0.165f, 0.91f, 0.045f, 0.026f)));
             Lay(ref c, Bark, Min(Min(body, neck), Min(head, pegs)) - 0.03f, px);
             Lay(ref c, C(0xF0E4C8), pegs, px);
-            float edge = Mathf.Clamp01(1f + body / 0.3f), grain = CodeCosmetics.Noise(V(p.x * 34f, p.y * 2.5f));
+            float edge = Mathf.Clamp01(1f + body / 0.3f), grain = ArtNoise.Noise(V(p.x * 34f, p.y * 2.5f));
             Color wood = Color.Lerp(C(0xF6BC62), C(0x9A4416), edge * edge) * (0.92f + 0.16f * grain);
             wood = Color.Lerp(wood, Color.white, 0.22f * Mathf.Exp(-V(p.x + 0.2f, p.y + 0.35f).sqrMagnitude * 14f));
             Lay(ref c, Solid(wood), body, px);
@@ -53,7 +53,7 @@ namespace Palace
             float boot = EmojiArt.Polygon(p, BootShape) - 0.025f, sole = Min(EmojiArt.Polygon(p, BootSole), EmojiArt.Polygon(p, BootHeel)) - 0.012f;
             Lay(ref c, Bark, Min(boot, sole) - 0.035f, px);
             Lay(ref c, C(0x5A2E16), sole, px);
-            Color hide = Color.Lerp(C(0x9A4A1E), C(0xD88640), Mathf.Clamp01(0.55f - p.x * 0.7f + p.y * 0.15f)) * (0.93f + 0.14f * CodeCosmetics.Noise(p * 9f));
+            Color hide = Color.Lerp(C(0x9A4A1E), C(0xD88640), Mathf.Clamp01(0.55f - p.x * 0.7f + p.y * 0.15f)) * (0.93f + 0.14f * ArtNoise.Noise(p * 9f));
             Lay(ref c, Solid(hide), boot, px);
             float toe = Mathf.Max(boot + 0.02f, 0.42f - p.x - 0.25f * (p.y + 0.5f)), back = Mathf.Max(boot + 0.02f, Oval(p, -0.42f, -0.5f, 0.2f, 0.26f));
             Lay(ref c, C(0x7A3414), Min(toe, back), px);
@@ -77,7 +77,7 @@ namespace Palace
             float brim = Oval(V(p.x, p.y + 0.3f - 0.42f * p.x * p.x), 0f, 0f, 0.95f, 0.15f);
             float crown = EmojiArt.Polygon(p, new[] { V(-0.48f, -0.3f), V(0.48f, -0.3f), V(0.38f, 0.34f), V(0.2f, 0.45f), V(0f, 0.34f), V(-0.2f, 0.45f), V(-0.38f, 0.34f) }) - 0.05f;
             Lay(ref c, Bark, Min(brim, crown) - 0.04f, px);
-            Lay(ref c, Solid(Color.Lerp(felt, C(0xF0C48C), Mathf.Clamp01(0.4f - p.x + p.y * 0.4f)) * (0.95f + 0.1f * CodeCosmetics.Noise(p * 16f))), crown, px);
+            Lay(ref c, Solid(Color.Lerp(felt, C(0xF0C48C), Mathf.Clamp01(0.4f - p.x + p.y * 0.4f)) * (0.95f + 0.1f * ArtNoise.Noise(p * 16f))), crown, px);
             Lay(ref c, new Color(0.35f, 0.18f, 0.08f, 0.45f), Mathf.Max(crown, EmojiArt.Segment(p, V(0f, 0.36f), V(0f, 0.02f)) - 0.05f), px);
             Lay(ref c, C(0x5A2010), Mathf.Max(crown, Mathf.Abs(p.y + 0.14f) - 0.075f), px);
             Lay(ref c, C(0xF6C552), EmojiArt.Polygon((p - V(0f, -0.13f)) / 0.075f, EmojiArt.Star) * 0.075f, px);
@@ -466,7 +466,7 @@ namespace Palace
             {
                 float slice = Tri(p, V(-0.72f, 0.52f), V(0.72f, 0.52f), V(0f, -0.92f)) - 0.04f, crust = EmojiArt.Segment(p, V(-0.68f, 0.6f), V(0.68f, 0.6f)) - 0.17f;
                 Lay(ref c, C(0x4A200C), Min(slice, crust) - 0.045f, px);
-                Lay(ref c, Color.Lerp(C(0xFFC23A), C(0xFFE28A), CodeCosmetics.Noise(p * 7f)), slice, px);
+                Lay(ref c, Color.Lerp(C(0xFFC23A), C(0xFFE28A), ArtNoise.Noise(p * 7f)), slice, px);
                 foreach (var (x, y) in new[] { (-0.28f, 0.22f), (0.3f, 0.12f), (0f, -0.34f) })
                 {
                     float top = Mathf.Max(Circle(p, x, y, 0.19f), slice + 0.02f);

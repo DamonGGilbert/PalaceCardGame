@@ -7,7 +7,6 @@ namespace Palace
     public enum FrameAnimation { None, Pulse, Spin, Sparkle, Flicker, Shimmer, Wings, Crown }
 
     // An avatar frame: a ring round your picture at the table, seen by everyone (sent online too).
-    [System.Serializable]
     public class FrameSkin : PictureSkin
     {
         public FrameAnimation animation;
@@ -34,7 +33,7 @@ namespace Palace
         private static FrameSkin F(string id, string name, int price, FrameAnimation anim = FrameAnimation.None, bool grand = false)
             => new FrameSkin { id = id, displayName = name, price = price, animation = anim, grand = grand, premium = anim != FrameAnimation.None };
 
-        // A seasonal event reward: no PREMIUM badge (it's earned, not bought).
+        // A seasonal event reward: no gold star (it's earned, not bought).
         private static FrameSkin Ev(FrameSkin f) { f.premium = false; return f; }
 
         private static List<CosmeticItem> Build()

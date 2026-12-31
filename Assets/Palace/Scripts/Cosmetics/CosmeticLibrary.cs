@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Palace
 {
@@ -46,23 +47,40 @@ namespace Palace
         public int price;            // in coins; 0 = free / owned from the start
         public Sprite preview;       // shown on the Customise screen
         public bool storeOnly;       // can't be bought with coins: the level rewards (LevelRewards)
-        public bool premium;         // animated items and the sets they belong to: shown with a PREMIUM badge
+        public bool premium;         // animated items and the sets they belong to: shown with a gold star
+        [NonSerialized] public string collection; // the family it belongs to, shown under its name (null: none)
+        [NonSerialized] public string about;      // a line about it, shown with the big picture
     }
 
     // An item with a picture of its own in Resources, loaded the first time it's shown.
-    [Serializable] public abstract class PictureSkin : CosmeticItem
+    public abstract class PictureSkin : CosmeticItem
     {
-        [NonSerialized] private Sprite picture;
+        private Sprite picture;
 
         protected abstract string Folder { get; }
+        protected virtual float Shape => 1f; // width over height as it's shown; the files are stretched to a size phones can squeeze
         public string Path => Folder + "/" + id;
         public Sprite Picture => picture != null ? picture : picture = Resources.Load<Sprite>(Path);
         public void Release() => picture = null;
+
+        // Starts reading the picture in, so it's there by the time it's scrolled to.
+        public void LoadAhead()
+        {
+            if (picture != null) return;
+            Resources.LoadAsync<Sprite>(Path);
+            if (LivingLooks.Of(this) != null) Resources.LoadAsync<Texture2D>(Path + "_map");
+        }
+
+        // Puts the picture up, moving if this is one that moves.
+        public void ShowOn(Image image)
+        {
+            image.sprite = Picture;
+            LivingPicture.Show(image, Path, LivingLooks.Of(this), Shape);
+        }
     }
 
     [Serializable] public class TableSkin : CosmeticItem
     {
-        public Sprite table;         // only for old libraries; tables are now loaded on demand from tablePath
         public string tablePath;     // Resources path, e.g. "Tables/flag_table_poland"
         public bool animatedWater;   // shimmering caustics over the felt
         [NonSerialized] public TableWorld world; // no table at all: a world to play in (Worlds; listed in code, never saved in the library)
@@ -72,7 +90,6 @@ namespace Palace
 
         public Sprite Load()
         {
-            if (table != null) return table;
             if (loaded == null && !string.IsNullOrEmpty(tablePath)) loaded = Resources.Load<Sprite>(tablePath);
             return loaded;
         }
@@ -86,23 +103,16 @@ namespace Palace
         public Color red = Color.red, black = Color.black;
     }
 
-    [Serializable] public class BackSkin : CosmeticItem
+    public class BackSkin : PictureSkin
     {
-        public Sprite back;
-
-        // The card back picture (designs made in code draw it the first time it's needed).
-        public virtual Sprite Back => back;
+        protected override string Folder => "Backs";
+        protected override float Shape => CardView.Width / CardView.Height;
     }
 
-    [Serializable] public class BannerSkin : CosmeticItem
+    public class BannerSkin : PictureSkin
     {
-        public Sprite plate;
-        public Color tint = Color.white;
-        public Color text = Color.white;
-        [Range(0f, 0.5f)] public float textOutline;   // dark outline so a name reads on a busy banner (flags)
-
-        // The banner picture (designs made in code draw it the first time it's needed).
-        public virtual Sprite Plate => plate;
+        protected override string Folder => "Banners";
+        protected override float Shape => 4f;
     }
 
     [Serializable] public class NameStyle : CosmeticItem
@@ -129,14 +139,14 @@ namespace Palace
         public CelebrationStyle style;
     }
 
-    // Every cosmetic in the game. Filled in by Palace > Setup > 2 - Generate Art.
+    // Every cosmetic in the game. The asset holds the tables, decks, lettering and fonts; the rest are listed in code and added when it's loaded.
     [CreateAssetMenu(menuName = "Palace/Cosmetic Library", fileName = "CosmeticLibrary")]
     public class CosmeticLibrary : ScriptableObject
     {
         public List<TableSkin> tables = new List<TableSkin>();
         public List<DeckSkin> decks = new List<DeckSkin>();
-        public List<BackSkin> backs = new List<BackSkin>();
-        public List<BannerSkin> banners = new List<BannerSkin>();
+        [NonSerialized] public List<BackSkin> backs = new List<BackSkin>();       // these two are listed in CardDesigns
+        [NonSerialized] public List<BannerSkin> banners = new List<BannerSkin>();
         public List<NameStyle> nameStyles = new List<NameStyle>();
         public List<EffectSkin> effects = new List<EffectSkin>();
         public List<FontSkin> fonts = new List<FontSkin>();
@@ -162,7 +172,7 @@ namespace Palace
             }
         }
 
-        // Effects and wins are drawn in code, so they're listed here, not by Generate Art.
+        // Effects and wins are drawn in code, so they're listed here.
         private static readonly (string id, string name, int price, FxStyle style)[] CodeEffects =
         {
             ("fx_neon", "Neon", 400, FxStyle.Neon),
@@ -212,16 +222,14 @@ namespace Palace
 
         private void AddBuiltIns()
         {
-            // Free name colours, each with a dark edge so it reads on any banner.
+            // Free name colours, each with a dark edge.
             int at = Mathf.Min(1, nameStyles.Count); // straight after "Plain"
             foreach (var (id, label, face) in FreeNameColours)
                 if (!nameStyles.Exists(n => n.id == id))
                     nameStyles.Insert(at++, new NameStyle { id = id, displayName = label, price = 0, face = face, outline = new Color(0.05f, 0.03f, 0.02f, 1f), outlineWidth = 0.24f });
-            if (!fonts.Exists(f => f.id == "font_default")) // the game's own font, free (the name fonts come from Generate Art)
+            if (!fonts.Exists(f => f.id == "font_default")) // the game's own font, free
                 fonts.Insert(0, new FontSkin { id = "font_default", displayName = "Classic", price = 0, font = null });
-            // The old Supporter Pack items are ordinary coin items now, even in an older library.
-            foreach (var item in banners)
-                if (item.id == "banner_supporter" && item.storeOnly) { item.storeOnly = false; item.price = 800; item.displayName = "Royal Gold"; }
+            // The old Supporter Pack lettering is an ordinary coin item now, even in an older library.
             foreach (var item in nameStyles)
                 if (item.id == "name_royal" && item.storeOnly) { item.storeOnly = false; item.price = 600; item.displayName = "Royal"; }
             foreach (var item in fonts)
@@ -252,20 +260,16 @@ namespace Palace
             Worlds.AddTo(tables); // the no-table worlds
             LevelRewards.AddTo(this);
 
-            // Card backs and banners drawn in code.
-            backs.RemoveAll(x => !(x is CodeBack) && CodeCosmetics.Backs.Exists(b => b.id == x.id));
-            banners.RemoveAll(x => !(x is CodeBanner) && CodeCosmetics.Banners.Exists(b => b.id == x.id));
-            foreach (var b in CodeCosmetics.Backs)
-                if (!backs.Exists(x => x.id == b.id)) backs.Add(b);
-            foreach (var b in CodeCosmetics.Banners)
-                if (!banners.Exists(x => x.id == b.id)) banners.Add(b);
+            backs = CardDesigns.Backs();
+            banners = CardDesigns.Banners();
+
+            // Everything in a set says which one it's from.
+            foreach (CosmeticCategory c in Enum.GetValues(typeof(CosmeticCategory)))
+                foreach (var item in Items(c))
+                    if (item.collection == null) item.collection = StrikeCollections.Of(item.id)?.name;
 
             ShopPrices.Apply(this);
-
-            // The long run of country flags goes at the end of each list, so the other designs come first.
-            FlagsLast(tables);
-            FlagsLast(backs);
-            FlagsLast(banners);
+            FlagsLast(tables); // a long run of them, so the other designs come first
         }
 
         private static void FlagsLast<T>(List<T> list) where T : CosmeticItem

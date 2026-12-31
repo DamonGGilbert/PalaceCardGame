@@ -1295,7 +1295,7 @@ namespace Palace
             float Reach(float a) // a rough-edged slab, long enough for the whole row
             {
                 float x = Mathf.Cos(a) / (s.Half + u * 0.75f), y = Mathf.Sin(a) / (u * 1.05f);
-                return Mathf.Pow(x * x * x * x + y * y * y * y, -0.25f) * (0.86f + 0.3f * CodeCosmetics.Hash(Mathf.RoundToInt(a * 40f), seed));
+                return Mathf.Pow(x * x * x * x + y * y * y * y, -0.25f) * (0.86f + 0.3f * ArtNoise.Hash(Mathf.RoundToInt(a * 40f), seed));
             }
             var pane = GlassPane.Create(holder, blow, Reach, null, 24, seed, Mathf.Max(2f, u * 0.028f));
             pane.Tint(new Color(0.22f, 0.60f, 1f), new Color(0.90f, 0.98f, 1f), new Color(0.55f, 1f, 1f));

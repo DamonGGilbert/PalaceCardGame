@@ -58,13 +58,12 @@ Assets/
 
 In the Unity menu bar: **Palace → Setup → Run Full Stage 1 Setup**.
 
-This runs three steps in order (you can also run each one on its own from the same menu):
+This runs two steps in order (you can also run each one on its own from the same menu):
 
 | Step | What it does |
 |---|---|
 | **1 – Apply Project Settings** | Landscape-only on phones (both landscape directions allowed). 1920×1080 resizable window on PC. Imports the TextMeshPro default font if it is missing. |
-| **2 – Generate Art** | Draws the card face, card back, suits, felt table, background and UI shapes as PNGs in `Assets/Palace/Art/Generated`. Creates `Settings/CardTheme.asset` and `Settings/TableTheme.asset`. |
-| **3 – Build Prefabs and Game Scene** | Creates `Prefabs/Card.prefab`, `Prefabs/Seat.prefab` and `Scenes/Game.unity` with every reference already connected, then adds the scene to Build Settings. |
+| **2 – Build Prefabs and Scenes** | Creates `Prefabs/Card.prefab`, `Prefabs/Seat.prefab` and `Scenes/Game.unity` with every reference already connected, then adds the scene to Build Settings. |
 
 If Unity asks whether to save the current scene, choose **Save** or **Don't Save** (the Universal 2D template's sample scene isn't needed).
 
@@ -149,8 +148,8 @@ Fields under **"Built automatically – do not assign"** are filled in by the sc
 Design rules: the table is the hero; the UI stays dark and minimal around it. Seats stay upright so names are always readable.
 Number cards use one large centre suit instead of pips, so they read instantly at seat size. Court cards show a large letter inside a thin frame.
 
-All art is drawn from code by `PalaceArtGenerator`, so it is 100% original with no licence concerns.
-To restyle the cards later, edit the colours at the top of that file and re-run **Generate Art**.
+All the art is our own, so there are no licence concerns. The pictures are finished files in the project: tables, worlds, card backs, banners and
+frames were made in Blender with our own scripts, and the card faces and buttons were drawn by a tool that has since been retired.
 
 ---
 

@@ -9,15 +9,10 @@ namespace Palace
         private const float PatchAt = 2.32744f, PanelAt = 2.26728f;   // how far each kind of panel sits from the middle of the ball
         private static readonly Vector3 Axis = new Vector3(0.82f, 0.42f, 0.39f).normalized;
         private static readonly Vector3 Light = new Vector3(-0.45f, 0.62f, 0.64f).normalized;
-        private static readonly Vector3[] rolling = Panels(Axis), facing = Panels(Vector3.forward); // the 12 patches first, then the 20 panels
+        private static readonly Vector3[] panels = Panels(Axis); // the 12 patches first, then the 20 panels
 
         // p is in ball radiuses. turn 0 to 1 is one seamless step of its spin.
-        public static Color Ball(Vector2 p, float turn, Color patch, float radiusPx) => Shade(p, turn, patch, radiusPx, rolling, Axis);
-
-        // The same ball with one dark patch facing you: easiest to recognise when it's tiny.
-        public static Color SmallBall(Vector2 p, Color patch, float radiusPx) => Shade(p, 0f, patch, radiusPx, facing, Vector3.forward);
-
-        private static Color Shade(Vector2 p, float turn, Color patch, float radiusPx, Vector3[] panels, Vector3 axis)
+        public static Color Ball(Vector2 p, float turn, Color patch, float radiusPx)
         {
             float rr = p.sqrMagnitude;
             if (rr > 0.998f) { p *= Mathf.Sqrt(0.998f / rr); rr = 0.998f; }
@@ -25,7 +20,7 @@ namespace Palace
 
             // Spin the point back round the axis (a fifth of a turn looks the same again, so it loops).
             float angle = -turn * Mathf.PI * 0.4f, cos = Mathf.Cos(angle), sin = Mathf.Sin(angle);
-            Vector3 q = turn == 0f ? n : n * cos + Vector3.Cross(axis, n) * sin + axis * (Vector3.Dot(axis, n) * (1f - cos));
+            Vector3 q = turn == 0f ? n : n * cos + Vector3.Cross(Axis, n) * sin + Axis * (Vector3.Dot(Axis, n) * (1f - cos));
 
             float best = -9f, second = -9f;
             int panel = 0;

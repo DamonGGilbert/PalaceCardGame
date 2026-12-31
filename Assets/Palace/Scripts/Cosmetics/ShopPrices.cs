@@ -46,8 +46,12 @@ namespace Palace
             "anim_all_seeing", "anim_violet_rift", "pharaoh", "paper", "train", "dragon", "hole", "kraken"
         };
 
-        // Drawn as whole pictures, but only a little of them moves.
-        private static readonly string[] BarelyMoving = { "anim_gold", "anim_hearts", "anim_rainbow", "anim_glitter", "anim_neon" };
+        // Card backs and banners where a light, a glow or a few sparks move. The rest of the moving ones are whole scenes.
+        private static readonly string[] BarelyMoving =
+        {
+            "anim_gold", "anim_hearts", "anim_rainbow", "anim_glitter", "anim_neon", "strike_circuit", "strike_inferno", "strike_carbon", "strike_frost", "strike_biohazard",
+            "strike_thunder", "strike_blast", "strike_sanctuary", "strike_veil", "strike_ronin", "cbn_strike_frontier", "cbn_strike_encore"
+        };
 
         public static Moves Of(CosmeticItem item)
         {
@@ -57,14 +61,10 @@ namespace Palace
                 case EffectSkin e: return SmallBurns.Contains(e.id) ? Moves.Little : Moves.Scene;
                 case CelebrationSkin w: return SmallWins.Contains(w.id) ? Moves.Little : Moves.Scene;
                 case FrameSkin f: return f.animation == FrameAnimation.None ? Moves.Still : f.grand ? Moves.Scene : Moves.Little;
-                case CodeBack b: return Of(b.id, b.style);
-                case CodeBanner n: return Of(n.id, n.style);
+                case PictureSkin card: return LivingLooks.Of(card) == null ? Moves.Still : BarelyMoving.Any(card.id.EndsWith) ? Moves.Little : Moves.Scene;
                 default: return Moves.Still;
             }
         }
-
-        private static Moves Of(string id, ArtStyle style) =>
-            style.motion == ArtMotion.None ? Moves.Still : BarelyMoving.Any(id.EndsWith) || style.motion != ArtMotion.Tide ? Moves.Little : Moves.Scene;
 
         // The cheapest and dearest of a kind, in coins.
         private static (int from, int to) Range(CosmeticCategory c, Moves m)

@@ -76,7 +76,7 @@ namespace Palace
         private void Awake()
         {
             EnsureBuilt();
-            if (tableTheme != null) tableImage.sprite = tableTheme.CurrentTable; // felt colour chosen in Settings
+            if (tableTheme != null) tableImage.sprite = tableTheme.CurrentTable;
             ApplySizes();
         }
 

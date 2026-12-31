@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Palace.EditorTools
 {
-    // One-click project configuration for Palace: - landscape-only orientation on Android/iOS - 1920x1080 resizable window on Windows - imports the.
+    // One-click set-up: landscape only on phones, a 1920x1080 window on Windows, TextMeshPro's own files, then the prefabs and scenes.
     public static class PalaceProjectSetup
     {
         private static readonly string[] TmpEssentialsPaths =
@@ -18,12 +18,11 @@ namespace Palace.EditorTools
         [MenuItem("Palace/Setup/Run Full Setup", priority = 0)]
         public static void RunAll() => RunAllThen(PalacePlayModeHelper.AfterSetup);
 
-        // Runs steps 1-3 in order, waiting for the TextMeshPro import to finish first.
+        // Runs both steps in order, waiting for the TextMeshPro import to finish first.
         public static void RunAllThen(Action afterwards)
         {
             ApplyProjectSettingsThen(() =>
             {
-                PalaceArtGenerator.GenerateAll();
                 PalaceSceneBuilder.BuildPrefabsAndScene();
                 afterwards?.Invoke();
             });

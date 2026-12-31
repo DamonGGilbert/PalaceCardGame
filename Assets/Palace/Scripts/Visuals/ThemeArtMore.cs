@@ -154,7 +154,7 @@ namespace Palace
                 return glow;
             }
             Color c = Color.clear;
-            float grain = CodeCosmetics.Noise(p * 9f + V(4f, 8f)) * 0.6f + CodeCosmetics.Noise(p * 31f) * 0.4f;
+            float grain = ArtNoise.Noise(p * 9f + V(4f, 8f)) * 0.6f + ArtNoise.Noise(p * 31f) * 0.4f;
             Color stone = Color.Lerp(C(0xA9773A), C(0xE2B872), grain);
             stone = Color.Lerp(stone, C(0xF6D9A0), Mathf.Clamp01(1f - Mathf.Abs(box + 0.02f) / 0.02f) * 0.7f);
             stone = Color.Lerp(stone, C(0x6E4618), Mathf.Clamp01(1.5f - Mathf.Abs(box + 0.09f) / 0.014f) * 0.8f);

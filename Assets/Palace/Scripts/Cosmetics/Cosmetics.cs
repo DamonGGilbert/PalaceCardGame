@@ -34,7 +34,7 @@ namespace Palace
 
         // prices
 
-        // Every coin price in the catalogue (Generate Art) is multiplied by this.
+        // Every coin price in the catalogue is multiplied by this.
         public const int PriceMultiplier = 10;
 
         public static int PriceOf(CosmeticItem item) => item == null ? 0 : item.price * PriceMultiplier;

@@ -15,11 +15,11 @@ namespace Palace
         private float place; // where in its loop this one starts, so cards side by side don't move in step
         private Material worn;
 
-        // Shows the picture at this Resources path, moving the way look says (null: it keeps still).
-        public static void Show(Image image, string path, LivingLook look)
+        // Shows the picture at this Resources path, moving the way look says (null: it keeps still). shape: width over height.
+        public static void Show(Image image, string path, LivingLook look, float shape = 1f)
         {
             var living = image.GetComponent<LivingPicture>();
-            Material material = look != null ? MaterialFor(path, look, image.sprite) : null;
+            Material material = look != null && image.sprite != null ? MaterialFor(path, look, shape) : null;
             if (material == null)
             {
                 if (living == null) return;
@@ -42,11 +42,11 @@ namespace Palace
         // Animations switched on or off in Settings.
         public static void Moves(bool on) => Shader.SetGlobalFloat("_LivingMoves", on ? 1f : 0f);
 
-        private static Material MaterialFor(string path, LivingLook look, Sprite picture)
+        private static Material MaterialFor(string path, LivingLook look, float shape)
         {
             if (made.TryGetValue(path, out Material m) && m != null) return m;
             if (shader == null) shader = Resources.Load<Shader>("Living/LivingPicture");
-            if (shader == null || !shader.isSupported || picture == null) return null;
+            if (shader == null || !shader.isSupported) return null;
             if (bits == null) bits = Resources.Load<Texture2D>("Living/drift");
             m = new Material(shader) { name = path };
             var relief = Resources.Load<Texture2D>(path + "_map");
@@ -54,7 +54,7 @@ namespace Palace
             if (relief != null) m.SetTexture("_Relief", relief);
             if (light != null) m.SetTexture("_Light", light);
             if (bits != null) m.SetTexture("_Bits", bits);
-            m.SetFloat("_Shape", picture.rect.width / picture.rect.height);
+            m.SetFloat("_Shape", shape);
             look.Set(m);
             made[path] = m;
             return m;

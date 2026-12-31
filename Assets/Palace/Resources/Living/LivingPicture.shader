@@ -131,6 +131,15 @@ Shader "Palace/Living Picture"
                 return part.xy + Turn(q, a);
             }
 
+            // Patches that each keep their own time and melt into their neighbours.
+            float Patches(float2 p, float s)
+            {
+                float2 id = floor(p), f = p - id;
+                f = f * f * (3 - 2 * f);
+                float4 a = sin(s + 6.2831853 * float4(Hash(id).x, Hash(id + float2(1, 0)).x, Hash(id + float2(0, 1)).x, Hash(id + 1).x));
+                return lerp(lerp(a.x, a.y, f.x), lerp(a.z, a.w, f.x), f.y);
+            }
+
             // How bright the glowing parts are just now, round about -1 to 1.
             float Beat(float2 p, float t)
             {
@@ -144,7 +153,7 @@ Shader "Palace/Living Picture"
                     float f = frac(s);
                     return max(exp(-f * 34), 0.8 * exp(-abs(f - 0.13) * 40)) * 1.9 - 0.45;
                 }
-                return 0.8 * sin(s + Hash(floor(p * _Glow.w)).x * 6.28);                                    // each on its own
+                return 0.9 * Patches(p * _Glow.w, s);                                                       // each on its own
             }
 
             fixed4 Bits(float2 p, float t, float layer)

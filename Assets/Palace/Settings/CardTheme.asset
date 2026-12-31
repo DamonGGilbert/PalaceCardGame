@@ -13,14 +13,10 @@ MonoBehaviour:
   m_Name: CardTheme
   m_EditorClassIdentifier: Assembly-CSharp::Palace.CardTheme
   face: {fileID: 21300000, guid: 840b925c0b814c84399a933210c9b66f, type: 3}
-  back: {fileID: 21300000, guid: fde2ec0f7d2dd92409befb6821014cbd, type: 3}
+  back: {fileID: 21300000, guid: 06cb3ed7da0bcc261af1685d6d08604e, type: 3}
   shadow: {fileID: 21300000, guid: cef9bb34b9b88cf48b9019f33603832e, type: 3}
   glow: {fileID: 21300000, guid: 9c274a0a954ab6041a98d3a0dd02e54f, type: 3}
   outline: {fileID: 21300000, guid: 812c6577121a6404d8c2b8892224f68d, type: 3}
-  backVariants:
-  - {fileID: 21300000, guid: fde2ec0f7d2dd92409befb6821014cbd, type: 3}
-  - {fileID: 21300000, guid: 0954221cf2ef23c4f8be80fb35b45022, type: 3}
-  - {fileID: 21300000, guid: 2dc4657bcdba6fb4bb6b955e9ba9c65c, type: 3}
   clubs: {fileID: 21300000, guid: 92aa8f74ee279ef4eb681d35720376d0, type: 3}
   diamonds: {fileID: 21300000, guid: 86d02f9e7f691ef4e8ae1b6554179bb7, type: 3}
   hearts: {fileID: 21300000, guid: 7460eb042b9493445b0c8657f35c7788, type: 3}

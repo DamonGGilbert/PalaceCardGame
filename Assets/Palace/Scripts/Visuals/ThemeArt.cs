@@ -24,10 +24,6 @@ namespace Palace
             dst = new Color(rgb.r, rgb.g, rgb.b, outA);
         }
 
-        // Puts a drawing (with its own alpha) over a solid background.
-        public static Color Over(Color under, Color art) => new Color(
-            Mathf.Lerp(under.r, art.r, art.a), Mathf.Lerp(under.g, art.g, art.a), Mathf.Lerp(under.b, art.b, art.a), under.a);
-
         private static readonly Color Ink = new Color(0.16f, 0.08f, 0.16f);
 
         // A koi swimming right: white with red patches, fins and a forked tail. sway bends it.

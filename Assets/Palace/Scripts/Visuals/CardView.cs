@@ -285,8 +285,8 @@ namespace Palace
             face.sprite = theme.Face;
             // A seat can show its own player's card back (friends see yours on your table cards); otherwise yours.
             BackSkin skin = backOverride ?? theme.backSkin;
-            back.sprite = backOverride != null && backOverride.Back != null ? backOverride.Back : theme.CurrentBack;
-            CosmeticAnimator.Apply(back, skin);
+            if (skin != null && skin.Picture != null) skin.ShowOn(back);
+            else back.sprite = theme.back;
             courtFrame.sprite = theme.outline;
             dim.sprite = theme.Face;
 

@@ -79,8 +79,8 @@ namespace Palace
             Vector2 size = new Vector2(150f, 150f);
             switch (item)
             {
-                case BackSkin back: picture = back.Back; size = new Vector2(104f, 146f); break;
-                case BannerSkin banner: picture = banner.Plate; size = new Vector2(200f, 50f); break;
+                case BackSkin back: picture = back.Picture; size = new Vector2(104f, 146f); break;
+                case BannerSkin banner: picture = banner.Picture; size = new Vector2(200f, 50f); break;
                 case FrameSkin frame: picture = frame.Sprite; size = new Vector2(160f, 160f); break;
                 case EffectSkin fx:
                 {
@@ -106,10 +106,10 @@ namespace Palace
             if (picture != null)
             {
                 var img = UIBuild.Image("Reward", t, picture, earned || isNext ? tint : new Color(tint.r * 0.55f, tint.g * 0.55f, tint.b * 0.55f, tint.a), size, new Vector2(0f, 28f));
-                img.preserveAspect = true;
                 img.raycastTarget = false;
                 if (item is FrameSkin f) FrameAnimator.Apply(img, f);
-                else if (item is BackSkin || item is BannerSkin) CosmeticAnimator.Apply(img, item); // the animated designs move here too
+                else if (item is PictureSkin card) card.ShowOn(img); // the moving designs move here too
+                else img.preserveAspect = true;
             }
 
             string name = r.ItemId == null ? Loc.F("{0} coins", r.Coins) : Loc.T(item != null ? item.displayName : r.ItemId);

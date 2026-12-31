@@ -67,7 +67,7 @@
 - [x] Curved hand fan; hand order by rank or by suit (S key toggles in game)
 - [x] PC keyboard: 1-9 pick, Enter/Space play, P pick up, H/L sevens, J Q K A / 2-9 / B for Aces, V pile, F speed, Esc menu
 - [x] Cloud save code: guest backup + optional Unity account sign-in, merging that never loses unlocks or purchases
-- [ ] **You:** open the project, run **Palace → Setup → 2 - Generate Art** (paints the flags), then play-test
+- [x] The "Generate Art" step is gone: every picture is now a finished file in the project
 - [ ] **You:** to switch cloud save on, follow Docs/Cloud-Save-Setup.md (install Cloud Save, enable Player Accounts)
 
 ## Tutorial, bot skill levels, progression ✅ (code) — needs a check in the editor
@@ -114,7 +114,6 @@
       2–15. Shown in your seat; online players see each other's; computer players have their own
 - [x] Menu animations: bobbing title and cards, buttons pop in and squish
       when pressed, screens pop open, pulsing challenges dot (all off with Settings → Animations: Off)
-- [x] Unity offers to run Generate Art when it's missing (flags, cosmetics and the painted table need it)
 - [x] 32 more country flags (42 in all): Netherlands, Belgium, Luxembourg, Austria, Switzerland, Sweden, Norway,
       Denmark, Finland, Iceland, Greece, Czechia, Hungary, Romania, Bulgaria, Ukraine, Russia, Lithuania, Latvia,
       Estonia, Armenia, Turkey, Japan, Vietnam, India, Nigeria, Ivory Coast, Mali, Jamaica, Colombia, Peru, Chile.
@@ -145,7 +144,7 @@
 - All cosmetic prices are x10 (`Cosmetics.PriceMultiplier`): flag tables 2,500 coins, flag backs 1,500, flag banners
   1,000, Water effect 5,000, Lagoon table 4,000, Midnight Gold deck 3,000. Coin rewards and coin packs are unchanged.
 
-## Heavy customisation round ✅ (code) — needs Generate Art / Rebuild Name Fonts once
+## Heavy customisation round ✅
 - [x] Coin packs scaled up: 6,000 / 18,000 / 50,000 coins, Supporter Pack 60,000; rewarded ad 500 coins
       (product ids unchanged, so nothing to redo in the stores)
 - [x] **Font** tab: 12 name fonts from Google Fonts (licences in Assets/Palace/Fonts/Names): Righteous, Bangers,
@@ -179,7 +178,7 @@
       Android adaptive icon. iOS builds also need a Mac with Xcode
 - [ ] **You:** set your company name (Project Settings → Player) before launch
 
-## Premium range ✅ (code) — Unity offers to paint it ("Regenerate Premium Cosmetics")
+## Premium range ✅
 - [x] 8 premium card backs (15,000–25,000 coins): Carbon Fibre, Neon Grid, Marble, Gold Filigree, Royal Damask, Galaxy,
       Dragon Scale, Holographic
 - [x] 5 premium decks (28,000–35,000): Royal Ivory, Obsidian Gold, Rose Quartz, Emerald Prestige, Neon Noir
@@ -532,7 +531,13 @@
       slide past far ones as it looks from player to player, and lights pulse (`Living/LivingWorld.shader`, `Resources/Worlds`)
 - [x] The Shattered Illusion burn, Ascension and Take Flight use the new hall, ring and feathers
 - [x] About 1,900 lines of old painting code removed. The worlds load as pictures, so nothing has to be painted first
-- [x] Phone picture formats set for the tables and worlds, which should cut the download a lot
+- [x] All 152 card backs and 128 banners redrawn the same way. Each has its own name, a collection and a line about it. The moving ones really move: wheels turn,
+      snow falls, flames lick and light runs through the crystals
+- [x] The shop shows the collection under each name, and searching for a collection finds everything in it. Premium items have a small gold star instead of a
+      wide tag that covered the picture
+- [x] At the table, each opponent's hand shows their own card back instead of yours
+- [x] The old card painting code and the 98 pictures it made have gone, and so has the "Generate Art" step
+- [x] Phone picture formats set for the tables, worlds, card backs and banners, which should cut the download a lot
 - [ ] Measure the download size with a phone build before uploading version 8 (Google's limit is 200 MB)
 - [ ] Not yet tried on a real phone
-- [ ] Next: card backs and banners are drawn but not in the game yet. After those: name styles, decks, profile pictures, names, sounds and the eight characters
+- [ ] Next: name styles, decks, profile pictures, new names for everything else, sounds and the eight characters

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Palace.EditorTools
 {
-    // Makes play-testing foolproof: - If the Palace scenes haven't been built yet.
+    // Play always starts at the main menu, and Unity offers to run the set-up if the scenes haven't been built.
     [InitializeOnLoad]
     public static class PalacePlayModeHelper
     {

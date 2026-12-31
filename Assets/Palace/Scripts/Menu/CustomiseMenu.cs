@@ -35,7 +35,7 @@ namespace Palace
         private float dressingWidth, gridWidth;
         private float tileScale = 1f;     // tiles are drawn at one size and scaled up to fill the width
         private float CellWidth => 374f * tileScale;
-        private float RowHeight => 290f * tileScale;
+        private float RowHeight => 310f * tileScale;
 
         // Tiles are only built near the part you can see, and the rest are hidden, so long tabs stay quick.
         private sealed class Slot
@@ -282,13 +282,13 @@ namespace Palace
             clearSearch.SetActive(false);
         }
 
-        // True if the item's name (as shown, or in English) contains the search text.
+        // True if the item's name (as shown, or in English) or its collection contains the search text.
         private bool Matches(CosmeticItem item)
         {
             if (filter.Length == 0) return true;
             const StringComparison any = StringComparison.OrdinalIgnoreCase;
             string name = item.displayName ?? "";
-            return name.IndexOf(filter, any) >= 0 || Loc.T(name).IndexOf(filter, any) >= 0;
+            return name.IndexOf(filter, any) >= 0 || Loc.T(name).IndexOf(filter, any) >= 0 || (item.collection ?? "").IndexOf(filter, any) >= 0;
         }
 
         // Open straight on the Shop tab (e.g. from a "get coins" prompt).
@@ -424,11 +424,7 @@ namespace Palace
             }
 
             var lib = CosmeticLibrary.Instance;
-            if (lib == null)
-            {
-                message.text = Loc.T("Run Palace > Setup > Run Full Setup to create the cosmetics.");
-                return;
-            }
+            if (lib == null) return;
 
             searchBox.SetActive(true);
             if (ownedBar != null) ownedBar.SetActive(true);
@@ -439,8 +435,8 @@ namespace Palace
             for (int i = 0; i < items.Count; i++)
             {
                 var item = items[i];
-                bool moves = item is EffectSkin || item is CelebrationSkin;
-                AddSlot(SlotPosition(i), slot => BuildTile(item, slot), moves ? () => AvatarArt.PaintAll(() => Pictures(item), null, false) : (Action)null);
+                Action warm = item is PictureSkin card ? card.LoadAhead : item is EffectSkin || item is CelebrationSkin ? () => AvatarArt.PaintAll(() => Pictures(item), null, false) : (Action)null;
+                AddSlot(SlotPosition(i), slot => BuildTile(item, slot), warm);
             }
             shownCount = items.Count;
             ShowNearbySlots();
@@ -509,15 +505,16 @@ namespace Palace
         private void BuildTile(CosmeticItem item, Transform slot)
         {
             bool equipped = Cosmetics.IsEquipped(category, item);
-            // Animated items and the sets they belong to have a fine gold edge and a tag.
+            // Animated items and the sets they belong to have a fine gold edge and a star.
             Color? edge = equipped ? UIKit.Gold : item.premium ? new Color(1f, 0.78f, 0.3f, 0.5f) : (Color?)null;
             Transform t = ShopLook.Tile(slot, out Transform holder, edge);
             BuildPreview(item, holder);
             PlayBadge(item, holder);
             ShopLook.Tap(t, () => TryOn(item, t));
             if (picked == item) MarkPicked(t);
-            if (item.premium) ShopLook.Tag(t, item.storeOnly ? Loc.F("LEVEL {0}", LevelRewards.LevelOf(item.id)) : "PREMIUM", UIKit.Gold, UIKit.Ink);
-            ShopLook.Name(t, item.displayName);
+            if (item.storeOnly && item.collection == null) ShopLook.Tag(t, Loc.F("LEVEL {0}", LevelRewards.LevelOf(item.id)), UIKit.Gold, UIKit.Ink);
+            else if (item.premium) ShopLook.Star(t);
+            ShopLook.Name(t, item.displayName, item.collection);
             ItemAction(t, item);
         }
 
@@ -575,9 +572,12 @@ namespace Palace
                 }
                 case BannerSkin banner:
                 {
-                    var plate = UIBuild.Image("Banner", tile, banner is IAnimatedArt ? null : banner.Plate, banner.tint, new Vector2(280f, 58f), centre);
-                    plate.type = Image.Type.Sliced;
-                    CosmeticAnimator.Apply(plate, banner, true); // painted in the background (lots show at once); animated banners move here too
+                    banner.ShowOn(UIBuild.Image("Banner", tile, null, Color.white, new Vector2(284f, 71f), centre)); // the moving ones move here too
+                    break;
+                }
+                case BackSkin back:
+                {
+                    back.ShowOn(UIBuild.Image("Back", tile, null, Color.white, new Vector2(107f, 150f), centre));
                     break;
                 }
                 case NameStyle style:
@@ -621,14 +621,6 @@ namespace Palace
                 case CelebrationSkin win:
                     CelebrationPreview(tile, win.style, area, centre);
                     break;
-                case BackSkin backSkin when backSkin.preview == null:
-                {
-                    // Card backs drawn in code: the back itself (animated ones move here too).
-                    var img = UIBuild.Image("Back", tile, backSkin is IAnimatedArt ? null : backSkin.Back, Color.white, new Vector2(107f, 150f), centre);
-                    img.preserveAspect = true;
-                    CosmeticAnimator.Apply(img, backSkin, true); // painted in the background (131 backs would freeze the screen)
-                    break;
-                }
                 case TableSkin place when place.world != TableWorld.None:
                 {
                     // A no-table world: the whole place, stirring now and then.
@@ -744,6 +736,15 @@ namespace Palace
 
         private void OpenPreview(CosmeticItem item) => OpenPreview(item, false);
 
+        // What it is and the family it's from, like "Card back · The Toy Box".
+        private static string KindOf(CosmeticItem item)
+        {
+            string kind = Loc.T(RewardBag.CategoryName(ItemReveal.CategoryOf(item)));
+            if (item.premium && !item.storeOnly) kind = Loc.F("premium {0}", kind);
+            bool family = item.collection != null && item.collection != item.displayName;
+            return char.ToUpperInvariant(kind[0]) + kind.Substring(1) + (family ? "  ·  " + Loc.T(item.collection) : "");
+        }
+
         // Over the Customise screen while it's open, otherwise over the whole menu.
         private Transform PromptParent => ItemReveal.Over != null ? ItemReveal.Over : (screen != null && screen.activeInHierarchy) || RevealParent == null ? screen.transform : (Transform)RevealParent;
 
@@ -759,22 +760,33 @@ namespace Palace
             previewOverlay = shade.gameObject;
             Transform b = UIKit.PopupPanel(shade.transform, new Vector2(1160f, won || buy != null ? 830f : 760f)); // taps on its wood don't count as "outside"
             CosmeticCategory itemCategory = ItemReveal.CategoryOf(item);
+            void Line(string text, float size, float y, Color colour)
+            {
+                if (text != null) UIKit.Label(b, text, size, new Vector2(1060f, size * 1.4f), new Vector2(0f, y), TextAlignmentOptions.Center, colour, true);
+            }
             if (won)
             {
                 AudioManager.Play(Sfx.Win, 0.6f);
                 UIKit.Label(b, Loc.F(bought ? "You bought a new {0}!" : item.storeOnly ? "Level reward: a new {0}!" : "You won a new {0}!", Loc.T(RewardBag.CategoryName(itemCategory))), 46f, new Vector2(1000f, 64f), new Vector2(0f, 342f),
                     TextAlignmentOptions.Center, UIKit.Gold, true);
-                UIKit.Label(b, item.displayName, 36f, new Vector2(1000f, 50f), new Vector2(0f, 286f), TextAlignmentOptions.Center, UIKit.Text, true);
+                Line(item.displayName, 36f, 288f, UIKit.Text);
+                Line(item.about ?? item.collection, 25f, 244f, UIKit.Muted);
             }
             else if (buy != null)
             {
-                UIKit.Label(b, item.displayName, 46f, new Vector2(1000f, 64f), new Vector2(0f, 342f), TextAlignmentOptions.Center, UIKit.Gold, true);
-                string kind = Loc.T(RewardBag.CategoryName(itemCategory));
-                UIKit.Label(b, char.ToUpperInvariant(kind[0]) + kind.Substring(1), 30f, new Vector2(1000f, 44f), new Vector2(0f, 290f), TextAlignmentOptions.Center, UIKit.Muted, true);
+                Line(item.displayName, 46f, 342f, UIKit.Gold);
+                Line(KindOf(item), 28f, 291f, UIKit.Muted);
+                Line(item.about, 25f, 249f, UIKit.Text);
             }
-            else UIKit.Label(b, item.displayName, 46f, new Vector2(1000f, 64f), new Vector2(0f, 322f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            else
+            {
+                Line(item.displayName, 46f, 328f, UIKit.Gold);
+                Line(KindOf(item), 28f, 279f, UIKit.Muted);
+                Line(item.about, 25f, 241f, UIKit.Text);
+            }
 
-            var stage = UIBuild.Rect("Stage", b, won || buy != null ? new Vector2(1100f, 470f) : new Vector2(1100f, 540f), won || buy != null ? new Vector2(0f, -20f) : new Vector2(0f, 8f));
+            bool tall = !won && buy == null && item.about == null;
+            var stage = UIBuild.Rect("Stage", b, new Vector2(1100f, tall ? 515f : 470f), new Vector2(0f, won || buy != null ? -23f : tall ? -4f : -26f));
             stage.gameObject.AddComponent<RectMask2D>();
             bool animated = item is EffectSkin || item is CelebrationSkin;
             Action replay = null;
@@ -821,10 +833,11 @@ namespace Palace
             }
             else
             {
-                // The tile's own picture, two and a half times the size.
-                var holder = UIBuild.Rect("Big", stage, new Vector2(350f, 300f), new Vector2(0f, -125f));
+                // The tile's own picture, much bigger.
+                float times = item is BackSkin ? 3f : item is BannerSkin ? 3.2f : 2.5f;
+                var holder = UIBuild.Rect("Big", stage, new Vector2(350f, 300f), new Vector2(0f, -50f * times));
                 BuildPreview(item, holder);
-                holder.localScale = Vector3.one * 2.5f;
+                holder.localScale = Vector3.one * times;
             }
 
             bool canReplay = replay != null && GameSettings.AnimationScale > 0f;
@@ -1020,7 +1033,7 @@ namespace Palace
             AddPreviewTap(item, holder);
             string off = "-" + deal.PercentOff + "%";
             ShopLook.Tag(t, best ? off + "  " + Loc.T(super ? "Super deal" : "Deal of the day") : off, best ? hot : UIKit.Gold, best ? Color.white : UIKit.Ink);
-            ShopLook.Name(t, item.displayName);
+            ShopLook.Name(t, item.displayName, item.collection);
             if (owned)
             {
                 if (Cosmetics.IsEquipped(deal.Category, item)) ShopLook.Worn(t);

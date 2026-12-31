@@ -95,7 +95,7 @@ namespace Palace
                 }
                 if (!MysteryCards.IsUnlocked(i))
                 {
-                    Back(t, new Vector2(0f, 30f), new Color(0.25f, 0.25f, 0.25f, 0.9f));
+                    DailyGamesPanel.Back(t, new Vector2(0f, 30f), CardW, CardH).color = new Color(0.25f, 0.25f, 0.25f, 0.9f);
                     UIKit.Label(t, Loc.F("Unlocks at level {0}", MysteryCards.UnlockLevel(i)), 24f, new Vector2(300f, 60f), new Vector2(0f, -150f),
                         TextAlignmentOptions.Center, UIKit.Text, true).textWrappingMode = TextWrappingModes.Normal;
                     continue;
@@ -116,25 +116,15 @@ namespace Palace
                     var glow = UIBuild.Image("Glow", t, FxSprites.Dot, new Color(1f, 0.8f, 0.3f, 0.8f), new Vector2(CardW * 1.7f, CardH * 1.5f), new Vector2(0f, 30f));
                     glow.raycastTarget = false;
                     glow.gameObject.AddComponent<Pulse>().Amount = 0.08f;
-                    Back(t, new Vector2(0f, 30f), Color.white);
+                    DailyGamesPanel.Back(t, new Vector2(0f, 30f), CardW, CardH);
                     UIKit.Button(t, "Turn over!", new Vector2(250f, 64f), new Vector2(0f, -170f), () => RevealSlot(slot), true, 26f);
                 }
                 else
                 {
-                    Back(t, new Vector2(0f, 30f), Color.white);
+                    DailyGamesPanel.Back(t, new Vector2(0f, 30f), CardW, CardH);
                     timers[i] = UIKit.Label(t, Countdown(i), 22f, new Vector2(300f, 40f), new Vector2(0f, -170f), TextAlignmentOptions.Center, UIKit.Text, true);
                 }
             }
-        }
-
-        // The player's card back (the one they've chosen in Customise).
-        private Image Back(Transform parent, Vector2 pos, Color tint)
-        {
-            Sprite back = Cosmetics.Back != null ? Cosmetics.Back.Back : null;
-            if (back == null && CosmeticLibrary.Instance != null && CosmeticLibrary.Instance.backs.Count > 0) back = CosmeticLibrary.Instance.backs[0].Back;
-            var img = UIBuild.Image("Back", parent, back, back != null ? tint : new Color(0.5f, 0.15f, 0.12f), new Vector2(CardW, CardH), pos);
-            img.preserveAspect = true;
-            return img;
         }
 
         // A turned-over card, exactly as it looks in a game with the player's chosen cards, plus what it gave.
@@ -178,7 +168,7 @@ namespace Palace
                 new Vector2(1000f, 40f), new Vector2(0f, 195f), TextAlignmentOptions.Center, UIKit.Muted);
             for (int i = 0; i < MysteryCards.Choices; i++)
             {
-                var back = Back(chooser, new Vector2((i - 2) * 210f, 0f), Color.white);
+                var back = DailyGamesPanel.Back(chooser, new Vector2((i - 2) * 210f, 0f), CardW, CardH);
                 back.raycastTarget = true;
                 var button = back.gameObject.AddComponent<Button>();
                 back.gameObject.AddComponent<ButtonBounce>();

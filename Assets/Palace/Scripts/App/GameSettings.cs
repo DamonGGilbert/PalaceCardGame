@@ -9,8 +9,6 @@ namespace Palace
 
         public static readonly string[] AnimationNames = { "Off", "Fast", "Normal" };
         public static readonly string[] FrameRateNames = { "Normal", "High" };
-        public static readonly string[] TableColourNames = { "Pub", "Green", "Blue", "Red" };
-        public static readonly string[] CardBackNames = { "Pub", "Burgundy", "Navy" };
         public static readonly string[] BotSpeedNames = { "Relaxed", "Normal", "Quick" };
 
         // Single player game speed: 0 = x1, 1 = x2, 2 = x4 (the Speed button at the top left).
@@ -50,18 +48,6 @@ namespace Palace
         {
             get => PlayerPrefs.GetInt("palace.fps", 1);
             set { PlayerPrefs.SetInt("palace.fps", value); ApplyFrameRate(); }
-        }
-
-        public static int TableColour
-        {
-            get => PlayerPrefs.GetInt("palace.table", 0);
-            set => PlayerPrefs.SetInt("palace.table", value);
-        }
-
-        public static int CardBack
-        {
-            get => PlayerPrefs.GetInt("palace.back", 0);
-            set => PlayerPrefs.SetInt("palace.back", value);
         }
 
         public const string NoName = "You"; // until the player types one
