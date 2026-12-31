@@ -541,3 +541,4 @@
 - [ ] Measure the download size with a phone build before uploading version 8 (Google's limit is 200 MB)
 - [ ] Not yet tried on a real phone
 - [ ] Next: name styles, decks, profile pictures, new names for everything else, sounds and the eight characters
+- [x] Tapping anything in the shop, owned or not, opens it big with the choice to buy it, equip it or go back. Profile pictures and today's deals too

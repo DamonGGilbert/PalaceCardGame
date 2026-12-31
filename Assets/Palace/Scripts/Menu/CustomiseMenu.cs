@@ -469,24 +469,33 @@ namespace Palace
             bool using_ = chosen == i;
             Transform t = ShopLook.Tile(slot, out Transform holder, using_ ? UIKit.Gold : (Color?)null);
 
-            if (i < 0)
-            {
-                // The default: the first letter of your name on your seat colour.
-                var circle = UIBuild.Image("Initial", holder, UIKit.CircleSprite, new Color(0.75f, 0.32f, 0.25f), new Vector2(136f, 136f), new Vector2(0f, 50f));
-                string initial = string.IsNullOrEmpty(GameSettings.PlayerName) ? "?" : GameSettings.PlayerName.Substring(0, 1).ToUpperInvariant();
-                UIBuild.Text("Letter", circle.transform, initial, 80f, Color.white, new Vector2(150f, 150f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Font, true, false);
-            }
-            else
-            {
-                var img = UIBuild.Image("Picture", holder, AvatarArt.Get(i), unlocked ? Color.white : new Color(0.35f, 0.35f, 0.35f, 0.9f), new Vector2(136f, 136f), new Vector2(0f, 50f));
-                img.preserveAspect = true;
-            }
+            DrawPicture(holder, i, 136f, new Vector2(0f, 50f), unlocked);
 
             string name = i < 0 ? "Your initial" : AvatarArt.NameOf(i);
             ShopLook.Name(t, name);
-            ShopLook.Tap(t, () => TryOnPicture(index, t));
+            ShopLook.Tap(t, () =>
+            {
+                TryOnPicture(index, t);
+                OpenPicturePrompt(index, false);
+            });
             if (pickedPicture == index) MarkPicked(t);
             PictureAction(t, index);
+        }
+
+        private static void DrawPicture(Transform parent, int index, float size, Vector2 at, bool unlocked)
+        {
+            if (index < 0)
+            {
+                // The default: the first letter of your name on your seat colour.
+                var circle = UIBuild.Image("Initial", parent, UIKit.CircleSprite, new Color(0.75f, 0.32f, 0.25f), Vector2.one * size, at);
+                circle.raycastTarget = false;
+                string initial = string.IsNullOrEmpty(GameSettings.PlayerName) ? "?" : GameSettings.PlayerName.Substring(0, 1).ToUpperInvariant();
+                UIBuild.Text("Letter", circle.transform, initial, size * 0.59f, Color.white, Vector2.one * size * 1.1f, Vector2.zero, TextAlignmentOptions.Center, UIKit.Font, true, false);
+                return;
+            }
+            var img = UIBuild.Image("Picture", parent, AvatarArt.Get(index), unlocked ? Color.white : new Color(0.35f, 0.35f, 0.35f, 0.9f), Vector2.one * size, at);
+            img.preserveAspect = true;
+            img.raycastTarget = false;
         }
 
         private void PictureAction(Transform t, int index)
@@ -510,7 +519,11 @@ namespace Palace
             Transform t = ShopLook.Tile(slot, out Transform holder, edge);
             BuildPreview(item, holder);
             PlayBadge(item, holder);
-            ShopLook.Tap(t, () => TryOn(item, t));
+            ShopLook.Tap(t, () =>
+            {
+                TryOn(item, t);
+                OpenChoice(item);
+            });
             if (picked == item) MarkPicked(t);
             if (item.storeOnly && item.collection == null) ShopLook.Tag(t, Loc.F("LEVEL {0}", LevelRewards.LevelOf(item.id)), UIKit.Gold, UIKit.Ink);
             else if (item.premium) ShopLook.Star(t);
@@ -749,16 +762,17 @@ namespace Palace
         private Transform PromptParent => ItemReveal.Over != null ? ItemReveal.Over : (screen != null && screen.activeInHierarchy) || RevealParent == null ? screen.transform : (Transform)RevealParent;
 
         // The big preview. won = an item just gained (won, or bought when bought is true).
-        // buy = asking before coins are spent, at this price.
-        private void OpenPreview(CosmeticItem item, bool won, bool bought = false, Action buy = null, int price = 0)
+        // buy = asking before coins are spent, at this price. choose = tapped in the shop: equip it, or how to get it.
+        private void OpenPreview(CosmeticItem item, bool won, bool bought = false, Action buy = null, int price = 0, bool choose = false)
         {
+            bool asks = won || buy != null || choose;
             ClosePreview();
             var shade = UIBuild.StretchImage("Preview", PromptParent, null, new Color(0f, 0f, 0f, 0.78f));
             shade.raycastTarget = true;
             shade.transform.SetAsLastSibling();
             UIKit.Bleed(shade.rectTransform);
             previewOverlay = shade.gameObject;
-            Transform b = UIKit.PopupPanel(shade.transform, new Vector2(1160f, won || buy != null ? 830f : 760f)); // taps on its wood don't count as "outside"
+            Transform b = UIKit.PopupPanel(shade.transform, new Vector2(1160f, asks ? 830f : 760f)); // taps on its wood don't count as "outside"
             CosmeticCategory itemCategory = ItemReveal.CategoryOf(item);
             void Line(string text, float size, float y, Color colour)
             {
@@ -772,7 +786,7 @@ namespace Palace
                 Line(item.displayName, 36f, 288f, UIKit.Text);
                 Line(item.about ?? item.collection, 25f, 244f, UIKit.Muted);
             }
-            else if (buy != null)
+            else if (asks)
             {
                 Line(item.displayName, 46f, 342f, UIKit.Gold);
                 Line(KindOf(item), 28f, 291f, UIKit.Muted);
@@ -785,8 +799,8 @@ namespace Palace
                 Line(item.about, 25f, 241f, UIKit.Text);
             }
 
-            bool tall = !won && buy == null && item.about == null;
-            var stage = UIBuild.Rect("Stage", b, new Vector2(1100f, tall ? 515f : 470f), new Vector2(0f, won || buy != null ? -23f : tall ? -4f : -26f));
+            bool tall = !asks && item.about == null;
+            var stage = UIBuild.Rect("Stage", b, new Vector2(1100f, tall ? 515f : 470f), new Vector2(0f, asks ? -23f : tall ? -4f : -26f));
             stage.gameObject.AddComponent<RectMask2D>();
             bool animated = item is EffectSkin || item is CelebrationSkin;
             Action replay = null;
@@ -840,6 +854,7 @@ namespace Palace
                 holder.localScale = Vector3.one * times;
             }
 
+            void Ask(string text) => UIKit.Label(b, text, 32f, new Vector2(1060f, 46f), new Vector2(0f, -290f), TextAlignmentOptions.Center, UIKit.Text, true);
             bool canReplay = replay != null && GameSettings.AnimationScale > 0f;
             if (won)
             {
@@ -869,40 +884,65 @@ namespace Palace
             }
             else if (buy != null)
             {
-                UIKit.Label(b, Loc.F("Buy it for {0} coins? You'll have {1} left.", Cosmetics.Amount(price), Cosmetics.Amount(Cosmetics.Coins - price)), 32f,
-                    new Vector2(1060f, 46f), new Vector2(0f, -290f), TextAlignmentOptions.Center, UIKit.Text, true);
-                float x = canReplay ? -320f : -170f;
+                int left = Cosmetics.Coins - price;
+                Ask(left >= 0 ? Loc.F("Buy it for {0} coins? You'll have {1} left.", Cosmetics.Amount(price), Cosmetics.Amount(left))
+                    : Loc.F("This costs {0} coins. You need {1} more.", Cosmetics.Amount(price), Cosmetics.Amount(-left)));
+                float x = left < 0 ? (canReplay ? -150f : 0f) : canReplay ? -320f : -170f;
                 if (canReplay) { UIKit.Button(b, "Play again", new Vector2(260f, 70f), new Vector2(x, -362f), () => replay(), false, 28f); x += 300f; }
-                UIKit.Button(b, "Go back", new Vector2(260f, 70f), new Vector2(x, -362f), ClosePreview, false, 28f);
-                var yes = UIKit.Button(b, Loc.F("Buy  {0}", Cosmetics.Amount(price)), new Vector2(300f, 70f), new Vector2(x + 320f, -362f), () => { ClosePreview(); buy(); }, true, 28f);
-                yes.name = "Button Confirm buy";
-                yes.interactable = false; // for a moment, so a double tap can't buy it
-                shade.StartCoroutine(Ready(yes));
+                UIKit.Button(b, "Go back", new Vector2(260f, 70f), new Vector2(x, -362f), ClosePreview, left < 0, 28f);
+                if (left >= 0)
+                {
+                    var yes = UIKit.Button(b, Loc.F("Buy  {0}", Cosmetics.Amount(price)), new Vector2(300f, 70f), new Vector2(x + 320f, -362f), () => { ClosePreview(); buy(); }, true, 28f);
+                    yes.name = "Button Confirm buy";
+                    yes.interactable = false; // for a moment, so a double tap can't buy it
+                    shade.StartCoroutine(Ready(yes));
+                }
             }
             else
             {
+                bool equipped = choose && Cosmetics.IsEquipped(itemCategory, item), canEquip = choose && !equipped && Cosmetics.Owns(item);
+                if (choose) Ask(equipped ? Loc.T("You have this equipped.") : canEquip ? Loc.T("Do you want to equip it?") : HowToGet(item));
+                float y = choose ? -362f : -322f;
                 // Things you own can go on your player card (not offered when looking at a player card).
                 bool canShow = Showcase.CanShow(item) && screen != null && screen.activeInHierarchy;
-                int count = 1 + (canReplay ? 1 : 0) + (canShow ? 1 : 0);
-                float x = -(count - 1) * 160f;
-                if (canReplay) { UIKit.Button(b, "Play again", new Vector2(260f, 70f), new Vector2(x, -322f), () => replay(), false, 28f); x += 320f; }
+                int count = 1 + (canReplay ? 1 : 0) + (canShow ? 1 : 0) + (canEquip ? 1 : 0);
+                float step = count > 3 ? 275f : 320f, x = -(count - 1) * step * 0.5f;
+                if (canReplay) { UIKit.Button(b, "Play again", new Vector2(260f, 70f), new Vector2(x, y), () => replay(), false, 28f); x += step; }
                 if (canShow)
                 {
                     Button show = null;
-                    show = UIKit.Button(b, Showcase.Has(item) ? "Stop showing" : "Show off", new Vector2(300f, 70f), new Vector2(x, -322f), () =>
+                    show = UIKit.Button(b, Showcase.Has(item) ? "Stop showing" : "Show off", new Vector2(260f, 70f), new Vector2(x, y), () =>
                     {
                         Showcase.Toggle(item);
                         AudioManager.Play(Sfx.Select, 0.7f);
                         UIKit.SetButtonLabel(show, Showcase.Has(item) ? "Stop showing" : "Show off");
                         message.text = Loc.F("Your player card shows {0} of {1} items.", Showcase.Mine.Count, Showcase.Max);
                     }, false, 28f);
-                    x += 320f;
+                    x += step;
                 }
-                UIKit.Button(b, "Close", new Vector2(260f, 70f), new Vector2(x, -322f), ClosePreview, true, 28f);
+                UIKit.Button(b, choose ? "Go back" : "Close", new Vector2(260f, 70f), new Vector2(x, y), ClosePreview, !canEquip, 28f);
+                if (canEquip)
+                    UIKit.Button(b, "Equip Item", new Vector2(260f, 70f), new Vector2(x + step, y), () =>
+                    {
+                        ClosePreview();
+                        Equip(item);
+                    }, true, 28f);
             }
             // Tapping the dark area outside the box closes it too.
             shade.gameObject.AddComponent<Button>().onClick.AddListener(ClosePreview);
         }
+
+        // Tapped in the shop: see it big, then buy it, equip it or go back.
+        private void OpenChoice(CosmeticItem item)
+        {
+            if (Cosmetics.Owns(item) || item.storeOnly || SeasonalEvents.IsEventItem(item.id)) OpenPreview(item, false, choose: true);
+            else AskThenBuy(item);
+        }
+
+        // For things coins can't buy.
+        private static string HowToGet(CosmeticItem item) =>
+            item.storeOnly ? Loc.F("Reach level {0} to unlock it.", LevelRewards.LevelOf(item.id))
+            : SeasonalEvents.EventOf(item.id) is SeasonalEvents.SeasonEvent e ? Loc.F("Play during {0} to earn it.", Loc.T(e.Name)) : "";
 
         private static IEnumerator Ready(Button button)
         {
@@ -918,12 +958,14 @@ namespace Palace
             b.onClick.Invoke();
             return true;
         }
-        public void TestAskBuy(CosmeticItem item) => AskThenBuy(item);
+        public void TestAskBuy(CosmeticItem item) => OpenChoice(item);
 
-        // A profile picture unlocked by levelling up: show it and ask whether to use it now.
-        private void OpenPicturePrompt(int index)
+        // A profile picture, just unlocked or tapped in the shop: show it and ask whether to use it now.
+        private void OpenPicturePrompt(int index, bool won = true)
         {
-            if (!AvatarArt.Exists(index)) return;
+            if (index >= 0 && !AvatarArt.Exists(index)) return;
+            bool unlocked = index < 0 || AvatarArt.Unlocked(index), equipped = !won && GameSettings.AvatarIfUnlocked == index;
+            string title = index < 0 ? "Your initial" : AvatarArt.NameOf(index);
             ClosePreview();
             var shade = UIBuild.StretchImage("Preview", PromptParent, null, new Color(0f, 0f, 0f, 0.78f));
             shade.raycastTarget = true;
@@ -931,14 +973,16 @@ namespace Palace
             UIKit.Bleed(shade.rectTransform);
             previewOverlay = shade.gameObject;
             Transform b = UIKit.PopupPanel(shade.transform, new Vector2(900f, 640f));
-            AudioManager.Play(Sfx.Win, 0.6f);
-            UIKit.Label(b, "New picture unlocked!", 46f, new Vector2(820f, 64f), new Vector2(0f, 252f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            UIKit.Label(b, AvatarArt.NameOf(index), 36f, new Vector2(820f, 50f), new Vector2(0f, 196f), TextAlignmentOptions.Center, UIKit.Text, true);
+            if (won) AudioManager.Play(Sfx.Win, 0.6f);
+            UIKit.Label(b, won ? "New picture unlocked!" : title, 46f, new Vector2(820f, 64f), new Vector2(0f, 252f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            UIKit.Label(b, won ? title : "Profile picture", won ? 36f : 28f, new Vector2(820f, 50f), new Vector2(0f, 196f), TextAlignmentOptions.Center, won ? UIKit.Text : UIKit.Muted, true);
             var glow = UIBuild.Image("Glow", b, FxSprites.Dot, new Color(1f, 0.85f, 0.4f, 0.2f), new Vector2(520f, 360f), new Vector2(0f, 10f));
             glow.raycastTarget = false;
-            UIBuild.Image("Picture", b, AvatarArt.Get(index), Color.white, new Vector2(260f, 260f), new Vector2(0f, 10f)).raycastTarget = false;
-            UIKit.Label(b, "Do you want to equip it?", 34f, new Vector2(820f, 46f), new Vector2(0f, -190f), TextAlignmentOptions.Center, UIKit.Gold, true);
-            UIKit.Button(b, "Equip Item", new Vector2(260f, 70f), new Vector2(-150f, -262f), () =>
+            DrawPicture(b, index, 260f, new Vector2(0f, 10f), unlocked);
+            string ask = equipped ? "You have this equipped." : unlocked ? "Do you want to equip it?" : Loc.F("Reach level {0} to unlock it.", AvatarArt.Pictures[index].level);
+            UIKit.Label(b, ask, 34f, new Vector2(820f, 46f), new Vector2(0f, -190f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            bool canEquip = unlocked && !equipped;
+            if (canEquip) UIKit.Button(b, "Equip Item", new Vector2(260f, 70f), new Vector2(won ? -150f : 150f, -262f), () =>
             {
                 Cosmetics.EquipPicture(index);
                 AudioManager.Play(Sfx.Select);
@@ -946,10 +990,10 @@ namespace Palace
                 if (screen != null && screen.activeSelf)
                 {
                     Refresh();
-                    message.text = Loc.F("{0} equipped.", Loc.T(AvatarArt.NameOf(index)));
+                    message.text = Loc.F("{0} equipped.", Loc.T(title));
                 }
             }, true, 28f);
-            UIKit.Button(b, "Not now", new Vector2(260f, 70f), new Vector2(150f, -262f), ClosePreview, false, 28f);
+            UIKit.Button(b, won ? "Not now" : "Go back", new Vector2(260f, 70f), new Vector2(!canEquip ? 0f : won ? 150f : -150f, -262f), ClosePreview, !canEquip, 28f);
             shade.gameObject.AddComponent<Button>().onClick.AddListener(ClosePreview);
         }
 
@@ -1030,12 +1074,13 @@ namespace Palace
             Color hot = super ? new Color(0.80f, 0.16f, 0.78f) : new Color(0.86f, 0.18f, 0.14f);
             Transform t = ShopLook.Tile(slot, out Transform holder, super ? new Color(1f, 0.42f, 0.95f) : best ? new Color(1f, 0.45f, 0.25f) : new Color(1f, 0.78f, 0.3f, 0.5f));
             BuildPreview(item, holder);
-            AddPreviewTap(item, holder);
+            PlayBadge(item, holder);
             string off = "-" + deal.PercentOff + "%";
             ShopLook.Tag(t, best ? off + "  " + Loc.T(super ? "Super deal" : "Deal of the day") : off, best ? hot : UIKit.Gold, best ? Color.white : UIKit.Ink);
             ShopLook.Name(t, item.displayName, item.collection);
             if (owned)
             {
+                ShopLook.Tap(t, () => OpenChoice(item));
                 if (Cosmetics.IsEquipped(deal.Category, item)) ShopLook.Worn(t);
                 else ShopLook.Equip(t, () =>
                 {
@@ -1046,7 +1091,7 @@ namespace Palace
                 });
                 return;
             }
-            ShopLook.Price(t, deal.Price, () => OpenPreview(item, false, false, () =>
+            void AskDeal() => OpenPreview(item, false, false, () =>
             {
                 if (!DailyShop.Buy(deal))
                 {
@@ -1057,7 +1102,9 @@ namespace Palace
                 Refresh();
                 OpenPreview(item, true, true); // "Do you want to equip it?"
                 Unlocked();
-            }, deal.Price), deal.WasPrice);
+            }, deal.Price);
+            ShopLook.Tap(t, AskDeal);
+            ShopLook.Price(t, deal.Price, AskDeal, deal.WasPrice);
         }
 
         // x of item i in a centred row of n tiles (same spacing as the grid).

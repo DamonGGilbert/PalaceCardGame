@@ -242,7 +242,17 @@ namespace Palace
         private void SeeBig()
         {
             AudioManager.Play(Sfx.Button, 0.7f);
-            OpenPreview(picked ?? Look<CosmeticItem>(CosmeticCategory.Table));
+            if (pickedPicture.HasValue) OpenPicturePrompt(pickedPicture.Value, false);
+            else OpenChoice(picked ?? Look<CosmeticItem>(CosmeticCategory.Table));
+        }
+
+        // Testing only: as if its tile was tapped (tab 9 = pictures, by number). A price of 1 or more asks to buy it at that price.
+        public void TestTap(CosmeticCategory c, string id, int price)
+        {
+            var item = (int)c == 9 ? null : CosmeticLibrary.Instance.Items(c).First(i => i.id == id);
+            if (item == null) OpenPicturePrompt(int.Parse(id), false);
+            else if (price > 0) OpenPreview(item, false, false, () => { }, price);
+            else OpenChoice(item);
         }
 
         // Testing only: try this item on, and the rest of its set if asked.

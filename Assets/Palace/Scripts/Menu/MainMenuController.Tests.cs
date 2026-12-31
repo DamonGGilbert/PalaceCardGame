@@ -181,7 +181,7 @@ namespace Palace
             Application.Quit();
         }
 
-        // Testing only (-palace-wintiles <dir> <tab, 9 = pictures, 10 = shop> <pages>, -palace-owned 0-2, -palace-try <item id>, -palace-tryset): a Customise tab a screen at a time, while its tiles play and once they've settled, and its speed.
+        // Testing only (-palace-wintiles <dir> <tab, 9 = pictures, 10 = shop> <pages>, -palace-owned 0-2, -palace-try <item id>, -palace-tryset or -palace-ask <price>): a Customise tab a screen at a time, while its tiles play and once they've settled, and its speed.
         private IEnumerator WinTileShots()
         {
             string[] args = TestArgs.All;
@@ -200,7 +200,8 @@ namespace Palace
             else if ((int)tab == 9) customise.OpenPictures();
             else customise.TestShow(tab, 1f);
             if ((int)tab < 9 && TestArgs.Has("-palace-owned")) customise.TestOwnedFilter(TestArgs.Int("-palace-owned", 0));
-            if (TestArgs.Has("-palace-try")) Debug.Log("[WinTiles] trying on: " + customise.TestTryOn(tab, TestArgs.Value("-palace-try"), TestArgs.Has("-palace-tryset")));
+            if (TestArgs.Has("-palace-ask")) customise.TestTap(tab, TestArgs.Value("-palace-try"), TestArgs.Int("-palace-ask", 0));
+            else if (TestArgs.Has("-palace-try")) Debug.Log("[WinTiles] trying on: " + customise.TestTryOn(tab, TestArgs.Value("-palace-try"), TestArgs.Has("-palace-tryset")));
             for (int page = 0; page < pages; page++)
             {
                 customise.TestScrollShop(1f - page / Mathf.Max(1f, pages - 1f));
@@ -1037,12 +1038,11 @@ namespace Palace
             foreach (var c in new[] { CosmeticCategory.Table, CosmeticCategory.Effects, CosmeticCategory.CardBack })
             {
                 var item = lib.Items(c).LastOrDefault(i => i.price > 0 && !i.storeOnly && !SeasonalEvents.IsEventItem(i.id) && PlayerPrefs.GetInt("palace.own." + i.id, 0) == 0 && !Cosmetics.Owns(i));
-                if (item == null) // this save owns them all: the picture only
+                bool had = item == null; // this save owns them all: take one away for the test
+                if (had)
                 {
-                    customise.TestAskBuy(lib.Items(c).Last(i => i.price > 0));
-                    yield return Shot("buy_" + c, 1.4f);
-                    customise.TestClosePreview();
-                    continue;
+                    item = lib.Items(c).Last(i => i.price > 0 && !i.storeOnly && !SeasonalEvents.IsEventItem(i.id) && !Cosmetics.IsEquipped(c, i));
+                    PlayerPrefs.DeleteKey("palace.own." + item.id);
                 }
                 int before = Cosmetics.Coins, price = Cosmetics.PriceOf(item);
                 customise.TestAskBuy(item);
@@ -1055,7 +1055,13 @@ namespace Palace
                 Check(customise.TestAnswer("Button Confirm buy") && Cosmetics.Coins == before - price && Cosmetics.Owns(item), "buying takes " + price + " and unlocks it");
                 yield return Shot("bought_" + c, 1f);
                 customise.TestClosePreview();
-                PlayerPrefs.DeleteKey("palace.own." + item.id);
+                string worn = Cosmetics.WornId(c);
+                customise.TestAskBuy(item); // yours now, so it offers to equip it
+                yield return Shot("owned_" + c, 0.8f);
+                Check(customise.TestPressEquip() && Cosmetics.IsEquipped(c, item), "tapping it again offers to equip it");
+                Cosmetics.Equip(c, lib.Items(c).FirstOrDefault(i => i.id == worn));
+                if (had) PlayerPrefs.SetInt("palace.own." + item.id, 1);
+                else PlayerPrefs.DeleteKey("palace.own." + item.id);
                 Cosmetics.AddCoins(price);
             }
             Cosmetics.AddCoins(start - Cosmetics.Coins);
