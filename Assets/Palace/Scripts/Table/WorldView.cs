@@ -8,14 +8,12 @@ namespace Palace
     // A living scene to play in instead of a table. Things in it watch whoever's turn it is.
     public sealed partial class WorldView : MonoBehaviour
     {
-        private static readonly Vector2 SceneSize = new Vector2(3000f, 1500f);
-
         public TableWorld World { get; private set; }
-        public bool Ready => waiting == 0; // every picture is painted
+        public bool Ready => waiting == 0; // the sharp picture is up
 
         private readonly List<Action<float>> moves = new List<Action<float>>(); // called every frame with the time
         private System.Random rng;
-        private bool still, building;
+        private bool still;
         private int waiting;
         private const float StirLength = 1.8f; // seconds
         private float stirredAt = -10f, stir;
@@ -36,9 +34,7 @@ namespace Palace
             view.rng = new System.Random(900 + (int)world);
             view.stage = UIBuild.Rect("Stage", root, Vector2.zero, Vector2.zero);
             view.Fit();
-            view.building = true;
             view.Build();
-            view.building = false;
             view.Pose(8f);
             return view;
         }
@@ -61,98 +57,7 @@ namespace Palace
             Pose(Time.unscaledTime);
         }
 
-        private void OnDestroy()
-        {
-            if (scene != null) scene.Leave();
-            if (small != null) small.Leave();
-            HandBack();
-        }
-
-        // the painted scene
-
-        private const int Full = 1280, Small = 384; // pixels across
-
-        // Lets go of a painting that's no longer worn or showing.
-        public static void Tidy() => Scene.Tidy();
-
-        private sealed class Scene
-        {
-            private static readonly Dictionary<(TableWorld, int), Scene> all = new Dictionary<(TableWorld, int), Scene>();
-            private (TableWorld, int) key;
-            private Color32[] pixels;
-            private int users, strips;
-            private volatile bool gone; // closed before it was finished: stop painting it
-            private Sprite sprite;
-            private event Action<Sprite> Painted;
-
-            // Keep it if it's showing, or if it's the one you play in, so it isn't painted twice.
-            private bool Wanted => users > 0 || key.Item2 == Full && (Cosmetics.Table != null && Cosmetics.Table.world == key.Item1 || Cosmetics.BossTable != null && Cosmetics.BossTable.world == key.Item1);
-
-            public static void Tidy()
-            {
-                foreach (var s in new List<Scene>(all.Values))
-                {
-                    if (s.Wanted) continue;
-                    all.Remove(s.key);
-                    s.gone = true;
-                    DrawnArt.Destroy(s.sprite);
-                    s.sprite = null;
-                }
-            }
-
-            public static bool Has(TableWorld world, int width) => all.ContainsKey((world, width));
-
-            // Paints a world (or shares it, if it's already up somewhere) and hands it over when it's done.
-            public static Scene Enter(TableWorld world, int width, Action<Sprite> show)
-            {
-                if (!all.TryGetValue((world, width), out Scene s))
-                {
-                    s = all[(world, width)] = new Scene { key = (world, width), pixels = new Color32[width * width / 2], strips = 8 };
-                    for (int i = 0; i < 8; i++) s.PaintStrip(i);
-                }
-                s.users++;
-                if (s.sprite != null) show(s.sprite);
-                else s.Painted += show;
-                return s;
-            }
-
-            private void PaintStrip(int strip)
-            {
-                var (world, w) = key;
-                int h = w / 2, from = h * strip / 8, to = h * (strip + 1) / 8;
-                Color32[] into = pixels;
-                ArtPainter.Queue(() =>
-                {
-                    for (int y = from; y < to && !gone; y++)
-                        for (int x = 0; x < w; x++)
-                            into[y * w + x] = ThemeArt.WorldScene(world, new Vector2(((x + 0.5f) / w - 0.5f) * 3f, ((y + 0.5f) / h - 0.5f) * 1.5f));
-                    return Array.Empty<Color32>();
-                }, _ => { if (--strips == 0 && all.ContainsValue(this)) Finish(); }, true, () => { if (all.ContainsValue(this)) PaintStrip(strip); });
-            }
-
-            private void Finish()
-            {
-                var (world, w) = key;
-                var tex = new Texture2D(w, w / 2, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, name = "world_" + world };
-                tex.SetPixels32(pixels);
-                tex.Apply(false, false); // keep a copy: Android can wipe graphics memory while the game is paused
-                DrawnTextures.Track(tex);
-                pixels = null;
-                sprite = Sprite.Create(tex, new Rect(0, 0, w, w / 2), new Vector2(0.5f, 0.5f), 100f);
-                Painted?.Invoke(sprite);
-                Painted = null;
-            }
-
-            // The last one out throws the picture away, unless it's wanted again soon.
-            public void Leave()
-            {
-                users--;
-                Tidy();
-            }
-        }
-
-        private Scene scene, small;
-        private Image standIn;
+        private void OnDestroy() => HandBack();
 
         // pieces
 
@@ -160,72 +65,6 @@ namespace Palace
         private Vector2 Spot() => new Vector2(R(-1250f, 1250f), R(-700f, 700f));
         private static Color Hex(int hex, float alpha = 1f) { Color c = ThemeArt.C(hex); c.a = alpha; return c; }
         private static Color Fade(Color c, float alpha) { c.a = alpha; return c; }
-
-        private void Show(Image image, Sprite sprite)
-        {
-            waiting--;
-            if (this == null || image == null || sprite == null) return;
-            image.sprite = sprite;
-            image.enabled = true;
-            if (still || building || !UIMotion.Enabled) return; // ready straight away: nothing to fade in from
-            image.canvasRenderer.SetAlpha(0f);
-            image.CrossFadeAlpha(1f, 0.6f, true);
-        }
-
-        private void Paint()
-        {
-            var image = UIBuild.Image("Scene", stage, null, Color.white, SceneSize, Vector2.zero);
-            image.enabled = false;
-            waiting++;
-            scene = Scene.Enter(World, still ? Small : Full, s =>
-            {
-                Show(image, s);
-                if (image != null && standIn != null) Destroy(standIn.gameObject, 0.7f);
-            });
-            if (still || image.enabled || !Scene.Has(World, Small)) return;
-            // The small one from its tile in Customise stands in until the big one is painted.
-            var soft = standIn = UIBuild.Image("SoftScene", stage, null, Color.white, SceneSize, Vector2.zero);
-            soft.enabled = false;
-            soft.transform.SetSiblingIndex(image.transform.GetSiblingIndex());
-            small = Scene.Enter(World, Small, s =>
-            {
-                if (soft == null) return;
-                soft.sprite = s;
-                soft.enabled = true;
-            });
-        }
-
-        // A drawn picture: painted in the background, then faded in.
-        private Image Pic(string name, int size, Func<Vector2, float, Color> paint, float width, Vector2 at, Color? tint = null, Transform parent = null)
-        {
-            var image = UIBuild.Image(name, parent != null ? parent : stage, null, tint ?? Color.white, Vector2.one * width, at);
-            image.enabled = false;
-            waiting++;
-            AvatarArt.PaintSoon(() => Art(name, size, paint), s => Show(image, s));
-            return image;
-        }
-
-        private static readonly Dictionary<string, Sprite> art = new Dictionary<string, Sprite>();
-
-        private static Sprite Art(string name, int size, Func<Vector2, float, Color> paint)
-        {
-            if (art.TryGetValue(name, out Sprite s) && s != null) return s;
-            s = AvatarArt.Make("world_" + name, (u, v) => paint(new Vector2(u, v), 2f / size), size);
-            if (s != null) art[name] = s;
-            return s;
-        }
-
-        // Another picture for the same thing (a wing beat, an open mouth), or null until it's painted.
-        private static Sprite[] Frames(string name, int size, int count, Func<int, Vector2, float, Color> paint)
-        {
-            var frames = new Sprite[count];
-            for (int i = 0; i < count; i++)
-            {
-                int at = i;
-                AvatarArt.PaintSoon(() => Art(name + at, size, (p, px) => paint(at, p, px)), s => frames[at] = s);
-            }
-            return frames;
-        }
 
         private Image Soft(Sprite sprite, Color color, Vector2 size, Vector2 at, Transform parent = null) => UIBuild.Image("Soft", parent != null ? parent : stage, sprite, color, size, at);
         private Image Glow(Color color, float size, Vector2 at, Transform parent = null) => Soft(FxSprites.Dot, color, Vector2.one * size, at, parent);
@@ -238,7 +77,7 @@ namespace Palace
         }
 
         // Bubbles, embers, petals or dust drifting for ever. v is their speed; they wrap round the edges.
-        private void Motes(int count, Sprite sprite, Func<Color> color, float small, float big, Vector2 v, float sway, float twinkle, bool tumble = false, Func<Vector2, float, Color> paint = null, string name = null)
+        private void Motes(int count, Sprite sprite, Func<Color> color, float small, float big, Vector2 v, float sway, float twinkle, bool tumble = false)
         {
             if (still) count /= 3;
             const float w = 1300f, h = 760f;
@@ -247,7 +86,7 @@ namespace Palace
                 Vector2 home = Spot();
                 float size = R(small, big), phase = R(0f, 6.3f), pace = R(0.6f, 1.4f), spin = R(-70f, 70f);
                 Color c = color();
-                var image = paint != null ? Pic(name, 96, paint, size, home, c) : Soft(sprite, c, Vector2.one * size, home);
+                var image = Soft(sprite, c, Vector2.one * size, home);
                 var rt = image.rectTransform;
                 moves.Add(t =>
                 {

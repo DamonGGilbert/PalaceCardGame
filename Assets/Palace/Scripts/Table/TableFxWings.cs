@@ -111,7 +111,7 @@ namespace Palace
             var wings = new FeatherWings(root, size, heart);
             Vector2 seat = middle + new Vector2(0f, 270f * k);
             var shine = Layered(root, FxSprites.Rays, Color.clear, Vector2.one * 620f * k, seat);
-            var crown = Layered(root, BurnArt.StarCrown, Color.clear, Vector2.one * 300f * k, seat);
+            var crown = Layered(root, BurnArt.SkyCrown, Color.clear, Vector2.one * 300f * k, seat);
             Sound(Sfx.Whoosh, 0.6f);
             bool landed = false;
             float time = 0f, owed = 0f, beats = 0f;

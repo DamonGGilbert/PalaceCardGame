@@ -102,7 +102,7 @@ namespace Palace
             if (style == CelebrationStyle.GrandFinale) { _ = BurnArt.Curtain; _ = BurnArt.TrickCard; }
             if (style == CelebrationStyle.FullSteam) _ = BurnArt.BigCog;
             if (style == CelebrationStyle.ThousandCranes) { _ = BurnArt.BigCrane; for (int i = 0; i < BurnArt.CraneFrames; i++) _ = BurnArt.Crane(i); for (int i = 0; i < 4; i++) _ = BurnArt.PaperHill(i); }
-            if (style == CelebrationStyle.TakeFlight) { _ = BurnArt.StarCrown; for (int i = 0; i < ThemeArt.WingLayers; i++) _ = BurnArt.Feather(i); }
+            if (style == CelebrationStyle.TakeFlight) { _ = BurnArt.SkyCrown; for (int i = 0; i < ThemeArt.WingLayers; i++) _ = BurnArt.Feather(i); }
             if (style == CelebrationStyle.MidnightArrival) _ = BurnArt.TrainFront;
             if (style == CelebrationStyle.BarnDance) { _ = BurnArt.Boot; _ = BurnArt.Guitar; _ = BurnArt.CowboyHat; }
             if (style == CelebrationStyle.StandingOvation) { _ = BurnArt.DrumKit; _ = BurnArt.Electric(0); _ = BurnArt.Electric(1); }

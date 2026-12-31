@@ -8,7 +8,6 @@ namespace Palace
     {
         private void Build()
         {
-            if (Take<Texture2D>("Worlds/" + World + "_small") == null) Paint();
             switch (World)
             {
                 case TableWorld.Kraken: BuildKraken(); break;

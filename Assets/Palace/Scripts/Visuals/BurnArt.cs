@@ -726,14 +726,19 @@ namespace Palace
 
         // The Aurora Wings level rewards (WingArt).
         public static Sprite AuroraWing => Resources.Load<Sprite>("Frames/part_wing");
-        public static Sprite Feather(int layer) => Get("feather" + layer, 192, p => ThemeArt.Feather(p, 2f / 192f, layer));
+        public static Sprite Feather(int layer) => feathers[layer] != null ? feathers[layer] : feathers[layer] = WorldStore.Take<Sprite>("Worlds/Bits/feather_" + layer);
+        private static readonly Sprite[] feathers = new Sprite[ThemeArt.WingLayers];
         public static Sprite StarCrown => Resources.Load<Sprite>("Frames/part_crown");
-        public static Sprite HaloRing => Get("haloring", 384, p => ThemeArt.FateRing(p, 2f / 384f, 0));
+        public static Sprite SkyCrown => skyCrown != null ? skyCrown : skyCrown = WorldStore.Take<Sprite>("Worlds/Bits/heaven_crown");
+        private static Sprite skyCrown;
+        public static Sprite HaloRing => haloRing != null ? haloRing : haloRing = WorldStore.Take<Sprite>("Worlds/Bits/heaven_ring");
+        private static Sprite haloRing;
         public static Sprite LightPillar => Get("lightpillar", 192, p => ThemeArt.SoftPillar(p));
         public static Sprite WingedCard => Get("wingedcard", 256, p => ThemeArt.WingedAce(p, 2f / 256f));
 
-        // The hall seen in the glass of Shattered Illusion (shown twice as wide as it is tall).
-        public static Sprite IllusionHall => Get("illusionhall", 512, p => ThemeArt.Hall(V(p.x, p.y * 0.5f)));
+        // The hall seen in the glass of Shattered Illusion.
+        public static Texture2D IllusionHall => illusionHall != null ? illusionHall : illusionHall = WorldStore.Take<Texture2D>("Worlds/Mirrors_small");
+        private static Texture2D illusionHall;
 
         // Violet glass, bursting: the pieces part further the nearer they are to the edge.
         public static Sprite BrokenGlass => Get("brokenglass", 256, p =>

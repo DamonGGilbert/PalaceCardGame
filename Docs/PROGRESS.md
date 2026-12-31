@@ -51,7 +51,7 @@
 - [x] Unity IAP 5 backend (auto-enabled when the package is installed), test store in editor/dev builds
 - [x] Rewarded ads only (opt-in, 50 coins, 5/day); test ad in dev builds
 - [ ] **You:** install In App Purchasing; create the 7 products in Play Console + App Store Connect (Docs/Monetization-Setup.md)
-- [ ] **Next:** connect Unity LevelPlay for real rewarded ads (needs your LevelPlay app keys + ad unit IDs)
+- [x] All ads were taken out again on 30 Dec 2026 (see "No ads, no tracking" near the end)
 
 
 ## Polish, languages, flags, cloud save ✅ (code) — needs a check in the editor
@@ -332,7 +332,7 @@
 - [x] The Hall of Illusions is calm: the great mirror melts from one place to another, and wavers when the pile burns (it used to shatter, which was too often)
 - [x] Shattered Illusion burn (25,000 coins, the dearest thing in the shop): glass closes over the whole screen, cracks right across it and bursts out at you (`Visuals/GlassPane.cs`)
 - [x] They look towards whoever's turn it is, stir when the pile burns, and show behind the main menu when equipped
-- [x] All drawn in code (`Worlds.cs`, `WorldView*.cs`, `WorldArt*.cs`)
+- [x] All drawn in code (`Worlds.cs`, `WorldView*.cs`). Redrawn as pictures in Blender on 30 and 31 Dec 2026, so the old `WorldArt*.cs` painters are gone
 - [x] Full test games in the newer ones and seven of the first twenty with no errors; painted in under 3 s each on the PC
 - [ ] Not yet tried on a real phone
 
@@ -417,7 +417,7 @@
 - [ ] Try it on one Android phone and one iPhone
 
 ## Privacy, safety and updates, 28 Dec 2026
-- [x] Settings > Save & ads: Privacy policy (opens the web page) and Delete my data (asks twice, then clears the online backup, friend
+- [x] Settings > Save & privacy (it was Save & ads): Privacy policy (opens the web page) and Delete my data (asks twice, then clears the online backup, friend
       records, player ID and this phone). Tried for real with a throwaway player
 - [x] Report or block on another player's card (Friends > tap them). Blocked players can't join your random games, invite you or ask to be
       friends. Reporting opens an email. The random-game part is not tried with real players yet
@@ -514,3 +514,25 @@
 
 ## Shop error fixed, 29 Dec 2026
 - [x] Going from the Shop to another tab with an outlined name style on no longer gives an error or leaves the tab empty. All outlined text now goes through one safe helper, and a new test covers it
+
+## No ads, no tracking, 30 Dec 2026
+- [x] The ad kit has gone, and with it the advertising ID, the phone checks and the motion sensor it used. Undo commit `a5e895a` to bring it back
+- [x] Unity's own reports are switched off, and a build stops by itself if an ad or tracking kit ever gets added (`Editor/PalacePrivacyBuild.cs`)
+- [x] Phone permissions left: internet, network state, vibrate, notifications and store billing
+- [x] Everyone gets 200 free coins a day instead of the coins for watching an ad
+- [x] Text that arrives from another phone is cleaned before it's shown, and friend requests are capped
+- [ ] Unity's shop kit still contacts Unity when the game starts and when someone buys. Version 5.3.1 may not: it needs a download and retesting
+- [ ] Your steps in Play Console with version 8: Contains ads = No, Advertising ID = No, Data safety, and deactivate `palace.removeads`. The Apple privacy answers too
+- [ ] The public privacy page still talks about the old version: publish the new one when version 8 is live
+- [ ] Purchase receipts aren't checked on the phone yet: paste the Play licence key into Unity's Receipt Validation Obfuscator and the check switches itself on
+
+## Cosmetics redrawn, 30 and 31 Dec 2026
+- [x] All 97 tables and 91 avatar rings redrawn as modelled, properly lit objects. The moving rings really move now (`Living/LivingPicture.shader`)
+- [x] All 35 worlds redrawn full screen with no table, including the five that used to be animated tables. Clouds, water, fire and smoke flow, near things
+      slide past far ones as it looks from player to player, and lights pulse (`Living/LivingWorld.shader`, `Resources/Worlds`)
+- [x] The Shattered Illusion burn, Ascension and Take Flight use the new hall, ring and feathers
+- [x] About 1,900 lines of old painting code removed. The worlds load as pictures, so nothing has to be painted first
+- [x] Phone picture formats set for the tables and worlds, which should cut the download a lot
+- [ ] Measure the download size with a phone build before uploading version 8 (Google's limit is 200 MB)
+- [ ] Not yet tried on a real phone
+- [ ] Next: card backs and banners are drawn but not in the game yet. After those: name styles, decks, profile pictures, names, sounds and the eight characters

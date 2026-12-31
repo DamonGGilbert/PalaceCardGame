@@ -255,7 +255,6 @@ namespace Palace
             if (menuWorld == null && want != TableWorld.None) menuWorld = WorldView.Create(felt.transform.parent, felt.transform.GetSiblingIndex() + 1, want);
             felt.sprite = tableTheme.CurrentTable;
             felt.enabled = menuWorld == null;
-            WorldView.Tidy();
         }
 
         // Something was bought or equipped: update the menu's felt, card backs and coins.

@@ -1222,7 +1222,7 @@ namespace Palace
             var holder = UIBuild.Rect("Pane", s.Root, Vector2.zero, middle);
             Vector2 blow = s.C - middle;
             var pane = GlassPane.Oblong(holder, size, blow, 34, Random.Range(0, 9999), Mathf.Max(2.5f, u * 0.032f));
-            pane.SetPicture(BurnArt.IllusionHall.texture, size);
+            pane.SetPicture(BurnArt.IllusionHall, size);
             pane.Growth = 2.6f;
             var halo = s.Prop(FxSprites.Dot, Color.clear, new Vector2(s.Half * 2f + u * 3.4f, u * 4f), s.C);
             var sheen = s.Prop(FxSprites.Dot, Color.clear, new Vector2(size.x * 0.16f, size.y * 1.9f), middle);
