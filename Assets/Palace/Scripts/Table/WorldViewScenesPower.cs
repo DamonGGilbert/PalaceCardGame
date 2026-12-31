@@ -15,6 +15,7 @@ namespace Palace
                 case TableWorld.Starfall: BuildStarfall(); break;
                 case TableWorld.Heaven: BuildHeaven(); break;
                 case TableWorld.Eyes: BuildEyes(); break;
+                default: BuildWild(); break;
             }
         }
 

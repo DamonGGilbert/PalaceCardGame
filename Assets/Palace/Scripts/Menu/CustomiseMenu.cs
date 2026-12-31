@@ -640,15 +640,6 @@ namespace Palace
                     TableShow.Create(window.gameObject, on => world.Moving = on);
                     break;
                 }
-                case TableSkin live when live.life != TableLife.None && CosmeticLibrary.Instance != null && CosmeticLibrary.Instance.feltMask != null:
-                {
-                    // An animated table, built at full size and shrunk. It moves now and then.
-                    UIBuild.Image("Preview", tile, live.preview, Color.white, area, centre).preserveAspect = true;
-                    var moving = TableLifeFx.Create(tile, new Vector2(1800f, 900f), centre, CosmeticLibrary.Instance.feltMask, live.life, CosmeticLibrary.Instance.waterCaustics);
-                    moving.transform.localScale = Vector3.one * (area.x / 1800f);
-                    TableShow.Create(moving.gameObject, on => moving.enabled = on);
-                    break;
-                }
                 default:
                 {
                     var img = UIBuild.Image("Preview", tile, item.preview, Color.white, area, centre);
@@ -827,14 +818,6 @@ namespace Palace
                 view.localScale = Vector3.one * (1100f / 1920f);
                 var world = WorldView.Create(view, 0, place.world);
                 stage.gameObject.AddComponent<WorldTour>().World = world;
-            }
-            else if (item is TableSkin live && live.life != TableLife.None && CosmeticLibrary.Instance != null && CosmeticLibrary.Instance.feltMask != null)
-            {
-                // An animated table: the full table, moving.
-                Vector2 size = new Vector2(1060f, 530f);
-                UIBuild.Image("Table", stage, live.Load(), Color.white, size, Vector2.zero).preserveAspect = true;
-                var moving = TableLifeFx.Create(stage, new Vector2(1800f, 900f), Vector2.zero, CosmeticLibrary.Instance.feltMask, live.life, CosmeticLibrary.Instance.waterCaustics);
-                moving.transform.localScale = Vector3.one * (size.x / 1800f); // built at full table size, shown smaller
             }
             else
             {

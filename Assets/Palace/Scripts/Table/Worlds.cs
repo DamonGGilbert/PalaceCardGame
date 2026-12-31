@@ -3,14 +3,30 @@ using System.Collections.Generic;
 namespace Palace
 {
     // Places to play with no table at all (WorldView draws them). Add new ones at the end.
-    public enum TableWorld { None, Kraken, Dragon, Hole, Forest, Train, Moon, Gold, Paper, Isles, Circle, Candy, Clock, Drive, Frost, Fire, Carnival, Storm, Lotus, Pirate, Haunt, Eclipse, Twins, Pulsar, Wormhole, Shatter, Fates, Mirrors, Starfall, Heaven, Eyes }
+    public enum TableWorld { None, Kraken, Dragon, Hole, Forest, Train, Moon, Gold, Paper, Isles, Circle, Candy, Clock, Drive, Frost, Fire, Carnival, Storm, Lotus, Pirate, Haunt, Eclipse, Twins, Pulsar, Wormhole, Shatter, Fates, Mirrors, Starfall, Heaven, Eyes, Aurora, Ember, Space, Neon, Reef }
 
-    // The no-table worlds sold with the tables: everything about them is drawn in code.
+    // The no-table worlds sold with the tables.
     public static class Worlds
     {
         // Before the x10 multiplier: about 20,000 coins (ShopPrices spreads them a little).
         public const int Price = 2000;
         public const string IdPrefix = "table_world_";
+
+        // These five began as tables with moving pictures on them, about 15,000 coins, and keep their old ids and price.
+        public const int FirstPrice = 1500;
+        public const string FirstPrefix = "table_live_";
+
+        private static readonly (string id, string name, TableWorld world)[] First =
+        {
+            ("table_live_aurora", "Northern Lights", TableWorld.Aurora),
+            ("table_live_ember", "Ember Peak", TableWorld.Ember),
+            ("table_live_space", "Deep Space Drift", TableWorld.Space),
+            ("table_live_neon", "Neon Nights", TableWorld.Neon),
+            ("table_live_reef", "Coral Reef", TableWorld.Reef),
+        };
+
+        // Bought with coins only, never won.
+        public static bool Is(CosmeticItem item) => item is TableSkin t && t.world != TableWorld.None;
 
         private static readonly (string key, string name, TableWorld world)[] All =
         {
@@ -45,12 +61,14 @@ namespace Palace
             ("haunt", "Hollow Manor", TableWorld.Haunt),
         };
 
-        // Puts them in the shop's list, straight after the animated tables.
+        // Puts them in the shop's list, ahead of the sets.
         public static void AddTo(List<TableSkin> tables)
         {
-            tables.RemoveAll(t => t.id.StartsWith(IdPrefix));
-            int at = tables.FindLastIndex(t => t.id.StartsWith(LiveTables.IdPrefix)) + 1;
-            if (at == 0) at = tables.Count;
+            tables.RemoveAll(t => t.id.StartsWith(IdPrefix) || t.id.StartsWith(FirstPrefix));
+            int at = tables.FindIndex(t => t.id.StartsWith("table_strike_"));
+            if (at < 0) at = tables.Count;
+            foreach (var (id, name, world) in First)
+                tables.Insert(at++, new TableSkin { id = id, displayName = name, price = FirstPrice, premium = true, world = world });
             foreach (var (key, name, world) in All)
                 tables.Insert(at++, new TableSkin { id = IdPrefix + key, displayName = name, price = Price, premium = true, world = world });
         }

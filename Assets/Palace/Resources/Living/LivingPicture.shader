@@ -195,9 +195,10 @@ Shader "Palace/Living Picture"
                 p = Spin(p, _SpinC, t, turned);
 
                 float2 uv = p / shape + 0.5;
-                fixed4 col = tex2D(_MainTex, uv) + _TextureSampleAdd;
-                map = tex2D(_Relief, uv);
-                float4 light = tex2D(_Light, uv);
+                float2 dx = ddx(i.uv.xy) * 0.75, dy = ddy(i.uv.xy) * 0.75; // taken before anything moves, or turning parts would show a seam
+                fixed4 col = tex2Dgrad(_MainTex, uv, dx, dy) + _TextureSampleAdd;
+                map = tex2Dgrad(_Relief, uv, dx, dy);
+                float4 light = tex2Dgrad(_Light, uv, dx, dy);
 
                 // A strip of light passing over: raised parts catch it early or late, so it breaks up like a real reflection
                 float2 n = Turn(map.rg * 2 - 1, -turned);

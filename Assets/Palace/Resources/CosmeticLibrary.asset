@@ -22,7 +22,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/pub_table
     animatedWater: 0
-    life: 0
   - id: table_casino
     displayName: Casino Green
     price: 0
@@ -32,7 +31,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/table
     animatedWater: 0
-    life: 0
   - id: table_crimson
     displayName: Crimson Velvet
     price: 75
@@ -42,7 +40,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/pub_table_crimson
     animatedWater: 0
-    life: 0
   - id: table_navy
     displayName: Midnight Blue
     price: 75
@@ -52,7 +49,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/pub_table_navy
     animatedWater: 0
-    life: 0
   - id: table_casino_blue
     displayName: Casino Blue
     price: 50
@@ -62,7 +58,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/table_blue
     animatedWater: 0
-    life: 0
   - id: table_casino_red
     displayName: Casino Red
     price: 50
@@ -72,7 +67,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/table_red
     animatedWater: 0
-    life: 0
   - id: table_lagoon
     displayName: Lagoon (animated)
     price: 400
@@ -82,7 +76,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/pub_table_lagoon
     animatedWater: 1
-    life: 0
   - id: table_arena_sunset
     displayName: Sunset Boulevard
     price: 90
@@ -92,7 +85,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/arena_table_sunset
     animatedWater: 0
-    life: 0
   - id: table_arena_forest
     displayName: Forest Glade
     price: 100
@@ -102,7 +94,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/arena_table_forest
     animatedWater: 0
-    life: 0
   - id: table_arena_frost
     displayName: Frozen Lake
     price: 110
@@ -112,7 +103,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/arena_table_frost
     animatedWater: 0
-    life: 0
   - id: table_arena_desert
     displayName: Desert Dunes
     price: 110
@@ -122,7 +112,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/arena_table_desert
     animatedWater: 0
-    life: 0
   - id: table_arena_blossom
     displayName: Cherry Blossom
     price: 125
@@ -132,7 +121,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/arena_table_blossom
     animatedWater: 0
-    life: 0
   - id: table_arena_velvet
     displayName: Midnight Velvet
     price: 130
@@ -142,7 +130,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/arena_table_velvet
     animatedWater: 0
-    life: 0
   - id: table_arena_lava
     displayName: Lava Rock
     price: 150
@@ -152,7 +139,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/arena_table_lava
     animatedWater: 0
-    life: 0
   - id: table_premium_marble
     displayName: Marble Hall
     price: 800
@@ -162,7 +148,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/premium_table_marble
     animatedWater: 0
-    life: 0
   - id: table_premium_gold
     displayName: Gold Filigree
     price: 850
@@ -172,7 +157,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/premium_table_gold
     animatedWater: 0
-    life: 0
   - id: table_premium_damask
     displayName: Royal Velvet
     price: 850
@@ -182,7 +166,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/premium_table_damask
     animatedWater: 0
-    life: 0
   - id: table_premium_neon
     displayName: Neon Arcade
     price: 900
@@ -192,7 +175,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/premium_table_neon
     animatedWater: 0
-    life: 0
   - id: table_premium_galaxy
     displayName: Galaxy
     price: 1000
@@ -202,7 +184,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/premium_table_galaxy
     animatedWater: 0
-    life: 0
   - id: table_premium_holo
     displayName: Holographic
     price: 1100
@@ -212,57 +193,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/premium_table_holo
     animatedWater: 0
-    life: 0
-  - id: table_live_aurora
-    displayName: Northern Lights
-    price: 1500
-    preview: {fileID: 21300000, guid: adf81d4dc97342448b49f4d98af8f596, type: 3}
-    storeOnly: 0
-    premium: 1
-    table: {fileID: 0}
-    tablePath: Tables/live_table_aurora
-    animatedWater: 0
-    life: 1
-  - id: table_live_ember
-    displayName: Ember Peak
-    price: 1500
-    preview: {fileID: 21300000, guid: d94d7f22cc5e83a42aa88415cd7a2f0d, type: 3}
-    storeOnly: 0
-    premium: 1
-    table: {fileID: 0}
-    tablePath: Tables/live_table_ember
-    animatedWater: 0
-    life: 2
-  - id: table_live_space
-    displayName: Deep Space Drift
-    price: 1500
-    preview: {fileID: 21300000, guid: eb8ffb98ee81c1c4998c2c4b6a02ad52, type: 3}
-    storeOnly: 0
-    premium: 1
-    table: {fileID: 0}
-    tablePath: Tables/live_table_space
-    animatedWater: 0
-    life: 3
-  - id: table_live_neon
-    displayName: Neon Nights
-    price: 1500
-    preview: {fileID: 21300000, guid: ca8ea6d45ad017f4ab1ba905072a25e4, type: 3}
-    storeOnly: 0
-    premium: 1
-    table: {fileID: 0}
-    tablePath: Tables/live_table_neon
-    animatedWater: 0
-    life: 4
-  - id: table_live_reef
-    displayName: Coral Reef
-    price: 1500
-    preview: {fileID: 21300000, guid: 581bf298cb4872f48aa7ca047c9ff96e, type: 3}
-    storeOnly: 0
-    premium: 1
-    table: {fileID: 0}
-    tablePath: Tables/live_table_reef
-    animatedWater: 0
-    life: 5
   - id: table_strike_circuit
     displayName: Neon Circuit
     price: 1100
@@ -272,7 +202,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_circuit
     animatedWater: 0
-    life: 0
   - id: table_strike_inferno
     displayName: Inferno
     price: 1100
@@ -282,7 +211,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_inferno
     animatedWater: 0
-    life: 0
   - id: table_strike_carbon
     displayName: Carbon Strike
     price: 1100
@@ -292,7 +220,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_carbon
     animatedWater: 0
-    life: 0
   - id: table_strike_frost
     displayName: Frostbite
     price: 1100
@@ -302,7 +229,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_frost
     animatedWater: 0
-    life: 0
   - id: table_strike_biohazard
     displayName: Biohazard
     price: 1100
@@ -312,7 +238,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_biohazard
     animatedWater: 0
-    life: 0
   - id: table_strike_thunder
     displayName: Thunderstrike
     price: 1100
@@ -322,7 +247,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_thunder
     animatedWater: 0
-    life: 0
   - id: table_strike_blast
     displayName: Blast Crew
     price: 1100
@@ -332,7 +256,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_blast
     animatedWater: 0
-    life: 0
   - id: table_strike_sanctuary
     displayName: Sanctuary
     price: 1100
@@ -342,7 +265,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_sanctuary
     animatedWater: 0
-    life: 0
   - id: table_strike_veil
     displayName: Shadow Veil
     price: 1100
@@ -352,7 +274,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_veil
     animatedWater: 0
-    life: 0
   - id: table_strike_ronin
     displayName: Sky Ronin
     price: 1100
@@ -362,7 +283,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_ronin
     animatedWater: 0
-    life: 0
   - id: table_strike_syrenka
     displayName: Syrenka
     price: 1100
@@ -372,7 +292,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_syrenka
     animatedWater: 0
-    life: 0
   - id: table_strike_frontier
     displayName: Wild West
     price: 1100
@@ -382,7 +301,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_frontier
     animatedWater: 0
-    life: 0
   - id: table_strike_encore
     displayName: Encore
     price: 1100
@@ -392,7 +310,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_encore
     animatedWater: 0
-    life: 0
   - id: table_strike_matchred
     displayName: Matchday Red
     price: 1100
@@ -402,7 +319,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_matchred
     animatedWater: 0
-    life: 0
   - id: table_strike_matchblue
     displayName: Matchday Blue
     price: 1100
@@ -412,7 +328,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_matchblue
     animatedWater: 0
-    life: 0
   - id: table_strike_matchwhite
     displayName: Matchday White
     price: 1100
@@ -422,7 +337,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_matchwhite
     animatedWater: 0
-    life: 0
   - id: table_strike_sunset
     displayName: Sunset Drive
     price: 1100
@@ -432,7 +346,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_sunset
     animatedWater: 0
-    life: 0
   - id: table_strike_vapor
     displayName: Vapour Dream
     price: 1100
@@ -442,7 +355,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_vapor
     animatedWater: 0
-    life: 0
   - id: table_strike_clan
     displayName: Crimson Clan
     price: 1100
@@ -452,7 +364,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_clan
     animatedWater: 0
-    life: 0
   - id: table_strike_magic
     displayName: Grand Illusion
     price: 700
@@ -462,7 +373,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_magic
     animatedWater: 0
-    life: 0
   - id: table_strike_cog
     displayName: Clockwork
     price: 700
@@ -472,7 +382,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_cog
     animatedWater: 0
-    life: 0
   - id: table_strike_rain
     displayName: Downpour
     price: 700
@@ -482,7 +391,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_rain
     animatedWater: 0
-    life: 0
   - id: table_strike_vein
     displayName: Azure Veins
     price: 700
@@ -492,7 +400,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_vein
     animatedWater: 0
-    life: 0
   - id: table_strike_kraken
     displayName: Kraken
     price: 700
@@ -502,7 +409,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_kraken
     animatedWater: 0
-    life: 0
   - id: table_strike_candy
     displayName: Sugar Rush
     price: 700
@@ -512,7 +418,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_candy
     animatedWater: 0
-    life: 0
   - id: table_strike_pharaoh
     displayName: Pharaoh's Gold
     price: 700
@@ -522,7 +427,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_pharaoh
     animatedWater: 0
-    life: 0
   - id: table_strike_dragon
     displayName: Emerald Dragon
     price: 900
@@ -532,7 +436,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_dragon
     animatedWater: 0
-    life: 0
   - id: table_strike_hole
     displayName: Event Horizon
     price: 900
@@ -542,7 +445,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_hole
     animatedWater: 0
-    life: 0
   - id: table_strike_paper
     displayName: Origami Garden
     price: 1100
@@ -552,7 +454,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_paper
     animatedWater: 0
-    life: 0
   - id: table_strike_train
     displayName: Ghost Train
     price: 1100
@@ -562,7 +463,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_train
     animatedWater: 0
-    life: 0
   - id: table_strike_barn
     displayName: Country Barn
     price: 1100
@@ -572,7 +472,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_barn
     animatedWater: 0
-    life: 0
   - id: table_strike_trio
     displayName: Power Trio
     price: 1100
@@ -582,7 +481,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_trio
     animatedWater: 0
-    life: 0
   - id: table_strike_garden
     displayName: Cottage Garden
     price: 1100
@@ -592,7 +490,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_garden
     animatedWater: 0
-    life: 0
   - id: table_strike_folk
     displayName: Warsaw Folk
     price: 1100
@@ -602,7 +499,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_folk
     animatedWater: 0
-    life: 0
   - id: table_strike_chef
     displayName: Head Chef
     price: 1100
@@ -612,7 +508,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/strike_table_chef
     animatedWater: 0
-    life: 0
   - id: table_flag_england
     displayName: England
     price: 125
@@ -622,7 +517,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_england
     animatedWater: 0
-    life: 0
   - id: table_flag_scotland
     displayName: Scotland
     price: 125
@@ -632,7 +526,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_scotland
     animatedWater: 0
-    life: 0
   - id: table_flag_uk
     displayName: United Kingdom
     price: 125
@@ -642,7 +535,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_uk
     animatedWater: 0
-    life: 0
   - id: table_flag_ireland
     displayName: Ireland
     price: 125
@@ -652,7 +544,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_ireland
     animatedWater: 0
-    life: 0
   - id: table_flag_poland
     displayName: Poland
     price: 125
@@ -662,7 +553,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_poland
     animatedWater: 0
-    life: 0
   - id: table_flag_spain
     displayName: Spain
     price: 125
@@ -672,7 +562,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_spain
     animatedWater: 0
-    life: 0
   - id: table_flag_france
     displayName: France
     price: 125
@@ -682,7 +571,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_france
     animatedWater: 0
-    life: 0
   - id: table_flag_germany
     displayName: Germany
     price: 125
@@ -692,7 +580,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_germany
     animatedWater: 0
-    life: 0
   - id: table_flag_italy
     displayName: Italy
     price: 125
@@ -702,7 +589,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_italy
     animatedWater: 0
-    life: 0
   - id: table_flag_usa
     displayName: USA
     price: 125
@@ -712,7 +598,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_usa
     animatedWater: 0
-    life: 0
   - id: table_flag_netherlands
     displayName: Netherlands
     price: 125
@@ -722,7 +607,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_netherlands
     animatedWater: 0
-    life: 0
   - id: table_flag_belgium
     displayName: Belgium
     price: 125
@@ -732,7 +616,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_belgium
     animatedWater: 0
-    life: 0
   - id: table_flag_luxembourg
     displayName: Luxembourg
     price: 125
@@ -742,7 +625,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_luxembourg
     animatedWater: 0
-    life: 0
   - id: table_flag_austria
     displayName: Austria
     price: 125
@@ -752,7 +634,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_austria
     animatedWater: 0
-    life: 0
   - id: table_flag_switzerland
     displayName: Switzerland
     price: 125
@@ -762,7 +643,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_switzerland
     animatedWater: 0
-    life: 0
   - id: table_flag_sweden
     displayName: Sweden
     price: 125
@@ -772,7 +652,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_sweden
     animatedWater: 0
-    life: 0
   - id: table_flag_norway
     displayName: Norway
     price: 125
@@ -782,7 +661,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_norway
     animatedWater: 0
-    life: 0
   - id: table_flag_denmark
     displayName: Denmark
     price: 125
@@ -792,7 +670,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_denmark
     animatedWater: 0
-    life: 0
   - id: table_flag_finland
     displayName: Finland
     price: 125
@@ -802,7 +679,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_finland
     animatedWater: 0
-    life: 0
   - id: table_flag_iceland
     displayName: Iceland
     price: 125
@@ -812,7 +688,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_iceland
     animatedWater: 0
-    life: 0
   - id: table_flag_greece
     displayName: Greece
     price: 125
@@ -822,7 +697,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_greece
     animatedWater: 0
-    life: 0
   - id: table_flag_czechia
     displayName: Czechia
     price: 125
@@ -832,7 +706,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_czechia
     animatedWater: 0
-    life: 0
   - id: table_flag_hungary
     displayName: Hungary
     price: 125
@@ -842,7 +715,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_hungary
     animatedWater: 0
-    life: 0
   - id: table_flag_romania
     displayName: Romania
     price: 125
@@ -852,7 +724,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_romania
     animatedWater: 0
-    life: 0
   - id: table_flag_bulgaria
     displayName: Bulgaria
     price: 125
@@ -862,7 +733,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_bulgaria
     animatedWater: 0
-    life: 0
   - id: table_flag_ukraine
     displayName: Ukraine
     price: 125
@@ -872,7 +742,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_ukraine
     animatedWater: 0
-    life: 0
   - id: table_flag_russia
     displayName: Russia
     price: 125
@@ -882,7 +751,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_russia
     animatedWater: 0
-    life: 0
   - id: table_flag_lithuania
     displayName: Lithuania
     price: 125
@@ -892,7 +760,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_lithuania
     animatedWater: 0
-    life: 0
   - id: table_flag_latvia
     displayName: Latvia
     price: 125
@@ -902,7 +769,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_latvia
     animatedWater: 0
-    life: 0
   - id: table_flag_estonia
     displayName: Estonia
     price: 125
@@ -912,7 +778,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_estonia
     animatedWater: 0
-    life: 0
   - id: table_flag_armenia
     displayName: Armenia
     price: 125
@@ -922,7 +787,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_armenia
     animatedWater: 0
-    life: 0
   - id: table_flag_turkey
     displayName: Turkey
     price: 125
@@ -932,7 +796,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_turkey
     animatedWater: 0
-    life: 0
   - id: table_flag_japan
     displayName: Japan
     price: 125
@@ -942,7 +805,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_japan
     animatedWater: 0
-    life: 0
   - id: table_flag_vietnam
     displayName: Vietnam
     price: 125
@@ -952,7 +814,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_vietnam
     animatedWater: 0
-    life: 0
   - id: table_flag_india
     displayName: India
     price: 125
@@ -962,7 +823,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_india
     animatedWater: 0
-    life: 0
   - id: table_flag_nigeria
     displayName: Nigeria
     price: 125
@@ -972,7 +832,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_nigeria
     animatedWater: 0
-    life: 0
   - id: table_flag_ivorycoast
     displayName: Ivory Coast
     price: 125
@@ -982,7 +841,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_ivorycoast
     animatedWater: 0
-    life: 0
   - id: table_flag_mali
     displayName: Mali
     price: 125
@@ -992,7 +850,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_mali
     animatedWater: 0
-    life: 0
   - id: table_flag_jamaica
     displayName: Jamaica
     price: 125
@@ -1002,7 +859,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_jamaica
     animatedWater: 0
-    life: 0
   - id: table_flag_colombia
     displayName: Colombia
     price: 125
@@ -1012,7 +868,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_colombia
     animatedWater: 0
-    life: 0
   - id: table_flag_peru
     displayName: Peru
     price: 125
@@ -1022,7 +877,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_peru
     animatedWater: 0
-    life: 0
   - id: table_flag_chile
     displayName: Chile
     price: 125
@@ -1032,7 +886,6 @@ MonoBehaviour:
     table: {fileID: 0}
     tablePath: Tables/flag_table_chile
     animatedWater: 0
-    life: 0
   decks:
   - id: deck_parlour
     displayName: Parlour

@@ -27,7 +27,7 @@ namespace Palace
             foreach (CosmeticCategory c in Enum.GetValues(typeof(CosmeticCategory)))
                 foreach (var x in CosmeticLibrary.Instance.Items(c))
                     Debug.Log("[Price] " + c + "|" + x.id + "|" + x.displayName + "|" + Cosmetics.PriceOf(x) + "|" + (x.premium ? "P" : "-") + "|" + (SeasonalEvents.IsEventItem(x.id) || x.storeOnly ? "event" : "sold") + "|"
-                        + (x is CodeBack b ? b.style.motion.ToString() + " " + b.style.motif : x is CodeBanner n ? n.style.motion.ToString() + " " + n.style.motif : x is FrameSkin f ? f.animation.ToString() : x is EffectSkin e ? e.style.ToString() : x is CelebrationSkin w ? w.style.ToString() : x is TableSkin t ? t.life + " " + t.world : ""));
+                        + (x is CodeBack b ? b.style.motion.ToString() + " " + b.style.motif : x is CodeBanner n ? n.style.motion.ToString() + " " + n.style.motif : x is FrameSkin f ? f.animation.ToString() : x is EffectSkin e ? e.style.ToString() : x is CelebrationSkin w ? w.style.ToString() : x is TableSkin t ? t.world.ToString() : ""));
             Application.Quit();
             return true;
         }

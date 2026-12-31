@@ -65,8 +65,6 @@ namespace Palace
         public Sprite table;         // only for old libraries; tables are now loaded on demand from tablePath
         public string tablePath;     // Resources path, e.g. "Tables/flag_table_poland"
         public bool animatedWater;   // shimmering caustics over the felt
-        public TableLife life;       // an animated table (LiveTables): what moves over the felt
-
         [NonSerialized] public TableWorld world; // no table at all: a world to play in (Worlds; listed in code, never saved in the library)
 
         // Tables are big (2048 x 1024), so only the one in use stays in memory.
@@ -250,9 +248,6 @@ namespace Palace
                 if (!celebrations.Exists(c => c.id == set.WinId))
                     celebrations.Add(new CelebrationSkin { id = set.WinId, displayName = set.winName, price = set.Price(StrikeCollections.WinPrice), style = set.win, premium = true });
             }
-
-            foreach (var t in tables)
-                if (t.id.StartsWith(LiveTables.IdPrefix)) t.price = LiveTables.Price; // whatever the library was generated with
 
             Worlds.AddTo(tables); // the no-table worlds
             LevelRewards.AddTo(this);

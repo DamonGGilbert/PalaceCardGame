@@ -236,7 +236,7 @@ namespace Palace
             yield return new WaitForSecondsRealtime(1f);
             if (popup != null) ClosePopup();
             Show(customisePanel);
-            var items = CosmeticLibrary.Instance.Items(cat).Where(x => cat != CosmeticCategory.Table || LiveTables.IsLive(x)).ToList();
+            var items = CosmeticLibrary.Instance.Items(cat).Where(x => cat != CosmeticCategory.Table || Worlds.Is(x)).ToList();
             for (int i = int.Parse(part[0]); i < items.Count; i += int.Parse(part[1]))
             {
                 customise.TestIdFilter = items[i].id;
@@ -488,18 +488,18 @@ namespace Palace
             yield return new WaitForSecondsRealtime(0.8f);
             if (popup != null) ClosePopup();
             Show(customisePanel);
-            customise.TestIdFilter = LiveTables.IdPrefix;
+            customise.TestIdFilter = Worlds.FirstPrefix;
             customise.TestShow(CosmeticCategory.Table, 1f);
             yield return new WaitForSecondsRealtime(1.2f);
             TestShots.Capture(Path.Combine(dir, "live_tables.png"));
             yield return new WaitForSecondsRealtime(0.3f);
-            foreach (var set in LiveTables.All)
+            foreach (string key in new[] { "aurora", "ember", "space", "neon", "reef" })
             {
-                customise.TestPreviewId(CosmeticCategory.Table, set.Id);
+                customise.TestPreviewId(CosmeticCategory.Table, Worlds.FirstPrefix + key);
                 for (int shot = 0; shot < 2; shot++)
                 {
                     yield return new WaitForSecondsRealtime(shot == 0 ? 1f : 0.8f);
-                    TestShots.Capture(Path.Combine(dir, "big_" + set.key + "_" + shot + ".png"));
+                    TestShots.Capture(Path.Combine(dir, "big_" + key + "_" + shot + ".png"));
                     yield return new WaitForSecondsRealtime(0.3f);
                 }
                 customise.TestPreview(CosmeticCategory.Table, -1);

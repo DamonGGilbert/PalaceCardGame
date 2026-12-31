@@ -53,7 +53,7 @@ namespace Palace
         {
             switch (item)
             {
-                case TableSkin t: return t.world != TableWorld.None ? Moves.Scene : t.life != TableLife.None || t.premium ? Moves.Little : Moves.Still;
+                case TableSkin t: return t.world != TableWorld.None && !t.id.StartsWith(Worlds.FirstPrefix) ? Moves.Scene : t.premium ? Moves.Little : Moves.Still;
                 case EffectSkin e: return SmallBurns.Contains(e.id) ? Moves.Little : Moves.Scene;
                 case CelebrationSkin w: return SmallWins.Contains(w.id) ? Moves.Little : Moves.Scene;
                 case FrameSkin f: return f.animation == FrameAnimation.None ? Moves.Still : f.grand ? Moves.Scene : Moves.Little;

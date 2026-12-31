@@ -8,7 +8,7 @@ namespace Palace
     // A living scene to play in instead of a table. Things in it watch whoever's turn it is.
     public sealed partial class WorldView : MonoBehaviour
     {
-        private static readonly Vector2 SceneSize = new Vector2(3000f, 1500f); // covers the widest phone and a square tablet
+        private static readonly Vector2 SceneSize = new Vector2(3000f, 1500f);
 
         public TableWorld World { get; private set; }
         public bool Ready => waiting == 0; // every picture is painted
@@ -34,6 +34,8 @@ namespace Palace
             view.World = world;
             view.still = still;
             view.rng = new System.Random(900 + (int)world);
+            view.stage = UIBuild.Rect("Stage", root, Vector2.zero, Vector2.zero);
+            view.Fit();
             view.building = true;
             view.Build();
             view.building = false;
@@ -44,7 +46,11 @@ namespace Palace
         public bool Moving;       // a still world stirs while this is on
         private float clock = 8f; // its own time, so it carries on from where it stopped
 
-        private void Pose(float time) { foreach (var move in moves) move(time); }
+        private void Pose(float time)
+        {
+            PosePictures(time);
+            foreach (var move in moves) move(time);
+        }
 
         private void Update()
         {
@@ -59,6 +65,7 @@ namespace Palace
         {
             if (scene != null) scene.Leave();
             if (small != null) small.Leave();
+            HandBack();
         }
 
         // the painted scene
@@ -146,7 +153,6 @@ namespace Palace
 
         private Scene scene, small;
         private Image standIn;
-        private Image backdrop; // the painting itself
 
         // pieces
 
@@ -168,7 +174,7 @@ namespace Palace
 
         private void Paint()
         {
-            var image = backdrop = UIBuild.Image("Scene", transform, null, Color.white, SceneSize, Vector2.zero);
+            var image = UIBuild.Image("Scene", stage, null, Color.white, SceneSize, Vector2.zero);
             image.enabled = false;
             waiting++;
             scene = Scene.Enter(World, still ? Small : Full, s =>
@@ -178,7 +184,7 @@ namespace Palace
             });
             if (still || image.enabled || !Scene.Has(World, Small)) return;
             // The small one from its tile in Customise stands in until the big one is painted.
-            var soft = standIn = UIBuild.Image("SoftScene", transform, null, Color.white, SceneSize, Vector2.zero);
+            var soft = standIn = UIBuild.Image("SoftScene", stage, null, Color.white, SceneSize, Vector2.zero);
             soft.enabled = false;
             soft.transform.SetSiblingIndex(image.transform.GetSiblingIndex());
             small = Scene.Enter(World, Small, s =>
@@ -192,7 +198,7 @@ namespace Palace
         // A drawn picture: painted in the background, then faded in.
         private Image Pic(string name, int size, Func<Vector2, float, Color> paint, float width, Vector2 at, Color? tint = null, Transform parent = null)
         {
-            var image = UIBuild.Image(name, parent != null ? parent : transform, null, tint ?? Color.white, Vector2.one * width, at);
+            var image = UIBuild.Image(name, parent != null ? parent : stage, null, tint ?? Color.white, Vector2.one * width, at);
             image.enabled = false;
             waiting++;
             AvatarArt.PaintSoon(() => Art(name, size, paint), s => Show(image, s));
@@ -221,12 +227,12 @@ namespace Palace
             return frames;
         }
 
-        private Image Soft(Sprite sprite, Color color, Vector2 size, Vector2 at, Transform parent = null) => UIBuild.Image("Soft", parent != null ? parent : transform, sprite, color, size, at);
+        private Image Soft(Sprite sprite, Color color, Vector2 size, Vector2 at, Transform parent = null) => UIBuild.Image("Soft", parent != null ? parent : stage, sprite, color, size, at);
         private Image Glow(Color color, float size, Vector2 at, Transform parent = null) => Soft(FxSprites.Dot, color, Vector2.one * size, at, parent);
 
         private RectTransform Holder(Vector2 at, Vector2 scale)
         {
-            var rt = UIBuild.Rect("Holder", transform, Vector2.zero, at);
+            var rt = UIBuild.Rect("Holder", stage, Vector2.zero, at);
             rt.localScale = new Vector3(scale.x, scale.y, 1f);
             return rt;
         }

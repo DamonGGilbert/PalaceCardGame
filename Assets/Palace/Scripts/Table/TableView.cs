@@ -154,7 +154,6 @@ namespace Palace
         }
 
         private WaterShimmer water;
-        private TableLifeFx lifeFx;
 
         // Apply the equipped table, deck and card back (call after Cosmetics.ApplyThemes).
         public void ApplySkin()
@@ -171,19 +170,6 @@ namespace Palace
                 water.transform.SetSiblingIndex(tableImage.transform.GetSiblingIndex() + 1);
             }
             if (water != null) water.gameObject.SetActive(wantWater);
-
-            // An animated table: its moving layer sits just above the felt (rebuilt when the table changes).
-            TableLife wantLife = skin != null && lib != null && lib.feltMask != null ? skin.life : TableLife.None;
-            if (lifeFx != null && lifeFx.Life != wantLife)
-            {
-                Destroy(lifeFx.gameObject);
-                lifeFx = null;
-            }
-            if (lifeFx == null && wantLife != TableLife.None)
-            {
-                lifeFx = TableLifeFx.Create(transform, tableSize, tableCenter, lib.feltMask, wantLife, lib.waterCaustics);
-                lifeFx.transform.SetSiblingIndex(tableImage.transform.GetSiblingIndex() + 1);
-            }
 
             // A world instead of a table.
             TableWorld wantWorld = skin != null ? skin.world : TableWorld.None;

@@ -95,7 +95,7 @@ namespace Palace
 
         private static bool Sellable(CosmeticItem item) =>
             item != null && item.price > 0 && !item.storeOnly && !Cosmetics.Owns(item)
-            && !SeasonalEvents.IsEventItem(item.id) && !item.id.Contains("_flag_") && !LiveTables.IsLive(item);
+            && !SeasonalEvents.IsEventItem(item.id) && !item.id.Contains("_flag_") && !Worlds.Is(item);
 
         private static bool Find(CosmeticLibrary lib, string id, out CosmeticItem item, out CosmeticCategory category)
         {

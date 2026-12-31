@@ -356,7 +356,7 @@ namespace Palace
         }
 
         private static bool Winnable(CosmeticItem item) =>
-            item != null && item.price > 0 && !item.storeOnly && !LiveTables.IsLive(item) && !SeasonalEvents.IsEventItem(item.id)
+            item != null && item.price > 0 && !item.storeOnly && !Worlds.Is(item) && !SeasonalEvents.IsEventItem(item.id)
             && !(TestOwnsAll ?? Cosmetics.Owns(item));
 
         // Testing only: pretend you own everything (true) or nothing (false); null = your real collection.
