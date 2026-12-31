@@ -531,7 +531,7 @@
       slide past far ones as it looks from player to player, and lights pulse (`Living/LivingWorld.shader`, `Resources/Worlds`)
 - [x] The Shattered Illusion burn, Ascension and Take Flight use the new hall, ring and feathers
 - [x] About 1,900 lines of old painting code removed. The worlds load as pictures, so nothing has to be painted first
-- [x] All 152 card backs and 128 banners redrawn the same way. Each has its own name, a collection and a line about it. The moving ones really move: wheels turn,
+- [x] All 156 card backs and 128 banners redrawn the same way. Each has its own name, a collection and a line about it. The moving ones really move: wheels turn,
       snow falls, flames lick and light runs through the crystals
 - [x] The shop shows the collection under each name, and searching for a collection finds everything in it. Premium items have a small gold star instead of a
       wide tag that covered the picture
