@@ -214,88 +214,67 @@ namespace Palace
             Motes(22, FxSprites.Dot, () => R(0f, 1f) < 0.5f ? Hex(0xFF8AE8, 0.8f) : Hex(0x7AF0FF, 0.8f), 5f, 12f, new Vector2(0f, 14f), 26f, 0.9f);
         }
 
-        // An ice dragon peers into the cave, a giant snow crystal turns behind the cards.
+        // The cave looks out on the northern lights; a giant snow crystal turns behind the cards and snow blows in.
         private void BuildFrost()
         {
-            var flake = Pic("snow_crystal", 768, ThemeArt.SnowCrystal, 1060f, new Vector2(0f, 40f), Hex(0xBFF0FF, 0.5f));
+            Backdrop(0.06f, new Vector4(0.30f, 0.8f, 7f, 0f));
+            var flake = LivingPiece("frost_flake", 780f, new Vector2(0f, 40f), 0f, default, true);
             Turning(flake.rectTransform, 5f);
-            moves.Add(t => flake.color = Hex(0xBFF0FF, 0.36f + 0.1f * Mathf.Sin(t * 0.9f) + 0.45f * stir));
-            Beast("ice_dragon", ThemeArt.C(0x5AA8E8), ThemeArt.C(0xDDF2FF), 1f, new Vector2(900f, 60f), 640f, Hex(0xC8E4FF), Hex(0xF4FFFF), Hex(0x5AC0FF));
-            for (int i = 0; i < 7; i++)
-            {
-                var at = new[] { new Vector2(-1010f, -330f), new Vector2(-770f, -470f), new Vector2(-1190f, -210f), new Vector2(1040f, -380f), new Vector2(800f, -500f), new Vector2(-560f, -580f), new Vector2(570f, -590f) }[i];
-                float size = new[] { 520f, 400f, 380f, 480f, 380f, 240f, 230f }[i], phase = i * 1.2f;
-                Color tint = i % 3 == 2 ? Hex(0xD8C8FF) : Color.white;
-                var glow = Glow(Hex(0x6AD8FF, 0.2f), size * 1.5f, at);
-                Pic("ice_cluster", 384, ThemeArt.IceCluster, size, at, tint).rectTransform.localScale = new Vector3(i % 2 == 0 ? 1f : -1f, 1f, 1f);
-                moves.Add(t => glow.color = Hex(0x6AD8FF, 0.16f + 0.08f * Mathf.Sin(t * 1.1f + phase) + 0.4f * stir));
-            }
-            Motes(16, FxSprites.Snowflake, () => Hex(0xE8FAFF, R(0.5f, 0.95f)), 20f, 44f, new Vector2(-14f, -40f), 40f, 0f, true);
-            Motes(44, FxSprites.Dot, () => Hex(0xFFFFFF, R(0.35f, 0.85f)), 5f, 12f, new Vector2(-22f, -52f), 34f, 0f);
-            Twinkles(16, Hex(0xE8FFFF, 0.95f), 18f, 46f, () => new Vector2(R(0f, 1f) < 0.5f ? R(-1250f, -650f) : R(650f, 1250f), R(-650f, 500f)));
+            moves.Add(t => flake.color = Hex(0xBFE8FF, 0.36f + 0.08f * Mathf.Sin(t * 0.9f) + 0.55f * stir));
+            Twinkles(18, Hex(0xE8FFFF, 0.95f), 18f, 46f, () => new Vector2((R(0f, 1f) < 0.5f ? -1f : 1f) * R(640f, 1220f), R(-560f, 480f)));
+            Motes(14, FxSprites.Snowflake, () => Hex(0xE8FAFF, R(0.5f, 0.95f)), 20f, 42f, new Vector2(-14f, -40f), 40f, 0f, true);
+            Motes(60, FxSprites.Dot, () => Hex(0xFFFFFF, R(0.35f, 0.85f)), 5f, 12f, new Vector2(-22f, -52f), 34f, 0f);
         }
 
-        // A dragon's head at one side of the screen (1 right, -1 left) that breathes when the pile burns.
-        private void Beast(string name, Color skin, Color gold, float side, Vector2 home, float size, Color tint, Color hot, Color cold)
-        {
-            var jaws = Frames(name, 512, 2, (i, p, px) => ThemeArt.Dragon(p, px, i == 0 ? 0.12f : 1f, skin, gold));
-            var head = Pic(name + "0", 512, (p, px) => ThemeArt.Dragon(p, px, 0.12f, skin, gold), size, home, tint);
-            var rt = head.rectTransform;
-            var breath = new Image[still ? 0 : 10];
-            for (int f = 0; f < breath.Length; f++) breath[f] = Glow(Color.clear, 210f, Vector2.zero, rt);
-            moves.Add(t =>
-            {
-                rt.anchoredPosition = home + new Vector2(side * -20f * Mathf.Sin(t * 0.4f), 16f * Mathf.Sin(t * 0.7f)) + new Vector2(0f, look.y * 0.05f);
-                rt.localScale = new Vector3(-side, 1f, 1f) * (1f + 0.012f * Mathf.Sin(t * 1.1f));
-                rt.localEulerAngles = new Vector3(0f, 0f, 3f * Mathf.Sin(t * 0.5f) + side * -6f * stir);
-                Sprite want = jaws[stir > 0.15f ? 1 : 0];
-                if (want != null && head.enabled && head.sprite != want) head.sprite = want;
-                for (int f = 0; f < breath.Length; f++)
-                {
-                    float k = Mathf.Repeat(t * 1.9f + f / (float)breath.Length, 1f);
-                    breath[f].rectTransform.anchoredPosition = new Vector2(190f + k * 460f, -70f + Mathf.Sin(t * 9f + f * 2f) * 40f * k);
-                    breath[f].rectTransform.localScale = Vector3.one * (0.25f + k * 1.2f);
-                    breath[f].color = Fade(Color.Lerp(hot, cold, k * 1.6f), Mathf.Min(1f, stir * 2.2f) * (1f - k) * 0.75f);
-                }
-            });
-        }
-
-        // Birds of fire circle the mountain, which throws out sparks and roars when the pile burns.
+        // Lava pours off the cliffs and birds of fire wheel round the mountain, which roars when the pile burns.
         private void BuildFire()
         {
-            var mouth = new Vector2(0f, 300f);
-            var glow = Glow(Hex(0xFF7A1E, 0.4f), 760f, mouth);
-            moves.Add(t => glow.color = Hex(0xFF7A1E, 0.32f + 0.1f * Mathf.Sin(t * 2.1f) * Mathf.Sin(t * 3.7f) + 0.5f * stir));
-            for (int i = 0; i < (still ? 10 : 30); i++) // thrown up out of the crater, falling back in an arc
+            Backdrop(0.5f, new Vector4(0.16f, 2.3f, 5f, 8f), default, new Vector4(0.0015f, 15f, 2.6f, 0.62f));
+            var mouth = new Vector2(0f, 440f);
+            Smoke(mouth, new Vector2(130f, 430f), 100f, 480f, 8, Hex(0x2A0C10, 0.5f), 12f, 0.12f);
+            var glow = Glow(Color.clear, 700f, mouth);
+            moves.Add(t => glow.color = Hex(0xFF7A1E, 0.22f + 0.08f * Mathf.Sin(t * 2.1f) * Mathf.Sin(t * 3.7f) + 0.5f * stir));
+            for (int i = 0; i < (still ? 14 : 44); i++) // thrown up out of the crater, falling back in an arc
             {
-                float phase = R(0f, 1f), out_ = R(-380f, 380f), high = R(120f, 330f), pace = R(0.35f, 0.6f), size = R(9f, 26f);
+                float phase = R(0f, 1f), side = R(-330f, 330f), high = R(90f, 280f), pace = R(0.35f, 0.6f), size = R(6f, 18f);
                 var spark = Glow(Color.clear, size, mouth);
                 moves.Add(t =>
                 {
-                    float k = Mathf.Repeat(t * pace + phase, 1f), power = 1f + 0.8f * stir;
-                    spark.rectTransform.anchoredPosition = mouth + new Vector2(out_ * k * power, (high * 4f * k * (1f - k) - 260f * k * k) * power);
+                    float k = Mathf.Repeat(rush * pace + phase, 1f), power = 1f + 0.8f * stir;
+                    spark.rectTransform.anchoredPosition = Seen(mouth + new Vector2(side * k * power, (high * 4f * k * (1f - k) - 260f * k * k) * power), 0.12f);
                     spark.color = Fade(Color.Lerp(Hex(0xFFF2A8), Hex(0xFF3A0A), k * 1.4f), Mathf.Clamp01((1f - k) * 3f));
                 });
             }
-            Mist(5, Hex(0x1A0A0A, 0.5f), 420f, 130f, 620f);
-            var wings = Frames("firebird", 320, 5, (f, p, px) => ThemeArt.FireBird(p, px, f / 4f));
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < (still ? 3 : 5); i++)
             {
-                float start = i * Mathf.PI * 0.5f, wide = new[] { 700f, 900f, 620f, 980f }[i], tall = new[] { 270f, 360f, 230f, 300f }[i], size = new[] { 420f, 270f, 340f, 230f }[i], way = i % 2 == 0 ? 1f : -1f;
-                var bird = Pic("firebird2", 320, (p, px) => ThemeArt.FireBird(p, px, 0.5f), size, Vector2.zero);
-                var rt = bird.rectTransform;
+                float unit = new[] { 104f, 62f, 82f, 50f, 70f }[i], wide = new[] { 760f, 520f, 960f, 420f, 640f }[i], tall = new[] { 150f, 90f, 190f, 60f, 130f }[i];
+                float y = new[] { 210f, 380f, 300f, 470f, 90f }[i], start = i * 2.1f, way = i % 2 == 0 ? 1f : -1f, beat = R(4.4f, 5.6f);
+                var bird = Holder(Vector2.zero, Vector2.one);
+                Glow(Hex(0xFF7A1E, 0.20f), unit * 5f, Vector2.zero, bird);
+                RectTransform Wing(Color tint)
+                {
+                    var wing = Piece("firebird_wing", 2.3f * unit, Vector2.zero, tint, bird).rectTransform;
+                    wing.pivot = new Vector2(0.639f, 0.126f); // the shoulder
+                    wing.anchoredPosition = new Vector2(0.70f, -0.02f) * unit;
+                    return wing;
+                }
+                var far = Wing(Hex(0xC05030));
+                Piece("firebird_body", 3.4f * unit, Vector2.zero, null, bird);
+                var near = Wing(Color.white);
                 moves.Add(t =>
                 {
-                    float a = start + t * 0.23f * way, over = -Mathf.Sin(a) * way * wide, up = Mathf.Cos(a) * way * tall, facing = over < 0f ? -1f : 1f; // which way it's flying
-                    rt.anchoredPosition = new Vector2(Mathf.Cos(a) * wide, 40f + Mathf.Sin(a) * tall);
-                    rt.localScale = new Vector3(facing, 1f, 1f);
-                    rt.localEulerAngles = new Vector3(0f, 0f, facing * Mathf.Atan2(up, Mathf.Abs(over)) * 26f);
-                    Sprite want = wings[Mathf.RoundToInt((0.5f + 0.5f * Mathf.Sin(t * (5f + 4f * stir) + start * 2f)) * 4f)];
-                    if (want != null && bird.enabled) bird.sprite = want;
+                    float a = start + rush * 0.2f * way, over = -Mathf.Sin(a) * way, up = Mathf.Cos(a) * way * tall / wide, flap = Mathf.Sin(rush * beat + start);
+                    float size = 0.86f - 0.18f * Mathf.Sin(a), turned = Mathf.Clamp(over * 3f, -1f, 1f); // swings round at each end of the loop
+                    bird.anchoredPosition = Seen(new Vector2(Mathf.Cos(a) * wide, y + Mathf.Sin(a) * tall - flap * unit * 0.12f), 0.3f);
+                    bird.localScale = new Vector3(turned * size, size, 1f);
+                    bird.localEulerAngles = new Vector3(0f, 0f, turned * Mathf.Atan(up) * Mathf.Rad2Deg);
+                    near.localScale = new Vector3(1f, 0.30f + 0.70f * flap, 1f);
+                    far.localScale = new Vector3(0.94f, 0.40f + 0.60f * flap, 1f);
+                    near.localEulerAngles = new Vector3(0f, 0f, 10f * flap);
+                    far.localEulerAngles = new Vector3(0f, 0f, -14f + 10f * flap);
                 });
             }
-            Glow(Hex(0xFF5A14, 0.14f), 2200f, new Vector2(0f, -620f));
-            Motes(54, FxSprites.Dot, () => Color.Lerp(Hex(0xFF5A14, 0.95f), Hex(0xFFE08A, 0.95f), R(0f, 1f)), 5f, 14f, new Vector2(14f, 74f), 30f, 0.7f);
+            Motes(56, FxSprites.Dot, () => Color.Lerp(Hex(0xFF5A14, 0.95f), Hex(0xFFE08A, 0.95f), R(0f, 1f)), 4f, 12f, new Vector2(14f, 74f), 30f, 0.7f);
         }
 
         // The big wheel turns behind the cards, balloons float over the tents, and fireworks go up.
@@ -384,164 +363,134 @@ namespace Palace
             }
         }
 
-        // Rain drives across a heaving sea; the lighthouse sweeps its beam and lightning splits the sky.
+        // The whole sky wheels round its eye; the lighthouse sweeps its beam over a heaving sea.
         private void BuildStorm()
         {
-            var bolts = Frames("sky_bolt", 384, 3, (i, p, px) => ThemeArt.SkyBolt(p, px, i + 4));
-            var flash = Glow(Color.clear, 2600f, new Vector2(0f, 420f));
-            for (int i = 0; i < 3; i++)
-            {
-                float phase = i * 0.31f, x = new[] { -760f, 260f, 610f }[i], size = new[] { 900f, 620f, 760f }[i];
-                int which = i;
-                var bolt = Pic("sky_bolt" + i, 384, (p, px) => ThemeArt.SkyBolt(p, px, which + 4), size, new Vector2(x, 330f));
-                moves.Add(t =>
-                {
-                    float at = t * 0.13f + phase, k = Mathf.Repeat(at, 1f) * 12f, n = Mathf.Floor(at);
-                    float light = k < 1f ? Mathf.Clamp01(1f - k) * (0.6f + 0.4f * Mathf.Sin(k * 40f)) : 0f;
-                    if (stir > 0f) light = Mathf.Max(light, stir * (0.55f + 0.45f * Mathf.Sin(t * 31f + which * 2f)));
-                    if (still) light = which == 0 ? 1f : 0f;
-                    if (stir <= 0f) bolt.rectTransform.anchoredPosition = new Vector2(x + 130f * Mathf.Sin(n * 5f), 330f);
-                    Sprite want = bolts[(int)Mathf.Repeat(n + which, 3f)];
-                    if (want != null && bolt.enabled && light <= 0f) bolt.sprite = want;
-                    bolt.color = new Color(1f, 1f, 1f, light);
-                    if (which == 0) flash.color = Hex(0xA8B8FF, light * 0.3f);
-                });
-            }
-            // the lighthouse and its beam
-            var tower = Pic("lighthouse", 384, ThemeArt.Lighthouse, 470f, new Vector2(1000f, 40f));
-            for (int i = 0; i < 2; i++)
+            Backdrop(0.09f, new Vector4(0.22f, 1.1f, 5f, 9f), default, new Vector4(0.0042f, 6.5f, 1.15f, 0.32f)); // the sea heaves
+            Lightning(3, Hex(0xC8D4FF), new Vector2(-1000f, 110f), new Vector2(640f, 130f), 760f, 6.5f);
+            var lamp = new Vector2(1022f, 221f);
+            for (int i = 0; i < 2; i++) // one beam each way
             {
                 float half = i * Mathf.PI;
-                var beam = Pic("lamp_sweep", 128, ThemeArt.LampBeam, 100f, Vector2.zero, Hex(0xFFF2B0, 0.3f));
-                beam.rectTransform.sizeDelta = new Vector2(1500f, 330f);
+                var beam = LivingPiece("beam", 1500f, lamp, 0f, default, true);
                 beam.rectTransform.pivot = new Vector2(0f, 0.5f);
-                beam.rectTransform.anchoredPosition = new Vector2(1000f, 176f);
                 moves.Add(t =>
                 {
-                    float a = t * 0.8f + half + 2.6f, out_ = Mathf.Cos(a);
-                    beam.rectTransform.localScale = new Vector3(out_, 0.5f + 0.5f * Mathf.Abs(Mathf.Sin(a)), 1f);
-                    beam.color = Hex(0xFFF2B0, (0.2f + 0.3f * Mathf.Max(0f, -Mathf.Sin(a)) + 0.2f * stir));
+                    float a = t * 0.8f + half, side = Mathf.Cos(a), near = Mathf.Max(0f, -Mathf.Sin(a)); // near: how much it points at us
+                    beam.rectTransform.anchoredPosition = Seen(lamp, 0.24f);
+                    beam.rectTransform.localScale = new Vector3(side, 0.55f + 1.3f * near, 1f);
+                    beam.rectTransform.localEulerAngles = new Vector3(0f, 0f, -4f * side);
+                    beam.color = Hex(0xFFF0C0, 0.26f + 0.34f * near + 0.3f * stir);
                 });
             }
-            Glow(Hex(0xFFF2B0, 0.7f), 170f, new Vector2(1000f, 176f));
-            Waves(-430f, 3, new[] { 0x12304A, 0x0C2238, 0x071626 }, new[] { 0x4A8AA8, 0x35708E, 0x24546E }, 26f);
-            int drops = still ? 24 : 64;
-            for (int i = 0; i < drops; i++)
+            var flare = Glow(Color.clear, 900f, lamp);
+            moves.Add(t => flare.color = Hex(0xFFF0C8, 0.10f + 0.55f * Mathf.Pow(Mathf.Abs(Mathf.Sin(t * 0.8f)), 24f)));
+            foreach (var rock in new[] { new Vector2(860f, -330f), new Vector2(1240f, -330f), new Vector2(-1190f, -330f) }) // spray where the sea hits the rocks
             {
-                Vector2 home = Spot();
-                float pace = R(1.1f, 1.7f), size = R(60f, 130f);
-                var drop = Soft(FxSprites.RainLine, Hex(0xC8E4FF, R(0.2f, 0.5f)), new Vector2(size * 0.8f, size), home).rectTransform;
-                drop.localEulerAngles = new Vector3(0f, 0f, -14f);
-                moves.Add(t => drop.anchoredPosition = new Vector2(Mathf.Repeat(home.x - t * 330f * pace + 1300f, 2600f) - 1300f, Mathf.Repeat(home.y - t * 980f * pace + 760f, 1520f) - 760f));
-            }
-        }
-
-        // Bands of waves rolling along the bottom, the nearest last.
-        private void Waves(float y, int bands, int[] deep, int[] crest, float swell)
-        {
-            for (int b = 0; b < bands; b++)
-            {
-                int band = b;
-                float speed = (26f + 20f * b) * (b % 2 == 0 ? 1f : -1f), phase = b * 1.7f, top = y - b * 95f;
-                for (int copy = 0; copy < 2; copy++) // two side by side, so there's never a gap
+                float every = R(4.2f, 5.6f), start = R(0f, 5f);
+                for (int i = 0; i < (still ? 3 : 9); i++)
                 {
-                    float offset = copy * 3000f;
-                    var wave = Pic("wave_" + World + band, 512, (p, px) => ThemeArt.SeaWave(p, px, ThemeArt.C(deep[band]), ThemeArt.C(crest[band])), 100f, Vector2.zero).rectTransform;
-                    wave.sizeDelta = new Vector2(3004f, 330f);
-                    moves.Add(t => wave.anchoredPosition = new Vector2(Mathf.Repeat(t * speed + offset, 6000f) - 3000f, top + Mathf.Sin(t * 0.8f + phase) * swell * (1f + stir)));
+                    float late = R(0f, 0.35f), side = R(-90f, 90f), high = R(90f, 230f), size = R(110f, 230f);
+                    var puff = Soft(FxSprites.Puff, Color.clear, Vector2.one * size, rock);
+                    moves.Add(t =>
+                    {
+                        float k = (Mathf.Repeat(t + start, every) - late) / 1.7f;
+                        puff.enabled = k > 0f && k < 1f;
+                        if (!puff.enabled) return;
+                        puff.rectTransform.anchoredPosition = Seen(rock + new Vector2(side * (0.4f + k), high * (3f * k - 2.6f * k * k)), 0.24f);
+                        puff.rectTransform.localScale = Vector3.one * (0.35f + 0.75f * k);
+                        puff.color = Hex(0xD8ECFF, 0.34f * Mathf.Min(1f, k * 6f) * (1f - k));
+                    });
                 }
             }
+            var wave = Piece("storm_wave", 3400f, Vector2.zero).rectTransform; // the nearest one, about to break over us
+            moves.Add(t =>
+            {
+                wave.anchoredPosition = Seen(new Vector2(Mathf.Sin(t * 0.33f) * 230f, -660f + Mathf.Sin(t * 0.9f) * (60f + 40f * stir)), 0.9f);
+                wave.localEulerAngles = new Vector3(0f, 0f, Mathf.Cos(t * 0.9f) * 1.2f);
+            });
+            Rain(110, Hex(0xC8DCFF, 0.34f), 0.30f, 2000f);
         }
 
-        // A great lotus glows behind the cards while little ones drift past, with butterflies over the water.
+        // A great lotus lights the lake under the moon. Butterflies visit and willows stir at the edges.
         private void BuildLotus()
         {
-            var centre = new Vector2(0f, 60f);
-            var halo = Glow(Hex(0xFF9AD8, 0.2f), 1500f, centre);
-            var great = Pic("lotus_great", 640, (p, px) => ThemeArt.Lotus(p, px, ThemeArt.C(0xF070B8)), 1040f, centre + new Vector2(0f, 40f), new Color(0.86f, 0.82f, 0.95f, 0.72f)).rectTransform;
-            moves.Add(t =>
+            Backdrop(0.05f, new Vector4(0.24f, 0.8f, 4f, 0f), new Vector4(0.577f, 0.010f, 7f, 0.8f));
+            var heart = new Vector2(0f, 40f);
+            var halo = Glow(Color.clear, 1300f, heart);
+            moves.Add(t => halo.color = Hex(0xFF9AD8, 0.07f + 0.04f * Mathf.Sin(t * 0.8f) + 0.4f * stir));
+            for (int i = 0; i < (still ? 8 : 26); i++) // motes of light rising out of the flower
             {
-                great.localScale = Vector3.one * (1f + 0.018f * Mathf.Sin(t * 0.7f) + 0.09f * stir);
-                great.anchoredPosition = centre + new Vector2(0f, 40f + Mathf.Sin(t * 0.5f) * 10f);
-                halo.color = Hex(0xFF9AD8, 0.16f + 0.05f * Mathf.Sin(t * 0.9f) + 0.4f * stir);
-            });
-            Color[] petals = { Hex(0xF070B8), Hex(0x9A8AFF), Hex(0xFFE0A0) };
-            for (int i = 0; i < 9; i++)
-            {
-                int kind = i % 3;
-                Color petal = ThemeArt.C(new[] { 0xF070B8, 0x8A7AF8, 0xFFC87A }[kind]);
-                float y = new[] { -330f, -430f, -180f, -560f, -260f, -480f, -100f, -380f, -590f }[i], size = 70f + (120f - y) * 0.26f, x = -1200f + i * 300f + 60f * Mathf.Sin(i * 3f), phase = i * 1.4f;
-                var bloom = Pic("lotus" + kind, 256, (p, px) => ThemeArt.Lotus(p, px, petal), size, new Vector2(x, y)).rectTransform;
-                var mirror = Pic("lotus" + kind, 256, (p, px) => ThemeArt.Lotus(p, px, petal), size, new Vector2(x, y), new Color(0.6f, 0.7f, 1f, 0.2f)).rectTransform;
+                float start = R(0f, 1f), side = R(-1f, 1f), pace = R(0.05f, 0.1f), size = R(7f, 16f), phase = R(0f, 6.3f);
+                Color c = Color.Lerp(Hex(0xFFE0A0), Hex(0xFFA8DC), R(0f, 1f));
+                var mote = Glow(Color.clear, size, heart);
                 moves.Add(t =>
                 {
-                    float bob = Mathf.Sin(t * 0.8f + phase) * 5f;
-                    var at = new Vector2(x + Mathf.Sin(t * 0.16f + phase) * 60f, y + bob);
-                    bloom.anchoredPosition = at;
-                    bloom.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * 0.6f + phase) * 4f);
-                    mirror.anchoredPosition = at + new Vector2(0f, -size * 0.52f - bob * 2f);
-                    mirror.localScale = new Vector3(1f, -0.5f, 1f);
+                    float k = Mathf.Repeat(rush * pace + start, 1f);
+                    mote.rectTransform.anchoredPosition = heart + new Vector2(side * (190f + 260f * k) + Mathf.Sin(t * 0.7f + phase) * 40f, 40f + k * 560f);
+                    mote.color = Fade(c, Mathf.Sin(k * Mathf.PI) * (0.6f + 0.35f * Mathf.Sin(t * 2.2f + phase)));
                 });
             }
-            for (int i = 0; i < (still ? 6 : 12); i++) // butterflies
+            for (int i = 0; i < (still ? 5 : 11); i++)
             {
-                int kind = i % 3;
-                Color wing = ThemeArt.C(new[] { 0x4AC8FF, 0xFF8AD0, 0xB48AFF }[kind]);
-                Vector2 home = new Vector2(R(-1050f, 1050f), R(-200f, 420f));
-                float phase = R(0f, 6.3f), wide = R(90f, 260f), pace = R(0.2f, 0.42f), size = R(80f, 140f);
-                var fly = Pic("butterfly" + kind, 192, (p, px) => ThemeArt.Butterfly(p, px, wing), size, home).rectTransform;
+                Vector2 home = new Vector2(R(-1000f, 1000f), R(-260f, 380f));
+                float phase = R(0f, 6.3f), wide = R(90f, 260f), pace = R(0.2f, 0.42f);
+                var fly = Winged("flutter_" + i % 3, "flutter_body", R(96f, 170f), 0.5f, new Vector2(0.024f, 0.5f), R(1.3f, 2.1f), 0.14f);
                 moves.Add(t =>
                 {
-                    fly.anchoredPosition = home + new Vector2(Mathf.Sin(t * pace + phase) * wide, Mathf.Sin(t * pace * 2.1f + phase) * wide * 0.5f + 80f * stir);
-                    fly.localScale = new Vector3(0.25f + 0.75f * Mathf.Abs(Mathf.Sin(t * (5f + 5f * stir) + phase)), 1f, 1f);
-                    fly.localEulerAngles = new Vector3(0f, 0f, -Mathf.Cos(t * pace + phase) * 28f);
+                    fly.anchoredPosition = home + new Vector2(Mathf.Sin(t * pace + phase) * wide, Mathf.Sin(t * pace * 2.1f + phase) * wide * 0.5f + 90f * stir);
+                    fly.localEulerAngles = new Vector3(0f, 0f, -Mathf.Cos(t * pace + phase) * 38f);
                 });
             }
-            Motes(18, FxSprites.Petal, () => Color.Lerp(petals[rng.Next(3)], Color.white, 0.4f), 14f, 28f, new Vector2(18f, -26f), 44f, 0f, true);
-            Motes(26, FxSprites.Dot, () => Hex(0xE0F4FF, 0.85f), 5f, 12f, new Vector2(4f, 20f), 30f, 0.9f);
+            foreach (float side in new[] { -1f, 1f })
+            {
+                var at = new Vector2(side * 1130f, 330f);
+                var willow = Swimmer(side < 0f ? "willow_0" : "willow_1", 340f, at, 0.13f, -0.55f, 0.8f, 1f).rectTransform;
+                moves.Add(t => willow.anchoredPosition = Seen(at, 0.9f));
+            }
+            Motes(18, FxSprites.Petal, () => Color.Lerp(Hex(0xF070B8), Hex(0xFFE8F4), R(0.2f, 1f)), 14f, 28f, new Vector2(18f, -26f), 44f, 0f, true);
         }
 
-        // A ghost ship rides at anchor beyond the sand, and its lost crew's lights wander the bay.
+        // A ghost ship rides at anchor in the bay while its lost crew's lights wander over the water.
         private void BuildPirate()
         {
-            var home = new Vector2(-60f, 170f);
-            var aura = Glow(Hex(0x5AFFD0, 0.2f), 1300f, home);
-            var ship = Pic("ghost_ship", 768, ThemeArt.GhostShip, 860f, home, new Color(0.86f, 0.95f, 0.95f, 0.85f)).rectTransform;
-            var mirror = Pic("ghost_ship", 768, ThemeArt.GhostShip, 860f, home, new Color(0.4f, 0.8f, 0.8f, 0.16f)).rectTransform;
-            for (int i = 0; i < 2; i++)
+            Backdrop(0.05f, new Vector4(0.24f, 3.1f, 17f, 6f), new Vector4(0.437f, 0.010f, 6f, 0.9f));
+            var berth = new Vector2(-190f, -138f); // where the hull meets the water
+            const float width = 720f;
+            var aura = Glow(Color.clear, 1250f, berth + new Vector2(0f, 210f));
+            var mirror = Swimmer("ghost_ship", width, berth, 0.05f, -7f, 2.2f, 0.206f);
+            var ship = LivingPiece("ghost_ship", width, berth, 0f, new Vector4(0.35f, 4.1f, 23f, 0f)).rectTransform;
+            ship.pivot = mirror.rectTransform.pivot = new Vector2(0.5f, 0.21f);
+            mirror.color = Hex(0x7AD8C8, 0.26f);
+            for (int i = 0; i < 2; i++) // her lanterns, stern and bow
             {
-                var lamp = Glow(Hex(0xFFC25A, 0.6f), 110f, i == 0 ? new Vector2(-301f, -129f) : new Vector2(284f, -129f), ship);
                 float phase = i * 2f;
-                moves.Add(t => lamp.color = Hex(0xFFC25A, 0.5f + 0.15f * Mathf.Sin(t * 5f + phase) + 0.4f * stir));
+                var lantern = Glow(Color.clear, 130f, (i == 0 ? new Vector2(-0.364f, -0.013f) : new Vector2(0.29f, -0.058f)) * width, ship);
+                moves.Add(t => lantern.color = Hex(0xFFC25A, 0.42f + 0.12f * Mathf.Sin(t * 5f + phase) + 0.4f * stir));
             }
             moves.Add(t =>
             {
-                float roll = Mathf.Sin(t * 0.55f) * 2.2f + 3f * stir * Mathf.Sin(stir * 10f);
-                ship.anchoredPosition = home + new Vector2(Mathf.Sin(t * 0.11f) * 90f, Mathf.Sin(t * 0.75f) * 10f);
+                float roll = Mathf.Sin(t * 0.55f) * 2f + 3f * stir * Mathf.Sin(stir * 10f);
+                var at = Seen(berth + new Vector2(Mathf.Sin(t * 0.11f) * 70f, 0f), 0.2f);
+                ship.anchoredPosition = at + new Vector2(0f, Mathf.Sin(t * 0.75f) * 5f - 4f);
                 ship.localEulerAngles = new Vector3(0f, 0f, roll);
-                mirror.anchoredPosition = ship.anchoredPosition + new Vector2(0f, -560f);
-                mirror.localScale = new Vector3(1f, -0.62f, 1f);
-                aura.rectTransform.anchoredPosition = ship.anchoredPosition;
-                aura.color = Hex(0x5AFFD0, 0.15f + 0.05f * Mathf.Sin(t * 1.2f) + 0.4f * stir);
+                mirror.rectTransform.anchoredPosition = at;
+                mirror.rectTransform.localScale = new Vector3(1f, -0.8f, 1f);
+                mirror.rectTransform.localEulerAngles = new Vector3(0f, 0f, -roll);
+                aura.rectTransform.anchoredPosition = at + new Vector2(0f, 210f);
+                aura.color = Hex(0x5AFFD0, 0.10f + 0.04f * Mathf.Sin(t * 1.2f) + 0.4f * stir);
             });
-            Mist(5, Hex(0x8AF0DC, 0.13f), -110f, 70f, 520f);
-            for (int i = 0; i < 6; i++) // treasure half-buried in the sand
+            Mist(6, Hex(0x9AF4E0, 0.12f), -150f, 40f, 420f);
+            Twinkles(18, Hex(0xFFF2B8, 0.95f), 18f, 42f, () => new Vector2(R(0f, 1f) < 0.5f ? R(-1130f, -850f) : R(850f, 1130f), R(-330f, -250f)));
+            for (int i = 0; i < (still ? 6 : 14); i++) // wandering lights
             {
-                float x = new[] { -980f, -760f, -600f, 640f, 830f, 1030f }[i], phase = i * 1.3f;
-                var at = new Vector2(x, new[] { -430f, -500f, -560f, -560f, -490f, -420f }[i]);
-                if (i == 0 || i == 4) Known(() => BurnArt.ChestOpen, 260f, at + new Vector2(0f, 40f), Hex(0xC8D8CC));
-                else for (int c = 0; c < 4; c++) Soft(FxSprites.Coin, Hex(0xF0C860), Vector2.one * R(34f, 52f), at + new Vector2(R(-70f, 70f), R(-34f, 14f))).rectTransform.localScale = new Vector3(1f, R(0.45f, 0.9f), 1f);
-            }
-            Twinkles(16, Hex(0xFFF2B8, 0.95f), 20f, 46f, () => new Vector2((R(0f, 1f) < 0.5f ? -1f : 1f) * R(560f, 1080f), R(-590f, -380f)));
-            for (int i = 0; i < (still ? 6 : 13); i++) // wandering lights
-            {
-                Vector2 spot = new Vector2(R(-1100f, 1100f), R(-300f, 380f));
-                float phase = R(0f, 6.3f), wide = R(60f, 200f), pace = R(0.12f, 0.3f), size = R(20f, 40f);
-                var soul = Glow(Hex(0xC8FFF0, 0.9f), size, spot);
-                var haze = Glow(Hex(0x5AFFD0, 0.25f), size * 4f, Vector2.zero, soul.transform);
+                Vector2 home = new Vector2(R(-1100f, 1100f), R(-300f, 380f));
+                float phase = R(0f, 6.3f), wide = R(60f, 200f), pace = R(0.12f, 0.3f), size = R(16f, 34f);
+                var soul = Glow(Color.clear, size, home);
+                var haze = Glow(Color.clear, size * 4.5f, Vector2.zero, soul.transform);
                 moves.Add(t =>
                 {
-                    soul.rectTransform.anchoredPosition = spot + new Vector2(Mathf.Sin(t * pace + phase) * wide, Mathf.Sin(t * pace * 1.7f + phase) * wide * 0.5f);
+                    soul.rectTransform.anchoredPosition = home + new Vector2(Mathf.Sin(t * pace + phase) * wide, Mathf.Sin(t * pace * 1.7f + phase) * wide * 0.5f);
                     float light = 0.45f + 0.35f * Mathf.Sin(t * 1.1f + phase) + 0.5f * stir;
                     soul.color = Hex(0xC8FFF0, light);
                     haze.color = Hex(0x5AFFD0, light * 0.3f);
@@ -549,51 +498,34 @@ namespace Palace
             }
         }
 
-        // A picture the game already has somewhere else.
-        private Image Known(Func<Sprite> picture, float width, Vector2 at, Color tint, Transform parent = null)
-        {
-            var image = UIBuild.Image("Known", parent != null ? parent : transform, null, tint, Vector2.one * width, at);
-            image.enabled = false;
-            waiting++;
-            AvatarArt.PaintSoon(picture, s => Show(image, s));
-            return image;
-        }
-
-        // Ghosts drift round the cards, pumpkins flicker, and bats stream past the moon.
+        // Somebody's home. Spooks drift about the garden and bats stream past the moon.
         private void BuildHaunt()
         {
-            for (int i = 0; i < 12; i++)
+            Backdrop(0.06f, new Vector4(0.20f, 4.7f, 21f, 15f));
+            for (int i = 0; i < (still ? 6 : 14); i++)
             {
-                float phase = i * 0.8f, size = R(34f, 84f), pace = R(36f, 74f), y = R(140f, 460f);
-                var bat = Soft(FxSprites.Bat, Hex(0x08040F, 0.96f), Vector2.one * size, Vector2.zero).rectTransform;
+                float pace = R(70f, 130f), y = R(120f, 500f), phase = R(0f, 6.3f), start = R(0f, 3000f), way = i % 4 == 3 ? -1f : 1f;
+                var bat = Winged("bat_wing", "bat_body", R(70f, 170f), 0.333f, new Vector2(0.02f, 0.5f), R(2.6f, 3.8f), 0.35f);
                 moves.Add(t =>
                 {
-                    bat.anchoredPosition = new Vector2(Mathf.Repeat(t * pace * (1f + (i % 3) * 0.2f) + i * 260f, 2700f) - 1350f, y + Mathf.Sin(t * 0.9f + phase) * 60f + 90f * stir);
-                    bat.localScale = new Vector3(1f, 0.55f + 0.45f * Mathf.Sin(t * (11f + 6f * stir) + phase), 1f);
+                    bat.anchoredPosition = Seen(new Vector2((Mathf.Repeat(rush * pace + start, 3000f) - 1500f) * way, y + Mathf.Sin(rush * 0.9f + phase) * 60f + 70f * stir), 0.3f);
+                    bat.localEulerAngles = new Vector3(0f, 0f, Mathf.Cos(rush * 0.9f + phase) * 14f * way);
                 });
             }
-            Mist(5, Hex(0x9A8AD0, 0.15f), -280f, 150f, 640f);
-            for (int i = 0; i < 6; i++) // ghosts, going round
+            Mist(6, Hex(0x9A7AF0, 0.11f), -330f, 110f, 620f);
+            for (int i = 0; i < (still ? 4 : 6); i++)
             {
-                float start = i * Mathf.PI / 3f, size = i % 2 == 0 ? 170f : 130f;
-                var ghost = Pic("spook", 256, ThemeArt.Spook, size, Vector2.zero, new Color(1f, 1f, 1f, 0.7f));
-                var rt = ghost.rectTransform;
+                float start = i * Mathf.PI / 3f, size = new[] { 230f, 180f, 200f }[i % 3];
+                var spook = Swimmer("spook_" + i % 3, size, Vector2.zero, 0.10f, -0.7f, 2.4f, 1f);
+                var rt = spook.rectTransform;
                 moves.Add(t =>
                 {
-                    float a = start + t * 0.12f, near = 0.5f - 0.5f * Mathf.Sin(a);
-                    rt.anchoredPosition = new Vector2(Mathf.Cos(a) * 640f, 30f + Mathf.Sin(a) * 260f + Mathf.Sin(t * 1.2f + start * 2f) * 18f);
-                    rt.localScale = new Vector3(Mathf.Sin(a) > 0f ? 1f : -1f, 1f, 1f) * (0.75f + 0.4f * near + 0.2f * stir);
+                    float a = start + t * 0.11f, near = 0.5f - 0.5f * Mathf.Sin(a);
+                    rt.anchoredPosition = Seen(new Vector2(Mathf.Cos(a) * 860f, 10f + Mathf.Sin(a) * 250f + Mathf.Sin(t * 1.2f + start * 2f) * 22f), 0.2f + 0.4f * near);
+                    rt.localScale = Vector3.one * (0.55f + 0.5f * near + 0.2f * stir);
                     rt.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * 0.9f + start) * 9f);
-                    ghost.color = new Color(1f, 1f, 1f, 0.52f + 0.16f * Mathf.Sin(t * 0.8f + start) + 0.3f * stir);
+                    spook.color = new Color(1f, 1f, 1f, 0.62f + 0.16f * Mathf.Sin(t * 0.8f + start) + 0.2f * stir);
                 });
-            }
-            for (int i = 0; i < 8; i++) // pumpkins
-            {
-                float side = i % 2 == 0 ? -1f : 1f, size = new[] { 320f, 230f, 170f, 200f }[i / 2], phase = i * 1.9f;
-                var at = new Vector2(side * new[] { 990f, 760f, 610f, 1190f }[i / 2], new[] { -470f, -540f, -590f, -330f }[i / 2]);
-                Pic("pumpkin", 320, (p, px) => ThemeArt.Pumpkin(p, px, false), size, at);
-                var face = Pic("pumpkin_face", 320, (p, px) => ThemeArt.Pumpkin(p, px, true), size, at);
-                moves.Add(t => face.color = Fade(Hex(0xFFF0C0), 0.55f + 0.2f * Mathf.Sin(t * 7f + phase) * Mathf.Sin(t * 4.3f + phase) + 0.45f * stir));
             }
             Motes(16, FxSprites.Leaf, () => Color.Lerp(Hex(0xE8842A, 0.9f), Hex(0x8A3A1A, 0.9f), R(0f, 1f)), 20f, 38f, new Vector2(52f, -30f), 40f, 0f, true);
             Motes(22, FxSprites.Dot, () => Hex(0xFFC06A, 0.8f), 5f, 12f, new Vector2(6f, 24f), 30f, 0.9f);

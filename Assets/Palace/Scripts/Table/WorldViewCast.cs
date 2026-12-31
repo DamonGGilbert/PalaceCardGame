@@ -39,6 +39,28 @@ namespace Palace
             return rt;
         }
 
+        // A body between two wings that beat: a bat or a butterfly. root: where the wing joins, 0 to 1 over its picture. closed: how narrow a wing gets.
+        private RectTransform Winged(string wing, string body, float span, float bodySize, Vector2 root, float beats, float closed)
+        {
+            var whole = Holder(Vector2.zero, Vector2.one);
+            var wings = new RectTransform[2];
+            for (int i = 0; i < 2; i++)
+            {
+                wings[i] = Piece(wing, span / 2f, Vector2.zero, null, whole).rectTransform;
+                wings[i].pivot = root;
+                wings[i].anchoredPosition = Vector2.zero;
+            }
+            Piece(body, span * bodySize, Vector2.zero, null, whole);
+            float phase = R(0f, 6.3f);
+            moves.Add(t =>
+            {
+                float beat = 0.5f + 0.5f * Mathf.Sin(rush * beats * 6.2832f + phase), open = Mathf.Lerp(closed, 1f, beat);
+                wings[0].localScale = new Vector3(open, 1f, 1f);
+                wings[1].localScale = new Vector3(-open, 1f, 1f);
+            });
+            return whole;
+        }
+
         // An eyelid that drops from the top now and then: open nearly all the time, then a quick blink.
         private void Eyelid(string name, Vector2 at, float width, float near, float every, float phase)
         {
