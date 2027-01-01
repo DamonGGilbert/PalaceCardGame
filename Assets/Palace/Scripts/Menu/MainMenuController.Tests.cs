@@ -631,6 +631,11 @@ namespace Palace
             var oscar = Friends.Find("sample3");
             FriendWatch.SetRooms(new List<Net.FriendRoom>
             {
+                new Net.FriendRoom { Id = "t1", HostKey = "X", Name = mia.name, Avatar = mia.avatar, Level = mia.level, Players = 4, Max = 10, Playing = true, Friend = mia }
+            });
+            yield return Shot("f2_multi_friends", 1.2f);
+            FriendWatch.SetRooms(new List<Net.FriendRoom>
+            {
                 new Net.FriendRoom { Id = "t1", HostKey = "X", Name = mia.name, Avatar = mia.avatar, Level = mia.level, Players = 2, Max = 10, InvitedMe = true, Friend = mia },
                 new Net.FriendRoom { Id = "t2", HostKey = "Y", Name = oscar.name, Avatar = oscar.avatar, Level = oscar.level, Players = 4, Max = 10, Playing = true, Friend = oscar }
             });

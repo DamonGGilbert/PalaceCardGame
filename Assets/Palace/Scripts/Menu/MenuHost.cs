@@ -47,10 +47,10 @@ namespace Palace
             var moving = UIBuild.Rect("Moving", root, Vector2.zero, Vector2.zero);
             UIBuild.OwnCanvas(moving.gameObject); // they breathe, so they're redrawn every frame
             if (!host.hangs) UIBuild.Image("Shadow", moving, FxSprites.Dot, new Color(0.02f, 0f, 0.05f, 0.6f), new Vector2(wide * 0.92f, high * 0.13f), new Vector2(0f, high * 0.035f)).raycastTarget = false;
-            // Everyone else stands; Nettie hangs from the tree, so she swings from the top.
-            float pivot = host.hangs ? high * 1.9f : 0f;
+            // Everyone else stands; Nettie hangs from the leaves, so she swings from there. Her thread stays below the level panel.
+            float pivot = host.hangs ? high * 1.26f : 0f;
             host.body = UIBuild.Rect("Body", moving, Vector2.zero, new Vector2(0f, pivot));
-            if (host.hangs) UIBuild.Image("Thread", host.body, null, new Color(0.86f, 0.84f, 0.92f, 0.85f), new Vector2(3f, high * 0.92f), new Vector2(ThreadX * wide, high * -0.45f)).raycastTarget = false;
+            if (host.hangs) UIBuild.Image("Thread", host.body, null, new Color(0.86f, 0.84f, 0.92f, 0.85f), new Vector2(3f, high * 0.28f), new Vector2(ThreadX * wide, high * -0.13f)).raycastTarget = false;
             host.picture = UIBuild.Image("Picture", host.body, idle, Color.white, new Vector2(wide, high), new Vector2(0f, high * 0.5f - pivot));
             host.picture.raycastTarget = false;
 

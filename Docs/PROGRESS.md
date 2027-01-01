@@ -568,3 +568,9 @@
 - [x] "COMBO" has its own space, and big words like "SKIP" never land on top of each other
 - [ ] The sounds were checked by measurement only: have a listen, and say which ones you don't like
 - [ ] Not yet tried on a real phone. All of this goes in version 8
+
+## New store and social media pictures, 1 Jan 2027
+- [x] Eight store pictures made again from the new game, for Google Play phones, Google Play tablets, iPhone 6.9" and iPad 13". See `Docs/Store-Listing.md` for the order and the captions
+- [x] New Google Play banner, and eight social media pictures in `Docs/StoreAssets/Social`
+- [x] Nettie's thread on the main menu no longer shows through the level panel
+- [ ] Upload them by hand, once version 8 (with the new look) is ready in each store

@@ -62,7 +62,7 @@ check the current prices on each site. Updated 6 December 2026.
 - [ ] Text: paste from `Docs/Store-Listing.md`
 - [x] Icon (`Docs/StoreAssets/play-icon-512.png`) and feature graphic (`play-feature-graphic-1024x500.png`)
 - [x] Screenshots, captioned (8, see `Docs/Store-Listing.md` for the order): `Docs/StoreAssets/Screenshots/GooglePlay_1920x1080`
-      for Google Play and `iPhone_6.7in_2796x1290` for the App Store
+      for Google Play and `iPhone_6.9in_2868x1320` for the App Store
 - [ ] Support email and privacy policy link (above)
 
 ## 8. Launch

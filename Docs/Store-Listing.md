@@ -76,31 +76,45 @@ Shuffle up. Someone has to be the Shedhead. Make sure it isn't you.
   stricter ad rules).
 
 ## Screenshots (ready to upload)
-Captioned, landscape, in this order (upload them in the same order; the first two or three are what most people see):
+Made 1 Jan 2027 from the real game. Upload them in this order: most people only see the first two or three.
 
-| # | File | Caption |
-|---|------|---------|
-| 1 | `01_shed_your_cards.png` | Shed your cards. Don't be the Shedhead! |
-| 2 | `02_burn_the_pile.png` | Burn the pile! |
-| 3 | `03_special_cards.png` | Special cards turn the game around |
-| 4 | `04_make_it_yours.png` | Hundreds of tables, decks and card backs |
-| 5 | `05_seasonal_events.png` | Seasonal events with exclusive rewards |
-| 6 | `06_free_spins.png` | Free spins and daily rewards |
-| 7 | `07_daily_challenges.png` | New challenges every day |
-| 8 | `08_friends.png` | Play friends online and top the weekly leaderboard |
+| # | File | Caption | Description for screen readers (Google Play asks for one) |
+|---|------|---------|------------------------------|
+| 1 | `01_burn_the_pile.jpg` | Burn the pile! | A red dragon breathes fire over the pile of cards in an ice cavern |
+| 2 | `02_dont_be_the_shedhead.jpg` | Don't be the Shedhead! | The results: you win, and Pip is the Shedhead |
+| 3 | `03_worlds.jpg` | Play in worlds that come alive | One card table shown in three worlds: sweets, a moonlit forest and a volcano |
+| 4 | `04_one_card.jpg` | One card can change everything | A Queen turns the direction of play round in front of a volcano |
+| 5 | `05_meet_the_gang.jpg` | Meet the gang | All eight characters in front of an eight-player table |
+| 6 | `06_friends.jpg` | Play online with friends | The multiplayer screen, with friends to invite and join |
+| 7 | `07_collect.jpg` | Hundreds of looks to collect | The Customise screen, showing tables to choose from |
+| 8 | `08_solo.jpg` | Play solo, even offline | The main menu, with Single Player and Multiplayer |
 
-- Google Play: `Docs/StoreAssets/Screenshots/GooglePlay_1920x1080/` (phone screenshots; the same files work for 7" and
-  10" tablets).
-- App Store: `Docs/StoreAssets/Screenshots/iPhone_6.7in_2796x1290/` (the 6.7" iPhone size; App Store Connect scales
-  them down for smaller iPhones). If the game is offered on iPad, 13" iPad screenshots (2752x2064) are also needed.
+All in `Docs/StoreAssets/Screenshots/`:
 
-How they were made: the game's test options (`-palace-showcase -palace-wear ...` for the look, `-palace-autoplay` and
-`-palace-menushots` for the moments) captured at 2560x1182, then framed and captioned in the game's Alegreya font.
-Seasonal slide 5 shows the Winter Festival, so retake it if you want a different event in the listing.
+- **Google Play, phone:** `GooglePlay_1920x1080/`
+- **Google Play, 7-inch and 10-inch tablet:** `GooglePlay_Tablet_2560x1440/`. No captions, as Google prefers for tablets. Use the same files for both sizes
+- **App Store, iPhone 6.9-inch:** `iPhone_6.9in_2868x1320/`. Apple shrinks these for smaller iPhones
+- **App Store, iPad 13-inch:** `iPad_13in_2752x2064/`
+
+Neither store lets a caption say "best", "number one", "new", "free" or a price, so none of these do. Nothing in them is tied to a season.
+
+How they were made: `Art-Source/Store/` (on this PC only). `captures/` has the game pictures, `slides.json` the captions and who stands where,
+`slides.js` puts them together. The game's `-palace-store` test option sets up the tidy profile they show (Alex, level 27).
 
 ## Google Play feature graphic
-`Docs/StoreAssets/play-feature-graphic-1024x500.png`: the Shedhead title and "Burn the pile. Don't be the Shedhead." on dark wood on
-the left, fading into a Galaxy-table game on the right.
+`Docs/StoreAssets/play-feature-graphic-1024x500.png`: the dragon burning the cards, with the whole gang in front of the shed.
+Description for screen readers: "Shedhead: a dragon breathes fire over playing cards while eight cheerful characters watch".
+
+## Social media pictures
+All in `Docs/StoreAssets/Social/`:
+
+| File | Size | Good for |
+|------|------|----------|
+| `square.jpg` | 1080x1080 | Instagram, Facebook and most other posts |
+| `portrait.jpg` | 1080x1350 | Instagram and Facebook: fills more of the screen |
+| `story.jpg` | 1080x1920 | Stories, TikTok and Shorts covers. The top and bottom are left clear for the app's own buttons |
+| `link.jpg` | 1200x630 | The picture shown with a link, and X posts |
+| `post_1` to `post_4` | 1080x1350 | A set to post one at a time, or together to swipe through |
 
 ## Support and privacy
 - Support email: shedheadgame@gmail.com

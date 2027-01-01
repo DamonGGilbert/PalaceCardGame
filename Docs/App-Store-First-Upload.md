@@ -98,8 +98,8 @@ The iPhone version shows no ads and never starts the ad kit, and there are no an
 shows you crashes from players who agreed to share them in their iPhone's settings.)
 
 **The version page (iOS App 1.0)**
-- **Screenshots:** iPhone 6.9" display: drag in the 8 files from `Docs/StoreAssets/Screenshots/iPhone_6.7in_2796x1290`
-  in name order. Then iPad 13" display: the 8 files from `Docs/StoreAssets/Screenshots/iPad_13in_2732x2048`, also in name order.
+- **Screenshots:** iPhone 6.9" display: drag in the 8 files from `Docs/StoreAssets/Screenshots/iPhone_6.9in_2868x1320`
+  in name order. Then iPad 13" display: the 8 files from `Docs/StoreAssets/Screenshots/iPad_13in_2752x2064`, also in name order.
 - Description: all of `Docs/App-Store-Paste.txt`. Promotional text and keywords: from `Docs/Store-Listing.md`.
 - Support URL: https://damonggilbert.github.io/PalaceCardGame/support.html
   Marketing URL: leave empty. Privacy policy: https://damonggilbert.github.io/PalaceCardGame/privacy.html
