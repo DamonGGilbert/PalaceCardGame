@@ -10,7 +10,7 @@ namespace Palace
     public sealed class MenuDock
     {
         public const float Height = 136f;
-        private const float IconSize = 86f, IconY = 21f, NameY = -42f;
+        private const float IconSize = 84f, IconY = 21f, NameY = -42f;
 
         private readonly Transform strip;
         private readonly float each;
@@ -37,7 +37,7 @@ namespace Palace
         public sealed class Item
         {
             public readonly Button Button;
-            public readonly RectTransform Picture; // for anything fancier than one icon
+            public readonly RectTransform Picture;
             private readonly string name;
             private readonly Image light, bead;
             private readonly TextMeshProUGUI label, number;
@@ -53,13 +53,13 @@ namespace Palace
                 Button.onClick.AddListener(() => { AudioManager.Play(Sfx.Button, 0.7f); open(); });
                 light = UIBuild.Image("Light", touch.transform, FxSprites.Dot, new Color(1f, 0.76f, 0.30f, 0.42f), Vector2.one * 150f, new Vector2(0f, IconY));
                 Picture = UIBuild.Rect("Picture", touch.transform, Vector2.one * IconSize, new Vector2(0f, IconY));
-                if (icon != null) UIBuild.Image("Icon", Picture, icon, Color.white, Vector2.one * IconSize, Vector2.zero);
+                UIBuild.Image("Icon", Picture, icon, Color.white, Vector2.one * IconSize, Vector2.zero);
                 label = UIKit.Label(touch.transform, name, 25f, new Vector2(wide - 12f, 34f), new Vector2(0f, NameY), TextAlignmentOptions.Center, UIKit.Text, true);
                 label.textWrappingMode = TextWrappingModes.NoWrap;
                 label.enableAutoSizing = true;
                 label.fontSizeMin = 16f;
                 label.fontSizeMax = 25f;
-                bead = UIBuild.Image("Bead", touch.transform, UIKit.CircleSprite, UIKit.Gold, Vector2.one * 36f, new Vector2(44f, IconY + 28f));
+                bead = UIBuild.Image("Bead", touch.transform, UIKit.CircleSprite, UIKit.Gold, Vector2.one * 34f, new Vector2(54f, IconY + 29f));
                 number = UIBuild.Text("Number", bead.transform, "", 25f, UIKit.Ink, new Vector2(36f, 36f), Vector2.zero, TextAlignmentOptions.Center, UIKit.Font, true, false);
                 foreach (var image in touch.GetComponentsInChildren<Image>()) if (image != touch) image.raycastTarget = false;
                 Say(false);

@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // The main menu itself: the two ways to play in the middle, a character to one side and everything else in a quiet strip along the bottom.
+    // The main menu itself: the two ways to play over your own table, and everything else in a quiet strip along the bottom.
     public partial class MainMenuController
     {
         private const string Tagline = "BURN THE PILE. DON'T BE THE SHEDHEAD.";
@@ -15,10 +15,7 @@ namespace Palace
         private TextMeshProUGUI gamesInfo, shopInfo;
         private MenuDock.Item rewards, mystery, challenges, wheel, friendsItem;
         private Transform eventButton;
-        private readonly Image[] mysteryBacks = new Image[2]; // your own card back
         private SpinAround wheelSpin;
-        private RawImage wheelFace;
-        private MenuHost host;
 
         private void BuildMain()
         {
@@ -27,8 +24,7 @@ namespace Palace
             Transform p = mainPanel.transform;
             Vector2 area = FitScreen.Area;
 
-            // A character out on the grass, clear of the buttons whatever the screen's shape.
-            host = MenuHost.Create(p, new Vector2(-628f - Mathf.Max(0f, area.x * 0.5f - 946f) * 0.45f, -378f), 606f);
+            SettleIn();
             Transform tl = Corner(p, 0f, 1f), tr = Corner(p, 1f, 1f); // over Nettie's thread
 
             var halo = UIBuild.Image("Halo", p, FxSprites.Dot, new Color(0.10f, 0.02f, 0.20f, 0.45f), new Vector2(1250f, 420f), new Vector2(0f, 385f)); // settles the sky behind the title
@@ -45,8 +41,8 @@ namespace Palace
             MenuFx.Shine(playButton);
             UIKit.Button(p, "Multiplayer", new Vector2(wide, 118f), new Vector2(0f, 48f), () => OfferTutorial(() => OpenMultiplayer()), false, 48f);
             var half = new Vector2(wide * 0.5f - 7f, 112f);
-            IconButton(p, "Daily games", EmojiArt.Get(Array.IndexOf(EmojiArt.Names, "Cards")), half, new Vector2(-wide * 0.25f - 3.5f, -82f), () => DailyGamesPanel.Open(root, cardTheme), out gamesInfo);
-            var shop = IconButton(p, "Shop & Customise", GameArt.ShopBag, half, new Vector2(wide * 0.25f + 3.5f, -82f), OpenShopFromMenu, out shopInfo);
+            IconButton(p, "Daily games", MenuArt.Cards, half, new Vector2(-wide * 0.25f - 3.5f, -82f), () => DailyGamesPanel.Open(root, cardTheme), out gamesInfo);
+            var shop = IconButton(p, "Shop & Customise", MenuArt.ShopBag, half, new Vector2(wide * 0.25f + 3.5f, -82f), OpenShopFromMenu, out shopInfo);
             ShopGlow.On(shop);
             shopInfo.color = new Color(1f, 0.93f, 0.70f);
 
@@ -80,33 +76,20 @@ namespace Palace
         {
             var ev = SeasonalEvents.Active;
             var dock = new MenuDock(foot, ev != null ? 8 : 7, room);
-            rewards = dock.Add("Daily rewards", GameArt.Gift, OpenDailyRewards);
+            rewards = dock.Add("Daily rewards", MenuArt.Gift, OpenDailyRewards);
             if (ev != null)
             {
-                var star = dock.Add(ev.Name, EmojiArt.Get(Array.IndexOf(EmojiArt.Names, "Star")), () => SeasonalEventPanel.Open(root));
+                var star = dock.Add(ev.Name, MenuArt.Star, () => SeasonalEventPanel.Open(root));
                 eventButton = star.Button.transform;
             }
 
-            wheel = dock.Add("Prize wheel", null, () => PrizeWheelPanel.Open(root, DrawPrize));
-            var face = UIBuild.Rect("Face", wheel.Picture, Vector2.one * 78f, Vector2.zero);
-            wheelFace = face.gameObject.AddComponent<RawImage>();
-            wheelFace.raycastTarget = false;
-            wheelSpin = face.gameObject.AddComponent<SpinAround>();
-            UIBuild.Image("Hub", wheel.Picture, UIKit.CircleSprite, UIKit.Gold, Vector2.one * 20f, Vector2.zero);
-
-            mystery = dock.Add("Mystery cards", null, () => MysteryCardsPanel.Open(root, cardTheme));
-            for (int i = 0; i < 2; i++)
-            {
-                mysteryBacks[i] = UIBuild.Image("Back", mystery.Picture, null, Color.white, new Vector2(50f, 70f), new Vector2(i * 24f - 12f, 0f));
-                mysteryBacks[i].rectTransform.localEulerAngles = new Vector3(0f, 0f, 10f - i * 20f);
-            }
-
-            challenges = dock.Add("Challenges", GameArt.Tasks, () => { Show(progressPanel); progressMenu.OpenTab(0); });
-            friendsItem = dock.Add("Friends", null, OpenFriendsFromMenu);
-            string[] pals = { "Toastie", "Pip" };
-            for (int i = 0; i < 2; i++) UIBuild.Image("Pal", friendsItem.Picture, CharacterArt.Face(pals[i], Mood.Happy), Color.white, Vector2.one * 72f, new Vector2(i * 42f - 21f, 2f - i * 4f));
-            dock.Add("How to Play", GameArt.Book, () => Show(howPanel));
-            dock.Add("Settings", GameArt.Cog, () => Show(settingsPanel));
+            wheel = dock.Add("Prize wheel", MenuArt.Wheel, () => PrizeWheelPanel.Open(root, DrawPrize));
+            wheelSpin = wheel.Picture.gameObject.AddComponent<SpinAround>();
+            mystery = dock.Add("Mystery cards", MenuArt.Mystery, () => MysteryCardsPanel.Open(root, cardTheme));
+            challenges = dock.Add("Challenges", MenuArt.Tasks, () => { Show(progressPanel); progressMenu.OpenTab(0); });
+            friendsItem = dock.Add("Friends", MenuArt.Friends, OpenFriendsFromMenu);
+            dock.Add("How to Play", MenuArt.Book, () => Show(howPanel));
+            dock.Add("Settings", MenuArt.Cog, () => Show(settingsPanel));
         }
 
         // Top left: your picture, level and day streak. Tap it for Progress.
@@ -172,7 +155,6 @@ namespace Palace
             gamesInfo.color = games > 0 ? UIKit.Gold : UIKit.Muted;
 
             rewards.Say(DailyRewards.CanClaim || MonthlyRewards.CanClaim);
-            foreach (var card in mysteryBacks) Cosmetics.Back?.ShowOn(card);
             int cards = MysteryCards.ReadyCount > 0 ? MysteryCards.ReadyCount : MysteryCards.Picks;
             mystery.Say(cards > 0, cards);
 
@@ -183,11 +165,10 @@ namespace Palace
 
         private void RefreshWheel()
         {
-            if (this == null || wheelFace == null) return;
+            if (this == null || wheelSpin == null) return;
             int spins = TestArgs.Has("-palace-nospins") ? 0 : PrizeWheel.SpinsAvailable;
             wheel.Say(spins > 0, spins);
             wheelSpin.Speed = spins > 0 ? 24f : 0f;
-            wheelFace.texture = PrizeWheelPanel.IconTexture(); // a new wheel after every spin
         }
 
         // A free spin or a mystery card may come ready while the menu is open.

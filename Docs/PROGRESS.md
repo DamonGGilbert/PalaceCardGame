@@ -581,3 +581,11 @@
 - [x] The face-down row already worked this way: the card you turned over comes with the pile
 - [x] The rules tests run again (the Crew text cleaning is now in its own file, `App/CrewText.cs`)
 - [ ] Two of the 352 test checks fail, as they did before this change: the Hard computer only just beats Normal (53% one against one), a hair under the pass mark
+
+## Your own table on the main menu, 1 Jan 2027
+- [x] The main menu shows the card table you've equipped, seen from your chair, with your own deck and card backs. It works for every table in the shop (`Menu/MenuTable.cs`, `Menu/FlatPicture.cs`)
+- [x] Two characters sit across from you, different ones each time. Tap either of them for a chat or a tip
+- [x] Playing in a world with no table: that world still fills the whole menu
+- [x] The menu's icons are one matching set: brass and enamel badges in four colours (`Resources/Cast/Badges`, drawn by `Art-Source/Blender/badges.py`)
+- [x] The store pictures of the main menu retaken in all four sizes
+- [ ] Not yet tried on a real phone

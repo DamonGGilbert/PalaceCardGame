@@ -21,6 +21,9 @@ namespace Palace
 
         private Image shade; // between the scene and the menu
         private WorldView menuWorld;
+        private MenuTable menuTable;
+        private MenuHost stander; // a character standing in your world, when there's no table
+        private MenuHost Host => menuTable != null ? menuTable.Host : stander;
         private GameObject mainPanel, singlePanel, multiPanel, howPanel, settingsPanel, creditsPanel, customisePanel, progressPanel;
         private ProgressMenu progressMenu;
         private TextMeshProUGUI badgeLevel, badgeStreak, badgeNew;
@@ -105,7 +108,7 @@ namespace Palace
                 JoinFriend(invite);
                 return;
             }
-            if (host != null && MenuIsClear) host.Greet();
+            if (Host != null && MenuIsClear) Host.Greet();
             if (UpdateCheck.ShouldTell && !InviteLinks.Waiting && MenuIsClear)
             {
                 TellAboutUpdate();
@@ -162,14 +165,34 @@ namespace Palace
             customise.Open();
         }
 
-        // The garden shed behind the menu, or your own world if you've chosen one to play in.
+        // Your own table out by the shed, or the world you've chosen to play in instead.
         private void ShowTable()
         {
             if (shade == null) return;
-            TableWorld want = tableTheme.tableSkin != null && tableTheme.tableSkin.world != TableWorld.None ? tableTheme.tableSkin.world : TableWorld.Home;
+            bool table = tableTheme.tableSkin == null || tableTheme.tableSkin.world == TableWorld.None;
+            TableWorld want = table ? TableWorld.Home : tableTheme.tableSkin.world;
             if (menuWorld != null && menuWorld.World != want) { Destroy(menuWorld.gameObject); menuWorld = null; }
             if (menuWorld == null) menuWorld = WorldView.Create(root, 0, want);
-            shade.color = new Color(0f, 0f, 0f, want == TableWorld.Home ? 0.06f : 0.35f); // the others are brighter and busier
+            if (table) menuWorld.Raise(170f); // the table covers the grass
+            if (!table && menuTable != null) { Destroy(menuTable.gameObject); menuTable = null; }
+            if (table && menuTable == null) menuTable = MenuTable.Create(root, 1, cardPrefab, cardTheme);
+            if (table) menuTable.Wear(tableTheme, cardTheme);
+            SettleIn();
+        }
+
+        // Who's about, and how dark it is behind the writing.
+        private void SettleIn()
+        {
+            bool main = mainPanel != null && mainPanel.activeSelf;
+            if (menuTable != null) menuTable.Company(main);
+            shade.color = new Color(0f, 0f, 0f, menuTable == null ? 0.35f : main ? 0f : 0.45f);
+            if (stander != null) stander.gameObject.SetActive(menuTable == null);
+            else if (menuTable == null && mainPanel != null)
+            {
+                // Out in the open, clear of the buttons whatever the screen's shape.
+                stander = MenuHost.Create(mainPanel.transform, 0, new Vector2(-628f - Mathf.Max(0f, FitScreen.Area.x * 0.5f - 946f) * 0.45f, -378f), 606f);
+                if (stander != null) stander.transform.SetAsFirstSibling();
+            }
         }
 
         // Something was bought or equipped: update the scene, your picture and the coins.
@@ -179,7 +202,6 @@ namespace Palace
             Cosmetics.ApplyThemes(tableTheme, cardTheme);
             ShowTable();
             RefreshPicture(); // a new picture or frame shows straight away
-            RefreshDaily();   // and so does a new card back
             if (coinsLabel != null) coinsLabel.text = Loc.F("{0} coins", Cosmetics.Coins);
         }
 
@@ -294,6 +316,7 @@ namespace Palace
         {
             foreach (var p in new[] { mainPanel, singlePanel, multiPanel, howPanel, settingsPanel, creditsPanel, customisePanel, progressPanel })
                 p.SetActive(p == panel);
+            SettleIn();
             if (panel == singlePanel) RefreshContinue();
             if (panel == progressPanel) Progress.MarkSeen(); // nothing's new once you've looked
             if (panel == mainPanel)
