@@ -161,14 +161,6 @@ namespace Palace
                 yield return new WaitForSecondsRealtime(i == 5 ? 1.5f : 0.12f);
                 TestShots.Capture(Path.Combine(dir, "menu" + i + ".png"));
             }
-            yield return new WaitForSecondsRealtime(0.3f);
-            foreach (var who in menuTable != null ? menuTable.Regulars : new[] { stander })
-            {
-                who.Tapped();
-                who.Tapped(); // the second tap is a tip, which is longer
-            }
-            yield return new WaitForSecondsRealtime(0.7f);
-            TestShots.Capture(Path.Combine(dir, "chat.png"));
             yield return new WaitForSecondsRealtime(0.2f);
             Show(singlePanel);
             yield return new WaitForSecondsRealtime(1f);

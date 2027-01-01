@@ -107,22 +107,12 @@ namespace Palace
             }
         }
 
-        private float lift;
-
-        // Moves the scene up, for when something covers the bottom of it.
-        public void Raise(float by)
-        {
-            lift = by;
-            Fit();
-        }
-
         // A square tablet or an unfolded phone needs everything a bit bigger, or the edges would show.
         private void Fit()
         {
             if (stage == null) return;
             Vector2 room = ((RectTransform)transform).rect.size;
-            stage.localScale = Vector3.one * Mathf.Max(1f, (room.x + 60f) / Wide, (room.y + 50f + lift * 2f) / High);
-            stage.anchoredPosition = new Vector2(0f, lift);
+            stage.localScale = Vector3.one * Mathf.Max(1f, (room.x + 60f) / Wide, (room.y + 50f) / High);
         }
 
         private void OnRectTransformDimensionsChange() => Fit();

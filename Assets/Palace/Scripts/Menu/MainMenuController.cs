@@ -19,11 +19,11 @@ namespace Palace
         [SerializeField] private CardView cardPrefab;
         [SerializeField] private RectTransform root;   // 1920x1080 reference area, centred on the canvas
 
-        private Image shade; // between the scene and the menu
+        private Image felt; // your table, seen from above
         private WorldView menuWorld;
-        private MenuTable menuTable;
-        private MenuHost stander; // a character standing in your world, when there's no table
-        private MenuHost Host => menuTable != null ? menuTable.Host : stander;
+        private MenuHost host; // a character standing in your world, when there's no table
+        private GameObject fans;
+        private readonly List<CardView> fanCards = new List<CardView>();
         private GameObject mainPanel, singlePanel, multiPanel, howPanel, settingsPanel, creditsPanel, customisePanel, progressPanel;
         private ProgressMenu progressMenu;
         private TextMeshProUGUI badgeLevel, badgeStreak, badgeNew;
@@ -108,7 +108,7 @@ namespace Palace
                 JoinFriend(invite);
                 return;
             }
-            if (Host != null && MenuIsClear) Host.Greet();
+            if (host != null && host.gameObject.activeInHierarchy && MenuIsClear) host.Greet();
             if (UpdateCheck.ShouldTell && !InviteLinks.Waiting && MenuIsClear)
             {
                 TellAboutUpdate();
@@ -165,37 +165,34 @@ namespace Palace
             customise.Open();
         }
 
-        // Your own table out by the shed, or the world you've chosen to play in instead.
+        // The equipped table behind the menu, or the world you've chosen instead of one.
         private void ShowTable()
         {
-            if (shade == null) return;
-            bool table = tableTheme.tableSkin == null || tableTheme.tableSkin.world == TableWorld.None;
-            TableWorld want = table ? TableWorld.Home : tableTheme.tableSkin.world;
+            if (felt == null) return;
+            TableWorld want = tableTheme.tableSkin != null ? tableTheme.tableSkin.world : TableWorld.None;
             if (menuWorld != null && menuWorld.World != want) { Destroy(menuWorld.gameObject); menuWorld = null; }
-            if (menuWorld == null) menuWorld = WorldView.Create(root, 0, want);
-            if (table) menuWorld.Raise(170f); // the table covers the grass
-            if (!table && menuTable != null) { Destroy(menuTable.gameObject); menuTable = null; }
-            if (table && menuTable == null) menuTable = MenuTable.Create(root, 1, cardPrefab, cardTheme);
-            if (table) menuTable.Wear(tableTheme, cardTheme);
-            SettleIn();
+            if (menuWorld == null && want != TableWorld.None) menuWorld = WorldView.Create(felt.transform.parent, felt.transform.GetSiblingIndex() + 1, want);
+            felt.sprite = tableTheme.CurrentTable;
+            felt.enabled = menuWorld == null;
+            foreach (var card in fanCards) card.Theme = cardTheme;
+            Dress();
         }
 
-        // Who's about, and how dark it is behind the writing.
-        private void SettleIn()
+        // Cards either side of the buttons on your table, or a character out in your world.
+        private void Dress()
         {
-            bool main = mainPanel != null && mainPanel.activeSelf;
-            if (menuTable != null) menuTable.Company(main);
-            shade.color = new Color(0f, 0f, 0f, menuTable == null ? 0.35f : main ? 0f : 0.45f);
-            if (stander != null) stander.gameObject.SetActive(menuTable == null);
-            else if (menuTable == null && mainPanel != null)
+            if (mainPanel == null) return;
+            fans.SetActive(menuWorld == null);
+            if (host != null) host.gameObject.SetActive(menuWorld != null);
+            else if (menuWorld != null)
             {
-                // Out in the open, clear of the buttons whatever the screen's shape.
-                stander = MenuHost.Create(mainPanel.transform, 0, new Vector2(-628f - Mathf.Max(0f, FitScreen.Area.x * 0.5f - 946f) * 0.45f, -378f), 606f);
-                if (stander != null) stander.transform.SetAsFirstSibling();
+                // Clear of the buttons whatever the screen's shape.
+                host = MenuHost.Create(mainPanel.transform, new Vector2(-628f - Mathf.Max(0f, FitScreen.Area.x * 0.5f - 946f) * 0.45f, -378f), 606f);
+                if (host != null) host.transform.SetAsFirstSibling();
             }
         }
 
-        // Something was bought or equipped: update the scene, your picture and the coins.
+        // Something was bought or equipped: update the table, your picture and the coins.
         private void OnCosmeticsChanged()
         {
             if (this == null) return;
@@ -241,9 +238,10 @@ namespace Palace
             Cosmetics.Changed += OnCosmeticsChanged;
             GameSettings.ApplyFrameRate();
 
-            shade = UIBuild.StretchImage("Shade", root, null, Color.clear);
-            UIKit.Bleed(shade.rectTransform); // right to the edges of a wide phone
+            // High enough that the title is clear of the rim and the table is clear of the strip below.
+            felt = UIBuild.Image("Felt", root, tableTheme.CurrentTable, new Color(1f, 1f, 1f, 0.55f), new Vector2(1800f, 900f), new Vector2(0f, 92f));
             ShowTable();
+            UIKit.Bleed(UIBuild.StretchImage("Shade", root, null, new Color(0f, 0f, 0f, 0.35f)).rectTransform); // right to the edges of a wide phone
 
             BuildMain();
             BuildSinglePlayer();
@@ -316,7 +314,6 @@ namespace Palace
         {
             foreach (var p in new[] { mainPanel, singlePanel, multiPanel, howPanel, settingsPanel, creditsPanel, customisePanel, progressPanel })
                 p.SetActive(p == panel);
-            SettleIn();
             if (panel == singlePanel) RefreshContinue();
             if (panel == progressPanel) Progress.MarkSeen(); // nothing's new once you've looked
             if (panel == mainPanel)

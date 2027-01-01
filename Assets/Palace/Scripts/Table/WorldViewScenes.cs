@@ -20,7 +20,6 @@ namespace Palace
                 case TableWorld.Paper: BuildPaper(); break;
                 case TableWorld.Isles: BuildIsles(); break;
                 case TableWorld.Circle: BuildCircle(); break;
-                case TableWorld.Home: BuildHome(); break;
                 default: BuildMore(); break;
             }
         }

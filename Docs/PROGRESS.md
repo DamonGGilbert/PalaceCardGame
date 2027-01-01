@@ -583,9 +583,9 @@
 - [ ] Two of the 352 test checks fail, as they did before this change: the Hard computer only just beats Normal (53% one against one), a hair under the pass mark
 
 ## Your own table on the main menu, 1 Jan 2027
-- [x] The main menu shows the card table you've equipped, seen from your chair, with your own deck and card backs. It works for every table in the shop (`Menu/MenuTable.cs`, `Menu/FlatPicture.cs`)
-- [x] Two characters sit across from you, different ones each time. Tap either of them for a chat or a tip
-- [x] Playing in a world with no table: that world still fills the whole menu
-- [x] The menu's icons are one matching set: brass and enamel badges in four colours (`Resources/Cast/Badges`, drawn by `Art-Source/Blender/badges.py`)
+- [x] The main menu shows the whole table you've equipped, seen from above, with your card back and cards from your deck either side of the buttons. This is the original design again: a garden scene and a seat-at-the-table view were both tried and taken out
+- [x] The strip along the bottom stays, with one matching set of icons: brass and enamel badges in four colours (`Resources/Cast/Badges`, drawn by `Art-Source/Blender/badges.py`)
+- [x] Playing in a world with no table: that world still fills the whole menu, with a character standing in it to tap for a tip
+- [x] The garden scene's pictures and code are out of the game, which saves about 2.4 MB
 - [x] The store pictures of the main menu retaken in all four sizes
 - [ ] Not yet tried on a real phone

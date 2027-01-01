@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Palace.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -24,10 +25,14 @@ namespace Palace
             Transform p = mainPanel.transform;
             Vector2 area = FitScreen.Area;
 
-            SettleIn();
+            fans = UIBuild.Rect("Fans", p, Vector2.zero, Vector2.zero).gameObject;
+            UIBuild.OwnCanvas(fans); // they sway, so they're redrawn every frame
+            BuildFan(-1f, (Rank.Queen, Suit.Hearts), (Rank.King, Suit.Clubs));
+            BuildFan(1f, (Rank.Seven, Suit.Spades), (Rank.Eight, Suit.Diamonds));
+            Dress();
             Transform tl = Corner(p, 0f, 1f), tr = Corner(p, 1f, 1f); // over Nettie's thread
 
-            var halo = UIBuild.Image("Halo", p, FxSprites.Dot, new Color(0.10f, 0.02f, 0.20f, 0.45f), new Vector2(1250f, 420f), new Vector2(0f, 385f)); // settles the sky behind the title
+            var halo = UIBuild.Image("Halo", p, FxSprites.Dot, new Color(1f, 0.78f, 0.35f, 0.13f), new Vector2(1300f, 420f), new Vector2(0f, 410f)); // a soft glow behind the title
             halo.raycastTarget = false;
             var title = UIKit.Label(p, "SHEDHEAD", area.x < 2150f && area.y < 1250f ? 98f : 126f, new Vector2(1100f, 190f), new Vector2(0f, 414f), TextAlignmentOptions.Center, UIKit.Gold, true);
             title.characterSpacing = 16f;
@@ -70,6 +75,29 @@ namespace Palace
             foreach (Transform child in p) if (child.GetComponent<Button>() != null) mainButtons.Add(child);
             foreach (Transform child in tl) if (child.GetComponent<Button>() != null) mainButtons.Add(child);
             MenuFx.Attach(root, title.rectTransform, coinsLabel);
+        }
+
+        // Your card back and two cards from your deck, lying on the table beside the buttons.
+        private void BuildFan(float side, params (Rank, Suit)[] faces)
+        {
+            var at = new Vector2(side * 606f, 14f);
+            for (int i = -1; i < faces.Length; i++)
+            {
+                CardView card = CardFactory.Spawn(cardPrefab, cardTheme, fans.transform);
+                card.SetInteractable(false);
+                if (i < 0) card.ShowBack();
+                else card.ShowCard(new Card(i, faces[i].Item1, faces[i].Item2), true);
+                var rt = (RectTransform)card.transform;
+                rt.anchoredPosition = at + new Vector2(side * i * 84f, i < 0 ? 12f : i * -10f);
+                rt.localScale = Vector3.one * 1.3f;
+                rt.localEulerAngles = new Vector3(0f, 0f, side * i * 15f);
+                var bob = card.gameObject.AddComponent<Bob>();
+                bob.Height = 5f;
+                bob.Degrees = 2.2f;
+                bob.Speed = 0.42f + i * 0.07f;
+                bob.Phase = side * 0.3f + i * 0.25f;
+                fanCards.Add(card);
+            }
         }
 
         private void BuildDock(Transform foot, float room)
