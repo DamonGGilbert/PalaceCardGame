@@ -70,7 +70,7 @@ namespace Palace
                 case "ace": return "An Ace is the highest card, and you choose what it counts as: any number the same as or higher than the top card. It gets that card's power too! Or choose 10 to burn the pile.";
                 case "pickup": return "None of your cards can go on the pile, so you have to pick up the whole pile. Press PICK UP PILE. Don't worry, it happens to everyone!";
                 case "faceup": return "Your hand is empty and the deck has run out, so now you play your face-up cards. The rules are the same as before.";
-                case "pickupfaceup": return "None of your face-up cards can go on the pile. Tap the one you want to take into your hand, and you pick up the whole pile with it.";
+                case "pickupfaceup": return "None of your face-up cards can go on the pile, so you must choose one to take into your hand with it. Tap the card you want, then press PICK UP PILE.";
                 case "facedown": return "Last stage! Tap one of your face-down cards to turn it over. If it can't go on the pile, you pick up the pile and that card.";
                 case "viewpile": return "Tip: tap the pile (or View pile) to see every card in it and plan your next move.";
                 case "help": return "Stuck? Press Hint and the game shows you a good card to play. Press Help to see what every special card does.";

@@ -8,11 +8,10 @@ using UnityEngine;
 namespace Palace
 {
     // Crews: a group of friends who play online together.
-    public static class Crew
+    public static partial class Crew
     {
         public const int GoalGames = 15, GoalSpins = 2;
         public const int BonusOne = 25, BonusMore = 50; // percent extra coins and XP with one / two or more Crewmates
-        public const int NameMax = 18, TagMin = 2, TagMax = 4;
 
         private const string IdKey = "palace.crew.id", NameKey = "palace.crew.name", TagKey = "palace.crew.tag", ColourKey = "palace.crew.colour",
             WeekKey = "palace.crew.week", GamesKey = "palace.crew.games", ClaimedKey = "palace.crew.claimed", BattlesKey = "palace.crew.battles",
@@ -58,22 +57,6 @@ namespace Palace
 
         // The code to share, e.g. ACE-7K3M9Q.
         public static string Code => InCrew ? Tag + "-" + Id : "";
-
-        // A tag tidied up: capital letters and numbers only, at most 4.
-        public static string CleanTag(string tag)
-        {
-            string t = Regex.Replace((tag ?? "").ToUpperInvariant(), "[^A-Z0-9]", "");
-            return t.Length > TagMax ? t.Substring(0, TagMax) : t;
-        }
-
-        // A Crew id from another phone, or nothing if it isn't one.
-        public static string CleanId(string id) => Regex.IsMatch(id ?? "", "^[A-Z0-9]{6}$") ? id : "";
-
-        public static string CleanName(string name)
-        {
-            string n = Regex.Replace((name ?? "").Trim(), @"\s+", " ");
-            return n.Length > NameMax ? n.Substring(0, NameMax).Trim() : n;
-        }
 
         // Start a new Crew. Returns null if it worked, or why not.
         public static string Create(string name, string tag, int colour)

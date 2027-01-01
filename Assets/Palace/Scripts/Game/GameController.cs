@@ -1434,6 +1434,31 @@ namespace Palace
             return false;
         }
 
+        // Testing: stuck on the face-up row, there's no way to pick up until a card is chosen.
+        public bool MustChooseFaceUp => MustTakeFaceUp;
+        public IEnumerator TestTakeChoice(Action<string> shot)
+        {
+            HoldAutoPlay = true;
+            PlayerState me = Game.State.Players[localPlayer];
+            int pile = Game.State.Discard.Count, slot = Array.FindLastIndex(me.FaceUp, c => c.HasValue);
+            yield return new WaitForSecondsRealtime(0.9f);
+            bool hidden = !pickUpButton.gameObject.activeSelf && !playButton.gameObject.activeSelf;
+            shot("take_choice");
+            yield return new WaitForSecondsRealtime(0.3f); // the picture is taken at the end of the frame
+            OnPickUpPressed();
+            bool refused = Game.State.Discard.Count == pile && me.Hand.Count == 0;
+            Card card = me.FaceUp[slot].Value;
+            OnFaceUpTapped(slot);
+            yield return new WaitForSecondsRealtime(0.5f);
+            bool ready = pickUpButton.gameObject.activeSelf && !playButton.gameObject.activeSelf;
+            shot("take_chosen");
+            yield return new WaitForSecondsRealtime(0.3f);
+            OnPickUpPressed();
+            bool took = me.Hand.Count == pile + 1 && me.Hand.Exists(c => c.Id == card.Id) && !me.FaceUp[slot].HasValue;
+            Debug.Log("[TakeTest] " + (hidden && refused && ready && took ? "OK" : "FAILED") + ": no button at first " + hidden + ", refused with no card " + refused + ", button after choosing " + ready + ", card and pile taken " + took);
+            HoldAutoPlay = false;
+        }
+
         // Testing: holding an Ace, play a 2 and draw another. PLAY must play the 2 and never mention the Ace.
         public bool AceTesting { get; private set; }
         public IEnumerator TestHeldAce(Action<string> shot)
@@ -1792,8 +1817,8 @@ namespace Palace
             if (KeyInput.Pressed('p')) OnPickUpPressed();
             else if (KeyInput.Confirm())
             {
-                if (selected.Count > 0) OnPlayPressed();
-                else if (Game.MustPickUp(localPlayer)) OnPickUpPressed();
+                if (Game.MustPickUp(localPlayer)) OnPickUpPressed(); // a card selected now is the one to take
+                else if (selected.Count > 0) OnPlayPressed();
             }
         }
 
@@ -1821,6 +1846,11 @@ namespace Palace
         private bool BeginDrag(Card card, PlaySource source)
         {
             if (!LocalCanPlay || Game.State.Players[localPlayer].ActiveSource != source) return false;
+            if (MustTakeFaceUp)
+            {
+                ChooseToTake(card); // a tap that slid a little still counts
+                return false;
+            }
             PlayCheck check = CardCheck(card);
             if (!check.Legal)
             {
@@ -2003,6 +2033,7 @@ namespace Palace
             AudioManager.Play(Sfx.YourTurn, 0.45f);
             Haptics.Buzz();
             turnCall.Pop();
+            if (MustTakeFaceUp) HopFaceUps();
             if (GameSettings.AnimationScale <= 0f || Game.State.Phase != GamePhase.Playing || Game.MustPickUp(localPlayer)) return;
 
             PlayerState me = Game.State.Players[localPlayer];
@@ -2025,6 +2056,15 @@ namespace Palace
                 if (me.ActiveSource == PlaySource.FaceDown && me.FaceDown[k].HasValue)
                     StartCoroutine(Hop(seat.FaceDownCards[k].transform, k * 0.05f));
             }
+        }
+
+        // Every face-up card hops: one of them has to be chosen.
+        private void HopFaceUps()
+        {
+            if (GameSettings.AnimationScale <= 0f) return;
+            PlayerState me = Game.State.Players[localPlayer];
+            for (int k = 0; k < HouseRules.TableCards; k++)
+                if (me.FaceUp[k].HasValue) StartCoroutine(Hop(SeatFor(localPlayer).FaceUpCards[k].transform, k * 0.08f));
         }
 
         private static IEnumerator Hop(Transform t, float delay)
@@ -2057,9 +2097,7 @@ namespace Palace
             if (!LocalCanPlay) return;
             if (MustTakeFaceUp)
             {
-                // Stuck on face-up cards: the tapped card goes into your hand with the pile.
-                if (Game.State.Players[localPlayer].FaceUp[slot].HasValue)
-                    Submit(new NetCommand { Type = NetCommandType.PickUp, Slot = slot });
+                if (Game.State.Players[localPlayer].FaceUp[slot].HasValue) ChooseToTake(Game.State.Players[localPlayer].FaceUp[slot].Value);
                 return;
             }
             PlayerState me = Game.State.Players[localPlayer];
@@ -2225,11 +2263,27 @@ namespace Palace
             if (!LocalCanAct) return;
             if (MustTakeFaceUp)
             {
-                Toast(Loc.T("Tap the face-up card you want to take with the pile"));
+                // No card chosen, no pick-up.
+                int slot = Array.FindIndex(Game.State.Players[localPlayer].FaceUp, c => c.HasValue && selected.Contains(c.Value.Id));
+                if (slot < 0) Toast(Loc.T("Choose a face-up card to take with the pile"));
+                else Submit(new NetCommand { Type = NetCommandType.PickUp, Slot = slot });
                 return;
             }
             Submit(new NetCommand { Type = NetCommandType.PickUp });
         }
+
+        // Stuck on the face-up row: this card goes with the pile. Another tap can change it until PICK UP PILE is pressed.
+        private void ChooseToTake(Card card)
+        {
+            selected.Clear();
+            selected.Add(card.Id);
+            selectedSource = PlaySource.FaceUp;
+            toastUntil = 0f;
+            AudioManager.Play(Sfx.Select, 0.6f);
+            RefreshAll();
+        }
+
+        private int takeShownTurn = -1; // the turn the face-up row last hopped to ask for a card
 
         // Pick up any time. It asks for a second tap, so a stray one never costs you a pile.
         private void OnPickUpByChoicePressed()
@@ -2278,7 +2332,13 @@ namespace Palace
             PlaySource mySource = localPlayer >= 0 ? s.Players[localPlayer].ActiveSource : PlaySource.Hand;
             bool swapping = s.Phase == GamePhase.Swapping;
             bool canSwap = LocalCanSwap;
-            bool takeChoice = MustTakeFaceUp; // face-up cards stay bright: you tap one to take with the pile
+            bool takeChoice = MustTakeFaceUp; // face-up cards stay bright: you choose one to take with the pile
+            if (takeChoice && takeShownTurn != s.TurnNumber)
+            {
+                takeShownTurn = s.TurnNumber;
+                selected.Clear();
+                HopFaceUps();
+            }
 
             for (int i = 0; i < seats.Count; i++)
             {
@@ -2357,10 +2417,10 @@ namespace Palace
             readyButton.gameObject.SetActive(canSwap);
             if (reactButton != null) reactButton.gameObject.SetActive(localPlayer >= 0 && GameSettings.ShowReactions && s.Phase != GamePhase.GameOver);
 
-            playButton.gameObject.SetActive(LocalCanPlay && selected.Count > 0);
+            playButton.gameObject.SetActive(LocalCanPlay && selected.Count > 0 && !takeChoice);
             if (selected.Count > 0) UIKit.SetButtonLabel(playButton, selected.Count == 1 ? "PLAY CARD" : Loc.F("PLAY {0} CARDS", selected.Count));
             bool mustPickUp = myTurn && Game.MustPickUp(localPlayer);
-            pickUpButton.gameObject.SetActive(mustPickUp);
+            pickUpButton.gameObject.SetActive(mustPickUp && (!takeChoice || selected.Count > 0)); // from the face-up row, only once a card is chosen
             bool choosePickUp = myTurn && !mustPickUp && Game.CanPickUpByChoice(localPlayer) && !isTutorial;
             if (!choosePickUp && pickUpConfirmUntil > 0f) ResetPickUpConfirm();
             pickUpChoiceButton.gameObject.SetActive(choosePickUp && selected.Count == 0); // PLAY is there instead once a card is selected
@@ -2503,8 +2563,11 @@ namespace Palace
 
             PlayerState me = s.Players[localPlayer];
             string need = Loc.T(Game.Requirement());
-            if (Game.MustPickUp(localPlayer) && Game.PickUpNeedsFaceUpChoice(localPlayer))
-                statusText.text = Loc.T("No card can be played. Tap a face-up card to take it with the pile.");
+            if (MustTakeFaceUp)
+            {
+                Rank? taking = FindSelectedRank();
+                turnNeed = taking.HasValue ? Loc.F("Taking the {0} with the pile", Card.RankToLabel(taking.Value)) : Loc.T("Nothing fits: choose a card to take");
+            }
             else if (Game.MustPickUp(localPlayer)) turnNeed = Loc.T("Nothing you can play");
             else if (selected.Count > 0) statusText.text = ""; // PLAY is there instead
             else if (me.ActiveSource == PlaySource.FaceDown) turnNeed = Loc.T("Tap a face-down card");
@@ -3136,7 +3199,7 @@ namespace Palace
             statusText = UIKit.Label(actionCorner, "", 31f, new Vector2(430f, 96f), new Vector2(733f, -346f), TextAlignmentOptions.Center, null, true);
             statusText.textWrappingMode = TextWrappingModes.Normal;
             TextBacking.Add(statusText);
-            turnCall = TurnCall.Create(actionCorner, new Vector2(737f, -414f));
+            turnCall = TurnCall.Create(actionCorner, new Vector2(737f, -400f));
 
             playButton = UIKit.Button(actionCorner, "PLAY", new Vector2(344f, 108f), new Vector2(737f, -464f), OnPlayPressed, true, 42f);
             pickUpButton = UIKit.Button(actionCorner, "PICK UP PILE", new Vector2(250f, 66f), new Vector2(737f, -494f), OnPickUpPressed, false, 28f);
@@ -3335,7 +3398,7 @@ namespace Palace
                     text = Loc.F("Try the {0}: {1}", Card.RankToLabel(main), Loc.T(HintReason(main, chosen.Count, mine)));
                     break;
                 case BotMoveType.PickUp:
-                    text = Loc.T(Game.PickUpNeedsFaceUpChoice(localPlayer) ? "Nothing fits. Tap a face-up card to take it with the pile." : "Nothing fits. Press PICK UP PILE.");
+                    text = Loc.T(Game.PickUpNeedsFaceUpChoice(localPlayer) ? "Nothing fits. Tap the face-up card you want to take, then press PICK UP PILE." : "Nothing fits. Press PICK UP PILE.");
                     break;
                 case BotMoveType.PlayFaceDown: text = Loc.T("Tap any face-down card. It's pure luck!"); break;
                 case BotMoveType.EndRun: text = Loc.T("Press END TURN."); break;

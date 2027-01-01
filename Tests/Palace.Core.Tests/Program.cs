@@ -1105,6 +1105,15 @@ internal static class Program
             Give(g3, 0, Rank.Four);
             g3.State.Players[0].FaceUp[0] = C(Rank.Three);
             Check(!g3.PickUpNeedsFaceUpChoice(0) && g3.PickUp(0).Ok && g3.State.Players[0].FaceUpCount == 1, "from the hand: no face-up card is taken");
+
+            var g4 = Table(3);
+            var p4 = g4.State.Players[0];
+            Pile(g4, Rank.Jack, Rank.King);
+            p4.FaceUp[0] = C(Rank.Nine); p4.FaceUp[2] = C(Rank.Five);
+            Card low = p4.FaceUp[2].Value;
+            var t4 = g4.PickUpOnTimeout(0);
+            Check(t4.Ok && p4.Hand.Count == 3 && p4.Hand.Contains(low) && p4.FaceUpCount == 1, "out of time: the lowest face-up card goes with the pile");
+            Check(t4.Events[1].Type == GameEventType.FaceUpTaken && t4.Events[2].Type == GameEventType.PileCollected, "out of time: card taken, then pile");
         }
 
         Section("Hand is topped back up to 3 while the deck lasts");

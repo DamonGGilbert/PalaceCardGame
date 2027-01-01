@@ -613,10 +613,11 @@ namespace Palace.Core
         // The player may pick up the pile now: they have to, or they choose to.
         public bool CanPickUp(int player) => (MustPickUp(player) && State.Discard.Count > 0) || CanPickUpByChoice(player);
 
-        // Collect the whole discard pile: when no card can be played (Q9), or by choice (PickUpByChoice).
+        // Picking up from the face-up row always takes one of those cards too (Q11), so it has to be chosen.
         public bool PickUpNeedsFaceUpChoice(int player) =>
             Rules.FaceUpPickUpTakesOne && State.Players[player].ActiveSource == PlaySource.FaceUp;
 
+        // Collect the whole discard pile: when no card can be played (Q9), or by choice (PickUpByChoice).
         public CommandResult PickUp(int player, int faceUpSlot = -1)
         {
             if (State.Phase != GamePhase.Playing) return CommandResult.Fail("Waiting for a choice to be made");
@@ -632,21 +633,24 @@ namespace Palace.Core
                 return CommandResult.Fail("Choose a face-up card to take with the pile");
 
             var result = new CommandResult { Ok = true };
-            if (takeOne)
-            {
-                Card taken = p.FaceUp[faceUpSlot].Value;
-                p.FaceUp[faceUpSlot] = null;
-                p.Hand.Add(taken);
-                result.Events.Add(new GameEvent
-                {
-                    Type = GameEventType.FaceUpTaken, Player = player, Source = PlaySource.FaceUp,
-                    Cards = new List<Card> { taken }, Slots = new List<int> { faceUpSlot }
-                });
-            }
+            if (takeOne) TakeFaceUp(result, player, faceUpSlot);
             Collect(result, player);
             if (byChoice) result.Events[result.Events.Count - 1].Count = 1; // they could have played
             SetTurn(result, NextActiveFrom(player)); // Q8: play passes on
             return result;
+        }
+
+        private void TakeFaceUp(CommandResult result, int player, int slot)
+        {
+            PlayerState p = State.Players[player];
+            Card taken = p.FaceUp[slot].Value;
+            p.FaceUp[slot] = null;
+            p.Hand.Add(taken);
+            result.Events.Add(new GameEvent
+            {
+                Type = GameEventType.FaceUpTaken, Player = player, Source = PlaySource.FaceUp,
+                Cards = new List<Card> { taken }, Slots = new List<int> { slot }
+            });
         }
 
         // Out of time online: they pick up the pile whether or not they could have played.
@@ -658,6 +662,8 @@ namespace Palace.Core
 
             var result = new CommandResult { Ok = true };
             result.Events.Add(new GameEvent { Type = GameEventType.TurnTimedOut, Player = player });
+            // Waiting can't dodge the choice: their lowest face-up card goes with the pile.
+            if (PickUpNeedsFaceUpChoice(player)) TakeFaceUp(result, player, BotBrain.LowestFaceUp(Rules, State.Players[player]));
             Collect(result, player);
             SetTurn(result, NextActiveFrom(player));
             return result;

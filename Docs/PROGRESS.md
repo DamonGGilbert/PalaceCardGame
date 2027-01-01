@@ -574,3 +574,10 @@
 - [x] New Google Play banner, and eight social media pictures in `Docs/StoreAssets/Social`
 - [x] Nettie's thread on the main menu no longer shows through the level panel
 - [ ] Upload them by hand, once version 8 (with the new look) is ready in each store
+
+## You must choose a card, 1 Jan 2027
+- [x] Stuck on the face-up row: PICK UP PILE only appears once you've chosen the face-up card to take with the pile. Another tap changes your mind
+- [x] Running out of time online can't dodge it: the lowest face-up card goes with the pile
+- [x] The face-down row already worked this way: the card you turned over comes with the pile
+- [x] The rules tests run again (the Crew text cleaning is now in its own file, `App/CrewText.cs`)
+- [ ] Two of the 352 test checks fail, as they did before this change: the Hard computer only just beats Normal (53% one against one), a hair under the pass mark

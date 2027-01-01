@@ -277,6 +277,11 @@ namespace Palace
                 pickUpShotTaken = true;
                 StartCoroutine(HoldAndShot("pick_up_choice", 1.6f));
             }
+            if (!takeShotTaken && !string.IsNullOrEmpty(shotsDir) && controller.MustChooseFaceUp)
+            {
+                takeShotTaken = true;
+                StartCoroutine(controller.TestTakeChoice(Shot));
+            }
             if (!aceRunShotTaken && controller.RunAceOfferShowing)
             {
                 aceRunShotTaken = true;
@@ -311,7 +316,7 @@ namespace Palace
         // new rules
 
         private float skipTimer;
-        private bool skipShot, skipPressed, aceTestDone, runShotTaken, threeShotTaken, aceRunShotTaken, timerShotTaken, loadingShotTaken;
+        private bool skipShot, skipPressed, aceTestDone, runShotTaken, threeShotTaken, aceRunShotTaken, timerShotTaken, loadingShotTaken, takeShotTaken;
 
         private bool otherTimerTaken;
 

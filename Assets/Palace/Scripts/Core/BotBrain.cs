@@ -191,8 +191,12 @@ namespace Palace.Core
             if (!game.PickUpNeedsFaceUpChoice(me.Index)) return -1;
             var slots = Enumerable.Range(0, me.FaceUp.Length).Where(k => me.FaceUp[k].HasValue).ToList();
             if (level == BotLevel.Easy) return slots[rng.Next(slots.Count)];
-            return slots.OrderBy(k => SwapValue(game.Rules, me.FaceUp[k].Value.Rank)).First();
+            return LowestFaceUp(game.Rules, me);
         }
+
+        // The face-up card that is least worth keeping on the table.
+        internal static int LowestFaceUp(HouseRules rules, PlayerState p) =>
+            Enumerable.Range(0, p.FaceUp.Length).Where(k => p.FaceUp[k].HasValue).OrderBy(k => SwapValue(rules, p.FaceUp[k].Value.Rank)).First();
 
         // A 10 or a 2 is only worth having if its power is on.
         private static int SwapValue(HouseRules rules, Rank r) => r == Rank.Ten && rules.TenBurns ? 30 : r == Rank.Two && rules.TwoResets ? 29 : r == Rank.Ace ? 28 : (int)r;
