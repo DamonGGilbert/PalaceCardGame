@@ -77,7 +77,7 @@ namespace Palace
 
         // One unlocked by level, or a character's (Secrets), numbered from Secrets.FirstPicture.
         public static bool Exists(int index) => index >= 0 && index < Count || IsSecret(index);
-        public static bool IsSecret(int index) => index >= Secrets.FirstPicture && index < Secrets.FirstPicture + Secrets.Count;
+        public static bool IsSecret(int index) => Characters.On && index >= Secrets.FirstPicture && index < Secrets.FirstPicture + Secrets.Count;
         public static bool Unlocked(int index) => IsSecret(index) ? Secrets.Found(index - Secrets.FirstPicture) : Exists(index) && Progress.Level >= Pictures[index].level;
         public static string NameOf(int index) => IsSecret(index) ? Secrets.NameOf(index - Secrets.FirstPicture) : Pictures[index].name;
 
@@ -85,7 +85,7 @@ namespace Palace
 
         public static Sprite Get(int index)
         {
-            if (index >= Secrets.FirstPicture) return CharacterArt.Badge(index - Secrets.FirstPicture);
+            if (IsSecret(index)) return CharacterArt.Badge(index - Secrets.FirstPicture);
             return index < 0 || index >= Count ? null : PictureSheet.Cut("Pictures", index);
         }
 

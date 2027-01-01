@@ -45,6 +45,7 @@ namespace Palace
         public static Sprite HatFront => One(13);
         public static Sprite RabbitHat => One(14);
         public static Sprite TrainFront => One(15);
+        public static Sprite StormCloud => Small(13);
         public static Sprite OniMask => Two(0);
         public static Sprite Shooter => Two(1);
         public static Sprite WinStar => Two(2);
@@ -135,7 +136,7 @@ namespace Palace
                 case FxStyle.Overload: return MicroChip;
                 case FxStyle.TidalWave: return Wave;
                 case FxStyle.Frostbite: return Ice;
-                case FxStyle.Lightning: case FxStyle.Thunderstrike: return CharacterArt.Cloud;
+                case FxStyle.Lightning: case FxStyle.Thunderstrike: return StormCloud;
                 default: return null;
             }
         }
@@ -187,7 +188,7 @@ namespace Palace
                 case FxStyle.Ascension: _ = AuroraWing; _ = HaloRing; _ = LightPillar; for (int i = 0; i < ThemeArt.WingLayers; i++) _ = Feather(i); break;
                 case FxStyle.TidalWave: _ = Wave; break;
                 case FxStyle.Frostbite: _ = Ice; break;
-                case FxStyle.Lightning: case FxStyle.Thunderstrike: _ = CharacterArt.Cloud; break;
+                case FxStyle.Lightning: case FxStyle.Thunderstrike: _ = StormCloud; break;
             }
         }
 

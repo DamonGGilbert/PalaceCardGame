@@ -13,7 +13,7 @@ namespace Palace
         private static readonly Color BossRed = new Color(1f, 0.36f, 0.28f);
         public static System.Action Shown; // test pictures only
 
-        public static IEnumerator Show(RectTransform hud, CardTheme theme, WaveRules wave, bool chanceUsed, string boss = null, string face = null)
+        public static IEnumerator Show(RectTransform hud, CardTheme theme, WaveRules wave, bool chanceUsed, string boss = null, string face = null, Sprite picture = null)
         {
             var layer = UIKit.Layer(hud, "WaveIntro", UIKit.Scrim);
             layer.SetAsLastSibling();
@@ -29,6 +29,7 @@ namespace Palace
                 glow.gameObject.AddComponent<Pulse>().Amount = 0.08f;
                 UIBuild.Image("Ring", p, UIKit.CircleSprite, BossRed, new Vector2(188f, 188f), at).raycastTarget = false;
                 if (face != null) CastFace.Create(p, face, 182f, at, Mood.Cross);
+                else if (picture != null) UIBuild.Image("Picture", p, picture, Color.white, new Vector2(176f, 176f), at).raycastTarget = false;
             }
             string who = boss != null ? Loc.F("Just you against {0}, in {1}", boss, Cosmetics.BossTable.displayName) : wave.Players == 2 ? Loc.T("Just you and one computer") : Loc.F("You and {0} computers", wave.Players - 1);
             UIKit.Label(p, who + ", " + Loc.T(wave.Level == 0 ? "easy" : wave.Level == 1 ? "normal" : "hard"), 28f, new Vector2(1200f, 42f), new Vector2(0f, 256f), TextAlignmentOptions.Center, UIKit.Text);

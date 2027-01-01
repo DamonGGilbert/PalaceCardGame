@@ -32,6 +32,10 @@ namespace Palace
 
     public static class Characters
     {
+        // Off for now: some players found them creepy. To bring them back, set this to true and move the pictures
+        // in Art/Characters~ (Unity skips that folder, so they aren't in the game) back to Resources/Cast.
+        public static readonly bool On = false;
+
         public const int Moments = 11; // Poked is never said now, but online games send lines by number, so it keeps its place
 
         public static readonly Character[] All =
@@ -367,7 +371,7 @@ namespace Palace
         private static (string en, string pl, string es)[] English(params string[] lines) => Array.ConvertAll(lines, line => (line, "", ""));
 
         // The character with this name, or null.
-        public static Character Find(string name) => Array.Find(All, c => c.Name == name);
+        public static Character Find(string name) => On ? Array.Find(All, c => c.Name == name) : null;
 
         // Something they'd come out with; heard is what was just said (or -1).
         public static int Say(Character c, int turn, int heard = -1)
@@ -389,7 +393,7 @@ namespace Palace
         // Some are characters (always at least one), the rest everyday names. The regulars turn up twice as often.
         public static void Mix(string[] names, Random rng, ICollection<string> taken, double share = 0.5)
         {
-            if (names.Length == 0) return;
+            if (!On || names.Length == 0) return;
             var cast = new List<string>();
             foreach (var c in All)
                 for (int copies = Array.IndexOf(CharacterArt.Cast, c.Picture) >= 0 ? 2 : 1; copies > 0 && !taken.Contains(c.Name); copies--) cast.Add(c.Name);

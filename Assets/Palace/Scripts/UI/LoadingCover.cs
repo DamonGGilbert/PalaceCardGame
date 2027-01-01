@@ -18,7 +18,7 @@ namespace Palace
 
         private CanvasGroup group;
         private TextMeshProUGUI line;
-        private RectTransform[] faces;
+        private RectTransform[] cards;
         private float shownAt;
         private bool hiding;
 
@@ -44,17 +44,20 @@ namespace Palace
             var glow = UIBuild.Image("Glow", go.transform, FxSprites.Dot, new Color(0.95f, 0.76f, 0.3f, 0.12f), new Vector2(1100f, 700f), new Vector2(0f, 40f));
             glow.raycastTarget = false;
 
-            // Three of the gang, waiting for their cards.
-            cover.faces = new RectTransform[3];
-            int first = Random.Range(0, CharacterArt.Cast.Length);
+            // Three of your own card backs, fanning gently like a deck being shuffled.
+            cover.cards = new RectTransform[3];
             for (int i = 0; i < 3; i++)
             {
-                string who = CharacterArt.Cast[(first + i * 3) % CharacterArt.Cast.Length];
-                var face = UIBuild.Image("Face" + i, go.transform, CharacterArt.Face(who, i == 1 ? Mood.Happy : Mood.Idle), Color.white, Vector2.one * 190f, Vector2.zero);
-                face.raycastTarget = false;
-                cover.faces[i] = face.rectTransform;
-                cover.Place(i, 0f);
+                var card = UIBuild.Image("Card" + i, go.transform, null, new Color(0.5f, 0.15f, 0.12f), new Vector2(118f, 165f), Vector2.zero);
+                if (Cosmetics.Back != null)
+                {
+                    card.color = Color.white;
+                    Cosmetics.Back.ShowOn(card);
+                }
+                card.raycastTarget = false;
+                cover.cards[i] = card.rectTransform;
             }
+            cover.Fan(0f);
 
             var title = UIBuild.Text("Title", go.transform, Loc.T("Getting the table ready…"), 56f, UIKit.Gold, new Vector2(1400f, 90f),
                 new Vector2(0f, -40f), TextAlignmentOptions.Center, UIKit.Font, true);
@@ -128,13 +131,17 @@ namespace Palace
 
             line.text = Loc.T("Shuffling the cards") + new string('.', 1 + (int)(age * 3f) % 3);
             if (!UIMotion.Enabled) return;
-            for (int i = 0; i < faces.Length; i++) Place(i, Mathf.Max(0f, Mathf.Sin(now * 4f - i * 1.1f))); // they hop one after the other
+            Fan(now);
         }
 
-        private void Place(int i, float hop)
+        private void Fan(float t)
         {
-            faces[i].anchoredPosition = new Vector2((i - 1) * 205f, 130f + hop * 34f);
-            faces[i].localScale = new Vector3(1f - hop * 0.04f, 1f + hop * 0.05f, 1f);
+            for (int i = 0; i < cards.Length; i++)
+            {
+                float wave = Mathf.Sin(t * 3.2f + i * 2.1f);
+                cards[i].anchoredPosition = new Vector2((i - 1) * 62f + wave * 16f, 138f + Mathf.Abs(wave) * 10f);
+                cards[i].localEulerAngles = new Vector3(0f, 0f, (1 - i) * 12f + wave * 6f);
+            }
         }
 
         private void OnDestroy()

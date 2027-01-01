@@ -35,9 +35,6 @@ namespace Palace
         public static Sprite Badge(int index) =>
             index < 0 || index >= Names.Length ? null : index < 8 ? PictureSheet.Cut("Faces", FirstBadge + index) : PictureSheet.Cut("Pictures", AvatarArt.Count + index - 8);
 
-        // The thunder cloud on its own, for the burns.
-        public static Sprite Cloud => PictureSheet.Cut("Older", 60);
-
         // Standing up, for the main menu.
         public static Sprite Figure(string who, bool happy) => Resources.Load<Sprite>("Cast/" + who + (happy ? "_happy" : "_idle"));
     }

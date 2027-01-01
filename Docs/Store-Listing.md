@@ -81,10 +81,10 @@ Made 1 Jan 2027 from the real game. Upload them in this order: most people only 
 | # | File | Caption | Description for screen readers (Google Play asks for one) |
 |---|------|---------|------------------------------|
 | 1 | `01_burn_the_pile.jpg` | Burn the pile! | A red dragon breathes fire over the pile of cards in an ice cavern |
-| 2 | `02_dont_be_the_shedhead.jpg` | Don't be the Shedhead! | The results: you win, and Pip is the Shedhead |
+| 2 | `02_dont_be_the_shedhead.jpg` | Don't be the Shedhead! | The results: you win, and Oscar is the Shedhead |
 | 3 | `03_worlds.jpg` | Play in worlds that come alive | One card table shown in three worlds: sweets, a moonlit forest and a volcano |
 | 4 | `04_one_card.jpg` | One card can change everything | A Queen turns the direction of play round in front of a volcano |
-| 5 | `05_meet_the_gang.jpg` | Meet the gang | All eight characters in front of an eight-player table |
+| 5 | `05_full_table.jpg` | 2 to 8 players | A full table of eight players above a lotus lake |
 | 6 | `06_friends.jpg` | Play online with friends | The multiplayer screen, with friends to invite and join |
 | 7 | `07_collect.jpg` | Hundreds of looks to collect | The Customise screen, showing tables to choose from |
 | 8 | `08_solo.jpg` | Play solo, even offline | The main menu, with Single Player and Multiplayer |
@@ -98,12 +98,12 @@ All in `Docs/StoreAssets/Screenshots/`:
 
 Neither store lets a caption say "best", "number one", "new", "free" or a price, so none of these do. Nothing in them is tied to a season.
 
-How they were made: `Art-Source/Store/` (on this PC only). `captures/` has the game pictures, `slides.json` the captions and who stands where,
+How they were made: `Art-Source/Store/` (on this PC only). `captures/` has the game pictures, `slides.json` the captions,
 `slides.js` puts them together. The game's `-palace-store` test option sets up the tidy profile they show (Alex, level 27).
 
 ## Google Play feature graphic
-`Docs/StoreAssets/play-feature-graphic-1024x500.png`: the dragon burning the cards, with the whole gang in front of the shed.
-Description for screen readers: "Shedhead: a dragon breathes fire over playing cards while eight cheerful characters watch".
+`Docs/StoreAssets/play-feature-graphic-1024x500.png`: the dragon burning the cards in front of the shed.
+Description for screen readers: "Shedhead: a red dragon breathes fire over playing cards in front of a wooden shed".
 
 ## Social media pictures
 All in `Docs/StoreAssets/Social/`:

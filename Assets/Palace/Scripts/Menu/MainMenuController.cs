@@ -21,7 +21,7 @@ namespace Palace
 
         private Image felt; // your table, seen from above
         private WorldView menuWorld;
-        private MenuHost host; // a character standing in your world, when there's no table
+        private MenuHost host; // a character standing in your world, when there's no table (only if Characters.On)
         private GameObject fans;
         private readonly List<CardView> fanCards = new List<CardView>();
         private GameObject mainPanel, singlePanel, multiPanel, howPanel, settingsPanel, creditsPanel, customisePanel, progressPanel;
@@ -178,13 +178,14 @@ namespace Palace
             Dress();
         }
 
-        // Cards either side of the buttons on your table, or a character out in your world.
+        // Cards either side of the buttons, or a character out in your world.
         private void Dress()
         {
             if (mainPanel == null) return;
-            fans.SetActive(menuWorld == null);
-            if (host != null) host.gameObject.SetActive(menuWorld != null);
-            else if (menuWorld != null)
+            bool company = Characters.On && menuWorld != null;
+            fans.SetActive(!company);
+            if (host != null) host.gameObject.SetActive(company);
+            else if (company)
             {
                 // Clear of the buttons whatever the screen's shape.
                 host = MenuHost.Create(mainPanel.transform, new Vector2(-628f - Mathf.Max(0f, FitScreen.Area.x * 0.5f - 946f) * 0.45f, -378f), 606f);

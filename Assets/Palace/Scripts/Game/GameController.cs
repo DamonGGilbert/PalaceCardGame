@@ -41,7 +41,7 @@ namespace Palace
             var seats = table.BuildSeats(names);
             for (int i = 0; i < n; i++)
             {
-                if (i % 2 == 1) seats[i].SetCharacter(CharacterArt.Cast[i / 2]); else seats[i].SetPicture(AvatarArt.Get(i));
+                seats[i].SetPicture(AvatarArt.Get(i));
                 seats[i].ApplyFrame(CosmeticLibrary.Instance.Items(CosmeticCategory.Frame).OfType<FrameSkin>().ElementAt(20 + i));
                 seats[i].ApplyLevel(100);
                 seats[i].SetHandCount(12);
@@ -854,7 +854,7 @@ namespace Palace
         {
             busy = true;
             while (!picturesReady || LoadingCover.Showing) yield return null;
-            yield return WaveIntro.Show((RectTransform)hudRoot, cardTheme, WaveRun.Current, WaveRun.ChanceUsed, IsBoss(1) ? Game.State.Players[1].Name : null, IsBoss(1) ? CharacterAt(1)?.Picture : null);
+            yield return WaveIntro.Show((RectTransform)hudRoot, cardTheme, WaveRun.Current, WaveRun.ChanceUsed, IsBoss(1) ? Game.State.Players[1].Name : null, IsBoss(1) ? CharacterAt(1)?.Picture : null, PortraitOf(1));
             yield return DealThenPlay(startEvents);
         }
 

@@ -589,3 +589,12 @@
 - [x] The garden scene's pictures and code are out of the game, which saves about 2.4 MB
 - [x] The store pictures of the main menu retaken in all four sizes
 - [ ] Not yet tried on a real phone
+
+## The characters are out for now, 1 Jan 2027
+- [x] Some players found the characters creepy, so they're out of the game, the store pictures and the social pictures
+- [x] Computer players have everyday names and ordinary profile pictures again
+- [x] The loading screen shows your own card back, the Friends icon is two plain players, and the thunder cloud has no face
+- [x] Nothing is lost: the pictures are in `Assets/Palace/Art/Characters~` (Unity leaves that folder out of the game) and the models are in `Art-Source/Blender` on this PC
+- [x] To bring them back: set `Characters.On` to true in `App/Characters.cs`, and move those pictures back to `Resources/Cast`
+- [x] Hidden-surprise pictures a player already found are remembered, but not shown while the characters are out
+- [ ] Upload the new store pictures and banner by hand, once version 8 is ready in each store

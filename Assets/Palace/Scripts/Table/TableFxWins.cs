@@ -42,7 +42,7 @@ namespace Palace
                 case CelebrationStyle.CheckeredFlag: return Win(0xFFFFFF, 0xF03A42, BurnArt.Flag, Enter.Side, null, null, FxSprites.Star);
                 case CelebrationStyle.Blizzard: return Win(0xFFFFFF, 0x7CC8FF, BurnArt.Flake, Enter.Pop, FxSprites.Snowflake, FxSprites.Snowflake, FxSprites.Sparkle);
                 case CelebrationStyle.ToxicBloom: return Win(0xB8FF4A, 0x4FBF1E, BurnArt.Flask, Enter.Slam, FxSprites.Puff, FxSprites.Ring, FxSprites.Dot);
-                case CelebrationStyle.Thunderclap: return Win(0xE8F6FF, 0x4AA4FF, CharacterArt.Cloud, Enter.Slam, FxSprites.Shard, FxSprites.Sparkle);
+                case CelebrationStyle.Thunderclap: return Win(0xE8F6FF, 0x4AA4FF, BurnArt.StormCloud, Enter.Slam, FxSprites.Shard, FxSprites.Sparkle);
                 case CelebrationStyle.PaintBomb: w = Win(0xFFC726, 0xFF6A1A, BurnArt.Bomb, Enter.Slam, FxSprites.Splat); w.Rainbow = true; return w;
                 case CelebrationStyle.HealingBloom: return Win(0xC6FFD8, 0x4FD98A, BurnArt.Flower, Enter.Pop, FxSprites.Leaf, FxSprites.Leaf, FxSprites.Sparkle);
                 case CelebrationStyle.SmokeBomb: w = Win(0xE4E1EE, 0x56506A, null, Enter.Pop, FxSprites.Puff, FxSprites.Puff, FxSprites.Dot); w.Smoky = true; return w; // nothing but smoke
