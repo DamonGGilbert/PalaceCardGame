@@ -386,13 +386,45 @@ namespace Palace
                 // Seats in the top half put their name on the outside (above) so the cards face the middle.
                 seat.SetPlateSide(points[i].y > 60f ? SeatView.PlateSide.Above : SeatView.PlateSide.Below);
                 seat.SetHandBadgeVisible(true);
-                items.Add(new TableLayout.Item(position, seat.Size, true));
+                items.Add(new TableLayout.Item(position, SeatView.Footprint, true));
             }
 
             var bounds = new Rect(-ReferenceSize * 0.5f, ReferenceSize);
             lastOpponentScale = TableLayout.FitScale(items, bounds, seatMargin, minSeatScale, maxSeatScale);
 
-            for (int i = 1; i < count; i++) Place(seats[i], tableCenter + points[i], lastOpponentScale);
+            for (int i = 1; i < count; i++) points[i] = ClearOfCorners(tableCenter + points[i], lastOpponentScale);
+            SpreadOut(points, lastOpponentScale);
+            for (int i = 1; i < count; i++) Place(seats[i], points[i], lastOpponentScale);
+        }
+
+        private const float SeatGap = 22f, StatusTop = -280f, MostSlide = 50f; // the status line starts just under this
+
+        // Big tables: the sides have room to spare, so players there slide down (or up) off a neighbour.
+        private static void SpreadOut(List<Vector2> at, float scale)
+        {
+            float wide = SeatView.Footprint.x * scale, body = SeatView.Footprint.y * 0.5f * scale, reach = body + 26f * scale; // reach: the name end
+            for (int i = 1; i < at.Count; i++) // off the bottom corners first
+                if (at[i].y <= 60f && at[i].y - reach < StatusTop) at[i] = new Vector2(at[i].x, StatusTop + reach);
+            for (int i = 1; i < at.Count; i++)
+                for (int j = 1; j < at.Count; j++)
+                {
+                    if (Mathf.Abs(i - j) != 1 || at[i].y >= at[j].y - 1f || Mathf.Abs(at[i].x - at[j].x) >= wide) continue;
+                    if (at[i].y <= 60f) continue; // only the upper side seats have a name between them and the next player
+                    float most = at[j].y - body - 6f * scale - SeatGap - reach;
+                    if (at[i].y > most && at[i].y - most < MostSlide) at[i] = new Vector2(at[i].x, most);
+                }
+        }
+
+        // The stopwatch and the Menu and React buttons, as they sit on a screen no wider than the table.
+        private static readonly Vector2 CornerRoom = new Vector2(212f, 196f); // (with a phone's curved edges allowed for)
+
+        // A seat high enough to be beside the corner buttons moves in just enough to clear them.
+        private static Vector2 ClearOfCorners(Vector2 at, float scale)
+        {
+            Vector2 half = SeatView.Footprint * (0.5f * scale), edge = ReferenceSize * 0.5f;
+            if (at.y + half.y <= edge.y - CornerRoom.y) return at;
+            float most = edge.x - CornerRoom.x - half.x;
+            return new Vector2(Mathf.Clamp(at.x, -most, most), at.y);
         }
 
         private static void Place(SeatView seat, Vector2 position, float scale)

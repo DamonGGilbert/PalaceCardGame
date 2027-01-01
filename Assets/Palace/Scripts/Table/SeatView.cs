@@ -46,6 +46,9 @@ namespace Palace
 
         public CardView[] FaceDownCards => faceDownCards;
         public CardView[] FaceUpCards => faceUpCards;
+        // The room a player takes up, with their picture ring and card count, which reach past Size.
+        public static readonly Vector2 Footprint = new Vector2(436f, 340f);
+
         public Vector2 Size => plateSide == PlateSide.Left ? SideBySideSize : StackedSize;
 
         public void Configure(TableTheme table, CardTheme cards, CardView prefab)

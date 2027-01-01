@@ -98,7 +98,26 @@ namespace Palace
             if (FrameStats.Wanted) { GameLaunch.Seed = 4242; harness.stats = FrameStats.Begin("table"); } // the same game every time, to compare
             if (GameLaunch.Wave && !string.IsNullOrEmpty(harness.shotsDir)) WaveIntro.Shown = () => harness.EffectShot("wave_intro_" + WaveRun.Wave + (WaveRun.ChanceUsed ? "b" : ""), 0.9f);
             if (Array.IndexOf(args, "-palace-wavequit") >= 0) harness.StartCoroutine(harness.GiveUpWave());
+            if (TestArgs.Has("-palace-gaps")) harness.StartCoroutine(harness.Gaps());
             Debug.Log($"[AutoPlay] starting {games} games with {GameLaunch.BotCount + 1} players");
+        }
+
+        // "-palace-gaps" (with -palace-shots): 2 to 10 players with every button up, and a line for anything closer than 14.
+        private IEnumerator Gaps()
+        {
+            while (controller == null || controller.Game == null) yield return null;
+            yield return new WaitForSecondsRealtime(2.5f);
+            controller.enabled = enabled = false;
+            for (int n = 2; n <= 10; n++)
+            {
+                controller.TestSeats(n);
+                yield return new WaitForSecondsRealtime(0.35f);
+                int close = controller.TestGaps(n, 14f);
+                Debug.Log("[Gaps] " + n + " players: " + close + " too close");
+                Shot("gaps_" + n);
+                yield return new WaitForSecondsRealtime(0.25f);
+            }
+            Application.Quit();
         }
 
         // "-palace-wavequit": gives up part way through a wave from the pause menu.

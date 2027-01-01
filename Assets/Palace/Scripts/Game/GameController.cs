@@ -33,6 +33,75 @@ namespace Palace
         public void TestDismissTip() => coach?.Dismiss();
         public void TestSkipTips() => coach?.SkipAll();
 
+        // Tests only: a full table of this many, with every button in the corners showing.
+        public void TestSeats(int n)
+        {
+            var names = new List<string>();
+            for (int i = 0; i < n; i++) names.Add(i == 0 ? "You" : "Montgomery");
+            var seats = table.BuildSeats(names);
+            for (int i = 0; i < n; i++)
+            {
+                seats[i].SetPicture(AvatarArt.Get(i));
+                seats[i].ApplyFrame(CosmeticLibrary.Instance.Items(CosmeticCategory.Frame).OfType<FrameSkin>().ElementAt(20 + i));
+                seats[i].ApplyLevel(100);
+                seats[i].SetHandCount(12);
+                for (int k = 0; k < 3; k++) seats[i].SetFaceUpSlot(k, new Card(900 + i * 3 + k, Rank.Ten, Suit.Hearts));
+            }
+            statusText.text = "Play a card, or pick up the pile";
+            foreach (var b in new[] { speedButton, skipButton, reactButton, playButton }) b.gameObject.SetActive(true);
+            speedLabel.text = "x4";
+            statusText.rectTransform.anchoredPosition = new Vector2(733f, -346f);
+            Debug.Log("[Gaps] " + n + " seat size " + seats[1].transform.localScale.x.ToString("0.00"));
+        }
+
+        // Tests only: how many things in different seats or buttons are closer than this.
+        public int TestGaps(int n, float least)
+        {
+            var groups = new List<(string name, List<(string part, Rect at)> parts)>();
+            void Add(string name, Transform under)
+            {
+                var parts = new List<(string, Rect)>();
+                foreach (var g in under.GetComponentsInChildren<Graphic>())
+                {
+                    if (!g.enabled || g.color.a < 0.2f || g.canvasRenderer.cull || g.name.Contains("Glow")) continue;
+                    var image = g as Image;
+                    if (image != null && (image.sprite == FxSprites.Dot || (image.sprite == null && g.color.a < 0.3f))) continue;
+                    var corners = new Vector3[4];
+                    g.rectTransform.GetWorldCorners(corners);
+                    if (g is TextMeshProUGUI t)
+                    {
+                        if (string.IsNullOrEmpty(t.text)) continue;
+                        Bounds b = t.textBounds;
+                        corners = new[] { t.transform.TransformPoint(b.min), t.transform.TransformPoint(b.max) };
+                    }
+                    var ps = corners.Select(c => (Vector2)hudRoot.InverseTransformPoint(c)).ToList();
+                    parts.Add((g.name, Rect.MinMaxRect(ps.Min(p => p.x), ps.Min(p => p.y), ps.Max(p => p.x), ps.Max(p => p.y))));
+                }
+                if (parts.Count > 0) groups.Add((name, parts));
+            }
+            foreach (var b in hudRoot.GetComponentsInChildren<Button>()) Add(b.name, b.transform);
+            foreach (var b in new Component[] { playButton, statusText, viewPileButton }) Add(b.name, b.transform);
+            foreach (var seat in table.GetComponentsInChildren<SeatView>()) Add(seat.name, seat.transform);
+
+            int close = 0;
+            for (int i = 0; i < groups.Count; i++)
+                for (int j = i + 1; j < groups.Count; j++)
+                {
+                    float worst = float.MaxValue;
+                    string what = "";
+                    foreach (var (pa, a) in groups[i].parts)
+                        foreach (var (pb, b) in groups[j].parts)
+                        {
+                            float gap = Mathf.Max(Mathf.Max(a.xMin - b.xMax, b.xMin - a.xMax), Mathf.Max(a.yMin - b.yMax, b.yMin - a.yMax));
+                            if (gap < worst) { worst = gap; what = pa + " / " + pb; }
+                        }
+                    if (worst >= least) continue;
+                    close++;
+                    Debug.Log("[Gaps] " + n + ": " + groups[i].name + " - " + groups[j].name + " " + worst.ToString("0") + " (" + what + ")");
+                }
+            return close;
+        }
+
         // A hand card the local player could drag onto the pile right now, or null.
         public CardView FindPlayableHandCard()
         {
@@ -2553,7 +2622,7 @@ namespace Palace
             }
             MaybeBotReaction(e);
             string who = e.Player >= 0 && e.Player < s.Players.Count ? s.Players[e.Player].Name : "";
-            Vector2 centre = table.DiscardPoint + new Vector2(-120f, 210f); // above the "Next:" banner, below the top seats
+            Vector2 centre = table.DiscardPoint + new Vector2(-120f, 226f); // above the line saying which way play goes, below the top seats
 
             switch (e.Type)
             {
@@ -3112,13 +3181,13 @@ namespace Palace
             UIBuild.Image("Needle", handPivot, null, ink, new Vector2(4f, 26f), new Vector2(0f, 11f)).raycastTarget = false;
             speedHand = handPivot.gameObject.AddComponent<SpinAround>();
             UIBuild.Image("Pin", srt, UIKit.CircleSprite, ink, new Vector2(10f, 10f), Vector2.zero).raycastTarget = false;
-            speedLabel = UIBuild.Text("SpeedText", srt, "x1", 32f, Color.white, new Vector2(90f, 50f), new Vector2(82f, 0f),
-                TextAlignmentOptions.Left, UIKit.Font, true, false);
+            speedLabel = UIBuild.Text("SpeedText", srt, "x1", 32f, Color.white, new Vector2(90f, 44f), new Vector2(0f, -61f),
+                TextAlignmentOptions.Center, UIKit.Font, true, false);
             UIBuild.Outline(speedLabel, 0.3f, new Color32(0, 0, 0, 220));
             speedButton.gameObject.SetActive(false);
 
-            // Under the clock, once you've finished: straight to the results.
-            skipButton = UIKit.CornerButton(hudRoot, "Skip", new Vector2(0f, 1f), new Vector2(82f, -174f), OnSkipPressed, true);
+            // Once you've finished: straight to the results. It has Hint's place, as there are no more hints by then.
+            skipButton = UIKit.CornerButton(hudRoot, "Skip", Vector2.zero, new Vector2(GameSettings.ShowCardLog ? 392f : 236f, 44f), OnSkipPressed, true);
             skipButton.gameObject.SetActive(false);
 
             // Quick reactions, just under the Menu button.

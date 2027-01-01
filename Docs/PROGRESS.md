@@ -550,3 +550,10 @@
 - [x] iPhone has no ads yet, so it keeps the free 200 coins in the Shop
 - [ ] The ad kit still reads some technical details (model, battery, sensors, whether the phone is modified). That can't be switched off
 - [ ] Not yet tried on a real phone
+
+## Room to breathe (1 January 2027) ✅
+- [x] The main menu's title is centred over its line and buttons on every screen shape
+- [x] Skip sits bottom left, where Hint was, and the speed (x1, x2, x4) is under the stopwatch, so neither is near a player
+- [x] Players keep clear of the stopwatch, Menu, React and each other, checked from 2 to 10 players on three screen shapes
+- [x] More space around the menu's round buttons, Settings and How to Play, and the tip fits on one line
+- [ ] Not yet tried on a real phone

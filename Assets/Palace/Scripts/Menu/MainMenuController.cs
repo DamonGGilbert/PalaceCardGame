@@ -895,14 +895,14 @@ namespace Palace
 
             var halo = UIBuild.Image("Halo", p, FxSprites.Dot, new Color(1f, 0.78f, 0.35f, 0.13f), new Vector2(1300f, 420f), new Vector2(0f, 410f)); // a soft glow behind the title
             halo.raycastTarget = false;
-            var title = UIKit.Label(p, "SHEDHEAD", tight ? 96f : 122f, new Vector2(tight ? 860f : 1100f, 190f), new Vector2(tight ? 40f : 0f, 420f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            var title = UIKit.Label(p, "SHEDHEAD", tight ? 96f : 122f, new Vector2(tight ? 860f : 1100f, 190f), new Vector2(0f, 420f), TextAlignmentOptions.Center, UIKit.Gold, true);
             title.characterSpacing = 16f;
             UIBuild.Outline(title, 0.12f, new Color32(0, 0, 0, 180));
             title.gameObject.AddComponent<Bob>().Height = 7f;
             var sub = UIKit.Label(p, Tagline, 26f, new Vector2(1100f, 44f), new Vector2(0f, 322f), TextAlignmentOptions.Center, UIKit.Muted, true);
             sub.characterSpacing = 4f;
 
-            float fan = tight ? -205f : -110f; // clear of the round buttons above
+            float fan = tight ? -226f : -110f; // clear of the round buttons above
             BuildFan(p, new Vector2(-630f, fan), new[] { new Card(0, Rank.Queen, Suit.Hearts), new Card(1, Rank.King, Suit.Clubs) }, -1f);
             BuildFan(p, new Vector2(630f, fan), new[] { new Card(2, Rank.Seven, Suit.Spades), new Card(3, Rank.Eight, Suit.Diamonds) }, 1f);
 
@@ -935,7 +935,7 @@ namespace Palace
                 mysteryBacks[i].preserveAspect = false; // the back's file is square, so the shape comes from here
                 mysteryBacks[i].rectTransform.sizeDelta = new Vector2(63f, 88f);
             }
-            BuildTip(p, narrow);
+            BuildTip(p);
 
             DailyGames.Changed += RefreshDaily;
             WaveRun.Changed += RefreshDaily;
@@ -1008,7 +1008,7 @@ namespace Palace
             StartCoroutine(WheelClock());
 
             CornerButton(bl, "Settings", Vector2.zero, new Vector2(120f, 62f), new Vector2(190f, 76f), () => Show(settingsPanel), false);
-            CornerButton(bl, "How to Play", Vector2.zero, new Vector2(330f, 62f), new Vector2(210f, 76f), () => Show(howPanel), false);
+            CornerButton(bl, "How to Play", Vector2.zero, new Vector2(344f, 62f), new Vector2(210f, 76f), () => Show(howPanel), false);
 
             var friends = CornerButton(br, "Friends", new Vector2(1f, 0f), new Vector2(-195f, 70f), new Vector2(340f, 92f), OpenFriendsFromMenu);
             CornerIcon(friends.transform, UIKit.CircleSprite, new Color(0.55f, 0.75f, 0.95f), new Vector2(-128f, 6f), 26f);
@@ -1027,7 +1027,7 @@ namespace Palace
         }
 
         private const float BarWide = 298f, ChallengeBar = 610f;
-        private const float Side = 132f, Upper = -218f, Lower = -434f; // where the round buttons sit in their corners
+        private const float Side = 132f, Upper = -226f, Lower = -458f; // where the round buttons sit in their corners
 
         private Medal rewardMedal, mysteryMedal;
         private readonly Image[] mysteryBacks = new Image[2]; // your own card back
@@ -1109,9 +1109,9 @@ namespace Palace
         }
 
         // Today's tip in plain words along the bottom. Tap it for another.
-        private static void BuildTip(Transform p, bool narrow)
+        private static void BuildTip(Transform p)
         {
-            var hit = UIBuild.Image("Tip", Corner(p, 0.5f, 0f), null, Color.clear, new Vector2(narrow ? 700f : 900f, 76f), new Vector2(30f, 62f));
+            var hit = UIBuild.Image("Tip", Corner(p, 0.5f, 0f), null, Color.clear, new Vector2(900f, 76f), new Vector2(40f, 62f));
             hit.raycastTarget = true;
             var tip = UIKit.Label(hit.transform, "", 24f, hit.rectTransform.sizeDelta, Vector2.zero, TextAlignmentOptions.Center, UIKit.Muted);
             tip.textWrappingMode = TextWrappingModes.Normal;
