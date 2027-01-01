@@ -124,11 +124,13 @@ namespace Palace
         }
 
         private Image picture;
+        private CastFace face;
 
         // A profile picture (AvatarArt) in the circle instead of the initial; null shows the initial again.
         public void SetPicture(Sprite sprite)
         {
             EnsureBuilt();
+            if (face != null) face.Place.gameObject.SetActive(false);
             if (picture == null)
             {
                 picture = UIBuild.Image("Picture", avatar.transform, null, Color.white, new Vector2(60f, 60f), Vector2.zero);
@@ -140,6 +142,28 @@ namespace Palace
             avatarInitial.gameObject.SetActive(sprite == null);
         }
 
+        // A character's own face instead, which sits over the frame so hats and ears poke out of it.
+        public void SetCharacter(string who)
+        {
+            SetPicture(null);
+            avatarInitial.gameObject.SetActive(false);
+            if (face == null)
+            {
+                face = CastFace.Create(avatar.transform.parent, who, 59f, Vector2.zero);
+                var place = face.Place;
+                place.anchorMin = place.anchorMax = avatar.rectTransform.anchorMin;
+                place.anchoredPosition = avatar.rectTransform.anchoredPosition + place.anchoredPosition * PortraitScale;
+                place.localScale = Vector3.one * PortraitScale;
+                place.SetSiblingIndex((frameImage != null ? frameImage.transform : avatar.transform).GetSiblingIndex() + 1);
+            }
+            else face.Become(who);
+            face.Place.gameObject.SetActive(true);
+        }
+
+        // How they feel about the game, and quick reactions to it. Nothing happens for an ordinary picture.
+        public void RestMood(Mood mood) { if (face != null) face.Rest(mood); }
+        public void React(Mood mood, float seconds) { if (face != null) face.React(mood, seconds); }
+
         // Where the portrait is, so a speech bubble can sit next to it.
         public Vector3 PortraitPosition { get { EnsureBuilt(); return avatar.transform.position; } }
         public bool PlateIsBelow => plateSide == PlateSide.Below;
@@ -148,14 +172,14 @@ namespace Palace
         private Coroutine wobbling;
         public void MovePortrait(Wobble kind)
         {
-            if (picture == null || !picture.gameObject.activeInHierarchy || !UIMotion.Enabled) return;
+            if (!UIMotion.Enabled || !gameObject.activeInHierarchy || face == null && picture == null) return;
             if (wobbling != null) StopCoroutine(wobbling);
             wobbling = StartCoroutine(Wobbling(kind));
         }
 
         private System.Collections.IEnumerator Wobbling(Wobble kind)
         {
-            var rt = picture.rectTransform;
+            var rt = face != null && face.isActiveAndEnabled ? face.Rect : picture.rectTransform;
             float seconds = kind == Wobble.Float ? 2.2f : kind == Wobble.Spin ? 1.1f : 0.8f;
             yield return Tween.Run(seconds, t =>
             {
@@ -622,14 +646,13 @@ namespace Palace
                 stackCards.Add(img);
             }
 
-            // A big, plain number: the decorative font's 0 looked like an o.
-            var plainFont = TMP_Settings.instance != null ? TMP_Settings.defaultFontAsset : null;
+            TMP_FontAsset font = tableTheme != null ? tableTheme.font : null;
             countBubble = UIBuild.Image("CountBubble", handStack, tableTheme != null ? tableTheme.circle : null, BubbleThree,
                 new Vector2(52f, 52f), new Vector2(44f, 0f));
             countText = UIBuild.Text("Count", countBubble.transform, "0", 30f, Color.white, new Vector2(52f, 52f), Vector2.zero,
-                TextAlignmentOptions.Center, plainFont != null ? plainFont : (tableTheme != null ? tableTheme.font : null), true, false);
+                TextAlignmentOptions.Center, font, true, false);
             countLabel = UIBuild.Text("Cards", countBubble.transform, "cards", 15f, new Color(1f, 1f, 1f, 0.85f), new Vector2(70f, 20f),
-                new Vector2(0f, -36f), TextAlignmentOptions.Center, plainFont != null ? plainFont : (tableTheme != null ? tableTheme.font : null), true);
+                new Vector2(0f, -36f), TextAlignmentOptions.Center, font, true);
             UIBuild.Outline(countLabel, 0.25f, new Color32(0, 0, 0, 200));
         }
 

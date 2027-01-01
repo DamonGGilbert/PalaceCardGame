@@ -69,6 +69,8 @@ namespace Palace
             foreach (var s in sparks) Return(s);
         }
 
+        private TextMeshProUGUI lastTag;
+
         // "PAIR!", "COMBO x3": slams in beside the pile, hotter the longer the run.
         public void Tag(string words, Vector2 at, int heat)
         {
@@ -78,10 +80,13 @@ namespace Palace
         private IEnumerator TagRoutine(string words, Vector2 at, int heat)
         {
             float k = (heat - 1) / 5f;
-            Color colour = k < 0.5f ? Color.Lerp(new Color(1f, 0.86f, 0.36f), new Color(1f, 0.5f, 0.14f), k * 2f) : Color.Lerp(new Color(1f, 0.5f, 0.14f), new Color(1f, 0.26f, 0.5f), k * 2f - 1f);
+            Color colour = k < 0.5f ? Color.Lerp(new Color(1f, 0.90f, 0.46f), new Color(1f, 0.62f, 0.20f), k * 2f) : Color.Lerp(new Color(1f, 0.62f, 0.20f), new Color(1f, 0.26f, 0.5f), k * 2f - 1f);
+            Color shade = new Color(0.10f, 0.03f, 0.02f); // a dark smudge behind, so it stands out on a bright world too
             var glow = Spark(FxSprites.Dot, Color.clear, 1f, at);
-            glow.rectTransform.sizeDelta = new Vector2(420f, 190f);
-            var text = UIBuild.Text("Tag", Layer, words, 46f + heat * 6f, colour, new Vector2(420f, 100f), at, TextAlignmentOptions.Center, UIKit.Font, true);
+            glow.rectTransform.sizeDelta = new Vector2(360f, 230f);
+            if (lastTag != null) lastTag.gameObject.SetActive(false); // never two at once
+            var text = lastTag = UIBuild.Text("Tag", Layer, words, 42f + heat * 4f, colour, new Vector2(300f, 160f), at, TextAlignmentOptions.Center, UIKit.Font, true);
+            text.lineSpacing = -28f;
             UIBuild.Outline(text, 0.24f, new Color32(40, 14, 4, 255));
             var rt = text.rectTransform;
             rt.localEulerAngles = new Vector3(0f, 0f, 7f);
@@ -90,18 +95,18 @@ namespace Palace
             {
                 rt.localScale = Vector3.one * Mathf.LerpUnclamped(2.3f, 1f, UIMotion.BackOut(t));
                 text.alpha = Mathf.Clamp01(t * 3f);
-                glow.color = new Color(colour.r, colour.g, colour.b, 0.5f * t);
+                glow.color = new Color(shade.r, shade.g, shade.b, 0.7f * t);
             }, x => x);
             yield return Tween.Run(Mathf.Max(0.3f, Tween.Scaled(0.55f)), t =>
             {
                 rt.localScale = Vector3.one * (1f + 0.05f * Mathf.Sin(t * Mathf.PI * 3f) * (1f - t));
-                glow.color = new Color(colour.r, colour.g, colour.b, 0.5f * (1f - t * 0.5f));
+                glow.color = new Color(shade.r, shade.g, shade.b, 0.7f);
             }, x => x);
             yield return Tween.Run(0.2f, t =>
             {
                 text.alpha = 1f - t;
                 rt.anchoredPosition = at + new Vector2(0f, 46f * t);
-                glow.color = new Color(colour.r, colour.g, colour.b, 0.25f * (1f - t));
+                glow.color = new Color(shade.r, shade.g, shade.b, 0.7f * (1f - t));
             });
             Return(glow);
             Destroy(text.gameObject);

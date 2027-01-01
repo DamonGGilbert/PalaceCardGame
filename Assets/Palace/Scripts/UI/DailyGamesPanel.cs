@@ -221,7 +221,7 @@ namespace Palace
         private void BuildDuel()
         {
             Transform p = Tile(1, "Quick Duel", Loc.F("You against one computer: 3 face-down cards and {0} in your hand. First to run out of cards wins!", DailyGames.DuelHand));
-            Badge(p, DailyArt.QuickDuel, new Color(1f, 0.55f, 0.2f, 0.45f), new Vector2(-300f, 0f), 236f);
+            Badge(p, GameArt.Duel, new Color(1f, 0.55f, 0.2f, 0.45f), new Vector2(-300f, 0f), 236f);
             bool forCoins = DailyGames.CanDuel;
             int streak = DailyGames.DuelStreak;
             string line = streak > 0 ? Loc.F("Win streak: {0}. Win the next one for +{1} extra coins.", streak, DailyGames.StreakBonus(streak + 1))

@@ -74,6 +74,7 @@ namespace Palace
         public static SeasonEvent ActiveOn(DateTime day, out int year)
         {
             year = day.Year;
+            if (TestEventId == "none") return null;
             if (!string.IsNullOrEmpty(TestEventId))
                 foreach (var e in All) if (e.Id == TestEventId) return e;
             foreach (var e in All)

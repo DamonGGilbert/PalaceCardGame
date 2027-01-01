@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The Kraken set's drawings: tentacles with suckers, the beast's head, and a whirlpool.
+    // The Kraken set's drawings: tentacles with suckers, and a whirlpool.
     public static partial class ThemeArt
     {
         // One tentacle: points along its middle, how thick it is at each, and a running count of suckers.
@@ -69,49 +69,6 @@ namespace Palace
             c = Color.Lerp(c, skin * 0.45f, Mathf.Clamp01((0.13f - cup) * 14f));
             c.a = 1f;
             Lay(ref dst, c, best, px);
-        }
-
-        // The beast's head: a tall mantle and two glowing, angry eyes. Within about 1 either way.
-        public static Color KrakenHead(Vector2 p, float px, Color skin, float glow)
-        {
-            Color c = Color.clear;
-            float ax = Mathf.Abs(p.x);
-            float wide = 0.56f - 0.1f * Mathf.Clamp01(p.y) - 0.1f * Mathf.Clamp01(-p.y * 2f);
-            float mantle = (V(p.x / wide, (p.y - 0.12f) / 0.82f).magnitude - 1f) * wide;
-            float brow = Oval(V(ax, p.y), 0.3f, -0.28f, 0.27f, 0.24f);
-            float d = Min(mantle, brow);
-            Lay(ref c, new Color(skin.r * 0.2f, skin.g * 0.12f, skin.b * 0.2f, 1f), d - 0.03f, px);
-            Color body = Color.Lerp(skin * 0.55f, skin * 1.08f, Mathf.Clamp01(0.75f - V(p.x + 0.14f, p.y - 0.4f).magnitude * 0.75f + 0.25f));
-            body = Color.Lerp(body, Color.Lerp(skin, Color.white, 0.35f), Mathf.Clamp01(-Oval(p, -0.2f, 0.6f, 0.11f, 0.2f) * 9f) * 0.8f);
-            foreach (var spot in new[] { V(0.24f, 0.5f), V(0.05f, 0.72f), V(-0.1f, 0.28f), V(0.3f, 0.2f), V(-0.33f, 0.18f) })
-                body = Color.Lerp(body, skin * 0.6f, Mathf.Clamp01((0.075f - (p - spot).magnitude) * 30f) * 0.6f);
-            body.a = 1f;
-            Lay(ref c, body, d, px);
-
-            // the eyes, cut off at a slant by heavy lids
-            Vector2 e = V(ax - 0.29f, p.y + 0.24f);
-            float eye = Mathf.Max(V(e.x / 0.17f, e.y / 0.15f).magnitude * 0.15f - 0.15f, e.y - 0.035f - e.x * 0.45f);
-            Lay(ref c, new Color(0.12f, 0.02f, 0.05f, 1f), eye - 0.035f, px);
-            Lay(ref c, Color.Lerp(C(0xFFC02E), C(0xFFF6B0), glow * Mathf.Clamp01(1f - e.magnitude * 7f)), eye, px);
-            Lay(ref c, new Color(0.1f, 0.02f, 0.04f, 1f), Mathf.Max(V(e.x / 0.035f, (e.y + 0.02f) / 0.12f).magnitude * 0.035f - 0.035f, eye), px);
-            return c;
-        }
-
-        // The whole beast: the head with six arms curling up round it (the win's big picture).
-        private static readonly Arm[] HeroArms =
-        {
-            Tentacle(V(-0.16f, -0.2f), 200f, 1.35f, 0.11f, -0.95f, 0f, 0f), Tentacle(V(0.16f, -0.2f), -20f, 1.35f, 0.11f, 0.95f, 0f, 0f),
-            Tentacle(V(-0.12f, -0.26f), 232f, 1.2f, 0.11f, -1.05f, 0f, 0f), Tentacle(V(0.12f, -0.26f), -52f, 1.2f, 0.11f, 1.05f, 0f, 0f),
-            Tentacle(V(-0.05f, -0.28f), 262f, 1.0f, 0.1f, -1.1f, 0f, 0f), Tentacle(V(0.05f, -0.28f), -82f, 1.0f, 0.1f, 1.1f, 0f, 0f)
-        };
-
-        public static Color KrakenWhole(Vector2 p, float px)
-        {
-            Color c = Color.clear, skin = C(0xE8503A), pale = C(0xFFD9B8);
-            for (int i = 0; i < HeroArms.Length; i++) LayArm(ref c, HeroArms[i], p, px, skin, pale);
-            Color head = KrakenHead((p - V(0f, 0.2f)) / 0.62f, px / 0.62f, skin, 0.7f);
-            Lay(ref c, new Color(head.r, head.g, head.b, head.a), -px, px);
-            return c;
         }
 
         // One tentacle standing up from the bottom; frame 0 nearly straight, the last tightly curled.

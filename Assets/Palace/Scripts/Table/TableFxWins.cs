@@ -34,15 +34,15 @@ namespace Palace
             switch (style)
             {
                 case CelebrationStyle.Fireworks: w = Win(0xFFD24A, 0xFF5FA8, BurnArt.Rocket, Enter.Slam, FxSprites.Dot, FxSprites.Sparkle, FxSprites.Star); w.Rainbow = true; return w;
-                case CelebrationStyle.CoinShower: return Win(0xFFDC5A, 0xFFA928, BurnArt.ChestOpen, Enter.Slam, FxSprites.Coin, FxSprites.Coin, FxSprites.Sparkle);
+                case CelebrationStyle.CoinShower: return Win(0xFFDC5A, 0xFFA928, GameArt.ChestOpen, Enter.Slam, FxSprites.Coin, FxSprites.Coin, FxSprites.Sparkle);
                 case CelebrationStyle.Starburst: return Win(0xFFF1A0, 0xFFB52E, BurnArt.WinStar, Enter.Pop, FxSprites.Star, FxSprites.Star, FxSprites.Sparkle);
                 case CelebrationStyle.Bubbles: return Win(0xBFF2FF, 0x4FB8F0, BurnArt.Shark, Enter.Side, FxSprites.Ring, BurnArt.BubbleBall, FxSprites.Dot);
                 case CelebrationStyle.NeonSurge: return Win(0x3DF2FF, 0xFF4FD8, BurnArt.NeonOne, Enter.Pop, null, FxSprites.Dot);
-                case CelebrationStyle.Firestorm: return Win(0xFFB03A, 0xF2401A, BurnArt.Dragon, Enter.Side, FxSprites.Dot, FxSprites.Dot, FxSprites.Sparkle);
+                case CelebrationStyle.Firestorm: return Win(0xFFB03A, 0xF2401A, BurnArt.Dragon(true), Enter.Side, FxSprites.Dot, FxSprites.Dot, FxSprites.Sparkle);
                 case CelebrationStyle.CheckeredFlag: return Win(0xFFFFFF, 0xF03A42, BurnArt.Flag, Enter.Side, null, null, FxSprites.Star);
                 case CelebrationStyle.Blizzard: return Win(0xFFFFFF, 0x7CC8FF, BurnArt.Flake, Enter.Pop, FxSprites.Snowflake, FxSprites.Snowflake, FxSprites.Sparkle);
                 case CelebrationStyle.ToxicBloom: return Win(0xB8FF4A, 0x4FBF1E, BurnArt.Flask, Enter.Slam, FxSprites.Puff, FxSprites.Ring, FxSprites.Dot);
-                case CelebrationStyle.Thunderclap: return Win(0xE8F6FF, 0x4AA4FF, CharacterArt.Loose("Grumpy Cloud"), Enter.Slam, FxSprites.Shard, FxSprites.Sparkle);
+                case CelebrationStyle.Thunderclap: return Win(0xE8F6FF, 0x4AA4FF, CharacterArt.Cloud, Enter.Slam, FxSprites.Shard, FxSprites.Sparkle);
                 case CelebrationStyle.PaintBomb: w = Win(0xFFC726, 0xFF6A1A, BurnArt.Bomb, Enter.Slam, FxSprites.Splat); w.Rainbow = true; return w;
                 case CelebrationStyle.HealingBloom: return Win(0xC6FFD8, 0x4FD98A, BurnArt.Flower, Enter.Pop, FxSprites.Leaf, FxSprites.Leaf, FxSprites.Sparkle);
                 case CelebrationStyle.SmokeBomb: w = Win(0xE4E1EE, 0x56506A, null, Enter.Pop, FxSprites.Puff, FxSprites.Puff, FxSprites.Dot); w.Smoky = true; return w; // nothing but smoke
@@ -50,7 +50,7 @@ namespace Palace
                 case CelebrationStyle.SunsetRush: return Win(0x29F3FF, 0xFF2E9A, null, Enter.Pop, FxSprites.Streak, FxSprites.Dot, FxSprites.Sparkle);
                 case CelebrationStyle.VaporDream: w = Win(0x7FF6FF, 0xFF6EC7, BurnArt.Palm, Enter.Side, null, null, FxSprites.Sparkle); w.Tint = Rgb(0x3A1466); return w;
                 case CelebrationStyle.OniRising: return Win(0xFFC94A, 0xC8162C, BurnArt.OniMask, Enter.Slam, FxSprites.Petal, FxSprites.Dot, FxSprites.Sparkle);
-                case CelebrationStyle.WhiteGoal: return Win(0xFFFFFF, 0xC4CCDA, BurnArt.Trophy, Enter.Slam, null, null, FxSprites.Star);
+                case CelebrationStyle.WhiteGoal: return Win(0xFFFFFF, 0xC4CCDA, GameArt.Trophy, Enter.Slam, null, null, FxSprites.Star);
                 case CelebrationStyle.ThousandCranes: return Win(0xFFD9A8, 0xF0705E, BurnArt.BigCrane, Enter.Pop, FxSprites.Petal, FxSprites.Sparkle, FxSprites.Petal);
                 case CelebrationStyle.BarnDance: return Win(0xFFD27A, 0xB8542A, BurnArt.Guitar, Enter.Pop, FxSprites.Star, FxSprites.Note(0), FxSprites.Horseshoe);
                 case CelebrationStyle.StandingOvation: return Win(0x5AE0FF, 0xB03AE0, BurnArt.DrumKit, Enter.Slam, FxSprites.Sparkle, FxSprites.Note(1), FxSprites.Star);
@@ -71,10 +71,10 @@ namespace Palace
                 case CelebrationStyle.GaleForce: w = Win(0xE4FFFB, 0x4FE0D2, null, Enter.Side, FxSprites.Leaf, FxSprites.Streak); w.Tint = Rgb(0xBDF5EE); return w;
                 case CelebrationStyle.PearlTide: return Win(0xE9FFFF, 0x38B6E0, BurnArt.Wave, Enter.Side, FxSprites.Dot, FxSprites.Ring, FxSprites.Sparkle);
                 case CelebrationStyle.Hoedown: return Win(0xFFD982, 0xD98A3A, BurnArt.BigShoe, Enter.Slam, FxSprites.Horseshoe, FxSprites.Star, FxSprites.Coin);
-                case CelebrationStyle.Melody: w = Win(0xFF8AD8, 0x62E8FF, BurnArt.Trophy, Enter.Slam, FxSprites.Note(0), FxSprites.Note(1), FxSprites.Note(2)); w.Rainbow = true; return w;
-                case CelebrationStyle.RedGoal: return Win(0xFFFFFF, 0xE6262F, BurnArt.Trophy, Enter.Slam, null, null, FxSprites.Star);
-                case CelebrationStyle.BlueGoal: return Win(0xFFFFFF, 0x2A6BF2, BurnArt.Trophy, Enter.Slam, null, null, FxSprites.Star);
-                default: w = Win(0xFFD24A, 0xFF8AC0, BurnArt.Trophy, Enter.Slam, null, null, null, FxSprites.Star); w.Rainbow = true; return w;
+                case CelebrationStyle.Melody: w = Win(0xFF8AD8, 0x62E8FF, GameArt.Trophy, Enter.Slam, FxSprites.Note(0), FxSprites.Note(1), FxSprites.Note(2)); w.Rainbow = true; return w;
+                case CelebrationStyle.RedGoal: return Win(0xFFFFFF, 0xE6262F, GameArt.Trophy, Enter.Slam, null, null, FxSprites.Star);
+                case CelebrationStyle.BlueGoal: return Win(0xFFFFFF, 0x2A6BF2, GameArt.Trophy, Enter.Slam, null, null, FxSprites.Star);
+                default: w = Win(0xFFD24A, 0xFF8AC0, GameArt.Trophy, Enter.Slam, null, null, null, FxSprites.Star); w.Rainbow = true; return w;
             }
         }
 
@@ -89,7 +89,7 @@ namespace Palace
         public static void WinPictures(CelebrationStyle style)
         {
             _ = WinOf(style);
-            _ = BurnArt.GoldCrown;
+            _ = GameArt.Crown;
             _ = FxSprites.Rays;
             if (style == CelebrationStyle.Melody) _ = FxSprites.TrebleClef;
             if (style == CelebrationStyle.PaintBomb) _ = BurnArt.BigSplat;

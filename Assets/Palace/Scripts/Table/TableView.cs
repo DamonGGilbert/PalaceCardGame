@@ -256,10 +256,13 @@ namespace Palace
             pileGlow.enabled = pileGlowFade > 0.001f;
         }
 
+        private TextMeshProUGUI lastWords;
+
         // Big pop-up text such as "BURN!" or "SKIP". Fire and forget.
         public void Announce(string message, Color color, Vector2 position, float size = 64f)
         {
-            var text = UIBuild.Text("Announce", FxRoot, message, size, color, new Vector2(900f, 120f), position,
+            if (lastWords != null && Mathf.Abs(lastWords.rectTransform.anchoredPosition.y - position.y) < 90f) lastWords.gameObject.SetActive(false); // never one over another
+            var text = lastWords = UIBuild.Text("Announce", FxRoot, message, size, color, new Vector2(900f, 120f), position,
                 TextAlignmentOptions.Center, tableTheme != null ? tableTheme.font : null, true);
             UIBuild.Outline(text, 0.18f, new Color32(0, 0, 0, 200));
             StartCoroutine(AnnounceRoutine(text));

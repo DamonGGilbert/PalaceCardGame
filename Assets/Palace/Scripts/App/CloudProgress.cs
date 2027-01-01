@@ -23,7 +23,7 @@ namespace Palace
 
         public static string Status { get; private set; } = "";
         public static bool Busy { get; private set; }
-        public static bool Stopped; // the player is deleting their data: nothing more is uploaded
+        public static bool Stopped = TestArgs.Has("-palace-store"); // the player is deleting their data: nothing more is uploaded
         public static event Action Changed;
 
         [Serializable]

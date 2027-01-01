@@ -79,6 +79,7 @@ namespace Palace
             harness.controller = controller;
             harness.gamesWanted = games;
             harness.shotsDir = StringArg(args, "-palace-shots");
+            if (IntArg(args, "-palace-seed", 0) > 0) GameLaunch.Seed = IntArg(args, "-palace-seed", 0);
             harness.clean = Array.IndexOf(args, "-palace-clean") >= 0; // table-only shots for the app icon
             GameSettings.GameSpeed = 0; // tests start at x1 whatever an earlier run left saved
             harness.idleAll = Array.IndexOf(args, "-palace-idle-all") >= 0;          // network games: this seat never plays by itself (the turn clock does)
@@ -496,6 +497,8 @@ namespace Palace
             for (int i = 0; i < count; i++) EffectShot(name + "_" + i, from + i * 0.07f);
         }
 
+        private int burns;
+
         private void OnEventStarted(GameEvent e)
         {
             if (stats != null) stats.Doing(e.Type + (e.Cards != null ? " x" + e.Cards.Count : "") + " by " + e.Player);
@@ -510,6 +513,7 @@ namespace Palace
             switch (e.Type)
             {
                 case GameEventType.GameStarted: if (Chatty) StartCoroutine(ChattyShots()); break;
+                case GameEventType.PileBurned when TestArgs.Has("-palace-store"): burns++; for (int i = 0; i < 14; i++) EffectShot("burn" + burns + "_" + i, 0.2f + i * 0.28f); break;
                 case GameEventType.PileBurned: if (e.Player == 0) { EffectShot("play_coins", 0.7f); for (int i = 0; i < 12; i++) EffectShot("mv_burn_" + i, 0.2f + i * 0.25f); } EffectShot("fx_burn", 0.55f); EffectShot("fx_burn_later", 1.1f); break;
                 case GameEventType.PlayerFinished:
                     if (e.Position == 1) for (int i = 0; i < 4; i++) EffectShot("fx_win_" + i, 0.6f + i * 0.8f);

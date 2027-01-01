@@ -557,3 +557,14 @@
 - [x] Players keep clear of the stopwatch, Menu, React and each other, checked from 2 to 10 players on three screen shapes
 - [x] More space around the menu's round buttons, Settings and How to Play, and the tip fits on one line
 - [ ] Not yet tried on a real phone
+
+## One look, real faces and new sounds, 1 Jan 2027
+- [x] One font family, one wooden panel and one button style everywhere. Numbers are now all the same height
+- [x] The eight characters, all the profile pictures, the emojis and the icons redrawn as modelled toys (`Resources/Cast`)
+- [x] Computer players are the characters at the table now: they blink, cheer, worry, sulk and gasp at what happens
+- [x] Main menu calmed down: one moving forest world, one character, the big Play buttons and a row of icons at the bottom
+- [x] Every sound remade, several versions of each so they don't repeat: card snaps, a proper burn whoosh, wooden buttons, character voices. Still no music
+- [x] 42 burn and win sprites redrawn to match: dragons, shark, frog, octopus, train, frying pan, bomb, top hat and rabbit, and more. The red dragon now opens its mouth to breathe fire
+- [x] "COMBO" has its own space, and big words like "SKIP" never land on top of each other
+- [ ] The sounds were checked by measurement only: have a listen, and say which ones you don't like
+- [ ] Not yet tried on a real phone. All of this goes in version 8

@@ -6,7 +6,7 @@ namespace Palace
     // Computer players with a name, portrait, look and sayings of their own. They play like any other computer.
     public sealed class Character
     {
-        public string Name, Picture;                          // Picture: one of CharacterArt.Names
+        public string Name, Picture;                          // Picture: one of CharacterArt.Cast or Names
         public string Frame, Banner, Back, NameStyle;         // cosmetic ids
         public FxStyle Burn;
         public CelebrationStyle Win;
@@ -288,7 +288,83 @@ namespace Palace
                     ("Hands off the crunchy one!", "Łapy precz od chrupkiego!", "¡Las manos quietas, que crujo!")
                 }
             },
+
+            // The Shedhead regulars. Lines are numbered for online games, so anyone new goes after them.
+            new Character
+            {
+                Name = "Shedley", Picture = "Shedley", Frame = "frame_forest", Banner = "cbn_forest", Back = "cb_solid_forest", NameStyle = "name_gold",
+                Burn = FxStyle.FullBloom, Win = CelebrationStyle.GardenParty, Level = 50,
+                Triggers = When.OthersBurn | When.OthersPickUp, Chance = 0.6, Delay = 0.7f, Moves = Wobble.Shake, Voice = Sfx.Creak,
+                Says = new[] { Character.Quirk, Character.Quirk2 },
+                Lines = English("Door's open! Wipe your feet.", "Not near the shed! NOT NEAR THE SHED!", "Is it bonfire season already?", "I've got shelves for that.", "Left out in the garden again.",
+                    "Top of the garden!", "I'm a shed. It was always going to be me.", "I'm full of useful things. Somewhere.", "Creeeeak.", "There's always room in me, you know.", "Mind the hinges!")
+            },
+            new Character
+            {
+                Name = "Moult", Picture = "Moult", Frame = "frame_copper", Banner = "cbn_paws", Back = "cb_paws", NameStyle = "name_plain",
+                Burn = FxStyle.Gale, Win = CelebrationStyle.GaleForce, Level = 24,
+                Triggers = When.OthersPickUp | When.OthersSkip, Chance = 0.6, Delay = 0.6f, Moves = Wobble.Jitter, Voice = Sfx.Growl,
+                Says = new[] { Character.Quirk, Character.Quirk2 },
+                Lines = English("Sorry about the hair. It gets everywhere.", "Is that singed fur I can smell?", "Burn it before I shed on it.", "They'll stick to me anyway.", "Fine. I'll sit here and shed.",
+                    "I won! Hair-raising stuff!", "Hair today, Shedhead tomorrow.", "Has anyone got a lint roller?", "Achoo! Sorry. My own fluff.", "More cards for you, more hair for everyone.", "Ooh, left a bit. That's the itch.")
+            },
+            new Character
+            {
+                Name = "Cinder", Picture = "Cinder", Frame = "frame_fire_ring", Banner = "cbn_flames", Back = "cb_anim_flames", NameStyle = "name_fire",
+                Burn = FxStyle.Inferno, Win = CelebrationStyle.Firestorm, Level = 66,
+                Triggers = When.OthersBurn | When.OthersPlay, Chance = 0.7, Delay = 0.3f, Moves = Wobble.Grow, Voice = Sfx.Sizzle,
+                Says = new[] { Character.Quirk, Reactions.Emoji(Reactions.Fire), Character.Quirk2 },
+                Lines = English("Evening! Who's lighting the pile?", "Now THAT is a proper burn!", "Warm enough for you?", "More fuel for me.", "Careful. I've got a short fuse.",
+                    "Too hot to handle!", "Well. I've gone right out.", "Is it me, or is it hot in here?", "Ooh, burn it! Burn it again!", "I'd have burnt that.", "Ow! Well, ow for you.")
+            },
+            new Character
+            {
+                Name = "Slip", Picture = "Slip", Frame = "frame_emerald", Banner = "cbn_mint", Back = "cb_chevron", NameStyle = "name_royal",
+                Burn = FxStyle.DragonBite, Win = CelebrationStyle.ToxicBloom, Level = 37,
+                Triggers = When.OthersPickUp | When.SomeoneTalks, Chance = 0.55, Delay = 0.8f, Moves = Wobble.Sway, Voice = Sfx.Hiss,
+                Says = new[] { Character.Quirk2, Character.Quirk },
+                Lines = English("Sssso pleasssed to meet you.", "Ssssmoking!", "That pile had to ssssslither off.", "I'll jusssst swallow them whole.", "Ssssskipped? How rude.",
+                    "Sssslipped right past you!", "I've shed my skin, but not my cards.", "Ignore the old skin. New one's underneath.", "Hisssss-terical.", "That'sss a lot of cards.", "Sssstop that!")
+            },
+            new Character
+            {
+                Name = "Pip", Picture = "Pip", Frame = "frame_royal_studs", Banner = "cbn_polka", Back = "cb_harlequin", NameStyle = "name_royal",
+                Burn = FxStyle.Confetti, Win = CelebrationStyle.Confetti, Level = 45,
+                Triggers = When.OthersBurn | When.OthersSkip | When.OthersPlay, Chance = 0.6, Delay = 0.4f, Moves = Wobble.Spin, Voice = Sfx.Bells,
+                Says = new[] { Character.Quirk, Reactions.Emoji(Reactions.Laughing), Character.Quirk2 },
+                Lines = English("Roll up, roll up! Jokers welcome!", "Ta-da! Where did it go?", "My best trick yet!", "Nobody look. I'm juggling.", "Very funny. That's MY job.",
+                    "And for my next trick, I win!", "The joke's on me. Literally.", "Why did the card cross the table?", "Ha! Do that one again!", "You'd make a lovely clown.", "Boing! That's my nose.")
+            },
+            new Character
+            {
+                Name = "Toastie", Picture = "Toastie", Frame = "frame_amber", Banner = "cbn_sunset", Back = "cb_honeycomb", NameStyle = "name_gold",
+                Burn = FxStyle.FlamingPan, Win = CelebrationStyle.ChefsSpecial, Level = 21,
+                Triggers = When.OthersBurn | When.OthersPickUp, Chance = 0.65, Delay = 0.5f, Moves = Wobble.Hop, Voice = Sfx.Toaster,
+                Says = new[] { Character.Quirk, Character.Quirk2 },
+                Lines = English("Morning! Who's hungry?", "Perfectly toasted!", "Bit burnt. That's how I like it.", "I'll stack them like slices.", "I was just about to pop up!",
+                    "I'm the best thing since sliced me!", "I'm toast.", "Butter me up and I might go easy.", "Who turned it up to six?", "That's a full rack of toast.", "Careful, I'm still warm!")
+            },
+            new Character
+            {
+                Name = "Potts", Picture = "Potts", Frame = "frame_sunset", Banner = "cbn_chevron", Back = "cb_argyle", NameStyle = "name_plain",
+                Burn = FxStyle.Quickdraw, Win = CelebrationStyle.Hoedown, Level = 33,
+                Triggers = When.OthersSkip | When.OthersPlay, Chance = 0.55, Delay = 0.9f, Moves = Wobble.Nod, Voice = Sfx.Boing,
+                Says = new[] { Character.Quirk, Character.Quirk2 },
+                Lines = English("Hug, anyone? No? Every time.", "I like it hot.", "Feels just like home.", "They'll stay put. I've got spikes.", "That stung. And I'd know.",
+                    "Looking sharp, feeling sharp!", "I'm not bitter. Just prickly.", "I only need watering once a month.", "Ooh, prickly!", "That one's got a point.", "I did warn you.")
+            },
+            new Character
+            {
+                Name = "Nettie", Picture = "Nettie", Frame = "frame_amethyst", Banner = "cbn_lilac_stars", Back = "cb_mystic", NameStyle = "name_neon",
+                Burn = FxStyle.ShadowVeil, Win = CelebrationStyle.SmokeBomb, Level = 58,
+                Triggers = When.OthersPickUp | When.OthersSkip, Chance = 0.6, Delay = 0.8f, Moves = Wobble.Float, Voice = Sfx.Pluck,
+                Says = new[] { Character.Quirk, Character.Quirk2 },
+                Lines = English("Come in, come in! Mind the web.", "My web! I'd only just finished it!", "Cobwebs and all. Lovely.", "Eight legs. Easy to carry.", "I'll knit while I wait.",
+                    "Wrapped that up nicely!", "I've got myself in a right tangle.", "I could hold eight hands at once. I don't.", "Caught you!", "Stuck with those, are we?", "Hee hee! Not the back legs!")
+            },
         };
+
+        private static (string en, string pl, string es)[] English(params string[] lines) => Array.ConvertAll(lines, line => (line, "", ""));
 
         // The character with this name, or null.
         public static Character Find(string name) => Array.Find(All, c => c.Name == name);
@@ -310,19 +386,20 @@ namespace Palace
             return at < 0 || at >= LineCount ? "" : All[at / Moments].Lines[at % Moments].en;
         }
 
-        // About half are characters (always at least one), the rest everyday names.
-        public static void Mix(string[] names, Random rng, ICollection<string> taken)
+        // Some are characters (always at least one), the rest everyday names. The regulars turn up twice as often.
+        public static void Mix(string[] names, Random rng, ICollection<string> taken, double share = 0.5)
         {
             if (names.Length == 0) return;
             var cast = new List<string>();
-            foreach (var c in All) if (!taken.Contains(c.Name)) cast.Add(c.Name);
+            foreach (var c in All)
+                for (int copies = Array.IndexOf(CharacterArt.Cast, c.Picture) >= 0 ? 2 : 1; copies > 0 && !taken.Contains(c.Name); copies--) cast.Add(c.Name);
             int sure = rng.Next(names.Length);
             for (int i = 0; i < names.Length && cast.Count > 0; i++)
             {
-                if (i != sure && rng.NextDouble() < 0.5) continue;
-                int k = rng.Next(cast.Count);
-                names[i] = cast[k];
-                cast.RemoveAt(k);
+                if (i != sure && rng.NextDouble() >= share) continue;
+                names[i] = cast[rng.Next(cast.Count)];
+                cast.Remove(names[i]);
+                cast.Remove(names[i]);
             }
         }
     }

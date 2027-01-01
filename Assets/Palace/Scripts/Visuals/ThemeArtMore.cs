@@ -24,39 +24,6 @@ namespace Palace
 
         // Sugar Rush
 
-        // A shiny ball of swirled sugar.
-        public static Color Gobstopper(Vector2 p, float px, Color one, Color two)
-        {
-            float r = p.magnitude;
-            Color c = Color.clear;
-            Lay(ref c, C(0x7A1F55), r - 0.94f, px);
-            float swirl = Mathf.Sin(Mathf.Atan2(p.y, p.x) * 6f + r * 5f);
-            Color body = Color.Lerp(one, two, Mathf.Clamp01(0.5f + swirl * 5f));
-            body = Color.Lerp(body, body * 0.6f, Mathf.Clamp01((V(p.x + 0.25f, p.y - 0.3f).magnitude - 0.55f) * 1.1f));
-            body = Color.Lerp(body, Color.white, Mathf.Clamp01(-Oval(Turn(p, -35f), -0.42f, 0.42f, 0.2f, 0.11f) * 14f) * 0.85f);
-            body.a = 1f;
-            Lay(ref c, body, r - 0.88f, px);
-            return c;
-        }
-
-        // A spiral lollipop on a stick. turn winds the spiral.
-        public static Color Lollipop(Vector2 p, float px, float turn, Color one, Color two)
-        {
-            Color c = Color.clear, dark = C(0x7A1F55);
-            Lay(ref c, dark, Line(p, 0f, 0f, 0f, -0.94f, 0.065f), px);
-            Lay(ref c, Color.Lerp(C(0xFFF6EA), C(0xE6CFC4), Mathf.Clamp01(p.x * 12f + 0.5f)), Line(p, 0f, 0f, 0f, -0.94f, 0.038f), px);
-            Vector2 q = p - V(0f, 0.34f);
-            float r = q.magnitude;
-            Lay(ref c, dark, r - 0.62f, px);
-            float swirl = Mathf.Sin(Mathf.Atan2(q.y, q.x) * 2f + r * 17f - turn * Mathf.PI * 2f);
-            Color body = Color.Lerp(one, two, Mathf.Clamp01(0.5f + swirl * 3.5f));
-            body = Color.Lerp(body, body * 0.72f, Mathf.Clamp01((V(q.x + 0.15f, q.y - 0.18f).magnitude - 0.42f) * 2.2f));
-            body = Color.Lerp(body, Color.white, Mathf.Clamp01(-Oval(Turn(q, -35f), -0.3f, 0.26f, 0.13f, 0.06f) * 22f) * 0.8f);
-            body.a = 1f;
-            Lay(ref c, body, r - 0.575f, px);
-            return c;
-        }
-
         // A wrapped sweet with twisted ends.
         public static Color Sweet(Vector2 p, float px, Color skin)
         {
@@ -168,98 +135,6 @@ namespace Palace
 
         // Emerald Dragon
 
-        // Overlapping scales, one per unit: how far across the scale (0-1) and a number for it.
-        public static float ScaleTile(Vector2 p, out float id)
-        {
-            int iy = Mathf.FloorToInt(p.y);
-            for (int row = iy + 1; row >= iy - 1; row--) // upper rows lie over lower ones
-            {
-                float shift = (row & 1) * 0.5f;
-                int col = Mathf.RoundToInt(p.x - shift);
-                float d = V(p.x - col - shift, (p.y - row) * 0.82f).magnitude / 0.66f;
-                if (d > 1f) continue;
-                id = Mathf.Repeat(Mathf.Sin(col * 12.99f + row * 78.23f) * 43758.55f, 1f);
-                return d;
-            }
-            id = 0f;
-            return 1f;
-        }
-
-        // The dragon's head and neck from the side, facing right. jaw: 0 shut, 1 wide open.
-        public static Color Dragon(Vector2 p, float px, float jaw, Color skin, Color gold)
-        {
-            Color c = Color.clear, dark = skin * 0.16f, bone = C(0xFFF3D0);
-            dark.a = 1f;
-            if (Cone(p, V(-1.05f, -1.05f), V(-0.42f, 0.1f), 0.5f, 0.45f) > 0f && p.y < (p.x > -0.2f ? -0.75f : -0.6f) || p.y > 0.6f && p.x > 0.05f || p.y > 0.42f && p.x > 0.35f) return c; // empty air
-            Vector2 hinge = V(-0.2f, -0.02f);
-            float drop = Mathf.Lerp(8f, 40f, jaw);
-            Vector2 j = Turn(p - hinge, drop); // the lower jaw's own frame, pointing along +x
-            float neck = Cone(p, V(-1.0f, -1.05f), V(-0.42f, 0f), 0.38f, 0.27f);
-            float skull = Circle(p, -0.27f, 0.16f, 0.32f), snout = Cone(p, V(-0.12f, 0.17f), V(0.56f, 0.09f), 0.24f, 0.13f);
-            float head = Melt(Melt(neck, skull, 0.1f), Melt(snout, Circle(p, 0.6f, 0.17f, 0.09f), 0.05f), 0.08f);
-            float chin = Cone(j, V(0f, -0.03f), V(0.7f, 0f), 0.16f, 0.06f);
-
-            // spines down the back of the neck, and the far horn
-            float spines = 9f;
-            for (int i = 0; i < 5 && p.x < -0.4f; i++)
-            {
-                float t = i / 4f;
-                Vector2 at = Vector2.Lerp(V(-0.55f, 0.3f), V(-1.12f, -0.62f), t);
-                spines = Min(spines, Cone(p, at, at + V(-0.2f, 0.17f - t * 0.05f), 0.09f, 0.005f));
-            }
-            Lay(ref c, dark, spines - 0.03f, px);
-            Lay(ref c, Solid(gold * 0.8f), spines, px);
-            float far = Min(Cone(p, V(-0.2f, 0.4f), V(-0.42f, 0.72f), 0.08f, 0.055f), Cone(p, V(-0.42f, 0.72f), V(-0.7f, 0.86f), 0.055f, 0.005f));
-            Lay(ref c, dark, far - 0.03f, px);
-            Lay(ref c, Solid(bone * 0.7f), far, px);
-
-            // the mouth, the lower jaw and its teeth
-            float mouth = Cone(p, hinge + V(0.05f, -0.02f), V(0.42f, -0.02f - 0.17f * jaw), 0.15f, 0.05f + 0.06f * jaw);
-            Lay(ref c, C(0x5A0A14), mouth, px);
-            Lay(ref c, dark, chin - 0.03f, px);
-            Color under = Color.Lerp(skin * 0.75f, gold, 0.22f);
-            under.a = 1f;
-            Lay(ref c, under, chin, px);
-            for (int i = 0; i < 4 && p.x > 0f && p.y < 0.2f; i++)
-            {
-                float x = 0.3f + i * 0.12f, tall = i == 3 ? 0.13f : 0.085f;
-                float tooth = Cone(j, V(x, 0.05f), V(x + 0.015f, 0.05f + tall), 0.032f, 0.003f);
-                Lay(ref c, bone, tooth, px);
-            }
-            for (int i = 0; i < 5 && p.x > 0f && p.y < 0.1f && p.y > -0.3f; i++) // the upper teeth hang from under the snout
-            {
-                float x = 0.08f + i * 0.12f, tall = i == 4 ? 0.16f : 0.1f, y = Mathf.Lerp(-0.03f, -0.02f, i / 4f);
-                Lay(ref c, dark, Cone(p, V(x, y), V(x + 0.01f, y - tall), 0.04f, 0.004f) - 0.018f, px);
-                Lay(ref c, bone, Cone(p, V(x, y), V(x + 0.01f, y - tall), 0.036f, 0.003f), px);
-            }
-
-            // the head and neck, in scales
-            Lay(ref c, dark, head - 0.032f, px);
-            float edge = ScaleTile(Turn(p, -20f) * 8.5f, out float id);
-            Color body = Color.Lerp(skin * 0.55f, Color.Lerp(skin, Color.white, 0.2f), Mathf.Clamp01(0.45f + p.y * 0.75f + p.x * 0.12f + (id - 0.5f) * 0.18f));
-            body = Color.Lerp(body, body * 0.6f, Mathf.Clamp01((edge - 0.74f) * 4f));
-            float belly = Mathf.Clamp01((p.x * 0.86f - p.y * 0.52f + 0.2f) * 7f) * Mathf.Clamp01((-0.14f - p.y) * 9f); // the paler plates down the throat
-            body = Color.Lerp(body, Color.Lerp(gold, skin, 0.3f) * (0.75f + 0.25f * Mathf.Clamp01(Mathf.Abs(Mathf.Repeat((p.x * 0.52f + p.y * 0.86f) * 7f, 1f) - 0.5f) * 5f)), belly);
-            body.a = 1f;
-            Lay(ref c, body, head, px);
-
-            // the near horn, brow, eye and nostril
-            float horn = Min(Cone(p, V(-0.36f, 0.38f), V(-0.62f, 0.68f), 0.1f, 0.07f), Cone(p, V(-0.62f, 0.68f), V(-0.96f, 0.78f), 0.07f, 0.005f));
-            Lay(ref c, dark, horn - 0.03f, px);
-            Color ivory = Color.Lerp(bone, gold, 0.35f + 0.35f * Mathf.Sin((p.x - p.y) * 34f));
-            ivory.a = 1f;
-            Lay(ref c, ivory, horn, px);
-            Vector2 e = Turn(p - V(-0.02f, 0.21f), 14f);
-            float eye = Mathf.Max(Circle(e, 0f, -0.08f, 0.15f), Circle(e, 0f, 0.09f, 0.15f));
-            Lay(ref c, dark, eye - 0.04f, px);
-            Lay(ref c, Color.Lerp(C(0xFFA41E), C(0xFFF7A8), Mathf.Clamp01(1f - e.magnitude * 9f)), eye, px);
-            Lay(ref c, dark, Mathf.Max(Oval(e, 0.01f, 0f, 0.018f, 0.07f), eye), px);
-            Lay(ref c, dark, Cone(p, V(-0.2f, 0.33f), V(0.17f, 0.265f), 0.045f, 0.02f), px);
-            Lay(ref c, dark, Oval(Turn(p - V(0.59f, 0.17f), 30f), 0f, 0f, 0.05f, 0.025f), px);
-            c.a *= Mathf.Clamp01((p.x + p.y + 1.72f) * 2.6f); // the neck fades away at the corner
-            return c;
-        }
-
         // Solid emerald: flat facets, each catching the light its own way.
         public static Color Crystal(Vector2 p)
         {
@@ -271,17 +146,6 @@ namespace Palace
             Color c = Color.Lerp(C(0x04653A), C(0x3CF09A), shade * shade * 0.85f + 0.08f * (p.y + 1f));
             c = Color.Lerp(c, C(0xDFFFEA), Mathf.Clamp01(1f - seam * 26f) * 0.6f);
             c.a = 1f;
-            return c;
-        }
-
-        // One cut gem, white and grey so it can be tinted.
-        public static Color Gem(Vector2 p, float px)
-        {
-            float ax = Mathf.Abs(p.x), d = Mathf.Max(ax * 0.62f + Mathf.Abs(p.y + 0.12f) * 0.62f - 0.52f, p.y - 0.42f);
-            Color c = Color.clear;
-            float shade = p.y > 0.12f ? (ax < 0.3f ? 1f : 0.86f) : p.x < -0.2f ? 0.95f : p.x < 0.2f ? 0.78f : 0.6f;
-            Lay(ref c, new Color(0.3f, 0.34f, 0.32f, 1f), d - 0.07f, px);
-            Lay(ref c, new Color(shade, shade, shade, 1f), d, px);
             return c;
         }
 

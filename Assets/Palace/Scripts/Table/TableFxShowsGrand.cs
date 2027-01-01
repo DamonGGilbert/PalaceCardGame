@@ -185,7 +185,7 @@ namespace Palace
             var ash = new Color(0.14f, 0.12f, 0.15f);
             Vector2 sky = s.C + new Vector2(0f, u * 1.02f);
             var dark = s.Prop(FxSprites.Puff, Color.clear, new Vector2(s.Half * 2f + u * 3f, u * 1.7f), sky + new Vector2(0f, u * 0.25f));
-            var cloud = s.Prop(CharacterArt.Loose("Grumpy Cloud"), Clear(grey), Vector2.one * (u * 1.7f), sky);
+            var cloud = s.Prop(CharacterArt.Cloud, Clear(grey), Vector2.one * (u * 1.7f), sky);
             var bolts = new List<BoltLine>();
             for (int i = 0; i < s.N + (mighty ? s.N - 1 : 0); i++) bolts.Add(BoltLine.Create(s.Root, spark));
             yield return Act(s, 0.4f, t =>

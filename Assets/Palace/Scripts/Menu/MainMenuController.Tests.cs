@@ -18,6 +18,7 @@ namespace Palace
         {
             ["-palace-menushots"] = m => m.MenuShots(),
             ["-palace-popshots"] = m => m.PopShots(),
+            ["-palace-dumpart"] = m => m.DumpArt(),
             ["-palace-strikeshots"] = m => m.StrikeShots(),
             ["-palace-friendshots"] = m => m.FriendShots(),
             ["-palace-burnshots"] = m => m.BurnShots(),
@@ -42,6 +43,14 @@ namespace Palace
         {
             if (TestArgs.Value("-palace-menucolour") != null) MenuColours.TestIndex = TestArgs.Int("-palace-menucolour", 0);
             if (TestArgs.Has("-palace-showcase")) Cosmetics.ShowcaseForTesting();
+            if (TestArgs.Has("-palace-store")) // store pictures: an ordinary player, and nothing that dates
+            {
+                SeasonalEvents.TestEventId = "none";
+                GameSettings.RestoreName("Alex");
+                GameSettings.Avatar = Array.FindIndex(AvatarArt.Pictures, x => x.name == "Panda");
+                PlayerPrefs.SetInt("palace.xp", Enumerable.Range(0, 2000).First(x => Progress.LevelFor(x * 50, out _, out _) >= 27) * 50 + 200);
+                WalletGuard.SetCoins(12450);
+            }
             if (TestArgs.Value("-palace-event") != null) SeasonalEvents.TestEventId = TestArgs.Value("-palace-event");
             if (TestArgs.Value("-palace-colour") != null) ColourModes.TestMode = TestArgs.Int("-palace-colour", 0);
         }
@@ -1206,7 +1215,7 @@ namespace Palace
                 yield return new WaitForSecondsRealtime(1.8f);
                 bool pressed = customise.TestPressEquip(), ok = pressed && Cosmetics.IsEquipped(c, item);
                 if (item is FrameSkin f) ok &= menuAvatarFrame.sprite == f.Sprite;
-                if (item is TableSkin) ok &= felt.sprite == tableTheme.CurrentTable;
+                if (item is TableSkin) ok &= tableTheme.tableSkin == item;
                 if (!ok) bad++;
                 Debug.Log("[Equip] " + c + ": " + item.displayName + (ok ? " worn" : " NOT WORN, pressed " + pressed));
                 PlayerPrefs.SetString("palace.equip." + c, worn);
@@ -1249,6 +1258,28 @@ namespace Palace
         }
 
         // Testing only (-palace-worlds folder [part of a name]): every no-table world, calm and stirring, with how long it takes to paint and to draw.
+        private IEnumerator DumpArt()
+        {
+            string dir = TestArgs.Value("-palace-dumpart");
+            Directory.CreateDirectory(dir);
+            yield return null;
+            foreach (var m in typeof(BurnArt).GetMembers(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static))
+            {
+                var s = m is System.Reflection.PropertyInfo p && p.PropertyType == typeof(Sprite) ? (Sprite)p.GetValue(null) : null;
+                if (s == null) continue;
+                var rt = RenderTexture.GetTemporary(s.texture.width, s.texture.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+                Graphics.Blit(s.texture, rt);
+                RenderTexture.active = rt;
+                var t = new Texture2D(rt.width, rt.height, TextureFormat.RGBA32, false);
+                t.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+                File.WriteAllBytes(Path.Combine(dir, m.Name + ".png"), t.EncodeToPNG());
+                Debug.Log("[Art] " + m.Name + " " + s.rect.width + "x" + s.rect.height + " pivot " + s.pivot / s.rect.size);
+                RenderTexture.ReleaseTemporary(rt);
+                yield return null;
+            }
+            Application.Quit();
+        }
+
         private IEnumerator WorldShots()
         {
             string[] args = TestArgs.All;

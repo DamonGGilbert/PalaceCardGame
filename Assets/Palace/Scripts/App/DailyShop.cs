@@ -64,7 +64,7 @@ namespace Palace
         }
 
         // The biggest discount you can still use today, or 0.
-        public static int BiggestOff => Today().Where(d => !Cosmetics.Owns(d.Item)).Select(d => d.PercentOff).DefaultIfEmpty(0).Max();
+        public static int BiggestOff => TestArgs.Has("-palace-store") ? 0 : Today().Where(d => !Cosmetics.Owns(d.Item)).Select(d => d.PercentOff).DefaultIfEmpty(0).Max();
 
         // Rounded to the nearest 50 coins, so the prices look tidy.
         public static int Discounted(int price, int percentOff) => Mathf.Max(50, Mathf.RoundToInt(price * (100 - percentOff) / 100f / 50f) * 50);

@@ -1131,7 +1131,7 @@ namespace Palace
             bool ready = DailyGift.Ready;
             Transform t = ShopLook.Tile(slot, out Transform holder, ready ? new Color(0.55f, 0.95f, 0.6f, 0.75f) : (Color?)null);
             if (ready) MenuFx.Rays(holder, new Vector2(0f, 62f), 250f, new Color(1f, 0.9f, 0.55f, 0.16f));
-            var box = UIBuild.Image("Gift", holder, DailyArt.Gift, ready ? Color.white : new Color(1f, 1f, 1f, 0.45f), Vector2.one * 112f, new Vector2(0f, 66f));
+            var box = UIBuild.Image("Gift", holder, GameArt.Gift, ready ? Color.white : new Color(1f, 1f, 1f, 0.45f), Vector2.one * 112f, new Vector2(0f, 66f));
             if (ready) box.gameObject.AddComponent<Pulse>().Amount = 0.04f;
             UIKit.Label(holder, Loc.F("{0} coins", DailyGift.Coins), 24f, new Vector2(280f, 32f), new Vector2(0f, -7f), TextAlignmentOptions.Center, ready ? UIKit.Gold : UIKit.Muted, true);
             ShopLook.Name(t, "Free Coins");
@@ -1154,7 +1154,7 @@ namespace Palace
         private void BuildBonusTile(Transform slot)
         {
             Transform t = ShopLook.Tile(slot, out Transform holder);
-            UIBuild.Image("Coin", holder, BurnArt.BigCoin, Color.white, Vector2.one * 74f, new Vector2(0f, 82f));
+            UIBuild.Image("Coin", holder, GameArt.Coin, Color.white, Vector2.one * 74f, new Vector2(0f, 82f));
             UIKit.Label(holder, "+" + RewardedAds.Reward + " coins\n" + RewardedAds.RemainingToday + " left today", 24f,
                 new Vector2(280f, 66f), new Vector2(0f, 12f), TextAlignmentOptions.Center, UIKit.Text, true);
             ShopLook.Name(t, "Bonus Coins");
@@ -1182,15 +1182,12 @@ namespace Palace
                 int fill = product.Coins < 5000 ? 1 : product.Coins < 20000 ? 2 : 3;
                 var glow = UIBuild.Image("Glow", holder, FxSprites.Dot, new Color(1f, 0.8f, 0.35f, 0.22f + 0.08f * fill), new Vector2(270f, 146f), new Vector2(0f, 50f));
                 glow.gameObject.AddComponent<Pulse>().Amount = 0.02f;
-                var sack = UIBuild.Image("Bag", holder, BurnArt.CoinBag(fill), Color.white, Vector2.one * 106f, new Vector2(0f, 68f));
+                var sack = UIBuild.Image("Bag", holder, GameArt.CoinBag(fill), Color.white, Vector2.one * 106f, new Vector2(0f, 68f));
                 sack.gameObject.AddComponent<Pulse>().Amount = 0.04f;
             }
-            else // the no-ads badge: AD crossed out
+            else
             {
-                var disc = UIBuild.Image("NoAds", holder, BurnArt.NoAdsDisc, Color.white, Vector2.one * 78f, new Vector2(0f, 82f));
-                var letters = UIKit.Label(disc.transform, "AD", 28f, new Vector2(74f, 46f), new Vector2(0f, -1f), TextAlignmentOptions.Center, new Color(0.13f, 0.10f, 0.15f), true);
-                letters.characterSpacing = -4f;
-                UIBuild.Image("Slash", disc.transform, BurnArt.NoAdsSlash, Color.white, Vector2.one * 78f, Vector2.zero);
+                UIBuild.Image("NoAds", holder, GameArt.NoAds, Color.white, Vector2.one * 90f, new Vector2(0f, 80f));
             }
             var desc = UIKit.Label(holder, product.Description, bag ? 24f : 20f, new Vector2(280f, bag ? 32f : 60f), new Vector2(0f, bag ? -7f : 10f), TextAlignmentOptions.Center, bag ? UIKit.Gold : UIKit.Text, true);
             desc.textWrappingMode = TextWrappingModes.Normal;

@@ -2,164 +2,16 @@ using UnityEngine;
 
 namespace Palace
 {
-    // The reaction emojis, painted in code when first needed and kept.
+    // The reaction faces, in the order they sit on their sheet, and the shapes other pictures are painted with.
     public static class EmojiArt
     {
         public static readonly string[] Names =
             { "Smile", "Laughing", "Wink", "Wow", "Aww", "Cool", "Heart eyes", "Heart", "Fire", "Crown", "Star", "Cards" };
 
         public static int Count => Names.Length;
+        private const float Px = 2f / 128f;
 
-        private const int N = 128;
-        private const float Px = 2f / N;
-        private static readonly Sprite[] cache = new Sprite[12];
-
-        public static Sprite Get(int index)
-        {
-            if (index < 0 || index >= Count) return null;
-            if (cache[index] != null) return cache[index];
-            var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, name = "emoji_" + index };
-            var pixels = new Color[N * N];
-            for (int y = 0; y < N; y++)
-                for (int x = 0; x < N; x++)
-                    pixels[y * N + x] = Paint(index, (x + 0.5f) / N * 2f - 1f, (y + 0.5f) / N * 2f - 1f);
-            tex.SetPixels(pixels);
-            tex.Apply(false, false); // keep a copy in memory: Android can wipe graphics memory when the game is paused (an ad, switching apps) and restores from it
-            DrawnTextures.Track(tex); // restored if the phone wipes graphics memory
-            return cache[index] = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), 100f);
-        }
-
-        // colours
-
-        private static readonly Color Ink = new Color(0.36f, 0.20f, 0.06f);
-        private static readonly Color FaceRim = new Color(0.78f, 0.45f, 0.08f);
-        private static readonly Color Red = new Color(0.86f, 0.14f, 0.18f);
-        private static readonly Color Tear = new Color(0.35f, 0.70f, 0.98f);
-        private static readonly Color Gold = new Color(0.98f, 0.76f, 0.20f);
-        private static readonly Color GoldDark = new Color(0.66f, 0.42f, 0.06f);
-
-        // the emojis
-
-        private static Color Paint(int index, float u, float v)
-        {
-            Color c = Color.clear;
-            var p = new Vector2(u, v);
-            switch (index)
-            {
-                case 0: // smile
-                    Face(ref c, p);
-                    Eyes(ref c, p);
-                    Layer(ref c, Ink, Arc(p, new Vector2(0f, 0.02f), 0.48f, 200f, 340f) - 0.065f);
-                    break;
-                case 1: // laughing, with happy tears
-                    Face(ref c, p);
-                    HappyEye(ref c, p, -0.32f);
-                    HappyEye(ref c, p, 0.32f);
-                    Layer(ref c, Ink, Mathf.Max(Circle(p, new Vector2(0f, -0.08f), 0.46f), p.y + 0.08f));
-                    Layer(ref c, new Color(0.92f, 0.38f, 0.38f), Mathf.Max(Circle(p, new Vector2(0f, -0.62f), 0.2f), Circle(p, new Vector2(0f, -0.08f), 0.42f)));
-                    Layer(ref c, Tear, Circle(p, new Vector2(-0.8f, 0.02f), 0.13f));
-                    Layer(ref c, Tear, Circle(p, new Vector2(0.8f, 0.02f), 0.13f));
-                    break;
-                case 2: // wink
-                    Face(ref c, p);
-                    Layer(ref c, Ink, Circle(p, new Vector2(-0.32f, 0.22f), 0.11f));
-                    HappyEye(ref c, p, 0.32f);
-                    Layer(ref c, Ink, Arc(p, new Vector2(0f, 0.02f), 0.48f, 205f, 335f) - 0.065f);
-                    break;
-                case 3: // wow
-                    Face(ref c, p);
-                    Layer(ref c, Ink, Circle(p, new Vector2(-0.32f, 0.24f), 0.14f));
-                    Layer(ref c, Ink, Circle(p, new Vector2(0.32f, 0.24f), 0.14f));
-                    Layer(ref c, Ink, Circle(p, new Vector2(0f, -0.38f), 0.19f));
-                    break;
-                case 4: // aww (sympathetic)
-                    Face(ref c, p);
-                    Eyes(ref c, p);
-                    Layer(ref c, Ink, Arc(p, new Vector2(0f, -0.72f), 0.42f, 40f, 140f) - 0.065f);
-                    Layer(ref c, Tear, Drop(p, new Vector2(0.36f, -0.05f), 0.11f));
-                    break;
-                case 5: // cool
-                    Face(ref c, p);
-                    Layer(ref c, new Color(0.10f, 0.08f, 0.10f), Box(p - new Vector2(-0.31f, 0.2f), new Vector2(0.25f, 0.15f), 0.08f));
-                    Layer(ref c, new Color(0.10f, 0.08f, 0.10f), Box(p - new Vector2(0.31f, 0.2f), new Vector2(0.25f, 0.15f), 0.08f));
-                    Layer(ref c, new Color(0.10f, 0.08f, 0.10f), Segment(p, new Vector2(-0.1f, 0.26f), new Vector2(0.1f, 0.26f)) - 0.035f);
-                    Layer(ref c, new Color(1f, 1f, 1f, 0.55f), Segment(p, new Vector2(-0.45f, 0.27f), new Vector2(-0.36f, 0.3f)) - 0.025f);
-                    Layer(ref c, Ink, Arc(p, new Vector2(0.05f, 0.0f), 0.45f, 215f, 330f) - 0.065f);
-                    break;
-                case 6: // heart eyes
-                    Face(ref c, p);
-                    Layer(ref c, Red, Heart((p - new Vector2(-0.33f, 0.08f)) / 0.27f) * 0.27f);
-                    Layer(ref c, Red, Heart((p - new Vector2(0.33f, 0.08f)) / 0.27f) * 0.27f);
-                    Layer(ref c, Ink, Arc(p, new Vector2(0f, -0.05f), 0.42f, 205f, 335f) - 0.065f);
-                    break;
-                case 7: // heart
-                {
-                    float d = Heart((p + new Vector2(0f, 0.82f)) / 1.5f) * 1.5f;
-                    Layer(ref c, new Color(0.62f, 0.06f, 0.10f), d);
-                    Layer(ref c, Color.Lerp(Red, new Color(1f, 0.45f, 0.45f), Mathf.Clamp01(v * 0.6f + 0.3f)), d + 0.06f);
-                    Layer(ref c, new Color(1f, 1f, 1f, 0.5f), Circle(p, new Vector2(-0.42f, 0.32f), 0.12f));
-                    break;
-                }
-                case 8: // fire
-                {
-                    float outer = Polygon(p, Flame) - 0.04f;
-                    Layer(ref c, new Color(0.80f, 0.20f, 0.06f), outer);
-                    Layer(ref c, Color.Lerp(new Color(1f, 0.55f, 0.10f), new Color(0.95f, 0.25f, 0.08f), Mathf.Clamp01(v * 0.6f + 0.4f)), outer + 0.06f);
-                    var q = new Vector2(p.x / 0.55f, (p.y + 0.42f) / 0.55f - 0.25f);
-                    Layer(ref c, new Color(1f, 0.88f, 0.35f), (Polygon(q, Flame) - 0.04f) * 0.55f);
-                    break;
-                }
-                case 9: // crown
-                {
-                    float d = Polygon(p, Crown);
-                    Layer(ref c, GoldDark, d - 0.03f);
-                    Layer(ref c, Color.Lerp(Gold, new Color(1f, 0.9f, 0.55f), Mathf.Clamp01(v * 0.5f + 0.4f)), d + 0.03f);
-                    Layer(ref c, GoldDark, Mathf.Max(Mathf.Abs(p.y + 0.36f) - 0.025f, d + 0.03f)); // band across the crown
-                    Layer(ref c, Red, Circle(p, new Vector2(-0.8f, 0.52f), 0.1f));
-                    Layer(ref c, new Color(0.25f, 0.55f, 0.95f), Circle(p, new Vector2(0f, 0.68f), 0.11f));
-                    Layer(ref c, Red, Circle(p, new Vector2(0.8f, 0.52f), 0.1f));
-                    Layer(ref c, new Color(0.2f, 0.7f, 0.35f), Circle(p, new Vector2(0f, -0.15f), 0.1f));
-                    break;
-                }
-                case 10: // star
-                {
-                    float d = Polygon(p, Star);
-                    Layer(ref c, GoldDark, d - 0.04f);
-                    Layer(ref c, Color.Lerp(Gold, new Color(1f, 0.92f, 0.6f), Mathf.Clamp01(v * 0.5f + 0.45f)), d + 0.03f);
-                    break;
-                }
-                default: // cards
-                {
-                    Vector2 back = Rotate(p - new Vector2(-0.18f, 0.02f), 14f);
-                    Layer(ref c, new Color(0.25f, 0.12f, 0.10f), Box(back, new Vector2(0.42f, 0.6f), 0.08f));
-                    Layer(ref c, new Color(0.62f, 0.10f, 0.14f), Box(back, new Vector2(0.36f, 0.54f), 0.06f));
-                    Vector2 front = Rotate(p - new Vector2(0.2f, -0.04f), -10f);
-                    Layer(ref c, new Color(0.35f, 0.28f, 0.22f), Box(front, new Vector2(0.42f, 0.6f), 0.08f));
-                    Layer(ref c, new Color(0.98f, 0.96f, 0.90f), Box(front, new Vector2(0.39f, 0.57f), 0.07f));
-                    Layer(ref c, Red, Heart((front + new Vector2(0f, 0.22f)) / 0.42f) * 0.42f);
-                    break;
-                }
-            }
-            return c;
-        }
-
-        // face parts
-
-        internal static void Face(ref Color c, Vector2 p)
-        {
-            Layer(ref c, FaceRim, Circle(p, Vector2.zero, 0.92f));
-            float light = Mathf.Clamp01(0.55f + p.y * 0.35f - p.x * 0.15f);
-            Layer(ref c, Color.Lerp(new Color(1f, 0.70f, 0.16f), new Color(1f, 0.90f, 0.45f), light), Circle(p, Vector2.zero, 0.86f));
-        }
-
-        internal static void Eyes(ref Color c, Vector2 p)
-        {
-            Layer(ref c, Ink, Circle(p, new Vector2(-0.32f, 0.22f), 0.11f));
-            Layer(ref c, Ink, Circle(p, new Vector2(0.32f, 0.22f), 0.11f));
-        }
-
-        private static void HappyEye(ref Color c, Vector2 p, float x) =>
-            Layer(ref c, Ink, Arc(p, new Vector2(x, 0.14f), 0.15f, 20f, 160f) - 0.055f);
+        public static Sprite Get(int index) => index < 0 || index >= Count ? null : PictureSheet.Cut("Emoji", index, 4);
 
         // shapes (distance: negative inside)
 
@@ -195,22 +47,6 @@ namespace Palace
             Vector2 pa = p - a, ba = b - a;
             float h = Mathf.Clamp01(Vector2.Dot(pa, ba) / Vector2.Dot(ba, ba));
             return (pa - ba * h).magnitude;
-        }
-
-        // Distance to a circular arc (angles in degrees, counter-clockwise from +x).
-        internal static float Arc(Vector2 p, Vector2 c, float r, float from, float to)
-        {
-            float best = float.MaxValue;
-            const int steps = 16;
-            Vector2 prev = c + new Vector2(Mathf.Cos(from * Mathf.Deg2Rad), Mathf.Sin(from * Mathf.Deg2Rad)) * r;
-            for (int i = 1; i <= steps; i++)
-            {
-                float a = Mathf.Lerp(from, to, i / (float)steps) * Mathf.Deg2Rad;
-                Vector2 next = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
-                best = Mathf.Min(best, Segment(p, prev, next));
-                prev = next;
-            }
-            return best;
         }
 
         internal static float Box(Vector2 p, Vector2 half, float radius)

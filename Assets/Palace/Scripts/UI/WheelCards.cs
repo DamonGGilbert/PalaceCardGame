@@ -189,7 +189,7 @@ namespace Palace
             {
                 int pile = r.Coins >= 500 ? 4 : r.Coins >= 100 ? 3 : r.Coins >= 25 ? 2 : 1;
                 for (int i = 0; i < pile; i++)
-                    Picture(card, BurnArt.BigCoin, Color.white, middle + new Vector2((i - (pile - 1) * 0.5f) * 26f, (i - (pile - 1) * 0.5f) * 16f), 92f);
+                    Picture(card, GameArt.Coin, Color.white, middle + new Vector2((i - (pile - 1) * 0.5f) * 26f, (i - (pile - 1) * 0.5f) * 16f), 92f);
                 (big, small) = (r.Coins.ToString("N0"), r.Won.Jackpot ? Loc.T("JACKPOT") : Loc.T(r.Coins == 1 ? "coin" : "coins"));
             }
 

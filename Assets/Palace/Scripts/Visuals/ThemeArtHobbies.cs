@@ -9,82 +9,6 @@ namespace Palace
 
         // Country Barn
 
-        // A steel-string guitar standing upright.
-        public static Color Guitar(Vector2 p, float px)
-        {
-            Color c = Color.clear;
-            var m = V(Mathf.Abs(p.x), p.y);
-            float body = Melt(Circle(p, 0f, -0.5f, 0.42f), Circle(p, 0f, -0.02f, 0.29f), 0.16f), neck = EmojiArt.Box(p - V(0f, 0.4f), V(0.055f, 0.36f), 0.01f);
-            float head = EmojiArt.Polygon(p, new[] { V(-0.075f, 0.68f), V(0.075f, 0.68f), V(0.105f, 0.95f), V(-0.105f, 0.95f) }) - 0.012f;
-            float pegs = Min(Oval(m, 0.155f, 0.75f, 0.045f, 0.026f), Min(Oval(m, 0.16f, 0.83f, 0.045f, 0.026f), Oval(m, 0.165f, 0.91f, 0.045f, 0.026f)));
-            Lay(ref c, Bark, Min(Min(body, neck), Min(head, pegs)) - 0.03f, px);
-            Lay(ref c, C(0xF0E4C8), pegs, px);
-            float edge = Mathf.Clamp01(1f + body / 0.3f), grain = ArtNoise.Noise(V(p.x * 34f, p.y * 2.5f));
-            Color wood = Color.Lerp(C(0xF6BC62), C(0x9A4416), edge * edge) * (0.92f + 0.16f * grain);
-            wood = Color.Lerp(wood, Color.white, 0.22f * Mathf.Exp(-V(p.x + 0.2f, p.y + 0.35f).sqrMagnitude * 14f));
-            Lay(ref c, Solid(wood), body, px);
-            Lay(ref c, C(0xFFF0CC), Mathf.Abs(body + 0.026f) - 0.008f, px);
-            Lay(ref c, C(0x4A1E0C), Mathf.Max(Oval(Turn(p - V(0.16f, -0.32f), 18f), 0f, 0f, 0.1f, 0.17f), body + 0.05f), px);
-            Lay(ref c, C(0xE8C98A), Circle(p, 0f, -0.2f, 0.145f), px);
-            Lay(ref c, C(0x5A2A10), Circle(p, 0f, -0.2f, 0.13f), px);
-            Lay(ref c, C(0x140804), Circle(p, 0f, -0.2f, 0.11f), px);
-            Lay(ref c, C(0x2A140A), EmojiArt.Box(p - V(0f, -0.66f), V(0.16f, 0.03f), 0.015f), px);
-            Lay(ref c, C(0x4A2412), neck, px);
-            Lay(ref c, C(0xE0D0A4), Mathf.Max(neck, Mathf.Abs(Mathf.Repeat(p.y / 0.07f, 1f) - 0.5f) * 0.07f - 0.005f), px);
-            Lay(ref c, C(0x3A1A0C), head, px);
-            Lay(ref c, C(0xF2C24D), EmojiArt.Polygon((p - V(0f, 0.83f)) / 0.06f, EmojiArt.Star) * 0.06f, px);
-            float wires = Mathf.Max(Mathf.Abs(Mathf.Repeat(p.x / 0.02f, 1f) - 0.5f) * 0.02f - 0.0035f, Mathf.Max(m.x - 0.04f, Mathf.Abs(p.y - 0.02f) - 0.68f));
-            Lay(ref c, new Color(1f, 0.97f, 0.88f, 0.75f), wires, px);
-            return c;
-        }
-
-        private static readonly Vector2[] BootShape =
-        {
-            V(-0.42f, 0.86f), V(-0.12f, 0.72f), V(0.2f, 0.86f), V(0.13f, 0.25f), V(0.14f, -0.08f), V(0.4f, -0.32f), V(0.82f, -0.54f), V(0.88f, -0.68f),
-            V(0.3f, -0.7f), V(-0.04f, -0.64f), V(-0.4f, -0.64f), V(-0.46f, -0.42f), V(-0.35f, -0.02f), V(-0.37f, 0.4f)
-        };
-        private static readonly Vector2[] BootSole = { V(0.92f, -0.66f), V(0.86f, -0.76f), V(0.28f, -0.79f), V(-0.08f, -0.72f), V(-0.08f, -0.64f), V(0.3f, -0.68f) };
-        private static readonly Vector2[] BootHeel = { V(-0.45f, -0.63f), V(-0.06f, -0.63f), V(-0.12f, -0.92f), V(-0.4f, -0.92f) };
-
-        // A stitched cowboy boot, toe to the right. The heel stands at -0.94.
-        public static Color Boot(Vector2 p, float px)
-        {
-            Color c = Color.clear;
-            float boot = EmojiArt.Polygon(p, BootShape) - 0.025f, sole = Min(EmojiArt.Polygon(p, BootSole), EmojiArt.Polygon(p, BootHeel)) - 0.012f;
-            Lay(ref c, Bark, Min(boot, sole) - 0.035f, px);
-            Lay(ref c, C(0x5A2E16), sole, px);
-            Color hide = Color.Lerp(C(0x9A4A1E), C(0xD88640), Mathf.Clamp01(0.55f - p.x * 0.7f + p.y * 0.15f)) * (0.93f + 0.14f * ArtNoise.Noise(p * 9f));
-            Lay(ref c, Solid(hide), boot, px);
-            float toe = Mathf.Max(boot + 0.02f, 0.42f - p.x - 0.25f * (p.y + 0.5f)), back = Mathf.Max(boot + 0.02f, Oval(p, -0.42f, -0.5f, 0.2f, 0.26f));
-            Lay(ref c, C(0x7A3414), Min(toe, back), px);
-            Color thread = C(0xFFE0A0);
-            Lay(ref c, thread, Mathf.Max(boot, Mathf.Abs(boot + 0.05f) - 0.008f), px);
-            // the stitched flourish on the leg, with a star
-            var f = V(Mathf.Abs(p.x + 0.12f), p.y);
-            float curl = Min(EmojiArt.Arc(f, V(0f, 0.12f), 0.17f, -70f, 80f), Min(EmojiArt.Arc(f, V(0f, -0.06f), 0.14f, -80f, 60f), EmojiArt.Arc(f, V(0.02f, 0.62f), 0.13f, -90f, 20f)));
-            Lay(ref c, thread, Mathf.Max(curl - 0.011f, boot + 0.06f), px);
-            float star = EmojiArt.Polygon(Turn(p - V(-0.12f, 0.42f), 4f) / 0.15f, EmojiArt.Star) * 0.15f;
-            Lay(ref c, Bark, star - 0.02f, px);
-            Lay(ref c, C(0xF6C552), star, px);
-            Lay(ref c, new Color(1f, 1f, 1f, 0.28f), Mathf.Max(boot + 0.05f, EmojiArt.Segment(p, V(-0.28f, 0.66f), V(-0.27f, 0f)) - 0.018f), px);
-            return c;
-        }
-
-        // A felt cowboy hat.
-        public static Color CowboyHat(Vector2 p, float px)
-        {
-            Color c = Color.clear, felt = C(0xC89058);
-            float brim = Oval(V(p.x, p.y + 0.3f - 0.42f * p.x * p.x), 0f, 0f, 0.95f, 0.15f);
-            float crown = EmojiArt.Polygon(p, new[] { V(-0.48f, -0.3f), V(0.48f, -0.3f), V(0.38f, 0.34f), V(0.2f, 0.45f), V(0f, 0.34f), V(-0.2f, 0.45f), V(-0.38f, 0.34f) }) - 0.05f;
-            Lay(ref c, Bark, Min(brim, crown) - 0.04f, px);
-            Lay(ref c, Solid(Color.Lerp(felt, C(0xF0C48C), Mathf.Clamp01(0.4f - p.x + p.y * 0.4f)) * (0.95f + 0.1f * ArtNoise.Noise(p * 16f))), crown, px);
-            Lay(ref c, new Color(0.35f, 0.18f, 0.08f, 0.45f), Mathf.Max(crown, EmojiArt.Segment(p, V(0f, 0.36f), V(0f, 0.02f)) - 0.05f), px);
-            Lay(ref c, C(0x5A2010), Mathf.Max(crown, Mathf.Abs(p.y + 0.14f) - 0.075f), px);
-            Lay(ref c, C(0xF6C552), EmojiArt.Polygon((p - V(0f, -0.13f)) / 0.075f, EmojiArt.Star) * 0.075f, px);
-            Lay(ref c, Solid(Color.Lerp(felt * 0.72f, C(0xE8B478), Mathf.Clamp01(0.5f + (p.y + 0.3f - 0.42f * p.x * p.x) * 4f))), brim, px);
-            return c;
-        }
-
         // Power Trio
 
         // A solid-body electric guitar of our own shape, standing upright.
@@ -273,24 +197,6 @@ namespace Palace
             return Over2(c, Bloom((p - V(0f, 0.52f)) / r, px / r, kind));
         }
 
-        // A watering can, its spout to the right.
-        public static Color WateringCan(Vector2 p, float px)
-        {
-            Color c = Color.clear, tin = C(0x3FA08E);
-            float body = Mathf.Max(Mathf.Abs(p.x + 0.22f) - 0.36f - 0.05f * (p.y + 0.3f), Mathf.Abs(p.y + 0.3f) - 0.36f) - 0.02f;
-            float spout = Cone(p, V(0.1f, -0.42f), V(0.72f, 0.2f), 0.1f, 0.05f), rose = EmojiArt.Box(Turn(p - V(0.77f, 0.25f), 45f), V(0.06f, 0.17f), 0.03f);
-            float handle = Min(Mathf.Abs(Oval(p, -0.5f, -0.12f, 0.34f, 0.36f)) - 0.035f, Mathf.Max(Mathf.Abs(Oval(p, -0.2f, 0.06f, 0.3f, 0.36f)) - 0.035f, -p.y));
-            Lay(ref c, C(0x0E2A28), Min(Min(body, spout), Min(rose, handle)) - 0.03f, px);
-            Lay(ref c, Solid(tin * 0.8f), handle, px);
-            Lay(ref c, Solid(tin * 0.9f), spout, px);
-            Lay(ref c, C(0xE8C25A), rose, px);
-            Color side = Color.Lerp(tin * 0.62f, Color.Lerp(tin, Color.white, 0.35f), Mathf.Clamp01(1f - Mathf.Abs(p.x + 0.34f) * 2.4f));
-            Lay(ref c, Solid(side), body, px);
-            Lay(ref c, C(0xE8C25A), Mathf.Max(body, Mathf.Min(Mathf.Abs(p.y - 0.02f), Mathf.Abs(p.y + 0.61f)) - 0.022f), px);
-            const float r = 0.19f;
-            return Over2(c, Bloom((p - V(-0.22f, -0.29f)) / r, px / r, 2));
-        }
-
         // Warsaw Folk
 
         // Warsaw's legendary mermaid with her sword and shield. Our own drawing.
@@ -400,22 +306,6 @@ namespace Palace
 
         // Head Chef
 
-        // A chef's tall white hat.
-        public static Color ChefHat(Vector2 p, float px)
-        {
-            Color c = Color.clear, shade = C(0xB8C4D8);
-            var m = V(Mathf.Abs(p.x), p.y);
-            float puff = Min(Circle(m, 0.46f, 0.24f, 0.33f), Circle(p, 0f, 0.44f, 0.42f)), band = Mathf.Max(m.x - 0.52f - 0.05f * p.y, Mathf.Abs(p.y + 0.42f) - 0.32f) - 0.02f, all = Min(Melt(puff, band, 0.06f), EmojiArt.Box(p - V(0f, -0.02f), V(0.5f, 0.2f), 0.05f));
-            Lay(ref c, C(0x26304A), all - 0.04f, px);
-            Lay(ref c, Solid(Color.Lerp(Color.white, shade, Mathf.Clamp01(0.15f + p.x * 0.7f - p.y * 0.35f))), all, px);
-            Lay(ref c, new Color(0.45f, 0.53f, 0.68f, 0.55f), Mathf.Max(all + 0.04f, Min(Mathf.Abs(Circle(p, 0f, 0.44f, 0.42f)) - 0.012f, 9f) + Mathf.Clamp01(p.y - 0.36f)), px);
-            float pleat = Mathf.Abs(Mathf.Repeat(p.x * 5f + 0.5f, 1f) - 0.5f) / 5f;
-            Lay(ref c, new Color(0.45f, 0.53f, 0.68f, 0.6f), Mathf.Max(pleat - 0.01f, Mathf.Max(all + 0.05f, Mathf.Abs(p.y + 0.18f) - 0.2f)), px);
-            Lay(ref c, C(0xE8563C), Mathf.Max(band, Mathf.Abs(p.y + 0.6f) - 0.1f), px);
-            Lay(ref c, new Color(1f, 1f, 1f, 0.35f), Mathf.Max(band, Mathf.Abs(p.y + 0.54f) - 0.014f), px);
-            return c;
-        }
-
         // Things to eat: 0 tomato, 1 fried egg, 2 mushroom, 3 chilli, 4 lemon, 5 pizza.
         public const int Foods = 6;
         public static Color Food(Vector2 p, float px, int kind)
@@ -479,37 +369,5 @@ namespace Palace
             return c;
         }
 
-        // An iron frying pan from above with breakfast in it, its handle up to the right.
-        public static Color PanTop(Vector2 p, float px)
-        {
-            Color c = Color.clear;
-            Vector2 mid = V(-0.16f, -0.16f), q = p - mid;
-            float r = q.magnitude, handle = Cone(p, V(0.24f, 0.24f), V(0.84f, 0.84f), 0.075f, 0.1f);
-            Lay(ref c, C(0x0C0E14), Min(r - 0.72f, handle - 0.035f), px);
-            Lay(ref c, C(0x7A3A1C), handle, px);
-            Lay(ref c, new Color(1f, 0.85f, 0.65f, 0.35f), Line(p, 0.42f, 0.48f, 0.78f, 0.84f, 0.018f), px);
-            Lay(ref c, C(0x0C0E14), Circle(p, 0.83f, 0.83f, 0.035f), px);
-            Lay(ref c, Color.Lerp(C(0x3A4150), C(0x7C8798), Mathf.Pow(0.5f + 0.5f * Mathf.Cos(Mathf.Atan2(q.y, q.x) * 2f + 1.4f), 3f)), r - 0.69f, px);
-            Lay(ref c, Solid(Color.Lerp(C(0x1C2028), C(0x323844), Mathf.Clamp01(0.4f + q.y - q.x)) * (0.96f + 0.05f * Mathf.Sin(r * 90f))), r - 0.6f, px);
-            (int kind, float x, float y, float size, float turn)[] meal = { (1, -0.18f, 0.14f, 0.34f, 0f), (1, 0.2f, -0.12f, 0.33f, 130f), (0, -0.24f, -0.3f, 0.19f, 20f), (2, 0.2f, 0.3f, 0.18f, -20f), (3, 0.02f, -0.45f, 0.19f, 12f) };
-            foreach (var (kind, x, y, size, turn) in meal)
-            {
-                Vector2 f = Turn(q - V(x, y), turn) / size;
-                if (Mathf.Abs(f.x) < 1f && Mathf.Abs(f.y) < 1f) c = Over2(c, Food(f, px / size, kind));
-            }
-            return c;
-        }
-
-        // The same pan from the side. The dish runs from -0.8 to 0.36 and its rim is at 0.
-        public static Color PanSide(Vector2 p, float px)
-        {
-            Color c = Color.clear;
-            float dish = EmojiArt.Polygon(p, new[] { V(-0.82f, 0f), V(0.38f, 0f), V(0.26f, -0.26f), V(-0.7f, -0.26f) }) - 0.03f, handle = Cone(p, V(0.36f, -0.04f), V(0.94f, 0.14f), 0.045f, 0.06f);
-            Lay(ref c, C(0x0C0E14), Min(dish, handle) - 0.03f, px);
-            Lay(ref c, C(0x7A3A1C), handle, px);
-            Lay(ref c, Solid(Color.Lerp(C(0x20242E), C(0x5A6474), Mathf.Pow(Mathf.Clamp01(1f - Mathf.Abs(p.x + 0.45f) * 1.5f), 2f))), dish, px);
-            Lay(ref c, C(0x8A95A6), EmojiArt.Segment(p, V(-0.82f, 0.005f), V(0.38f, 0.005f)) - 0.025f, px);
-            return c;
-        }
     }
 }

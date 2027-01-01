@@ -197,7 +197,7 @@ namespace Palace
             amount.rectTransform.anchoredPosition = new Vector2(start + taken + width * 0.5f, y);
             if (!coins) return;
             var at = beside ? new Vector2(start + coin * 0.5f, y) : new Vector2(left + 14f, 15f * k);
-            UIBuild.Image("Coin", tile, BurnArt.BigCoin, claimed ? new Color(0.8f, 0.8f, 0.8f) : Color.white, Vector2.one * coin, at).raycastTarget = false;
+            UIBuild.Image("Coin", tile, GameArt.Coin, claimed ? new Color(0.8f, 0.8f, 0.8f) : Color.white, Vector2.one * coin, at).raycastTarget = false;
         }
 
         private void BuildTiles(bool canClaim)
@@ -257,7 +257,6 @@ namespace Palace
         private static void BuildIcon(Transform t, DailyRewards.Reward r, bool claimed)
         {
             Color tint = claimed ? new Color(0.7f, 0.7f, 0.7f) : Color.white;
-            Color gold = claimed ? new Color(0.6f, 0.6f, 0.6f) : new Color(1f, 0.8f, 0.28f); // the coin sprite is white: tint it
             switch (r.Type)
             {
                 case DailyRewards.Kind.Xp:
@@ -267,11 +266,11 @@ namespace Palace
                     Wheel(t, new Vector2(0f, 4f), 76f, tint);
                     break;
                 case DailyRewards.Kind.CoinsAndSpin:
-                    Coins(t, new Vector2(-28f, 0f), 3, gold);
+                    Coins(t, new Vector2(-28f, 0f), 3, tint);
                     Wheel(t, new Vector2(34f, 8f), 62f, tint);
                     break;
                 default:
-                    Coins(t, new Vector2(0f, 0f), r.Amount >= 150 ? 3 : r.Amount >= 75 ? 2 : 1, gold);
+                    Coins(t, new Vector2(0f, 0f), r.Amount >= 150 ? 3 : r.Amount >= 75 ? 2 : 1, tint);
                     break;
             }
         }
@@ -281,7 +280,7 @@ namespace Palace
         {
             for (int i = 0; i < count; i++)
             {
-                var c = UIBuild.Image("Coin", t, FxSprites.Coin, tint, new Vector2(56f, 56f), at + new Vector2((i - (count - 1) * 0.5f) * 18f, i * 9f - 6f));
+                var c = UIBuild.Image("Coin", t, GameArt.Coin, tint, new Vector2(56f, 56f), at + new Vector2((i - (count - 1) * 0.5f) * 18f, i * 9f - 6f));
                 c.raycastTarget = false;
             }
         }

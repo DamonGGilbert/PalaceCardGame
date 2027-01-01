@@ -34,14 +34,17 @@ namespace Palace
 
         private static Sprite solid, outline, corners, key;
 
-        // A button: a flat face with a thin darker lip along the bottom.
+        private const float KeyFace = 0.94f; // the grey of the face, before its colour goes on
+
+        // A button: lit from above, with a fine dark outline and a thick lip along the bottom.
         private static Sprite KeyArt => key != null ? key : key = Rounded("shop_key", d => Mathf.Clamp01(0.5f - d), 11f);
 
         public static void Key(Image button, Color colour)
         {
             float high = button.rectTransform.sizeDelta.y;
             button.sprite = KeyArt;
-            button.color = colour;
+            float lift = Mathf.Min(1f / KeyFace, 1f / Mathf.Max(0.01f, colour.maxColorComponent)); // all three together, or gold would turn green
+            button.color = new Color(colour.r * lift, colour.g * lift, colour.b * lift, colour.a);
             button.type = Image.Type.Sliced;
             button.pixelsPerUnitMultiplier = Radius / Mathf.Clamp(high * 0.3f, 8f, 30f);
         }
@@ -70,18 +73,27 @@ namespace Palace
                     float qx = Mathf.Max(Mathf.Abs(x + 0.5f - size * 0.5f) - (size * 0.5f - Radius), 0f);
                     float qy = Mathf.Max(Mathf.Abs(y + 0.5f - size * 0.5f) - (size * 0.5f - Radius), 0f);
                     byte shade = 255;
-                    if (lip > 0f && y < size / 2)
-                    {
-                        // The face stops a little above the bottom edge.
-                        float fy = Mathf.Max(Radius - (y + 0.5f - lip), 0f);
-                        shade = (byte)Mathf.Lerp(255f, 178f, Mathf.Clamp01(Mathf.Sqrt(qx * qx + fy * fy) - Radius + 0.5f));
-                    }
+                    if (lip > 0f) shade = KeyShade(x + 0.5f, y + 0.5f, qx, qy, size, lip);
                     pixels[y * size + x] = new Color32(shade, shade, shade, (byte)(alpha(Mathf.Sqrt(qx * qx + qy * qy) - Radius) * 255f));
                 }
             tex.SetPixels32(pixels);
             tex.Apply();
             DrawnTextures.Track(tex); // restored if the phone wipes graphics memory
             return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, Vector4.one * (Radius + 2f));
+        }
+
+        private static byte KeyShade(float x, float y, float qx, float qy, float size, float lip)
+        {
+            // The face stops a little above the bottom edge.
+            float fy = y < size * 0.5f ? Mathf.Max(Radius - (y - lip), 0f) : qy;
+            float face = Mathf.Sqrt(qx * qx + fy * fy) - Radius, edge = Mathf.Sqrt(qx * qx + qy * qy) - Radius;
+            float up = Mathf.Clamp01((y - (size - Radius)) / Radius), down = Mathf.Clamp01((Radius + lip - y) / Radius);
+            float shade = KeyFace + 0.06f * up * up - 0.12f * down * down;
+            float rim = Mathf.Clamp01(face + 8f) * Mathf.Clamp01(-3.5f - face + 1f); // a bright line just inside the top
+            shade = Mathf.Lerp(shade, 1f, rim * Mathf.Clamp01((y - size * 0.55f) / 20f) * 0.85f);
+            shade = Mathf.Lerp(shade, 0.52f, Mathf.Clamp01(face + 0.5f));
+            shade = Mathf.Lerp(shade, 0.30f, Mathf.Clamp01(edge + 3.5f) * 0.9f);
+            return (byte)(shade * 255f);
         }
 
         private static Image Shape(string name, Transform parent, Sprite sprite, Color colour, Vector2 size, Vector2 at, float radius)
@@ -196,7 +208,7 @@ namespace Palace
             var button = Pill(tile, amount, ActionSize, ActionAt, onClick, enough ? PillColour : Theme(0.24f), enough ? Color.white : UIKit.Muted);
             var text = button.GetComponentInChildren<TextMeshProUGUI>();
             text.rectTransform.anchoredPosition = new Vector2(18f, 0f);
-            var coin = UIBuild.Image("Coin", button.transform, BurnArt.BigCoin, enough ? Color.white : new Color(1f, 1f, 1f, 0.55f),
+            var coin = UIBuild.Image("Coin", button.transform, GameArt.Coin, enough ? Color.white : new Color(1f, 1f, 1f, 0.55f),
                 Vector2.one * 34f, new Vector2(-text.preferredWidth * 0.5f - 6f, 0f));
             coin.raycastTarget = false;
             return button;

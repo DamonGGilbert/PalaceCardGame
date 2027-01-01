@@ -307,8 +307,8 @@ namespace Palace
             bool me = i == net.LocalPlayerIndex;
             var tile = FriendsUI.Tile(spot, new Vector2(190f, 240f), Vector2.zero, me ? new Color(0.36f, 0.28f, 0.1f, 0.95f) : new Color(0f, 0f, 0f, 0.45f), null);
             var who = s.IsBot ? Characters.Find(s.Name) : null;
-            FriendsUI.Avatar(tile.transform, s.Avatar, s.Frame, s.Name, new Vector2(0f, 46f), 100f, who != null ? CharacterArt.Get(who.Picture) : null);
-            if (i == 0) UIBuild.Image("Host", tile.transform, BurnArt.GoldCrown, Color.white, Vector2.one * 54f, new Vector2(0f, 112f)).raycastTarget = false;
+            FriendsUI.Avatar(tile.transform, s.Avatar, who != null ? who.Frame : s.Frame, s.Name, new Vector2(0f, 46f), 100f, who?.Picture);
+            if (i == 0) UIBuild.Image("Host", tile.transform, GameArt.Crown, Color.white, Vector2.one * 54f, new Vector2(0f, 112f)).raycastTarget = false;
             FriendsUI.Fit(tile.transform, (s.IsBot ? "" : Crew.TagPrefix(s.CrewTag, s.CrewColour)) + s.Name, 27f, new Vector2(176f, 38f), new Vector2(0f, -32f), me ? UIKit.Gold : UIKit.Text);
             FriendsUI.Fit(tile.transform, s.IsBot ? Loc.T("computer") : (s.Level > 0 ? Loc.F("Lv {0}", s.Level) : "") + (i == 0 ? "  " + Loc.T("(host)") : me ? "  " + Loc.T("you") : ""), 20f, new Vector2(176f, 28f), new Vector2(0f, -60f), UIKit.Muted);
             FriendsUI.Pill(tile.transform, s.Ready ? "Ready" : "Not ready", s.Ready ? FriendsUI.Online : new Color(0.45f, 0.26f, 0.16f), new Vector2(150f, 40f), new Vector2(0f, -93f), s.Ready ? UIKit.Ink : UIKit.Text);

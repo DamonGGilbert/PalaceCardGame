@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace Palace
 {
-    // The menu's sparkle: drifting suits, twinkles, bursts and flying coins.
+    // The menu's sparkle: twinkles, bursts and flying coins.
     // Everything that moves sits on canvases of its own, so the menu itself isn't redrawn each frame.
     public sealed class MenuFx : MonoBehaviour
     {
@@ -31,7 +31,7 @@ namespace Palace
         private float nextTwinkle, coinSoundAt;
         private int countFrom, countTo, coinsDue, coinsIn;
 
-        public static void Attach(RectTransform root, Transform menu, RectTransform title, TextMeshProUGUI coins)
+        public static void Attach(RectTransform root, RectTransform title, TextMeshProUGUI coins)
         {
             var top = UIBuild.Stretch("MenuFx", root.parent);
             var canvas = top.gameObject.AddComponent<Canvas>();
@@ -41,11 +41,6 @@ namespace Palace
             live.layer = top;
             live.title = title;
             live.coins = live.menuCoins = coins;
-
-            var back = UIBuild.Stretch("Drifting", menu);
-            back.SetAsFirstSibling();
-            UIBuild.OwnCanvas(back.gameObject);
-            back.gameObject.AddComponent<MenuDrift>();
         }
 
         // Coins fly to this total from now on (null = the main menu's).
@@ -101,7 +96,7 @@ namespace Palace
             for (int i = 0; i < count; i++)
             {
                 float a = Random.value * Mathf.PI * 2f;
-                var bit = live.Add(BurnArt.BigCoin, centre, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Random.Range(320f, 1500f), Random.Range(52f, 78f), 1.15f, Color.white, 4f, 0f);
+                var bit = live.Add(GameArt.Coin, centre, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Random.Range(320f, 1500f), Random.Range(52f, 78f), 1.15f, Color.white, 4f, 0f);
                 if (bit == null) { live.coinsDue--; continue; }
                 bit.home = true;
                 bit.delay = 0.5f + i * 0.045f;
@@ -139,7 +134,7 @@ namespace Palace
 
         private Bit Add(Sprite sprite, Vector2 at, Vector2 speed, float size, float life, Color colour, float drag, float fall)
         {
-            if (bits.Count >= MaxBits + (sprite == BurnArt.BigCoin ? 40 : 0)) return null;
+            if (bits.Count >= MaxBits + (sprite == GameArt.Coin ? 40 : 0)) return null;
             Image image = spare.Count > 0 ? spare.Pop() : UIBuild.Image("Bit", layer, null, Color.clear, Vector2.one, Vector2.zero);
             image.sprite = sprite;
             image.color = colour;
@@ -156,7 +151,7 @@ namespace Palace
             float dt = Mathf.Min(0.05f, Time.unscaledDeltaTime);
             if (UIMotion.Enabled && title != null && title.gameObject.activeInHierarchy && Time.unscaledTime > nextTwinkle)
             {
-                nextTwinkle = Time.unscaledTime + Random.Range(0.18f, 0.5f);
+                nextTwinkle = Time.unscaledTime + Random.Range(0.5f, 1.4f);
                 Vector3 spot = title.TransformPoint(new Vector3(Random.Range(-0.4f, 0.4f) * title.rect.width, Random.Range(-0.28f, 0.28f) * title.rect.height));
                 var t = Add(FxSprites.Sparkle, layer.InverseTransformPoint(spot), Vector2.zero, Random.Range(26f, 56f), 0.7f, new Color(1f, 0.97f, 0.82f), 0f, 0f);
                 if (t != null) t.spin = 60f;

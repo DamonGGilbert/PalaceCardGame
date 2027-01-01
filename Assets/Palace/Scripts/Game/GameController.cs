@@ -41,7 +41,7 @@ namespace Palace
             var seats = table.BuildSeats(names);
             for (int i = 0; i < n; i++)
             {
-                seats[i].SetPicture(AvatarArt.Get(i));
+                if (i % 2 == 1) seats[i].SetCharacter(CharacterArt.Cast[i / 2]); else seats[i].SetPicture(AvatarArt.Get(i));
                 seats[i].ApplyFrame(CosmeticLibrary.Instance.Items(CosmeticCategory.Frame).OfType<FrameSkin>().ElementAt(20 + i));
                 seats[i].ApplyLevel(100);
                 seats[i].SetHandCount(12);
@@ -577,11 +577,47 @@ namespace Palace
         // Computer players each have their own profile picture: cat, ghost, flame, moon, sun, clover...
         private static readonly int[] BotPictures = { 10, 11, 6, 8, 9, 12, 7, 13, 2, 17, 18, 19, 21, 27, 16, 20 };
 
-        // The computer characters have portraits of their own; everyone else has one of the profile pictures.
-        private Sprite PortraitOf(int player)
+        // The computer characters have faces of their own; everyone else has one of the profile pictures.
+        private Sprite PortraitOf(int player) => AvatarArt.Get(PictureOf(player));
+
+        // The faces at the table pull a face now and then.
+        private void React(int player, Mood mood, float seconds)
         {
-            var character = CharacterAt(player);
-            return character != null ? CharacterArt.Get(character.Picture) : AvatarArt.Get(PictureOf(player));
+            if (player >= 0 && player < Game.State.Players.Count && SeatOf(player) < table.Seats.Count) SeatFor(player).React(mood, seconds);
+        }
+
+        private void EveryoneElse(int player, Mood mood, float seconds)
+        {
+            for (int i = 0; i < Game.State.Players.Count; i++) if (i != player && !Game.State.Players[i].IsFinished) React(i, mood, seconds);
+        }
+
+        // Pleased to be out, tense on their last card or with a fistful, and sooty if they're the Shedhead.
+        private Mood RestingMood(PlayerState p)
+        {
+            if (p.IsFinished) return p.FinishPosition == Game.State.Players.Count ? Mood.Lose : Mood.Happy;
+            return p.TotalCards == 1 || p.Hand.Count >= 12 ? Mood.Worry : Mood.Idle;
+        }
+
+        private void FacesReact(GameEvent e)
+        {
+            switch (e.Type)
+            {
+                case GameEventType.PileBurned:
+                    React(e.Player, Mood.Happy, 3f);
+                    EveryoneElse(e.Player, Mood.Wow, 1.8f);
+                    break;
+                case GameEventType.FaceDownRevealed: React(e.Player, Mood.Worry, 1.4f); break;
+                case GameEventType.PileCollected:
+                    React(e.Player, Mood.Cross, 3.5f);
+                    if (e.Cards.Count >= 4) EveryoneElse(e.Player, Mood.Happy, 2.2f);
+                    break;
+                case GameEventType.PlayersSkipped:
+                    foreach (int p in e.Players) React(p, Mood.Cross, 2.6f);
+                    break;
+                case GameEventType.SkipPassedOn: case GameEventType.AceChosen: React(e.Player, Mood.Happy, 1.8f); break;
+                case GameEventType.DirectionReversed: EveryoneElse(-1, Mood.Wow, 1.3f); break;
+                case GameEventType.PlayerFinished: EveryoneElse(e.Player, Mood.Worry, 2.4f); break;
+            }
         }
         private Character CharacterAt(int player) => IsComputer(player) ? Characters.Find(Game.State.Players[player].Name) : null;
         private bool IsComputer(int player) => IsNetworked && player < net.Seats.Count ? net.Seats[player].IsBot : Game.State.Players[player].IsBot;
@@ -665,7 +701,9 @@ namespace Palace
                 // Different computer names every game (never the same as yours); what they wear goes with the name.
                 var nameRng = new System.Random(GameLaunch.Seed != 0 ? GameLaunch.Seed : GameLaunch.Wave ? WaveRun.PeopleSeed : Environment.TickCount);
                 string[] botNames = BotNames.Pick(bots, nameRng, GameLaunch.PlayerName);
-                Characters.Mix(botNames, nameRng, new[] { GameLaunch.PlayerName });
+                Characters.Mix(botNames, nameRng, new[] { GameLaunch.PlayerName }, 0.9);
+                string[] asked = (TestArgs.Value("-palace-cast") ?? "").Split(','); // testing: these characters, in this order
+                for (int i = 0; i < bots && i < asked.Length; i++) if (asked[i].Length > 0) botNames[i] = asked[i];
                 names.Add(GameLaunch.PlayerName);
                 isBot.Add(false);
                 for (int i = 0; i < bots; i++)
@@ -816,7 +854,7 @@ namespace Palace
         {
             busy = true;
             while (!picturesReady || LoadingCover.Showing) yield return null;
-            yield return WaveIntro.Show((RectTransform)hudRoot, cardTheme, WaveRun.Current, WaveRun.ChanceUsed, IsBoss(1) ? Game.State.Players[1].Name : null, IsBoss(1) ? PortraitOf(1) : null);
+            yield return WaveIntro.Show((RectTransform)hudRoot, cardTheme, WaveRun.Current, WaveRun.ChanceUsed, IsBoss(1) ? Game.State.Players[1].Name : null, IsBoss(1) ? CharacterAt(1)?.Picture : null);
             yield return DealThenPlay(startEvents);
         }
 
@@ -850,7 +888,8 @@ namespace Palace
             {
                 seats[k].SetPlayer(seatNames[k], PlayerAtSeat(k)); // same colours on every device
                 int at = PlayerAtSeat(k);
-                seats[k].SetPicture(PortraitOf(at));
+                if (CharacterAt(at) is Character who) seats[k].SetCharacter(who.Picture);
+                else seats[k].SetPicture(PortraitOf(at));
             }
             // Everyone's look: your Customise choices, your friends' choices online, and a random mix for computers.
             looks.Clear();
@@ -1504,6 +1543,7 @@ namespace Palace
             bubbles[player] = outline.gameObject;
             var talker = CharacterAt(player);
             if (talker != null) view.MovePortrait(talker.Moves);
+            if (line && (Moment)((index - Reactions.Count) % Characters.Moments) is Moment.Hello or Moment.Quip or Moment.Quirk or Moment.Quirk2) view.React(Mood.Happy, 2f);
             if (talker?.Voice != null) AudioManager.Play(talker.Voice.Value, 0.35f);
             else AudioManager.Play(Sfx.Select, 0.5f);
             StartCoroutine(BubbleLife(outline.rectTransform, line ? 3.4f : 2.6f));
@@ -2279,11 +2319,12 @@ namespace Palace
 
                 seat.SetHandCount(Mathf.Max(0, p.Hand.Count - (pendingCards.TryGetValue(i, out int flying) ? flying : 0)));
                 seat.SetFinished(p.FinishPosition);
+                seat.RestMood(RestingMood(p));
 
                 // Down to the very last card (hand and table together): the big LAST CARD announcement.
                 int total = p.TotalCards;
                 if (lastTotals.TryGetValue(i, out int before) && before > 1 && total == 1 && !p.IsFinished && s.Phase != GamePhase.GameOver && s.Phase != GamePhase.Swapping)
-                    StartCoroutine(LastCardBanner.Play(hudRoot, p.Name, mine));
+                    StartCoroutine(LastCardBanner.Play(hudRoot, p.Name, mine, CharacterAt(i)?.Picture));
                 lastTotals[i] = total;
                 seat.SetLastCard(total == 1 && !p.IsFinished);
                 // While swapping, everyone who isn't ready yet is highlighted.
@@ -2621,6 +2662,7 @@ namespace Palace
                 if (e.Type == GameEventType.PileBurned || e.Type == GameEventType.PlayerFinished) table.World.Stir();
             }
             MaybeBotReaction(e);
+            FacesReact(e);
             string who = e.Player >= 0 && e.Player < s.Players.Count ? s.Players[e.Player].Name : "";
             Vector2 centre = table.DiscardPoint + new Vector2(-120f, 226f); // above the line saying which way play goes, below the top seats
 
@@ -2833,7 +2875,7 @@ namespace Palace
                         RefreshAll();
                         yield return LastCardBanner.PlayWin(hudRoot, s.Players[e.Player].Name, e.Player == localPlayer,
                             CelebrationOf(e.Player) == CelebrationStyle.Melody && GameSettings.AnimationScale > 0f, // the melody is the win sound
-                            CelebrationOf(e.Player) == CelebrationStyle.TakeFlight && GameSettings.AnimationScale > 0f);
+                            CelebrationOf(e.Player) == CelebrationStyle.TakeFlight && GameSettings.AnimationScale > 0f, CharacterAt(e.Player)?.Picture);
                         if (e.Player == localPlayer) finishSeen = true;
                         break;
                     }
@@ -2842,7 +2884,7 @@ namespace Palace
                     {
                         // The Shedhead gets the big banner too (it plays its own sound).
                         RefreshAll();
-                        yield return LastCardBanner.PlayShedhead(hudRoot, s.Players[e.Player].Name, e.Player == localPlayer);
+                        yield return LastCardBanner.PlayShedhead(hudRoot, s.Players[e.Player].Name, e.Player == localPlayer, CharacterAt(e.Player)?.Picture);
                         break;
                     }
                     string text = e.Player == localPlayer
@@ -2955,7 +2997,7 @@ namespace Palace
             comboPlayer = e.Player;
             string words = combo >= 2 ? Loc.F("COMBO x{0}", combo) : e.Cards.Count == 2 ? "PAIR!" : e.Cards.Count == 3 ? "TRIPLE!" : null;
             if (words == null || Tween.SpeedMultiplier > 1.5f) return; // not at x2 or x4 (normal speed is 1.25)
-            fx.Tag(Loc.T(words), table.DiscardPoint + new Vector2(230f, 88f), combo >= 2 ? combo : e.Cards.Count - 1);
+            fx.Tag(combo >= 2 ? words.Replace(" x", "\nx") : Loc.T(words), table.DiscardPoint + new Vector2(236f, combo >= 2 ? 128f : 104f), combo >= 2 ? combo : e.Cards.Count - 1);
             if (e.Player == localPlayer) AudioManager.PlayCoin(combo * 2 + e.Cards.Count, 0.6f);
         }
 
@@ -3680,7 +3722,7 @@ namespace Palace
             }
             var order = s.FinishOrder.Select((p, i) => new ResultsScreen.Seat
             {
-                Name = s.Players[p].Name, Picture = PortraitOf(p), Frame = LookFor(p).Frame, Me = p == localPlayer, Last = i == n - 1,
+                Name = s.Players[p].Name, Picture = PortraitOf(p), Character = CharacterAt(p)?.Picture, Frame = LookFor(p).Frame, Me = p == localPlayer, Last = i == n - 1,
                 Friend = CanBefriend(p) ? (parent, at) => FriendButton(parent, p, at) : likeOnline && p != localPlayer ? (parent, at) => UIKit.Button(parent, "+ Friend", new Vector2(140f, 46f), at, null, true, 22f) : (Action<Transform, Vector2>)null
             }).ToList();
             var panel = ResultsScreen.Podium(resultsArea, showProgress ? -(ResultsScreen.RightWidth + ResultsScreen.Gap) * 0.5f : 0f, height, title, subtitle, order, IsNetworked || likeOnline);

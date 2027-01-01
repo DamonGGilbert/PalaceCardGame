@@ -91,7 +91,7 @@ namespace Palace
                     break;
                 }
             }
-            if (r.ItemId == null) { picture = FxSprites.Coin; tint = new Color(1f, 0.82f, 0.3f); size = new Vector2(100f, 100f); }
+            if (r.ItemId == null) { picture = GameArt.Coin; tint = Color.white; size = new Vector2(100f, 100f); }
             if (item is FrameSkin)
             {
                 var disc = UIBuild.Image("Picture", t, UIKit.CircleSprite, new Color(0.25f, 0.18f, 0.12f), new Vector2(104f, 104f), new Vector2(0f, 28f));

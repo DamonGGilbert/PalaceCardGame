@@ -97,52 +97,6 @@ namespace Palace
             Lay(ref c, body, d, px);
         }
 
-        // The engine from the front, coming straight at you: glowing eyes, bared teeth and a blazing lamp.
-        public static Color TrainFront(Vector2 p, float px, float glare)
-        {
-            float mx = Mathf.Abs(p.x);
-            var m = V(mx, p.y);
-            Color c = Color.clear, red = C(0x7A1420);
-            // the chimney, cab and boiler
-            Plate(ref c, Solid(Iron * 0.8f), EmojiArt.Box(p - V(0f, 0.2f), V(0.66f, 0.42f), 0.08f), px);
-            Lay(ref c, LampGlow, EmojiArt.Box(m - V(0.575f, 0.38f), V(0.045f, 0.11f), 0.02f), px);
-            Plate(ref c, Iron, Mathf.Max(mx - Mathf.Lerp(0.11f, 0.17f, Mathf.Clamp01((p.y - 0.62f) * 3.4f)), Mathf.Max(0.5f - p.y, p.y - 0.96f)), px);
-            float r = V(p.x, p.y - 0.14f).magnitude;
-            Plate(ref c, Color.Lerp(Iron, C(0x2F4A5C), Mathf.Clamp01(0.5f + p.y)), r - 0.52f, px);
-            float bolt = Mathf.Repeat(Mathf.Atan2(p.y - 0.14f, p.x) / (Mathf.PI * 2f) * 16f, 1f) - 0.5f; // rivets round the door
-            Lay(ref c, Spectre, V(bolt * 0.18f, r - 0.455f).magnitude - 0.022f, px);
-            Lay(ref c, C(0x0A1219), r - 0.4f, px);
-            Lay(ref c, Color.Lerp(C(0x101C26), C(0x24394A), Mathf.Clamp01(0.4f + p.y)), r - 0.375f, px);
-            // the eyes
-            Vector2 e = Turn(m - V(0.17f, 0.2f), 20f);
-            float eye = Mathf.Max(Oval(e, 0f, 0f, 0.13f, 0.1f), e.y - 0.05f);
-            Color halo = Spectre;
-            halo.a = Mathf.Exp(-Mathf.Max(0f, eye) * 13f) * 0.6f * glare * Mathf.Clamp01((0.39f - r) * 20f);
-            c = Over2(c, halo);
-            Lay(ref c, Color.Lerp(Spectre, Color.white, Mathf.Clamp01(0.9f - e.magnitude * 8f) * glare), eye, px);
-            // the grille, like teeth
-            float smile = p.y + 0.07f - 0.35f * p.x * p.x, teeth = Mathf.Max(Mathf.Abs(smile) - 0.075f, mx - 0.25f);
-            Lay(ref c, C(0x04100F), teeth - 0.025f, px);
-            Lay(ref c, Pale, Mathf.Max(teeth, 0.012f - Mathf.Abs(Mathf.Repeat(p.x * 12f + 0.5f, 1f) - 0.5f) / 12f), px);
-            Lay(ref c, C(0x04100F), Mathf.Max(teeth, Mathf.Abs(smile) - 0.008f), px);
-            // the buffer beam and the cowcatcher
-            Plate(ref c, red, EmojiArt.Box(p - V(0f, -0.42f), V(0.68f, 0.085f), 0.02f), px);
-            Plate(ref c, C(0x8FA6AE), Circle(m, 0.48f, -0.42f, 0.1f), px);
-            Lay(ref c, C(0x3A4C56), Circle(m, 0.48f, -0.42f, 0.055f), px);
-            float skirt = Mathf.Max(Mathf.Max(p.y + 0.52f, -0.94f - p.y), mx - 0.36f - (-0.52f - p.y) * 0.55f);
-            if (skirt < 0.06f)
-            {
-                float slat = Mathf.Abs(Mathf.Repeat(p.x / (0.36f + (-0.52f - p.y) * 0.55f) * 4f, 1f) - 0.5f);
-                Plate(ref c, slat > 0.32f ? C(0x050B10) : Color.Lerp(C(0x31505E), Iron, slat * 3f), skirt, px);
-            }
-            float lamp = Circle(p, 0f, 0.62f, 0.13f);
-            Plate(ref c, C(0xB08A3C), lamp, px);
-            Lay(ref c, Color.Lerp(LampGlow, Color.white, Mathf.Clamp01(1.2f - V(p.x, p.y - 0.62f).magnitude * 9f)), lamp + 0.035f, px);
-            Color shine = C(0xFFE9B0);
-            shine.a = Mathf.Exp(-V(p.x, p.y - 0.62f).magnitude * 7f) * 0.8f * glare;
-            return Over2(c, shine);
-        }
-
         // The engine from the side, heading right, without its wheels. The rail is at -0.6.
         public static Color TrainSide(Vector2 p, float px)
         {

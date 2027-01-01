@@ -24,31 +24,31 @@ namespace Palace
         }
 
         // The LAST CARD banner. Gold for you, red for everyone else.
-        public static IEnumerator Play(RectTransform parent, string playerName, bool isYou)
+        public static IEnumerator Play(RectTransform parent, string playerName, bool isYou, string face = null)
         {
             int token = generation;
             while (current != null) yield return null; // one at a time
             if (token != generation) yield break;     // a bigger banner came along: this one is old news
-            yield return Run(parent, playerName, isYou, Kind.LastCard, token);
+            yield return Run(parent, playerName, isYou, Kind.LastCard, token, face: face);
         }
 
         // The WINNER banner, for the first player out. Gold, bigger, with a couple of proud pulses.
-        public static IEnumerator PlayWin(RectTransform parent, string playerName, bool isYou, bool hasOwnTune = false, bool hasOwnCrown = false) =>
-            TakeOver(parent, playerName, isYou, Kind.Win, hasOwnTune, hasOwnCrown);
+        public static IEnumerator PlayWin(RectTransform parent, string playerName, bool isYou, bool hasOwnTune = false, bool hasOwnCrown = false, string face = null) =>
+            TakeOver(parent, playerName, isYou, Kind.Win, hasOwnTune, hasOwnCrown, face);
 
         // The SHEDHEAD banner, for the player left holding cards. Purple; the title drops in and droops.
-        public static IEnumerator PlayShedhead(RectTransform parent, string playerName, bool isYou) =>
-            TakeOver(parent, playerName, isYou, Kind.Shedhead);
+        public static IEnumerator PlayShedhead(RectTransform parent, string playerName, bool isYou, string face = null) =>
+            TakeOver(parent, playerName, isYou, Kind.Shedhead, false, false, face);
 
-        private static IEnumerator TakeOver(RectTransform parent, string playerName, bool isYou, Kind kind, bool hasOwnTune = false, bool hasOwnCrown = false)
+        private static IEnumerator TakeOver(RectTransform parent, string playerName, bool isYou, Kind kind, bool hasOwnTune, bool hasOwnCrown, string face)
         {
             int token = ++generation; // cuts short whatever is showing
             while (current != null) yield return null;
             if (token != generation) yield break;
-            yield return Run(parent, playerName, isYou, kind, token, hasOwnTune, hasOwnCrown);
+            yield return Run(parent, playerName, isYou, kind, token, hasOwnTune, hasOwnCrown, face);
         }
 
-        private static IEnumerator Run(RectTransform parent, string playerName, bool isYou, Kind kind, int token, bool hasOwnTune = false, bool hasOwnCrown = false)
+        private static IEnumerator Run(RectTransform parent, string playerName, bool isYou, Kind kind, int token, bool hasOwnTune = false, bool hasOwnCrown = false, string face = null)
         {
             if (parent == null) yield break;
             bool win = kind == Kind.Win, shed = kind == Kind.Shedhead, big = win || shed;
@@ -67,7 +67,7 @@ namespace Palace
             var holder = UIBuild.Rect("Holder", root, new Vector2(2600f, bandH + 40f), new Vector2(0f, y));
 
             // The band, two accent stripes and a light glint.
-            var band = UIBuild.Image("Band", holder, null, new Color(0.04f, 0.04f, 0.06f, 0.9f), new Vector2(0f, bandH), Vector2.zero);
+            var band = UIBuild.Image("Band", holder, null, new Color(0.075f, 0.04f, 0.02f, 0.93f), new Vector2(0f, bandH), Vector2.zero);
             float stripeH = big ? 9f : 7f;
             var stripeTop = UIBuild.Image("StripeTop", holder, null, accent, new Vector2(2600f, stripeH), new Vector2(-2600f, bandH * 0.5f));
             var stripeBottom = UIBuild.Image("StripeBottom", holder, null, accent, new Vector2(2600f, stripeH), new Vector2(2600f, -bandH * 0.5f));
@@ -81,9 +81,20 @@ namespace Palace
             if (win)
             {
                 glow = UIBuild.Image("Glow", band.transform, FxSprites.Dot, new Color(1f, 0.66f, 0.12f, 0f), new Vector2(1700f, 620f), Vector2.zero);
-                crown = UIBuild.Image("Crown", holder, BurnArt.GoldCrown, new Color(1f, 1f, 1f, 0f), Vector2.one * 230f, new Vector2(0f, bandH * 0.5f + 74f));
+                crown = UIBuild.Image("Crown", holder, GameArt.Crown, new Color(1f, 1f, 1f, 0f), Vector2.one * 230f, new Vector2(0f, bandH * 0.5f + 74f));
                 glow.raycastTarget = crown.raycastTarget = false;
                 crown.enabled = !hasOwnCrown; // Take Flight brings its own
+            }
+
+            if (face != null)
+            {
+                // A computer character, looking how they feel about it.
+                var cast = CastFace.Create(holder, face, bandH * 0.92f, new Vector2(-650f, 0f), win ? Mood.Happy : shed ? Mood.Lose : Mood.Worry);
+                if (UIMotion.Enabled)
+                {
+                    cast.Place.localScale = Vector3.zero;
+                    CoroutineHost.Run(Tween.Run(0.5f, t => { if (cast != null) cast.Place.localScale = Vector3.one * (t < 0.3f ? 0f : UIMotion.BackOut((t - 0.3f) / 0.7f)); }, x => x));
+                }
             }
 
             string name = (playerName ?? "").ToUpperInvariant();

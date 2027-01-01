@@ -76,6 +76,7 @@ namespace Palace
             bool uiText = true)
         {
             var tmp = Rect(name, parent, size, position).gameObject.AddComponent<TextMeshProUGUI>();
+            if (font == null) font = UIKit.Font; // one lettering everywhere
             if (font == null && TMP_Settings.instance != null) font = TMP_Settings.defaultFontAsset;
             if (font != null) tmp.font = font;
             // UI text is scaled (Settings > Text size). Card indices are not.

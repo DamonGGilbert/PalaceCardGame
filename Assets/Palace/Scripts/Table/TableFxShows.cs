@@ -591,7 +591,7 @@ namespace Palace
                 frog.rectTransform.localScale = new Vector3(full * (1f + squash), (0.5f + 0.5f * full) * (1f - squash), 1f);
             }
 
-            Vector2 Mouth() => feet + new Vector2(size * 0.20f * full, size * 0.5f * (0.5f + 0.5f * full));
+            Vector2 Mouth() => feet + new Vector2(size * 0.03f * full, size * 0.48f * (0.5f + 0.5f * full));
 
             Sound(Sfx.Boing, 0.6f);
             yield return Act(s, 0.4f, t =>
@@ -807,14 +807,12 @@ namespace Palace
         {
             float u = s.H;
             Vector2 floor = s.C + new Vector2(0f, -u * 0.52f), goal = floor + new Vector2(0f, u * 0.12f);
-            var chest = s.Prop(BurnArt.ChestOpen, Color.white, Vector2.one * (u * 1.35f), floor);
+            var chest = s.Prop(GameArt.ChestOpen, Color.white, Vector2.one * (u * 1.35f), floor);
             chest.rectTransform.localScale = Vector3.zero;
             var coins = new List<Image>();
             for (int i = 0; i < s.N; i++)
             {
-                var coin = s.Prop(UIKit.CircleSprite, new Color(0.62f, 0.38f, 0.04f), Vector2.one * (u * 0.72f), s.Homes[i]);
-                UIBuild.Image("Face", coin.transform, FxSprites.Coin, new Color(1f, 0.83f, 0.25f), Vector2.one * (u * 0.70f), Vector2.zero).raycastTarget = false;
-                UIBuild.Image("Star", coin.transform, FxSprites.Star, new Color(1f, 0.95f, 0.65f), Vector2.one * (u * 0.34f), Vector2.zero).raycastTarget = false;
+                var coin = s.Prop(GameArt.Coin, Color.white, Vector2.one * (u * 0.74f), s.Homes[i]);
                 coin.gameObject.SetActive(false);
                 coins.Add(coin);
             }
@@ -851,7 +849,7 @@ namespace Palace
                 chest.rectTransform.localScale = new Vector3(up * (1f + 0.10f * bump), up * (1f - 0.12f * bump), 1f);
             });
             if (s.Root == null) yield break;
-            chest.sprite = BurnArt.ChestShut; // clunk
+            chest.sprite = GameArt.ChestShut; // clunk
             Sound(Sfx.Kick, 0.7f);
             Spray(floor + new Vector2(0f, u * 0.2f), FxSprites.Star, new Color(1f, 0.85f, 0.3f), 14, u * 2.4f, u * 0.2f, 0.7f);
             yield return Act(s, 0.45f, t =>
@@ -1017,7 +1015,7 @@ namespace Palace
         {
             float u = s.H;
             Vector2 lair = s.C + new Vector2(-s.Half - u * 0.78f, u * 0.10f);
-            var head = s.Prop(BurnArt.Dragon, Color.clear, Vector2.one * (u * 1.9f), lair);
+            var head = s.Prop(BurnArt.Dragon(false), Color.clear, Vector2.one * (u * 1.9f), lair);
             bool roared = false;
             yield return Act(s, 1.75f, t =>
             {
@@ -1027,12 +1025,13 @@ namespace Palace
                 head.rectTransform.anchoredPosition = at;
                 head.rectTransform.localEulerAngles = new Vector3(0f, 0f, fire ? -6f : 12f * breath * (1f - leave)); // rears back, then lets go
                 head.color = new Color(1f, 1f, 1f, Mathf.Clamp01(t * 10f) * (1f - leave));
+                head.sprite = BurnArt.Dragon(fire);
                 if (fire && !roared)
                 {
                     roared = true;
                     Sound(Sfx.Roar, 0.9f);
                 }
-                Vector2 mouth = at + new Vector2(u * 0.55f, -u * 0.12f);
+                Vector2 mouth = at + new Vector2(u * 0.50f, -u * 0.02f);
                 for (int k = 0; k < (fire ? 5 : 0); k++)
                 {
                     float far = s.C.x + s.Half + u * 0.3f - mouth.x, life = Random.Range(0.4f, 0.62f);

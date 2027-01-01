@@ -35,7 +35,7 @@ namespace Palace
             }
             bling.plate = Part("CoinPlate", null, ShopLook.PlateColour, true);
             ShopLook.Round(bling.plate.GetComponent<Image>(), 31f);
-            bling.coin = Part("Coin", BurnArt.BigCoin, Color.white, false);
+            bling.coin = Part("Coin", GameArt.Coin, Color.white, false);
             bling.coinImage = bling.coin.GetComponent<Image>();
             UIBuild.OwnCanvas(bling.coin.gameObject); // it turns every frame
             bling.glintImage = UIBuild.Image("Glint", bling.coin, FxSprites.Sparkle, Color.clear, Vector2.one * 46f, new Vector2(12f, 14f));
@@ -75,7 +75,7 @@ namespace Palace
             var number = UIKit.Label(row, "+" + amount, 40f, new Vector2(200f, 56f), new Vector2(-95f, 0f), TextAlignmentOptions.Left, UIKit.Gold, true);
             UIKit.Label(row, Loc.F("you have {0}", Cosmetics.Amount(total)), 25f, new Vector2(300f, 44f), new Vector2(170f, -2f), TextAlignmentOptions.Left, UIKit.Muted);
             var glow = UIBuild.Image("Glow", row, FxSprites.Dot, new Color(1f, 0.75f, 0.25f, 0f), Vector2.one * 170f, new Vector2(-240f, 0f));
-            var coin = UIBuild.Image("Coin", row, BurnArt.BigCoin, Color.white, Vector2.one * 56f, new Vector2(-240f, 0f));
+            var coin = UIBuild.Image("Coin", row, GameArt.Coin, Color.white, Vector2.one * 56f, new Vector2(-240f, 0f));
             glow.raycastTarget = coin.raycastTarget = false;
             if (UIMotion.Enabled && amount > 0) CoroutineHost.Run(Pour(row, number, coin.rectTransform, glow, amount));
         }
@@ -89,7 +89,7 @@ namespace Palace
             var text = UIKit.Label(row, "<color=#FFD152>+" + amount + "</color>  " + what, 28f, new Vector2(400f, 46f), new Vector2(28f, 0f), TextAlignmentOptions.Left, Color.white, true);
             text.textWrappingMode = TextWrappingModes.NoWrap;
             TextBacking.Add(text);
-            var coin = UIBuild.Image("Coin", row, BurnArt.BigCoin, Color.white, Vector2.one * 48f, new Vector2(-204f, 0f));
+            var coin = UIBuild.Image("Coin", row, GameArt.Coin, Color.white, Vector2.one * 48f, new Vector2(-204f, 0f));
             coin.raycastTarget = false;
             CoroutineHost.Run(Drift(row, group, coin.rectTransform, at));
         }
@@ -123,7 +123,7 @@ namespace Palace
             for (int i = 0; i < count; i++)
             {
                 float a = Random.Range(0.1f, 0.9f) * Mathf.PI;
-                var img = UIBuild.Image("Bit", row, BurnArt.BigCoin, Color.white, Vector2.one * Random.Range(40f, 56f), new Vector2(0f, -120f));
+                var img = UIBuild.Image("Bit", row, GameArt.Coin, Color.white, Vector2.one * Random.Range(40f, 56f), new Vector2(0f, -120f));
                 img.raycastTarget = false;
                 coins.Add((img.rectTransform, new Vector2(Mathf.Cos(a) * Random.Range(120f, 330f), Mathf.Sin(a) * Random.Range(40f, 190f) - 120f), 0.42f + i * 0.055f));
             }

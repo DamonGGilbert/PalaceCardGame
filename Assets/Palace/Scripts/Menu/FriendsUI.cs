@@ -15,18 +15,22 @@ namespace Palace
         private static readonly Color Disc = new Color(0.3f, 0.22f, 0.14f);
 
         // A picture (or initial) with its frame round it.
-        public static void Avatar(Transform parent, int avatar, string frameId, string name, Vector2 pos, float size, Sprite picture = null)
+        public static void Avatar(Transform parent, int avatar, string frameId, string name, Vector2 pos, float size, string character = null)
         {
             var disc = UIBuild.Image("Avatar", parent, UIKit.CircleSprite, Disc, Vector2.one * size, pos);
             disc.raycastTarget = false;
-            Sprite pic = picture != null ? picture : avatar >= 0 ? AvatarArt.Get(avatar) : null;
-            if (pic != null) UIBuild.Image("Picture", disc.transform, pic, Color.white, Vector2.one * size, Vector2.zero).raycastTarget = false;
+            Sprite pic = avatar >= 0 ? AvatarArt.Get(avatar) : null;
+            if (character != null) disc.enabled = false; // their face goes on last, over the frame
+            else if (pic != null) UIBuild.Image("Picture", disc.transform, pic, Color.white, Vector2.one * size, Vector2.zero).raycastTarget = false;
             else UIKit.Label(disc.transform, string.IsNullOrEmpty(name) ? "?" : name.Substring(0, 1).ToUpperInvariant(), size * 0.5f, Vector2.one * size, Vector2.zero, TextAlignmentOptions.Center, UIKit.Text, true);
             var frame = AvatarFrames.Items.FirstOrDefault(f => f.id == frameId) as FrameSkin;
-            if (frame == null || frame.Sprite == null) return;
-            var ring = UIBuild.Image("Frame", parent, frame.Sprite, Color.white, Vector2.one * (size / AvatarFrames.Inner * 1.04f), pos);
-            ring.raycastTarget = false;
-            FrameAnimator.Apply(ring, frame);
+            if (frame != null && frame.Sprite != null)
+            {
+                var ring = UIBuild.Image("Frame", parent, frame.Sprite, Color.white, Vector2.one * (size / AvatarFrames.Inner * 1.04f), pos);
+                ring.raycastTarget = false;
+                FrameAnimator.Apply(ring, frame);
+            }
+            if (character != null) CastFace.Create(parent, character, size, pos);
         }
 
         // One line that shrinks to fit.

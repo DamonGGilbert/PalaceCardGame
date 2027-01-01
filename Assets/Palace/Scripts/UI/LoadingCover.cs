@@ -18,7 +18,7 @@ namespace Palace
 
         private CanvasGroup group;
         private TextMeshProUGUI line;
-        private RectTransform[] cards;
+        private RectTransform[] faces;
         private float shownAt;
         private bool hiding;
 
@@ -39,25 +39,21 @@ namespace Palace
 
             var cover = go.AddComponent<LoadingCover>();
             cover.group = go.AddComponent<CanvasGroup>();
-            var bg = UIBuild.StretchImage("Backdrop", go.transform, null, new Color(0.035f, 0.045f, 0.06f, 1f));
+            var bg = UIBuild.StretchImage("Backdrop", go.transform, null, new Color(0.075f, 0.042f, 0.03f, 1f));
             bg.raycastTarget = true; // no taps reach the table until it's ready
             var glow = UIBuild.Image("Glow", go.transform, FxSprites.Dot, new Color(0.95f, 0.76f, 0.3f, 0.12f), new Vector2(1100f, 700f), new Vector2(0f, 40f));
             glow.raycastTarget = false;
 
-            // Three card backs fanning gently, like a deck being shuffled.
-            cover.cards = new RectTransform[3];
+            // Three of the gang, waiting for their cards.
+            cover.faces = new RectTransform[3];
+            int first = Random.Range(0, CharacterArt.Cast.Length);
             for (int i = 0; i < 3; i++)
             {
-                var card = UIBuild.Image("Card" + i, go.transform, UIKit.PanelSprite, new Color(0.55f, 0.12f, 0.12f, 1f), new Vector2(92f, 130f), new Vector2(0f, 120f));
-                card.type = UIKit.PanelSprite != null ? Image.Type.Sliced : Image.Type.Simple;
-                card.raycastTarget = false;
-                var inner = UIBuild.Image("Edge", card.transform, UIKit.PanelSprite, new Color(0.95f, 0.76f, 0.3f, 0.9f), new Vector2(76f, 114f), Vector2.zero);
-                inner.type = card.type;
-                inner.raycastTarget = false;
-                var face = UIBuild.Image("Back", inner.transform, UIKit.PanelSprite, new Color(0.45f, 0.08f, 0.1f, 1f), new Vector2(68f, 106f), Vector2.zero);
-                face.type = card.type;
+                string who = CharacterArt.Cast[(first + i * 3) % CharacterArt.Cast.Length];
+                var face = UIBuild.Image("Face" + i, go.transform, CharacterArt.Face(who, i == 1 ? Mood.Happy : Mood.Idle), Color.white, Vector2.one * 190f, Vector2.zero);
                 face.raycastTarget = false;
-                cover.cards[i] = card.rectTransform;
+                cover.faces[i] = face.rectTransform;
+                cover.Place(i, 0f);
             }
 
             var title = UIBuild.Text("Title", go.transform, Loc.T("Getting the table ready…"), 56f, UIKit.Gold, new Vector2(1400f, 90f),
@@ -132,12 +128,13 @@ namespace Palace
 
             line.text = Loc.T("Shuffling the cards") + new string('.', 1 + (int)(age * 3f) % 3);
             if (!UIMotion.Enabled) return;
-            for (int i = 0; i < cards.Length; i++)
-            {
-                float wave = Mathf.Sin(now * 3.2f + i * 2.1f);
-                cards[i].anchoredPosition = new Vector2((i - 1) * 46f + wave * 14f, 120f + Mathf.Abs(wave) * 10f);
-                cards[i].localRotation = Quaternion.Euler(0f, 0f, (1 - i) * 12f + wave * 6f);
-            }
+            for (int i = 0; i < faces.Length; i++) Place(i, Mathf.Max(0f, Mathf.Sin(now * 4f - i * 1.1f))); // they hop one after the other
+        }
+
+        private void Place(int i, float hop)
+        {
+            faces[i].anchoredPosition = new Vector2((i - 1) * 205f, 130f + hop * 34f);
+            faces[i].localScale = new Vector3(1f - hop * 0.04f, 1f + hop * 0.05f, 1f);
         }
 
         private void OnDestroy()

@@ -233,7 +233,7 @@ namespace Palace
             var handleArea = UIBuild.Stretch("Handle Area", root);
             handleArea.offsetMin = new Vector2(16f, 0f);
             handleArea.offsetMax = new Vector2(-16f, 0f);
-            var handle = UIBuild.Image("Handle", handleArea, CircleSprite, Color.white, new Vector2(40f, 0f), Vector2.zero);
+            var handle = UIBuild.Image("Handle", handleArea, CircleSprite, new Color(1f, 0.93f, 0.78f), new Vector2(40f, 0f), Vector2.zero);
             handle.rectTransform.sizeDelta = new Vector2(40f, 0f);
             handle.raycastTarget = true;
 

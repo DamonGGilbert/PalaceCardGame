@@ -143,14 +143,6 @@ namespace Palace
         }
 
         private static readonly Vector2[] AceFoot = { V(0f, 0.0f), V(0.09f, -0.25f), V(-0.09f, -0.25f) };
-
-        // How far outside a sharp four-pointed star a point is.
-        public static float SharpStar(Vector2 p)
-        {
-            float s = Mathf.Sqrt(Mathf.Abs(p.x)) + Mathf.Sqrt(Mathf.Abs(p.y));
-            return (s * s - 1f) * 0.4f;
-        }
-
     }
 
     // Two wings built feather by feather, so every feather moves by itself.

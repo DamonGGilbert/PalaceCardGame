@@ -14,6 +14,7 @@ namespace Palace
         {
             public string Name;
             public Sprite Picture;                       // null: their initial
+            public string Character;                     // a computer character, with a face of their own
             public FrameSkin Frame;
             public bool Me, Last;
             public Action<Transform, Vector2> Friend;    // online: puts an "add friend" button (140 x 46) there
@@ -22,8 +23,9 @@ namespace Palace
         public const float LeftWidth = 780f, RightWidth = 820f, Gap = 20f, HeroHeight = 150f;
         private const float Space = 14f, Base = 500f; // the podium's foot, down from the top
 
-        private static readonly Color Glass = new Color(0.062f, 0.070f, 0.115f, 1f), Sunken = new Color(1f, 1f, 1f, 0.07f);
-        private static readonly Color Sun = new Color(1f, 0.80f, 0.32f), Sky = new Color(0.5f, 0.68f, 1f), Mint = new Color(0.36f, 0.88f, 0.74f), Mine = new Color(0.45f, 0.82f, 1f), Quiet = new Color(0.68f, 0.72f, 0.82f);
+        private static readonly Color Sunken = new Color(0.05f, 0.02f, 0f, 0.3f);
+        private static Color Sun => UIKit.Gold;
+        private static Color Quiet => UIKit.Muted;
 
         public static float HeightFor(int players, bool online)
         {
@@ -34,25 +36,12 @@ namespace Palace
         public static void Warm()
         {
             for (int i = 0; i < 3; i++) _ = BurnArt.PodiumBlock(i);
-            _ = BurnArt.ChestOpen;
+            _ = GameArt.ChestOpen;
             _ = BurnArt.LevelRing;
         }
 
-        // Dark glass with a thin bright edge.
-        private static RectTransform Card(Transform parent, Vector2 size, Vector2 at, Color edge)
-        {
-            Image Rounded(string name, Transform under, Color c, Vector2 s, Vector2 p)
-            {
-                var img = UIBuild.Image(name, under, FxSprites.Bubble, c, s, p);
-                img.type = Image.Type.Sliced;
-                img.pixelsPerUnitMultiplier = 0.9f;
-                return img;
-            }
-            edge.a = 0.55f;
-            var rim = Rounded("Card", parent, edge, size, at);
-            rim.raycastTarget = true;
-            return Rounded("Glass", rim.transform, Glass, size - Vector2.one * 5f, Vector2.zero).rectTransform;
-        }
+        // The same wood as the menus.
+        private static RectTransform Card(Transform parent, Vector2 size, Vector2 at) => UIKit.Panel(parent, size, at).rectTransform;
 
         private static Image Pill(Transform parent, Color c, Vector2 size, Vector2 at)
         {
@@ -68,14 +57,15 @@ namespace Palace
             label.characterSpacing = 6f;
         }
 
-        private static void Portrait(Transform parent, Seat seat, float size, Vector2 at)
+        private static void Portrait(Transform parent, Seat seat, float size, Vector2 at, bool first = false)
         {
-            var disc = UIBuild.Image("Avatar", parent, UIKit.CircleSprite, new Color(0.24f, 0.26f, 0.36f), Vector2.one * size, at);
-            if (seat.Picture != null) UIBuild.Image("Picture", disc.transform, seat.Picture, Color.white, Vector2.one * size, Vector2.zero);
+            var disc = UIBuild.Image("Avatar", parent, UIKit.CircleSprite, new Color(0.3f, 0.22f, 0.14f), Vector2.one * size, at);
+            if (seat.Character != null) disc.enabled = false;
+            else if (seat.Picture != null) UIBuild.Image("Picture", disc.transform, seat.Picture, Color.white, Vector2.one * size, Vector2.zero);
             else UIKit.Label(disc.transform, string.IsNullOrEmpty(seat.Name) ? "?" : seat.Name.Substring(0, 1).ToUpperInvariant(), size * 0.5f, Vector2.one * size, Vector2.zero, TextAlignmentOptions.Center, Color.white, true);
-            if (seat.Frame == null || !seat.Frame.HasRing) return;
-            var ring = UIBuild.Image("Frame", parent, seat.Frame.Sprite, Color.white, Vector2.one * (size / AvatarFrames.Inner * 1.04f), at);
-            FrameAnimator.Apply(ring, seat.Frame);
+            if (seat.Frame != null && seat.Frame.HasRing)
+                FrameAnimator.Apply(UIBuild.Image("Frame", parent, seat.Frame.Sprite, Color.white, Vector2.one * (size / AvatarFrames.Inner * 1.04f), at), seat.Frame);
+            if (seat.Character != null) CastFace.Create(parent, seat.Character, size, at, seat.Last ? Mood.Lose : first ? Mood.Happy : Mood.Idle);
         }
 
         private static TextMeshProUGUI NameLabel(Transform parent, Seat seat, float letters, Vector2 size, Vector2 at, TextAlignmentOptions align, Color c)
@@ -94,11 +84,11 @@ namespace Palace
         // The finishing order. Returns the card, for the buttons along its foot.
         public static RectTransform Podium(Transform area, float x, float height, string title, string subtitle, List<Seat> order, bool online)
         {
-            var card = Card(area, new Vector2(LeftWidth, height), new Vector2(x, 0f), Sun);
+            var card = Card(area, new Vector2(LeftWidth, height), new Vector2(x, 0f));
             float top = height * 0.5f, foot = top - Base;
-            var stage = UIBuild.Rect("Stage", card, new Vector2(LeftWidth - 10f, Base - 6f), new Vector2(0f, top - 6f - (Base - 6f) * 0.5f)); // everything on it rises from behind its foot
+            var stage = UIBuild.Rect("Stage", card, new Vector2(LeftWidth - 24f, Base - 10f), new Vector2(0f, foot + (Base - 10f) * 0.5f)); // everything on it rises from behind its foot
             stage.gameObject.AddComponent<RectMask2D>();
-            float floor = -(Base - 6f) * 0.5f;
+            float floor = -(Base - 10f) * 0.5f;
             UIBuild.Image("Glow", stage, FxSprites.Dot, new Color(1f, 0.62f, 0.2f, 0.34f), new Vector2(1000f, 620f), new Vector2(0f, floor + 230f));
             var rays = UIBuild.Image("Rays", stage, FxSprites.Rays, new Color(1f, 0.8f, 0.4f, 0.2f), Vector2.one * 980f, new Vector2(0f, floor + 250f));
             UIBuild.OwnCanvas(rays.gameObject);
@@ -120,14 +110,14 @@ namespace Palace
                 float tall = new[] { 178f, 134f, 104f }[i], face = new[] { 134f, 112f, 104f }[i], at = order.Count == 2 ? new[] { -0.5f, 0.5f }[i] * wide : new[] { 0f, -1f, 1f }[i] * (wide + 4f);
                 var step = UIBuild.Rect("Step" + (i + 1), stage, new Vector2(wide, tall), new Vector2(at, floor + tall * 0.5f));
                 steps.Add(step);
-                if (seat.Me) UIBuild.Image("MyGlow", step, FxSprites.Dot, new Color(0.3f, 0.75f, 1f, 0.6f), Vector2.one * face * 2.1f, new Vector2(0f, tall * 0.5f + face * 0.55f));
-                Portrait(step, seat, face, new Vector2(0f, tall * 0.5f + face * 0.62f));
+                if (seat.Me) UIBuild.Image("MyGlow", step, FxSprites.Dot, new Color(1f, 0.82f, 0.36f, 0.75f), Vector2.one * face * 2.2f, new Vector2(0f, tall * 0.5f + face * 0.55f));
+                Portrait(step, seat, face, new Vector2(0f, tall * 0.5f + face * 0.62f), i == 0);
                 UIBuild.Image("Block", step, BurnArt.PodiumBlock(i), Color.white, new Vector2(wide, tall), Vector2.zero);
                 NameLabel(step, seat, 27f, new Vector2(wide - 26f, 36f), new Vector2(0f, tall * 0.5f - 30f), TextAlignmentOptions.Center, new Color(0.13f, 0.08f, 0.04f));
                 float room = tall - 52f;
                 UIKit.Label(step, (i + 1).ToString(), room * 0.74f, new Vector2(wide, room), new Vector2(0f, -tall * 0.5f + room * 0.5f), TextAlignmentOptions.Center, new Color(0.16f, 0.09f, 0.03f, 0.62f), true);
                 if (seat.Last) ShedheadTag(step, new Vector2(0f, tall * 0.5f + 8f));
-                if (i == 0) crown = UIBuild.Image("Crown", step, BurnArt.GoldCrown, Color.white, Vector2.one * 88f, new Vector2(4f, tall * 0.5f + face * 1.18f + 8f)).rectTransform;
+                if (i == 0) crown = UIBuild.Image("Crown", step, GameArt.Crown, Color.white, Vector2.one * 88f, new Vector2(4f, tall * 0.5f + face * 1.18f + 8f)).rectTransform;
                 seat.Friend?.Invoke(card, new Vector2(at, foot - 30f));
             }
             float first = foot - 18f - 29f - (online ? 46f : 0f);
@@ -136,13 +126,13 @@ namespace Palace
                 Seat seat = order[i];
                 bool alone = seat.Last && (online || (i - 3) % 2 == 0);
                 int down = (i - 3) / 2 + (alone && (i - 3) % 2 == 1 ? 1 : 0);
-                var row = Pill(card, seat.Me ? new Color(0.25f, 0.55f, 0.85f, 0.42f) : Sunken, new Vector2(alone ? 748f : 368f, 52f), new Vector2(alone ? 0f : (i - 3) % 2 == 0 ? -190f : 190f, first - down * 58f));
+                var row = Pill(card, seat.Me ? new Color(Sun.r, Sun.g, Sun.b, 0.28f) : Sunken, new Vector2(alone ? 748f : 368f, 52f), new Vector2(alone ? 0f : (i - 3) % 2 == 0 ? -190f : 190f, first - down * 58f));
                 float left = -row.rectTransform.sizeDelta.x * 0.5f, right = -left;
-                UIKit.Label(row.transform, Loc.Ordinal(i + 1), 25f, new Vector2(62f, 40f), new Vector2(left + 44f, 0f), TextAlignmentOptions.Center, seat.Me ? Mine : Quiet, true);
+                UIKit.Label(row.transform, Loc.Ordinal(i + 1), 25f, new Vector2(62f, 40f), new Vector2(left + 44f, 0f), TextAlignmentOptions.Center, seat.Me ? Sun : Quiet, true);
                 Portrait(row.transform, seat, 38f, new Vector2(left + 104f, 0f));
                 bool button = seat.Friend != null;
                 float end = right - (button ? 130f : 12f) - (seat.Last ? 142f : 0f), start = left + 138f;
-                NameLabel(row.transform, seat, 25f, new Vector2(end - start, 40f), new Vector2((start + end) * 0.5f, 0f), TextAlignmentOptions.Left, seat.Me ? Mine : Color.white);
+                NameLabel(row.transform, seat, 25f, new Vector2(end - start, 40f), new Vector2((start + end) * 0.5f, 0f), TextAlignmentOptions.Left, seat.Me ? Sun : UIKit.Text);
                 if (seat.Last) ShedheadTag(row.transform, new Vector2(right - 80f - (button ? 122f : 0f), 0f));
                 if (!button) continue;
                 var small = UIBuild.Rect("Friend", row.transform, Vector2.zero, new Vector2(right - 66f, 0f));
@@ -187,14 +177,14 @@ namespace Palace
         public static void Rewards(Transform area, float x, float height, int reward, List<(string text, int amount)> coins, Progress.Report report)
         {
             float top = height * 0.5f, half = (RightWidth - Space) * 0.5f;
-            var hero = Card(area, new Vector2(RightWidth, HeroHeight), new Vector2(x, top - HeroHeight * 0.5f), Sun);
-            var inside = UIBuild.Rect("Light", hero, new Vector2(RightWidth - 14f, HeroHeight - 14f), Vector2.zero);
+            var hero = Card(area, new Vector2(RightWidth, HeroHeight), new Vector2(x, top - HeroHeight * 0.5f));
+            var inside = UIBuild.Rect("Light", hero, new Vector2(RightWidth - 22f, HeroHeight - 22f), Vector2.zero);
             inside.gameObject.AddComponent<RectMask2D>();
             UIBuild.Image("Glow", inside, FxSprites.Dot, new Color(1f, 0.66f, 0.18f, 0.5f), new Vector2(620f, 420f), new Vector2(-310f, 0f));
             var rays = UIBuild.Image("Rays", inside, FxSprites.Rays, new Color(1f, 0.86f, 0.5f, 0.32f), Vector2.one * 460f, new Vector2(-310f, 0f));
             UIBuild.OwnCanvas(rays.gameObject);
             rays.gameObject.AddComponent<SpinAround>().Speed = 12f;
-            var chest = UIBuild.Image("Chest", hero, BurnArt.ChestOpen, Color.white, Vector2.one * 146f, new Vector2(-310f, 2f));
+            var chest = UIBuild.Image("Chest", hero, GameArt.ChestOpen, Color.white, Vector2.one * 130f, new Vector2(-310f, 0f));
             chest.gameObject.AddComponent<Pulse>().Amount = 0.05f;
             Heading(hero, "Coins earned", new Vector2(35f, 44f), 440f, Sun);
             var pour = UIBuild.Rect("Pour", hero, Vector2.zero, new Vector2(94f, -14f));
@@ -206,7 +196,7 @@ namespace Palace
             float newsHeight = news.Count == 1 ? 84f : news.Count <= 4 || height < 760f ? 124f : 180f;
             float tall = height - HeroHeight - Space - (some ? newsHeight + Space : 0f), y = top - HeroHeight - Space - tall * 0.5f, edge = tall * 0.5f;
 
-            var from = Card(area, new Vector2(half, tall), new Vector2(x - (half + Space) * 0.5f, y), Sun);
+            var from = Card(area, new Vector2(half, tall), new Vector2(x - (half + Space) * 0.5f, y));
             Heading(from, "How you earned it", new Vector2(0f, edge - 34f), half - 48f, Sun);
             float line = Mathf.Min(48f, (tall - 74f) / Mathf.Max(1, coins.Count));
             var rows = new List<CanvasGroup>();
@@ -214,19 +204,19 @@ namespace Palace
             {
                 var row = Pill(from, i % 2 == 0 ? Sunken : Color.clear, new Vector2(half - 28f, line - 4f), new Vector2(0f, edge - 62f - line * (i + 0.5f)));
                 float w = half - 28f;
-                UIKit.Label(row.transform, coins[i].text, 22f, new Vector2(w - 128f, line - 6f), new Vector2(-48f, 0f), TextAlignmentOptions.Left, Color.white);
+                UIKit.Label(row.transform, coins[i].text, 22f, new Vector2(w - 128f, line - 6f), new Vector2(-48f, 0f), TextAlignmentOptions.Left, UIKit.Text);
                 UIKit.Label(row.transform, "+" + coins[i].amount, 25f, new Vector2(72f, line - 6f), new Vector2(w * 0.5f - 74f, 0f), TextAlignmentOptions.Right, Sun, true);
-                UIBuild.Image("Coin", row.transform, BurnArt.BigCoin, Color.white, Vector2.one * 26f, new Vector2(w * 0.5f - 20f, 0f));
+                UIBuild.Image("Coin", row.transform, GameArt.Coin, Color.white, Vector2.one * 26f, new Vector2(w * 0.5f - 20f, 0f));
                 rows.Add(row.gameObject.AddComponent<CanvasGroup>());
             }
 
-            var level = Card(area, new Vector2(half, tall), new Vector2(x + (half + Space) * 0.5f, y), Sky);
+            var level = Card(area, new Vector2(half, tall), new Vector2(x + (half + Space) * 0.5f, y));
             LevelPart(level, edge, half, report);
             Challenges(level, edge, half);
 
             if (some)
             {
-                var extra = Card(area, new Vector2(RightWidth, newsHeight), new Vector2(x, -top + newsHeight * 0.5f), Mint);
+                var extra = Card(area, new Vector2(RightWidth, newsHeight), new Vector2(x, -top + newsHeight * 0.5f));
                 int count = Mathf.Min(6, news.Count), across = count == 1 ? 1 : 2, deep = (count + across - 1) / across;
                 float w = (RightWidth - 40f) / across, h = (newsHeight - 22f) / deep;
                 for (int i = 0; i < count; i++)
@@ -234,10 +224,10 @@ namespace Palace
                     bool wide = i == count - 1 && count % across != 0;
                     var at = new Vector2(across == 1 || wide ? 0f : (i % 2 - 0.5f) * w, (newsHeight - 22f) * 0.5f - h * (i / across + 0.5f));
                     float all = across == 1 || wide ? RightWidth - 40f : w;
-                    var text = UIKit.Label(extra, news[i], 23f, new Vector2(all - 44f, h - 2f), at + new Vector2(14f, 0f), TextAlignmentOptions.Left, Color.white);
+                    var text = UIKit.Label(extra, news[i], 23f, new Vector2(all - 44f, h - 2f), at + new Vector2(14f, 0f), TextAlignmentOptions.Left, UIKit.Text);
                     text.textWrappingMode = TextWrappingModes.Normal;
                     text.rectTransform.sizeDelta = new Vector2(all - 44f, h - 2f);
-                    UIBuild.Image("Star", extra, FxSprites.Star, Mint, Vector2.one * 24f, at + new Vector2(-all * 0.5f + 14f, 0f));
+                    UIBuild.Image("Star", extra, FxSprites.Star, Sun, Vector2.one * 24f, at + new Vector2(-all * 0.5f + 14f, 0f));
                 }
             }
             if (UIMotion.Enabled) CoroutineHost.Run(Appear(rows));
@@ -260,9 +250,9 @@ namespace Palace
         private static void LevelPart(RectTransform card, float edge, float half, Progress.Report report)
         {
             var middle = new Vector2(-half * 0.5f + 86f, edge - 86f);
-            UIBuild.Image("Glow", card, FxSprites.Dot, new Color(0.35f, 0.5f, 1f, 0.35f), Vector2.one * 210f, middle);
-            UIBuild.Image("RingBack", card, BurnArt.LevelRing, new Color(1f, 1f, 1f, 0.13f), Vector2.one * 128f, middle);
-            var ring = UIBuild.Image("Ring", card, BurnArt.LevelRing, Sky, Vector2.one * 128f, middle);
+            UIBuild.Image("Glow", card, FxSprites.Dot, new Color(1f, 0.62f, 0.2f, 0.35f), Vector2.one * 210f, middle);
+            UIBuild.Image("RingBack", card, BurnArt.LevelRing, new Color(0f, 0f, 0f, 0.4f), Vector2.one * 128f, middle);
+            var ring = UIBuild.Image("Ring", card, BurnArt.LevelRing, Sun, Vector2.one * 128f, middle);
             ring.type = Image.Type.Filled;
             ring.fillMethod = Image.FillMethod.Radial360;
             ring.fillOrigin = (int)Image.Origin360.Top;
@@ -272,8 +262,8 @@ namespace Palace
 
             Progress.LevelFor(Progress.TotalXp, out int into, out int needed);
             float x = 78f, w = half - 190f;
-            Heading(card, "Level", new Vector2(x, edge - 34f), w, Sky);
-            UIKit.Label(card, Loc.F("+{0} XP", report.Xp), 38f, new Vector2(w, 50f), new Vector2(x, edge - 70f), TextAlignmentOptions.Left, Color.white, true);
+            Heading(card, "Level", new Vector2(x, edge - 34f), w, Sun);
+            UIKit.Label(card, Loc.F("+{0} XP", report.Xp), 38f, new Vector2(w, 50f), new Vector2(x, edge - 70f), TextAlignmentOptions.Left, UIKit.Text, true);
             UIKit.Label(card, Loc.F("{0} XP to level {1}", (needed - into).ToString("N0"), report.Level + 1), 21f, new Vector2(w, 30f), new Vector2(x, edge - 108f), TextAlignmentOptions.Left, Quiet);
             UIKit.Label(card, PrizeLine(report.Level + 1), 21f, new Vector2(w, 30f), new Vector2(x, edge - 136f), TextAlignmentOptions.Left, Sun);
             CoroutineHost.Run(Fill());
@@ -307,7 +297,7 @@ namespace Palace
             UIBuild.Image("Rule", card, null, new Color(1f, 1f, 1f, 0.1f), new Vector2(half - 44f, 2f), new Vector2(0f, edge - 166f));
             int left = Progress.DailiesLeft;
             Color good = Color.Lerp(UIKit.Good, Color.white, 0.3f);
-            Heading(card, left == 0 ? "All challenges done!" : "Daily challenges", new Vector2(0f, edge - 188f), half - 48f, left == 0 ? good : Sky);
+            Heading(card, left == 0 ? "All challenges done!" : "Daily challenges", new Vector2(0f, edge - 188f), half - 48f, left == 0 ? good : Sun);
             var dailies = Progress.Dailies;
             float line = Mathf.Min(78f, (edge * 2f - 216f) / Mathf.Max(1, dailies.Length)), wide = half - 48f;
             for (int i = 0; i < dailies.Length; i++)
@@ -317,13 +307,13 @@ namespace Palace
                 float y = edge - 208f - line * (i + 0.5f);
                 UIKit.TickBox(card, 30f, new Vector2(-wide * 0.5f + 15f, y), done);
                 float tall = Mathf.Clamp(line - 14f, 30f, 52f), low = y - Mathf.Min(24f, line * 0.5f - 6f); // room for two lines
-                var text = UIKit.Label(card, dailies[i].Text, 20f, new Vector2(wide - 108f, tall), new Vector2(-12f, low + 4f + tall * 0.5f), TextAlignmentOptions.Left, done ? Quiet : Color.white);
+                var text = UIKit.Label(card, dailies[i].Text, 20f, new Vector2(wide - 108f, tall), new Vector2(-12f, low + 4f + tall * 0.5f), TextAlignmentOptions.Left, done ? Quiet : UIKit.Text);
                 text.textWrappingMode = TextWrappingModes.Normal;
                 UIKit.Label(card, "+" + dailies[i].Coins, 22f, new Vector2(64f, 30f), new Vector2(wide * 0.5f - 32f, y + 7f), TextAlignmentOptions.Right, done ? Quiet : Sun, true);
                 float bar = wide - 42f, x = 21f;
-                Pill(card, new Color(1f, 1f, 1f, 0.13f), new Vector2(bar, 7f), new Vector2(x, low));
+                Pill(card, new Color(0f, 0f, 0f, 0.4f), new Vector2(bar, 7f), new Vector2(x, low));
                 float full = bar * so / Mathf.Max(1, dailies[i].Target);
-                if (full > 4f) Pill(card, done ? good : Sky, new Vector2(full, 7f), new Vector2(x - (bar - full) * 0.5f, low));
+                if (full > 4f) Pill(card, done ? good : Sun, new Vector2(full, 7f), new Vector2(x - (bar - full) * 0.5f, low));
             }
         }
 

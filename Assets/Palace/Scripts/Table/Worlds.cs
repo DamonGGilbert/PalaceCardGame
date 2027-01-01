@@ -2,8 +2,8 @@ using System.Collections.Generic;
 
 namespace Palace
 {
-    // Places to play with no table at all (WorldView draws them). Add new ones at the end.
-    public enum TableWorld { None, Kraken, Dragon, Hole, Forest, Train, Moon, Gold, Paper, Isles, Circle, Candy, Clock, Drive, Frost, Fire, Carnival, Storm, Lotus, Pirate, Haunt, Eclipse, Twins, Pulsar, Wormhole, Shatter, Fates, Mirrors, Starfall, Heaven, Eyes, Aurora, Ember, Space, Neon, Reef }
+    // Places to play with no table at all (WorldView draws them). Add new ones at the end. Home is only for the main menu.
+    public enum TableWorld { None, Kraken, Dragon, Hole, Forest, Train, Moon, Gold, Paper, Isles, Circle, Candy, Clock, Drive, Frost, Fire, Carnival, Storm, Lotus, Pirate, Haunt, Eclipse, Twins, Pulsar, Wormhole, Shatter, Fates, Mirrors, Starfall, Heaven, Eyes, Aurora, Ember, Space, Neon, Reef, Home }
 
     // The no-table worlds sold with the tables.
     public static class Worlds

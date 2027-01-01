@@ -1,6 +1,6 @@
 namespace Palace
 {
-    // One short tip a day on the main menu (tap it for another).
+    // Short tips, told by the character on the main menu when they're tapped. A different one to start with each day.
     public static class DailyTip
     {
         private static readonly string[] Tips =
@@ -21,7 +21,7 @@ namespace Palace
             "Not sure what a card does? Press Help in any game."
         };
 
-        private static int extra; // taps on the tip today
+        private static int extra; // tips heard today
 
         public static string Text => Loc.T(Tips[(Progress.Today + extra) % Tips.Length]);
         public static void Next() => extra++;
