@@ -9,9 +9,9 @@
 | `palace.coins.small` | Consumable | 2,500 coins | £0.99 |
 | `palace.coins.medium` | Consumable | 10,000 coins | £2.99 |
 | `palace.coins.big` | Consumable | 30,000 coins (best value) | £5.99 |
+| `palace.removeads` | Non-consumable | No more ads, and 200 coins added every day by themselves | £2.99 |
 
-> **There are no ads.** The ad kit and the Remove Ads product were taken out on 30 December 2026, because the kit collected
-> information about players' phones. If `palace.removeads` is already in Play Console, set it to inactive.
+> Remove Ads only shows in the shop where the game has ads (Android for now).
 
 Bigger bags are better value per pound (about 2,500 / 3,300 / 5,000 coins per £; the Big bag buys a premium deck), which nudges players towards
 the bigger bag without making the small one feel like a rip-off.
@@ -19,7 +19,11 @@ the bigger bag without making the small one feel like a rip-off.
 All product IDs live in one file: `Assets/Palace/Scripts/Shop/ShopCatalog.cs`. Prices are set in the store consoles,
 and the game shows each store's local price automatically.
 
-- **Free coins:** a gift of 200 coins once a day on the Shop tab (`Shop/DailyGift.cs`).
+- **Ads** (Unity LevelPlay, never personalised, no advertising ID; `Shop/LevelPlayAds.cs`):
+  - **After single-player matches:** after every 2nd finished match, never in a player's first 3 games, never online.
+  - **Optional bonus:** watch an ad for 100 coins, up to 2 times a day.
+  - **Remove Ads** stops every ad and quietly adds the same 200 coins once a day. The ad kit then never starts.
+- **Free coins:** where there are no ads (iPhone for now), a gift of 200 coins once a day on the Shop tab (`Shop/DailyGift.cs`).
 - **Checking it all works:** run a Windows build with `-palace-shoptest`. It delivers every product the way the store
   does and checks the coins arrive once (never twice for a repeated order) and that the gift can only be taken once a day.
   Your real coins are put back afterwards.
@@ -54,7 +58,7 @@ In the editor, Unity IAP shows its own fake purchase dialog, so you can test wit
 
 ### 2. Google Play Console
 1. Create the app (package name = Unity **Player Settings → Other Settings → Package Name**, `com.shedhead.game`).
-2. **Monetize → Products → In-app products**: create the three coin products above with the same IDs and types.
+2. **Monetize → Products → In-app products**: create the four products above with the same IDs and types.
 3. Upload a build to an **internal testing** track and add yourself as a licence tester to test purchases.
 4. Receipt checking (stops fake purchases from cheat apps on hacked Android phones), about 5 minutes:
    1. Play Console → your app → **Monetize with Play → Monetization setup** → copy the **Licensing** key
@@ -71,7 +75,7 @@ In the editor, Unity IAP shows its own fake purchase dialog, so you can test wit
 ### 3. App Store Connect
 1. Create the app (bundle ID = the same Package Name / Bundle Identifier).
 2. Sign the **Paid Applications Agreement** (Business section). Purchases won't work until it's active.
-3. **In-App Purchases**: create the three coin products, all *Consumable*.
+3. **In-App Purchases**: create the three coin products, all *Consumable*. Remove Ads (*Non-Consumable*) only once the iPhone version has ads.
 4. Test with a **Sandbox** account on a real iPhone (iOS builds need a Mac with Xcode).
 
 ## Audience (teens and young adults)

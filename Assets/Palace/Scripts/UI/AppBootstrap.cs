@@ -18,6 +18,8 @@ namespace Palace
             AudioManager.Warm();
             // Connect to the store early so unfinished purchases are delivered and prices are ready.
             Shop.Initialize();
+            // Ads (Android / iPhone): LevelPlay, never personalised.
+            LevelPlayAds.Begin();
             // Once per launch: merge in progress saved in the cloud (no-op without the Cloud Save package).
             if (!cloudSynced)
             {

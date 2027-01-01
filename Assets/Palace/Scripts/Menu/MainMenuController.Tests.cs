@@ -181,7 +181,7 @@ namespace Palace
             Application.Quit();
         }
 
-        // Testing only (-palace-wintiles <dir> <tab, 9 = pictures, 10 = shop> <pages>, -palace-owned 0-2, -palace-try <item id>, -palace-tryset or -palace-ask <price>): a Customise tab a screen at a time, while its tiles play and once they've settled, and its speed.
+        // Testing only (-palace-wintiles <dir> <tab, 9 = pictures, 10 = shop> <pages>, -palace-owned 0-2, -palace-try <item id>, -palace-tryset or -palace-ask <price>, -palace-ads): a Customise tab a screen at a time, while its tiles play and once they've settled, and its speed.
         private IEnumerator WinTileShots()
         {
             string[] args = TestArgs.All;
@@ -196,6 +196,7 @@ namespace Palace
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = TestArgs.Int("-palace-fps", -1);
             Show(customisePanel);
+            if (TestArgs.Has("-palace-ads")) RewardedAds.Backend = new TestAdBackend(); // the shop as a phone with ads has it
             if ((int)tab == 10) customise.OpenShop();
             else if ((int)tab == 9) customise.OpenPictures();
             else customise.TestShow(tab, 1f);
@@ -345,7 +346,8 @@ namespace Palace
             yield return new WaitForSecondsRealtime(0.5f);
             if (popup != null) ClosePopup();
 
-            var keys = new List<string> { "palace.coins", "palace.sig", "palace.ui.k2", "palace.ui.k3", "palace.gift.day" };
+            var keys = new List<string> { "palace.coins", "palace.sig", "palace.ui.k2", "palace.ui.k3", "palace.gift.day", "palace.ads.spgames", "palace.ads.shownat",
+                "palace.ads." + DateTime.UtcNow.ToString("yyyyMMdd") };
             foreach (var p in ShopCatalog.Products) keys.Add("palace.iap.owned." + p.Id);
             var saved = new Dictionary<string, (bool has, int i, string s)>();
             foreach (string k in keys) saved[k] = (PlayerPrefs.HasKey(k), PlayerPrefs.GetInt(k, int.MinValue), PlayerPrefs.GetString(k, null));
@@ -355,6 +357,11 @@ namespace Palace
             int passed = 0, failed = 0;
             void Check(bool ok, string what) { if (ok) passed++; else failed++; Debug.Log("[ShopTest] " + (ok ? "OK    " : "FAILED ") + what); }
             string Tx() => "shoptest-" + Guid.NewGuid().ToString("N");
+            // Stand in for the ad network (release builds have no ads until LevelPlay is connected).
+            var realInterstitial = InterstitialAds.Backend;
+            var realRewarded = RewardedAds.Backend;
+            InterstitialAds.Backend = new TestInterstitialBackend();
+            RewardedAds.Backend = new TestAdBackend();
 
             // 1. Each coin bag adds exactly its coins.
             foreach (var bag in ShopCatalog.Products)
@@ -373,16 +380,47 @@ namespace Palace
             Shop.Grant("palace.coins.small", order);
             Check(afterFirst == once + ShopCatalog.Find("palace.coins.small").Coins && Cosmetics.Coins == afterFirst, "the same order delivered twice only adds its coins once");
 
-            // 3. The free coins come once a day.
+            // 3. After-match ads: due after every 2nd single-player game, never in the first 3.
+            PlayerPrefs.DeleteKey("palace.ads.spgames");
+            PlayerPrefs.DeleteKey("palace.ads.shownat");
+            var dueAfter = new List<int>();
+            for (int g = 1; g <= 8; g++)
+            {
+                InterstitialAds.SinglePlayerGameFinished();
+                if (InterstitialAds.Due) dueAfter.Add(g);
+            }
+            Check(string.Join(",", dueAfter) == "4,6,8", "an ad is due after single-player games " + string.Join(", ", dueAfter) + " (expected 4, 6, 8)");
+            bool carriedOn = false;
+            InterstitialAds.ShowIfDue(() => carriedOn = true);
+            yield return new WaitForSecondsRealtime(3.6f); // the 3-second test ad plays
+            Check(carriedOn && !InterstitialAds.Due, "the ad plays, the game carries on afterwards, and it doesn't play twice for the same match");
+
+            // 4. Remove Ads: owned, offered no more, after-match ads stop, the ad bonus is instant.
+            Check(ShopCatalog.Offered().Exists(p => p.AdFree), "Remove Ads is in the shop (this build has ads)");
+            while (CloudProgress.Busy) yield return null;
+            PlayerPrefs.DeleteKey("palace.gift.day");
+            int beforeAdFree = Cosmetics.Coins;
+            Check(Shop.Grant("palace.removeads", Tx()) && Shop.HasAdFree, "Remove Ads is owned once bought");
+            InterstitialAds.SinglePlayerGameFinished();
+            InterstitialAds.SinglePlayerGameFinished();
+            Check(!InterstitialAds.Due, "with Remove Ads, no after-match ads are due");
+            Check(Cosmetics.Coins == beforeAdFree + DailyGift.Coins, $"buying it adds today's +{DailyGift.Coins} coins by itself");
+            DailyGift.PayAdFree();
+            Show(mainPanel);
+            Check(Cosmetics.Coins == beforeAdFree + DailyGift.Coins, "and only once that day, however often the menu opens");
+            PlayerPrefs.SetInt("palace.gift.day", Progress.Today - 1);
+            Show(mainPanel);
+            Check(Cosmetics.Coins == beforeAdFree + 2 * DailyGift.Coins && MenuFx.CoinsSeen == Cosmetics.Coins && popup == null, $"the next day adds +{DailyGift.Coins} more, with no message and no flying coins");
+            Shop.Buy(ShopCatalog.Find("palace.removeads"));
+            Check(Shop.HasAdFree, "buying Remove Ads again is refused politely (already owned), nothing charged twice");
+
+            PlayerPrefs.DeleteKey("palace.iap.owned.palace.removeads");
+            // 5. Where there are no ads, free coins come once a day instead.
             PlayerPrefs.DeleteKey("palace.gift.day");
             int beforeGift = Cosmetics.Coins;
             Check(DailyGift.Claim() && !DailyGift.Claim() && !DailyGift.Ready && Cosmetics.Coins == beforeGift + DailyGift.Coins, $"the free coins can be claimed once: +{DailyGift.Coins}");
             PlayerPrefs.SetInt("palace.gift.day", Progress.Today - 1);
             Check(DailyGift.Ready, "and they're back the next day");
-
-            // 4. Remove Ads isn't sold any more, but someone who bought it isn't stuck with an unfinished order.
-            int beforeOld = Cosmetics.Coins;
-            Check(ShopCatalog.Find("palace.removeads") == null && Shop.Grant("palace.removeads", Tx()) && Cosmetics.Coins == beforeOld, "an old Remove Ads order is closed quietly");
 
             foreach (var kv in saved)
             {
@@ -392,6 +430,8 @@ namespace Palace
             }
             PlayerPrefs.Save();
             WalletGuard.ForgetCheck();
+            InterstitialAds.Backend = realInterstitial;
+            RewardedAds.Backend = realRewarded;
             Debug.Log($"[ShopTest] done: {passed} passed, {failed} failed (saved values restored, coins {Cosmetics.Coins})");
             Application.Quit();
         }
@@ -446,24 +486,17 @@ namespace Palace
             string dir = i + 1 < args.Length && !args[i + 1].StartsWith("-") ? args[i + 1] : "firstrunshots";
             Directory.CreateDirectory(dir);
 
-            for (float t = 0f; t < 10f && popup == null; t += Time.unscaledDeltaTime) yield return null;
-            yield return new WaitForSecondsRealtime(0.6f);
-            Debug.Log("[FirstRun] 1 ads question shown=" + (popup != null) + " menuReady=" + menuReady + " mainVisible=" + mainPanel.activeSelf);
-            TestShots.Capture(Path.Combine(dir, "1_ads_question.png"));
-            yield return new WaitForSecondsRealtime(0.3f);
-            PressButton(root.parent, Loc.T("No thanks"));
-
             yield return new WaitForSecondsRealtime(5f);
-            Debug.Log("[FirstRun] 2 story popupOpen=" + (popup != null) + " menuReady=" + menuReady + " mainVisible=" + mainPanel.activeSelf);
-            TestShots.Capture(Path.Combine(dir, "2_story.png"));
+            Debug.Log("[FirstRun] 1 story popupOpen=" + (popup != null) + " menuReady=" + menuReady + " mainVisible=" + mainPanel.activeSelf);
+            TestShots.Capture(Path.Combine(dir, "1_story.png"));
             yield return new WaitForSecondsRealtime(0.3f);
             PressButton(root.parent, Loc.T("Skip"));
 
             for (float t = 0f; t < 10f && !menuReady; t += Time.unscaledDeltaTime) yield return null;
             yield return new WaitForSecondsRealtime(2f);
-            Debug.Log("[FirstRun] 3 menu menuReady=" + menuReady + " dailyCanClaim=" + DailyRewards.CanClaim + " monthlyCanClaim=" + MonthlyRewards.CanClaim
+            Debug.Log("[FirstRun] 2 menu menuReady=" + menuReady + " dailyCanClaim=" + DailyRewards.CanClaim + " monthlyCanClaim=" + MonthlyRewards.CanClaim
                       + " popupOpen=" + (popup != null));
-            TestShots.Capture(Path.Combine(dir, "3_menu_after_story.png"));
+            TestShots.Capture(Path.Combine(dir, "2_menu_after_story.png"));
             yield return new WaitForSecondsRealtime(0.3f);
             Application.Quit();
         }

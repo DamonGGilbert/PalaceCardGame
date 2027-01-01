@@ -16,10 +16,10 @@ namespace Palace.EditorTools
     {
         public int callbackOrder => 1;
 
-        // Kits that follow players or fingerprint their phones. None of them belongs in Shedhead.
+        // Kits that follow players. LevelPlay (the ads) is the one exception, with its tracking switched off in Shop/LevelPlayAds.
         private static readonly string[] NotWelcome =
         {
-            "com.unity.services.levelplay", "com.unity.ads", "com.unity.services.analytics", "com.unity.analytics",
+            "com.unity.ads", "com.unity.services.analytics", "com.unity.analytics",
             "com.google.firebase.analytics", "com.google.ads.mobile", "com.facebook.sdk"
         };
 

@@ -57,7 +57,7 @@ To confirm before building: whether Unity asks for a payment card, and what happ
   another player, so if the trial fails, Cloud Code would talk to Google and Apple directly (more work, no extra service).
 - Someone who uninstalls and reinstalls has to allow notifications again.
 - Phones can delay or hide notifications (battery saver, Focus), so the in-game banner stays as well.
-- The new package must work next to the daily reminder. This is checked first, on a copy of the project.
+- The new package must work next to the daily reminder and the ads package. This is checked first, on a copy of the project.
 - An invite can be old by the time it's tapped. The game then says the lobby has closed.
 
 ## Sources

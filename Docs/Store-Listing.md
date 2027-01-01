@@ -55,8 +55,8 @@ face-down cards. The last player left is the Shedhead.
 
 **FAIR AND FRIENDLY**
 • Everything in the game can be earned by playing
-• Free to play, with no ads and no tracking
-• Free coins to collect every day
+• Free to play with ads after some single-player games – never during online games with friends
+• Watch an ad for bonus coins only if you want to, or remove ads with a one-off purchase
 
 Shuffle up. Someone has to be the Shedhead. Make sure it isn't you.
 
@@ -71,8 +71,9 @@ Shuffle up. Someone has to be the Shedhead. Make sure it isn't you.
 ## Age rating (questionnaires)
 - No violence, gambling with real money, or mature content. The cards are not gambling: coins can't be cashed out.
 - **Yes** to: in-app purchases; users interact online (names shown to other players).
-- Expect roughly PEGI 3 / Everyone (Google, via IARC) and 9+ or 12+ (Apple, because of online play).
-- Target audience on Google Play: **13+** only. Don't tick under-13 age groups (that brings the stricter Families policy).
+- Expect roughly PEGI 3 / Everyone (Google, via IARC) and 9+ or 12+ (Apple, because of online play and ads).
+- Target audience on Google Play: **13+** only. Don't tick under-13 age groups (that brings the Families policy and
+  stricter ad rules).
 
 ## Screenshots (ready to upload)
 Captioned, landscape, in this order (upload them in the same order; the first two or three are what most people see):

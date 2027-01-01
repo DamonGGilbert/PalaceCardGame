@@ -521,7 +521,7 @@
 - [x] Everyone gets 200 free coins a day instead of the coins for watching an ad
 - [x] Text that arrives from another phone is cleaned before it's shown, and friend requests are capped
 - [ ] Unity's shop kit still contacts Unity when the game starts and when someone buys. Version 5.3.1 may not: it needs a download and retesting
-- [ ] Your steps in Play Console with version 8: Contains ads = No, Advertising ID = No, Data safety, and deactivate `palace.removeads`. The Apple privacy answers too
+- [ ] Your steps in Play Console with version 8: Contains ads = Yes, Advertising ID = No, and Data safety. The Apple privacy answers too
 - [ ] The public privacy page still talks about the old version: publish the new one when version 8 is live
 - [ ] Purchase receipts aren't checked on the phone yet: paste the Play licence key into Unity's Receipt Validation Obfuscator and the check switches itself on
 
@@ -542,3 +542,11 @@
 - [ ] Not yet tried on a real phone
 - [ ] Next: name styles, decks, profile pictures, new names for everything else, sounds and the eight characters
 - [x] Tapping anything in the shop, owned or not, opens it big with the choice to buy it, equip it or go back. Profile pictures and today's deals too
+
+## Ads back, never personalised, 1 Jan 2027
+- [x] Android has Unity LevelPlay ads again: after every 2nd single-player match, and two optional ads a day for 100 coins each
+- [x] Ads are never based on the player. The advertising ID isn't read, and the game doesn't ask about tracking any more
+- [x] Remove Ads (£2.99) stops every ad and the ad kit itself, and quietly adds the same 200 coins once a day
+- [x] iPhone has no ads yet, so it keeps the free 200 coins in the Shop
+- [ ] The ad kit still reads some technical details (model, battery, sensors, whether the phone is modified). That can't be switched off
+- [ ] Not yet tried on a real phone

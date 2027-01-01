@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 
 namespace Palace
@@ -39,6 +40,9 @@ namespace Palace
             WalletGuard.EnsureChecked(); // edited saves are put back before anything is read
             return PlayerPrefs.GetInt("palace.iap.owned." + productId, 0) == 1;
         }
+
+        // Remove Ads bought: no ads at all, and a day's ad coins added quietly (DailyGift).
+        public static bool HasAdFree => ShopCatalog.Products.Any(p => p.AdFree && IsOwned(p.Id));
 
         public static string PriceLabel(ShopProduct product) => Backend?.LocalizedPrice(product.Id) ?? product.FallbackPrice;
 
@@ -90,6 +94,7 @@ namespace Palace
             WalletGuard.Resign(); // fingerprints the new unlocks and coins, and saves
             CloudProgress.MarkLocalChange(); // back the purchase up to the cloud too
 
+            if (product.AdFree) DailyGift.PayAdFree();
             Report(Loc.F("Thank you! {0} has been added.", Loc.T(product.Title)));
             NotifyChanged();
             return true;

@@ -30,10 +30,9 @@ check the current prices on each site. Updated 6 December 2026.
 
 ## 3. Money
 - [x] Unity IAP 5.5.1; the shop works (tested with `Palace.exe -palace-shoptest`)
-- [x] No ads: the ad kit, its question on first launch and Remove Ads were taken out on 30 December 2026. The build stops
-      if an ad or analytics kit is ever added by accident (`Editor/PalacePrivacyBuild.cs`)
-- [ ] Create the 3 coin bags in Google Play Console with the exact ids in `Docs/Play-Console-Answers.md`
-- [ ] In Play Console set `palace.removeads` to inactive, if it was made
+- [x] Ads are back (1 January 2027), Android only, through Unity LevelPlay: never personalised and no advertising ID
+- [ ] Create the 3 coin bags and `palace.removeads` in Google Play Console with the exact ids in `Docs/Play-Console-Answers.md`
+- [ ] iPhone ads: add an iPhone app in LevelPlay with an Interstitial and a Rewarded ad unit, and send me the three codes
 - [ ] Payments profile, tax and bank details in Google Play Console (and App Store Connect for iPhone)
 
 ## 4. Online services
@@ -44,9 +43,9 @@ check the current prices on each site. Updated 6 December 2026.
 
 ## 5. Privacy and ratings
 - [x] Privacy policy live at **https://damonggilbert.github.io/PalaceCardGame/privacy.html**
-- [ ] Publish the shorter policy (no ads, no tracking) when the first version without ads goes live. It's ready in
+- [ ] Publish the new policy (ads never personalised) when version 8 goes live. It's ready in
       `Docs/privacy-policy.html` and `Docs/delete-data.html`
-- [ ] At the same time, update Google Play's **Data safety**, **Ads** (No) and **Advertising ID** (No) – answers in
+- [ ] At the same time, update Google Play's **Data safety**, **Ads** (Yes) and **Advertising ID** (No) – answers in
       `Docs/Play-Console-Answers.md`
 - [ ] Content rating questionnaire (IARC) – answers in `Docs/Play-Console-Answers.md`
 - [ ] Target audience: **13+** only

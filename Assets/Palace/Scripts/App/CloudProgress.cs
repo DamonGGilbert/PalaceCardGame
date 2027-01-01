@@ -39,6 +39,7 @@ namespace Palace
             public int secrets;                                // easter eggs found (Secrets.Bits)
             public string name;                                // the player's name, once they've chosen one
             public int avatar = -2;                            // profile picture (-1 = initial, -2 = not saved by older versions)
+            public int gift = -1;                              // the last day the free daily coins were given (DailyGift)
             public string stamp;                               // marks which upload this is
         }
 
@@ -88,7 +89,7 @@ namespace Palace
 
         private static Snapshot Capture()
         {
-            var snap = new Snapshot { savedAt = LocalSavedAt, coins = Cosmetics.Coins, progress = Progress.ExportJson(), secrets = Secrets.Bits };
+            var snap = new Snapshot { savedAt = LocalSavedAt, coins = Cosmetics.Coins, progress = Progress.ExportJson(), secrets = Secrets.Bits, gift = DailyGift.LastDay };
             var lib = CosmeticLibrary.Instance;
             if (lib != null)
             {
@@ -133,6 +134,7 @@ namespace Palace
             foreach (string id in remote.purchases) PlayerPrefs.SetInt("palace.iap.owned." + id, 1); // never lose purchases
             Progress.ImportJson(remote.progress);                                                     // keeps the copy with more XP
             Secrets.MergeFromCloud(remote.secrets);
+            DailyGift.LastDay = remote.gift;
 
             int coins = MergedCoins(player, remote, firstTime);
             PlayerPrefs.SetInt(SyncedKey + player, remote.coins);
@@ -228,6 +230,7 @@ namespace Palace
             finally
             {
                 Busy = false;
+                DailyGift.PayAdFree(); // after the cloud has said whether today's have been given
                 Changed?.Invoke();
             }
         }

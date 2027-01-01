@@ -94,7 +94,7 @@ Apple doesn't ask for testers, but the game has never run on a real iPhone, and 
 | Identifiers → **Device ID** (random installation ID, and the notification address) | App Functionality | Yes | No |
 | Contacts → **Contacts** (friends made in the game; never the phone's own contacts) | App Functionality | Yes | No |
 
-There are no ads, analytics or crash-reporting kits in the game, so nothing is ticked for tracking or diagnostics. (Apple still
+The iPhone version shows no ads and never starts the ad kit, and there are no analytics or crash-reporting kits, so nothing is ticked for tracking or diagnostics. (Apple still
 shows you crashes from players who agreed to share them in their iPhone's settings.)
 
 **The version page (iOS App 1.0)**

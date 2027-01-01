@@ -1,10 +1,9 @@
 # Google Play Console: what to upload and how to answer the forms
 
-Written for launch: in-app purchases, online play, cloud save and notifications. **No ads and no tracking** (the ad kit was
-taken out on 30 December 2026). If anything is added later, update these answers and the privacy policy before releasing it.
+Written for launch: ads, in-app purchases, online play, cloud save and notifications. The ads (Unity LevelPlay) are never
+personalised and don't use the advertising ID. If anything is added later, update these answers and the privacy policy first.
 
-> **Change the live forms when the first version without ads goes up** (version code 8 or later): Ads → No, Advertising ID → No,
-> and the shorter Data safety table below. Version 7 and older still have the ad kit, so don't change them before then.
+> **Use these with version code 8.** Version 7 and older have the old ad settings, so leave Advertising ID on Yes until 8 is up.
 
 ## Store images (Docs/StoreAssets)
 
@@ -24,7 +23,7 @@ Category: **Games → Card**. Tags: Card, Casual, Multiplayer, Offline.
 
 **Privacy policy:** the link above.
 
-**Ads:** **No, my app doesn't contain ads.**
+**Ads:** **Yes, my app contains ads** (an ad after some single-player matches, and an optional ad for bonus coins).
 
 **Advertising ID** (Policy → App content → Advertising ID): **No**. The build also removes the permission for it.
 
@@ -50,9 +49,9 @@ unintentionally appeal to children, answer **No**.
 
 **Data safety**
 - Does the app collect or share user data? **Yes**: online play, friends, cloud save and purchases use IDs.
-  Nothing is shared with advertisers, and there are no analytics.
+  The ad service (Unity) gets technical details and the IP address. There are no analytics.
 - Is all data encrypted in transit? **Yes**.
-- Can users ask for their data to be deleted? **Yes**, in the game (Settings → Save & privacy → Delete my data) or by email.
+- Can users ask for their data to be deleted? **Yes**, in the game (Settings → Save & ads → Delete my data) or by email.
   Link: https://damonggilbert.github.io/PalaceCardGame/delete-data.html
 - Data types to declare:
 
@@ -63,15 +62,18 @@ unintentionally appeal to children, answer **No**.
 | Contacts → **Contacts** (the list of friends made in the game; Google counts these here. Never the phone's own contacts) | Yes | No | Yes | App functionality |
 | Financial info → **Purchase history** (Unity's purchasing service is told about each coin bag bought) | Yes | No | Yes | App functionality, Fraud prevention |
 | App activity → **Other actions** (cloud save: coins, unlocks, level) | Yes | No | Yes | App functionality |
-| Device or other IDs → **Device or other IDs** (random installation ID for purchases, and the notification address) | Yes | No | No | App functionality |
+| Device or other IDs → **Device or other IDs** (random installation ID for purchases and ads, and the notification address) | Yes | **Yes** (ad service) | No | App functionality, Advertising or marketing, Fraud prevention |
+| Location → **Approximate location** (from the IP address, by the ad service) | Yes | **Yes** (ad service) | No | Advertising or marketing, Fraud prevention |
+| App activity → **App interactions** (whether an ad was watched or tapped) | Yes | **Yes** (ad service) | No | Advertising or marketing |
+| App info and performance → **Diagnostics** (phone model, battery and the like, by the ad service) | Yes | **Yes** (ad service) | No | Advertising or marketing, Fraud prevention |
 
-- **Don't** declare: location, the phone's contacts, photos, messages, crash logs, diagnostics or the advertising ID. The game
+- **Don't** declare: precise location, the phone's contacts, photos, messages, crash logs or the advertising ID. The game
   collects none of them. Google shows crashes in Play Console by itself (Quality → Android vitals), which isn't the game's doing.
 - These are my reading of Google's definitions. Read each description as you tick it. Unity's list for its services:
   https://docs.unity.com/en-us/cloud/developer-data/google-data-safety
 
 ## In-app products (Monetize → Products → In-app products)
-Create these three products with exactly these IDs. They're **consumable** in Unity's terms (in Play they're plain
+Create these four products with exactly these IDs. The coin bags are **consumable** in Unity's terms (in Play they're plain
 "in-app products"):
 
 | Product ID | Name | Price |
@@ -79,8 +81,9 @@ Create these three products with exactly these IDs. They're **consumable** in Un
 | `palace.coins.small` | Small Bag of Coins (2,500 coins) | £0.99 |
 | `palace.coins.medium` | Medium Bag of Coins (10,000 coins) | £2.99 |
 | `palace.coins.big` | Big Bag of Coins (30,000 coins) | £5.99 |
+| `palace.removeads` | Remove Ads (no more ads, and 200 coins added every day) | £2.99 |
 
-If `palace.removeads` is there from before, set it to **inactive**. You'll also need a payments profile
+`palace.removeads` is bought once and kept (**non-consumable** in Unity's terms). You'll also need a payments profile
 (Setup → Payments profile) with bank and tax details before you can sell anything.
 
 ## Testing tracks

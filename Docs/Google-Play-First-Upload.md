@@ -41,7 +41,7 @@ can never update the game.
 ## 4. Fill in the app's set-up pages (you paste, I wrote the answers)
 Play Console shows a **Set up your app** list on the app's dashboard. Work through it with
 `Docs/Play-Console-Answers.md` open:
-- **App content:** privacy policy link, app access (no login needed), ads (no), advertising ID (no), content rating
+- **App content:** privacy policy link, app access (no login needed), ads (yes), advertising ID (no), content rating
   questionnaire, target audience (13+ only), data safety, and the news, government, financial and health questions (all no)
 - **Store settings:** category **Card**, contact email shedheadgame@gmail.com
 - **Main store listing:** title, short and full description from `Docs/Store-Listing.md`; icon
@@ -62,7 +62,7 @@ Play Console shows a **Set up your app** list on the app's dashboard. Work throu
    and Google likes to see them actually play, so ask them to open it every few days and send you feedback.
 
 ## 6. While the test runs (you and me)
-- **In-app products:** once the first upload exists, **Monetize → Products → In-app products** unlocks. Create the 3
+- **In-app products:** once the first upload exists, **Monetize → Products → In-app products** unlocks. Create the 4
   products with the exact ids in `Docs/Play-Console-Answers.md`, and set up the **payments profile** (bank and tax).
 - **License testing:** add your own Gmail under **Setup → License testing** so test purchases don't charge you, then
   buy each product on your phone.

@@ -345,7 +345,7 @@ namespace Palace
             bool backFromGame = GameLaunch.SplashShown;
             if (!automated)
             {
-                // In order: ads question, story (first launch), then the menu with sign-in.
+                // In order: story (first launch), then the menu with sign-in.
                 Progress.CheckIn();
                 if (SeasonalEvents.Active != null) StartCoroutine(AnnounceEventWhenReady());
                 askContinue = !backFromGame && SavedMatch.Exists;
@@ -383,6 +383,7 @@ namespace Palace
             if (panel == progressPanel) Progress.MarkSeen(); // nothing's new once you've looked
             if (panel == mainPanel)
             {
+                DailyGift.PayAdFree();
                 MenuFx.Target(null);
                 RefreshBadges();
                 StartCoroutine(ShowWinnings());
@@ -499,7 +500,7 @@ namespace Palace
 
         private void AskDeleteData()
         {
-            Popup(Loc.T("Delete my data?"), Loc.T("This deletes your coins, unlocks, level, friends and online backup, on this phone and on our servers. Bought coins can't be brought back."),
+            Popup(Loc.T("Delete my data?"), Loc.T("This deletes your coins, unlocks, level, friends and online backup, on this phone and on our servers. Remove Ads can be restored, but bought coins can't."),
                 "Keep my data", () => { }, "Delete it", () =>
                 Popup(Loc.T("Are you sure?"), Loc.T("Everything goes for good, and it can't be undone."), "Keep my data", () => { }, "Delete for good", DeleteData));
         }
@@ -854,7 +855,7 @@ namespace Palace
 
             bool automated = TestArgs.Any && !FirstRunTest;
 
-            // Then the story behind the game (replayable from Credits > Our story).
+            // First launch: the story behind the game (replayable from Credits > Our story).
             if ((!GameSettings.IntroSeen || FirstRunTest) && !automated)
             {
                 GameSettings.IntroSeen = true;
@@ -1389,7 +1390,7 @@ namespace Palace
             for (int t = 0; t < tabs.Length; t++) tabs[t] = UIBuild.Stretch("Tab" + t, p);
             settingsTabs = tabs;
             int firstTab = Mathf.Max(0, GameLaunch.ReopenSettingsTab);
-            UIKit.Segmented(p, new[] { "Sound & speed", "Display", "Playing", "Save & privacy" }, firstTab, new Vector2(1220f, 66f), new Vector2(0f, 252f), ShowSettingsTab);
+            UIKit.Segmented(p, new[] { "Sound & speed", "Display", "Playing", "Save & ads" }, firstTab, new Vector2(1220f, 66f), new Vector2(0f, 252f), ShowSettingsTab);
 
             // Sound & speed
             Transform a = tabs[0], g = tabs[2];
@@ -1504,7 +1505,9 @@ namespace Palace
             CloudProgress.Changed += RefreshCloud;
             RefreshCloud();
 
-            UIKit.Label(c, "Shedhead has no ads and no tracking. It never asks for your location, contacts, camera or microphone.", 24f,
+            UIKit.Label(c, LevelPlayAds.Supported || TestArgs.Has("-palace-alerts") // (testing: the phone's words)
+                    ? "Ads here are never based on you. Shedhead never asks for your location, contacts, camera or microphone."
+                    : "Shedhead never asks for your location, contacts, camera or microphone.", 24f,
                 new Vector2(1240f, 44f), new Vector2(0f, -140f), TextAlignmentOptions.Center, UIKit.Text);
 
             UIKit.Button(c, "Privacy policy", new Vector2(360f, 66f), new Vector2(-195f, -216f), WebPages.OpenPrivacy, false, 27f);

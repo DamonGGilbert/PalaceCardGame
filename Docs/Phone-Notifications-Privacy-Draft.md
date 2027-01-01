@@ -40,9 +40,9 @@ These are my reading of the two stores' definitions. Read each store's own descr
 ## 4. Delete my data (`delete-data.html` and policy section 7)
 **Add at the top of "How to ask for your data to be deleted":**
 
-> The quickest way is in the game: *Settings → Save & privacy → Delete my data*. It deletes your online backup, friend records and player ID
+> The quickest way is in the game: *Settings → Save & ads → Delete my data*. It deletes your online backup, friend records and player ID
 > straight away, and clears the game on that phone. A friend request you've sent stays with the person you asked for up to 14 days.
 > If you no longer have the game, email us instead:
 
-**Add to policy section 7:** "Delete your data yourself in *Settings → Save & privacy → Delete my data*." and "Block or report another player from
+**Add to policy section 7:** "Delete your data yourself in *Settings → Save & ads → Delete my data*." and "Block or report another player from
 their card in *Friends*."
