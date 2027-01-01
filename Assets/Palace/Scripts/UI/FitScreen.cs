@@ -43,6 +43,7 @@ namespace Palace
 
         // The room a menu has, in canvas units: the safe area less a small margin.
         public static Vector2 Area => SafeRect().size - Vector2.one * Margin * 2f;
+        public static Vector2 Middle => SafeRect().center;
 
         // How wide a menu of this height can be in its own units when it fills the screen (never less than min).
         public static float WidthFor(float height, float min)

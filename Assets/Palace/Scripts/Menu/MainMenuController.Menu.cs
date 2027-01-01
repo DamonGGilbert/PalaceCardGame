@@ -25,29 +25,31 @@ namespace Palace
             Transform p = mainPanel.transform;
             Vector2 area = FitScreen.Area;
 
-            fans = UIBuild.Rect("Fans", p, Vector2.zero, Vector2.zero).gameObject;
+            var lower = new Vector2(0f, -TableSpot().drop);
+            fans = UIBuild.Rect("Fans", p, Vector2.zero, lower).gameObject;
             UIBuild.OwnCanvas(fans); // they sway, so they're redrawn every frame
             BuildFan(-1f, (Rank.Queen, Suit.Hearts), (Rank.King, Suit.Clubs));
             BuildFan(1f, (Rank.Seven, Suit.Spades), (Rank.Eight, Suit.Diamonds));
             Dress();
             Transform tl = Corner(p, 0f, 1f), tr = Corner(p, 1f, 1f); // over Nettie's thread
+            Transform mid = UIBuild.Rect("Middle", p, Vector2.zero, lower);
 
-            var halo = UIBuild.Image("Halo", p, FxSprites.Dot, new Color(1f, 0.78f, 0.35f, 0.13f), new Vector2(1300f, 420f), new Vector2(0f, 410f)); // a soft glow behind the title
+            var halo = UIBuild.Image("Halo", mid, FxSprites.Dot, new Color(1f, 0.78f, 0.35f, 0.13f), new Vector2(1300f, 420f), new Vector2(0f, 400f)); // a soft glow behind the title
             halo.raycastTarget = false;
-            var title = UIKit.Label(p, "SHEDHEAD", area.x < 2150f && area.y < 1250f ? 98f : 126f, new Vector2(1100f, 190f), new Vector2(0f, 414f), TextAlignmentOptions.Center, UIKit.Gold, true);
+            var title = UIKit.Label(mid, "SHEDHEAD", area.x < 2150f && area.y < 1250f ? 98f : 126f, new Vector2(1100f, 190f), new Vector2(0f, 404f), TextAlignmentOptions.Center, UIKit.Gold, true);
             title.characterSpacing = 16f;
             UIBuild.Outline(title, 0.14f, new Color32(44, 12, 30, 230));
             title.gameObject.AddComponent<Bob>().Height = 5f;
-            var sub = UIKit.Label(p, Tagline, 26f, new Vector2(1100f, 44f), new Vector2(0f, 318f), TextAlignmentOptions.Center, new Color(1f, 0.93f, 0.82f), true);
+            var sub = UIKit.Label(mid, Tagline, 26f, new Vector2(1100f, 44f), new Vector2(0f, 306f), TextAlignmentOptions.Center, new Color(1f, 0.93f, 0.82f), true);
             sub.characterSpacing = 4f;
 
             const float wide = 676f;
-            playButton = UIKit.Button(p, "Single Player", new Vector2(wide, 140f), new Vector2(0f, 192f), OpenSinglePlayer, true, 58f);
+            playButton = UIKit.Button(mid, "Single Player", new Vector2(wide, 140f), new Vector2(0f, 176f), OpenSinglePlayer, true, 58f);
             MenuFx.Shine(playButton);
-            UIKit.Button(p, "Multiplayer", new Vector2(wide, 118f), new Vector2(0f, 48f), () => OfferTutorial(() => OpenMultiplayer()), false, 48f);
+            UIKit.Button(mid, "Multiplayer", new Vector2(wide, 118f), new Vector2(0f, 29f), () => OfferTutorial(() => OpenMultiplayer()), false, 48f);
             var half = new Vector2(wide * 0.5f - 7f, 112f);
-            IconButton(p, "Daily games", MenuArt.Cards, half, new Vector2(-wide * 0.25f - 3.5f, -82f), () => DailyGamesPanel.Open(root, cardTheme), out gamesInfo);
-            var shop = IconButton(p, "Shop & Customise", MenuArt.ShopBag, half, new Vector2(wide * 0.25f + 3.5f, -82f), OpenShopFromMenu, out shopInfo);
+            IconButton(mid, "Daily games", MenuArt.Cards, half, new Vector2(-wide * 0.25f - 3.5f, -104f), () => DailyGamesPanel.Open(root, cardTheme), out gamesInfo);
+            var shop = IconButton(mid, "Shop & Customise", MenuArt.ShopBag, half, new Vector2(wide * 0.25f + 3.5f, -104f), OpenShopFromMenu, out shopInfo);
             ShopGlow.On(shop);
             shopInfo.color = new Color(1f, 0.93f, 0.70f);
 
@@ -72,7 +74,7 @@ namespace Palace
 
             // The buttons pop in one after another each time the menu appears.
             mainButtons.Clear();
-            foreach (Transform child in p) if (child.GetComponent<Button>() != null) mainButtons.Add(child);
+            foreach (Transform child in mid) if (child.GetComponent<Button>() != null) mainButtons.Add(child);
             foreach (Transform child in tl) if (child.GetComponent<Button>() != null) mainButtons.Add(child);
             MenuFx.Attach(root, title.rectTransform, coinsLabel);
         }
@@ -80,7 +82,7 @@ namespace Palace
         // Your card back and two cards from your deck, lying on the table beside the buttons.
         private void BuildFan(float side, params (Rank, Suit)[] faces)
         {
-            var at = new Vector2(side * 606f, 14f);
+            var at = new Vector2(side * 620f, -4f);
             for (int i = -1; i < faces.Length; i++)
             {
                 CardView card = CardFactory.Spawn(cardPrefab, cardTheme, fans.transform);

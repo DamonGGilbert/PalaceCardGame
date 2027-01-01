@@ -587,6 +587,7 @@
 - [x] The strip along the bottom stays, with one matching set of icons: brass and enamel badges in four colours (`Resources/Cast/Badges`, drawn by `Art-Source/Blender/badges.py`)
 - [x] Playing in a world with no table: that world still fills the whole menu, with a character standing in it to tap for a tip
 - [x] The garden scene's pictures and code are out of the game, which saves about 2.4 MB
+- [x] The table is bigger and lower, so it fills the space above the strip. On tablets the table, title and buttons all sit lower together
 - [x] The store pictures of the main menu retaken in all four sizes
 - [ ] Not yet tried on a real phone
 

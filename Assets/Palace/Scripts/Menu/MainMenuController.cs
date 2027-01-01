@@ -174,8 +174,28 @@ namespace Palace
             if (menuWorld == null && want != TableWorld.None) menuWorld = WorldView.Create(felt.transform.parent, felt.transform.GetSiblingIndex() + 1, want);
             felt.sprite = tableTheme.CurrentTable;
             felt.enabled = menuWorld == null;
+            PlaceTable();
             foreach (var card in fanCards) card.Theme = cardTheme;
             Dress();
+        }
+
+        // As big as it goes: its rim just above the title, its foot just above the strip, and both ends on the screen.
+        // A tall screen has room to spare, so there the table, title and buttons all sit lower (drop).
+        private static (float height, float y, float drop) TableSpot()
+        {
+            const float rim = 0.918f, top = 506f; // rim: how much of the picture's height the table takes up
+            Vector2 area = FitScreen.Area;
+            float room = top + area.y * 0.5f - MenuDock.Top - 12f;
+            float height = Mathf.Min(room / rim, area.x / (2f * 0.958f));
+            float drop = (room - height * rim) * 0.5f;
+            return (height, top - drop - height * rim * 0.5f, drop);
+        }
+
+        private void PlaceTable()
+        {
+            var spot = TableSpot();
+            felt.rectTransform.sizeDelta = new Vector2(spot.height * 2f, spot.height);
+            felt.rectTransform.anchoredPosition = FitScreen.Middle + new Vector2(0f, spot.y);
         }
 
         // Cards either side of the buttons, or a character out in your world.
@@ -239,8 +259,7 @@ namespace Palace
             Cosmetics.Changed += OnCosmeticsChanged;
             GameSettings.ApplyFrameRate();
 
-            // High enough that the title is clear of the rim and the table is clear of the strip below.
-            felt = UIBuild.Image("Felt", root, tableTheme.CurrentTable, new Color(1f, 1f, 1f, 0.55f), new Vector2(1800f, 900f), new Vector2(0f, 92f));
+            felt = UIBuild.Image("Felt", root, tableTheme.CurrentTable, new Color(1f, 1f, 1f, 0.55f), new Vector2(1800f, 900f), Vector2.zero);
             ShowTable();
             UIKit.Bleed(UIBuild.StretchImage("Shade", root, null, new Color(0f, 0f, 0f, 0.35f)).rectTransform); // right to the edges of a wide phone
 

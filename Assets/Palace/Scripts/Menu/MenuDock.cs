@@ -9,7 +9,8 @@ namespace Palace
     // The quiet strip along the foot of the main menu. Each thing in it turns gold only when there's something waiting.
     public sealed class MenuDock
     {
-        public const float Height = 136f;
+        private const float Height = 136f, Gap = 4f;
+        public const float Top = Height + Gap; // from the bottom of the menu
         private const float IconSize = 84f, IconY = 21f, NameY = -42f;
 
         private readonly Transform strip;
@@ -22,7 +23,7 @@ namespace Palace
         {
             this.count = count;
             each = Mathf.Min(252f, (room - 56f) / count);
-            var box = ShopLook.Box("Dock", parent, new Color(0.10f, 0.055f, 0.035f, 0.88f), new Vector2(each * count + 44f, Height), new Vector2(0f, Height * 0.5f + 4f), 36f);
+            var box = ShopLook.Box("Dock", parent, new Color(0.10f, 0.055f, 0.035f, 0.88f), new Vector2(each * count + 44f, Height), new Vector2(0f, Height * 0.5f + Gap), 36f);
             box.raycastTarget = true; // a near miss doesn't press something else
             strip = box.transform;
         }
