@@ -27,10 +27,11 @@ namespace Palace
             }
         }
 
-        // The sculpted ones, three sheets of sixteen in Resources/Cast. The balloon, the lollipop and the gem are pale, to be tinted.
+        // The sculpted ones, on four sheets in Resources/Cast. The balloon, the lollipop and the gem are pale, to be tinted.
         private static Sprite One(int cell) => PictureSheet.Cut("Props1", cell, 4);
         private static Sprite Two(int cell) => PictureSheet.Cut("Props2", cell, 4);
         private static Sprite Small(int cell) => PictureSheet.Cut("Props3", cell, 4);
+        private static Sprite Silly(int cell) => PictureSheet.Cut("Props4", cell, 4);
         public const int DragonFrames = 3; // the jaw, from shut to wide open
         public static Sprite Dragon(bool roaring) => One(roaring ? 1 : 0);
         public static Sprite EmeraldDragon(int frame) => One(2 + Mathf.Clamp(frame, 0, DragonFrames - 1));
@@ -75,6 +76,16 @@ namespace Palace
         public static Sprite Snowball => Small(10);
         public static Sprite Flake => Small(11);
         public static Sprite Wand => Small(12);
+        public static Sprite TonWeight => Silly(0);
+        public static Sprite Toaster => Silly(1);
+        public static Sprite ToasterLever => Silly(2);
+        public static Sprite Toast => Silly(3);
+        public static Sprite VacBody => Silly(4);
+        public static Sprite VacBag => Silly(5);
+        public static Sprite PunchBox => Silly(6);
+        public static Sprite PunchLid => Silly(7);
+        public static Sprite Spring => Silly(8);
+        public static Sprite Glove => Silly(9);
 
         private static readonly Color Ink = new Color(0.13f, 0.10f, 0.15f);
         private static readonly Color Cream = new Color(0.99f, 0.96f, 0.90f);
@@ -110,6 +121,10 @@ namespace Palace
                 case FxStyle.VeinSurge: return VeinWeb;
                 case FxStyle.KrakenGrip: return Kraken;
                 case FxStyle.BootStomp: return Boot;
+                case FxStyle.TonWeight: return TonWeight;
+                case FxStyle.Knockout: return Glove;
+                case FxStyle.CleanSweep: return VacBody;
+                case FxStyle.BurntToast: return Toaster;
                 case FxStyle.DrumSolo: return DrumKit;
                 case FxStyle.FullBloom: return Bloom(0);
                 case FxStyle.MermaidSword: return Syrenka;
@@ -162,6 +177,7 @@ namespace Palace
                 case FxStyle.Downpour: _ = FxSprites.RainLine; _ = FxSprites.Puff; break;
                 case FxStyle.VeinSurge: _ = VeinWeb; break;
                 case FxStyle.BootStomp: _ = Boot; break;
+                case FxStyle.TonWeight: case FxStyle.Knockout: case FxStyle.CleanSweep: case FxStyle.BurntToast: _ = TonWeight; break; // one sheet has them all
                 case FxStyle.DrumSolo: _ = Drumstick; break;
                 case FxStyle.FullBloom: _ = WateringCan; for (int i = 0; i < 5; i++) _ = Stem(i); break;
                 case FxStyle.MermaidSword: _ = Syrenka; _ = Bloom(3); _ = Bloom(5); break;

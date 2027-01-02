@@ -69,6 +69,7 @@ namespace Palace
             if (Coins < PriceOf(item)) return false;
             PlayerPrefs.SetInt("palace.own." + item.id, 1);
             Coins -= PriceOf(item); // also saves and notifies
+            PurchaseHistory.AddCoins(item, PriceOf(item));
             return true;
         }
 
@@ -80,6 +81,7 @@ namespace Palace
             if (Coins < price) return false;
             PlayerPrefs.SetInt("palace.own." + item.id, 1);
             Coins -= price; // also saves and notifies
+            PurchaseHistory.AddCoins(item, price);
             return true;
         }
 

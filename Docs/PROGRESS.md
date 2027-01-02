@@ -599,3 +599,15 @@
 - [x] To bring them back: set `Characters.On` to true in `App/Characters.cs`, and move those pictures back to `Resources/Cast`
 - [x] Hidden-surprise pictures a player already found are remembered, but not shown while the characters are out
 - [ ] Upload the new store pictures and banner by hand, once version 8 is ready in each store
+
+## Purchase history and four silly burns, 2 Jan 2027 (testers asked for both)
+- [x] **Purchase history** in the Shop, next to Restore purchases. One list for real money (what, when, the price the store charged and the order number for a refund) and one for what coins were spent on
+- [x] It's saved on the player's phone with the rest of the game. Nothing new is sent anywhere, and "Delete my data" wipes it. Google's private purchase token is never shown or saved in it
+- [x] On a phone, a button opens the store's own receipts page (Google Play or Apple), which is where payments and refunds are looked after
+- [x] **One Ton** (10,000 coins): a shadow, a whistle, and a one-ton weight flattens the cards. One slips away, and the weight hops over and gets that one too
+- [x] **Knockout** (9,000): a boxing glove on a spring punches the cards into the inside of the screen, and they squeak down it
+- [x] **Clean Sweep** (8,000): a vacuum cleaner swallows the cards, and its bag has never been so full
+- [x] **Burnt Toast** (7,000): the cards go in a toaster and come out as charcoal
+- [x] No other price moved. All the pictures (`Resources/Cast/Props4`) and the four new sounds were made for the game
+- [ ] Have a listen to the new sounds: they were checked by measurement only
+- [ ] Not yet tried on a real phone. All of this goes in version 8

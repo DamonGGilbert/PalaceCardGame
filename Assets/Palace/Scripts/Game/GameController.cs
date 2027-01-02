@@ -1124,6 +1124,10 @@ namespace Palace
                 case FxStyle.KrakenGrip: word = "DRAGGED UNDER!"; colour = new Color(1f, 0.6f, 0.48f); return true;
                 case FxStyle.Ascension: word = "ASCENDED!"; colour = new Color(0.9f, 0.78f, 1f); return true;
                 case FxStyle.Illusion: word = "ILLUSION!"; colour = new Color(0.84f, 0.62f, 1f); return true;
+                case FxStyle.TonWeight: word = "SQUASHED!"; colour = new Color(0.85f, 0.9f, 1f); return true;
+                case FxStyle.Knockout: word = "KNOCKOUT!"; colour = new Color(1f, 0.42f, 0.36f); return true;
+                case FxStyle.CleanSweep: word = "CLEAN SWEEP!"; colour = new Color(0.78f, 0.74f, 1f); return true;
+                case FxStyle.BurntToast: word = "TOASTED!"; colour = new Color(1f, 0.7f, 0.34f); return true;
                 case FxStyle.BootStomp: word = "STOMPED!"; colour = new Color(1f, 0.8f, 0.42f); return true;
                 case FxStyle.DrumSolo: word = "DRUM SOLO!"; colour = new Color(0.55f, 0.9f, 1f); return true;
                 case FxStyle.FullBloom: word = "IN BLOOM!"; colour = new Color(1f, 0.7f, 0.84f); return true;

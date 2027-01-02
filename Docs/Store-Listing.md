@@ -42,7 +42,7 @@ face-down cards. The last player left is the Shedhead.
 • Hundreds of combinations: tables, decks, card backs, banners, name styles and fonts
 • Premium range: Holographic, Galaxy, Gold Filigree, Dragon Scale and more
 • 42 country flag tables, card backs and banners
-• Over 20 burn effects and 15 win celebrations – your friends see them too
+• Over 40 burn effects and 15 win celebrations – your friends see them too
 • Profile pictures that unlock as you level up
 
 **KEEP COMING BACK**

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Palace
 {
-    public enum Sfx { CardPlay, CardDraw, Reveal, PickUp, Burn, Skip, Reverse, Reset, Win, Select, Button, YourTurn, EventStart, Note, Honk, Horn, Boing, Dread, Kick, Crowd, Pew, Pop, Glug, Crack, Whoosh, Thunder, Laser, Splash, Chomp, Roar, Slash, Boom, Coin, Creak, Growl, Sizzle, Hiss, Bells, Toaster, Pluck }
+    public enum Sfx { CardPlay, CardDraw, Reveal, PickUp, Burn, Skip, Reverse, Reset, Win, Select, Button, YourTurn, EventStart, Note, Honk, Horn, Boing, Dread, Kick, Crowd, Pew, Pop, Glug, Crack, Whoosh, Thunder, Laser, Splash, Chomp, Roar, Slash, Boom, Coin, Creak, Growl, Sizzle, Hiss, Bells, Toaster, Pluck, Whistle, Clang, Vacuum, Squeak }
 
     // Plays sound effects (the game has no background music). They're all made from scratch by Art-Source/Sound/make_sounds.js.
     public class AudioManager : MonoBehaviour

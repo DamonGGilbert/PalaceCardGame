@@ -64,7 +64,8 @@ namespace Palace
         }
 
         // Deliver a purchase. Returns true once it is saved, meaning the backend may confirm it.
-        public static bool Grant(string productId, string transactionId)
+        // No transaction = a one-off purchase the store says is already theirs (a new phone).
+        public static bool Grant(string productId, string transactionId, string orderNumber = null)
         {
             WalletGuard.EnsureChecked();
             ShopProduct product = ShopCatalog.Find(productId);
@@ -93,6 +94,7 @@ namespace Palace
             if (product.Coins > 0) Cosmetics.AddCoins(product.Coins);
             WalletGuard.Resign(); // fingerprints the new unlocks and coins, and saves
             CloudProgress.MarkLocalChange(); // back the purchase up to the cloud too
+            PurchaseHistory.AddMoney(product, Backend?.LocalizedPrice(product.Id), orderNumber, txKey == null);
 
             if (product.AdFree) DailyGift.PayAdFree();
             Report(Loc.F("Thank you! {0} has been added.", Loc.T(product.Title)));

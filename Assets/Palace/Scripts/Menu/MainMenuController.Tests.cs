@@ -22,6 +22,7 @@ namespace Palace
             ["-palace-strikeshots"] = m => m.StrikeShots(),
             ["-palace-friendshots"] = m => m.FriendShots(),
             ["-palace-burnshots"] = m => m.BurnShots(),
+            ["-palace-historyshots"] = m => m.HistoryShots(),
             ["-palace-wintiles"] = m => m.WinTileShots(),
             ["-palace-previewtimes"] = m => m.PreviewTimes(),
             ["-palace-field"] = m => m.FieldShots(),
@@ -112,6 +113,41 @@ namespace Palace
             Application.Quit();
         }
 
+        // Testing only (-palace-historyshots <dir>): the Shop, then its purchase history, empty and filled in with pretend purchases.
+        private IEnumerator HistoryShots()
+        {
+            string dir = TestArgs.Value("-palace-historyshots"), before = PlayerPrefs.GetString("palace.history", null);
+            bool had = PlayerPrefs.HasKey("palace.history");
+            Directory.CreateDirectory(dir);
+            while (!mainPanel.activeSelf) yield return null;
+            yield return new WaitForSecondsRealtime(0.8f);
+            if (popup != null) ClosePopup();
+            PlayerPrefs.DeleteKey("palace.history");
+            Show(customisePanel);
+            customise.OpenShop();
+            yield return new WaitForSecondsRealtime(1.2f);
+            TestShots.Capture(Path.Combine(dir, "shop.png"));
+            yield return new WaitForSecondsRealtime(0.2f);
+            customise.TestHistory(0);
+            yield return new WaitForSecondsRealtime(0.5f);
+            TestShots.Capture(Path.Combine(dir, "empty.png"));
+            yield return new WaitForSecondsRealtime(0.2f);
+            PurchaseHistory.AddMoney(ShopCatalog.Find("palace.removeads"), null, null, true);
+            PurchaseHistory.AddMoney(ShopCatalog.Find("palace.coins.small"), "£0.99", "GPA.3312-4501-7789-10234", false);
+            PurchaseHistory.AddMoney(ShopCatalog.Find("palace.coins.medium"), "£2.99", "GPA.3390-1124-5567-88021", false);
+            foreach (var item in CosmeticLibrary.Instance.Items(CosmeticCategory.Effects).Concat(CosmeticLibrary.Instance.Items(CosmeticCategory.CardBack)).Take(45)) PurchaseHistory.AddCoins(item, Cosmetics.PriceOf(item));
+            for (int tab = 0; tab < 2; tab++)
+            {
+                customise.TestHistory(tab);
+                yield return new WaitForSecondsRealtime(0.6f);
+                TestShots.Capture(Path.Combine(dir, "tab" + tab + ".png"));
+                yield return new WaitForSecondsRealtime(0.2f);
+            }
+            if (had) PlayerPrefs.SetString("palace.history", before); else PlayerPrefs.DeleteKey("palace.history");
+            PlayerPrefs.Save();
+            Application.Quit();
+        }
+
         // Testing only (-palace-burnshots <dir> [id]): several moments of every burn (and any win asked for) in its big preview.
         private IEnumerator BurnShots()
         {
@@ -133,7 +169,8 @@ namespace Palace
                 Debug.Log("[BurnShots] " + item.id + " pictures drawn in " + watch.ElapsedMilliseconds + " ms");
                 customise.TestPreviewId(win ? CosmeticCategory.Celebration : CosmeticCategory.Effects, item.id);
                 yield return new WaitForSecondsRealtime(0.3f);
-                for (int shot = 0; shot < 8; shot++)
+                int shots = TestArgs.Int("-palace-burnframes", 8); // the longer burns need more
+                for (int shot = 0; shot < shots; shot++)
                 {
                     yield return new WaitForSecondsRealtime(win ? 0.42f : 0.2f);
                     TestShots.Capture(Path.Combine(dir, item.id + "_" + shot + ".png"));
@@ -284,7 +321,7 @@ namespace Palace
 
             // Remember everything this test changes.
             var lib = CosmeticLibrary.Instance;
-            var keys = new List<string> { "palace.coins", "palace.sig", "palace.ui.k2", "palace.ui.k3" };
+            var keys = new List<string> { "palace.coins", "palace.sig", "palace.ui.k2", "palace.ui.k3", "palace.history" };
             var items = new List<CosmeticItem>();
             foreach (CosmeticCategory c in Enum.GetValues(typeof(CosmeticCategory))) items.AddRange(lib.Items(c));
             foreach (var item in items) keys.Add("palace.own." + item.id);
@@ -355,12 +392,13 @@ namespace Palace
             yield return new WaitForSecondsRealtime(0.5f);
             if (popup != null) ClosePopup();
 
-            var keys = new List<string> { "palace.coins", "palace.sig", "palace.ui.k2", "palace.ui.k3", "palace.gift.day", "palace.ads.spgames", "palace.ads.shownat",
+            var keys = new List<string> { "palace.coins", "palace.sig", "palace.ui.k2", "palace.ui.k3", "palace.history", "palace.gift.day", "palace.ads.spgames", "palace.ads.shownat",
                 "palace.ads." + DateTime.UtcNow.ToString("yyyyMMdd") };
             foreach (var p in ShopCatalog.Products) keys.Add("palace.iap.owned." + p.Id);
             var saved = new Dictionary<string, (bool has, int i, string s)>();
             foreach (string k in keys) saved[k] = (PlayerPrefs.HasKey(k), PlayerPrefs.GetInt(k, int.MinValue), PlayerPrefs.GetString(k, null));
             foreach (var p in ShopCatalog.Products) PlayerPrefs.DeleteKey("palace.iap.owned." + p.Id); // start as a new player
+            PlayerPrefs.DeleteKey("palace.history");
             WalletGuard.Resign();
 
             int passed = 0, failed = 0;
@@ -388,6 +426,7 @@ namespace Palace
             int afterFirst = Cosmetics.Coins;
             Shop.Grant("palace.coins.small", order);
             Check(afterFirst == once + ShopCatalog.Find("palace.coins.small").Coins && Cosmetics.Coins == afterFirst, "the same order delivered twice only adds its coins once");
+            Check(PurchaseHistory.Money.Count == 4, "the purchase history shows each purchase once: " + PurchaseHistory.Money.Count + " (expected 4)");
 
             // 3. After-match ads: due after every 2nd single-player game, never in the first 3.
             PlayerPrefs.DeleteKey("palace.ads.spgames");

@@ -22,7 +22,7 @@ namespace Palace
         private GameObject screen;
         private RectTransform grid, extras;
         private ScrollRect scroll;
-        private GameObject restoreButton;
+        private GameObject restoreButton, historyButton;
         private float contentHeight = 640f;
         private CosmeticCategory? shownCategory;
         private bool shownShop;
@@ -88,6 +88,7 @@ namespace Palace
             slots.Clear();
             foreach (Transform child in grid) Destroy(child.gameObject);
             if (restoreButton != null) Destroy(restoreButton);
+            if (historyButton != null) Destroy(historyButton);
         }
 
         // Sizes the scrolling area for this many tiles (and jumps to the top on a new tab).
@@ -1073,8 +1074,23 @@ namespace Palace
             message.text = !string.IsNullOrEmpty(shopNote) ? Loc.T(shopNote) : !string.IsNullOrEmpty(status) ? Loc.T(status) : dealsLine;
 
             // Only one-off purchases can be restored; coins are used up, so there's nothing to bring back.
-            if (products.Exists(p => p.Type == ShopProductType.NonConsumable))
+            bool restores = products.Exists(p => p.Type == ShopProductType.NonConsumable);
+            if (restores)
                 restoreButton = ShopLook.Pill(title.transform.parent, "Restore purchases", new Vector2(290f, 56f), new Vector2(width * 0.5f - 590f, height * 0.5f - 56f), Shop.Restore, ShopLook.PillColour, Color.white, 24f).gameObject;
+            historyButton = ShopLook.Pill(title.transform.parent, "Purchase history", new Vector2(270f, 56f), new Vector2(width * 0.5f - (restores ? 886f : 580f), height * 0.5f - 56f), OpenHistory, ShopLook.PillColour, Color.white, 24f).gameObject;
+        }
+
+        // Testing only: opens the history at one of its two lists.
+        public void TestHistory(int tab)
+        {
+            OpenHistory();
+            if (tab == 1) previewOverlay.GetComponentsInChildren<Button>().First(b => b.name == "Button Coins spent").onClick.Invoke();
+        }
+
+        private void OpenHistory()
+        {
+            ClosePreview();
+            previewOverlay = PurchaseHistoryPanel.Open(PromptParent, ClosePreview);
         }
 
         private void Deal(DailyShop.Deal deal, Vector2 pos) => AddSlot(pos, slot => BuildDealTile(deal, slot));

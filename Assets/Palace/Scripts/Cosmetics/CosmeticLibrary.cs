@@ -22,7 +22,8 @@ namespace Palace
         PaperCranes, AllAboard, // Origami Garden, Ghost Train
         Illusion, // Shattered Illusion, to go with the Hall of Illusions
         Ascension, // the level 80 reward (LevelRewards)
-        BootStomp, DrumSolo, FullBloom, MermaidSword, FlamingPan // Country Barn, Power Trio, Cottage Garden, Warsaw Folk, Head Chef
+        BootStomp, DrumSolo, FullBloom, MermaidSword, FlamingPan, // Country Barn, Power Trio, Cottage Garden, Warsaw Folk, Head Chef
+        TonWeight, Knockout, CleanSweep, BurntToast // the silly ones (TableFxSlapstick)
     }
 
     // What plays when a player wins the round.
@@ -186,6 +187,10 @@ namespace Palace
             ("fx_violet_rift", "Violet Rift", 800, FxStyle.Rift),
             ("fx_all_seeing", "All-Seeing", 800, FxStyle.Eyes),
             ("fx_frog", "Hungry Frog", 800, FxStyle.Frog),
+            ("fx_ton", "One Ton", 1000, FxStyle.TonWeight),
+            ("fx_knockout", "Knockout", 900, FxStyle.Knockout),
+            ("fx_sweep", "Clean Sweep", 800, FxStyle.CleanSweep),
+            ("fx_toast", "Burnt Toast", 700, FxStyle.BurntToast),
             ("fx_quickdraw", "Quickdraw", 1200, FxStyle.Quickdraw),
             ("fx_abduction", "Alien Abduction", 1200, FxStyle.Abduction),
             ("fx_illusion", "Shattered Illusion", 2000, FxStyle.Illusion),
@@ -193,6 +198,19 @@ namespace Palace
             ("fx_event_winter", "Snowstorm", 1, FxStyle.Snow),
             ("fx_event_halloween", "Bat Swarm", 1, FxStyle.Bats)
         };
+
+        // The line under a burn's name in its big preview.
+        private static string AboutBurn(FxStyle style)
+        {
+            switch (style)
+            {
+                case FxStyle.TonWeight: return "Look out below! Nobody gets away for long.";
+                case FxStyle.Knockout: return "Go on, have a look in the box. What's the worst that could happen?";
+                case FxStyle.CleanSweep: return "Every last card, straight up the nozzle.";
+                case FxStyle.BurntToast: return "Who had it on the highest number?";
+                default: return null;
+            }
+        }
 
         // Retired items and what their owners get instead. Saves keep the old ids, so never remove a line.
         public static readonly Dictionary<string, string> Retired = new Dictionary<string, string>
@@ -237,7 +255,7 @@ namespace Palace
 
             foreach (var (id, name, price, style) in CodeEffects)
                 if (!effects.Exists(e => e.id == id))
-                    effects.Add(new EffectSkin { id = id, displayName = name, price = price, style = style, premium = style == FxStyle.Quickdraw || style == FxStyle.Abduction || style == FxStyle.Illusion });
+                    effects.Add(new EffectSkin { id = id, displayName = name, price = price, style = style, about = AboutBurn(style), premium = style == FxStyle.Quickdraw || style == FxStyle.Abduction || style == FxStyle.Illusion });
             foreach (var (id, name, price, style) in CodeCelebrations)
                 if (!celebrations.Exists(c => c.id == id))
                     celebrations.Add(new CelebrationSkin { id = id, displayName = name, price = price, style = style, premium = style == CelebrationStyle.AllSeeing });

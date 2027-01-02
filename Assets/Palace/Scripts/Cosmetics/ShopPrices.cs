@@ -18,6 +18,8 @@ namespace Palace
             "fx_confetti", "fx_water", "fx_shredder", "fx_neon", "fx_bonk", "fx_gold", "fx_shadow", "fx_strike_matchwhite", "fx_strike_matchblue", "fx_strike_matchred", "fx_frog",
             "fx_strike_biohazard", "fx_strike_blast", "fx_strike_vapor"
         };
+        // These keep the price they're listed at (7,000 to 10,000 coins), so the others don't move.
+        private static readonly string[] SillyBurns = { "fx_ton", "fx_knockout", "fx_sweep", "fx_toast" };
         private static readonly string[] GrandBurns =
         {
             "fx_galaxy", "fx_lightning", "fx_quickdraw", "fx_strike_carbon", "fx_abduction", "fx_all_seeing", "fx_strike_sanctuary", "fx_strike_frontier", "fx_strike_ronin", "fx_strike_encore",
@@ -58,7 +60,7 @@ namespace Palace
             switch (item)
             {
                 case TableSkin t: return t.world != TableWorld.None && !t.id.StartsWith(Worlds.FirstPrefix) ? Moves.Scene : t.premium ? Moves.Little : Moves.Still;
-                case EffectSkin e: return SmallBurns.Contains(e.id) ? Moves.Little : Moves.Scene;
+                case EffectSkin e: return SmallBurns.Contains(e.id) || SillyBurns.Contains(e.id) ? Moves.Little : Moves.Scene;
                 case CelebrationSkin w: return SmallWins.Contains(w.id) ? Moves.Little : Moves.Scene;
                 case FrameSkin f: return f.animation == FrameAnimation.None ? Moves.Still : f.grand ? Moves.Scene : Moves.Little;
                 case PictureSkin card: return LivingLooks.Of(card) == null ? Moves.Still : BarelyMoving.Any(card.id.EndsWith) ? Moves.Little : Moves.Scene;
@@ -107,7 +109,7 @@ namespace Palace
                 foreach (var item in library.Items(c))
                     if (budget.TryGetValue(item.id, out int low)) { item.price = low; item.premium = false; }
                 foreach (var item in sold) item.premium = Of(item) == Moves.Scene || Of(item) == Moves.Little && !(item is EffectSkin) && !(item is CelebrationSkin); // the PREMIUM tag is for things that move
-                foreach (var kind in sold.Where(x => x.id != "table_lagoon" && x.id != "fx_illusion").GroupBy(Of))
+                foreach (var kind in sold.Where(x => x.id != "table_lagoon" && x.id != "fx_illusion" && !SillyBurns.Contains(x.id)).GroupBy(Of))
                 {
                     var (from, to) = Range(c, kind.Key);
                     var row = kind.OrderBy(Rank).ThenBy(x => x.price).ThenBy(x => Scatter(x.id)).ToList();

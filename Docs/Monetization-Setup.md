@@ -46,6 +46,9 @@ and the game shows each store's local price automatically.
   money and needs accounts, so it's only worth it if the game adds leaderboards or trading.
 - If something bought once and kept is ever sold again, it's restored by itself on a new phone, and a **Restore purchases**
   button appears in the shop (Apple requires one). Coin bags don't need it.
+- **Purchase history** (Shop): a list of what was bought with real money and with coins, saved only with the player's own
+  game (`PurchaseHistory`). If someone asks you about a refund, the order number on that list (starts with `GPA.` on Google
+  Play) is the one to search for in Play Console → **Order management**.
 - Without the In App Purchasing package, the editor and development builds use a free **test store**.
   Release builds show "shop unavailable" and never give items away.
 

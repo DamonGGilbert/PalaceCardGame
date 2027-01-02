@@ -111,9 +111,13 @@ namespace Palace
 
             // Save first, then confirm. If saving fails, the store delivers it again next launch.
             foreach (var item in order.CartOrdered.Items())
-                if (!Shop.Grant(item.Product.definition.id, order.Info.TransactionID)) return;
+                if (!Shop.Grant(item.Product.definition.id, order.Info.TransactionID, OrderNumber(order.Info))) return;
             store.ConfirmPurchase(order);
         }
+
+        // The number on the player's receipt. Google's transaction ID is a private token, so it's never shown.
+        private static string OrderNumber(IOrderInfo info) =>
+            Application.platform == RuntimePlatform.Android ? info.Google?.OrderId : info.TransactionID;
 
 #if PALACE_RECEIPT_CHECK && UNITY_ANDROID && !UNITY_EDITOR
         private UnityEngine.Purchasing.Security.CrossPlatformValidator validator;

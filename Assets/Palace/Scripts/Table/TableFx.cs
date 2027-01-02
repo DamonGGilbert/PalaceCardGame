@@ -284,6 +284,15 @@ namespace Palace
                     Hot = new Color(1f, 0.9f, 0.45f, 1f), Cool = new Color(0.95f, 0.2f, 0.05f, 0f), Sprite = FxSprites.Dot,
                     SpeedX = new Vector2(-50f, 50f), SpeedY = new Vector2(120f, 300f), Life = new Vector2(0.35f, 0.7f), Size = new Vector2(14f, 34f), Gravity = 80f, Wobble = 60f
                 };
+                case FxStyle.TonWeight: case FxStyle.Knockout: case FxStyle.CleanSweep: case FxStyle.BurntToast: // the silly ones: dust
+                    Color bright = style == FxStyle.Knockout ? new Color(1f, 0.42f, 0.36f, 0.95f) : style == FxStyle.BurntToast ? new Color(1f, 0.66f, 0.3f, 0.95f)
+                        : style == FxStyle.CleanSweep ? new Color(0.72f, 0.68f, 1f, 0.95f) : new Color(0.85f, 0.88f, 0.95f, 0.95f);
+                    return new Look
+                    {
+                        Edge = bright, Ripple = bright,
+                        Hot = new Color(0.85f, 0.82f, 0.76f, 0.85f), Cool = new Color(0.55f, 0.52f, 0.48f, 0f), Sprite = FxSprites.Puff,
+                        SpeedX = new Vector2(-120f, 120f), SpeedY = new Vector2(20f, 110f), Life = new Vector2(0.4f, 0.8f), Size = new Vector2(20f, 44f), Gravity = 30f, Wobble = 30f
+                    };
                 case FxStyle.PaperCranes: return new Look // Origami Garden: blossom
                 {
                     Edge = new Color(1f, 0.55f, 0.45f, 0.95f), Ripple = new Color(1f, 0.8f, 0.7f, 0.9f),

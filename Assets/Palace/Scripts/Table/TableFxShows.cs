@@ -56,7 +56,7 @@ namespace Palace
             }
             s.C = (s.Homes[0] + s.Homes[s.N - 1]) * 0.5f;
             s.Half = s.Homes[s.N - 1].x - s.C.x + w * 0.5f;
-            bool cropped = style == FxStyle.Neon || style == FxStyle.Overload || style == FxStyle.Inferno || style == FxStyle.Eyes || style == FxStyle.Classic || style == FxStyle.Shredder || style == FxStyle.VeinSurge || style == FxStyle.KrakenGrip;
+            bool cropped = style == FxStyle.Neon || style == FxStyle.Overload || style == FxStyle.Inferno || style == FxStyle.Eyes || style == FxStyle.Classic || style == FxStyle.Shredder || style == FxStyle.VeinSurge || style == FxStyle.KrakenGrip || style == FxStyle.BurntToast;
             if (!cropped) foreach (var card in s.Cards) card.GetComponent<RectMask2D>().enabled = false; // a mask can't follow a turning card
 
             var (cols, rows) = CutOf(style);
@@ -85,6 +85,10 @@ namespace Palace
                 case FxStyle.FullBloom: yield return BloomShow(s); break;
                 case FxStyle.MermaidSword: yield return SwordShow(s); break;
                 case FxStyle.FlamingPan: yield return PanShow(s); break;
+                case FxStyle.TonWeight: yield return TonShow(s); break;
+                case FxStyle.Knockout: yield return PunchShow(s); break;
+                case FxStyle.CleanSweep: yield return SweepShow(s); break;
+                case FxStyle.BurntToast: yield return ToastShow(s); break;
                 case FxStyle.PaperCranes: yield return CraneShow(s); break;
                 case FxStyle.AllAboard: yield return TrainShow(s); break;
                 case FxStyle.Gobstopper: yield return CandyShow(s); break;
